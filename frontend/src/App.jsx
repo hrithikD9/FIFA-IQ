@@ -4,7 +4,6 @@ import { Navigate, Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
-import SignupStepTwo from './pages/SignupStepTwo'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import UserDashboard from './pages/UserDashboard'
@@ -16,6 +15,7 @@ import UserGuard from './components/UserGuard'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/shell/AppShell'
 import Fixtures from './pages/Fixtures'
+import Welcome from './pages/Welcome'
 import Results from './pages/Results'
 import Scorecard from './pages/Scorecard'
 import TeamDetails, { TeamsIndex } from './pages/TeamDetails'
@@ -23,24 +23,6 @@ import Players from './pages/Players'
 import PlayerDetails from './pages/PlayerDetails'
 import LiveScores from './pages/LiveScores'
 import MatchPrediction from './pages/MatchPrediction'
-
-const SIGNUP_STEP_ONE_STORAGE_KEY = 'fifa-iq.signup.stepOne'
-
-const hasCompletedSignupStepOne = () => {
-  const storedStepOne = sessionStorage.getItem(SIGNUP_STEP_ONE_STORAGE_KEY)
-
-  if (!storedStepOne) {
-    return false
-  }
-
-  try {
-    const stepOneData = JSON.parse(storedStepOne)
-    return Boolean(stepOneData?.email)
-  } catch {
-    sessionStorage.removeItem(SIGNUP_STEP_ONE_STORAGE_KEY)
-    return false
-  }
-}
 
 function App() {
 
@@ -54,12 +36,15 @@ function App() {
       <Route path='/signup' element={<Signup/>}/>
       <Route
         path='/signup/step-2'
-        element={hasCompletedSignupStepOne() ? <SignupStepTwo/> : <Navigate to='/signup' replace />}
+        element={<Navigate to='/signup' replace />}
       />
 
       {/* Protected routes */}
       <Route element={<ProtectedRoute />}>
         <Route path='/history' element={<LegacyTimelinePage />}/>
+
+        {/* Profile completion (Google sign-ups, older accounts). */}
+        <Route path='/welcome' element={<Welcome />}/>
 
         {/* Football data pages share the redesigned shell (sidebar + top bar). */}
         <Route element={<AppShell />}>

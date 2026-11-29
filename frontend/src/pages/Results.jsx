@@ -17,6 +17,7 @@ import {
 import { useApi } from '../hooks/useApi'
 import { fetchCompetitions, fetchMatches, fetchTeamMatches } from '../services/footballApi'
 import { addDays, relativeDayLabel, resultFor, toIsoDate } from '../utils/football'
+import { useMyClub } from '../hooks/useMyClub'
 
 const COMPETITION_ORDER = ['PD', 'CL', 'WC', 'EC', 'PL', 'BL1', 'SA', 'FL1']
 const WINDOWS = [
@@ -45,7 +46,7 @@ const RowsSkeleton = ({ rows = 4 }) => (
     </div>
 )
 
-const FeaturedClubResults = ({ teamId }) => {
+const FeaturedClubResults = ({ teamId, label }) => {
     const { data, error, loading, reload } = useApi(teamId ? `team-results:${teamId}` : null, (signal) =>
         fetchTeamMatches(teamId, { status: 'finished', limit: 5 }, signal),
     )
@@ -60,9 +61,9 @@ const FeaturedClubResults = ({ teamId }) => {
                 <div className="flex items-center gap-3">
                     <CrestBadge team={team} size="lg" />
                     <div>
-                        <Pill tone="accent">Featured club</Pill>
+                        <Pill tone="accent">{label}</Pill>
                         <h2 className="mt-1.5 font-display text-2xl font-semibold text-white">
-                            {team?.name ?? 'Featured club'}
+                            {team?.name ?? label}
                         </h2>
                     </div>
                 </div>
@@ -109,7 +110,7 @@ const Results = () => {
     const [search, setSearch] = useState('')
 
     const competitionsQuery = useApi('competitions', (signal) => fetchCompetitions(signal))
-    const featuredTeamId = competitionsQuery.data?.featured_team_id
+    const myClub = useMyClub()
 
     const today = toIsoDate(new Date())
     const resultsQuery = useApi(`results:${today}:${windowDays}`, (signal) =>
@@ -177,7 +178,7 @@ const Results = () => {
                 </p>
             </header>
 
-            <FeaturedClubResults teamId={featuredTeamId} />
+            <FeaturedClubResults teamId={myClub.teamId} label={myClub.label} />
 
             <section className="flex flex-col gap-4" aria-label="Recent results">
                 <SectionHeader title="Recent results" subtitle="All competitions on the current data plan" />

@@ -4,6 +4,12 @@
     color-scheme: dark;
 }
 
+/* Thin, dark scrollbars everywhere (lists, panels, page). */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #2b3146 transparent;
+}
+
 /* FIFA-IQ redesign tokens (frontend/designs/FIFA-IQ Redesign — Design Spec.md) */
 @theme {
     --color-fi-bg: #0B0D14;

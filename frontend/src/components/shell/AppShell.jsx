@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { Database } from 'lucide-react'
 import { useAuth } from '../../context/useAuth'
 import { fetchLiveMatches } from '../../services/footballApi'
@@ -86,8 +86,12 @@ const Sidebar = ({ liveCount, isAdmin }) => (
 
 const AppShell = () => {
     const { user } = useAuth()
+    const location = useLocation()
     const liveCount = useLiveCount()
     const displayName = user?.fullName || user?.email || 'Account'
+
+    // Every account chooses a club and national team before using the app.
+    if (user?.needsOnboarding) return <Navigate to="/welcome" replace state={{ from: location }} />
 
     return (
         <div className="min-h-screen bg-fi-bg font-body text-fi-text [color-scheme:dark]">

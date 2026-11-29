@@ -339,3 +339,16 @@ def test_team_catalog_is_public_and_ordered(fakes):
     assert [r["name"] for r in rows] == ["FC Barcelona", "Atletico", "Arsenal", "Argentina", "Spain"]
     assert rows[0]["league"] == "Primera Division" and rows[0]["logo_url"] == "https://c/81.png"
     assert rows[-1] == {"id": 760, "name": "Spain", "short_name": "Spain", "tla": "ESP", "league": "International", "flag_url": "https://c/760.svg", "logo_url": None}
+
+
+def test_catalog_squad_only_for_catalog_clubs(fakes):
+    fd, _ = fakes
+    fd.responses["competitions/PD/teams"] = {"competition": {"name": "Primera Division"}, "teams": [{**BARCA}]}
+    for code in ("PL", "BL1", "SA", "FL1", "EC", "WC"):
+        fd.responses[f"competitions/{code}/teams"] = {"teams": []}
+    app.dependency_overrides.pop(get_current_user, None)  # public
+    client = TestClient(app)
+    squad = client.get("/api/v1/teams/catalog/81/squad").json()
+    assert [p["name"] for p in squad] == ["Dominik Livaković", "Raphinha"]  # goalkeeper first
+    assert set(squad[0]) == {"id", "name", "position", "position_group", "nationality"}
+    assert client.get("/api/v1/teams/catalog/86/squad").status_code == 404  # not in catalogue

@@ -34,6 +34,11 @@ const mapAuthUser = (authUser) => {
           ? email.split('@')[0]
           : 'User'
 
+    // Favourites saved by the sign-up wizard (football-data ids). Older accounts used
+    // a different shape and are asked to choose again.
+    const favoriteClub = userMetadata.favorites?.club?.id != null ? userMetadata.favorites.club : null
+    const favoriteNation = userMetadata.favorites?.national_team?.id != null ? userMetadata.favorites.national_team : null
+
     return {
         id: authUser.id,
         email,
@@ -45,6 +50,12 @@ const mapAuthUser = (authUser) => {
         isAdmin,
         role: isAdmin ? 'admin' : 'user',
         favorites: userMetadata.favorites ?? null,
+        favoriteClub,
+        favoriteNation,
+        avatarUrl: userMetadata.avatar_url ?? userMetadata.picture ?? null,
+        // Every non-admin account picks a club and a national team (sign-up wizard,
+        // or /welcome for Google sign-ups and accounts created before the wizard).
+        needsOnboarding: !isAdmin && !(favoriteClub && favoriteNation),
     }
 }
 
@@ -84,19 +95,16 @@ export const AuthProvider = ({ children }) => {
 
     // Persist full_name into user_metadata at registration so mapAuthUser can
     // derive firstName/fullName across the app without a second write.
-    const signUp = async ({ email, password, fullName }) => {
+    // `metadata` (e.g. favourites chosen in the sign-up wizard) is stored with the
+    // account at creation, so it survives email confirmation and works in any browser.
+    const signUp = async ({ email, password, fullName, metadata = {} }) => {
+        const data = { ...metadata, ...(fullName ? { full_name: fullName } : {}) }
         const result = await supabase.auth.signUp({
             email,
             password,
             options: {
                 emailRedirectTo: `${window.location.origin}/login`,
-                ...(fullName
-                    ? {
-                          data: {
-                              full_name: fullName,
-                          },
-                      }
-                    : {}),
+                ...(Object.keys(data).length ? { data } : {}),
             },
         })
 
@@ -124,7 +132,9 @@ export const AuthProvider = ({ children }) => {
         const { data, error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
-                redirectTo: window.location.origin,
+                // /welcome finishes the profile for new Google users and sends
+                // returning users on to their dashboard.
+                redirectTo: `${window.location.origin}/welcome`,
             },
         })
 

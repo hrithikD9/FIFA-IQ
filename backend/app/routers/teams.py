@@ -48,6 +48,18 @@ async def team_catalog(svc: FootballService = Depends(get_football_service)) -> 
         raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc
 
 
+@router.get("/catalog/{team_id}/squad", status_code=status.HTTP_200_OK)
+async def catalog_squad(team_id: int, svc: FootballService = Depends(get_football_service)) -> list[dict[str, Any]]:
+    """Players of a catalogue club, so new users can pick players to follow at signup.
+
+    Public, limited to catalogue clubs and cached for 24 hours.
+    """
+    try:
+        return await svc.catalog_squad(team_id)
+    except ProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc
+
+
 @router.get("/{team_id}", response_model=Team, status_code=status.HTTP_200_OK)
 async def get_team_by_id(team_id: int) -> Team:
     """Fetch a single team by ID from Supabase."""

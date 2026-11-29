@@ -18,6 +18,7 @@ from app.services.api_cache import ApiCache, CacheResult, ttl_seconds
 from app.services.providers import (
     FootballDataProvider,
     ProviderError,
+    ProviderNotFound,
     TheSportsDbProvider,
 )
 
@@ -535,6 +536,24 @@ class FootballService:
             if t.get("id") is not None
         ]
         return [row for _, row in clubs] + nationals
+
+    async def catalog_squad(self, team_id: int) -> list[dict[str, Any]]:
+        """Squad of a sign-up catalogue club (for suggesting players to follow).
+
+        Only clubs in the catalogue are served, so this public endpoint cannot be
+        used to page through the provider. Raises ProviderNotFound otherwise.
+        """
+        clubs = {row["id"] for row in await self.onboarding_catalog() if row["league"] != "International"}
+        if team_id not in clubs:
+            raise ProviderNotFound()
+        team = normalize_team((await self._fd(f"teams/{team_id}", ttl_seconds(hours=24))).payload)
+        order = {"GK": 0, "DEF": 1, "MID": 2, "ATT": 3}
+        players = [
+            {k: p[k] for k in ("id", "name", "position", "position_group", "nationality")}
+            for p in team["squad"]
+            if p.get("id") is not None
+        ]
+        return sorted(players, key=lambda p: (order.get(p["position_group"], 4), p["name"]))
 
     async def competition_matches(self, code: str) -> list[dict[str, Any]]:
         """All matches of a competition's current season, oldest first."""

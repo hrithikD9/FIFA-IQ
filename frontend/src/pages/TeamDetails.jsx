@@ -16,8 +16,9 @@ import {
     StaleNotice,
 } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
-import { fetchCompetitions, fetchStandings, fetchTeam, fetchTeamMatches } from '../services/footballApi'
+import { fetchStandings, fetchTeam, fetchTeamMatches } from '../services/footballApi'
 import { formatKickoff, formatMatchDate, ordinal, resultFor } from '../utils/football'
+import { useMyClub } from '../hooks/useMyClub'
 
 const TABS = [
     { value: 'overview', label: 'Overview' },
@@ -38,12 +39,11 @@ const GROUP_LABELS = { GK: 'Goalkeepers', DEF: 'Defenders', MID: 'Midfielders', 
 const GROUP_TONES = { GK: 'draw', DEF: 'accent', MID: 'win', ATT: 'momentum' }
 const GROUP_ORDER = ['GK', 'DEF', 'MID', 'ATT', null]
 
-/** /teams → the featured club. */
+/** /teams → the user's club (or the default featured club). */
 export const TeamsIndex = () => {
-    const { data, error, reload } = useApi('competitions', (signal) => fetchCompetitions(signal))
-    if (error) return <ErrorState error={error} onRetry={reload} />
-    if (!data) return <Skeleton className="h-72" />
-    return <Navigate to={`/teams/${data.featured_team_id}`} replace />
+    const { teamId } = useMyClub()
+    if (!teamId) return <Skeleton className="h-72" />
+    return <Navigate to={`/teams/${teamId}`} replace />
 }
 
 const StatTile = ({ label, value, caption, tone = 'text-white' }) => (
@@ -296,6 +296,7 @@ const TeamDetails = () => {
     const valid = /^\d+$/.test(rawId ?? '')
     const teamId = valid ? Number(rawId) : null
 
+    const myClub = useMyClub()
     const teamQuery = useApi(valid ? `team:${teamId}` : null, (signal) => fetchTeam(teamId, signal))
     const resultsQuery = useApi(valid ? `team-finished:${teamId}` : null, (signal) =>
         fetchTeamMatches(teamId, { status: 'finished', limit: 10 }, signal),
@@ -379,7 +380,9 @@ const TeamDetails = () => {
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
                     <div className="flex flex-wrap items-center gap-3">
                         <h1 className="font-display text-3xl font-bold text-white sm:text-[40px]">{team.name}</h1>
-                        {team.is_featured && <Pill tone="accent">Featured club</Pill>}
+                        {myClub.personal
+                            ? team.id === myClub.teamId && <Pill tone="accent">Your club</Pill>
+                            : team.is_featured && <Pill tone="accent">Featured club</Pill>}
                     </div>
                     <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-fi-text">
                         {facts.map((f) => (

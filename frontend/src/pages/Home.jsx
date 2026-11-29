@@ -31,7 +31,7 @@ const FEATURES = [
     {
         icon: Shirt,
         title: 'Teams and players',
-        text: 'Squads, league tables, form and top scorers, with player profiles and photos. FC Barcelona is the featured club.',
+        text: 'Squads, league tables, form and top scorers, with player profiles and photos. Your own club comes first.',
         to: '/teams',
     },
     {

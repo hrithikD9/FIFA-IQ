@@ -6,8 +6,9 @@ import ResultRow from '../components/football/ResultRow'
 import { Card, CrestBadge, EmptyState, ErrorState, FormChips, Pill, SectionHeader, Skeleton } from '../components/football/ui'
 import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
+import { useMyClub } from '../hooks/useMyClub'
 import { fetchMyPredictions } from '../services/dashboardApi'
-import { fetchCompetitions, fetchMatches, fetchTeamMatches } from '../services/footballApi'
+import { fetchMatches, fetchTeamMatches } from '../services/footballApi'
 import { addDays, resultFor, timeAgo, toIsoDate } from '../utils/football'
 
 const HISTORY_PREVIEW = 5
@@ -109,7 +110,30 @@ const PredictionHistory = ({ query }) => {
     )
 }
 
-const FeaturedClub = ({ teamId }) => {
+// League name (from the sign-up catalogue) -> football-data competition code.
+const LEAGUE_CODES = { 'Primera Division': 'PD', 'Premier League': 'PL', Bundesliga: 'BL1', 'Serie A': 'SA', 'Ligue 1': 'FL1' }
+const LEAGUE_NAMES = { PD: 'La Liga', PL: 'Premier League', BL1: 'Bundesliga', SA: 'Serie A', FL1: 'Ligue 1' }
+
+/** The user's national team, with a shortcut to predict their matches. */
+const MyNationalTeam = ({ nation }) =>
+    nation ? (
+        <Card className="flex items-center gap-4 p-5">
+            <CrestBadge team={{ name: nation.name, crest: nation.crest, tla: nation.tla }} size="lg" className="rounded-2xl" />
+            <div className="min-w-0 flex-1">
+                <Pill tone="opp">Your national team</Pill>
+                <p className="mt-1 truncate font-display text-xl font-semibold text-white">{nation.name}</p>
+            </div>
+            <Link
+                to="/predict"
+                state={{ home: nation.name }}
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-fi-border px-3 text-sm font-semibold text-white hover:border-fi-accent/50"
+            >
+                <Sparkles className="size-4 text-fi-accent" aria-hidden="true" /> Predict
+            </Link>
+        </Card>
+    ) : null
+
+const FeaturedClub = ({ teamId, label }) => {
     const results = useApi(teamId ? `team-finished:${teamId}` : null, (signal) =>
         fetchTeamMatches(teamId, { status: 'finished', limit: 10 }, signal),
     )
@@ -127,8 +151,8 @@ const FeaturedClub = ({ teamId }) => {
             <div className="flex items-center gap-3">
                 <CrestBadge team={team} size="lg" />
                 <div className="min-w-0">
-                    <Pill tone="accent">Featured club</Pill>
-                    <p className="mt-1 truncate font-display text-xl font-semibold text-white">{team?.name ?? 'Featured club'}</p>
+                    <Pill tone="accent">{label}</Pill>
+                    <p className="mt-1 truncate font-display text-xl font-semibold text-white">{team?.name ?? label}</p>
                 </div>
             </div>
             {results.error || fixtures.error ? (
@@ -216,13 +240,15 @@ const UserDashboard = () => {
     const today = toIsoDate(new Date())
 
     const predictions = useApi('my-predictions', (signal) => fetchMyPredictions(signal))
-    const competitions = useApi('competitions', (signal) => fetchCompetitions(signal))
-    const featuredTeamId = competitions.data?.featured_team_id
-    const upcoming = useApi(`dash-upcoming:${today}`, (signal) =>
-        fetchMatches({ dateFrom: today, dateTo: toIsoDate(addDays(new Date(), 6)), competitions: 'PD,CL,WC,EC' }, signal),
+    const myClub = useMyClub()
+    const featuredTeamId = myClub.teamId
+    // Fixtures and results follow the user's own league (La Liga by default).
+    const league = LEAGUE_CODES[user?.favoriteClub?.league] ?? 'PD'
+    const upcoming = useApi(`dash-upcoming:${today}:${league}`, (signal) =>
+        fetchMatches({ dateFrom: today, dateTo: toIsoDate(addDays(new Date(), 6)), competitions: `${league},CL,WC,EC` }, signal),
     )
-    const recentResults = useApi(`dash-results:${today}`, (signal) =>
-        fetchMatches({ dateFrom: toIsoDate(addDays(new Date(), -3)), dateTo: today, status: 'finished', competitions: 'PD,CL,PL' }, signal),
+    const recentResults = useApi(`dash-results:${today}:${league}`, (signal) =>
+        fetchMatches({ dateFrom: toIsoDate(addDays(new Date(), -3)), dateTo: today, status: 'finished', competitions: `${league},CL` }, signal),
     )
 
     const stats = useMemo(() => {
@@ -288,20 +314,23 @@ const UserDashboard = () => {
                 <div className="min-w-0">
                     <PredictionHistory query={predictions} />
                 </div>
-                {featuredTeamId ? <FeaturedClub teamId={featuredTeamId} /> : <Skeleton className="h-80" />}
+                <div className="flex flex-col gap-6">
+                    {featuredTeamId ? <FeaturedClub teamId={featuredTeamId} label={myClub.label} /> : <Skeleton className="h-80" />}
+                    <MyNationalTeam nation={user?.favoriteNation} />
+                </div>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <MatchListCard
                     title="Upcoming fixtures"
-                    subtitle="La Liga, Champions League & international · next 7 days"
+                    subtitle={`${LEAGUE_NAMES[league]}, Champions League & international · next 7 days`}
                     query={upcoming}
                     link="/fixtures"
                     empty="No fixtures in these competitions this week."
                 />
                 <MatchListCard
                     title="Recent results"
-                    subtitle="La Liga, Champions League & Premier League · last 3 days"
+                    subtitle={`${LEAGUE_NAMES[league]} & Champions League · last 3 days`}
                     query={recentResults}
                     link="/results"
                     empty="No results in the last few days."
@@ -333,7 +362,7 @@ const UserDashboard = () => {
                         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-fi-accent/10 text-fi-accent">
                             <Users className="size-5" aria-hidden="true" />
                         </span>
-                        <span className="font-semibold text-white">FC Barcelona squad</span>
+                        <span className="font-semibold text-white">{myClub.name ?? 'Featured club'} squad</span>
                         <span className="ml-auto text-sm text-fi-link">Browse players →</span>
                     </Link>
                 )}
