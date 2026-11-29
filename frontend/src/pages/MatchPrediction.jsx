@@ -4,10 +4,19 @@ import { FlaskConical, Info } from 'lucide-react'
 import MatchupBuilder from '../components/prediction/MatchupBuilder'
 import PredictionResult, { PredictionSkeleton } from '../components/prediction/PredictionResult'
 import { Card, ErrorState, Pill, Skeleton } from '../components/football/ui'
+import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
 import { useInView } from '../hooks/useInView'
 import { computePrediction, fetchModel, savePrediction } from '../services/predictionApi'
 import { formatLongDate } from '../utils/football'
+
+// football-data.org spellings -> model (results dataset) spellings.
+const NAME_ALIASES = {
+    'bosnia-herzegovina': 'bosnia and herzegovina',
+    'cape verde islands': 'cape verde',
+    'congo dr': 'dr congo',
+    czechia: 'czech republic',
+}
 
 // Below the fold: its code and data load only when scrolled near.
 const ModelCheck = lazy(() => import('../components/prediction/ModelCheck'))
@@ -41,13 +50,19 @@ const ModelBadge = ({ model }) =>
 
 const MatchPrediction = () => {
     const location = useLocation()
+    const { user } = useAuth()
     // Prefill from "Predict with AI" links: { home, away, externalMatchId, neutral, competition, utcDate }.
     const incoming = location.state ?? {}
     const modelQuery = useApi('prediction-model', (signal) => fetchModel(signal))
     const teams = modelQuery.data?.teams ?? []
-    const known = (name) => teams.find((t) => t.toLowerCase() === (name ?? '').toLowerCase())
+    const known = (name) => {
+        const key = (name ?? '').toLowerCase()
+        const target = NAME_ALIASES[key] ?? key
+        return teams.find((t) => t.toLowerCase() === target)
+    }
 
-    const [home, setHome] = useState(incoming.home ?? '')
+    // Without a fixture link, start from the user's own national team.
+    const [home, setHome] = useState(incoming.home ?? user?.favoriteNation?.name ?? '')
     const [away, setAway] = useState(incoming.away ?? '')
     const [neutral, setNeutral] = useState(Boolean(incoming.neutral))
     const [matchType, setMatchType] = useState(incoming.matchType ?? 'friendly')

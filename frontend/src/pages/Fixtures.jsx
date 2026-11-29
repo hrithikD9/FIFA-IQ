@@ -23,8 +23,10 @@ import {
     userTimeZone,
     utcOffsetLabel,
 } from '../utils/football'
+import { useMyClub } from '../hooks/useMyClub'
 
-// Featured club's competitions first, then international, then the rest.
+// La Liga and the Champions League first, then international, then the rest
+// (the user's own club is always listed first within its competition).
 const COMPETITION_ORDER = ['PD', 'CL', 'WC', 'EC', 'PL', 'BL1', 'SA', 'FL1']
 
 // Must match WARM_STANDINGS in backend/app/services/warmup.py.
@@ -165,7 +167,8 @@ const Fixtures = () => {
     }
 
     const competitionsQuery = useApi('competitions', (signal) => fetchCompetitions(signal))
-    const featuredTeamId = competitionsQuery.data?.featured_team_id
+    const myClub = useMyClub()
+    const featuredTeamId = myClub.teamId
 
     // Fetch one day either side and filter by *local* date, so late-evening
     // UTC kick-offs land on the right day for the viewer.
@@ -365,7 +368,13 @@ const Fixtures = () => {
                             {regular.length > 0 && (
                                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                                     {regular.map((m) => (
-                                        <MatchCard key={m.id} match={m} standings={standings} featuredTeamId={featuredTeamId} />
+                                        <MatchCard
+                                            key={m.id}
+                                            match={m}
+                                            standings={standings}
+                                            featuredTeamId={featuredTeamId}
+                                            featuredLabel={myClub.label}
+                                        />
                                     ))}
                                 </div>
                             )}

@@ -13,7 +13,8 @@ import {
     StaleNotice,
 } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
-import { fetchCompetitions, fetchScorers } from '../services/footballApi'
+import { fetchScorers } from '../services/footballApi'
+import { useMyClub } from '../hooks/useMyClub'
 
 // Same `limit` as the backend's player-stats lookup, so both share one cached
 // provider response.
@@ -31,8 +32,8 @@ const LEAGUES = [
 
 const Players = () => {
     const [code, setCode] = useState('PD')
-    const competitions = useApi('competitions', (signal) => fetchCompetitions(signal))
-    const featuredTeamId = competitions.data?.featured_team_id
+    const myClub = useMyClub()
+    const featuredTeamId = myClub.teamId
     const { data, error, loading, reload } = useApi(`scorers:${code}`, (signal) => fetchScorers(code, SCORERS_LIMIT, signal))
     const scorers = (data?.scorers ?? []).slice(0, SHOWN)
 
@@ -52,7 +53,7 @@ const Players = () => {
                         to={`/teams/${featuredTeamId}?tab=squad`}
                         className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-fi-border bg-fi-surface px-4 text-sm font-semibold text-white hover:border-fi-accent/50"
                     >
-                        <Users className="size-4 text-fi-accent" aria-hidden="true" /> FC Barcelona squad
+                        <Users className="size-4 text-fi-accent" aria-hidden="true" /> {myClub.name ?? 'Featured club'} squad
                     </Link>
                 )}
             </header>

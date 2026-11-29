@@ -48,7 +48,7 @@ const Centre = ({ match }) => {
 }
 
 /** Fixture / result card used on Fixtures and Results pages. */
-const MatchCard = ({ match, standings, featuredTeamId }) => {
+const MatchCard = ({ match, standings, featuredTeamId, featuredLabel = 'Featured club' }) => {
     const home = match.home_team
     const away = match.away_team
     const featured = featuredTeamId != null && (home?.id === featuredTeamId || away?.id === featuredTeamId)
@@ -64,7 +64,7 @@ const MatchCard = ({ match, standings, featuredTeamId }) => {
         <Card className={`flex flex-col gap-4 p-5 ${featured ? 'border-fi-accent/40' : ''}`}>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                 {featured ? (
-                    <Pill tone="accent">Featured club</Pill>
+                    <Pill tone="accent">{featuredLabel}</Pill>
                 ) : (
                     <Pill tone={STATUS_TONES[match.status]} dot={match.status === 'live'}>
                         {STATUS_LABELS[match.status]}

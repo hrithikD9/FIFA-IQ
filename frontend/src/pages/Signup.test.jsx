@@ -1,0 +1,105 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { describe, expect, it, vi } from 'vitest'
+import { AuthContextObject } from '../context/useAuth'
+import Signup from './Signup'
+
+vi.mock('../services/publicApi', () => ({ fetchModelSummary: vi.fn(() => new Promise(() => {})) }))
+vi.mock('../services/teamApi', () => ({
+    fetchTeams: vi.fn(async () => [
+        { id: 81, name: 'FC Barcelona', short_name: 'Barça', tla: 'FCB', league: 'Primera Division', logo_url: 'https://c/81.png', flag_url: null },
+        { id: 86, name: 'Real Madrid CF', short_name: 'Real Madrid', tla: 'RMA', league: 'Primera Division', logo_url: 'https://c/86.png', flag_url: null },
+        { id: 760, name: 'Spain', short_name: 'Spain', tla: 'ESP', league: 'International', logo_url: null, flag_url: 'https://c/760.svg' },
+    ]),
+    fetchCatalogSquad: vi.fn(async () => [
+        { id: 37428, name: 'Raphinha', position: 'Offence', position_group: 'ATT', nationality: 'Brazil' },
+    ]),
+}))
+
+const renderSignup = (signUp) =>
+    render(
+        <AuthContextObject.Provider value={{ signUp, signInWithGoogle: vi.fn() }}>
+            <MemoryRouter initialEntries={['/signup']}>
+                <Routes>
+                    <Route path="/signup" element={<Signup />} />
+                    <Route path="/dashboard" element={<p>dashboard page</p>} />
+                </Routes>
+            </MemoryRouter>
+        </AuthContextObject.Provider>,
+    )
+
+const completeAccount = async () => {
+    await userEvent.type(screen.getByLabelText('Full name'), 'Hrithik Dev')
+    await userEvent.type(screen.getByLabelText('Email'), 'Fan@Club.com')
+    await userEvent.type(screen.getByLabelText('Password'), 'Barca2026!')
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'Barca2026!')
+    await userEvent.click(screen.getByRole('button', { name: /continue/i }))
+}
+
+const walkToPlayers = async () => {
+    await completeAccount()
+    await userEvent.click(await screen.findByRole('button', { name: /featured club.*fc barcelona/i }))
+    await userEvent.click(screen.getByRole('button', { name: /continue/i }))
+    await userEvent.click(screen.getByRole('radio', { name: /spain/i }))
+    await userEvent.click(screen.getByRole('button', { name: /continue/i }))
+}
+
+describe('Signup wizard', () => {
+    it('validates the account step before moving on', async () => {
+        renderSignup(vi.fn())
+        await userEvent.click(screen.getByRole('button', { name: /continue/i }))
+        expect(screen.getByText('Enter your name.')).toBeTruthy()
+        expect(screen.getByText('Create your account')).toBeTruthy()
+    })
+
+    it('features the club first and requires a club and a national team', async () => {
+        renderSignup(vi.fn())
+        await completeAccount()
+        expect(await screen.findByText('Featured club')).toBeTruthy()
+        const next = () => screen.getByRole('button', { name: /continue/i })
+        expect(next().disabled).toBe(true) // no club yet
+        await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Clubs' })).getByRole('radio', { name: /real madrid/i }))
+        expect(next().disabled).toBe(false)
+        await userEvent.click(next())
+        expect(screen.getByText('Choose your national team')).toBeTruthy()
+        expect(next().disabled).toBe(true) // no national team yet
+    })
+
+    it('creates the account last, with favourites stored on it, then opens the dashboard', async () => {
+        const signUp = vi.fn().mockResolvedValue({ data: { session: {}, user: { identities: [{}] } }, error: null })
+        renderSignup(signUp)
+        await walkToPlayers()
+        await userEvent.click(await screen.findByRole('button', { name: /raphinha/i }))
+        expect(signUp).not.toHaveBeenCalled()
+        await userEvent.click(screen.getByRole('button', { name: /create account/i }))
+
+        expect(signUp).toHaveBeenCalledOnce()
+        const args = signUp.mock.calls[0][0]
+        expect(args).toMatchObject({ email: 'fan@club.com', password: 'Barca2026!', fullName: 'Hrithik Dev' })
+        expect(args.metadata.favorites.club).toMatchObject({ id: 81, name: 'FC Barcelona', crest: 'https://c/81.png' })
+        expect(args.metadata.favorites.national_team).toMatchObject({ id: 760, name: 'Spain', crest: 'https://c/760.svg' })
+        expect(args.metadata.favorites.players).toEqual([{ id: 37428, name: 'Raphinha', position_group: 'ATT', team_id: 81 }])
+        expect(await screen.findByText('dashboard page')).toBeTruthy()
+    })
+
+    it('asks to confirm the email when there is no session yet', async () => {
+        const signUp = vi.fn().mockResolvedValue({ data: { session: null, user: { identities: [{}] } }, error: null })
+        renderSignup(signUp)
+        await walkToPlayers()
+        await userEvent.click(await screen.findByRole('button', { name: /skip and create account/i }))
+        expect(await screen.findByText('Confirm your email')).toBeTruthy()
+        expect(screen.getByText('fan@club.com')).toBeTruthy()
+    })
+
+    it('returns to the account step if the email is already registered', async () => {
+        const signUp = vi.fn().mockResolvedValue({ data: { session: null, user: { identities: [] } }, error: null })
+        renderSignup(signUp)
+        await walkToPlayers()
+        await userEvent.click(await screen.findByRole('button', { name: /skip and create account/i }))
+        expect((await screen.findByRole('alert')).textContent).toContain('already exists')
+        expect(screen.getByText('Create your account')).toBeTruthy()
+    })
+})
