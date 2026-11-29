@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import admin, football, predictions, teams
+from app.routers import admin, football, history, predictions, teams
 from app.services.football import close_football_service, get_football_service
 from app.services.warmup import warmup_enabled, warmup_loop
 
@@ -69,6 +69,7 @@ app.include_router(teams.router, prefix="/api/v1/teams", tags=["Teams"])
 app.include_router(predictions.router, prefix="/api/v1/predictions", tags=["Predictions"])
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])
 app.include_router(football.router, prefix="/api/v1/football", tags=["Football Data"])
+app.include_router(history.router, prefix="/api/v1/history", tags=["History"])
 
 
 @app.get("/")

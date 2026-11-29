@@ -36,8 +36,10 @@ export const toTeamPreference = (team) => ({
     logo_url: team.logo_url ?? null,
 })
 
+// Clubs (top five leagues, featured club first) and national teams for picking
+// favourites at signup. Public: new users choose before they have signed in.
 export async function fetchTeams({ signal } = {}) {
-    const response = await fetch(`${API_BASE_URL}/teams/`, { signal })
+    const response = await fetch(`${API_BASE_URL}/teams/catalog`, { signal })
     const data = await response.json().catch(() => null)
 
     if (!response.ok) {

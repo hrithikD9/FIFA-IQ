@@ -12,3 +12,5 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")
 os.environ.setdefault("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key")
+# Endpoint tests use the deterministic baseline; the DL model has its own tests.
+os.environ.setdefault("PREDICTION_MODEL", "baseline")

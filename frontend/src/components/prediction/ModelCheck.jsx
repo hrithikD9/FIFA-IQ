@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, Info, XCircle } from 'lucide-react'
 import ProbabilitySplit from '../football/ProbabilitySplit'
@@ -12,16 +12,19 @@ const OUTCOME_TEXT = { home: 'home win', draw: 'draw', away: 'away win' }
 /** The active model graded on the latest World Cup. Lazy-loaded by the prediction page. */
 const ModelCheck = () => {
     const { data, error, loading, reload } = useApi('model-check', (signal) => fetchModelCheck(signal))
+    const [showAll, setShowAll] = useState(false)
     if (error) return <ErrorState error={error} onRetry={reload} />
     if (loading && !data) return <Skeleton className="h-72" />
 
     const s = data.summary
+    // Newest first, so the knockout rounds lead.
+    const ordered = [...data.matches].sort((a, b) => b.match.utc_date.localeCompare(a.match.utc_date))
     const competition = data.competition?.name ?? 'World Cup'
     return (
         <Card className="flex flex-col gap-5 p-5 sm:p-6">
             <SectionHeader
                 title={`Model check: ${competition}`}
-                subtitle="The current model predicts each finished match from the teams alone, then is graded against the real result."
+                subtitle="The model predicts every finished match using only what was known before kick-off, then is graded against the real result (after extra time; a penalty shootout counts as a draw)."
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Inset className="flex flex-col gap-1 p-4">
@@ -48,7 +51,7 @@ const ModelCheck = () => {
 
             {data.matches.length > 0 && (
                 <div className="flex flex-col gap-2">
-                    {data.matches.map(({ match, prediction, grade }) => (
+                    {(showAll ? ordered : ordered.slice(0, 6)).map(({ match, prediction, grade }) => (
                         <Link
                             key={match.id}
                             to={`/results/${match.id}`}
@@ -79,14 +82,23 @@ const ModelCheck = () => {
                             </p>
                         </Link>
                     ))}
+                    {ordered.length > 6 && (
+                        <button
+                            type="button"
+                            onClick={() => setShowAll(!showAll)}
+                            className="self-start text-sm font-semibold text-fi-link hover:text-fi-accent-light"
+                        >
+                            {showAll ? 'Show fewer' : `Show all ${ordered.length} matches`}
+                        </button>
+                    )}
                 </div>
             )}
 
             <p className="flex gap-2 text-xs leading-relaxed text-fi-muted">
                 <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                The baseline formula only knows {data.coverage.evaluated ? 'a handful of' : 'a few'} national teams, so it
-                covers few matches. The deep-learning model in development will be judged on this same check across all{' '}
-                {data.coverage.finished} matches.
+                {data.model.kind === 'deep-learning'
+                    ? `The model was trained only on matches before the World Cup began, so none of these ${data.coverage.finished} results were seen in training.`
+                    : `The baseline formula only knows a few national teams, so it covers ${data.coverage.evaluated} of ${data.coverage.finished} matches.`}
             </p>
         </Card>
     )

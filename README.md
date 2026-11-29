@@ -6,11 +6,12 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 
 - **Fixtures, Results & Scorecards, Live Scores**: real data from football-data.org, with head-to-head records.
 - **Teams and Players**: club profiles, squads, league tables, top scorers and player profiles (photos and bios from TheSportsDB). FC Barcelona is the featured club.
-- **Match Prediction** (international matches only): home / draw / away probabilities. Predictions can be saved and are **graded automatically** against real results. A built-in **model check** grades the active model on the latest World Cup.
+- **Match Prediction** (international matches only): home / draw / away probabilities from a deep-learning model, with the reasons behind each forecast. Predictions can be saved and are **graded automatically** against real results. A built-in **model check** grades the model on the 2026 World Cup.
+- **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, model accuracy and external API health.
 
-> **Prediction model:** the active model is a *baseline rating formula* (`baseline-0.1`) that covers six national teams. A deep-learning model is in development and will replace it behind the same interface (`backend/app/services/predictor.py`).
+> **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it called **66.3%** of results (log loss 0.838, Brier 0.488), ahead of an Elo-only baseline (64.4%, Brier 0.501) and uniform guessing (Brier 0.667). Full report: `ml/reports/evaluation.md`.
 
 ## Project structure
 
@@ -19,6 +20,8 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 | `frontend/` | React 19 + Vite + Tailwind CSS single-page app |
 | `backend/` | FastAPI API (Python), Supabase for auth and data |
 | `backend/supabase_*.sql` | Database schema and migrations (run in the Supabase SQL editor) |
+| `backend/app/ml/` | Feature engine, served model (NumPy) and the results dataset |
+| `ml/` | Model training (PyTorch) and evaluation reports |
 | `backend/tests/` | Backend tests (pytest) |
 
 ## Setup
@@ -90,6 +93,23 @@ where email = '<your email>';
 
 Sign out and back in for it to take effect. Admins see `/admin`; regular users see `/dashboard`.
 
+## Prediction model
+
+The backend serves the trained model with NumPy only; PyTorch is needed just to train it.
+
+```bash
+cd ml
+python -m venv venv
+venv/bin/pip install numpy==2.5.5
+venv/bin/pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+venv/bin/python update_data.py   # optional: download the latest international results
+venv/bin/python train.py         # ~15 s on a laptop CPU
+```
+
+Training writes `backend/app/ml/artifacts/` (weights and metadata) and `ml/reports/evaluation.{md,json}`. Restart the backend afterwards. `PREDICTION_MODEL=baseline` in `backend/.env` switches back to the old formula for comparison.
+
+How leakage is avoided: features for a match use only matches **before** its date; the World Cup test set is excluded from training; and when predicting a match that has already been played (from a fixture link or the model check), the backend uses the local match date and real venue, so the result never feeds into the forecast.
+
 ## Tests and checks
 
 From the repository root:
@@ -97,7 +117,7 @@ From the repository root:
 ```bash
 npm run lint            # frontend ESLint
 npm run build           # frontend production build
-npm run test:frontend   # frontend unit tests (Vitest)
+npm run test:frontend   # frontend unit and component tests (Vitest + Testing Library)
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 

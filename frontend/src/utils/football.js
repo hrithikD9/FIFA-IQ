@@ -139,6 +139,9 @@ export const timeAgo = (iso, now = new Date()) => {
 /** 0.4234 -> "42%" */
 export const pct0 = (p) => `${Math.round((Number(p) || 0) * 100)}%`
 
+// Competition code -> prediction match type (see backend MatchType).
+export const COMPETITION_MATCH_TYPES = { WC: 'world_cup', EC: 'tournament' }
+
 /**
  * Router state for "Predict with AI" links. International tournament matches
  * are treated as neutral-venue by default (the user can untick it).
@@ -152,4 +155,5 @@ export const predictionState = (match) => ({
     utcDate: match.utc_date,
     homeCrest: match.home_team?.crest ?? null,
     awayCrest: match.away_team?.crest ?? null,
+    matchType: COMPETITION_MATCH_TYPES[match.competition?.code] ?? 'friendly',
 })

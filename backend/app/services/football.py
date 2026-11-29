@@ -26,6 +26,8 @@ logger = logging.getLogger(__name__)
 # Competitions available on the football-data.org free tier.
 INTERNATIONAL_COMPETITIONS = {"WC", "EC"}
 FEATURED_TEAM_ID = int(os.getenv("FEATURED_TEAM_ID", "81"))  # FC Barcelona
+# Leagues whose clubs are offered as favourites at signup.
+CATALOG_LEAGUES = ("PD", "PL", "BL1", "SA", "FL1")
 
 STATUS_MAP = {
     "SCHEDULED": "scheduled",
@@ -101,10 +103,48 @@ def _competition_ref(comp: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
-def normalize_match(m: dict[str, Any]) -> dict[str, Any]:
-    score = m.get("score") or {}
+_SIDE = {"HOME_TEAM": "home", "AWAY_TEAM": "away", "DRAW": "draw"}
+
+
+def _normalize_score(score: dict[str, Any]) -> dict[str, Any]:
+    """Goals exclude penalty kicks. football-data's fullTime adds shootout kicks to
+    the score (a 1-1 won 4-3 on penalties is reported as 5-4), so for shootouts the
+    score is rebuilt from regular + extra time and the shootout is kept separately.
+    `winner` is the match result after 90/120 minutes (a shootout game is a draw);
+    `advanced` says who went through when a knockout tie needed extra time or penalties."""
     full = score.get("fullTime") or {}
     half = score.get("halfTime") or {}
+    duration = score.get("duration")
+    provider_winner = _SIDE.get(score.get("winner") or "")
+    home, away = full.get("home"), full.get("away")
+    penalties = None
+    winner = provider_winner
+
+    if duration == "PENALTY_SHOOTOUT":
+        regular = score.get("regularTime") or {}
+        extra = score.get("extraTime") or {}
+        pens = score.get("penalties") or {}
+        if regular.get("home") is not None and regular.get("away") is not None:
+            home = regular["home"] + (extra.get("home") or 0)
+            away = regular["away"] + (extra.get("away") or 0)
+        elif pens.get("home") is not None and home is not None:
+            home, away = home - pens["home"], away - pens["away"]
+        penalties = {"home": pens.get("home"), "away": pens.get("away")}
+        winner = "draw" if provider_winner else None
+
+    return {
+        "home": home,
+        "away": away,
+        "half_time": {"home": half.get("home"), "away": half.get("away")},
+        "winner": winner,
+        "duration": duration,
+        "penalties": penalties,
+        "advanced": provider_winner if duration in ("EXTRA_TIME", "PENALTY_SHOOTOUT") else None,
+    }
+
+
+def normalize_match(m: dict[str, Any]) -> dict[str, Any]:
+    score = m.get("score") or {}
     referee = next(
         (r.get("name") for r in m.get("referees") or [] if r.get("type") == "REFEREE"),
         None,
@@ -123,13 +163,7 @@ def normalize_match(m: dict[str, Any]) -> dict[str, Any]:
         "is_international": bool(competition and competition["is_international"]),
         "home_team": _team_ref(m.get("homeTeam")),
         "away_team": _team_ref(m.get("awayTeam")),
-        "score": {
-            "home": full.get("home"),
-            "away": full.get("away"),
-            "half_time": {"home": half.get("home"), "away": half.get("away")},
-            "winner": {"HOME_TEAM": "home", "AWAY_TEAM": "away", "DRAW": "draw"}.get(score.get("winner") or ""),
-            "duration": score.get("duration"),
-        },
+        "score": _normalize_score(score),
         "referee": referee,
         # Present for in-play matches on plans that expose it; otherwise None.
         "minute": m.get("minute"),
@@ -445,8 +479,62 @@ class FootballService:
                 continue
             for t in res.payload.get("teams") or []:
                 if t.get("name"):
-                    teams[t["name"].strip().lower()] = {"name": t["name"], "tla": t.get("tla"), "crest": t.get("crest")}
+                    teams[t["name"].strip().lower()] = {
+                        "id": t.get("id"),
+                        "name": t["name"],
+                        "tla": t.get("tla"),
+                        "crest": t.get("crest"),
+                    }
         return teams
+
+    async def onboarding_catalog(self) -> list[dict[str, Any]]:
+        """Clubs from the top five leagues plus national teams, for picking favourites.
+
+        Rows are shaped like the legacy teams table (id, name, league, flag_url,
+        logo_url) so the signup page can use them directly. Clubs are ordered
+        featured club first, then by league and name; national teams follow.
+        A league that fails to load is skipped.
+        """
+        clubs: list[tuple[int, dict[str, Any]]] = []
+        for order, code in enumerate(CATALOG_LEAGUES):
+            try:
+                res = await self._fd(f"competitions/{code}/teams", ttl_seconds(hours=24))
+            except ProviderError as exc:
+                logger.info("Catalog clubs for %s unavailable: %s", code, type(exc).__name__)
+                continue
+            league = (res.payload.get("competition") or {}).get("name") or code
+            for t in res.payload.get("teams") or []:
+                if t.get("id") is None or not t.get("name"):
+                    continue
+                clubs.append(
+                    (
+                        order,
+                        {
+                            "id": t["id"],
+                            "name": t["name"],
+                            "short_name": t.get("shortName"),
+                            "tla": t.get("tla"),
+                            "league": league,
+                            "flag_url": None,
+                            "logo_url": t.get("crest"),
+                        },
+                    )
+                )
+        clubs.sort(key=lambda item: (item[1]["id"] != FEATURED_TEAM_ID, item[0], item[1]["name"]))
+        nationals = [
+            {
+                "id": t["id"],
+                "name": t["name"],
+                "short_name": t["name"],
+                "tla": t["tla"],
+                "league": "International",
+                "flag_url": t["crest"],
+                "logo_url": None,
+            }
+            for t in sorted((await self.national_teams()).values(), key=lambda t: t["name"])
+            if t.get("id") is not None
+        ]
+        return [row for _, row in clubs] + nationals
 
     async def competition_matches(self, code: str) -> list[dict[str, Any]]:
         """All matches of a competition's current season, oldest first."""

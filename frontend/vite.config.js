@@ -5,6 +5,11 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
   ],
+  test: {
+    // Component tests opt into a DOM with `// @vitest-environment jsdom`.
+    environment: 'node',
+    setupFiles: ['./src/test/setup.js'],
+  },
   build: {
     rollupOptions: {
       output: {

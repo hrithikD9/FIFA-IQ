@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import datetime, timezone
 from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -16,7 +17,6 @@ from app.models.prediction import (
     PredictionSaveRequest,
 )
 from app.models.team import Team
-from app.services.analytics import calculate_match_probabilities, underdog_insight_generator
 from app.services.football import get_football_service
 from app.services.grading import grade, summarize
 from app.services.predictor import BASELINE_TEAM_METRICS, UnsupportedTeamError, get_predictor
@@ -25,8 +25,8 @@ from app.services.providers import ProviderError
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-# Team rows created on save carry the baseline model's ratings, so the legacy
-# /generate endpoint (which reads teams.xg_avg) stays consistent with /compute.
+# Team rows created on save carry the baseline ratings in their xg_avg /
+# possession_avg columns (kept for the admin teams view).
 INTERNATIONAL_TEAM_METRICS: dict[str, dict[str, Any]] = {
     key: {"league": "International", "xg_avg": m["xg_avg"], "possession_avg": m["possession_avg"]}
     for key, m in BASELINE_TEAM_METRICS.items()
@@ -40,13 +40,6 @@ def _metrics_for(name: str) -> dict[str, Any] | None:
 def _needs_metrics(team: Team) -> bool:
     """True when a team row has no usable analytics signal (freshly created placeholder)."""
     return (team.xg_avg or 0) <= 0 or (team.possession_avg or 0) <= 0
-
-
-def _apply_fallback_metrics(name: str, team: Team) -> Team:
-    metrics = _metrics_for(name)
-    if metrics and _needs_metrics(team):
-        return team.model_copy(update=metrics)
-    return team
 
 
 def _validate_team(payload: dict[str, Any]) -> Team:
@@ -158,80 +151,6 @@ async def get_prediction_history(
         ) from exc
 
 
-@router.post("/generate/{match_id}", response_model=Prediction, status_code=status.HTTP_201_CREATED)
-async def generate_prediction(
-    match_id: int,
-    current_user: dict[str, Any] = Depends(get_current_user),
-) -> Prediction:
-    """Generate a prediction for a match and persist it to Supabase."""
-    try:
-        logger.info(f"Generating prediction for match_id: {match_id}")
-        match_res = supabase.table("matches").select("*").eq("id", match_id).execute()
-
-        if not match_res.data:
-            raise HTTPException(status_code=404, detail=f"Match ID {match_id} not found in matches table.")
-
-        match_rows = cast(list[dict[str, Any]], match_res.data)
-        match_data = match_rows[0]
-        match = _validate_match(match_data)
-
-        home_team_res = supabase.table("teams").select("*").eq("id", match_data["home_team_id"]).execute()
-        away_team_res = supabase.table("teams").select("*").eq("id", match_data["away_team_id"]).execute()
-
-        home_team_data = cast(dict[str, Any] | None, (home_team_res.data or [None])[0])
-        away_team_data = cast(dict[str, Any] | None, (away_team_res.data or [None])[0])
-
-        if not home_team_data:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Home team with id {match.home_team_id} not found.",
-            )
-
-        if not away_team_data:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Away team with id {match.away_team_id} not found.",
-            )
-
-        home_team = _validate_team(home_team_data)
-        away_team = _validate_team(away_team_data)
-
-        probabilities = calculate_match_probabilities(home_team, away_team)
-        insight = underdog_insight_generator(
-            home_team,
-            away_team,
-            probabilities["home_win"],
-            probabilities["away_win"],
-        )
-
-        payload = {
-            "match_id": match.id,
-            "user_id": current_user["id"],
-            "win_prob_home": probabilities["home_win"],
-            "win_prob_away": probabilities["away_win"],
-            "draw_prob": probabilities["draw"],
-            "underdog_insight": insight,
-        }
-
-        prediction_response = (
-            supabase.table("predictions")
-            .upsert(payload, on_conflict="user_id,match_id")
-            .execute()
-        )
-
-        prediction_data = cast(dict[str, Any], (prediction_response.data or [payload])[0])
-        logger.info(f"Prediction generated successfully for match_id: {match_id}")
-        return _validate_prediction(prediction_data)
-    except HTTPException:
-        raise
-    except Exception as exc:
-        logger.error(f"Predictions Router Error: {exc}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Something went wrong on the server. Please try again.",
-        ) from exc
-
-
 def _fetch_or_create_team(name: str) -> Team:
     """Return an existing team by name (case-insensitive), creating a minimal record if absent.
 
@@ -322,6 +241,74 @@ def _same_team(home: str, away: str) -> None:
         )
 
 
+def _as_of(home: str, away: str, kickoff: datetime | None) -> Any:
+    """Cut-off date for the model's inputs. None means "now" (latest data). For a
+    fixture that has already kicked off, the day of the match, so the forecast only
+    uses what was known beforehand."""
+    if kickoff is None:
+        return None
+    kickoff = kickoff if kickoff.tzinfo else kickoff.replace(tzinfo=timezone.utc)
+    if kickoff > datetime.now(timezone.utc):
+        return None
+    context = getattr(get_predictor(), "fixture_context", None)
+    return context(home, away, kickoff)[0] if context else kickoff.date()
+
+
+def _predict(request: Any) -> dict[str, Any]:
+    return get_predictor().predict(
+        request.home_team,
+        request.away_team,
+        neutral=request.neutral,
+        match_type=request.match_type,
+        as_of=_as_of(request.home_team, request.away_team, request.kickoff_utc),
+    )
+
+
+@router.get("/summary", status_code=status.HTTP_200_OK)
+async def model_summary() -> dict[str, Any]:
+    """Public model card for the homepage: the active model, how it was tested and
+    one worked example (the latest World Cup final, predicted from pre-match data).
+    Local only: no external API calls."""
+    predictor = get_predictor()
+    meta = getattr(predictor, "meta", None)
+    summary: dict[str, Any] = {"model": predictor.info.__dict__, "teams": len(predictor.supported_teams())}
+    if not meta:
+        return summary
+    summary["evaluation"] = {
+        "test": "2026 FIFA World Cup (104 matches, none used in training)",
+        "training_cutoff": meta["training_cutoff"],
+        "data_last_match": meta["data_last_match"],
+        "metrics": meta["metrics"]["test_world_cup_2026"],
+    }
+    final = next(
+        (m for m in reversed(predictor.engine.matches) if m.tournament == "FIFA World Cup" and m.day.year == 2026),
+        None,
+    )
+    if final:
+        p = predictor.predict(final.home, final.away, neutral=final.neutral, as_of=final.day, match_type="world_cup")
+        summary["example"] = {
+            "title": "2026 FIFA World Cup final",
+            "date": final.day.isoformat(),
+            "home_team": final.home,
+            "away_team": final.away,
+            "prediction": {"home": p["home_win"], "draw": p["draw"], "away": p["away_win"]},
+            "result": {"home": final.home_goals, "away": final.away_goals},
+            "factors": p["factors"],
+            "flags": await _flags([final.home, final.away]),
+        }
+    summary["evaluation"]["dataset_matches"] = len(predictor.engine.matches)
+    return summary
+
+
+async def _flags(names: list[str]) -> dict[str, str]:
+    """Flag URLs from the cached national-team directory; empty if unavailable."""
+    try:
+        directory = await get_football_service().national_teams()
+    except ProviderError:
+        return {}
+    return {n: directory[n.lower()]["crest"] for n in names if n.lower() in directory and directory[n.lower()].get("crest")}
+
+
 @router.get("/model", status_code=status.HTTP_200_OK)
 async def get_model_info(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     """The active model, the teams it can predict, and each team's code and flag."""
@@ -331,11 +318,12 @@ async def get_model_info(current_user: dict[str, Any] = Depends(get_current_user
         directory = await get_football_service().national_teams()
     except ProviderError:
         directory = {}
-    team_info = {
-        name: {"tla": d.get("tla"), "crest": d.get("crest")}
-        for name in teams
-        if (d := directory.get(name.lower()))
-    }
+    aliases_for = getattr(predictor, "aliases_for", lambda _name: [])
+    team_info = {}
+    for name in teams:
+        entry = next((directory[k] for k in [name.lower(), *aliases_for(name)] if k in directory), None)
+        if entry:
+            team_info[name] = {"tla": entry.get("tla"), "crest": entry.get("crest")}
     return {"model": predictor.info.__dict__, "teams": teams, "team_info": team_info}
 
 
@@ -347,7 +335,7 @@ async def compute_prediction(
     """Compute outcome probabilities for two teams. Writes nothing to the database."""
     _same_team(request.home_team, request.away_team)
     try:
-        result = get_predictor().predict(request.home_team, request.away_team, neutral=request.neutral)
+        result = _predict(request)
     except UnsupportedTeamError as exc:
         raise _unsupported(exc) from exc
 
@@ -359,6 +347,9 @@ async def compute_prediction(
         draw_prob=result["draw"],
         underdog_insight=result["insight"],
         neutral=result["neutral"],
+        match_type=result.get("match_type"),
+        as_of=result.get("as_of"),
+        factors=result.get("factors"),
         model=result["model"],
     )
 
@@ -376,7 +367,7 @@ async def save_prediction(
     """
     _same_team(request.home_team, request.away_team)
     try:
-        result = get_predictor().predict(request.home_team, request.away_team, neutral=request.neutral)
+        result = _predict(request)
     except UnsupportedTeamError as exc:
         raise _unsupported(exc) from exc
 
@@ -435,6 +426,7 @@ async def _grade_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any] | None]
 
 # Competition used for the model check: the most recent tournament on the free data plan.
 MODEL_CHECK_COMPETITION = "WC"
+COMPETITION_MATCH_TYPES = {"WC": "world_cup", "EC": "tournament"}
 
 
 @router.get("/model-check", status_code=status.HTTP_200_OK)
@@ -442,8 +434,8 @@ async def model_check(current_user: dict[str, Any] = Depends(get_current_user)) 
     """Run the current model over every finished match of the latest World Cup it can
     predict, and grade each prediction against the real result.
 
-    Tournament matches are played at neutral venues. Only the teams playing are
-    used as input; results are never shown to the model.
+    Each match is predicted as of its kick-off date (features use only earlier
+    matches) with its real venue; the result itself is never an input.
     """
     predictor = get_predictor()
     try:
@@ -457,7 +449,15 @@ async def model_check(current_user: dict[str, Any] = Depends(get_current_user)) 
         home, away = m["home_team"]["name"], m["away_team"]["name"]
         if not (predictor.supports(home) and predictor.supports(away)):
             continue
-        p = predictor.predict(home, away, neutral=True)
+        context = getattr(predictor, "fixture_context", None)
+        as_of, neutral, reversed_ = context(home, away, m["utc_date"]) if context else (m["utc_date"], True, False)
+        kind = COMPETITION_MATCH_TYPES.get((m.get("competition") or {}).get("code"), "tournament")
+        if reversed_:
+            # The listed away side was actually at home: predict from its side, map back.
+            q = predictor.predict(away, home, neutral=neutral, as_of=as_of, match_type=kind)
+            p = {"home_win": q["away_win"], "draw": q["draw"], "away_win": q["home_win"]}
+        else:
+            p = predictor.predict(home, away, neutral=neutral, as_of=as_of, match_type=kind)
         evaluated.append(
             {
                 "match": m,

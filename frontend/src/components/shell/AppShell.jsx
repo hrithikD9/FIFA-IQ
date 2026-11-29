@@ -37,7 +37,7 @@ function useLiveCount() {
 }
 
 const Sidebar = ({ liveCount, isAdmin }) => (
-    <aside className="border-b border-fi-border px-4 py-4 lg:sticky lg:top-[77px] lg:h-[calc(100vh-77px)] lg:w-60 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-4 lg:py-6">
+    <aside className="border-b border-fi-border px-4 py-4 lg:sticky lg:top-[77px] lg:h-[calc(100vh-77px)] lg:w-60 lg:shrink-0 lg:overflow-y-auto lg:[scrollbar-color:#232838_transparent] lg:[scrollbar-width:thin] lg:border-r lg:border-b-0 lg:px-4 lg:py-6">
         <div className="hidden items-center gap-3 px-2 lg:flex">
             <span className="grid size-10 place-items-center rounded-xl bg-fi-accent font-display text-sm font-bold text-[#11152A]">
                 TP

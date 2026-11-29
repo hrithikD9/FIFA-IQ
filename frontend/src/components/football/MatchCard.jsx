@@ -39,6 +39,7 @@ const Centre = ({ match }) => {
                 <p className="mt-1 text-xs text-fi-muted">
                     {status === 'finished' ? 'FT' : STATUS_LABELS[status]}
                     {score.half_time?.home != null && ` · HT ${score.half_time.home}–${score.half_time.away}`}
+                    {score.penalties && ` · Pens ${score.penalties.home}–${score.penalties.away}`}
                 </p>
             </div>
         )

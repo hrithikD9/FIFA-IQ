@@ -1,0 +1,191 @@
+"""Serve the trained deep-learning model with NumPy (no PyTorch at runtime).
+
+Weights and feature normalisation come from ml/train.py (artifacts/model.npz),
+features from the same FeatureEngine used in training.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from dataclasses import asdict
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from app.ml.features import MATCH_TYPES, FeatureEngine, load_matches
+from app.services.predictor import ModelInfo, UnsupportedTeamError
+
+BASE = Path(__file__).resolve().parent
+DATA = BASE / "data" / "results.csv"
+ARTIFACTS = BASE / "artifacts"
+
+# football-data.org name -> dataset name (where they differ).
+ALIASES = {
+    "bosnia-herzegovina": "Bosnia and Herzegovina",
+    "cape verde islands": "Cape Verde",
+    "congo dr": "DR Congo",
+    "czechia": "Czech Republic",
+}
+
+# Teams that played within this many years of the dataset's last match are predictable.
+ACTIVE_YEARS = 5
+
+
+def artifacts_available() -> bool:
+    return (ARTIFACTS / "model.npz").exists() and (ARTIFACTS / "meta.json").exists() and DATA.exists()
+
+
+def _as_date(value: Any) -> date | None:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    return datetime.fromisoformat(str(value).replace("Z", "+00:00")).date()
+
+
+class DeepLearningPredictor:
+    def __init__(self, data: Path = DATA, artifacts: Path = ARTIFACTS):
+        self.meta = json.loads((artifacts / "meta.json").read_text())
+        weights = np.load(artifacts / "model.npz")
+        self._mean, self._std = weights["mean"], weights["std"]
+        self._layers = []
+        i = 0
+        while f"W{i}" in weights:
+            self._layers.append((weights[f"W{i}"], weights[f"b{i}"]))
+            i += 1
+        self.engine = FeatureEngine(load_matches(data))
+        active_since = self.engine.last_day - timedelta(days=365 * ACTIVE_YEARS)
+        self._teams = self.engine.teams(active_since)
+        self._by_key = {t.lower(): t for t in self._teams}
+
+        test = self.meta["metrics"]["test_world_cup_2026"]["deep_learning"]
+        self.info = ModelInfo(
+            name="Deep learning model (MLP)",
+            version=self.meta["version"],
+            kind="deep-learning",
+            description=(
+                f"Neural network trained on international results up to {self.meta['training_cutoff']} using Elo ratings, "
+                f"form, head-to-head and venue. On the unseen 2026 World Cup it called {test['accuracy']:.0%} of results "
+                f"(Brier {test['brier']:.3f})."
+            ),
+        )
+
+    # -- team names -----------------------------------------------------------
+    def canonical_name(self, team: str) -> str | None:
+        key = team.strip().lower()
+        return self._by_key.get(ALIASES.get(key, key).lower())
+
+    def supports(self, team: str) -> bool:
+        return self.canonical_name(team) is not None
+
+    def supported_teams(self) -> list[str]:
+        return list(self._teams)
+
+    def aliases_for(self, team: str) -> list[str]:
+        """Other spellings of a dataset team name (for looking up flags)."""
+        return [k for k, v in ALIASES.items() if v == team]
+
+    def fixture_context(self, home: str, away: str, kickoff_utc: Any) -> tuple[date, bool, bool]:
+        """Local match date, venue and true home side for a past fixture given its UTC kick-off.
+
+        Returns (day, neutral, reversed). `reversed` is True when the dataset records
+        `away` as the side actually playing at home (e.g. a host nation listed second
+        by football-data), so home advantage belongs to `away`.
+
+        An evening kick-off in the Americas is already the next day in UTC; using
+        that date as the cut-off would let the match's own result into the features.
+        So the recorded (local) date is used when the match is in the dataset, else
+        the day before the UTC date (teams never play on consecutive days).
+        """
+        h, a, utc_day = self.canonical_name(home), self.canonical_name(away), _as_date(kickoff_utc)
+        for day in (utc_day, utc_day - timedelta(days=1)):
+            for m in self.engine.matches_on(day):
+                if {m.home, m.away} == {h, a}:
+                    return m.day, m.neutral, (not m.neutral and m.home == a)
+        return utc_day - timedelta(days=1), True, False
+
+    # -- inference --------------------------------------------------------------
+    def _forward(self, x: np.ndarray) -> np.ndarray:
+        h = (x - self._mean) / self._std
+        for i, (w, b) in enumerate(self._layers):
+            h = h @ w.T + b
+            if i < len(self._layers) - 1:
+                h = np.maximum(h, 0.0)
+        e = np.exp(h - h.max())
+        return e / e.sum()
+
+    def predict(
+        self,
+        home: str,
+        away: str,
+        neutral: bool = False,
+        as_of: Any = None,
+        match_type: str = "friendly",
+    ) -> dict[str, Any]:
+        h, a = self.canonical_name(home), self.canonical_name(away)
+        if not (h and a):
+            raise UnsupportedTeamError([t for t, c in ((home, h), (away, a)) if not c])
+        kind = match_type if match_type in MATCH_TYPES else "friendly"
+        day = _as_date(as_of) or (self.engine.last_day + timedelta(days=1))
+
+        x = np.asarray(self.engine.features(h, a, neutral, kind, day), dtype=np.float32)
+        p = self._forward(x)
+        if neutral:
+            # Neither side is "home" at a neutral venue: average with the swapped
+            # fixture (flipped back) so the order the teams are entered in doesn't matter.
+            mirrored = self._forward(np.asarray(self.engine.features(a, h, True, kind, day), dtype=np.float32))
+            p = (p + mirrored[::-1]) / 2
+        home_win, draw, away_win = (round(float(v), 4) for v in p)
+        draw = round(1 - home_win - away_win, 4)  # sum exactly to 1
+        factors = self.engine.describe(h, a, neutral, day)
+        return {
+            "home_team": h,
+            "away_team": a,
+            "home_win": home_win,
+            "draw": draw,
+            "away_win": away_win,
+            "insight": explain(h, a, home_win, away_win, factors),
+            "factors": factors,
+            "neutral": neutral,
+            "match_type": kind,
+            "as_of": day.isoformat(),
+            "model": asdict(self.info),
+        }
+
+
+def explain(home: str, away: str, home_win: float, away_win: float, f: dict[str, Any]) -> str:
+    """Plain-language reason for the forecast, from the model's actual inputs."""
+    fav, dog = (home, away) if home_win >= away_win else (away, home)
+    fav_elo, dog_elo = (f["elo_home"], f["elo_away"]) if fav == home else (f["elo_away"], f["elo_home"])
+    fav_ppg, dog_ppg = (f["ppg_home"], f["ppg_away"]) if fav == home else (f["ppg_away"], f["ppg_home"])
+
+    parts = [f"{fav} carry the higher rating ({fav_elo} vs {dog_elo} Elo)." if fav_elo >= dog_elo else
+             f"{fav} are favoured despite a lower Elo rating ({fav_elo} vs {dog_elo})."]
+    if dog_ppg > fav_ppg:
+        parts.append(f"{dog}'s upset path is form: {dog_ppg} points per game over their last 10, against {fav_ppg}.")
+    elif f["meetings"]:
+        balance = f["h2h_balance"] if dog == home else -f["h2h_balance"]
+        if balance > 0:
+            parts.append(f"{dog} have the better of the recent head-to-head ({f['meetings']} meetings).")
+        else:
+            parts.append(f"{fav} also lead on form ({fav_ppg} vs {dog_ppg} points per game).")
+    else:
+        parts.append(f"{fav} also lead on form ({fav_ppg} vs {dog_ppg} points per game); the sides have not met recently.")
+    return " ".join(parts)
+
+
+_lock = threading.Lock()
+_instance: DeepLearningPredictor | None = None
+
+
+def load_dl_predictor() -> DeepLearningPredictor:
+    global _instance
+    with _lock:
+        if _instance is None:
+            _instance = DeepLearningPredictor()
+    return _instance

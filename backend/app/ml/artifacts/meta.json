@@ -1,0 +1,98 @@
+{
+  "version": "dl-1.0",
+  "trained_at": "2026-11-28T06:43:54+00:00",
+  "architecture": "MLP 20-64-32-3, ReLU, dropout 0.15",
+  "features": [
+    "elo_home",
+    "elo_away",
+    "elo_diff_adj",
+    "home_ppg10",
+    "home_gf10",
+    "home_ga10",
+    "home_ppg5",
+    "away_ppg10",
+    "away_gf10",
+    "away_ga10",
+    "away_ppg5",
+    "neutral",
+    "type_qualifier",
+    "type_tournament",
+    "type_world_cup",
+    "h2h_meetings",
+    "h2h_balance",
+    "h2h_draw_rate",
+    "home_experience",
+    "away_experience"
+  ],
+  "labels": [
+    "home",
+    "draw",
+    "away"
+  ],
+  "train_period": [
+    "1994-01-01",
+    "2023-01-01"
+  ],
+  "validation_period": [
+    "2023-01-01",
+    "2026-06-11"
+  ],
+  "training_cutoff": "2026-06-11",
+  "data_last_match": "2026-11-17",
+  "train_rows": 33590,
+  "best_epoch": 16,
+  "metrics": {
+    "validation": {
+      "deep_learning": {
+        "n": 3628,
+        "accuracy": 0.6069,
+        "log_loss": 0.8574,
+        "brier": 0.5042
+      },
+      "elo_logistic": {
+        "n": 3628,
+        "accuracy": 0.6036,
+        "log_loss": 0.8683,
+        "brier": 0.5105
+      },
+      "class_frequency": {
+        "n": 3628,
+        "accuracy": 0.4708,
+        "log_loss": 1.054,
+        "brier": 0.6362
+      },
+      "uniform": {
+        "n": 3628,
+        "accuracy": 0.4708,
+        "log_loss": 1.0986,
+        "brier": 0.6667
+      }
+    },
+    "test_world_cup_2026": {
+      "deep_learning": {
+        "n": 104,
+        "accuracy": 0.6635,
+        "log_loss": 0.8376,
+        "brier": 0.4884
+      },
+      "elo_logistic": {
+        "n": 104,
+        "accuracy": 0.6442,
+        "log_loss": 0.8599,
+        "brier": 0.5013
+      },
+      "class_frequency": {
+        "n": 104,
+        "accuracy": 0.4712,
+        "log_loss": 1.0544,
+        "brier": 0.6364
+      },
+      "uniform": {
+        "n": 104,
+        "accuracy": 0.4712,
+        "log_loss": 1.0986,
+        "brier": 0.6667
+      }
+    }
+  }
+}

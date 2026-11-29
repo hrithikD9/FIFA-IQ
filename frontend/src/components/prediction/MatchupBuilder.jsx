@@ -90,8 +90,15 @@ const VenueSwitch = ({ neutral, onChange }) => (
     </div>
 )
 
+const MATCH_TYPES = [
+    { value: 'friendly', label: 'Friendly' },
+    { value: 'qualifier', label: 'Qualifier' },
+    { value: 'tournament', label: 'Tournament' },
+    { value: 'world_cup', label: 'World Cup' },
+]
+
 /**
- * Team picker + venue + predict call-to-action.
+ * Team picker + venue + match type + predict call-to-action.
  * `badges` maps a team name to { crest, tla } for flags and codes.
  */
 const MatchupBuilder = ({
@@ -104,6 +111,8 @@ const MatchupBuilder = ({
     onSwap,
     neutral,
     onNeutralChange,
+    matchType,
+    onMatchTypeChange,
     onPredict,
     computing,
     canPredict,
@@ -142,11 +151,37 @@ const MatchupBuilder = ({
         </div>
 
         <div className="relative flex flex-col gap-4 border-t border-fi-border bg-fi-inset/60 px-5 py-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-col gap-1.5">
-                <VenueSwitch neutral={neutral} onChange={onNeutralChange} />
-                <p className="text-xs text-fi-muted">
-                    {neutral ? 'Tournament-style: neither side gets home advantage.' : `${home || 'The home side'} gets home advantage.`}
-                </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+                <div className="flex flex-col gap-1.5">
+                    <VenueSwitch neutral={neutral} onChange={onNeutralChange} />
+                    <p className="text-xs text-fi-muted">
+                        {neutral ? 'Neither side gets home advantage.' : `${home || 'The home side'} gets home advantage.`}
+                    </p>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                    <label htmlFor="matchup-type" className="sr-only">
+                        Match type
+                    </label>
+                    <div className="relative sm:w-44">
+                        <select
+                            id="matchup-type"
+                            aria-describedby="matchup-type-hint"
+                            value={matchType}
+                            onChange={(e) => onMatchTypeChange(e.target.value)}
+                            className="min-h-12 w-full appearance-none rounded-xl border border-fi-border bg-fi-surface pr-9 pl-3.5 text-sm font-medium text-white focus:border-fi-accent focus:outline-none sm:w-44"
+                        >
+                            {MATCH_TYPES.map((t) => (
+                                <option key={t.value} value={t.value}>
+                                    {t.label}
+                                </option>
+                            ))}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-fi-muted" aria-hidden="true" />
+                    </div>
+                    <span id="matchup-type-hint" className="text-xs text-fi-muted">
+                        Match type: stakes change how teams play.
+                    </span>
+                </div>
             </div>
             <button
                 type="button"

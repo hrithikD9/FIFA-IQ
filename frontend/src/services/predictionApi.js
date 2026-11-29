@@ -7,10 +7,16 @@ import { authenticatedFetch } from './api'
 export const fetchModel = (signal) => authenticatedFetch('/predictions/model', { signal })
 
 /** Probabilities for two teams; writes nothing. */
-export const computePrediction = ({ homeTeam, awayTeam, neutral = false }, signal) =>
+export const computePrediction = ({ homeTeam, awayTeam, neutral = false, matchType = 'friendly', kickoffUtc = null }, signal) =>
     authenticatedFetch('/predictions/compute', {
         method: 'POST',
-        body: JSON.stringify({ home_team: homeTeam, away_team: awayTeam, neutral }),
+        body: JSON.stringify({
+            home_team: homeTeam,
+            away_team: awayTeam,
+            neutral,
+            match_type: matchType,
+            kickoff_utc: kickoffUtc,
+        }),
         signal,
     })
 
@@ -18,14 +24,23 @@ export const computePrediction = ({ homeTeam, awayTeam, neutral = false }, signa
  * Save for the current user. The server recomputes the probabilities with the
  * current model; `externalMatchId` links it to a real fixture for grading.
  */
-export const savePrediction = ({ homeTeam, awayTeam, neutral = false, externalMatchId = null }) =>
+export const savePrediction = ({
+    homeTeam,
+    awayTeam,
+    neutral = false,
+    matchType = 'friendly',
+    externalMatchId = null,
+    kickoffUtc = null,
+}) =>
     authenticatedFetch('/predictions/save', {
         method: 'POST',
         body: JSON.stringify({
             home_team: homeTeam,
             away_team: awayTeam,
             neutral,
+            match_type: matchType,
             external_match_id: externalMatchId,
+            kickoff_utc: kickoffUtc,
         }),
     })
 

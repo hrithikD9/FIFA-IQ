@@ -88,6 +88,75 @@ const OutcomeTile = ({ outcome, label, shortLabel, value, likely, delay }) => {
     )
 }
 
+/** One input compared side by side: home value, label, away value, with a split bar. */
+const FactorRow = ({ label, home, away, homeText, awayText, hint }) => {
+    const total = home + away
+    const share = total > 0 ? home / total : 0.5
+    return (
+        <div className="flex flex-col gap-1.5">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="font-semibold tabular-nums text-fi-accent-light">{homeText}</span>
+                <span className="text-center text-xs text-fi-muted">
+                    {label}
+                    {hint && <span className="block text-[11px]">{hint}</span>}
+                </span>
+                <span className="font-semibold tabular-nums text-fi-opp">{awayText}</span>
+            </div>
+            <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+                <span className="rounded-l-full bg-fi-accent" style={{ width: `${share * 100}%` }} />
+                <span className="rounded-r-full bg-fi-opp-dark" style={{ width: `${(1 - share) * 100}%` }} />
+            </div>
+        </div>
+    )
+}
+
+/** The model's real inputs for this fixture (deep-learning model only). */
+const Factors = ({ result }) => {
+    const f = result.factors
+    if (!f) return null
+    const n = f.meetings
+    const homeWins = Math.round((n * (1 - f.h2h_draw_rate) + n * f.h2h_balance) / 2)
+    const draws = Math.round(n * f.h2h_draw_rate)
+    const awayWins = Math.max(0, n - homeWins - draws)
+    return (
+        <div className="flex flex-col gap-4 rounded-2xl border border-fi-border bg-fi-inset p-4 sm:p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-semibold text-white">Why this prediction</p>
+                {result.as_of && (
+                    <p className="text-xs text-fi-muted">
+                        Model inputs from matches before {new Date(`${result.as_of}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </p>
+                )}
+            </div>
+            <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-fi-accent-light">{result.home_team}</span>
+                <span className="text-fi-opp">{result.away_team}</span>
+            </div>
+            <FactorRow label="Elo rating" hint="team strength" home={f.elo_home} away={f.elo_away} homeText={f.elo_home} awayText={f.elo_away} />
+            <FactorRow
+                label="Form"
+                hint="points per game, last 10"
+                home={f.ppg_home}
+                away={f.ppg_away}
+                homeText={f.ppg_home.toFixed(1)}
+                awayText={f.ppg_away.toFixed(1)}
+            />
+            {n > 0 ? (
+                <FactorRow
+                    label="Head-to-head"
+                    hint={`last ${n} meeting${n === 1 ? '' : 's'}${draws ? ` · ${draws} draw${draws === 1 ? '' : 's'}` : ''}`}
+                    home={homeWins}
+                    away={awayWins}
+                    homeText={`${homeWins} W`}
+                    awayText={`${awayWins} W`}
+                />
+            ) : (
+                <p className="text-center text-xs text-fi-muted">No meetings between these teams in the last 20 years.</p>
+            )}
+        </div>
+    )
+}
+
 const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
     const probs = { home: result.win_prob_home, draw: result.draw_prob, away: result.win_prob_away }
     const sorted = Object.entries(probs).sort((a, b) => b[1] - a[1])
@@ -174,12 +243,18 @@ const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
                                 <Lightbulb className="size-5" aria-hidden="true" />
                             </span>
                             <div className="min-w-0">
-                                <p className="font-semibold text-white">Underdog angle</p>
+                                <p className="font-semibold text-white">{result.factors ? 'In short' : 'Underdog angle'}</p>
                                 <p className="mt-1 text-[13px] leading-relaxed text-fi-muted">{result.underdog_insight}</p>
                             </div>
                         </div>
                     )}
                 </div>
+
+                {result.factors && (
+                    <div className="fi-rise" style={{ animationDelay: '400ms' }}>
+                        <Factors result={result} />
+                    </div>
+                )}
 
                 <div className="fi-rise flex flex-col gap-4 border-t border-fi-border pt-5 sm:flex-row sm:items-center sm:justify-between" style={{ animationDelay: '420ms' }}>
                     {model && (

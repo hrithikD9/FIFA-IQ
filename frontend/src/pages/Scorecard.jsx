@@ -44,6 +44,7 @@ const TeamBlock = ({ team, side, outcome }) => (
             <p className="font-display text-xl leading-tight font-bold text-white sm:text-3xl">{team?.name ?? 'TBD'}</p>
             {outcome === 'win' && <Pill tone="win">Winner</Pill>}
             {outcome === 'draw' && <Pill tone="draw">Draw</Pill>}
+            {outcome === 'shootout' && <Pill tone="win">Won on penalties</Pill>}
         </div>
     </Link>
 )
@@ -53,6 +54,8 @@ const Hero = ({ match }) => {
     const hasScore = score.home != null && score.away != null
     const outcome = (side) => {
         if (status !== 'finished' || !score.winner) return null
+        // Level after extra time: the shootout winner goes through.
+        if (score.penalties) return score.advanced === side ? 'shootout' : null
         if (score.winner === 'draw') return 'draw'
         return score.winner === side ? 'win' : null
     }
@@ -91,6 +94,7 @@ const Hero = ({ match }) => {
                             ? [
                                   status === 'finished' ? 'FT' : STATUS_LABELS[status],
                                   score.half_time?.home != null && `HT ${score.half_time.home}–${score.half_time.away}`,
+                                  score.penalties && `Pens ${score.penalties.home}–${score.penalties.away}`,
                                   score.duration && score.duration !== 'REGULAR' && prettyStage(score.duration),
                               ]
                                   .filter(Boolean)

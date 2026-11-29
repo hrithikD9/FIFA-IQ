@@ -107,7 +107,9 @@ describe('predictionState', () => {
             utcDate: '2026-07-19T19:00:00Z',
             homeCrest: null,
             awayCrest: null,
+            matchType: 'friendly',
         })
         expect(predictionState({ ...m, is_international: false }).neutral).toBe(false)
+        expect(predictionState({ ...m, competition: { code: 'WC', name: 'FIFA World Cup' } }).matchType).toBe('world_cup')
     })
 })

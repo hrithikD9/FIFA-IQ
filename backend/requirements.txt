@@ -16,6 +16,7 @@ httpx==0.28.1
 hyperframe==6.1.0
 idna==3.18
 multidict==6.7.1
+numpy==2.5.5
 packaging==26.2
 postgrest==2.31.0
 propcache==0.5.2
@@ -31,8 +32,8 @@ StrEnum==0.4.15
 supabase==2.31.0
 supabase-auth==2.31.0
 supabase-functions==2.31.0
-typing-inspection==0.4.2
 typing_extensions==4.16.0
+typing-inspection==0.4.2
 uvicorn==0.51.0
 websockets==15.0.1
 yarl==1.24.5

@@ -8,6 +8,7 @@ it by providing the same methods, without changes to callers.
 
 from __future__ import annotations
 
+import os
 from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
@@ -30,7 +31,9 @@ class Predictor(Protocol):
 
     def supported_teams(self) -> list[str]: ...
 
-    def predict(self, home: str, away: str, neutral: bool = False) -> dict[str, Any]: ...
+    def predict(
+        self, home: str, away: str, neutral: bool = False, as_of: Any = None, match_type: str = "friendly"
+    ) -> dict[str, Any]: ...
 
 
 def _key(name: str) -> str:
@@ -74,7 +77,10 @@ class BaselinePredictor:
         m = BASELINE_TEAM_METRICS[_key(name)]
         return Team(id=idx, name=m["name"], league="International", xg_avg=m["xg_avg"], possession_avg=m["possession_avg"])
 
-    def predict(self, home: str, away: str, neutral: bool = False) -> dict[str, Any]:
+    def predict(
+        self, home: str, away: str, neutral: bool = False, as_of: Any = None, match_type: str = "friendly"
+    ) -> dict[str, Any]:
+        # The baseline formula has no notion of date or match type; accepted for interface parity.
         if not (self.supports(home) and self.supports(away)):
             raise UnsupportedTeamError([t for t in (home, away) if not self.supports(t)])
         home_team, away_team = self._team(home, 1), self._team(away, 2)
@@ -86,7 +92,10 @@ class BaselinePredictor:
             "draw": probs["draw"],
             "away_win": probs["away_win"],
             "insight": underdog_insight_generator(home_team, away_team, probs["home_win"], probs["away_win"]),
+            "factors": None,
             "neutral": neutral,
+            "match_type": match_type,
+            "as_of": None,
             "model": asdict(self.info),
         }
 
@@ -101,7 +110,16 @@ _predictor: Predictor | None = None
 
 
 def get_predictor() -> Predictor:
+    """The deep-learning model when its trained artifacts are present, else the baseline.
+
+    PREDICTION_MODEL=baseline forces the baseline (e.g. for comparison or tests).
+    """
     global _predictor
     if _predictor is None:
-        _predictor = BaselinePredictor()
+        from app.ml.dl_predictor import artifacts_available, load_dl_predictor
+
+        if os.getenv("PREDICTION_MODEL", "dl").lower() != "baseline" and artifacts_available():
+            _predictor = load_dl_predictor()
+        else:
+            _predictor = BaselinePredictor()
     return _predictor

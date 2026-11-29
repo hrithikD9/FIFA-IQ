@@ -50,6 +50,7 @@ const MatchPrediction = () => {
     const [home, setHome] = useState(incoming.home ?? '')
     const [away, setAway] = useState(incoming.away ?? '')
     const [neutral, setNeutral] = useState(Boolean(incoming.neutral))
+    const [matchType, setMatchType] = useState(incoming.matchType ?? 'friendly')
     const [fixtureId, setFixtureId] = useState(incoming.externalMatchId ?? null)
     const [result, setResult] = useState(null)
     const [computing, setComputing] = useState(false)
@@ -69,6 +70,8 @@ const MatchPrediction = () => {
                   played: incoming.utcDate ? new Date(incoming.utcDate).getTime() < openedAt : false,
               }
             : null
+    // A linked, already-played fixture is predicted from pre-match data only.
+    const kickoffUtc = fixture ? incoming.utcDate ?? null : null
     // Flag + code per team: the backend's national-team directory, else the fixture link's crest.
     const teamInfo = modelQuery.data?.team_info ?? {}
     const badgeFor = (name) => {
@@ -95,7 +98,9 @@ const MatchPrediction = () => {
         setComputing(true)
         clearResult()
         try {
-            setResult(await computePrediction({ homeTeam: homeValue, awayTeam: awayValue, neutral }))
+            setResult(
+                await computePrediction({ homeTeam: homeValue, awayTeam: awayValue, neutral, matchType, kickoffUtc }),
+            )
         } catch (e) {
             setError(e.message || 'Could not compute a prediction right now.')
         } finally {
@@ -106,7 +111,14 @@ const MatchPrediction = () => {
     const save = async () => {
         setSaveState({ saving: true, saved: false, error: '' })
         try {
-            await savePrediction({ homeTeam: result.home_team, awayTeam: result.away_team, neutral, externalMatchId: fixtureId })
+            await savePrediction({
+                homeTeam: result.home_team,
+                awayTeam: result.away_team,
+                neutral,
+                matchType,
+                externalMatchId: fixtureId,
+                kickoffUtc,
+            })
             setSaveState({ saving: false, saved: true, error: '' })
         } catch (e) {
             setSaveState({ saving: false, saved: false, error: e.message || 'Could not save the prediction.' })
@@ -148,6 +160,11 @@ const MatchPrediction = () => {
                         setNeutral(value)
                         clearResult()
                     }}
+                    matchType={matchType}
+                    onMatchTypeChange={(value) => {
+                        setMatchType(value)
+                        clearResult()
+                    }}
                     onPredict={run}
                     computing={computing}
                     canPredict={Boolean(homeValue && awayValue) && !modelQuery.loading}
@@ -171,7 +188,7 @@ const MatchPrediction = () => {
             ) : (
                 result && (
                     <PredictionResult
-                        key={`${result.home_team}-${result.away_team}-${result.neutral}`}
+                        key={`${result.home_team}-${result.away_team}-${result.neutral}-${result.match_type}`}
                         result={result}
                         fixture={fixture}
                         badges={{ home: badgeFor(result.home_team), away: badgeFor(result.away_team) }}

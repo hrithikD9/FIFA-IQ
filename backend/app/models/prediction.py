@@ -1,3 +1,6 @@
+from datetime import datetime
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -22,10 +25,17 @@ class Prediction(BaseModel):
         return self
 
 
+MatchType = Literal["friendly", "qualifier", "tournament", "world_cup"]
+
+
 class PredictionComputeRequest(BaseModel):
     home_team: str = Field(..., min_length=1, max_length=80)
     away_team: str = Field(..., min_length=1, max_length=80)
     neutral: bool = False
+    match_type: MatchType = "friendly"
+    # Kick-off of the real fixture, if any. For a match already played, the model
+    # uses only data from before it, so the result cannot leak into the forecast.
+    kickoff_utc: datetime | None = None
 
 
 class PredictionComputeResponse(BaseModel):
@@ -36,6 +46,9 @@ class PredictionComputeResponse(BaseModel):
     draw_prob: float
     underdog_insight: str | None = None
     neutral: bool = False
+    match_type: str | None = None
+    as_of: str | None = None
+    factors: dict | None = None
     model: dict | None = None
 
 
@@ -47,6 +60,10 @@ class PredictionSaveRequest(BaseModel):
     home_team: str = Field(..., min_length=1, max_length=80)
     away_team: str = Field(..., min_length=1, max_length=80)
     neutral: bool = False
+    match_type: MatchType = "friendly"
+    # Kick-off of the real fixture, if any. For a match already played, the model
+    # uses only data from before it, so the result cannot leak into the forecast.
+    kickoff_utc: datetime | None = None
     # football-data.org match id when the prediction is for a real fixture; enables grading.
     external_match_id: int | None = Field(default=None, ge=1)
     win_prob_home: float | None = Field(default=None, ge=0, le=1)

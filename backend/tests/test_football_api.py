@@ -148,6 +148,41 @@ def test_requires_authentication():
     assert resp.status_code == 401
 
 
+def test_shootout_scores_exclude_penalties():
+    from app.services.football import normalize_match
+
+    raw = fd_match(7, BARCA, ALAVES)
+    raw["score"] = {
+        "winner": "AWAY_TEAM",
+        "duration": "PENALTY_SHOOTOUT",
+        "fullTime": {"home": 4, "away": 5},  # provider adds shootout kicks
+        "halfTime": {"home": 0, "away": 1},
+        "regularTime": {"home": 1, "away": 1},
+        "extraTime": {"home": 0, "away": 0},
+        "penalties": {"home": 3, "away": 4},
+    }
+    s = normalize_match(raw)["score"]
+    assert (s["home"], s["away"]) == (1, 1)
+    assert s["winner"] == "draw" and s["advanced"] == "away"
+    assert s["penalties"] == {"home": 3, "away": 4}
+
+
+def test_extra_time_result_counts_as_a_win():
+    from app.services.football import normalize_match
+
+    raw = fd_match(8, BARCA, ALAVES)
+    raw["score"] = {
+        "winner": "HOME_TEAM",
+        "duration": "EXTRA_TIME",
+        "fullTime": {"home": 3, "away": 2},
+        "halfTime": {"home": 0, "away": 1},
+        "regularTime": {"home": 2, "away": 2},
+        "extraTime": {"home": 1, "away": 0},
+    }
+    s = normalize_match(raw)["score"]
+    assert (s["home"], s["away"], s["winner"], s["advanced"], s["penalties"]) == (3, 2, "home", "home", None)
+
+
 def test_matches_are_normalized_and_sorted(client):
     resp = client.get("/api/v1/football/matches", params={"date_from": "2026-11-20", "date_to": "2026-11-25"})
     assert resp.status_code == 200
@@ -199,6 +234,7 @@ def test_match_detail_computes_head_to_head(client):
     body = client.get("/api/v1/football/matches/564732").json()
     assert body["match"]["score"] == {
         "home": 6, "away": 1, "half_time": {"home": 1, "away": 0}, "winner": "home", "duration": "REGULAR",
+        "penalties": None, "advanced": None,
     }
     assert body["match"]["referee"] == "Ref One"
     assert body["head_to_head"]["summary"] == {
@@ -286,3 +322,20 @@ def test_responses_are_cached(client, fakes):
     client.get("/api/v1/football/teams/81")
     client.get("/api/v1/football/teams/81")
     assert sum(1 for path, _ in fd.calls if path == "teams/81") == 1
+
+
+def test_team_catalog_is_public_and_ordered(fakes):
+    fd, _ = fakes
+    club = lambda i, name: {"id": i, "name": name, "shortName": name, "tla": name[:3].upper(), "crest": f"https://c/{i}.png"}
+    fd.responses["competitions/PD/teams"] = {"competition": {"name": "Primera Division"}, "teams": [club(78, "Atletico"), club(81, "FC Barcelona")]}
+    fd.responses["competitions/PL/teams"] = {"competition": {"name": "Premier League"}, "teams": [club(57, "Arsenal")]}
+    for code in ("BL1", "SA", "FL1"):
+        fd.responses[f"competitions/{code}/teams"] = ProviderRateLimited()  # skipped, not fatal
+    fd.responses["competitions/EC/teams"] = {"teams": [{"id": 760, "name": "Spain", "tla": "ESP", "crest": "https://c/760.svg"}]}
+    fd.responses["competitions/WC/teams"] = {"teams": [{"id": 762, "name": "Argentina", "tla": "ARG", "crest": "https://c/762.png"}]}
+
+    app.dependency_overrides.pop(get_current_user, None)  # no sign-in needed
+    rows = TestClient(app).get("/api/v1/teams/catalog").json()
+    assert [r["name"] for r in rows] == ["FC Barcelona", "Atletico", "Arsenal", "Argentina", "Spain"]
+    assert rows[0]["league"] == "Primera Division" and rows[0]["logo_url"] == "https://c/81.png"
+    assert rows[-1] == {"id": 760, "name": "Spain", "short_name": "Spain", "tla": "ESP", "league": "International", "flag_url": "https://c/760.svg", "logo_url": None}
