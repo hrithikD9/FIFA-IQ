@@ -1,0 +1,110 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Bell, CheckCheck, Settings } from 'lucide-react'
+import { useNotifications } from '../../context/useNotifications'
+import NotificationItem from './NotificationItem'
+
+const PREVIEW = 6
+
+/** Header bell: unread badge and a dropdown with the latest notifications. */
+const NotificationBell = () => {
+    const { status, items, unread, markRead, markAllRead } = useNotifications()
+    const [open, setOpen] = useState(false)
+    const ref = useRef(null)
+    const navigate = useNavigate()
+
+    useEffect(() => {
+        if (!open) return undefined
+        const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false)
+        const onKey = (e) => e.key === 'Escape' && setOpen(false)
+        document.addEventListener('mousedown', onDown)
+        document.addEventListener('keydown', onKey)
+        return () => {
+            document.removeEventListener('mousedown', onDown)
+            document.removeEventListener('keydown', onKey)
+        }
+    }, [open])
+
+    if (status === 'unavailable') return null
+
+    const openItem = (n) => {
+        if (!n.read_at) markRead([n.id])
+        setOpen(false)
+        if (n.link) navigate(n.link)
+    }
+
+    const label = unread ? `Notifications, ${unread} unread` : 'Notifications'
+    return (
+        <div ref={ref} className="relative">
+            <button
+                type="button"
+                onClick={() => setOpen((o) => !o)}
+                aria-label={label}
+                aria-expanded={open}
+                aria-haspopup="dialog"
+                className={`relative grid size-11 place-items-center rounded-full border bg-fi-nav text-white transition-colors hover:border-fi-accent/50 ${
+                    open ? 'border-fi-accent/60' : 'border-fi-border'
+                }`}
+            >
+                <Bell className="size-5" aria-hidden="true" />
+                {unread > 0 && (
+                    <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-fi-live px-1 text-[11px] font-bold text-white ring-2 ring-fi-bg">
+                        {unread > 99 ? '99+' : unread}
+                    </span>
+                )}
+            </button>
+
+            {open && (
+                <div
+                    role="dialog"
+                    aria-label="Notifications"
+                    className="absolute top-14 right-0 z-40 w-[min(400px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-fi-border bg-fi-surface shadow-2xl shadow-black/50"
+                >
+                    <div className="flex items-center justify-between gap-3 border-b border-fi-border px-4 py-3">
+                        <p className="font-display text-base font-semibold text-white">
+                            Notifications {unread > 0 && <span className="text-sm font-normal text-fi-muted">· {unread} unread</span>}
+                        </p>
+                        {unread > 0 && (
+                            <button type="button" onClick={markAllRead} className="inline-flex items-center gap-1.5 text-xs font-semibold text-fi-link hover:text-fi-accent-light">
+                                <CheckCheck className="size-4" aria-hidden="true" /> Mark all read
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="max-h-[420px] overflow-y-auto p-1.5 [scrollbar-width:thin]">
+                        {status === 'error' && <p className="px-3 py-6 text-center text-sm text-fi-muted">Couldn’t load notifications.</p>}
+                        {status === 'loading' && <p className="px-3 py-6 text-center text-sm text-fi-muted">Loading…</p>}
+                        {status === 'ready' && items.length === 0 && (
+                            <p className="px-4 py-8 text-center text-sm leading-relaxed text-fi-muted">
+                                No notifications yet. Follow clubs, national teams and players to get results, reminders and more.
+                            </p>
+                        )}
+                        {items.length > 0 && (
+                            <ul className="flex flex-col">
+                                {items.slice(0, PREVIEW).map((n) => (
+                                    <NotificationItem key={n.id} n={n} onOpen={openItem} compact />
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-fi-border px-4 py-3 text-sm">
+                        <Link to="/notifications" onClick={() => setOpen(false)} className="font-semibold text-fi-link hover:text-fi-accent-light">
+                            See all notifications →
+                        </Link>
+                        <Link
+                            to="/notifications#settings"
+                            onClick={() => setOpen(false)}
+                            aria-label="Notification settings"
+                            className="grid size-8 place-items-center rounded-lg text-fi-muted hover:bg-white/[0.04] hover:text-white"
+                        >
+                            <Settings className="size-4" aria-hidden="true" />
+                        </Link>
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}
+
+export default NotificationBell

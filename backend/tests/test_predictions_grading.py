@@ -100,12 +100,12 @@ def test_compute_rejects_unsupported_and_same_team(client):
 def test_model_endpoint_lists_teams_with_flags(client, monkeypatch):
     class Directory:
         async def national_teams(self):
-            return {"argentina": {"name": "Argentina", "tla": "ARG", "crest": "https://crests/762.png"}}
+            return {"argentina": {"id": 762, "name": "Argentina", "tla": "ARG", "crest": "https://crests/762.png"}}
 
     monkeypatch.setattr(predictions_router, "get_football_service", lambda: Directory())
     body = client.get("/api/v1/predictions/model").json()
     assert "Argentina" in body["teams"] and body["model"]["kind"] == "baseline"
-    assert body["team_info"]["Argentina"] == {"tla": "ARG", "crest": "https://crests/762.png"}
+    assert body["team_info"]["Argentina"] == {"id": 762, "tla": "ARG", "crest": "https://crests/762.png"}
     assert "Spain" not in body["team_info"]  # not in the directory -> no flag, initials fallback
 
 

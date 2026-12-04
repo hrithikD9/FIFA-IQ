@@ -39,12 +39,12 @@ export const Eyebrow = ({ className = '', children }) => (
 /** Club crest image, falling back to a short-code badge when missing or broken. */
 export const CrestBadge = ({ team, size = 'md', className = '' }) => {
     const [failed, setFailed] = useState(false)
-    const sizes = { sm: 'size-8 text-[10px]', md: 'size-11 text-xs', lg: 'size-16 text-base', xl: 'size-24 text-2xl' }
-    const box = `${sizes[size] ?? sizes.md} shrink-0 rounded-xl border border-fi-border bg-fi-inset`
+    const sizes = { xs: 'size-6 text-[8px]', sm: 'size-8 text-[10px]', md: 'size-11 text-xs', lg: 'size-16 text-base', xl: 'size-24 text-2xl' }
+    const box = `${sizes[size] ?? sizes.md} shrink-0 ${size === 'xs' ? 'rounded-md' : 'rounded-xl'} border border-fi-border bg-fi-inset`
 
     if (team?.crest && !failed) {
         return (
-            <span className={`${box} grid place-items-center p-1.5 ${className}`}>
+            <span className={`${box} grid place-items-center ${size === 'xs' ? 'p-0.5' : 'p-1.5'} ${className}`}>
                 <img
                     src={team.crest}
                     alt=""
@@ -69,6 +69,7 @@ export const CrestBadge = ({ team, size = 'md', className = '' }) => {
 export const PlayerAvatar = ({ name, photoUrl, size = 'md', className = '' }) => {
     const [failed, setFailed] = useState(false)
     const sizes = {
+        xs: 'size-8 rounded-full text-[10px]',
         sm: 'size-10 rounded-full text-sm',
         md: 'size-12 rounded-full text-base',
         lg: 'size-40 rounded-2xl text-4xl',

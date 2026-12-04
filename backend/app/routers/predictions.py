@@ -323,7 +323,7 @@ async def get_model_info(current_user: dict[str, Any] = Depends(get_current_user
     for name in teams:
         entry = next((directory[k] for k in [name.lower(), *aliases_for(name)] if k in directory), None)
         if entry:
-            team_info[name] = {"tla": entry.get("tla"), "crest": entry.get("crest")}
+            team_info[name] = {"id": entry.get("id"), "tla": entry.get("tla"), "crest": entry.get("crest")}
     return {"model": predictor.info.__dict__, "teams": teams, "team_info": team_info}
 
 

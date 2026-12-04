@@ -1,5 +1,6 @@
 import React from 'react'
 import { ArrowLeftRight, ChevronDown, Home, Loader2, MapPin, Sparkles } from 'lucide-react'
+import FollowButton from '../follows/FollowButton'
 import { Card, CrestBadge } from '../football/ui'
 
 const SIDES = {
@@ -59,6 +60,9 @@ const TeamPanel = ({ side, value, badge, teams, exclude, onChange }) => {
                 <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-fi-muted" aria-hidden="true" />
             </div>
             <p className="relative min-h-4 text-xs font-semibold tracking-[0.12em] text-fi-muted">{badge?.tla ?? ''}</p>
+            {value && badge?.id && (
+                <FollowButton type="national_team" id={badge.id} name={value} crest={badge.crest} size="sm" className="relative" />
+            )}
         </div>
     )
 }

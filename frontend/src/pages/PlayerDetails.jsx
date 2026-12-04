@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Info } from 'lucide-react'
+import FollowButton from '../components/follows/FollowButton'
 import ResultRow from '../components/football/ResultRow'
 import { Card, CrestBadge, EmptyState, ErrorState, Inset, Pill, PlayerAvatar, Skeleton, StaleNotice } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchPlayer, fetchScorers, fetchTeamMatches } from '../services/footballApi'
-import { ordinal } from '../utils/football'
+import { ordinal, playerPath } from '../utils/football'
 
 const SCORERS_LIMIT = 100 // shares the backend's cached scorers response
 const GROUP_TONES = { GK: 'draw', DEF: 'accent', MID: 'win', ATT: 'momentum' }
@@ -102,7 +103,7 @@ const Benchmark = ({ player, league, scorers }) => {
                 <span className="text-sm font-semibold text-fi-muted">vs</span>
                 <BenchmarkSide s={other} name={other.player.name} align="right" />
             </Inset>
-            <Link to={`/players/${other.player.id}`} className="text-sm font-semibold text-fi-link hover:text-fi-accent-light">
+            <Link to={playerPath(other.player.id, other.team?.id)} className="text-sm font-semibold text-fi-link hover:text-fi-accent-light">
                 View {other.player.name} →
             </Link>
         </Card>
@@ -111,8 +112,12 @@ const Benchmark = ({ player, league, scorers }) => {
 
 const PlayerDetails = () => {
     const { playerId } = useParams()
+    const [params] = useSearchParams()
+    const teamHint = /^\d+$/.test(params.get('team') ?? '') ? params.get('team') : null
     const valid = /^\d+$/.test(playerId ?? '')
-    const { data, error, loading, reload } = useApi(valid ? `player:${playerId}` : null, (signal) => fetchPlayer(playerId, signal))
+    const { data, error, loading, reload } = useApi(valid ? `player:${playerId}:${teamHint ?? ''}` : null, (signal) =>
+        fetchPlayer(playerId, signal, teamHint),
+    )
 
     const player = data?.player
     const team = player?.current_team
@@ -195,6 +200,14 @@ const PlayerDetails = () => {
                     <div className="flex flex-wrap items-center gap-3">
                         <h1 className="font-display text-3xl font-bold text-white sm:text-[44px]">{player.name}</h1>
                         {position && <Pill tone={GROUP_TONES[player.position_group] ?? 'accent'}>{position}</Pill>}
+                        <FollowButton
+                            type="player"
+                            id={player.id}
+                            name={player.name}
+                            crest={profile.photo_url ?? null}
+                            meta={{ team_id: team?.id ?? null, team_name: team?.name ?? null, position_group: player.position_group ?? null }}
+                            size="sm"
+                        />
                     </div>
                     <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-fi-text">
                         {team?.id && (

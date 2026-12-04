@@ -13,9 +13,11 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.ml.dl_predictor import DATA
+from app.services.football import FootballService, get_football_service
+from app.services.history_showcase import history_showcase
 
 router = APIRouter()
 
@@ -91,3 +93,9 @@ async def world_cups() -> dict[str, Any]:
         return world_cup_summary()
     except OSError as exc:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Historical data is unavailable.") from exc
+
+
+@router.get("/showcase", status_code=status.HTTP_200_OK)
+async def showcase(svc: FootballService = Depends(get_football_service)) -> dict[str, Any]:
+    """Milestones, iconic match balls, stadiums and further reading, with Wikipedia pictures."""
+    return await history_showcase(svc.cache)

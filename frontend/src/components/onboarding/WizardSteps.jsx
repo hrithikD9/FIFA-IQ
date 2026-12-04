@@ -67,11 +67,11 @@ export const ChoiceGrid = ({ label, children }) => (
     </div>
 )
 
-export const StepNav = ({ onBack, children }) => (
+export const StepNav = ({ onBack, backLabel, children }) => (
     <div className="flex items-center justify-between gap-3 border-t border-fi-border pt-5">
         {onBack ? (
             <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-fi-muted hover:text-white">
-                <ArrowLeft className="size-4" aria-hidden="true" /> Back
+                <ArrowLeft className="size-4" aria-hidden="true" /> {backLabel ?? 'Back'}
             </button>
         ) : (
             <span />
@@ -91,7 +91,7 @@ export const NextButton = ({ disabled, onClick, children = 'Continue' }) => (
     </button>
 )
 
-export const ClubStep = ({ catalog, club, setClub, onBack, onNext }) => {
+export const ClubStep = ({ catalog, club, setClub, onBack, onNext, nextLabel = 'Continue', backLabel, busy = false }) => {
     const [query, setQuery] = useState('')
     const [league, setLeague] = useState('')
     const clubs = (catalog.data ?? []).filter((t) => t.league !== 'International')
@@ -152,14 +152,16 @@ export const ClubStep = ({ catalog, club, setClub, onBack, onNext }) => {
                     {!shown.length && <p className="text-sm text-fi-muted">No clubs match your search.</p>}
                 </ChoiceGrid>
             </div>
-            <StepNav onBack={onBack}>
-                <NextButton disabled={!club} onClick={onNext} />
+            <StepNav onBack={onBack} backLabel={backLabel}>
+                <NextButton disabled={!club || busy} onClick={onNext}>
+                    {nextLabel}
+                </NextButton>
             </StepNav>
         </div>
     )
 }
 
-export const NationalStep = ({ catalog, nation, setNation, onBack, onNext }) => {
+export const NationalStep = ({ catalog, nation, setNation, onBack, onNext, nextLabel = 'Continue', backLabel, busy = false }) => {
     const [query, setQuery] = useState('')
     const q = query.trim().toLowerCase()
     const nations = (catalog.data ?? []).filter((t) => t.league === 'International' && (!q || t.name.toLowerCase().includes(q)))
@@ -172,8 +174,10 @@ export const NationalStep = ({ catalog, nation, setNation, onBack, onNext }) => 
                 ))}
                 {!nations.length && <p className="text-sm text-fi-muted">No national teams match your search.</p>}
             </ChoiceGrid>
-            <StepNav onBack={onBack}>
-                <NextButton disabled={!nation} onClick={onNext} />
+            <StepNav onBack={onBack} backLabel={backLabel}>
+                <NextButton disabled={!nation || busy} onClick={onNext}>
+                    {nextLabel}
+                </NextButton>
             </StepNav>
         </div>
     )

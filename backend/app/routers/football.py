@@ -90,6 +90,15 @@ async def match_detail(
     return await _run(svc.match_detail(match_id))
 
 
+@router.get("/matches/{match_id}/details")
+async def match_details(
+    match_id: int = Path(..., ge=1),
+    svc: FootballService = Depends(get_football_service),
+) -> dict[str, Any]:
+    """Goal scorers, cards, substitutions and lineups, when the details provider has them."""
+    return await _run(svc.match_details(match_id))
+
+
 @router.get("/teams/{team_id}")
 async def team_detail(
     team_id: int = Path(..., ge=1),
@@ -97,6 +106,15 @@ async def team_detail(
 ) -> dict[str, Any]:
     """Team profile with squad."""
     return await _run(svc.team(team_id))
+
+
+@router.get("/teams/{team_id}/photos")
+async def team_photos(
+    team_id: int = Path(..., ge=1),
+    svc: FootballService = Depends(get_football_service),
+) -> dict[str, Any]:
+    """Squad player photos (TheSportsDB), keyed by player id. `pending` > 0: ask again later."""
+    return await _run(svc.squad_photos(team_id))
 
 
 @router.get("/teams/{team_id}/matches")
@@ -113,7 +131,8 @@ async def team_matches(
 @router.get("/players/{player_id}")
 async def player_detail(
     player_id: int = Path(..., ge=1),
+    team: int | None = Query(None, ge=1, description="Club of the page that linked here (used when the provider lists only the national team)"),
     svc: FootballService = Depends(get_football_service),
 ) -> dict[str, Any]:
     """Player profile, photo/bio (TheSportsDB) and season goals/assists."""
-    return await _run(svc.player(player_id))
+    return await _run(svc.player(player_id, team))

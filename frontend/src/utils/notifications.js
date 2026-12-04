@@ -1,0 +1,36 @@
+import { AlertTriangle, Bell, CalendarClock, ListOrdered, Sparkles, Trophy, UserRound } from 'lucide-react'
+
+/** Notification kinds: label for settings, icon and tone for the list. */
+export const KIND_META = {
+    match_reminder: { label: 'Match reminders', hint: 'Upcoming matches and kick-offs', icon: CalendarClock, tone: 'text-fi-accent bg-fi-accent/10' },
+    result: { label: 'Results', hint: 'Full-time scores', icon: Trophy, tone: 'text-fi-win bg-fi-win/10' },
+    schedule_change: { label: 'Schedule changes', hint: 'Postponed or cancelled matches', icon: AlertTriangle, tone: 'text-fi-draw bg-fi-draw/10' },
+    standings: { label: 'League positions', hint: 'When a club you follow moves up or down', icon: ListOrdered, tone: 'text-fi-momentum bg-fi-momentum/10' },
+    player: { label: 'Player goals & assists', hint: 'From the league scorer tables', icon: UserRound, tone: 'text-fi-opp bg-fi-opp/10' },
+    prediction: { label: 'Prediction results', hint: 'When a prediction you saved is graded', icon: Sparkles, tone: 'text-fi-accent-light bg-fi-accent/10' },
+    system: { label: 'FIFA-IQ', hint: '', icon: Bell, tone: 'text-fi-text bg-white/[0.06]' },
+}
+
+export const PREF_KINDS = ['match_reminder', 'result', 'schedule_change', 'standings', 'player', 'prediction']
+
+export const kindMeta = (kind) => KIND_META[kind] ?? KIND_META.system
+
+const BROWSER_KEY = 'fi-browser-notifications'
+
+export const browserSupport = () => (typeof window !== 'undefined' && 'Notification' in window ? window.Notification.permission : 'unsupported')
+
+export const browserPopupsWanted = () => {
+    try {
+        return window.localStorage.getItem(BROWSER_KEY) === 'on'
+    } catch {
+        return false
+    }
+}
+
+export const setBrowserPopupsWanted = (on) => {
+    try {
+        window.localStorage.setItem(BROWSER_KEY, on ? 'on' : 'off')
+    } catch {
+        // storage blocked: the choice lasts for this page only
+    }
+}

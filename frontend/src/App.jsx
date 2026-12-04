@@ -14,6 +14,7 @@ import AdminGuard from './components/AdminGuard'
 import UserGuard from './components/UserGuard'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/shell/AppShell'
+import SiteLayout from './components/shell/SiteLayout'
 import Fixtures from './pages/Fixtures'
 import Welcome from './pages/Welcome'
 import Results from './pages/Results'
@@ -23,13 +24,18 @@ import Players from './pages/Players'
 import PlayerDetails from './pages/PlayerDetails'
 import LiveScores from './pages/LiveScores'
 import MatchPrediction from './pages/MatchPrediction'
+import Notifications from './pages/Notifications'
 
 function App() {
 
   return (
     <Routes>
       {/* Public routes */}
-      <Route path='/' element={<Home/>}/>
+      {/* Open to everyone: sidebar shell when signed in, public navbar otherwise. */}
+      <Route element={<SiteLayout />}>
+        <Route path='/' element={<Home/>}/>
+        <Route path='/history' element={<LegacyTimelinePage />}/>
+      </Route>
       <Route path='/login' element={<Login/>}/>
       <Route path='/forgot-password' element={<ForgotPassword/>}/>
       <Route path='/reset-password' element={<ResetPassword/>}/>
@@ -41,7 +47,6 @@ function App() {
 
       {/* Protected routes */}
       <Route element={<ProtectedRoute />}>
-        <Route path='/history' element={<LegacyTimelinePage />}/>
 
         {/* Profile completion (Google sign-ups, older accounts). */}
         <Route path='/welcome' element={<Welcome />}/>
@@ -53,6 +58,7 @@ function App() {
           {/* Admin workspace: admins only (others are sent to /dashboard). */}
           <Route path='/admin' element={<AdminGuard><AdminDashboard /></AdminGuard>}/>
           <Route path='/profile' element={<PersonalSettings />}/>
+          <Route path='/notifications' element={<Notifications />}/>
           <Route path='/predict' element={<MatchPrediction />}/>
           <Route path='/predictions' element={<Navigate to='/predict' replace />}/>
           <Route path='/fixtures' element={<Fixtures />}/>

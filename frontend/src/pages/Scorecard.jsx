@@ -1,11 +1,13 @@
 import React from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Info, Share2, Sparkles } from 'lucide-react'
+import FollowButton from '../components/follows/FollowButton'
+import { DetailsNotice, HeroScorers, Lineups, MatchTimeline } from '../components/football/MatchDetails'
 import ResultRow from '../components/football/ResultRow'
 import { Button, Card, CrestBadge, ErrorState, Inset, Pill, Skeleton, StaleNotice } from '../components/football/ui'
 import { useToast } from '../components/useToast'
 import { useApi } from '../hooks/useApi'
-import { fetchMatch } from '../services/footballApi'
+import { fetchMatch, fetchMatchDetails } from '../services/footballApi'
 import {
     STATUS_LABELS,
     STATUS_TONES,
@@ -16,12 +18,10 @@ import {
 } from '../utils/football'
 
 const UNAVAILABLE_LABELS = {
-    lineups: 'lineups',
-    goal_scorers: 'goal scorers',
-    bookings: 'cards',
-    substitutions: 'substitutions',
     match_statistics: 'match statistics (possession, shots, xG)',
 }
+
+const STARTED = new Set(['finished', 'live', 'halftime'])
 
 const roundLabel = (match) =>
     [
@@ -49,7 +49,7 @@ const TeamBlock = ({ team, side, outcome }) => (
     </Link>
 )
 
-const Hero = ({ match }) => {
+const Hero = ({ match, events }) => {
     const { score, status } = match
     const hasScore = score.home != null && score.away != null
     const outcome = (side) => {
@@ -104,6 +104,8 @@ const Hero = ({ match }) => {
                 </div>
                 <TeamBlock team={match.away_team} side="away" outcome={outcome('away')} />
             </div>
+
+            {events?.length > 0 && <HeroScorers events={events} />}
 
             {match.is_international && status === 'scheduled' && (
                 <div className="flex justify-center">
@@ -202,9 +204,14 @@ const Scorecard = () => {
         }
     }
 
+    const match = data?.match
+    // Scorers, cards, substitutions and line-ups come separately (another provider).
+    const detailsKey = valid && match && STARTED.has(match.status) ? `match-details:${matchId}:${match.status}` : null
+    const details = useApi(detailsKey, (signal) => fetchMatchDetails(matchId, signal))
+    const info = details.data?.available ? details.data : null
+
     if (!valid) return <ErrorState error={{ message: 'This match link is not valid.' }} />
 
-    const match = data?.match
     const unavailable = (data?.meta?.unavailable ?? []).map((k) => UNAVAILABLE_LABELS[k] ?? k)
 
     return (
@@ -236,24 +243,44 @@ const Scorecard = () => {
                 </>
             ) : (
                 <>
-                    <Hero match={match} />
+                    <Hero match={match} events={info?.events} />
 
-                    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-                        <HeadToHead match={match} h2h={data.head_to_head} />
+                    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+                        <div className="flex min-w-0 flex-col gap-6">
+                            {detailsKey && details.loading && !details.data && <Skeleton className="h-96" />}
+                            {info && <MatchTimeline events={info.events} match={match} />}
+                            {details.data && !info && <DetailsNotice reason={details.data.reason} />}
+                            <HeadToHead match={match} h2h={data.head_to_head} />
+                        </div>
 
-                        <div className="flex flex-col gap-6">
+                        <div className="flex min-w-0 flex-col gap-6">
+                            {info?.lineups && <Lineups lineups={info.lineups} events={info.events} match={match} />}
                             <Card className="flex flex-col gap-3 p-5">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Team analysis</p>
-                                {[match.home_team, match.away_team].filter(Boolean).map((team) => (
-                                    <Link
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Teams</p>
+                                {[match.home_team, match.away_team].filter((t) => t?.id).map((team) => (
+                                    <div
                                         key={team.id}
-                                        to={`/teams/${team.id}`}
-                                        className="flex min-h-14 items-center gap-3 rounded-xl border border-fi-border/70 bg-fi-inset px-3 hover:border-fi-accent/40"
+                                        className="flex min-h-14 items-center gap-3 rounded-xl border border-fi-border/70 bg-fi-inset px-3 py-2"
                                     >
                                         <CrestBadge team={team} size="sm" />
-                                        <span className="min-w-0 flex-1 truncate font-semibold text-white">{team.name}</span>
-                                        <span className="text-sm text-fi-link">Squad & form →</span>
-                                    </Link>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate font-semibold text-white">{team.name}</p>
+                                            {/* National-team profiles aren't on the free data tier. */}
+                                            {!match.is_international && (
+                                                <Link to={`/teams/${team.id}`} className="text-xs font-semibold text-fi-link hover:text-fi-accent-light">
+                                                    Squad & form →
+                                                </Link>
+                                            )}
+                                        </div>
+                                        <FollowButton
+                                            type={match.is_international ? 'national_team' : 'club'}
+                                            id={team.id}
+                                            name={team.name}
+                                            crest={team.crest}
+                                            meta={match.is_international ? {} : { league: match.competition?.name ?? null }}
+                                            size="sm"
+                                        />
+                                    </div>
                                 ))}
                             </Card>
 

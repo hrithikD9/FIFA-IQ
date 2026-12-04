@@ -1,0 +1,17 @@
+import { createContext, useContext } from 'react'
+
+export const NotificationsContextObject = createContext(null)
+
+const UNAVAILABLE = {
+    status: 'unavailable',
+    items: [],
+    unread: 0,
+    refresh: () => {},
+    markRead: async () => {},
+    markAllRead: async () => {},
+    remove: async () => {},
+    browser: { permission: 'unsupported', enabled: false },
+    setBrowserEnabled: async () => {},
+}
+
+export const useNotifications = () => useContext(NotificationsContextObject) ?? UNAVAILABLE

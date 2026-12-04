@@ -241,7 +241,7 @@ def test_match_detail_computes_head_to_head(client):
         "matches": 3, "home_team_wins": 1, "away_team_wins": 1, "draws": 1, "total_goals": 8,
     }
     assert [m["id"] for m in body["head_to_head"]["matches"]] == [11, 10, 12]  # earlier only, newest first
-    assert "lineups" in body["meta"]["unavailable"]
+    assert body["meta"]["unavailable"] == ["match_statistics"]
 
 
 def test_match_detail_without_head_to_head(client, fakes):
@@ -287,6 +287,45 @@ def test_player_detail_enriched_with_soccer_profile_and_stats(client):
     assert player["contract"] == {"start": "2022-07", "until": "2028-06"}
     assert body["season_stats"][0]["goals"] == 15
     assert body["season_stats"][0]["competition"]["code"] == "PD"
+
+
+SPAIN_NT = {"id": 760, "name": "Spain", "shortName": "Spain", "tla": "ESP", "crest": "https://crests/760.svg"}
+YAMAL = {"id": 202283, "name": "Lamine Yamal", "position": "Right Winger", "dateOfBirth": "2007-07-13", "nationality": "Spain"}
+
+
+def _national_team_player(fd):
+    """The provider lists Yamal's national team as his current team (no club competitions)."""
+    fd.responses["persons/202283"] = {**YAMAL, "currentTeam": {**SPAIN_NT, "runningCompetitions": [WORLD_CUP]}}
+    fd.responses["teams/81"] = {**fd.responses["teams/81"], "squad": [*fd.responses["teams/81"]["squad"], YAMAL]}
+    fd.responses["competitions/PD/scorers"] = {
+        "competition": LALIGA,
+        "scorers": [{"player": {"id": 202283, "name": "Lamine Yamal"}, "team": BARCA, "competition": LALIGA,
+                     "playedMatches": 15, "goals": 12, "assists": 11, "penalties": 0}],
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize("query", ["?team=81", ""])
+def test_player_listed_with_national_team_gets_club_stats(client, fakes, query):
+    fd, _ = fakes
+    _national_team_player(fd)
+    body = client.get(f"/api/v1/football/players/202283{query}").json()
+    assert body["player"]["current_team"]["id"] == 81  # the club, from the linking page or the scorers lists
+    assert body["player"]["national_team"]["name"] == "Spain"
+    assert [(s["competition"]["code"], s["goals"], s["assists"]) for s in body["season_stats"]] == [("PD", 12, 11)]
+
+
+def test_wrong_team_hint_is_ignored(client, fakes):
+    fd, _ = fakes
+    _national_team_player(fd)
+    fd.responses["teams/263"] = {**ALAVES, "runningCompetitions": [LALIGA], "squad": []}
+    body = client.get("/api/v1/football/players/202283?team=263").json()
+    assert body["player"]["current_team"]["id"] == 81  # not in Alavés' squad: found via the scorers lists
+
+
+def test_club_players_are_unchanged(client):
+    body = client.get("/api/v1/football/players/37428?team=999").json()
+    assert body["player"]["current_team"]["id"] == 81
+    assert body["player"]["national_team"] is None
 
 
 def test_player_detail_survives_enrichment_failure(client, fakes):

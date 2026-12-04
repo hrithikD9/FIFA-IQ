@@ -14,3 +14,6 @@ os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")
 os.environ.setdefault("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key")
 # Endpoint tests use the deterministic baseline; the DL model has its own tests.
 os.environ.setdefault("PREDICTION_MODEL", "baseline")
+# Background jobs never run in tests.
+os.environ["FOOTBALL_WARMUP"] = "0"
+os.environ["NOTIFIER"] = "0"
