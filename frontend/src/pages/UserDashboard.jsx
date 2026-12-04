@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AlertTriangle, CalendarDays, Radio, Sparkles, Trophy, Users, X } from 'lucide-react'
+import FollowingCard from '../components/follows/FollowingCard'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import ResultRow from '../components/football/ResultRow'
 import { Card, CrestBadge, EmptyState, ErrorState, FormChips, Pill, SectionHeader, Skeleton } from '../components/football/ui'
@@ -120,7 +121,7 @@ const MyNationalTeam = ({ nation }) =>
         <Card className="flex items-center gap-4 p-5">
             <CrestBadge team={{ name: nation.name, crest: nation.crest, tla: nation.tla }} size="lg" className="rounded-2xl" />
             <div className="min-w-0 flex-1">
-                <Pill tone="opp">Your national team</Pill>
+                <Pill tone="opp">National team</Pill>
                 <p className="mt-1 truncate font-display text-xl font-semibold text-white">{nation.name}</p>
             </div>
             <Link
@@ -317,6 +318,7 @@ const UserDashboard = () => {
                 <div className="flex flex-col gap-6">
                     {featuredTeamId ? <FeaturedClub teamId={featuredTeamId} label={myClub.label} /> : <Skeleton className="h-80" />}
                     <MyNationalTeam nation={user?.favoriteNation} />
+                    <FollowingCard favourites={{ club: user?.favoriteClub?.id, national_team: user?.favoriteNation?.id }} />
                 </div>
             </div>
 

@@ -27,6 +27,9 @@ export const fetchLiveMatches = (signal) =>
 export const fetchMatch = (matchId, signal) =>
     authenticatedFetch(`/football/matches/${matchId}`, { signal })
 
+export const fetchMatchDetails = (matchId, signal) =>
+    authenticatedFetch(`/football/matches/${matchId}/details`, { signal })
+
 export const fetchStandings = (code, signal) =>
     authenticatedFetch(`/football/competitions/${code}/standings`, { signal })
 
@@ -36,8 +39,11 @@ export const fetchScorers = (code, limit = 10, signal) =>
 export const fetchTeam = (teamId, signal) =>
     authenticatedFetch(`/football/teams/${teamId}`, { signal })
 
+export const fetchTeamPhotos = (teamId, signal) =>
+    authenticatedFetch(`/football/teams/${teamId}/photos`, { signal })
+
 export const fetchTeamMatches = (teamId, { status, limit } = {}, signal) =>
     authenticatedFetch(`/football/teams/${teamId}/matches${query({ status, limit })}`, { signal })
 
-export const fetchPlayer = (playerId, signal) =>
-    authenticatedFetch(`/football/players/${playerId}`, { signal })
+export const fetchPlayer = (playerId, signal, teamId = null) =>
+    authenticatedFetch(`/football/players/${playerId}${teamId ? `?team=${teamId}` : ''}`, { signal })

@@ -94,7 +94,7 @@ const MatchPrediction = () => {
         const info = teamInfo[name] ?? {}
         const fromFixture =
             name === known(incoming.home) ? incoming.homeCrest : name === known(incoming.away) ? incoming.awayCrest : null
-        return { crest: info.crest ?? fromFixture ?? null, tla: info.tla ?? null }
+        return { id: info.id ?? null, crest: info.crest ?? fromFixture ?? null, tla: info.tla ?? null }
     }
 
     const clearResult = () => {

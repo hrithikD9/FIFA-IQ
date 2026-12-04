@@ -7,8 +7,9 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import admin, football, history, predictions, teams
+from app.routers import admin, follows, football, history, home, notifications, predictions, teams
 from app.services.football import close_football_service, get_football_service
+from app.services.notifier import notifier_enabled, notifier_loop
 from app.services.warmup import warmup_enabled, warmup_loop
 
 load_dotenv()
@@ -46,12 +47,16 @@ async def lifespan(app: FastAPI):
     print("=========================")
     print("="*50 + "\n")
 
-    warmup_task = asyncio.create_task(warmup_loop(get_football_service())) if warmup_enabled() else None
+    tasks = []
+    if warmup_enabled():
+        tasks.append(asyncio.create_task(warmup_loop(get_football_service())))
+    if notifier_enabled():
+        tasks.append(asyncio.create_task(notifier_loop(get_football_service())))
     yield
-    if warmup_task is not None:
-        warmup_task.cancel()
+    for task in tasks:
+        task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
-            await warmup_task
+            await task
     await close_football_service()
 
 
@@ -70,6 +75,9 @@ app.include_router(predictions.router, prefix="/api/v1/predictions", tags=["Pred
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])
 app.include_router(football.router, prefix="/api/v1/football", tags=["Football Data"])
 app.include_router(history.router, prefix="/api/v1/history", tags=["History"])
+app.include_router(home.router, prefix="/api/v1/home", tags=["Home"])
+app.include_router(follows.router, prefix="/api/v1/follows", tags=["Follows"])
+app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["Notifications"])
 
 
 @app.get("/")

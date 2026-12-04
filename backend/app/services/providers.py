@@ -5,6 +5,8 @@
   delayed scores, no lineups/events/odds.
 - TheSportsDB (enrichment): player photos and physical details. The public
   free key is used unless THESPORTSDB_API_KEY is set.
+- Highlightly (match details): goal/card/substitution events and lineups for
+  scorecards. Free plan: 100 requests/day, so calls are cached and budgeted.
 
 Every outbound request is recorded in ``api_request_logs`` for admin monitoring.
 """
@@ -16,6 +18,7 @@ import logging
 import os
 import time
 from collections import deque
+from datetime import datetime, timezone
 from typing import Any, Callable
 
 import httpx
@@ -128,6 +131,9 @@ class BaseProvider:
             self._client = httpx.AsyncClient(timeout=15.0, transport=self._transport)
         return self._client
 
+    def _on_response(self, resp: httpx.Response) -> None:
+        """Hook for provider-specific response headers (e.g. quotas)."""
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -167,6 +173,7 @@ class BaseProvider:
             raise ProviderError() from exc
 
         ok = resp.status_code == 200
+        self._on_response(resp)
         await self._record(path, resp.status_code, ok, started, None if ok else resp.text[:200])
 
         if resp.status_code == 200:
@@ -212,3 +219,56 @@ class TheSportsDbProvider(BaseProvider):
     def base_url(self) -> str:  # type: ignore[override]
         key = self._api_key or os.getenv("THESPORTSDB_API_KEY") or "123"
         return f"https://www.thesportsdb.com/api/v1/json/{key}"
+
+
+class HighlightlyProvider(BaseProvider):
+    """Highlightly football API: match events and lineups.
+
+    The free plan allows 100 requests a day. The remaining quota is read from
+    the response headers, and calls stop when only HIGHLIGHTLY_DAILY_RESERVE
+    are left (default 5) until the next UTC day.
+    """
+
+    name = "highlightly"
+    base_url = "https://soccer.highlightly.net"
+
+    def __init__(self, api_key: str | None = None, **kwargs: Any) -> None:
+        kwargs.setdefault("limiter", SlidingWindowLimiter(limit=20))
+        super().__init__(**kwargs)
+        self._api_key = api_key
+        self.remaining: int | None = None
+        self.daily_limit: int | None = None
+        self._day = datetime.now(timezone.utc).date()
+
+    def _key(self) -> str | None:
+        key = self._api_key or os.getenv("HIGHLIGHTLY_API_KEY")
+        return key.strip() if key else None
+
+    @property
+    def configured(self) -> bool:
+        return bool(self._key())
+
+    def _headers(self) -> dict[str, str]:
+        key = self._key()
+        if not key:
+            raise ProviderNotConfigured()
+        return {"x-rapidapi-key": key}
+
+    def _on_response(self, resp: httpx.Response) -> None:
+        try:
+            if "x-ratelimit-requests-remaining" in resp.headers:
+                self.remaining = int(resp.headers["x-ratelimit-requests-remaining"])
+            if "x-ratelimit-requests-limit" in resp.headers:
+                self.daily_limit = int(resp.headers["x-ratelimit-requests-limit"])
+        except ValueError:
+            pass
+
+    async def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
+        today = datetime.now(timezone.utc).date()
+        if today != self._day:  # the daily quota has reset
+            self._day, self.remaining = today, None
+        reserve = int(os.getenv("HIGHLIGHTLY_DAILY_RESERVE", "5"))
+        if self.remaining is not None and self.remaining <= reserve:
+            await self._record(path, 429, False, time.monotonic(), "daily request budget reached")
+            raise ProviderRateLimited()
+        return await super().get(path, params)

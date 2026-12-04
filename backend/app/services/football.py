@@ -17,8 +17,10 @@ from typing import Any
 from app.services.api_cache import ApiCache, CacheResult, ttl_seconds
 from app.services.providers import (
     FootballDataProvider,
+    HighlightlyProvider,
     ProviderError,
     ProviderNotFound,
+    ProviderRateLimited,
     TheSportsDbProvider,
 )
 
@@ -171,6 +173,17 @@ def normalize_match(m: dict[str, Any]) -> dict[str, Any]:
         "injury_time": m.get("injuryTime"),
         "last_updated": m.get("lastUpdated"),
     }
+
+
+def is_national_team(team: dict[str, Any], nationality: str | None) -> bool:
+    """True for a national-team entry (named after the country, or only in international competitions)."""
+    if not team:
+        return False
+    if nationality and normalize_name(team.get("name")) == normalize_name(nationality):
+        return True
+    codes = {c.get("code") for c in team.get("runningCompetitions") or []}
+    # No competitions listed at all says nothing either way: keep it as the club.
+    return bool(codes) and not codes - INTERNATIONAL_COMPETITIONS
 
 
 def position_group(position: str | None, section: str | None = None) -> str | None:
@@ -346,6 +359,64 @@ def _pick_tsdb_player(candidates: list[dict[str, Any]], name: str, team_name: st
     return best
 
 
+_CLUB_AFFIXES = {"fc", "cf", "afc", "sc", "ac", "ssc", "as", "rc", "rcd", "ca", "cd", "ud", "sv", "vfb", "vfl", "tsg", "bv", "ogc", "losc", "1."}
+
+
+def tsdb_team_queries(team: dict[str, Any]) -> list[str]:
+    """Names to try on TheSportsDB's team search, best first (its search is exact-ish:
+    "FC Barcelona" finds a rugby club, "Arsenal FC" a Romanian one)."""
+    name = team.get("name") or ""
+    core = " ".join(w for w in name.split() if w.lower().strip(".") not in _CLUB_AFFIXES and w.lower() not in _CLUB_AFFIXES)
+    out = []
+    for q in (core, name, team.get("short_name")):
+        if q and q not in out:
+            out.append(q)
+    return out
+
+
+def pick_tsdb_team(candidates: list[dict[str, Any]], team: dict[str, Any]) -> dict[str, Any] | None:
+    """The football club among search results whose name or alternate names match ours."""
+    wanted = {normalize_name(n) for n in (team.get("name"), team.get("short_name"), *tsdb_team_queries(team)) if n}
+    for c in candidates:
+        if (c.get("strSport") or "") != "Soccer":
+            continue
+        names = [c.get("strTeam"), *(c.get("strTeamAlternate") or "").split(",")]
+        if any(normalize_name(n) in wanted for n in names if n and n.strip()):
+            return c
+    return None
+
+
+def _name_tokens(name: str | None) -> set[str]:
+    return {t for t in normalize_name(name).replace("-", " ").split() if len(t) > 1}
+
+
+def match_squad_photo(player: dict[str, Any], candidates: list[dict[str, Any]]) -> str | None:
+    """Photo for a football-data squad player from TheSportsDB players.
+
+    The two sources disagree on names ("Álex Balde" / "Alejandro Balde", "Fermín López" /
+    "Fermín") and sometimes on birth dates, so: exact name first, then a shared name
+    word with the same birth date, then a shared name word with the same birth year.
+    """
+    target, tokens = normalize_name(player.get("name")), _name_tokens(player.get("name"))
+    dob = (player.get("date_of_birth") or "")[:10]
+    best, best_score = None, 0
+    for c in candidates:
+        if (c.get("strSport") or "Soccer") != "Soccer":
+            continue
+        photo = c.get("strCutout") or c.get("strThumb") or c.get("strRender")
+        if not photo:
+            continue
+        if normalize_name(c.get("strPlayer")) == target:
+            return photo
+        if not tokens & _name_tokens(c.get("strPlayer")):
+            continue
+        born = (c.get("dateBorn") or "")[:10]
+        score = 2 if dob and born == dob else 1 if dob and born[:4] == dob[:4] else 0
+        if score > best_score:
+            best, best_score = photo, score
+    return best
+
+
 def normalize_tsdb_player(p: dict[str, Any] | None) -> dict[str, Any] | None:
     if not p:
         return None
@@ -380,10 +451,17 @@ def _match_detail_ttl(payload: dict[str, Any]) -> int:
 
 
 class FootballService:
-    def __init__(self, cache: ApiCache, fd: FootballDataProvider, tsdb: TheSportsDbProvider) -> None:
+    def __init__(
+        self,
+        cache: ApiCache,
+        fd: FootballDataProvider,
+        tsdb: TheSportsDbProvider,
+        hl: HighlightlyProvider | None = None,
+    ) -> None:
         self.cache = cache
         self.fd = fd
         self.tsdb = tsdb
+        self.hl = hl
 
     async def _fd(self, path: str, ttl: Any, params: dict[str, Any] | None = None) -> CacheResult:
         query = "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()) if v is not None)
@@ -394,6 +472,12 @@ class FootballService:
         query = "&".join(f"{k}={v}" for k, v in sorted(params.items()))
         key = f"tsdb:{path}?{query}"
         return await self.cache.get_or_fetch(key, self.tsdb.name, ttl_seconds(days=7), lambda: self.tsdb.get(path, params))
+
+    async def _hl(self, path: str, ttl: Any, params: dict[str, Any] | None = None) -> CacheResult:
+        assert self.hl is not None
+        query = "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()) if v is not None)
+        key = f"hl:{path}?{query}"
+        return await self.cache.get_or_fetch(key, self.hl.name, ttl, lambda: self.hl.get(path, params))
 
     @staticmethod
     def _meta(*results: CacheResult) -> dict[str, Any]:
@@ -597,9 +681,81 @@ class FootballService:
             "head_to_head": h2h,
             "meta": {
                 **self._meta(res),
-                "unavailable": ["lineups", "goal_scorers", "bookings", "substitutions", "match_statistics"],
+                # Scorers, cards, substitutions and lineups come from /details.
+                "unavailable": ["match_statistics"],
             },
         }
+
+    async def match_details(self, match_id: int) -> dict[str, Any]:
+        """Goal scorers, cards, substitutions and lineups (Highlightly) for a scorecard.
+
+        Returns `available: False` with a `reason` when there is nothing to show:
+        not_configured, not_started, not_covered, not_found, daily_limit, unavailable.
+        """
+        from app.services.match_details import (
+            HL_LEAGUES,
+            find_highlightly_match,
+            link_events_to_lineups,
+            normalize_events,
+            normalize_lineups,
+        )
+
+        res = await self._fd(f"matches/{match_id}", _match_detail_ttl)
+        match = normalize_match(res.payload)
+        out: dict[str, Any] = {"match_id": match_id, "available": False, "reason": None, "events": [], "lineups": None, "source": "Highlightly"}
+        status = match.get("status")
+        league = HL_LEAGUES.get((match.get("competition") or {}).get("code") or "")
+        kickoff = match.get("utc_date") or ""
+        if self.hl is None or not self.hl.configured:
+            return {**out, "reason": "not_configured"}
+        if status not in ("finished", "live", "halftime"):
+            return {**out, "reason": "not_started"}
+        if not league or not kickoff:
+            return {**out, "reason": "not_covered"}
+
+        finished = status == "finished"
+        day = kickoff[:10]
+        past_day = day < datetime.now(timezone.utc).date().isoformat()
+        # Finished matches never change; live ones are refreshed sparingly (daily
+        # quota). An empty answer just after full time is retried within the hour.
+        def detail_ttl(payload: Any) -> int:
+            if not finished:
+                return ttl_seconds(minutes=3)
+            return ttl_seconds(days=30) if payload else ttl_seconds(minutes=30)
+        try:
+            listing = await self._hl(
+                "matches",
+                ttl_seconds(days=30) if past_day else ttl_seconds(minutes=10),
+                {"date": day, "leagueName": league, "timezone": "UTC"},
+            )
+            found = find_highlightly_match(match, (listing.payload or {}).get("data") or [])
+            if not found:
+                return {**out, "reason": "not_found"}
+            hl_match, swapped = found
+            hl_id = hl_match["id"]
+            events_res, lineups_res = await asyncio.gather(
+                self._hl(f"events/{hl_id}", detail_ttl),
+                self._hl(f"lineups/{hl_id}", detail_ttl),
+                return_exceptions=True,
+            )
+        except ProviderRateLimited:
+            return {**out, "reason": "daily_limit"}
+        except ProviderError as exc:
+            logger.info("Match details unavailable for %s: %s", match_id, type(exc).__name__)
+            return {**out, "reason": "unavailable"}
+
+        for r in (events_res, lineups_res):
+            if isinstance(r, BaseException) and not isinstance(r, ProviderError):
+                raise r
+        if isinstance(events_res, ProviderRateLimited) and isinstance(lineups_res, ProviderRateLimited):
+            return {**out, "reason": "daily_limit"}
+        hl_home_id = (hl_match.get("homeTeam") or {}).get("id")
+        events = [] if isinstance(events_res, BaseException) else normalize_events(events_res.payload or [], hl_home_id, swapped)
+        lineups = None if isinstance(lineups_res, BaseException) else normalize_lineups(lineups_res.payload, swapped)
+        link_events_to_lineups(events, lineups)
+        if not events and not lineups:
+            return {**out, "reason": "unavailable"}
+        return {**out, "available": True, "events": events, "lineups": lineups, "live": not finished}
 
     # -- teams --------------------------------------------------------------
     async def team(self, team_id: int) -> dict[str, Any]:
@@ -649,6 +805,78 @@ class FootballService:
                 logger.info("TheSportsDB detail lookup failed for %s: %s", name, type(exc).__name__)
         return normalize_tsdb_player({**picked, **(detail or {})})
 
+    async def player_photo(self, player: dict[str, Any], team_name: str | None) -> str | None:
+        """One player's photo from TheSportsDB (a single cached search). Raises ProviderError."""
+        res = await self._tsdb("searchplayers.php", {"p": player["name"]})
+        candidates = (res.payload or {}).get("player") or []
+        picked = _pick_tsdb_player(candidates, player["name"], team_name, player.get("nationality"))
+        photo = (normalize_tsdb_player(picked) or {}).get("photo_url") if picked else None
+        return photo or match_squad_photo(player, candidates)
+
+    async def squad_photos(self, team_id: int, max_searches: int = 30) -> dict[str, Any]:
+        """Player photo URLs for a club squad, keyed by football-data player id.
+
+        TheSportsDB's whole-team list is capped at 10 players on the free key, so the
+        rest are looked up by name, a few at a time. Every lookup is cached for a week;
+        if the rate limit is hit, `pending` says how many are still missing.
+        """
+        team = (await self.team(team_id))["team"]
+        squad = [p for p in team.get("squad") or [] if p.get("id") and p.get("name")]
+        photos: dict[str, str] = {}
+
+        roster: list[dict[str, Any]] = []
+        try:
+            for query in tsdb_team_queries(team):
+                res = await self._tsdb("searchteams.php", {"t": query})
+                found = pick_tsdb_team((res.payload or {}).get("teams") or [], team)
+                if found:
+                    res = await self._tsdb("lookup_all_players.php", {"id": found["idTeam"]})
+                    roster = (res.payload or {}).get("player") or []
+                    break
+        except ProviderError as exc:
+            logger.info("TheSportsDB roster unavailable for team %s: %s", team_id, type(exc).__name__)
+
+        for p in squad:
+            photo = match_squad_photo(p, roster)
+            if photo:
+                photos[str(p["id"])] = photo
+
+        remaining = [p for p in squad if str(p["id"]) not in photos][:max_searches]
+        limited = False
+        sem = asyncio.Semaphore(2)  # gentle on the shared free key (30 requests/min)
+
+        async def search(p: dict[str, Any]) -> None:
+            nonlocal limited
+            if limited:
+                return
+            async with sem:
+                if limited:
+                    return
+                try:
+                    res = await self._tsdb("searchplayers.php", {"p": p["name"]})
+                except ProviderRateLimited:
+                    limited = True
+                    return
+                except ProviderError:
+                    return
+            candidates = (res.payload or {}).get("player") or []
+            picked = _pick_tsdb_player(candidates, p["name"], team.get("name"), p.get("nationality"))
+            photo = (normalize_tsdb_player(picked) or {}).get("photo_url") if picked else None
+            photo = photo or match_squad_photo(p, candidates)
+            if photo:
+                photos[str(p["id"])] = photo
+            else:
+                searched.add(str(p["id"]))
+
+        searched: set[str] = set()
+        await asyncio.gather(*(search(p) for p in remaining))
+        pending = sum(1 for p in remaining if str(p["id"]) not in photos and str(p["id"]) not in searched) if limited else 0
+        return {"photos": photos, "pending": pending}
+
+    async def _scorers_100(self, code: str) -> list[dict[str, Any]]:
+        res = await self._fd(f"competitions/{code}/scorers", ttl_seconds(hours=1), {"limit": 100})
+        return res.payload.get("scorers") or []
+
     async def _player_season_stats(self, player_id: int, competitions: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Goals/assists from each competition's scorers list (the only per-player stats on the free tier)."""
 
@@ -657,10 +885,10 @@ class FootballService:
             if not code:
                 return None
             try:
-                res = await self._fd(f"competitions/{code}/scorers", ttl_seconds(hours=1), {"limit": 100})
+                scorers = await self._scorers_100(code)
             except ProviderError:
                 return None
-            for s in res.payload.get("scorers") or []:
+            for s in scorers:
                 if (s.get("player") or {}).get("id") == player_id:
                     return {"competition": comp, **{k: v for k, v in normalize_scorer(s).items() if k not in ("player", "team")}}
             return None
@@ -668,15 +896,57 @@ class FootballService:
         results = await asyncio.gather(*(one(c) for c in competitions))
         return [r for r in results if r]
 
-    async def player(self, player_id: int) -> dict[str, Any]:
+    async def _club_from_hint(self, player_id: int, team_id: int) -> dict[str, Any] | None:
+        """The linking page's club, if the player is in its squad (raw provider team)."""
+        try:
+            res = await self._fd(f"teams/{team_id}", ttl_seconds(hours=24))
+        except ProviderError:
+            return None
+        team = res.payload or {}
+        return team if any(p.get("id") == player_id for p in team.get("squad") or []) else None
+
+    async def _club_from_scorers(self, player_id: int) -> dict[str, Any] | None:
+        """The player's club from the top leagues' and Champions League scorers lists."""
+        for code in (*CATALOG_LEAGUES, "CL"):
+            try:
+                scorers = await self._scorers_100(code)
+            except ProviderError:
+                continue
+            for s in scorers:
+                if (s.get("player") or {}).get("id") == player_id and (s.get("team") or {}).get("id"):
+                    try:
+                        return (await self._fd(f"teams/{s['team']['id']}", ttl_seconds(hours=24))).payload
+                    except ProviderError:
+                        return {**s["team"], "runningCompetitions": [s.get("competition")] if s.get("competition") else []}
+        return None
+
+    async def player(self, player_id: int, team_hint: int | None = None) -> dict[str, Any]:
         res = await self._fd(f"persons/{player_id}", ttl_seconds(hours=24))
         p = res.payload
         current_team = p.get("currentTeam") or {}
-        competitions = [c for c in (_competition_ref(c) for c in current_team.get("runningCompetitions") or []) if c]
         contract = current_team.get("contract") or {}
 
+        # Since the World Cup the provider lists some players' national team as
+        # their current team (no league or Champions League there), so their
+        # club comes from the page that linked here, or from the scorers lists.
+        national = is_national_team(current_team, p.get("nationality"))
+        club = None if national else current_team
+        if national:
+            if team_hint:
+                club = await self._club_from_hint(player_id, team_hint)
+            if not club:
+                club = await self._club_from_scorers(player_id)
+            contract = {}  # the national-team entry carries no club contract
+
+        club = club or {}
+        competitions = [
+            c
+            for c in (_competition_ref(c) for c in club.get("runningCompetitions") or [])
+            if c and c["code"] not in INTERNATIONAL_COMPETITIONS
+        ]
+
         enrichment, stats = await asyncio.gather(
-            self._player_enrichment(p.get("name") or "", current_team.get("name"), p.get("nationality")),
+            self._player_enrichment(p.get("name") or "", club.get("name") or current_team.get("name"), p.get("nationality")),
             self._player_season_stats(player_id, competitions),
         )
 
@@ -685,7 +955,8 @@ class FootballService:
                 **normalize_player_ref(p),
                 "first_name": p.get("firstName"),
                 "last_name": p.get("lastName"),
-                "current_team": _team_ref(current_team),
+                "current_team": _team_ref(club) if club else None,
+                "national_team": _team_ref(current_team) if national else None,
                 "contract": {"start": contract.get("start"), "until": contract.get("until")} if contract else None,
                 "profile": enrichment,
             },
@@ -713,6 +984,7 @@ def get_football_service() -> FootballService:
             cache=ApiCache(SupabaseStore(supabase)),
             fd=FootballDataProvider(request_logger=log),
             tsdb=TheSportsDbProvider(request_logger=log),
+            hl=HighlightlyProvider(request_logger=log),
         )
     return _service
 
@@ -721,3 +993,5 @@ async def close_football_service() -> None:
     if _service is not None:
         await _service.fd.aclose()
         await _service.tsdb.aclose()
+        if _service.hl is not None:
+            await _service.hl.aclose()

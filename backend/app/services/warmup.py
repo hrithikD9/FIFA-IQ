@@ -18,6 +18,7 @@ from datetime import date, timedelta
 from typing import Any, Awaitable, Callable
 
 from app.services.football import FEATURED_TEAM_ID, FootballService
+from app.services.highlights import home_highlights
 from app.services.providers import ProviderError
 
 logger = logging.getLogger(__name__)
@@ -33,8 +34,12 @@ def warmup_steps(svc: FootballService, today: date | None = None) -> list[tuple[
         ("matches today±1", lambda: svc.matches(today - timedelta(days=1), today + timedelta(days=1), None, None)),
         ("featured team", lambda: svc.team(FEATURED_TEAM_ID)),
         ("featured team matches", lambda: svc.team_matches(FEATURED_TEAM_ID, None, 50)),
+        # Photos are looked up a few at a time (rate limits); each run fills in more.
+        ("featured squad photos", lambda: svc.squad_photos(FEATURED_TEAM_ID)),
     ]
     steps += [(f"standings {code}", lambda code=code: svc.standings(code)) for code in WARM_STANDINGS]
+    # Last: reuses the standings above; refreshes the public homepage highlights.
+    steps.append(("homepage highlights", lambda: home_highlights(svc)))
     return steps
 
 

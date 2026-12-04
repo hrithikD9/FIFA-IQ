@@ -157,3 +157,9 @@ export const predictionState = (match) => ({
     awayCrest: match.away_team?.crest ?? null,
     matchType: COMPETITION_MATCH_TYPES[match.competition?.code] ?? 'friendly',
 })
+
+/**
+ * Link to a player's page. The club id helps when the data provider lists only
+ * the player's national team (their club stats are then found from it).
+ */
+export const playerPath = (playerId, teamId) => `/players/${playerId}${teamId ? `?team=${teamId}` : ''}`

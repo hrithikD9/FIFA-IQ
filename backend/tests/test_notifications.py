@@ -1,0 +1,279 @@
+import asyncio
+from datetime import date, datetime, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.security import get_current_user
+from app.main import app
+from app.routers import notifications as notifications_router
+from app.services import notifier as notifier_module
+from app.services.notifier import (
+    Notifier,
+    fan_out,
+    intl_result_events,
+    match_events,
+    national_team_names,
+    prediction_events,
+    scorer_events,
+    standings_events,
+)
+from app.services.providers import ProviderRateLimited
+from tests.fake_supabase import FakeSupabase
+
+NOW = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)
+BARCA = {"id": 81, "name": "FC Barcelona", "short_name": "Barça"}
+MADRID = {"id": 86, "name": "Real Madrid CF", "short_name": "Real Madrid"}
+LALIGA = {"name": "Primera Division", "code": "PD"}
+
+
+def match(mid, status, home=BARCA, away=MADRID, **extra):
+    score = {"home": None, "away": None, "winner": None, "penalties": None, "advanced": None}
+    score.update(extra.pop("score", {}))
+    return {"id": mid, "status": status, "utc_date": "2026-12-03T20:00:00Z", "competition": LALIGA,
+            "is_international": False, "home_team": home, "away_team": away, "score": score, **extra}
+
+
+# -- event builders -------------------------------------------------------------
+
+
+def test_match_events_cover_each_status():
+    events = match_events(
+        [
+            match(1, "scheduled"),
+            match(2, "scheduled", utc_date="2026-12-05T20:00:00Z"),  # more than 24h away
+            match(3, "live"),
+            match(4, "finished", score={"home": 2, "away": 1, "winner": "home"}),
+            match(5, "finished", score={"home": 1, "away": 1, "winner": "draw", "penalties": {"home": 4, "away": 3}, "advanced": "home"}),
+            match(6, "postponed"),
+            match(7, "scheduled", away={"id": None, "name": None}),  # opponent not known yet
+        ],
+        NOW,
+    )
+    by_key = {e.key: e for e in events}
+    assert set(by_key) == {"upcoming:1", "live:3", "result:4", "result:5", "status:6:postponed"}
+    assert by_key["upcoming:1"].data == {"kickoff": "2026-12-03T20:00:00Z"}
+    assert by_key["result:4"].title == "FT: Barça 2–1 Real Madrid"
+    assert by_key["result:4"].body == "Primera Division · Barça win"
+    assert by_key["result:5"].title.endswith("(4–3 pens)") and "Barça win on penalties" in by_key["result:5"].body
+    assert by_key["result:4"].targets == [("club", 81), ("club", 86)]
+    assert by_key["result:4"].link == "/results/4"
+
+
+def test_international_matches_target_national_teams():
+    [event] = match_events([match(9, "live", home={"id": 760, "name": "Spain"}, away={"id": 762, "name": "Argentina"}, is_international=True)], NOW)
+    assert event.targets == [("national_team", 760), ("national_team", 762)]
+
+
+def table(*rows):
+    return {"tables": [{"type": "TOTAL", "rows": [
+        {"position": pos, "team": {"id": tid, "name": name}, "played": played, "points": pts} for pos, tid, name, played, pts in rows
+    ]}]}
+
+
+def test_standings_first_run_only_records_then_reports_moves():
+    events, state = standings_events("PD", table((1, 86, "Real Madrid CF", 15, 36), (2, 81, "FC Barcelona", 15, 34)), None)
+    assert events == [] and state == {"86": 1, "81": 2}
+
+    events, state = standings_events("PD", table((1, 81, "FC Barcelona", 16, 37), (2, 86, "Real Madrid CF", 16, 36)), state)
+    titles = sorted(e.title for e in events)
+    assert titles == ["FC Barcelona up to 1st in La Liga", "Real Madrid CF down to 2nd in La Liga"]
+    barca = next(e for e in events if e.targets == [("club", 81)])
+    assert barca.body == "37 pts from 16 games (was 2nd)" and barca.key == "pos:PD:81:16:1"
+
+
+def scorer(pid, name, goals, assists):
+    return {"player": {"id": pid, "name": name}, "goals": goals, "assists": assists}
+
+
+def test_scorer_events_describe_new_goals_and_assists():
+    _, state = scorer_events("PD", [scorer(1, "Raphinha", 8, 4), scorer(2, "Lamine Yamal", 5, 6)], None)
+    events, _ = scorer_events(
+        "PD",
+        [scorer(1, "Raphinha", 10, 5), scorer(2, "Lamine Yamal", 5, 6), scorer(3, "New Entry", 7, 0)],
+        state,
+    )
+    [event] = events  # unchanged and newly-listed players are skipped
+    assert event.title == "Raphinha scored 2 and got an assist"
+    assert event.body == "10 goals · 5 assists in La Liga this season"
+    assert event.targets == [("player", 1)] and event.link == "/players/1"
+
+
+def test_prediction_events_grade_saved_predictions():
+    finished = {4: match(4, "finished", score={"home": 2, "away": 1, "winner": "home"})}
+    preds = [
+        {"id": 10, "user_id": "u1", "external_match_id": 4, "win_prob_home": 0.55, "draw_prob": 0.25, "win_prob_away": 0.2},
+        {"id": 11, "user_id": "u2", "external_match_id": 4, "win_prob_home": 0.2, "draw_prob": 0.3, "win_prob_away": 0.5},
+        {"id": 12, "user_id": "u3", "external_match_id": 99, "win_prob_home": 0.4, "draw_prob": 0.3, "win_prob_away": 0.3},
+    ]
+    events = prediction_events(preds, finished)
+    assert [e.user_ids for e in events] == [["u1"], ["u2"]]
+    assert events[0].title == "Prediction graded: Barça 2–1 Real Madrid"
+    assert events[0].body.startswith("Correct: you favoured Barça to win (55%).")
+    assert events[1].body.startswith("Missed: you favoured Real Madrid to win (50%).")
+
+
+CSV = """date,home_team,away_team,home_score,away_score,tournament,city,country,neutral
+2026-11-10,Spain,Georgia,3,0,FIFA World Cup qualification,Madrid,Spain,FALSE
+2026-11-29,Bosnia and Herzegovina,Spain,1,1,Friendly,Sarajevo,Bosnia and Herzegovina,FALSE
+2026-12-01,Brazil,Japan,2,0,Friendly,Rio,Brazil,FALSE
+2026-12-02,Spain,Argentina,1,2,UEFA Euro,Madrid,Spain,FALSE
+2026-12-02,Spain,Peru,NA,NA,Friendly,Madrid,Spain,FALSE
+"""
+
+
+def test_intl_results_from_dataset():
+    names = national_team_names([
+        {"entity_type": "national_team", "entity_id": 760, "name": "Spain"},
+        {"entity_type": "national_team", "entity_id": 1977, "name": "Bosnia-Herzegovina"},
+        {"entity_type": "club", "entity_id": 81, "name": "FC Barcelona"},
+    ])
+    assert names == {"spain": 760, "bosnia and herzegovina": 1977}
+    [event] = intl_result_events(CSV, names, date(2026, 12, 2))  # old, unfollowed, Euro-covered and unplayed rows skipped
+    assert event.title == "FT: Bosnia and Herzegovina 1–1 Spain"
+    assert event.targets == [("national_team", 1977), ("national_team", 760)]
+    assert event.body.startswith("Friendly · Draw")
+
+
+def test_fan_out_respects_follows_prefs_and_dedupes():
+    events = match_events([match(4, "finished", score={"home": 2, "away": 1, "winner": "home"})], NOW)
+    follows = [
+        {"user_id": "a", "entity_type": "club", "entity_id": 81, "crest": "barca.png"},
+        {"user_id": "a", "entity_type": "club", "entity_id": 86, "crest": "madrid.png"},  # follows both: one row
+        {"user_id": "b", "entity_type": "club", "entity_id": 86, "crest": "madrid.png"},
+        {"user_id": "c", "entity_type": "club", "entity_id": 86, "crest": "madrid.png"},
+        {"user_id": "d", "entity_type": "club", "entity_id": 57, "crest": "arsenal.png"},
+    ]
+    rows = fan_out(events, follows, {"c": {"result": False}})
+    assert sorted((r["user_id"], r["image"]) for r in rows) == [("a", "barca.png"), ("b", "madrid.png")]
+    assert rows[0]["dedupe_key"] == "result:4" and rows[0]["kind"] == "result"
+
+
+# -- the notifier run ----------------------------------------------------------------
+
+
+class FakeService:
+    def __init__(self, matches, standings=None, scorers=None):
+        self._matches, self._standings, self._scorers = matches, standings or {}, scorers or {}
+
+    async def matches(self, *_):
+        return {"matches": self._matches}
+
+    async def standings(self, code):
+        if code not in self._standings:
+            raise ProviderRateLimited("busy")
+        return self._standings[code]
+
+    async def scorers(self, code, _limit):
+        if code not in self._scorers:
+            raise ProviderRateLimited("busy")
+        return {"scorers": self._scorers[code]}
+
+
+@pytest.fixture
+def db(monkeypatch):
+    fake = FakeSupabase()
+    monkeypatch.setattr(notifier_module, "supabase", fake)
+    monkeypatch.setattr(notifications_router, "supabase", fake)
+    return fake
+
+
+def test_run_once_delivers_once_and_tracks_state(db, monkeypatch):
+    db.tables["follows"] = [
+        {"id": 1, "user_id": "fan", "entity_type": "club", "entity_id": 81, "name": "FC Barcelona", "crest": "barca.png"},
+        {"id": 2, "user_id": "fan", "entity_type": "national_team", "entity_id": 760, "name": "Spain", "crest": "esp.svg"},
+        {"id": 3, "user_id": "fan", "entity_type": "player", "entity_id": 1, "name": "Raphinha", "crest": None},
+    ]
+    db.tables["predictions"] = [
+        {"id": 50, "user_id": "fan", "external_match_id": 4, "win_prob_home": 0.6, "draw_prob": 0.2, "win_prob_away": 0.2},
+    ]
+    monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: CSV + "2026-12-02,Spain,Peru,3,1,Friendly,Madrid,Spain,FALSE\n"))
+    svc = FakeService(
+        [match(4, "finished", score={"home": 2, "away": 1, "winner": "home"})],
+        standings={"PD": table((1, 86, "Real Madrid CF", 15, 36), (2, 81, "FC Barcelona", 15, 34))},
+        scorers={"PD": [scorer(1, "Raphinha", 8, 4)]},
+    )
+    notifier = Notifier(svc, spacing_seconds=0)
+
+    first = asyncio.run(notifier.run_once(NOW))
+    keys = sorted(n["dedupe_key"] for n in db.tables["notifications"])
+    assert keys == ["graded:50", "intl:2026-12-02:spain:peru", "result:4"]
+    assert first["rows"] == 3
+
+    # Next run: Barcelona go top and Raphinha scores; nothing is delivered twice.
+    svc._standings["PD"] = table((1, 81, "FC Barcelona", 16, 37), (2, 86, "Real Madrid CF", 16, 36))
+    svc._scorers["PD"] = [scorer(1, "Raphinha", 9, 4)]
+    asyncio.run(notifier.run_once(NOW))
+    titles = [n["title"] for n in db.tables["notifications"]]
+    assert len(titles) == len(set(n["dedupe_key"] for n in db.tables["notifications"])) == 5
+    assert "FC Barcelona up to 1st in La Liga" in titles and "Raphinha scored" in titles
+
+
+def test_run_once_skips_daily_download_until_due(db, monkeypatch):
+    db.tables["follows"] = [{"id": 1, "user_id": "fan", "entity_type": "national_team", "entity_id": 760, "name": "Spain", "crest": None}]
+    calls = []
+    monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: calls.append(1) or CSV))
+    notifier = Notifier(FakeService([]), spacing_seconds=0)
+    asyncio.run(notifier.run_once(NOW))
+    asyncio.run(notifier.run_once(NOW.replace(hour=18)))
+    assert len(calls) == 1
+
+
+# -- API ----------------------------------------------------------------------------
+
+
+def client_for(uid="fan"):
+    app.dependency_overrides[get_current_user] = lambda: {"id": uid}
+    return TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _clear_overrides():
+    yield
+    app.dependency_overrides.clear()
+
+
+def seed(db):
+    db.tables["notifications"] = [
+        {"id": i, "user_id": uid, "kind": "result", "title": f"n{i}", "body": "", "link": None, "image": None,
+         "data": {}, "dedupe_key": f"k{i}", "created_at": f"2026-12-0{i}T00:00:00+00:00", "read_at": None}
+        for i, uid in [(1, "fan"), (2, "fan"), (3, "fan"), (4, "other")]
+    ]
+
+
+def test_list_and_mark_read(db):
+    seed(db)
+    client = client_for()
+    body = client.get("/api/v1/notifications/").json()
+    assert [n["title"] for n in body["notifications"]] == ["n3", "n2", "n1"] and body["unread"] == 3
+
+    assert client.post("/api/v1/notifications/read", json={"ids": [3, 4]}).json() == {"unread": 2}
+    assert db.tables["notifications"][3]["read_at"] is None  # another user's notification is untouched
+    assert [n["title"] for n in client.get("/api/v1/notifications/?unread_only=true").json()["notifications"]] == ["n2", "n1"]
+    assert client.post("/api/v1/notifications/read", json={}).json() == {"unread": 0}
+
+    assert client.delete("/api/v1/notifications/1").status_code == 204
+    assert client_for("other").delete("/api/v1/notifications/2").status_code == 204  # not theirs: no effect
+    assert len(client_for("fan").get("/api/v1/notifications/").json()["notifications"]) == 2
+
+
+def test_preferences_default_on_and_merge(db):
+    client = client_for()
+    prefs = client.get("/api/v1/notifications/preferences").json()["prefs"]
+    assert all(prefs.values()) and "player" in prefs
+    assert client.put("/api/v1/notifications/preferences", json={"prefs": {"player": False}}).json()["prefs"]["player"] is False
+    assert client.put("/api/v1/notifications/preferences", json={"prefs": {"result": False}}).json()["prefs"]["player"] is False
+    assert client.put("/api/v1/notifications/preferences", json={"prefs": {"spam": True}}).status_code == 422
+
+
+def test_test_notification(db):
+    client = client_for()
+    created = client.post("/api/v1/notifications/test").json()
+    assert created["title"] == "Notifications are working" and created["read_at"] is None
+    assert client.get("/api/v1/notifications/").json()["unread"] == 1
+
+
+def test_missing_tables_give_setup_hint(db):
+    db.fail = 'relation "public.notifications" does not exist'
+    resp = client_for().get("/api/v1/notifications/")
+    assert resp.status_code == 503 and "supabase_notifications.sql" in resp.json()["detail"]

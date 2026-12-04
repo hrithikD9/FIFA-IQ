@@ -53,6 +53,8 @@ const mapAuthUser = (authUser) => {
         favoriteClub,
         favoriteNation,
         avatarUrl: userMetadata.avatar_url ?? userMetadata.picture ?? null,
+        provider: appMetadata.provider ?? 'email',
+        createdAt: authUser.created_at ?? null,
         // Every non-admin account picks a club and a national team (sign-up wizard,
         // or /welcome for Google sign-ups and accounts created before the wizard).
         needsOnboarding: !isAdmin && !(favoriteClub && favoriteNation),
@@ -145,8 +147,9 @@ export const AuthProvider = ({ children }) => {
         return data
     }
 
-    const signOut = async () => {
-        const { error } = await supabase.auth.signOut()
+    // { scope: 'global' } signs out every device, not just this browser.
+    const signOut = async (options) => {
+        const { error } = await supabase.auth.signOut(options)
 
         if (error) {
             throw error

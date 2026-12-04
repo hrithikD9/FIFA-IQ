@@ -1,11 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
-import { Database } from 'lucide-react'
+import { Database, Menu, X } from 'lucide-react'
+import { FollowsProvider } from '../../context/FollowsContext'
+import { NotificationsProvider } from '../../context/NotificationsContext'
+import NotificationBell from '../notifications/NotificationBell'
 import { useAuth } from '../../context/useAuth'
 import { fetchLiveMatches } from '../../services/footballApi'
 import { initials } from '../../utils/football'
 
 const NAV = [
+    { to: '/', label: 'Home', end: true },
     { to: '/dashboard', label: 'Dashboard' },
     { to: '/live', label: 'Live Scores', live: true },
     { to: '/fixtures', label: 'Fixtures' },
@@ -13,9 +17,14 @@ const NAV = [
     { to: '/teams', label: 'Teams' },
     { to: '/players', label: 'Players' },
     { to: '/predict', label: 'Match Prediction' },
+    { to: '/history', label: 'Football History' },
 ]
 
 const LIVE_POLL_MS = 60_000
+const DESKTOP_QUERY = '(min-width: 1024px)'
+const DOCKED_KEY = 'fi-sidebar-docked'
+// Pages that open full width; the sidebar comes up as a drawer from the menu button.
+const DRAWER_PAGES = new Set(['/'])
 
 /** Number of matches in play, refreshed every minute (backend-cached). */
 function useLiveCount() {
@@ -36,9 +45,38 @@ function useLiveCount() {
     return count
 }
 
-const Sidebar = ({ liveCount, isAdmin }) => (
-    <aside className="border-b border-fi-border px-4 py-4 lg:sticky lg:top-[77px] lg:h-[calc(100vh-77px)] lg:w-60 lg:shrink-0 lg:overflow-y-auto lg:[scrollbar-color:#232838_transparent] lg:[scrollbar-width:thin] lg:border-r lg:border-b-0 lg:px-4 lg:py-6">
-        <div className="hidden items-center gap-3 px-2 lg:flex">
+function useIsDesktop() {
+    const [desktop, setDesktop] = useState(() => window.matchMedia?.(DESKTOP_QUERY).matches ?? true)
+    useEffect(() => {
+        const mq = window.matchMedia?.(DESKTOP_QUERY)
+        if (!mq) return undefined
+        const onChange = (e) => setDesktop(e.matches)
+        mq.addEventListener('change', onChange)
+        return () => mq.removeEventListener('change', onChange)
+    }, [])
+    return desktop
+}
+
+const readDocked = () => {
+    try {
+        return window.localStorage.getItem(DOCKED_KEY) !== 'off'
+    } catch {
+        return true
+    }
+}
+
+const saveDocked = (on) => {
+    try {
+        window.localStorage.setItem(DOCKED_KEY, on ? 'on' : 'off')
+    } catch {
+        // Private mode: the choice lasts until reload.
+    }
+}
+
+/** Brand, page links and the data-source note; shared by the docked sidebar and the drawer. */
+const SidebarContent = ({ liveCount, isAdmin, onNavigate }) => (
+    <>
+        <div className="flex items-center gap-3 px-2">
             <span className="grid size-10 place-items-center rounded-xl bg-fi-accent font-display text-sm font-bold text-[#11152A]">
                 TP
             </span>
@@ -48,11 +86,13 @@ const Sidebar = ({ liveCount, isAdmin }) => (
             </div>
         </div>
 
-        <nav aria-label="Main" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto lg:mx-0 lg:mt-8 lg:flex-col">
+        <nav aria-label="Main" className="mt-8 flex flex-col gap-1">
             {NAV.map((item) => (
                 <NavLink
                     key={item.to}
                     to={item.to === '/dashboard' && isAdmin ? '/admin' : item.to}
+                    end={item.end}
+                    onClick={onNavigate}
                     className={({ isActive }) =>
                         `flex min-h-11 shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-xl border px-4 text-[15px] transition-colors ${
                             isActive
@@ -72,7 +112,7 @@ const Sidebar = ({ liveCount, isAdmin }) => (
             ))}
         </nav>
 
-        <div className="mt-6 hidden rounded-2xl border border-fi-border bg-fi-surface p-4 lg:block">
+        <div className="mt-6 rounded-2xl border border-fi-border bg-fi-surface p-4">
             <p className="flex items-center gap-2 text-sm font-semibold text-white">
                 <Database className="size-4 text-fi-accent" aria-hidden="true" /> Data source
             </p>
@@ -81,43 +121,170 @@ const Sidebar = ({ liveCount, isAdmin }) => (
                 delayed on the free data tier.
             </p>
         </div>
-    </aside>
+    </>
 )
+
+/** Slide-in sidebar over the page, with a dimmed backdrop (homepage and small screens). */
+const Drawer = ({ open, onClose, children }) => {
+    const panelRef = useRef(null)
+
+    useEffect(() => {
+        if (!open) return undefined
+        const onKey = (e) => e.key === 'Escape' && onClose()
+        document.addEventListener('keydown', onKey)
+        const overflow = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
+        panelRef.current?.focus()
+        return () => {
+            document.removeEventListener('keydown', onKey)
+            document.body.style.overflow = overflow
+        }
+    }, [open, onClose])
+
+    return (
+        <div
+            className={`fixed inset-0 z-50 transition-[visibility] duration-300 ${open ? 'visible' : 'invisible'}`}
+            aria-hidden={!open}
+            inert={!open}
+        >
+            <div
+                className={`absolute inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none ${
+                    open ? 'opacity-100' : 'opacity-0'
+                }`}
+                onClick={onClose}
+                data-testid="sidebar-backdrop"
+            />
+            <aside
+                id="app-sidebar-drawer"
+                ref={panelRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Menu"
+                className={`absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-fi-border bg-fi-bg px-4 py-5 shadow-[24px_0_60px_-20px_rgba(0,0,0,0.7)] outline-none transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none ${
+                    open ? 'translate-x-0' : '-translate-x-full'
+                }`}
+            >
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close menu"
+                    className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-fi-muted hover:bg-white/[0.05] hover:text-white"
+                >
+                    <X className="size-5" aria-hidden="true" />
+                </button>
+                {children}
+            </aside>
+        </div>
+    )
+}
 
 const AppShell = () => {
     const { user } = useAuth()
     const location = useLocation()
     const liveCount = useLiveCount()
+    const isDesktop = useIsDesktop()
+    const [docked, setDocked] = useState(readDocked)
+    const [drawerOpen, setDrawerOpen] = useState(false)
+    const menuButton = useRef(null)
     const displayName = user?.fullName || user?.email || 'Account'
+
+    // Desktop app pages keep the sidebar docked (unless hidden); the homepage and
+    // small screens open it as a drawer.
+    const drawerMode = !isDesktop || DRAWER_PAGES.has(location.pathname)
+    const showDocked = !drawerMode && docked
+
+    const closeDrawer = useCallback(() => {
+        setDrawerOpen(false)
+        menuButton.current?.focus()
+    }, [])
+
+    // A new page (or switching to docked mode) closes the drawer.
+    const [drawerPath, setDrawerPath] = useState(location.pathname)
+    if (drawerPath !== location.pathname) {
+        setDrawerPath(location.pathname)
+        setDrawerOpen(false)
+    }
+
+    const toggle = () => {
+        if (drawerMode) {
+            setDrawerOpen((o) => !o)
+        } else {
+            setDocked((d) => {
+                saveDocked(!d)
+                return !d
+            })
+        }
+    }
 
     // Every account chooses a club and national team before using the app.
     if (user?.needsOnboarding) return <Navigate to="/welcome" replace state={{ from: location }} />
 
+    const menuLabel = drawerMode ? (drawerOpen ? 'Close menu' : 'Open menu') : showDocked ? 'Hide sidebar' : 'Show sidebar'
+
     return (
+        <FollowsProvider>
+        <NotificationsProvider>
         <div className="min-h-screen bg-fi-bg font-body text-fi-text [color-scheme:dark]">
             <header className="sticky top-0 z-30 flex h-[77px] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 backdrop-blur sm:px-8">
-                <Link to="/" aria-label="FIFA-IQ home" className="font-display text-2xl font-bold tracking-tight text-fi-accent-light">
-                    FIFA-IQ
-                </Link>
+                <div className="flex items-center gap-3">
+                    <button
+                        ref={menuButton}
+                        type="button"
+                        onClick={toggle}
+                        aria-label={menuLabel}
+                        title={menuLabel}
+                        aria-expanded={drawerMode ? drawerOpen : showDocked}
+                        aria-controls={drawerMode ? 'app-sidebar-drawer' : 'app-sidebar'}
+                        className="grid size-11 place-items-center rounded-xl border border-fi-border bg-fi-surface text-fi-text transition-colors hover:border-fi-accent/50 hover:text-white"
+                    >
+                        <Menu className="size-5" aria-hidden="true" />
+                    </button>
+                    <Link to="/" aria-label="FIFA-IQ home" className="font-display text-2xl font-bold tracking-tight text-fi-accent-light">
+                        FIFA-IQ
+                    </Link>
+                </div>
+                <div className="flex items-center gap-3">
+                <NotificationBell />
                 <Link
                     to="/profile"
                     title={displayName}
                     aria-label={`Account: ${displayName}`}
-                    className="grid size-11 place-items-center rounded-full border border-fi-border bg-fi-nav text-sm font-semibold text-white hover:border-fi-accent/50"
+                    className="grid size-11 place-items-center overflow-hidden rounded-full border border-fi-border bg-fi-nav text-sm font-semibold text-white hover:border-fi-accent/50"
                 >
-                    {initials(user?.fullName || user?.email?.split('@')[0])}
+                    {user?.avatarUrl ? (
+                        <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+                    ) : (
+                        initials(user?.fullName || user?.email?.split('@')[0])
+                    )}
                 </Link>
+                </div>
             </header>
 
-            <div className="lg:flex">
-                <Sidebar liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} />
+            <div className="flex">
+                {showDocked && (
+                    <aside
+                        id="app-sidebar"
+                        className="sticky top-[77px] h-[calc(100vh-77px)] w-60 shrink-0 overflow-y-auto border-r border-fi-border px-4 py-6 [scrollbar-color:#232838_transparent] [scrollbar-width:thin]"
+                    >
+                        <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} />
+                    </aside>
+                )}
                 <main className="min-w-0 flex-1 px-4 py-6 sm:px-8">
-                    <div className="mx-auto max-w-[1180px]">
+                    <div className={`mx-auto ${showDocked ? 'max-w-[1180px]' : 'max-w-[1400px]'}`}>
                         <Outlet />
                     </div>
                 </main>
             </div>
+
+            {drawerMode && (
+                <Drawer open={drawerOpen} onClose={closeDrawer}>
+                    <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} onNavigate={() => setDrawerOpen(false)} />
+                </Drawer>
+            )}
         </div>
+        </NotificationsProvider>
+        </FollowsProvider>
     )
 }
 

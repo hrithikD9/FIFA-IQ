@@ -51,7 +51,7 @@ const Navbar = () => {
 
     return (
         <header className="sticky top-0 z-40 border-b border-fi-border bg-fi-bg/90 font-body backdrop-blur">
-            <nav className="mx-auto flex h-[72px] max-w-[1180px] items-center gap-6 px-4 sm:px-8" aria-label="Main">
+            <nav className="mx-auto flex h-[72px] max-w-[1400px] items-center gap-6 px-4 sm:px-6 lg:px-10" aria-label="Main">
                 <Link to="/" className="font-display text-2xl font-bold tracking-tight text-fi-accent-light">
                     FIFA-IQ
                 </Link>

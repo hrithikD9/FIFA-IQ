@@ -39,6 +39,8 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 1. `backend/supabase_schema.sql`: teams, matches, predictions and access policies
 2. `backend/supabase_football_api.sql`: football API cache and request log
 3. `backend/supabase_predictions_grading.sql`: prediction grading and model versions
+4. `backend/supabase_follows.sql`: followed clubs, national teams and players
+5. `backend/supabase_notifications.sql`: notifications, notification settings and notifier state
 
 ### 3. Backend
 
@@ -49,8 +51,12 @@ SUPABASE_URL=https://<project>.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=<service role key>    # server only, never in the frontend
 FOOTBALL_DATA_API_KEY=<football-data.org key>
 # Optional
+HIGHLIGHTLY_API_KEY=<highlightly.net key>       # goal scorers, cards, substitutions and lineups on scorecards
+HIGHLIGHTLY_DAILY_RESERVE=5                     # stop calling Highlightly when this many daily requests are left
 CORS_ORIGINS=http://localhost:5173              # comma-separated allowed origins
 FOOTBALL_WARMUP=1                               # background cache warm-up (0 to disable)
+NOTIFIER=1                                      # background notifications for followers (0 to disable)
+NOTIFIER_INTERVAL_SECONDS=300                   # how often the notifier runs
 ```
 
 ```bash
@@ -71,6 +77,7 @@ Create `frontend/.env`:
 VITE_SUPABASE_URL=https://<project>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon / publishable key>
 VITE_API_BASE_URL=http://localhost:8000/api/v1   # optional, this is the default
+VITE_HOME_CAROUSEL_STYLE=deck                    # optional: homepage highlights transition, "deck" (default) or "slide"
 ```
 
 ```bash
@@ -123,7 +130,7 @@ npm run test:backend    # backend tests (pytest; activate backend/venv first)
 
 ## Free data tier limits
 
-football-data.org's free plan allows **10 requests per minute**, has **delayed** (not real-time) scores, and no lineups, goal scorers, match statistics or national-team profiles. The backend caches every response (memory + Supabase), rate-limits itself, serves the last saved copy if the provider fails, and refreshes common data in the background. The app labels data the free tier cannot provide instead of showing invented numbers.
+football-data.org's free plan allows **10 requests per minute**, has **delayed** (not real-time) scores, and no lineups, goal scorers, match statistics or national-team profiles. Scorecards get goal scorers (with minutes and assists), cards, substitutions and lineups from **Highlightly** (free plan: 100 requests a day) for La Liga, the Premier League, Bundesliga, Serie A, Ligue 1, the Champions League and the World Cup. Details are fetched only when a scorecard is opened, and finished matches are cached for 30 days, so each match costs about 3 requests once. The backend caches every response (memory + Supabase), rate-limits itself, serves the last saved copy if the provider fails, and refreshes common data in the background. The app labels data the free tier cannot provide instead of showing invented numbers.
 
 ## Security notes
 

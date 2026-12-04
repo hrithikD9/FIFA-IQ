@@ -89,9 +89,105 @@ body {
     animation: fi-shimmer 1.3s ease-in-out infinite;
 }
 
+/* Homepage carousel: the incoming slide slides in from the side it comes from. */
+@keyframes fi-slide-next {
+    from {
+        opacity: 0;
+        transform: translateX(28px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes fi-slide-prev {
+    from {
+        opacity: 0;
+        transform: translateX(-28px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+.fi-slide-next {
+    animation: fi-slide-next 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.fi-slide-prev {
+    animation: fi-slide-prev 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Homepage carousel (deck): the front card flicks off to the left, or flies back in. */
+@keyframes fi-deck-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    /* Stays solid while it swipes away (no see-through overlap), fades at the end. */
+    65% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        transform: translateX(-75%) rotate(-8deg);
+    }
+}
+@keyframes fi-deck-in {
+    from {
+        opacity: 0;
+        transform: translateX(-75%) rotate(-8deg);
+    }
+    35% {
+        opacity: 1;
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+.fi-deck-out {
+    animation: fi-deck-out 0.55s cubic-bezier(0.5, 0, 0.75, 0.4) both;
+}
+.fi-deck-in {
+    animation: fi-deck-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Homepage carousel: the active dot fills up; when it is full the next slide shows. */
+@keyframes fi-progress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+.fi-progress {
+    transform-origin: left;
+    animation: fi-progress var(--fi-slide-ms, 7000ms) linear both;
+}
+
+/* Football history hero: a slow pan across the stadium photo. */
+@keyframes fi-hero-pan {
+    from {
+        transform: scale(1.08) translateX(-2%);
+    }
+    to {
+        transform: scale(1.14) translateX(2%);
+    }
+}
+.fi-hero-pan {
+    animation: fi-hero-pan 24s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    /* The carousel's progress fill stays: it is small, and it drives the rotation. */
     .fi-rise,
-    .fi-shimmer {
+    .fi-shimmer,
+    .fi-slide-next,
+    .fi-slide-prev,
+    .fi-deck-out,
+    .fi-deck-in,
+    .fi-hero-pan {
         animation: none;
     }
 }

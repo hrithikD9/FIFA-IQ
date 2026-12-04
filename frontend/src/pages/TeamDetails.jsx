@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { ExternalLink, Lock } from 'lucide-react'
+import FollowButton from '../components/follows/FollowButton'
 import ResultRow from '../components/football/ResultRow'
 import {
     Card,
@@ -16,8 +17,8 @@ import {
     StaleNotice,
 } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
-import { fetchStandings, fetchTeam, fetchTeamMatches } from '../services/footballApi'
-import { formatKickoff, formatMatchDate, ordinal, resultFor } from '../utils/football'
+import { fetchStandings, fetchTeam, fetchTeamMatches, fetchTeamPhotos } from '../services/footballApi'
+import { formatKickoff, formatMatchDate, ordinal, playerPath, resultFor } from '../utils/football'
 import { useMyClub } from '../hooks/useMyClub'
 
 const TABS = [
@@ -85,13 +86,41 @@ const SeasonStats = ({ row, league }) => {
     )
 }
 
-const PlayerCard = ({ player }) => (
+const PHOTO_RETRY_MS = 25_000
+const PHOTO_RETRIES = 4
+
+/**
+ * Squad photos by player id. The photo source is rate limited, so the backend may
+ * return only some of them at first (`pending`); ask again a few times.
+ */
+function useSquadPhotos(teamId, enabled) {
+    const { data, loading, reload } = useApi(enabled ? `team-photos:${teamId}` : null, (signal) => fetchTeamPhotos(teamId, signal))
+    const tries = useRef(0)
+    const pending = data?.pending ?? 0
+
+    useEffect(() => {
+        tries.current = 0
+    }, [teamId])
+
+    useEffect(() => {
+        if (!pending || loading || tries.current >= PHOTO_RETRIES) return undefined
+        const id = setTimeout(() => {
+            tries.current += 1
+            reload()
+        }, PHOTO_RETRY_MS)
+        return () => clearTimeout(id)
+    }, [pending, loading, reload, data])
+
+    return data?.photos ?? {}
+}
+
+const PlayerCard = ({ player, photoUrl, teamId }) => (
     <Link
-        to={`/players/${player.id}`}
+        to={playerPath(player.id, teamId)}
         className="flex flex-col gap-4 rounded-2xl border border-fi-border bg-fi-surface p-4 transition-colors hover:border-fi-accent/40"
     >
         <div className="flex items-center gap-3">
-            <PlayerAvatar name={player.name} />
+            <PlayerAvatar name={player.name} photoUrl={photoUrl} />
             <div className="min-w-0 flex-1">
                 <p className="font-display text-base leading-snug font-semibold text-white">{player.name}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-fi-muted">
@@ -114,7 +143,7 @@ const PlayerCard = ({ player }) => (
     </Link>
 )
 
-const Squad = ({ squad, grouped, previewLimit, onShowAll }) => {
+const Squad = ({ squad, teamId, photos = {}, grouped, previewLimit, onShowAll }) => {
     const [filter, setFilter] = useState('all')
     const players = filter === 'all' ? squad : squad.filter((p) => p.position_group === filter)
     const counts = useMemo(() => {
@@ -152,7 +181,7 @@ const Squad = ({ squad, grouped, previewLimit, onShowAll }) => {
                             </p>
                             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                 {list.map((p) => (
-                                    <PlayerCard key={p.id} player={p} />
+                                    <PlayerCard key={p.id} player={p} photoUrl={photos[p.id]} teamId={teamId} />
                                 ))}
                             </div>
                         </div>
@@ -162,7 +191,7 @@ const Squad = ({ squad, grouped, previewLimit, onShowAll }) => {
                 <>
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         {(previewLimit ? sorted.slice(0, previewLimit) : sorted).map((p) => (
-                            <PlayerCard key={p.id} player={p} />
+                            <PlayerCard key={p.id} player={p} photoUrl={photos[p.id]} teamId={teamId} />
                         ))}
                     </div>
                     {previewLimit && sorted.length > previewLimit && (
@@ -307,6 +336,7 @@ const TeamDetails = () => {
 
     const team = teamQuery.data?.team
     const league = team?.competitions?.find((c) => c.type === 'LEAGUE')
+    const photos = useSquadPhotos(teamId, Boolean(team?.squad?.length))
     const standingsQuery = useApi(league ? `standings:${league.code}` : null, (signal) => fetchStandings(league.code, signal))
     const tableRow = standingsQuery.data?.tables
         ?.find((t) => t.type === 'TOTAL')
@@ -400,6 +430,14 @@ const TeamDetails = () => {
                     )}
                 </div>
                 <div className="flex flex-col gap-2 text-sm lg:items-end">
+                    <FollowButton
+                        type="club"
+                        id={team.id}
+                        name={team.name}
+                        crest={team.crest}
+                        meta={{ league: league?.name ?? null }}
+                        className="self-start lg:self-end"
+                    />
                     {team.club_colors && <span className="text-fi-muted">Colours: {team.club_colors}</span>}
                     {team.website && (
                         <a
@@ -437,7 +475,7 @@ const TeamDetails = () => {
                                 <Pill>{team.squad.length} registered</Pill>
                                 <span className="text-[13px] text-fi-muted">Select a player for their profile.</span>
                             </div>
-                            <Squad squad={team.squad} previewLimit={6} onShowAll={() => setTab('squad')} />
+                            <Squad squad={team.squad} teamId={team.id} photos={photos} previewLimit={6} onShowAll={() => setTab('squad')} />
                         </section>
 
                         <aside className="flex flex-col gap-6">
@@ -454,7 +492,7 @@ const TeamDetails = () => {
                 </>
             )}
 
-            {tab === 'squad' && <Squad squad={team.squad} grouped />}
+            {tab === 'squad' && <Squad squad={team.squad} teamId={team.id} photos={photos} grouped />}
             {tab === 'fixtures' && <MatchList query={fixturesQuery} teamId={teamId} empty="No upcoming matches scheduled" />}
             {tab === 'results' && <MatchList query={resultsQuery} teamId={teamId} empty="No completed matches yet this season" />}
         </div>

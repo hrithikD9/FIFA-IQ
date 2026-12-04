@@ -1,0 +1,130 @@
+import React, { useState } from 'react'
+import { BellRing, Send } from 'lucide-react'
+import { Button, Card, ErrorState, Eyebrow, Skeleton } from '../football/ui'
+import { useNotifications } from '../../context/useNotifications'
+import { useApi } from '../../hooks/useApi'
+import { fetchNotificationPrefs, sendTestNotification, updateNotificationPrefs } from '../../services/notificationsApi'
+import { KIND_META, PREF_KINDS } from '../../utils/notifications'
+
+const Switch = ({ checked, onChange, label, disabled = false }) => (
+    <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+            checked ? 'border-fi-accent bg-fi-accent' : 'border-fi-border bg-fi-inset'
+        }`}
+    >
+        <span
+            className={`absolute top-0.5 size-[18px] rounded-full transition-all ${checked ? 'left-[22px] bg-[#11152A]' : 'left-0.5 bg-fi-muted'}`}
+            aria-hidden="true"
+        />
+    </button>
+)
+
+const BROWSER_NOTES = {
+    unsupported: 'This browser doesn’t support notification pop-ups.',
+    denied: 'Pop-ups are blocked for this site. Allow notifications in your browser’s site settings, then turn this on again.',
+    default: 'Your browser will ask for permission.',
+    granted: 'Shown while FIFA-IQ is open in a tab, even in the background.',
+}
+
+/** Notification types on/off, browser pop-ups and a test notification. Used on /notifications and /profile. */
+const NotificationSettings = ({ id = 'settings' }) => {
+    const { browser, setBrowserEnabled, refresh } = useNotifications()
+    const prefsQuery = useApi('notification-prefs', (signal) => fetchNotificationPrefs(signal))
+    const [prefs, setPrefs] = useState(null)
+    const [saveError, setSaveError] = useState('')
+    const [testState, setTestState] = useState('idle')
+    const current = prefs ?? prefsQuery.data?.prefs
+
+    const toggle = async (kind, on) => {
+        const before = current
+        setPrefs({ ...current, [kind]: on })
+        setSaveError('')
+        try {
+            const body = await updateNotificationPrefs({ [kind]: on })
+            setPrefs(body.prefs)
+        } catch (err) {
+            setPrefs(before)
+            setSaveError(err?.message || 'Couldn’t save. Please try again.')
+        }
+    }
+
+    const sendTest = async () => {
+        setTestState('sending')
+        try {
+            await sendTestNotification()
+            await refresh()
+            setTestState('sent')
+        } catch {
+            setTestState('failed')
+        }
+    }
+
+    return (
+        <Card id={id} className="flex scroll-mt-24 flex-col gap-5 p-5">
+            <div>
+                <h2 className="font-display text-lg font-semibold text-white">Notification settings</h2>
+                <p className="text-[13px] text-fi-muted">For the clubs, national teams and players you follow.</p>
+            </div>
+
+            <section aria-label="Browser pop-ups" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
+                <div className="flex items-center gap-3">
+                    <BellRing className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 text-sm font-semibold text-white">Browser pop-ups</span>
+                    <Switch
+                        checked={browser.enabled}
+                        onChange={setBrowserEnabled}
+                        label="Browser pop-ups"
+                        disabled={browser.permission === 'unsupported' || browser.permission === 'denied'}
+                    />
+                </div>
+                <p className="text-xs leading-relaxed text-fi-muted">{BROWSER_NOTES[browser.permission] ?? BROWSER_NOTES.default}</p>
+            </section>
+
+            <section aria-label="Notification types" className="flex flex-col gap-1">
+                <Eyebrow className="mb-1">Notify me about</Eyebrow>
+                {prefsQuery.error && !current ? (
+                    <ErrorState error={prefsQuery.error} onRetry={prefsQuery.reload} />
+                ) : !current ? (
+                    <Skeleton className="h-64" />
+                ) : (
+                    PREF_KINDS.map((kind) => {
+                        const meta = KIND_META[kind]
+                        return (
+                            <div key={kind} className="flex items-center gap-3 py-2">
+                                <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${meta.tone}`}>
+                                    <meta.icon className="size-4" aria-hidden="true" />
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block text-sm font-semibold text-white">{meta.label}</span>
+                                    <span className="block text-xs text-fi-muted">{meta.hint}</span>
+                                </span>
+                                <Switch checked={Boolean(current[kind])} onChange={(on) => toggle(kind, on)} label={meta.label} />
+                            </div>
+                        )
+                    })
+                )}
+                {saveError && (
+                    <p role="alert" className="text-sm text-fi-loss">
+                        {saveError}
+                    </p>
+                )}
+            </section>
+
+            <div className="flex flex-wrap items-center gap-3 border-t border-fi-border pt-4">
+                <Button onClick={sendTest} disabled={testState === 'sending'}>
+                    <Send className="size-4" aria-hidden="true" /> Send a test notification
+                </Button>
+                {testState === 'sent' && <span className="text-sm text-fi-win">Sent: check the bell.</span>}
+                {testState === 'failed' && <span className="text-sm text-fi-loss">Couldn’t send. Try again.</span>}
+            </div>
+        </Card>
+    )
+}
+
+export default NotificationSettings

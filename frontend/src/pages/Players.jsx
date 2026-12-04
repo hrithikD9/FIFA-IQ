@@ -15,6 +15,7 @@ import {
 import { useApi } from '../hooks/useApi'
 import { fetchScorers } from '../services/footballApi'
 import { useMyClub } from '../hooks/useMyClub'
+import { playerPath } from '../utils/football'
 
 // Same `limit` as the backend's player-stats lookup, so both share one cached
 // provider response.
@@ -98,7 +99,7 @@ const Players = () => {
                                             </td>
                                             <td className="py-3">
                                                 <Link
-                                                    to={`/players/${s.player.id}`}
+                                                    to={playerPath(s.player.id, s.team?.id)}
                                                     className="flex items-center gap-3 font-semibold text-white hover:text-fi-accent-light"
                                                 >
                                                     <PlayerAvatar name={s.player.name} size="sm" />

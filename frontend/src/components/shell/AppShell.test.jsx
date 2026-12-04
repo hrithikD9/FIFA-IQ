@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import AppShell from './AppShell'
+
+vi.mock('../../context/useAuth', () => ({
+    useAuth: () => ({ user: { fullName: 'Test Fan', email: 'fan@example.com', isAdmin: false } }),
+}))
+vi.mock('../../services/footballApi', () => ({ fetchLiveMatches: vi.fn(async () => ({ matches: [] })) }))
+vi.mock('../../services/followsApi', () => ({ fetchFollows: vi.fn(async () => ({ follows: [] })) }))
+vi.mock('../../services/notificationsApi', () => ({
+    fetchNotifications: vi.fn(async () => ({ notifications: [], unread: 0 })),
+    markNotificationsRead: vi.fn(),
+    deleteNotification: vi.fn(),
+}))
+
+// jsdom has no matchMedia: a desktop-sized window.
+const setDesktop = (matches) => {
+    window.matchMedia = () => ({ matches, addEventListener: () => {}, removeEventListener: () => {} })
+}
+
+const memory = {}
+Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    value: {
+        getItem: (k) => (k in memory ? memory[k] : null),
+        setItem: (k, v) => {
+            memory[k] = String(v)
+        },
+        removeItem: (k) => delete memory[k],
+    },
+})
+
+const renderAt = (path) =>
+    render(
+        <MemoryRouter initialEntries={[path]}>
+            <Routes>
+                <Route element={<AppShell />}>
+                    <Route path="/" element={<p>Home page</p>} />
+                    <Route path="/fixtures" element={<p>Fixtures page</p>} />
+                </Route>
+            </Routes>
+        </MemoryRouter>,
+    )
+
+const drawer = () => screen.getByRole('dialog', { name: 'Menu', hidden: true })
+const drawerOpen = () => drawer().closest('[aria-hidden]').getAttribute('aria-hidden') === 'false'
+
+beforeEach(() => {
+    for (const k of Object.keys(memory)) delete memory[k]
+    setDesktop(true)
+})
+
+describe('AppShell sidebar', () => {
+    it('homepage: no sidebar; the menu button opens it as a drawer that closes on backdrop, Escape or a link', async () => {
+        renderAt('/')
+        await act(async () => {})
+        expect(document.getElementById('app-sidebar')).toBeNull()
+        expect(drawerOpen()).toBe(false)
+
+        const menu = screen.getByRole('button', { name: 'Open menu' })
+        fireEvent.click(menu)
+        expect(drawerOpen()).toBe(true)
+        expect(menu.getAttribute('aria-expanded')).toBe('true')
+
+        fireEvent.click(screen.getByTestId('sidebar-backdrop'))
+        expect(drawerOpen()).toBe(false)
+
+        fireEvent.click(menu)
+        fireEvent.keyDown(document, { key: 'Escape' })
+        expect(drawerOpen()).toBe(false)
+
+        fireEvent.click(menu)
+        fireEvent.click(screen.getByRole('link', { name: 'Fixtures', hidden: true }))
+        expect(await screen.findByText('Fixtures page')).toBeTruthy()
+        // Fixtures is an app page: the docked sidebar is back.
+        expect(document.getElementById('app-sidebar')).toBeTruthy()
+    })
+
+    it('app pages: the sidebar is open by default and the menu button hides or shows it (remembered)', async () => {
+        renderAt('/fixtures')
+        await act(async () => {})
+        expect(document.getElementById('app-sidebar')).toBeTruthy()
+
+        fireEvent.click(screen.getByRole('button', { name: 'Hide sidebar' }))
+        expect(document.getElementById('app-sidebar')).toBeNull()
+        expect(memory['fi-sidebar-docked']).toBe('off')
+
+        fireEvent.click(screen.getByRole('button', { name: 'Show sidebar' }))
+        expect(document.getElementById('app-sidebar')).toBeTruthy()
+        expect(memory['fi-sidebar-docked']).toBe('on')
+    })
+
+    it('small screens: the sidebar is always a drawer', async () => {
+        setDesktop(false)
+        renderAt('/fixtures')
+        await act(async () => {})
+        expect(document.getElementById('app-sidebar')).toBeNull()
+        fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+        expect(drawerOpen()).toBe(true)
+    })
+})

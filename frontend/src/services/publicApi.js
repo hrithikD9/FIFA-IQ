@@ -14,3 +14,9 @@ export const fetchModelSummary = (signal) => getPublic('/predictions/summary', s
 
 /** Every men's World Cup with hosts, champion, final and goals per match. */
 export const fetchWorldCups = (signal) => getPublic('/history/world-cups', signal)
+
+/** Featured club, the week's biggest matches and top scorers (parts may be null). */
+export const fetchHomeHighlights = (signal) => getPublic('/home/highlights', signal)
+
+/** Milestones, World Cup balls, stadiums and further reading (Wikipedia / Wikimedia Commons). */
+export const fetchHistoryShowcase = (signal) => getPublic('/history/showcase', signal)
