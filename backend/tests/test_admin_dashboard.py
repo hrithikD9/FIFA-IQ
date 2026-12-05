@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from app.core.security import get_current_user
 from app.main import app
 from app.routers import admin as admin_router
-from app.services.admin_stats import build_overview, daily_counts, user_row
+from app.services.admin_stats import build_overview, user_row
+from tests.fake_supabase import FakeSupabase
 
 NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 
@@ -36,23 +37,8 @@ PREDICTIONS = [
 # Pure helpers
 # ---------------------------------------------------------------------------
 def test_build_overview_counts():
-    o = build_overview(USERS, PREDICTIONS, NOW)
+    o = build_overview(USERS, NOW)
     assert o["users"] == {"total": 3, "new_7d": 1, "active_7d": 2, "admins": 1}
-    assert o["predictions"]["total"] == 3
-    assert o["predictions"]["last_7d"] == 2
-    assert o["predictions"]["predictors_7d"] == 1
-    daily = o["predictions"]["daily"]
-    assert len(daily) == 14 and daily[-1] == {"date": "2026-11-28", "count": 1}
-    assert daily[-2]["count"] == 1 and sum(d["count"] for d in daily) == 2  # 25-day-old one is outside
-
-
-def test_daily_counts_zero_fills_oldest_first():
-    out = daily_counts([NOW], 3, date(2026, 11, 28))
-    assert out == [
-        {"date": "2026-11-26", "count": 0},
-        {"date": "2026-11-27", "count": 0},
-        {"date": "2026-11-28", "count": 1},
-    ]
 
 
 def test_user_row_shape():
@@ -64,42 +50,19 @@ def test_user_row_shape():
 # ---------------------------------------------------------------------------
 # Endpoints with a fake Supabase
 # ---------------------------------------------------------------------------
-class FakeQuery:
-    def __init__(self, rows):
-        self.rows = rows
-
-    def select(self, *_):
-        return self
-
-    def order(self, *_, **__):
-        return self
-
-    def limit(self, n):
-        self.rows = self.rows[:n]
-        return self
-
-    def in_(self, column, values):
-        self.rows = [r for r in self.rows if r.get(column) in values]
-        return self
-
-    def execute(self):
-        return SimpleNamespace(data=list(self.rows))
-
-
-class FakeSupabase:
-    def __init__(self):
-        tables = {
-            "predictions": PREDICTIONS,
-            "matches": [{"id": 10, "home_team_id": 1, "away_team_id": 2}, {"id": 11, "home_team_id": 3, "away_team_id": 1}],
-            "teams": [{"id": 1, "name": "Argentina"}, {"id": 2, "name": "France"}, {"id": 3, "name": "Spain"}],
-        }
-        self.table = lambda name: FakeQuery(tables[name])
-        self.auth = SimpleNamespace(admin=SimpleNamespace(list_users=lambda page, per_page: USERS if page == 1 else []))
+def fake_db(predictions=PREDICTIONS, logs=()):
+    db = FakeSupabase()
+    db.tables["predictions"] = [dict(p) for p in predictions]
+    db.tables["api_request_logs"] = list(logs)
+    db.tables["matches"] = [{"id": 10, "home_team_id": 1, "away_team_id": 2}, {"id": 11, "home_team_id": 3, "away_team_id": 1}]
+    db.tables["teams"] = [{"id": 1, "name": "Argentina"}, {"id": 2, "name": "France"}, {"id": 3, "name": "Spain"}]
+    db.auth = SimpleNamespace(admin=SimpleNamespace(list_users=lambda page, per_page: USERS if page == 1 else []))
+    return db
 
 
 @pytest.fixture
 def admin_client(monkeypatch):
-    monkeypatch.setattr(admin_router, "supabase", FakeSupabase())
+    monkeypatch.setattr(admin_router, "supabase", fake_db())
     app.dependency_overrides[get_current_user] = lambda: {"id": "u1", "app_metadata": {"role": "admin"}}
     yield TestClient(app)
     app.dependency_overrides.clear()
@@ -123,7 +86,7 @@ def test_users_endpoint_counts_predictions(admin_client):
 
 
 def test_admin_endpoints_reject_non_admins(monkeypatch):
-    monkeypatch.setattr(admin_router, "supabase", FakeSupabase())
+    monkeypatch.setattr(admin_router, "supabase", fake_db())
     app.dependency_overrides[get_current_user] = lambda: {"id": "u2", "app_metadata": {}}
     try:
         client = TestClient(app)
@@ -139,5 +102,36 @@ def test_overview_hides_database_errors(admin_client, monkeypatch):
 
     monkeypatch.setattr(admin_router, "_list_all_users", boom)
     resp = admin_client.get("/api/v1/admin/overview")
-    assert resp.status_code == 500
-    assert "secrets" not in resp.text
+    assert resp.status_code == 503
+    assert "secrets" not in resp.text and "supabase_admin_stats.sql" in resp.text
+
+
+def test_counts_are_not_capped_at_one_api_page(monkeypatch):
+    """Supabase returns at most 1,000 rows per request, so totals must come from the database."""
+    recent = datetime.now(timezone.utc) - timedelta(hours=1)
+    predictions = [
+        {"id": i, "user_id": "u2", "match_id": 10, "win_prob_home": 0.5, "win_prob_away": 0.3, "draw_prob": 0.2,
+         "created_at": (recent - timedelta(seconds=i)).isoformat()}
+        for i in range(1, 1501)
+    ]  # fmt: skip
+    logs = [
+        {"provider": "football-data.org", "endpoint": "matches", "status_code": 200, "ok": True, "latency_ms": 100,
+         "error": None, "created_at": (recent - timedelta(seconds=i)).isoformat()}
+        for i in range(1500)
+    ]  # fmt: skip
+    monkeypatch.setattr(admin_router, "supabase", fake_db(predictions, logs))
+    app.dependency_overrides[get_current_user] = lambda: {"id": "u1", "app_metadata": {"role": "admin"}}
+    try:
+        client = TestClient(app)
+        overview = client.get("/api/v1/admin/overview").json()
+        assert overview["predictions"]["total"] == 1500 and overview["predictions"]["last_7d"] == 1500
+        assert overview["predictions"]["predictors_7d"] == 1
+        assert sum(d["count"] for d in overview["predictions"]["daily"]) == 1500
+        assert len(overview["recent_predictions"]) == 10
+        counts = {u["email"]: u["prediction_count"] for u in client.get("/api/v1/admin/users").json()["users"]}
+        assert counts["fan@x.io"] == 1500
+        assert client.get("/api/v1/admin/telemetry").json()["total_predictions"] == 1500
+        usage = client.get("/api/v1/admin/api-usage").json()["providers"][0]
+        assert usage["requests_24h"] == 1500 and usage["avg_latency_ms"] == 100
+    finally:
+        app.dependency_overrides.clear()

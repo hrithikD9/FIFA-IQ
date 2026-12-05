@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-from collections import Counter
 from datetime import datetime, timedelta, timezone
 from typing import Any, cast
 
@@ -130,11 +129,10 @@ def update_team_metrics(
 def get_admin_telemetry(admin: dict[str, Any] = Depends(verify_admin_user)) -> AdminTelemetry:
     """Return total prediction counts and recent system activity (admin only)."""
     try:
-        # Lightweight id-only selects; count rows client-side to avoid pulling
-        # full payloads while staying compatible across supabase-py versions.
-        predictions_resp = supabase.table("predictions").select("id").execute()
-        teams_resp = supabase.table("teams").select("id").execute()
-        matches_resp = supabase.table("matches").select("id").execute()
+        # count="exact" returns the true row count; a plain select stops at 1,000 rows.
+        predictions_resp = supabase.table("predictions").select("id", count="exact").limit(1).execute()
+        teams_resp = supabase.table("teams").select("id", count="exact").limit(1).execute()
+        matches_resp = supabase.table("matches").select("id", count="exact").limit(1).execute()
 
         recent_resp = (
             supabase.table("predictions")
@@ -147,9 +145,9 @@ def get_admin_telemetry(admin: dict[str, Any] = Depends(verify_admin_user)) -> A
         recent_rows = cast(list[dict[str, Any]], recent_resp.data or [])
 
         return AdminTelemetry(
-            total_predictions=len(predictions_resp.data or []),
-            total_teams=len(teams_resp.data or []),
-            total_matches=len(matches_resp.data or []),
+            total_predictions=predictions_resp.count or 0,
+            total_teams=teams_resp.count or 0,
+            total_matches=matches_resp.count or 0,
             recent_predictions=recent_rows,
         )
     except HTTPException:
@@ -183,43 +181,37 @@ def get_api_usage(admin: dict[str, Any] = Depends(verify_admin_user)) -> ApiUsag
     """External football API health for the last 24 hours (admin only)."""
     since = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
     try:
-        resp = (
+        # Per-provider counts are aggregated in the database (supabase_admin_stats.sql).
+        usage = supabase.rpc("admin_api_usage", {"since": since}).execute()
+        errors_resp = (
             supabase.table("api_request_logs")
             .select("provider, endpoint, status_code, ok, latency_ms, error, created_at")
             .gte("created_at", since)
+            .eq("ok", False)
             .order("created_at", desc=True)
-            .limit(5000)
+            .limit(20)
             .execute()
         )
     except Exception as exc:
         logger.error(f"Admin Router Error (api usage): {exc}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="API usage log is unavailable. Run backend/supabase_football_api.sql in Supabase.",
+            detail="API usage log is unavailable. Run backend/supabase_football_api.sql and backend/supabase_admin_stats.sql in Supabase.",
         ) from exc
 
-    rows = cast(list[dict[str, Any]], resp.data or [])
-    by_provider: dict[str, list[dict[str, Any]]] = {}
-    for row in rows:
-        by_provider.setdefault(row["provider"], []).append(row)
-
-    providers = []
-    for name, items in sorted(by_provider.items()):
-        latencies = [r["latency_ms"] for r in items if r.get("latency_ms") is not None and r.get("status_code") != 429]
-        errors = [r for r in items if not r.get("ok")]
-        providers.append(
-            ProviderUsage(
-                provider=name,
-                requests_24h=len(items),
-                errors_24h=len(errors),
-                rate_limited_24h=sum(1 for r in items if r.get("status_code") == 429),
-                avg_latency_ms=int(sum(latencies) / len(latencies)) if latencies else None,
-                last_request_at=items[0]["created_at"],
-                last_error=errors[0]["created_at"] if errors else None,
-            )
+    providers = [
+        ProviderUsage(
+            provider=row["provider"],
+            requests_24h=row["requests"],
+            errors_24h=row["errors"],
+            rate_limited_24h=row["rate_limited"],
+            avg_latency_ms=row["avg_latency_ms"],
+            last_request_at=row["last_request_at"],
+            last_error=row["last_error_at"],
         )
-
-    recent_errors = [r for r in rows if not r.get("ok")][:20]
+        for row in cast(list[dict[str, Any]], usage.data or [])
+    ]
+    recent_errors = cast(list[dict[str, Any]], errors_resp.data or [])
     return ApiUsage(window_hours=24, providers=providers, recent_errors=recent_errors)
 
 
@@ -227,7 +219,7 @@ def get_api_usage(admin: dict[str, Any] = Depends(verify_admin_user)) -> ApiUsag
 # Dashboard: overview + users
 # ---------------------------------------------------------------------------
 _USERS_PAGE_SIZE = 200
-_MAX_PREDICTION_ROWS = 10000
+_STATS_UNAVAILABLE = "Admin stats are unavailable. Run backend/supabase_admin_stats.sql in Supabase."
 
 
 def _model_to_dict(obj: Any) -> dict[str, Any]:
@@ -246,12 +238,12 @@ def _list_all_users() -> list[dict[str, Any]]:
         page += 1
 
 
-def _prediction_rows() -> list[dict[str, Any]]:
+def _recent_predictions() -> list[dict[str, Any]]:
     resp = (
         supabase.table("predictions")
         .select("id, user_id, match_id, win_prob_home, win_prob_away, draw_prob, created_at")
         .order("created_at", desc=True)
-        .limit(_MAX_PREDICTION_ROWS)
+        .limit(10)
         .execute()
     )
     return cast(list[dict[str, Any]], resp.data or [])
@@ -295,16 +287,16 @@ def get_admin_overview(admin: dict[str, Any] = Depends(verify_admin_user)) -> di
     """User and prediction KPIs, a 14-day prediction trend and the latest predictions."""
     try:
         raw_users = _list_all_users()
-        predictions = _prediction_rows()
         rows_by_id = {u.get("id"): user_row(u, 0) for u in raw_users}
-        overview = build_overview(raw_users, predictions, datetime.now(timezone.utc))
-        overview["recent_predictions"] = _enrich_predictions(predictions[:10], rows_by_id)
+        overview = build_overview(raw_users, datetime.now(timezone.utc))
+        overview["predictions"] = supabase.rpc("admin_prediction_summary", {"trend_days": 14}).execute().data
+        overview["recent_predictions"] = _enrich_predictions(_recent_predictions(), rows_by_id)
         return overview
     except Exception as exc:
         logger.error(f"Admin Router Error (overview): {exc}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Could not load the admin overview.",
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=_STATS_UNAVAILABLE,
         ) from exc
 
 
@@ -313,13 +305,13 @@ def list_users(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, 
     """Registered users with role, sign-in activity and prediction counts, newest first."""
     try:
         raw_users = _list_all_users()
-        counts = Counter(p.get("user_id") for p in _prediction_rows())
+        counts = cast(dict[str, int], supabase.rpc("admin_prediction_counts_by_user").execute().data or {})
         users = [user_row(u, counts.get(u.get("id"), 0)) for u in raw_users]
         users.sort(key=lambda u: u["created_at"] or "", reverse=True)
         return {"users": users, "total": len(users)}
     except Exception as exc:
         logger.error(f"Admin Router Error (users): {exc}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Could not load users.",
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=_STATS_UNAVAILABLE,
         ) from exc

@@ -43,6 +43,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 5. `backend/supabase_notifications.sql`: notifications, notification settings and notifier state
 6. `backend/supabase_predictions_fix.sql`: one match row per real fixture, so saved predictions never overwrite each other
 7. `backend/supabase_security_policies.sql`: removes browser write access the app doesn't use (predictions, follows) and limits notification updates to `read_at`
+8. `backend/supabase_admin_stats.sql`: admin dashboard counts computed in the database (not capped at 1,000 rows)
 
 ### 3. Backend
 
