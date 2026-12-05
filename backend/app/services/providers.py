@@ -24,6 +24,8 @@ from typing import Any, Callable
 import httpx
 from starlette.concurrency import run_in_threadpool
 
+from app.services.table_guard import TableGuard
+
 logger = logging.getLogger(__name__)
 
 
@@ -86,20 +88,15 @@ RequestLogger = Callable[[dict[str, Any]], None]
 
 
 def supabase_request_logger(client: Any) -> RequestLogger:
-    state = {"enabled": True}
+    guard = TableGuard("api_request_logs", "backend/supabase_football_api.sql")
 
     def log(row: dict[str, Any]) -> None:
-        if not state["enabled"]:
+        if not guard.available:
             return
         try:
             client.table("api_request_logs").insert(row).execute()
         except Exception as exc:
-            state["enabled"] = False
-            logger.warning(
-                "api_request_logs table unavailable (%s); request logging disabled. "
-                "Run backend/supabase_football_api.sql to enable it.",
-                exc,
-            )
+            guard.failed(exc)
 
     return log
 
