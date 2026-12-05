@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from itertools import count
 from types import SimpleNamespace
 from typing import Any
@@ -37,6 +38,10 @@ class FakeQuery:
 
     def in_(self, col: str, values: list[Any]) -> "FakeQuery":
         self.filters.append(lambda r: r.get(col) in values)
+        return self
+
+    def gte(self, col: str, val: Any) -> "FakeQuery":
+        self.filters.append(lambda r: r.get(col) is not None and r.get(col) >= val)
         return self
 
     def lt(self, col: str, val: Any) -> "FakeQuery":
@@ -88,6 +93,7 @@ class FakeQuery:
         return row
 
     def execute(self) -> SimpleNamespace:
+        self.db.note_thread()
         if self.db.fail:
             raise RuntimeError(self.db.fail)
         rows = self.db.tables.setdefault(self.name, [])
@@ -132,6 +138,14 @@ class FakeSupabase:
         self.tables: dict[str, list[dict[str, Any]]] = {}
         self.ids = count(1)
         self.fail: str | None = None
+        self.loop_calls = 0  # queries run on an event-loop thread (they would block it)
+
+    def note_thread(self) -> None:
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return  # a worker thread: fine
+        self.loop_calls += 1
 
     @property
     def db(self) -> dict[str, list[dict[str, Any]]]:

@@ -66,7 +66,7 @@ class AdminTelemetry(BaseModel):
 # Endpoints
 # ---------------------------------------------------------------------------
 @router.get("/teams", response_model=list[Team], status_code=status.HTTP_200_OK)
-async def list_all_teams(admin: dict[str, Any] = Depends(verify_admin_user)) -> list[Team]:
+def list_all_teams(admin: dict[str, Any] = Depends(verify_admin_user)) -> list[Team]:
     """Return all national teams and their metrics (admin only)."""
     try:
         response = supabase.table("teams").select("*").order("name").execute()
@@ -82,7 +82,7 @@ async def list_all_teams(admin: dict[str, Any] = Depends(verify_admin_user)) -> 
 
 
 @router.put("/teams/{team_id}", response_model=Team, status_code=status.HTTP_200_OK)
-async def update_team_metrics(
+def update_team_metrics(
     team_id: int,
     payload: TeamMetricsUpdate,
     admin: dict[str, Any] = Depends(verify_admin_user),
@@ -127,7 +127,7 @@ async def update_team_metrics(
 
 
 @router.get("/telemetry", response_model=AdminTelemetry, status_code=status.HTTP_200_OK)
-async def get_admin_telemetry(admin: dict[str, Any] = Depends(verify_admin_user)) -> AdminTelemetry:
+def get_admin_telemetry(admin: dict[str, Any] = Depends(verify_admin_user)) -> AdminTelemetry:
     """Return total prediction counts and recent system activity (admin only)."""
     try:
         # Lightweight id-only selects; count rows client-side to avoid pulling
@@ -179,7 +179,7 @@ class ApiUsage(BaseModel):
 
 
 @router.get("/api-usage", response_model=ApiUsage, status_code=status.HTTP_200_OK)
-async def get_api_usage(admin: dict[str, Any] = Depends(verify_admin_user)) -> ApiUsage:
+def get_api_usage(admin: dict[str, Any] = Depends(verify_admin_user)) -> ApiUsage:
     """External football API health for the last 24 hours (admin only)."""
     since = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
     try:
@@ -291,7 +291,7 @@ def _enrich_predictions(rows: list[dict[str, Any]], users_by_id: dict[str, dict[
 
 
 @router.get("/overview", status_code=status.HTTP_200_OK)
-async def get_admin_overview(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+def get_admin_overview(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """User and prediction KPIs, a 14-day prediction trend and the latest predictions."""
     try:
         raw_users = _list_all_users()
@@ -309,7 +309,7 @@ async def get_admin_overview(admin: dict[str, Any] = Depends(verify_admin_user))
 
 
 @router.get("/users", status_code=status.HTTP_200_OK)
-async def list_users(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+def list_users(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """Registered users with role, sign-in activity and prediction counts, newest first."""
     try:
         raw_users = _list_all_users()

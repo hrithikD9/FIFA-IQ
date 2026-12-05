@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from starlette.concurrency import run_in_threadpool
 
 from app.core.security import get_current_user
 from app.database import supabase
@@ -55,7 +56,7 @@ def _validate_prediction(payload: dict[str, Any]) -> Prediction:
 
 
 @router.get("/", response_model=list[Prediction], status_code=status.HTTP_200_OK)
-async def get_all_predictions(
+def get_all_predictions(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> list[Prediction]:
     """Fetch only predictions owned by the authenticated user."""
@@ -79,6 +80,54 @@ async def get_all_predictions(
         ) from exc
 
 
+def _history_rows(user_id: str) -> list[dict[str, Any]]:
+    """The user's predictions, newest first, with their match and team rows (database reads only)."""
+    predictions_res = (
+        supabase.table("predictions")
+        .select("*")
+        .eq("user_id", user_id)
+        .order("created_at", desc=True)
+        .execute()
+    )
+    prediction_rows = cast(list[dict[str, Any]], predictions_res.data or [])
+
+    if not prediction_rows:
+        return []
+
+    match_ids = sorted({row["match_id"] for row in prediction_rows if row.get("match_id") is not None})
+    matches_res = supabase.table("matches").select("*").in_("id", match_ids).execute()
+    match_rows = cast(list[dict[str, Any]], matches_res.data or [])
+    matches_by_id = {row["id"]: row for row in match_rows}
+
+    team_ids = sorted(
+        {
+            team_id
+            for row in match_rows
+            for team_id in (row.get("home_team_id"), row.get("away_team_id"))
+            if team_id is not None
+        }
+    )
+    teams_res = supabase.table("teams").select("*").in_("id", team_ids).execute() if team_ids else None
+    team_rows = cast(list[dict[str, Any]], (teams_res.data if teams_res else []) or [])
+    teams_by_id = {row["id"]: row for row in team_rows}
+
+    history: list[dict[str, Any]] = []
+    for row in prediction_rows:
+        match_data = matches_by_id.get(row.get("match_id")) or {}
+        home_team = teams_by_id.get(match_data.get("home_team_id"))
+        away_team = teams_by_id.get(match_data.get("away_team_id"))
+
+        history.append(
+            {
+                **row,
+                "match": match_data or None,
+                "home_team": home_team,
+                "away_team": away_team,
+            }
+        )
+    return history
+
+
 @router.get("/history", status_code=status.HTTP_200_OK)
 async def get_prediction_history(
     current_user: dict[str, Any] = Depends(get_current_user),
@@ -91,49 +140,7 @@ async def get_prediction_history(
         user_id = current_user["id"]
         logger.info(f"Fetching prediction history for user_id: {user_id}")
 
-        predictions_res = (
-            supabase.table("predictions")
-            .select("*")
-            .eq("user_id", user_id)
-            .order("created_at", desc=True)
-            .execute()
-        )
-        prediction_rows = cast(list[dict[str, Any]], predictions_res.data or [])
-
-        if not prediction_rows:
-            return []
-
-        match_ids = sorted({row["match_id"] for row in prediction_rows if row.get("match_id") is not None})
-        matches_res = supabase.table("matches").select("*").in_("id", match_ids).execute()
-        match_rows = cast(list[dict[str, Any]], matches_res.data or [])
-        matches_by_id = {row["id"]: row for row in match_rows}
-
-        team_ids = sorted(
-            {
-                team_id
-                for row in match_rows
-                for team_id in (row.get("home_team_id"), row.get("away_team_id"))
-                if team_id is not None
-            }
-        )
-        teams_res = supabase.table("teams").select("*").in_("id", team_ids).execute() if team_ids else None
-        team_rows = cast(list[dict[str, Any]], (teams_res.data if teams_res else []) or [])
-        teams_by_id = {row["id"]: row for row in team_rows}
-
-        history: list[dict[str, Any]] = []
-        for row in prediction_rows:
-            match_data = matches_by_id.get(row.get("match_id")) or {}
-            home_team = teams_by_id.get(match_data.get("home_team_id"))
-            away_team = teams_by_id.get(match_data.get("away_team_id"))
-
-            history.append(
-                {
-                    **row,
-                    "match": match_data or None,
-                    "home_team": home_team,
-                    "away_team": away_team,
-                }
-            )
+        history = await run_in_threadpool(_history_rows, user_id)
 
         # Predictions linked to a real fixture are graded once it has finished.
         for item, result in zip(history, await _grade_rows(history)):
@@ -342,7 +349,7 @@ async def compute_prediction(
 
 
 @router.post("/save", response_model=Prediction, status_code=status.HTTP_201_CREATED)
-async def save_prediction(
+def save_prediction(
     request: PredictionSaveRequest,
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> Prediction:
