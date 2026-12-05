@@ -193,28 +193,15 @@ def _fetch_or_create_team(name: str) -> Team:
     return _validate_team(created_rows[0])
 
 
-def _fetch_or_create_match(home_team_id: int, away_team_id: int) -> Match:
-    """Return a scheduled match for the given pairing, creating one (auto id) if absent."""
-    existing = (
-        supabase.table("matches")
-        .select("*")
-        .eq("home_team_id", home_team_id)
-        .eq("away_team_id", away_team_id)
-        .eq("status", "scheduled")
-        .order("id")
-        .limit(1)
-        .execute()
-    )
-    existing_rows = cast(list[dict[str, Any]], existing.data or [])
-
-    if existing_rows:
-        return _validate_match(existing_rows[0])
-
-    created = (
-        supabase.table("matches")
-        .insert({"home_team_id": home_team_id, "away_team_id": away_team_id})
-        .execute()
-    )
+def _create_match(home_team_id: int, away_team_id: int, external_match_id: int | None = None) -> Match:
+    """A match row for a prediction: one per real fixture (keyed on its football-data id),
+    else a new row for every manual prediction, so saved predictions never overwrite each other."""
+    row: dict[str, Any] = {"home_team_id": home_team_id, "away_team_id": away_team_id}
+    if external_match_id is None:
+        created = supabase.table("matches").insert(row).execute()
+    else:
+        row["external_match_id"] = external_match_id
+        created = supabase.table("matches").upsert(row, on_conflict="external_match_id").execute()
     created_rows = cast(list[dict[str, Any]], created.data or [])
 
     if not created_rows:
@@ -361,9 +348,9 @@ async def save_prediction(
 ) -> Prediction:
     """Recompute with the current model and persist for the authenticated user.
 
-    The match row is looked up or created for the pairing. When
-    `external_match_id` is given, the prediction is linked to that real fixture
-    and graded automatically once it finishes.
+    When `external_match_id` is given, the prediction is linked to that real
+    fixture (re-saving it replaces the user's earlier prediction for it) and
+    graded automatically once it finishes. Otherwise every save is a new row.
     """
     _same_team(request.home_team, request.away_team)
     try:
@@ -374,10 +361,8 @@ async def save_prediction(
     try:
         home_team = _fetch_or_create_team(result["home_team"])
         away_team = _fetch_or_create_team(result["away_team"])
-        match = _fetch_or_create_match(home_team.id, away_team.id)
 
         payload: dict[str, Any] = {
-            "match_id": match.id,
             "user_id": current_user["id"],
             "win_prob_home": result["home_win"],
             "win_prob_away": result["away_win"],
@@ -385,17 +370,27 @@ async def save_prediction(
             "underdog_insight": result["insight"],
             "model_version": result["model"]["version"],
         }
-        if request.external_match_id is not None:
-            payload["external_match_id"] = request.external_match_id
-
-        prediction_response = (
-            supabase.table("predictions")
-            .upsert(payload, on_conflict="user_id,match_id")
-            .execute()
-        )
+        ext = request.external_match_id
+        if ext is None:
+            payload["match_id"] = _create_match(home_team.id, away_team.id).id
+            prediction_response = supabase.table("predictions").insert(payload).execute()
+        else:
+            payload["external_match_id"] = ext
+            # Saved before one-row-per-fixture existed (shared per-pairing match row): update it in place.
+            existing = (
+                supabase.table("predictions").select("id")
+                .eq("user_id", current_user["id"]).eq("external_match_id", ext).limit(1).execute()
+            )
+            if existing.data:
+                prediction_response = supabase.table("predictions").update(payload).eq("id", existing.data[0]["id"]).execute()
+            else:
+                payload["match_id"] = _create_match(home_team.id, away_team.id, ext).id
+                prediction_response = (
+                    supabase.table("predictions").upsert(payload, on_conflict="user_id,match_id").execute()
+                )
 
         prediction_data = cast(dict[str, Any], (prediction_response.data or [payload])[0])
-        logger.info(f"Prediction saved for user {current_user['id']} on match_id: {match.id}")
+        logger.info(f"Prediction saved for user {current_user['id']} on match_id: {prediction_data.get('match_id')}")
         return _validate_prediction(prediction_data)
     except HTTPException:
         raise

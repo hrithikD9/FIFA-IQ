@@ -31,6 +31,10 @@ class FakeQuery:
         self.filters.append(lambda r: r.get(col) is None)
         return self
 
+    def ilike(self, col: str, val: str) -> "FakeQuery":
+        self.filters.append(lambda r: str(r.get(col) or "").lower() == val.lower())
+        return self
+
     def in_(self, col: str, values: list[Any]) -> "FakeQuery":
         self.filters.append(lambda r: r.get(col) in values)
         return self
@@ -78,6 +82,9 @@ class FakeQuery:
         row.setdefault("created_at", f"2026-12-03T00:00:{row['id']:02d}+00:00")
         if self.name == "notifications":
             row.setdefault("read_at", None)
+        if self.name == "matches":  # column defaults in supabase_schema.sql
+            row.setdefault("match_date", row["created_at"])
+            row.setdefault("status", "scheduled")
         return row
 
     def execute(self) -> SimpleNamespace:

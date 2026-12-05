@@ -41,6 +41,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 3. `backend/supabase_predictions_grading.sql`: prediction grading and model versions
 4. `backend/supabase_follows.sql`: followed clubs, national teams and players
 5. `backend/supabase_notifications.sql`: notifications, notification settings and notifier state
+6. `backend/supabase_predictions_fix.sql`: one match row per real fixture, so saved predictions never overwrite each other
 
 ### 3. Backend
 
