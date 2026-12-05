@@ -55,6 +55,7 @@ INTL_REFRESH = timedelta(hours=20)
 # Already covered (live) by football-data.org, so not repeated from the dataset.
 INTL_SKIP_TOURNAMENTS = {"FIFA World Cup", "UEFA Euro"}
 RETENTION_DAYS = 60
+API_DATA_RETENTION_DAYS = 30  # api_request_logs rows, and api_cache rows this long past expiry
 
 # football-data.org name -> results dataset name (where they differ).
 DATASET_ALIASES = {
@@ -361,6 +362,12 @@ class Notifier:
     def _delete_old(self, now: datetime) -> None:
         cutoff = (now - timedelta(days=RETENTION_DAYS)).isoformat()
         supabase.table("notifications").delete().lt("created_at", cutoff).execute()
+        api_cutoff = (now - timedelta(days=API_DATA_RETENTION_DAYS)).isoformat()
+        try:
+            supabase.table("api_request_logs").delete().lt("created_at", api_cutoff).execute()
+            supabase.table("api_cache").delete().lt("expires_at", api_cutoff).execute()
+        except Exception as exc:  # tables from supabase_football_api.sql may not exist
+            logger.warning("Notifier: API log / cache clean-up failed (%s)", exc)
 
     @staticmethod
     def _download_intl() -> str:
@@ -418,7 +425,7 @@ class Notifier:
                     events += found
                     await run_in_threadpool(self._set_state, f"scorers:{code}", current)
 
-        # Daily: international results dataset + clean-up of old notifications.
+        # Daily: international results dataset + clean-up of old notifications, API logs and cache.
         daily = await run_in_threadpool(self._get_state, "daily") or {}
         last = _parse_utc(daily.get("checked_at"))
         if last is None or now - last >= INTL_REFRESH:

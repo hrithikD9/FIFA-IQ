@@ -219,6 +219,28 @@ def test_run_once_skips_daily_download_until_due(db, monkeypatch):
     assert len(calls) == 1
 
 
+def test_daily_step_clears_old_api_logs_and_long_expired_cache(db):
+    old, recent = "2026-11-02T00:00:00+00:00", "2026-11-04T00:00:00+00:00"  # 30 days before NOW is 2026-11-03
+    db.tables["api_request_logs"] = [{"id": 1, "created_at": old}, {"id": 2, "created_at": recent}]
+    db.tables["api_cache"] = [{"cache_key": "a", "expires_at": old}, {"cache_key": "b", "expires_at": recent}]
+    asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
+    assert [r["id"] for r in db.tables["api_request_logs"]] == [2]
+    assert [r["cache_key"] for r in db.tables["api_cache"]] == ["b"]
+
+
+def test_daily_step_completes_without_the_api_tables(db, monkeypatch):
+    plain_table = db.table
+
+    def table(name):
+        if name in ("api_request_logs", "api_cache"):
+            raise RuntimeError(f"relation public.{name} does not exist")
+        return plain_table(name)
+
+    monkeypatch.setattr(db, "table", table)
+    asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
+    assert db.tables["notifier_state"][0]["key"] == "daily"
+
+
 # -- API ----------------------------------------------------------------------------
 
 
