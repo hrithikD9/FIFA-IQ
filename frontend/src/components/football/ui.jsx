@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { initials, teamCode } from '../../utils/football'
+import { flagUrl } from '../../utils/flags'
 
 const TONES = {
     neutral: 'bg-white/[0.06] text-fi-text',
@@ -36,20 +37,21 @@ export const Eyebrow = ({ className = '', children }) => (
     <p className={`text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted ${className}`}>{children}</p>
 )
 
-/** Club crest image, falling back to a short-code badge when missing or broken. */
+/** Club crest (or a national team's flag), falling back to a short-code badge when missing or broken. */
 export const CrestBadge = ({ team, size = 'md', className = '' }) => {
-    const [failed, setFailed] = useState(false)
+    const [failed, setFailed] = useState(() => new Set())
     const sizes = { xs: 'size-6 text-[8px]', sm: 'size-8 text-[10px]', md: 'size-11 text-xs', lg: 'size-16 text-base', xl: 'size-24 text-2xl' }
     const box = `${sizes[size] ?? sizes.md} shrink-0 ${size === 'xs' ? 'rounded-md' : 'rounded-xl'} border border-fi-border bg-fi-inset`
+    const src = [team?.crest, flagUrl(team?.name)].find((u) => u && !failed.has(u))
 
-    if (team?.crest && !failed) {
+    if (src) {
         return (
             <span className={`${box} grid place-items-center ${size === 'xs' ? 'p-0.5' : 'p-1.5'} ${className}`}>
                 <img
-                    src={team.crest}
+                    src={src}
                     alt=""
                     loading="lazy"
-                    onError={() => setFailed(true)}
+                    onError={() => setFailed((f) => new Set(f).add(src))}
                     className="size-full object-contain"
                 />
             </span>
@@ -64,6 +66,50 @@ export const CrestBadge = ({ team, size = 'md', className = '' }) => {
         </span>
     )
 }
+
+const FLAG_SIZES = {
+    xs: 'h-3 w-[18px] rounded-[2px] text-[6px]',
+    sm: 'h-4 w-6 rounded-[3px] text-[7px]',
+    md: 'h-5 w-[30px] rounded-[3px] text-[8px]',
+    lg: 'h-8 w-12 rounded-md text-[11px]',
+}
+
+/**
+ * A national team's flag (by name, any spelling the app uses), for inline use next
+ * to the name. Teams without a known flag get a small code badge of the same size.
+ */
+export const Flag = ({ name, size = 'sm', className = '' }) => {
+    const [failedSrc, setFailedSrc] = useState(null)
+    const src = flagUrl(name)
+    const box = `${FLAG_SIZES[size] ?? FLAG_SIZES.sm} inline-block shrink-0 overflow-hidden align-middle`
+    if (src && src !== failedSrc) {
+        return (
+            <img
+                src={src}
+                alt=""
+                loading="lazy"
+                onError={() => setFailedSrc(src)}
+                className={`${box} object-cover shadow-[0_0_0_1px_rgba(255,255,255,0.12)] ${className}`}
+            />
+        )
+    }
+    return (
+        <span
+            className={`${box} grid place-items-center bg-white/[0.08] font-bold leading-none text-fi-muted ${className}`}
+            aria-hidden="true"
+        >
+            {teamCode({ name })}
+        </span>
+    )
+}
+
+/** A national team's flag followed by its name (inline). */
+export const Nation = ({ name, size = 'xs', className = '' }) => (
+    <span className={`inline-flex items-center gap-1.5 ${className}`}>
+        <Flag name={name} size={size} />
+        {name}
+    </span>
+)
 
 /** Player photo, falling back to initials. */
 export const PlayerAvatar = ({ name, photoUrl, size = 'md', className = '' }) => {

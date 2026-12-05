@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BrainCircuit, CalendarDays, Database, Gauge, Radio, Shirt, Target } from 'lucide-react'
 import HighlightsCarousel from '../components/home/HighlightsCarousel'
+import OnThisDay from '../components/home/OnThisDay'
 import { Card, Pill } from '../components/football/ui'
 import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
@@ -115,6 +116,8 @@ const Home = () => {
                         ))}
                     </section>
                 )}
+
+                <OnThisDay />
 
                 <section className="flex flex-col gap-6" aria-labelledby="features">
                     <div className="max-w-2xl">

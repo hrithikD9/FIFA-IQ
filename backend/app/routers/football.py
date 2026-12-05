@@ -12,6 +12,7 @@ from datetime import date, timedelta
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from pydantic import BaseModel, Field
 
 from app.core.security import get_current_user
 from app.services.football import FootballService, get_football_service
@@ -113,8 +114,32 @@ async def team_photos(
     team_id: int = Path(..., ge=1),
     svc: FootballService = Depends(get_football_service),
 ) -> dict[str, Any]:
-    """Squad player photos (TheSportsDB), keyed by player id. `pending` > 0: ask again later."""
+    """Squad player photos (TheSportsDB, else Wikipedia), keyed by player id. `pending` > 0: ask again later."""
     return await _run(svc.squad_photos(team_id))
+
+
+class PhotoPlayer(BaseModel):
+    id: int = Field(..., ge=1)
+    name: str = Field(..., min_length=1, max_length=120)
+    team: str | None = Field(None, max_length=120)
+    nationality: str | None = Field(None, max_length=80)
+    date_of_birth: str | None = Field(None, max_length=10)
+
+
+class PhotoRequest(BaseModel):
+    players: list[PhotoPlayer] = Field(..., max_length=60)
+
+
+@router.post("/players/photos")
+async def player_photos(
+    body: PhotoRequest,
+    svc: FootballService = Depends(get_football_service),
+) -> dict[str, Any]:
+    """Photos for any list of players, keyed by player id (TheSportsDB, else Wikipedia).
+
+    `pending` > 0: some lookups waited for the photo source's rate limit; ask again later.
+    """
+    return await _run(svc.player_photos([p.model_dump() for p in body.players]))
 
 
 @router.get("/teams/{team_id}/matches")
@@ -126,6 +151,16 @@ async def team_matches(
 ) -> dict[str, Any]:
     """A team's fixtures or results. With status=finished, also returns recent form."""
     return await _run(svc.team_matches(team_id, match_status, limit))
+
+
+@router.get("/players/search")
+async def search_players(
+    q: str = Query(..., min_length=2, max_length=40, description="Part of a player's name"),
+    limit: int = Query(8, ge=1, le=20),
+    svc: FootballService = Depends(get_football_service),
+) -> dict[str, Any]:
+    """Club and national-team players by name (top five leagues, Champions League, World Cup, Euros)."""
+    return await _run(svc.search_players(q, limit))
 
 
 @router.get("/players/{player_id}")

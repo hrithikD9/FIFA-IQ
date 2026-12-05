@@ -423,7 +423,7 @@ const HighlightsCarousel = ({ summary, highlights, variant = CAROUSEL_STYLE }) =
     // behind the front card peek out below it.
     return (
         <div className="flex min-w-0 flex-col gap-3" role="region" aria-roledescription="carousel" aria-label="Highlights" {...pauseHandlers}>
-            <div className="relative grid grid-cols-1 pb-7">
+            <div className="relative isolate grid grid-cols-1 pb-7">
                 {slides.map((s, i) => {
                     const on = i === active
                     const pos = (i - active + count) % count

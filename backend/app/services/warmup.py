@@ -38,6 +38,8 @@ def warmup_steps(svc: FootballService, today: date | None = None) -> list[tuple[
         ("featured squad photos", lambda: svc.squad_photos(FEATURED_TEAM_ID)),
     ]
     steps += [(f"standings {code}", lambda code=code: svc.standings(code)) for code in WARM_STANDINGS]
+    # Player search and lineup links (competition squads, cached for a day).
+    steps.append(("player index", svc.player_index))
     # Last: reuses the standings above; refreshes the public homepage highlights.
     steps.append(("homepage highlights", lambda: home_highlights(svc)))
     return steps

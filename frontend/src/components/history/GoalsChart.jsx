@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Nation } from '../football/ui'
 
 /**
  * Goals per match at each World Cup (single series, so no legend: the title
@@ -71,7 +72,11 @@ const GoalsChart = ({ tournaments, average }) => {
                                     <span className="block text-fi-muted">
                                         {t.goals_per_match} goals per match ({t.goals} in {t.matches})
                                     </span>
-                                    {t.champion && <span className="block text-fi-muted">Champion: {t.champion}</span>}
+                                    {t.champion && (
+                                        <span className="flex items-center gap-1.5 text-fi-muted">
+                                            Champion: <Nation name={t.champion} className="text-fi-text" />
+                                        </span>
+                                    )}
                                 </span>
                             )}
                         </button>

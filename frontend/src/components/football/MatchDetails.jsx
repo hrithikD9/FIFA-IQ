@@ -1,6 +1,9 @@
 import React, { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowLeftRight, ArrowUp, CircleDot, MonitorPlay, Volleyball } from 'lucide-react'
-import { Card, CrestBadge, Inset } from './ui'
+import { Card, CrestBadge, Inset, PlayerAvatar } from './ui'
+import { usePlayerPhotos } from '../../hooks/usePlayerPhotos'
+import { playerPath } from '../../utils/football'
 
 /*
  * Scorecard details from GET /football/matches/:id/details: goal scorers, cards,
@@ -267,29 +270,61 @@ const Marks = ({ m }) => {
     )
 }
 
-const PitchPlayer = ({ p, m, side }) => (
-    <li className="flex w-16 min-w-0 flex-col items-center gap-1 sm:w-20" title={p.name}>
-        <span
-            className={`relative flex size-8 items-center justify-center rounded-full text-xs font-bold tabular-nums shadow-md ring-2 ring-black/20 sm:size-9 ${
-                side === 'home' ? 'bg-fi-accent text-[#11152A]' : 'bg-fi-opp-dark text-white'
-            }`}
-        >
-            {p.number ?? ''}
-            {m?.off && (
-                <span className="absolute -bottom-1 -right-2 flex items-center rounded-full bg-fi-bg/90 px-1 text-[9px] font-semibold text-fi-loss">
-                    <ArrowDown className="size-2.5" aria-label="Off at" />
-                    {m.off}
+/** A lineup name, linked to the player's page when the backend matched them to a squad player. */
+const PlayerName = ({ p, teamId, className, children }) =>
+    p.player_id ? (
+        <Link to={playerPath(p.player_id, teamId)} className={`${className} hover:text-fi-accent-light hover:underline`}>
+            {children}
+        </Link>
+    ) : (
+        <span className={className}>{children}</span>
+    )
+
+const PitchPlayer = ({ p, m, side, photo, teamId }) => {
+    const shirt = side === 'home' ? 'bg-fi-accent text-[#11152A]' : 'bg-fi-opp-dark text-white'
+    return (
+        <li className="flex w-16 min-w-0 flex-col items-center gap-1 sm:w-20" title={p.name}>
+            {photo ? (
+                <span className="relative">
+                    <PlayerAvatar
+                        name={p.name}
+                        photoUrl={photo}
+                        size="xs"
+                        className={`shadow-md ring-2 sm:size-10 ${side === 'home' ? 'ring-fi-accent' : 'ring-fi-opp-dark'}`}
+                    />
+                    {p.number != null && (
+                        <span className={`absolute -top-1 -left-2 grid min-w-4 place-items-center rounded-full px-1 text-[9px] font-bold tabular-nums shadow ${shirt}`}>
+                            {p.number}
+                        </span>
+                    )}
+                    {m?.off && <OffBadge minute={m.off} />}
+                </span>
+            ) : (
+                <span
+                    className={`relative flex size-8 items-center justify-center rounded-full text-xs font-bold tabular-nums shadow-md ring-2 ring-black/20 sm:size-9 ${shirt}`}
+                >
+                    {p.number ?? ''}
+                    {m?.off && <OffBadge minute={m.off} />}
                 </span>
             )}
-        </span>
-        <span className="flex max-w-full items-center gap-1">
-            <span className="truncate text-[11px] font-medium text-white">{shortName(p.name)}</span>
-            <Marks m={m} />
-        </span>
-    </li>
+            <span className="flex max-w-full items-center gap-1">
+                <PlayerName p={p} teamId={teamId} className="truncate text-[11px] font-medium text-white">
+                    {shortName(p.name)}
+                </PlayerName>
+                <Marks m={m} />
+            </span>
+        </li>
+    )
+}
+
+const OffBadge = ({ minute }) => (
+    <span className="absolute -right-2 -bottom-1 flex items-center rounded-full bg-fi-bg/90 px-1 text-[9px] font-semibold text-fi-loss">
+        <ArrowDown className="size-2.5" aria-label="Off at" />
+        {minute}
+    </span>
 )
 
-const Half = ({ team, side, marks }) => {
+const Half = ({ team, side, marks, photos, teamId }) => {
     // Rows run goalkeeper -> forwards. Home plays upwards from the bottom goal.
     const rows = side === 'home' ? [...team.starting].reverse() : team.starting
     return (
@@ -297,7 +332,14 @@ const Half = ({ team, side, marks }) => {
             {rows.map((row, i) => (
                 <ul key={i} className="flex justify-around px-1">
                     {row.map((p) => (
-                        <PitchPlayer key={p.id ?? p.name} p={p} m={marks.get(p.id)} side={side} />
+                        <PitchPlayer
+                            key={p.id ?? p.name}
+                            p={p}
+                            m={marks.get(p.id)}
+                            side={side}
+                            photo={p.player_id ? photos[p.player_id] : null}
+                            teamId={teamId}
+                        />
                     ))}
                 </ul>
             ))}
@@ -319,7 +361,7 @@ const TeamHeader = ({ team, lineup }) => (
     </div>
 )
 
-const Bench = ({ team, lineup, marks }) => (
+const Bench = ({ team, lineup, marks, photos }) => (
     <div className="min-w-0 flex-1">
         <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-fi-muted">
             <CrestBadge team={team} size="xs" /> <span className="truncate">{team?.short_name} bench</span>
@@ -331,7 +373,10 @@ const Bench = ({ team, lineup, marks }) => (
                     return (
                         <li key={p.id ?? p.name} className={`flex items-center gap-2 text-sm ${m?.on ? 'text-white' : 'text-fi-muted'}`}>
                             <span className="w-6 shrink-0 text-right text-xs tabular-nums text-fi-muted">{p.number}</span>
-                            <span className="min-w-0 truncate">{p.name}</span>
+                            <PlayerAvatar name={p.name} photoUrl={p.player_id ? photos[p.player_id] : null} size="xs" />
+                            <PlayerName p={p} teamId={team?.id} className="min-w-0 truncate">
+                                {p.name}
+                            </PlayerName>
                             <Marks m={m} />
                             {m?.on && (
                                 <span className="ml-auto flex shrink-0 items-center text-xs font-semibold tabular-nums text-fi-win">
@@ -349,10 +394,21 @@ const Bench = ({ team, lineup, marks }) => (
     </div>
 )
 
+/** Lineup players matched to football-data players, for the photo lookup (starters first). */
+const lineupPlayers = (lineups, match) =>
+    ['home', 'away'].flatMap((side) => {
+        const team = lineups?.[side]
+        const teamName = match?.[`${side}_team`]?.name
+        return [...(team?.starting ?? []).flat(), ...(team?.substitutes ?? [])]
+            .filter((p) => p.player_id)
+            .map((p) => ({ id: p.player_id, name: p.name, team: teamName, nationality: p.nationality, date_of_birth: p.date_of_birth }))
+    })
+
 /** Starting XIs on a pitch (away team at the top) with both benches below. */
 export const Lineups = ({ lineups, events, match }) => {
     const marks = useMemo(() => playerMarks(events ?? []), [events])
     const { home, away } = lineups
+    const photos = usePlayerPhotos(lineupPlayers(lineups, match))
     return (
         <Card className="flex flex-col gap-4 p-5 sm:p-6">
             <div>
@@ -370,14 +426,14 @@ export const Lineups = ({ lineups, events, match }) => {
                 <span className="pointer-events-none absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15" aria-hidden="true" />
                 <span className="pointer-events-none absolute left-1/2 top-0 h-14 w-2/5 -translate-x-1/2 border-x border-b border-white/15" aria-hidden="true" />
                 <span className="pointer-events-none absolute bottom-0 left-1/2 h-14 w-2/5 -translate-x-1/2 border-x border-t border-white/15" aria-hidden="true" />
-                {away ? <Half team={away} side="away" marks={marks} /> : <p className="flex-1 p-6 text-center text-sm text-white/60">Line-up not listed.</p>}
-                {home ? <Half team={home} side="home" marks={marks} /> : <p className="flex-1 p-6 text-center text-sm text-white/60">Line-up not listed.</p>}
+                {away ? <Half team={away} side="away" marks={marks} photos={photos} teamId={match.away_team?.id} /> : <p className="flex-1 p-6 text-center text-sm text-white/60">Line-up not listed.</p>}
+                {home ? <Half team={home} side="home" marks={marks} photos={photos} teamId={match.home_team?.id} /> : <p className="flex-1 p-6 text-center text-sm text-white/60">Line-up not listed.</p>}
             </div>
             <TeamHeader team={match.home_team} lineup={home} />
 
             <Inset className="flex flex-col gap-5 p-4 sm:flex-row">
-                <Bench team={match.home_team} lineup={home} marks={marks} />
-                <Bench team={match.away_team} lineup={away} marks={marks} />
+                <Bench team={match.home_team} lineup={home} marks={marks} photos={photos} />
+                <Bench team={match.away_team} lineup={away} marks={marks} photos={photos} />
             </Inset>
         </Card>
     )

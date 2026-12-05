@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Bell, X } from 'lucide-react'
 import { Button, Card, CrestBadge, Eyebrow, PlayerAvatar, Skeleton } from '../football/ui'
 import { useFollows } from '../../context/useFollows'
+import { usePlayerPhotos } from '../../hooks/usePlayerPhotos'
 import { playerPath } from '../../utils/football'
 
 const GROUPS = [
@@ -18,7 +19,7 @@ const linkFor = (f) => {
     return { to: '/predict', state: { home: f.name } }
 }
 
-const FollowRow = ({ follow, favourite, onUnfollow, busy }) => {
+const FollowRow = ({ follow, photoUrl, favourite, onUnfollow, busy }) => {
     const { to, state } = linkFor(follow)
     return (
         <li className="flex items-center gap-2">
@@ -28,7 +29,7 @@ const FollowRow = ({ follow, favourite, onUnfollow, busy }) => {
                 className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 hover:bg-white/[0.03]"
             >
                 {follow.entity_type === 'player' ? (
-                    <PlayerAvatar name={follow.name} photoUrl={follow.crest} size="xs" />
+                    <PlayerAvatar name={follow.name} photoUrl={follow.crest || photoUrl} size="xs" />
                 ) : (
                     <CrestBadge team={{ name: follow.name, crest: follow.crest }} size="sm" />
                 )}
@@ -55,6 +56,12 @@ const FollowRow = ({ follow, favourite, onUnfollow, busy }) => {
  */
 const FollowingCard = ({ favourites = null, limit = 6, title = 'Following' }) => {
     const { status, follows, toggle, isPending, reload } = useFollows()
+    // Players followed before a photo was known get one looked up now.
+    const photos = usePlayerPhotos(
+        (follows ?? [])
+            .filter((f) => f.entity_type === 'player' && !f.crest)
+            .map((f) => ({ id: f.entity_id, name: f.name, team: f.meta?.team_name })),
+    )
     if (status === 'unavailable') return null
     const isFavourite = (f) => (favourites ? favourites[f.entity_type] === f.entity_id : Boolean(f.meta?.favourite))
 
@@ -97,6 +104,7 @@ const FollowingCard = ({ favourites = null, limit = 6, title = 'Following' }) =>
                                     <FollowRow
                                         key={f.entity_id}
                                         follow={f}
+                                        photoUrl={photos[f.entity_id]}
                                         favourite={isFavourite(f)}
                                         busy={isPending(f.entity_type, f.entity_id)}
                                         onUnfollow={() => toggle(f)}

@@ -13,7 +13,7 @@ import {
     Trophy,
     Volleyball,
 } from 'lucide-react'
-import { Card, Pill } from '../football/ui'
+import { Card, Flag as NationFlag, Nation, Pill } from '../football/ui'
 import { useInView } from '../../hooks/useInView'
 
 /*
@@ -65,8 +65,23 @@ const Picture = ({ image, alt, className = '', fallback = Trophy }) => {
     )
 }
 
-const finalText = (f) =>
-    f ? `${f.home} ${f.home_goals}–${f.away_goals} ${f.away}${f.on_penalties ? ' (pens)' : ''}` : 'No final: decided by a group stage'
+/** "Germany 1–0 Argentina" with both flags; or the 1950 note. */
+export const FinalScore = ({ final: f }) =>
+    f ? (
+        <span className="inline-flex flex-wrap items-center gap-x-1.5">
+            <Nation name={f.home} />
+            <span className="tabular-nums">
+                {f.home_goals}–{f.away_goals}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+                {f.away}
+                <NationFlag name={f.away} size="xs" />
+            </span>
+            {f.on_penalties && <span>(pens)</span>}
+        </span>
+    ) : (
+        'No final: decided by a group stage'
+    )
 
 /** Section heading used across the page. */
 export const SectionTitle = ({ eyebrow, title, children }) => (
@@ -141,8 +156,14 @@ const Milestone = ({ m, index, tournament }) => {
                 <p className="text-[15px] leading-relaxed text-fi-muted">{m.text}</p>
                 {tournament && (
                     <div className="flex flex-wrap gap-2">
-                        {tournament.champion && <Pill tone="accent">Champion: {tournament.champion}</Pill>}
-                        <Pill>Final: {finalText(tournament.final)}</Pill>
+                        {tournament.champion && (
+                            <Pill tone="accent">
+                                Champion: <Nation name={tournament.champion} />
+                            </Pill>
+                        )}
+                        <Pill>
+                            Final: <FinalScore final={tournament.final} />
+                        </Pill>
                         <Pill>
                             {tournament.matches} matches · {tournament.goals_per_match} goals/match
                         </Pill>

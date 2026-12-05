@@ -5,7 +5,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 ## Features
 
 - **Fixtures, Results & Scorecards, Live Scores**: real data from football-data.org, with head-to-head records.
-- **Teams and Players**: club profiles, squads, league tables, top scorers and player profiles (photos and bios from TheSportsDB). FC Barcelona is the featured club.
+- **Teams and Players**: club profiles, squads, league tables, top scorers and player profiles (photos and bios from TheSportsDB; missing photos are filled from Wikipedia / Wikimedia Commons). FC Barcelona is the featured club.
 - **Match Prediction** (international matches only): home / draw / away probabilities from a deep-learning model, with the reasons behind each forecast. Predictions can be saved and are **graded automatically** against real results. A built-in **model check** grades the model on the 2026 World Cup.
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.

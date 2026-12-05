@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Activity, AlertTriangle, CheckCircle2, FlaskConical, RefreshCw } from 'lucide-react'
 import DailyBars from '../components/admin/DailyBars'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
-import { Button, Card, EmptyState, ErrorState, Inset, Pill, SectionHeader, Segmented, Skeleton } from '../components/football/ui'
+import { Button, Card, EmptyState, ErrorState, Inset, Nation, Pill, SectionHeader, Segmented, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchAdminOverview, fetchAdminUsers, fetchApiUsage } from '../services/dashboardApi'
 import { fetchModelCheck } from '../services/predictionApi'
@@ -186,8 +186,9 @@ const RecentPredictions = ({ rows }) =>
             {rows.map((p) => (
                 <Inset key={p.id} className="flex flex-col gap-2.5 p-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="font-semibold text-white">
-                            {p.home_team ?? 'Home'} <span className="text-fi-muted">vs</span> {p.away_team ?? 'Away'}
+                        <p className="flex flex-wrap items-center gap-x-2 font-semibold text-white">
+                            <Nation name={p.home_team ?? 'Home'} size="sm" /> <span className="text-fi-muted">vs</span>{' '}
+                            <Nation name={p.away_team ?? 'Away'} size="sm" />
                         </p>
                         <span className="text-xs text-fi-muted">{timeAgo(p.created_at)}</span>
                     </div>

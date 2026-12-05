@@ -3,8 +3,9 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Info } from 'lucide-react'
 import FollowButton from '../components/follows/FollowButton'
 import ResultRow from '../components/football/ResultRow'
-import { Card, CrestBadge, EmptyState, ErrorState, Inset, Pill, PlayerAvatar, Skeleton, StaleNotice } from '../components/football/ui'
+import { Card, CrestBadge, EmptyState, ErrorState, Inset, Nation, Pill, PlayerAvatar, Skeleton, StaleNotice } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
+import { usePlayerPhotos } from '../hooks/usePlayerPhotos'
 import { fetchPlayer, fetchScorers, fetchTeamMatches } from '../services/footballApi'
 import { ordinal, playerPath } from '../utils/football'
 
@@ -72,9 +73,9 @@ const Bio = ({ text }) => {
 
 const rate = (s) => (s?.played ? (s.goals / s.played).toFixed(2) : '—')
 
-const BenchmarkSide = ({ s, name, align }) => (
+const BenchmarkSide = ({ s, name, photoUrl, align }) => (
     <div className={`flex min-w-0 flex-1 flex-col gap-1 ${align === 'right' ? 'items-end text-right' : ''}`}>
-        <PlayerAvatar name={name} size="sm" />
+        <PlayerAvatar name={name} photoUrl={photoUrl} size="sm" />
         <p className="w-full truncate font-semibold text-white">{name}</p>
         <p className="text-sm text-fi-muted">
             <span className="font-semibold text-fi-accent-light">{s?.goals ?? 0}</span> goals ·{' '}
@@ -85,11 +86,11 @@ const BenchmarkSide = ({ s, name, align }) => (
 )
 
 /** Compare against the league's leading scorer (or the runner-up, if this is the leader). */
-const Benchmark = ({ player, league, scorers }) => {
-    if (!league || !scorers?.length) return null
-    const mine = scorers.find((s) => s.player.id === player.id)
-    const other = scorers.find((s) => s.player.id !== player.id)
-    if (!other) return null
+const Benchmark = ({ player, photoUrl, league, scorers }) => {
+    const mine = scorers?.find((s) => s.player.id === player.id)
+    const other = scorers?.find((s) => s.player.id !== player.id)
+    const photos = usePlayerPhotos(other ? [{ ...other.player, team: other.team?.name }] : [])
+    if (!league || !other) return null
     const isLeader = mine && scorers[0].player.id === player.id
 
     return (
@@ -99,9 +100,9 @@ const Benchmark = ({ player, league, scorers }) => {
                 <Pill tone="accent">{isLeader ? `Leading ${league.name}` : `vs ${league.name} leader`}</Pill>
             </div>
             <Inset className="flex items-center gap-3 p-4">
-                <BenchmarkSide s={mine} name={player.name} />
+                <BenchmarkSide s={mine} name={player.name} photoUrl={photoUrl} />
                 <span className="text-sm font-semibold text-fi-muted">vs</span>
-                <BenchmarkSide s={other} name={other.player.name} align="right" />
+                <BenchmarkSide s={other} name={other.player.name} photoUrl={photos[other.player.id]} align="right" />
             </Inset>
             <Link to={playerPath(other.player.id, other.team?.id)} className="text-sm font-semibold text-fi-link hover:text-fi-accent-light">
                 View {other.player.name} →
@@ -215,7 +216,7 @@ const PlayerDetails = () => {
                                 <CrestBadge team={team} size="sm" /> {team.name}
                             </Link>
                         )}
-                        {player.nationality && <span>{player.nationality}</span>}
+                        {player.nationality && <Nation name={player.nationality} size="md" className="gap-2" />}
                         {profile.preferred_foot && (
                             <span>
                                 Preferred foot: <span className="font-semibold text-white">{profile.preferred_foot}</span>
@@ -330,7 +331,7 @@ const PlayerDetails = () => {
                     </Card>
                 </div>
                 <div className="flex flex-col gap-6">
-                    <Benchmark player={player} league={league} scorers={scorers} />
+                    <Benchmark player={player} photoUrl={player.profile?.photo_url} league={league} scorers={scorers} />
                     {nextMatch && (
                         <Card className="flex flex-col gap-3 p-5">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">
