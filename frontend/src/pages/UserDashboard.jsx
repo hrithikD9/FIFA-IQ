@@ -4,7 +4,7 @@ import { AlertTriangle, CalendarDays, Radio, Sparkles, Trophy, Users, X } from '
 import FollowingCard from '../components/follows/FollowingCard'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import ResultRow from '../components/football/ResultRow'
-import { Card, CrestBadge, EmptyState, ErrorState, FormChips, Pill, SectionHeader, Skeleton } from '../components/football/ui'
+import { Card, CrestBadge, EmptyState, ErrorState, FormChips, Nation, Pill, SectionHeader, Skeleton } from '../components/football/ui'
 import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
 import { useMyClub } from '../hooks/useMyClub'
@@ -47,8 +47,8 @@ const PredictionItem = ({ p }) => {
     return (
         <div className="flex flex-col gap-3 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-display text-base font-semibold text-white">
-                    {home} <span className="text-fi-muted">vs</span> {away}
+                <p className="flex flex-wrap items-center gap-x-2 font-display text-base font-semibold text-white">
+                    <Nation name={home} size="sm" /> <span className="text-fi-muted">vs</span> <Nation name={away} size="sm" />
                 </p>
                 <span className="flex items-center gap-2 text-xs text-fi-muted">
                     <GradeBadge grade={p.grade} />

@@ -120,18 +120,33 @@ def normalize_events(events: list[dict[str, Any]], hl_home_id: Any, swapped: boo
                 "type": kind,
                 "label": raw,
                 "side": side,
-                "player": e.get("player"),
+                "player": fix_text(e.get("player")),
                 "player_id": e.get("playerId"),
-                "assist": e.get("assist") if kind in ("goal", "penalty_goal") else None,
-                "player_in": e.get("substituted") if kind == "substitution" else None,
+                "assist": fix_text(e.get("assist")) if kind in ("goal", "penalty_goal") else None,
+                "player_in": fix_text(e.get("substituted")) if kind == "substitution" else None,
             }
         )
     out.sort(key=lambda e: e["order"])  # stable: keeps the provider's order within a minute
     return out
 
 
+_MOJIBAKE = ("Ã", "Â", "â€", "Å", "Ä")
+
+
+def fix_text(text: str | None) -> str | None:
+    """Repairs UTF-8 text that was decoded as Latin-1 / Windows-1252 ("MartÃ\xadnez" -> "Martínez")."""
+    if not text or not any(m in text for m in _MOJIBAKE):
+        return text
+    for codec in ("latin-1", "cp1252"):
+        try:
+            return text.encode(codec).decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            continue
+    return text
+
+
 def _player(p: dict[str, Any]) -> dict[str, Any]:
-    return {"id": p.get("id"), "name": p.get("name"), "number": p.get("number"), "position": p.get("position")}
+    return {"id": p.get("id"), "name": fix_text(p.get("name")), "number": p.get("number"), "position": p.get("position")}
 
 
 def _team_lineup(t: dict[str, Any] | None) -> dict[str, Any] | None:

@@ -287,6 +287,24 @@ def test_player_detail_enriched_with_soccer_profile_and_stats(client):
     assert player["contract"] == {"start": "2022-07", "until": "2028-06"}
     assert body["season_stats"][0]["goals"] == 15
     assert body["season_stats"][0]["competition"]["code"] == "PD"
+    assert body["club_record"] is None  # no league fixtures available: no club context
+
+
+def test_player_detail_includes_the_clubs_league_record(client, fakes):
+    fd, _ = fakes
+    fd.responses["competitions/PD/matches"] = {
+        "matches": [
+            fd_match(20, BARCA, ALAVES, score=(3, 0)),
+            fd_match(21, ALAVES, BARCA, score=(2, 2)),
+            fd_match(22, ALAVES, BARCA, score=(1, 0)),
+            fd_match(23, BARCA, ALAVES, "TIMED"),  # not played yet
+        ]
+    }
+    record = client.get("/api/v1/football/players/37428").json()["club_record"]
+    assert record["competition"]["code"] == "PD"
+    assert {k: record[k] for k in ("played", "won", "drawn", "lost", "goals_for", "goals_against", "clean_sheets")} == {
+        "played": 3, "won": 1, "drawn": 1, "lost": 1, "goals_for": 5, "goals_against": 3, "clean_sheets": 1,
+    }  # fmt: skip
 
 
 SPAIN_NT = {"id": 760, "name": "Spain", "shortName": "Spain", "tla": "ESP", "crest": "https://crests/760.svg"}

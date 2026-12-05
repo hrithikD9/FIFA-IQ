@@ -47,3 +47,11 @@ export const fetchTeamMatches = (teamId, { status, limit } = {}, signal) =>
 
 export const fetchPlayer = (playerId, signal, teamId = null) =>
     authenticatedFetch(`/football/players/${playerId}${teamId ? `?team=${teamId}` : ''}`, { signal })
+
+/** Photos for any list of players ({ id, name, team?, nationality?, date_of_birth? }), keyed by id. */
+export const fetchPlayerPhotos = (players, signal) =>
+    authenticatedFetch('/football/players/photos', { method: 'POST', body: JSON.stringify({ players }), signal })
+
+/** Club and national-team players whose name matches `q` (at least 2 characters). */
+export const searchPlayers = (q, limit = 8, signal) =>
+    authenticatedFetch(`/football/players/search${query({ q, limit })}`, { signal })

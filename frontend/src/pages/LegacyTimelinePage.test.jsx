@@ -58,7 +58,7 @@ describe('Football history page', () => {
         expect(screen.getByRole('link', { name: /Photo: Estadio Centenario/ }).getAttribute('href')).toContain('commons.wikimedia.org')
         // World Cup numbers still show.
         expect(screen.getByText('Every World Cup')).toBeTruthy()
-        expect(screen.getByText('Uruguay 4–2 Argentina').closest('table')).toBeTruthy()
+        expect(screen.getAllByRole('table').at(-1).textContent).toContain('Uruguay4–2Argentina')
     })
 
     it('still shows the World Cup numbers when the showcase fails', async () => {

@@ -4,9 +4,9 @@ import { Database, Menu, X } from 'lucide-react'
 import { FollowsProvider } from '../../context/FollowsContext'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import NotificationBell from '../notifications/NotificationBell'
+import UserMenu from './UserMenu'
 import { useAuth } from '../../context/useAuth'
 import { fetchLiveMatches } from '../../services/footballApi'
-import { initials } from '../../utils/football'
 
 const NAV = [
     { to: '/', label: 'Home', end: true },
@@ -117,7 +117,7 @@ const SidebarContent = ({ liveCount, isAdmin, onNavigate }) => (
                 <Database className="size-4 text-fi-accent" aria-hidden="true" /> Data source
             </p>
             <p className="mt-2 text-[13px] leading-relaxed text-fi-muted">
-                Fixtures, results and squads from football-data.org; player photos from TheSportsDB. Live scores are
+                Fixtures, results and squads from football-data.org; player photos from TheSportsDB and Wikipedia. Live scores are
                 delayed on the free data tier.
             </p>
         </div>
@@ -187,7 +187,6 @@ const AppShell = () => {
     const [docked, setDocked] = useState(readDocked)
     const [drawerOpen, setDrawerOpen] = useState(false)
     const menuButton = useRef(null)
-    const displayName = user?.fullName || user?.email || 'Account'
 
     // Desktop app pages keep the sidebar docked (unless hidden); the homepage and
     // small screens open it as a drawer.
@@ -226,7 +225,7 @@ const AppShell = () => {
         <FollowsProvider>
         <NotificationsProvider>
         <div className="min-h-screen bg-fi-bg font-body text-fi-text [color-scheme:dark]">
-            <header className="sticky top-0 z-30 flex h-[77px] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 backdrop-blur sm:px-8">
+            <header className="sticky top-0 z-40 flex h-[77px] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 backdrop-blur sm:px-8">
                 <div className="flex items-center gap-3">
                     <button
                         ref={menuButton}
@@ -246,18 +245,7 @@ const AppShell = () => {
                 </div>
                 <div className="flex items-center gap-3">
                 <NotificationBell />
-                <Link
-                    to="/profile"
-                    title={displayName}
-                    aria-label={`Account: ${displayName}`}
-                    className="grid size-11 place-items-center overflow-hidden rounded-full border border-fi-border bg-fi-nav text-sm font-semibold text-white hover:border-fi-accent/50"
-                >
-                    {user?.avatarUrl ? (
-                        <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
-                    ) : (
-                        initials(user?.fullName || user?.email?.split('@')[0])
-                    )}
-                </Link>
+                <UserMenu />
                 </div>
             </header>
 

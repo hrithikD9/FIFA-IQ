@@ -17,3 +17,16 @@ os.environ.setdefault("PREDICTION_MODEL", "baseline")
 # Background jobs never run in tests.
 os.environ["FOOTBALL_WARMUP"] = "0"
 os.environ["NOTIFIER"] = "0"
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def no_wikipedia_photos(monkeypatch):
+    """Player photos never reach Wikipedia in tests: it answers "no photo" unless a test says otherwise."""
+
+    async def none(players):
+        return {p["key"]: None for p in players}
+
+    monkeypatch.setattr("app.services.football.wikipedia_photos", none)

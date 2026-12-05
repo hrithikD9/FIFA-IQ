@@ -132,6 +132,25 @@ class ApiCache:
             self._memory.pop(oldest, None)
         self._memory[key] = entry
 
+    async def peek(self, key: str) -> CacheResult | None:
+        """A fresh cached entry (memory, then the shared store), without fetching."""
+        entry = self._memory.get(key)
+        if entry is None and self._store is not None:
+            entry = await run_in_threadpool(self._store.get, key)
+            if entry is not None:
+                self._remember(key, entry)
+        if entry is not None and entry.is_fresh:
+            return CacheResult(entry.payload, entry.fetched_at, stale=False)
+        return None
+
+    async def put(self, key: str, provider: str, payload: Any, ttl: int) -> None:
+        """Store a value computed elsewhere (e.g. one item of a batch request)."""
+        now = time.time()
+        entry = CacheEntry(payload=payload, fetched_at=now, expires_at=now + ttl)
+        self._remember(key, entry)
+        if self._store is not None:
+            await run_in_threadpool(self._store.set, key, provider, entry)
+
     async def get_or_fetch(
         self,
         key: str,

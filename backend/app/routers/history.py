@@ -9,15 +9,18 @@ penalties (not in the scores) and 1950 had no final.
 from __future__ import annotations
 
 import csv
+import re
 from collections import Counter, defaultdict
+from datetime import date
 from functools import lru_cache
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.ml.dl_predictor import DATA
 from app.services.football import FootballService, get_football_service
 from app.services.history_showcase import history_showcase
+from app.services.on_this_day import on_this_day
 
 router = APIRouter()
 
@@ -99,3 +102,27 @@ async def world_cups() -> dict[str, Any]:
 async def showcase(svc: FootballService = Depends(get_football_service)) -> dict[str, Any]:
     """Milestones, iconic match balls, stadiums and further reading, with Wikipedia pictures."""
     return await history_showcase(svc.cache)
+
+
+MONTH_DAY = re.compile(r"^(\d{2})-(\d{2})$")
+
+
+@router.get("/on-this-day", status_code=status.HTTP_200_OK)
+async def on_this_day_matches(
+    day: str | None = Query(None, alias="date", description="MM-DD in the visitor's time zone; today (UTC) by default."),
+) -> dict[str, Any]:
+    """Memorable international matches played on this date in past years."""
+    if day is None:
+        today = date.today()
+        month, dom = today.month, today.day
+    else:
+        found = MONTH_DAY.match(day)
+        month, dom = (int(found[1]), int(found[2])) if found else (0, 0)
+        try:
+            date(2024, month, dom)  # a leap year, so 02-29 is valid
+        except ValueError:
+            raise HTTPException(422, "date must be MM-DD.") from None
+    try:
+        return on_this_day(month, dom)
+    except OSError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Historical data is unavailable.") from exc

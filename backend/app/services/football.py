@@ -10,11 +10,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import time
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from app.services.api_cache import ApiCache, CacheResult, ttl_seconds
+from app.services.player_photos import wikipedia_photos
 from app.services.providers import (
     FootballDataProvider,
     HighlightlyProvider,
@@ -228,6 +230,27 @@ def normalize_player_ref(p: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def club_record(matches: list[dict[str, Any]], team_id: int) -> dict[str, Any] | None:
+    """A club's record from finished (normalized) competition matches: results, goals and clean sheets."""
+    rec = {"played": 0, "won": 0, "drawn": 0, "lost": 0, "goals_for": 0, "goals_against": 0, "clean_sheets": 0}
+    for m in matches:
+        if m.get("status") != "finished":
+            continue
+        home, away = (m.get("home_team") or {}).get("id"), (m.get("away_team") or {}).get("id")
+        if team_id not in (home, away):
+            continue
+        score = m.get("score") or {}
+        if score.get("home") is None or score.get("away") is None:
+            continue
+        ours, theirs = (score["home"], score["away"]) if team_id == home else (score["away"], score["home"])
+        rec["played"] += 1
+        rec["goals_for"] += ours
+        rec["goals_against"] += theirs
+        rec["clean_sheets"] += theirs == 0
+        rec["won" if ours > theirs else "lost" if ours < theirs else "drawn"] += 1
+    return rec if rec["played"] else None
+
+
 def normalize_team(t: dict[str, Any]) -> dict[str, Any]:
     area = t.get("area") or {}
     coach = t.get("coach") or {}
@@ -435,6 +458,16 @@ def normalize_tsdb_player(p: dict[str, Any] | None) -> dict[str, Any] | None:
 # ---------------------------------------------------------------------------
 # Service
 # ---------------------------------------------------------------------------
+INDEX_SECONDS = ttl_seconds(hours=6)
+INDEX_RETRY_SECONDS = ttl_seconds(minutes=5)
+PHOTO_TTL = ttl_seconds(days=14)
+NO_PHOTO_TTL = ttl_seconds(days=2)  # look again soon: new players get pages and photos
+
+
+def photo_cache_key(player_id: str) -> str:
+    return f"photo:player:v1:{player_id}"
+
+
 def _match_list_ttl(payload: dict[str, Any]) -> int:
     statuses = {m.get("status") for m in payload.get("matches") or []}
     if statuses & {"IN_PLAY", "PAUSED", "EXTRA_TIME", "PENALTY_SHOOTOUT"}:
@@ -462,15 +495,23 @@ class FootballService:
         self.fd = fd
         self.tsdb = tsdb
         self.hl = hl
+        self._index: list[dict[str, Any]] = []
+        self._index_teams: dict[int, list[dict[str, Any]]] = {}
+        self._index_at = 0.0
+        self._index_lock = asyncio.Lock()
 
     async def _fd(self, path: str, ttl: Any, params: dict[str, Any] | None = None) -> CacheResult:
         query = "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()) if v is not None)
         key = f"fd:{path}?{query}"
         return await self.cache.get_or_fetch(key, self.fd.name, ttl, lambda: self.fd.get(path, params))
 
-    async def _tsdb(self, path: str, params: dict[str, Any]) -> CacheResult:
+    @staticmethod
+    def _tsdb_key(path: str, params: dict[str, Any]) -> str:
         query = "&".join(f"{k}={v}" for k, v in sorted(params.items()))
-        key = f"tsdb:{path}?{query}"
+        return f"tsdb:{path}?{query}"
+
+    async def _tsdb(self, path: str, params: dict[str, Any]) -> CacheResult:
+        key = self._tsdb_key(path, params)
         return await self.cache.get_or_fetch(key, self.tsdb.name, ttl_seconds(days=7), lambda: self.tsdb.get(path, params))
 
     async def _hl(self, path: str, ttl: Any, params: dict[str, Any] | None = None) -> CacheResult:
@@ -686,6 +727,19 @@ class FootballService:
             },
         }
 
+    async def _link_lineup_players(self, lineups: dict[str, Any] | None, match: dict[str, Any]) -> None:
+        """football-data ids for lineup players (for photos and links); skipped if the index is unavailable."""
+        from app.services.player_index import link_lineups
+
+        if not lineups:
+            return
+        try:
+            await self.player_index()
+        except ProviderError:
+            return
+        squads = {side: self._index_teams.get((match.get(f"{side}_team") or {}).get("id"), []) for side in ("home", "away")}
+        link_lineups(lineups, squads)
+
     async def match_details(self, match_id: int) -> dict[str, Any]:
         """Goal scorers, cards, substitutions and lineups (Highlightly) for a scorecard.
 
@@ -753,6 +807,7 @@ class FootballService:
         events = [] if isinstance(events_res, BaseException) else normalize_events(events_res.payload or [], hl_home_id, swapped)
         lineups = None if isinstance(lineups_res, BaseException) else normalize_lineups(lineups_res.payload, swapped)
         link_events_to_lineups(events, lineups)
+        await self._link_lineup_players(lineups, match)
         if not events and not lineups:
             return {**out, "reason": "unavailable"}
         return {**out, "available": True, "events": events, "lineups": lineups, "live": not finished}
@@ -813,12 +868,48 @@ class FootballService:
         photo = (normalize_tsdb_player(picked) or {}).get("photo_url") if picked else None
         return photo or match_squad_photo(player, candidates)
 
+    async def player_index(self) -> list[dict[str, Any]]:
+        """Club and national-team players from the cached competition team lists (rebuilt every few hours)."""
+        from app.services.player_index import CLUB_COMPETITIONS, NATIONAL_COMPETITIONS, build_index, by_team
+
+        def fresh() -> bool:
+            # A failed build (nothing loaded) is not retried for a few minutes either.
+            return time.time() - self._index_at < (INDEX_SECONDS if self._index else INDEX_RETRY_SECONDS)
+
+        if self._index_at and fresh():
+            return self._index
+        async with self._index_lock:
+            if self._index_at and fresh():
+                return self._index
+            payloads: dict[str, dict[str, Any]] = {}
+            for code in (*CLUB_COMPETITIONS, *NATIONAL_COMPETITIONS):
+                try:
+                    payloads[code] = (await self._fd(f"competitions/{code}/teams", ttl_seconds(hours=24))).payload
+                except ProviderError as exc:
+                    logger.info("Player index: %s unavailable (%s)", code, type(exc).__name__)
+            index = build_index(payloads)
+            complete = len(payloads) == len(CLUB_COMPETITIONS) + len(NATIONAL_COMPETITIONS)
+            if index:
+                self._index, self._index_teams = index, by_team(index)
+            # A partial index (some competitions failed) is rebuilt after a few minutes.
+            self._index_at = time.time() - (0 if complete or not index else INDEX_SECONDS - INDEX_RETRY_SECONDS)
+            return self._index
+
+    async def search_players(self, query: str, limit: int = 8) -> dict[str, Any]:
+        """Players whose name matches, with club and national team. Raises ProviderError if nothing could load."""
+        from app.services.player_index import search_index
+
+        index = await self.player_index()
+        if not index:
+            raise ProviderError()
+        return {"players": search_index(index, query, limit), "indexed": len(index)}
+
     async def squad_photos(self, team_id: int, max_searches: int = 30) -> dict[str, Any]:
         """Player photo URLs for a club squad, keyed by football-data player id.
 
-        TheSportsDB's whole-team list is capped at 10 players on the free key, so the
-        rest are looked up by name, a few at a time. Every lookup is cached for a week;
-        if the rate limit is hit, `pending` says how many are still missing.
+        TheSportsDB's whole-team list (cut-out photos, capped at 10 players on the
+        free key) goes first; everyone else goes through `player_photos`
+        (cache, Wikipedia, then TheSportsDB searches). `pending` > 0: ask again later.
         """
         team = (await self.team(team_id))["team"]
         squad = [p for p in team.get("squad") or [] if p.get("id") and p.get("name")]
@@ -841,14 +932,76 @@ class FootballService:
             if photo:
                 photos[str(p["id"])] = photo
 
-        remaining = [p for p in squad if str(p["id"]) not in photos][:max_searches]
+        rest = [{**p, "team": team.get("name")} for p in squad if str(p["id"]) not in photos]
+        found = await self.player_photos(rest, max_searches=max_searches) if rest else {"photos": {}, "pending": 0}
+        return {"photos": {**photos, **found["photos"]}, "pending": found["pending"]}
+
+    def _tsdb_photo(self, payload: dict[str, Any] | None, player: dict[str, Any]) -> str | None:
+        candidates = (payload or {}).get("player") or []
+        picked = _pick_tsdb_player(candidates, player["name"], player.get("team"), player.get("nationality"))
+        photo = (normalize_tsdb_player(picked) or {}).get("photo_url") if picked else None
+        return photo or match_squad_photo(player, candidates)
+
+    async def player_photos(self, players: list[dict[str, Any]], max_searches: int = 20) -> dict[str, Any]:
+        """Photo URLs by player id for any list of players ({id, name, team?, nationality?, date_of_birth?}).
+
+        In order: our own per-player cache; a TheSportsDB search we already have
+        cached (free); Wikipedia (one request for the whole list); then fresh
+        TheSportsDB searches, a few at a time until the rate limit. Each answer is
+        cached per player, so a photo found once shows everywhere. `pending` counts
+        players skipped because of the rate limit (ask again later).
+        """
+        unique = list({str(p["id"]): p for p in players if p.get("id") is not None and p.get("name")}.values())
+        photos: dict[str, str | None] = {}
+
+        async def save(pid: str, url: str | None, source: str) -> None:
+            photos[pid] = url
+            ttl = PHOTO_TTL if url else NO_PHOTO_TTL
+            await self.cache.put(photo_cache_key(pid), source, {"url": url}, ttl)
+
+        cached = await asyncio.gather(*(self.cache.peek(photo_cache_key(str(p["id"]))) for p in unique))
+        todo = []
+        for p, hit in zip(unique, cached, strict=True):
+            if hit is not None:
+                photos[str(p["id"])] = (hit.payload or {}).get("url")
+            else:
+                todo.append(p)
+
+        # TheSportsDB searches already in the cache cost nothing.
+        searches = await asyncio.gather(*(self.cache.peek(self._tsdb_key("searchplayers.php", {"p": p["name"]})) for p in todo))
+        rest, tsdb_searched = [], set()
+        for p, hit in zip(todo, searches, strict=True):
+            url = self._tsdb_photo(hit.payload, p) if hit else None
+            if url:
+                await save(str(p["id"]), url, self.tsdb.name)
+            else:
+                rest.append(p)
+                if hit:
+                    tsdb_searched.add(str(p["id"]))
+
+        wiki: dict[str, str | None] = {}
+        wiki_ok = True
+        if rest:
+            try:
+                wiki = await wikipedia_photos([{**p, "key": str(p["id"])} for p in rest])
+            except ProviderError:
+                wiki_ok = False
+                logger.info("Wikipedia player photos unavailable")
+        missing = []
+        for p in rest:
+            pid = str(p["id"])
+            if wiki.get(pid):
+                await save(pid, wiki[pid], "wikipedia")
+            elif wiki_ok and pid in tsdb_searched:
+                await save(pid, None, "wikipedia")  # both sources already say no
+            else:
+                missing.append(p)
+
         limited = False
-        sem = asyncio.Semaphore(2)  # gentle on the shared free key (30 requests/min)
+        sem = asyncio.Semaphore(2)  # gentle on the shared free key (~30 requests/min)
 
         async def search(p: dict[str, Any]) -> None:
             nonlocal limited
-            if limited:
-                return
             async with sem:
                 if limited:
                     return
@@ -859,19 +1012,13 @@ class FootballService:
                     return
                 except ProviderError:
                     return
-            candidates = (res.payload or {}).get("player") or []
-            picked = _pick_tsdb_player(candidates, p["name"], team.get("name"), p.get("nationality"))
-            photo = (normalize_tsdb_player(picked) or {}).get("photo_url") if picked else None
-            photo = photo or match_squad_photo(p, candidates)
-            if photo:
-                photos[str(p["id"])] = photo
-            else:
-                searched.add(str(p["id"]))
+            url = self._tsdb_photo(res.payload, p)
+            if url or wiki_ok:  # no photo anywhere: remember that for a while
+                await save(str(p["id"]), url, self.tsdb.name)
 
-        searched: set[str] = set()
-        await asyncio.gather(*(search(p) for p in remaining))
-        pending = sum(1 for p in remaining if str(p["id"]) not in photos and str(p["id"]) not in searched) if limited else 0
-        return {"photos": photos, "pending": pending}
+        await asyncio.gather(*(search(p) for p in missing[:max_searches]))
+        pending = sum(1 for p in missing if str(p["id"]) not in photos)
+        return {"photos": {k: v for k, v in photos.items() if v}, "pending": pending if limited or len(missing) > max_searches else 0}
 
     async def _scorers_100(self, code: str) -> list[dict[str, Any]]:
         res = await self._fd(f"competitions/{code}/scorers", ttl_seconds(hours=1), {"limit": 100})
@@ -895,6 +1042,16 @@ class FootballService:
 
         results = await asyncio.gather(*(one(c) for c in competitions))
         return [r for r in results if r]
+
+    async def _club_league_record(self, team_id: int | None, league: dict[str, Any] | None) -> dict[str, Any] | None:
+        """The club's league season so far (shared, cached fixture list): context for defenders and keepers."""
+        if not team_id or not league:
+            return None
+        try:
+            record = club_record(await self.competition_matches(league["code"]), team_id)
+        except ProviderError:
+            return None
+        return {"competition": league, **record} if record else None
 
     async def _club_from_hint(self, player_id: int, team_id: int) -> dict[str, Any] | None:
         """The linking page's club, if the player is in its squad (raw provider team)."""
@@ -945,10 +1102,19 @@ class FootballService:
             if c and c["code"] not in INTERNATIONAL_COMPETITIONS
         ]
 
-        enrichment, stats = await asyncio.gather(
+        league = next((c for c in competitions if c.get("type") == "LEAGUE"), None)
+        enrichment, stats, record = await asyncio.gather(
             self._player_enrichment(p.get("name") or "", club.get("name") or current_team.get("name"), p.get("nationality")),
             self._player_season_stats(player_id, competitions),
+            self._club_league_record(club.get("id"), league),
         )
+
+        if not (enrichment or {}).get("photo_url"):
+            ref = {"id": player_id, "name": p.get("name") or "", "team": club.get("name"), "nationality": p.get("nationality"),
+                   "date_of_birth": p.get("dateOfBirth")}  # fmt: skip
+            photo = (await self.player_photos([ref], max_searches=0))["photos"].get(str(player_id))
+            if photo:
+                enrichment = {**(enrichment or {}), "photo_url": photo}
 
         return {
             "player": {
@@ -961,6 +1127,7 @@ class FootballService:
                 "profile": enrichment,
             },
             "season_stats": stats,
+            "club_record": record,
             "meta": {
                 **self._meta(res),
                 "stats_note": "Goals/assists come from competition top-scorer tables; players outside them show no stats.",

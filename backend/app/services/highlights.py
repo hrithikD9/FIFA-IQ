@@ -14,7 +14,7 @@ from typing import Any
 
 from app.services.api_cache import ttl_seconds
 from app.services.football import CATALOG_LEAGUES, FEATURED_TEAM_ID, FootballService
-from app.services.providers import ProviderError, ProviderRateLimited
+from app.services.providers import ProviderError
 
 logger = logging.getLogger(__name__)
 
@@ -96,16 +96,14 @@ async def _safe(name: str, coro: Any) -> Any:
 
 
 async def _add_photos(svc: FootballService, scorers: list[dict[str, Any]]) -> None:
-    """Adds `photo_url` to each scorer (one cached TheSportsDB search each); stops when rate-limited."""
+    """Adds `photo_url` to each scorer (shared per-player photo lookup: cache, TheSportsDB, Wikipedia)."""
+    players = [{**s["player"], "team": (s.get("team") or {}).get("name")} for s in scorers if (s.get("player") or {}).get("id")]
+    try:
+        photos = (await svc.player_photos(players))["photos"]
+    except ProviderError:
+        photos = {}
     for s in scorers:
-        s["photo_url"] = None
-    for s in scorers:
-        try:
-            s["photo_url"] = await svc.player_photo(s["player"], (s.get("team") or {}).get("name"))
-        except ProviderRateLimited:
-            break
-        except ProviderError:
-            continue
+        s["photo_url"] = photos.get(str((s.get("player") or {}).get("id")))
 
 
 async def _featured(svc: FootballService, standings: dict[str, dict[str, Any]]) -> dict[str, Any] | None:

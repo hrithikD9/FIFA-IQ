@@ -20,3 +20,7 @@ export const fetchHomeHighlights = (signal) => getPublic('/home/highlights', sig
 
 /** Milestones, World Cup balls, stadiums and further reading (Wikipedia / Wikimedia Commons). */
 export const fetchHistoryShowcase = (signal) => getPublic('/history/showcase', signal)
+
+/** Memorable international matches played on this date (MM-DD) in past years. */
+export const fetchOnThisDay = (monthDay, signal) =>
+    getPublic(`/history/on-this-day?date=${encodeURIComponent(monthDay)}`, signal)

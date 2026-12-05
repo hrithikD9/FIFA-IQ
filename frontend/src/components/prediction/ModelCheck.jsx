@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, Info, XCircle } from 'lucide-react'
 import ProbabilitySplit from '../football/ProbabilitySplit'
-import { Card, ErrorState, Inset, SectionHeader, Skeleton } from '../football/ui'
+import { Card, CrestBadge, ErrorState, Inset, SectionHeader, Skeleton } from '../football/ui'
 import { useApi } from '../../hooks/useApi'
 import { fetchModelCheck } from '../../services/predictionApi'
 import { formatLongDate, pct0 } from '../../utils/football'
@@ -63,8 +63,10 @@ const ModelCheck = () => {
                                 ) : (
                                     <XCircle className="size-4 shrink-0 text-fi-loss" aria-label="Wrong" />
                                 )}
-                                <span className="font-semibold text-white">
+                                <span className="inline-flex flex-wrap items-center gap-2 font-semibold text-white">
+                                    <CrestBadge team={match.home_team} size="xs" />
                                     {match.home_team.name} {match.score.home}–{match.score.away} {match.away_team.name}
+                                    <CrestBadge team={match.away_team} size="xs" />
                                 </span>
                                 <span className="text-xs text-fi-muted">
                                     {match.stage?.replaceAll('_', ' ').toLowerCase()} · {formatLongDate(match.utc_date)}

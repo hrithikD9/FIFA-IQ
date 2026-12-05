@@ -1,11 +1,14 @@
-import React, { useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Users } from 'lucide-react'
+import { Scale, Users } from 'lucide-react'
+import CompareModal from '../components/players/CompareModal'
+import PlayerSearch from '../components/players/PlayerSearch'
 import {
     Card,
     CrestBadge,
     EmptyState,
     ErrorState,
+    Nation,
     Pill,
     PlayerAvatar,
     Segmented,
@@ -13,6 +16,8 @@ import {
     StaleNotice,
 } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
+import { useFollows } from '../context/useFollows'
+import { usePlayerPhotos } from '../hooks/usePlayerPhotos'
 import { fetchScorers } from '../services/footballApi'
 import { useMyClub } from '../hooks/useMyClub'
 import { playerPath } from '../utils/football'
@@ -29,7 +34,10 @@ const LEAGUES = [
     { value: 'SA', label: 'Serie A' },
     { value: 'FL1', label: 'Ligue 1' },
     { value: 'CL', label: 'Champions League' },
+    { value: 'WC', label: 'World Cup' },
 ]
+// National-team competitions: the "team" is a country (no club page to link to).
+const NATIONAL = new Set(['WC', 'EC'])
 
 const Players = () => {
     const [code, setCode] = useState('PD')
@@ -37,6 +45,45 @@ const Players = () => {
     const featuredTeamId = myClub.teamId
     const { data, error, loading, reload } = useApi(`scorers:${code}`, (signal) => fetchScorers(code, SCORERS_LIMIT, signal))
     const scorers = (data?.scorers ?? []).slice(0, SHOWN)
+    const photos = usePlayerPhotos(scorers.map((s) => ({ ...s.player, team: s.team?.name })))
+    const national = NATIONAL.has(code)
+    const { follows } = useFollows()
+    const [comparing, setComparing] = useState(false)
+    const [compareMounted, setCompareMounted] = useState(false)
+    const compareButton = useRef(null)
+    const openCompare = () => {
+        setCompareMounted(true)
+        setComparing(true)
+    }
+    const closeCompare = useCallback(() => {
+        setComparing(false)
+        compareButton.current?.focus()
+    }, [])
+
+    // Comparison quick picks: players you follow, then this table's top scorers.
+    const suggestions = useMemo(() => {
+        const followed = (follows ?? [])
+            .filter((f) => f.entity_type === 'player')
+            .map((f) => ({
+                id: f.entity_id,
+                name: f.name,
+                teamId: f.meta?.team_id ?? null,
+                photo_url: f.crest ?? null,
+                position_group: f.meta?.position_group ?? null,
+                followed: true,
+            }))
+        const top = national
+            ? []
+            : scorers.map((s) => ({
+                  id: s.player.id,
+                  name: s.player.name,
+                  teamId: s.team?.id ?? null,
+                  photo_url: photos[s.player.id] ?? null,
+                  position_group: s.player.position_group ?? null,
+              }))
+        const seen = new Set()
+        return [...followed, ...top].filter((p) => !seen.has(p.id) && seen.add(p.id))
+    }, [follows, scorers, photos, national])
 
     return (
         <div className="flex flex-col gap-6">
@@ -45,8 +92,8 @@ const Players = () => {
                     <Pill tone="accent">Player index</Pill>
                     <h1 className="mt-3 font-display text-4xl font-bold text-white sm:text-[44px]">Players</h1>
                     <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
-                        This season&apos;s leading scorers. Open a player for their profile, or browse a full squad from
-                        any team page.
+                        Find any club or national-team player, compare two of them, or browse this season&apos;s leading
+                        scorers.
                     </p>
                 </div>
                 {featuredTeamId && (
@@ -59,6 +106,24 @@ const Players = () => {
                 )}
             </header>
 
+            <div className="flex items-stretch gap-3">
+                <PlayerSearch className="min-w-0 flex-1" />
+                <button
+                    ref={compareButton}
+                    type="button"
+                    onClick={openCompare}
+                    aria-haspopup="dialog"
+                    aria-expanded={comparing}
+                    title="Compare two players"
+                    className="group inline-flex min-h-14 shrink-0 items-center gap-2.5 rounded-xl border border-fi-accent/40 bg-fi-accent/10 px-4 font-semibold text-white transition-colors hover:border-fi-accent hover:bg-fi-accent/20 sm:px-5"
+                >
+                    <Scale className="size-5 text-fi-accent-light transition-transform group-hover:-rotate-6" aria-hidden="true" />
+                    <span className="max-sm:sr-only">Compare players</span>
+                </button>
+            </div>
+            {compareMounted && <CompareModal open={comparing} onClose={closeCompare} suggestions={suggestions} />}
+
+            <h2 className="mt-2 font-display text-2xl font-bold text-white">Leading scorers</h2>
             <Segmented options={LEAGUES} value={code} onChange={setCode} label="Competition" className="self-start" />
 
             <StaleNotice meta={data?.meta} />
@@ -99,26 +164,35 @@ const Players = () => {
                                             </td>
                                             <td className="py-3">
                                                 <Link
-                                                    to={playerPath(s.player.id, s.team?.id)}
+                                                    to={playerPath(s.player.id, national ? null : s.team?.id)}
                                                     className="flex items-center gap-3 font-semibold text-white hover:text-fi-accent-light"
                                                 >
-                                                    <PlayerAvatar name={s.player.name} size="sm" />
+                                                    <PlayerAvatar name={s.player.name} photoUrl={photos[s.player.id]} size="sm" />
                                                     <span>
                                                         {s.player.name}
-                                                        <span className="block text-xs font-normal text-fi-muted">
-                                                            {s.player.nationality}
-                                                        </span>
+                                                        {s.player.nationality && (
+                                                            <span className="mt-0.5 block text-xs font-normal text-fi-muted">
+                                                                <Nation name={s.player.nationality} />
+                                                            </span>
+                                                        )}
                                                     </span>
                                                 </Link>
                                             </td>
                                             <td className="py-3">
-                                                <Link
-                                                    to={`/teams/${s.team?.id}`}
-                                                    className="flex items-center gap-2 text-fi-text hover:text-fi-accent-light"
-                                                >
-                                                    <CrestBadge team={s.team} size="sm" />
-                                                    {s.team?.short_name}
-                                                </Link>
+                                                {national ? (
+                                                    <span className="flex items-center gap-2 text-fi-text">
+                                                        <CrestBadge team={s.team} size="sm" />
+                                                        {s.team?.short_name}
+                                                    </span>
+                                                ) : (
+                                                    <Link
+                                                        to={`/teams/${s.team?.id}`}
+                                                        className="flex items-center gap-2 text-fi-text hover:text-fi-accent-light"
+                                                    >
+                                                        <CrestBadge team={s.team} size="sm" />
+                                                        {s.team?.short_name}
+                                                    </Link>
+                                                )}
                                             </td>
                                             <td className="px-3 py-3 text-right tabular-nums">{s.played ?? '—'}</td>
                                             <td className="px-3 py-3 text-right font-display text-base font-bold tabular-nums text-white">

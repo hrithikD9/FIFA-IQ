@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../components/ToastContext'
-import { fetchMatch, fetchMatchDetails } from '../services/footballApi'
+import { fetchMatch, fetchMatchDetails, fetchPlayerPhotos } from '../services/footballApi'
 import Scorecard from './Scorecard'
 
 vi.mock('../services/footballApi', () => ({
@@ -33,6 +33,7 @@ vi.mock('../services/footballApi', () => ({
         meta: { unavailable: ['match_statistics'] },
     })),
     fetchMatchDetails: vi.fn(async () => ({ available: false, reason: 'not_found', events: [], lineups: null })),
+    fetchPlayerPhotos: vi.fn(async () => ({ photos: { 7001: 'https://p/pedri.png' }, pending: 0 })),
 }))
 
 const player = (id, name, number) => ({ id, name, number, position: 'Midfielder' })
@@ -104,8 +105,8 @@ describe('Scorecard', () => {
             lineups: {
                 home: {
                     formation: '4-3-3',
-                    starting: [[player(1, 'Joan García', 1)], [player(3, 'Gerard Martín', 18)], [player(8, 'Pedri', 8)]],
-                    substitutes: [player(16, 'Fermín López', 16), player(20, 'Dani Olmo', 20)],
+                    starting: [[player(1, 'Joan García', 1)], [player(3, 'Gerard Martín', 18)], [{ ...player(8, 'Pedri', 8), player_id: 7001 }]],
+                    substitutes: [player(16, 'Fermín López', 16), { ...player(20, 'Dani Olmo', 20), player_id: 7002 }],
                 },
                 away: { formation: '4-4-2', starting: [[player(31, 'Luiz Júnior', 1)]], substitutes: [] },
             },
@@ -123,7 +124,11 @@ describe('Scorecard', () => {
         expect(within(timeline).getByText('Yellow card')).toBeTruthy()
 
         expect(screen.getByText('4-3-3')).toBeTruthy()
-        expect(screen.getByText('Dani Olmo')).toBeTruthy()
+        expect(screen.getByRole('link', { name: 'Dani Olmo' }).getAttribute('href')).toBe('/players/7002?team=81')
+        expect(screen.queryByRole('link', { name: 'Joan García' })).toBeNull() // not matched to a squad player
+        const pitch = screen.getByLabelText('Pitch with both starting line-ups')
+        await waitFor(() => expect(pitch.querySelector('img[src="https://p/pedri.png"]')).toBeTruthy())
+        expect(fetchPlayerPhotos.mock.calls[0][0].map((p) => p.id)).toEqual([7001, 7002])
         expect(screen.getByLabelText('On at')).toBeTruthy() // Fermín came on at 62'
         expect(screen.queryByText(/line-ups aren’t available/)).toBeNull()
     })

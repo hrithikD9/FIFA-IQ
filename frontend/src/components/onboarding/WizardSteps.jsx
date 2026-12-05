@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Search, Star } from 'lucide-react'
 import { Alert } from '../auth/Fields'
-import { CrestBadge, Pill, PlayerAvatar, Skeleton } from '../football/ui'
+import { CrestBadge, Nation, Pill, PlayerAvatar, Skeleton } from '../football/ui'
 import { useApi } from '../../hooks/useApi'
+import { useSquadPhotos } from '../../hooks/usePlayerPhotos'
 import { fetchCatalogSquad } from '../../services/teamApi'
 import { GROUP_LABELS, MAX_PLAYERS, crestOf } from '../../utils/onboarding'
 
@@ -185,6 +186,7 @@ export const NationalStep = ({ catalog, nation, setNation, onBack, onNext, nextL
 
 export const PlayersStep = ({ club, players, setPlayers, onBack, onFinish, busy, error, finishLabel, busyLabel = 'Saving…' }) => {
     const squad = useApi(`catalog-squad:${club.id}`, (signal) => fetchCatalogSquad(club.id, { signal }))
+    const photos = useSquadPhotos(club.id, Boolean(squad.data?.length))
     const chosen = new Set(players.map((p) => p.id))
     const toggle = (p) =>
         setPlayers(chosen.has(p.id) ? players.filter((x) => x.id !== p.id) : players.length < MAX_PLAYERS ? [...players, p] : players)
@@ -227,10 +229,14 @@ export const PlayersStep = ({ club, players, setPlayers, onBack, onFinish, busy,
                                                 on ? 'border-fi-accent bg-fi-accent/10' : 'border-fi-border bg-fi-surface hover:border-fi-accent/40'
                                             }`}
                                         >
-                                            <PlayerAvatar name={p.name} size="sm" />
+                                            <PlayerAvatar name={p.name} photoUrl={photos[p.id]} size="sm" />
                                             <span className="min-w-0 flex-1">
                                                 <span className="block truncate text-sm font-semibold text-white">{p.name}</span>
-                                                <span className="block truncate text-xs text-fi-muted">{p.nationality}</span>
+                                                {p.nationality && (
+                                                    <span className="mt-0.5 block truncate text-xs text-fi-muted">
+                                                        <Nation name={p.nationality} />
+                                                    </span>
+                                                )}
                                             </span>
                                             {on && <Check className="size-4 shrink-0 text-fi-accent" aria-hidden="true" />}
                                         </button>

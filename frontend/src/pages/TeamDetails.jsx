@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { ExternalLink, Lock } from 'lucide-react'
 import FollowButton from '../components/follows/FollowButton'
@@ -10,6 +10,7 @@ import {
     ErrorState,
     FormChips,
     Inset,
+    Nation,
     Pill,
     PlayerAvatar,
     Segmented,
@@ -17,9 +18,10 @@ import {
     StaleNotice,
 } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
-import { fetchStandings, fetchTeam, fetchTeamMatches, fetchTeamPhotos } from '../services/footballApi'
+import { fetchStandings, fetchTeam, fetchTeamMatches } from '../services/footballApi'
 import { formatKickoff, formatMatchDate, ordinal, playerPath, resultFor } from '../utils/football'
 import { useMyClub } from '../hooks/useMyClub'
+import { useSquadPhotos } from '../hooks/usePlayerPhotos'
 
 const TABS = [
     { value: 'overview', label: 'Overview' },
@@ -86,34 +88,6 @@ const SeasonStats = ({ row, league }) => {
     )
 }
 
-const PHOTO_RETRY_MS = 25_000
-const PHOTO_RETRIES = 4
-
-/**
- * Squad photos by player id. The photo source is rate limited, so the backend may
- * return only some of them at first (`pending`); ask again a few times.
- */
-function useSquadPhotos(teamId, enabled) {
-    const { data, loading, reload } = useApi(enabled ? `team-photos:${teamId}` : null, (signal) => fetchTeamPhotos(teamId, signal))
-    const tries = useRef(0)
-    const pending = data?.pending ?? 0
-
-    useEffect(() => {
-        tries.current = 0
-    }, [teamId])
-
-    useEffect(() => {
-        if (!pending || loading || tries.current >= PHOTO_RETRIES) return undefined
-        const id = setTimeout(() => {
-            tries.current += 1
-            reload()
-        }, PHOTO_RETRY_MS)
-        return () => clearTimeout(id)
-    }, [pending, loading, reload, data])
-
-    return data?.photos ?? {}
-}
-
 const PlayerCard = ({ player, photoUrl, teamId }) => (
     <Link
         to={playerPath(player.id, teamId)}
@@ -125,7 +99,7 @@ const PlayerCard = ({ player, photoUrl, teamId }) => (
                 <p className="font-display text-base leading-snug font-semibold text-white">{player.name}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-fi-muted">
                     {player.position_group && <Pill tone={GROUP_TONES[player.position_group]}>{player.position_group}</Pill>}
-                    {player.nationality ?? 'Nationality unknown'}
+                    {player.nationality ? <Nation name={player.nationality} /> : 'Nationality unknown'}
                 </p>
             </div>
         </div>

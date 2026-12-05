@@ -1,13 +1,17 @@
 import React from 'react'
 import { Trophy } from 'lucide-react'
 import GoalsChart from '../components/history/GoalsChart'
-import { BallStrip, FurtherReading, MilestoneTimeline, SectionTitle, StadiumGrid } from '../components/history/HistoryShowcase'
-import { Card, ErrorState, Pill, Skeleton } from '../components/football/ui'
+import {
+    BallStrip,
+    FinalScore,
+    FurtherReading,
+    MilestoneTimeline,
+    SectionTitle,
+    StadiumGrid,
+} from '../components/history/HistoryShowcase'
+import { Card, ErrorState, Nation, Pill, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchHistoryShowcase, fetchWorldCups } from '../services/publicApi'
-
-const finalText = (f) =>
-    f ? `${f.home} ${f.home_goals}–${f.away_goals} ${f.away}${f.on_penalties ? ' (pens)' : ''}` : 'No final: decided by a group stage'
 
 const Hero = ({ image, first, last }) => (
     <header className="relative isolate overflow-hidden rounded-3xl border border-fi-border bg-fi-surface">
@@ -56,9 +60,9 @@ const MostTitles = ({ totals }) => (
             {totals.most_titles.map((t, i) => (
                 <li key={t.team} className="flex flex-col gap-1.5">
                     <div className="flex items-baseline justify-between text-sm">
-                        <span className="font-semibold text-white">
-                            <span className="mr-2 text-fi-muted">{i + 1}</span>
-                            {t.team}
+                        <span className="inline-flex items-center gap-2 font-semibold text-white">
+                            <span className="w-3 text-fi-muted">{i + 1}</span>
+                            <Nation name={t.team} size="sm" className="gap-2" />
                         </span>
                         <span className="font-semibold tabular-nums text-fi-text">{t.titles}</span>
                     </div>
@@ -90,9 +94,19 @@ const EveryWorldCup = ({ data }) => (
                     {[...data.tournaments].reverse().map((t) => (
                         <tr key={t.year} className="border-b border-fi-border/50 last:border-0">
                             <td className="px-5 py-3 font-semibold text-white sm:px-6">{t.year}</td>
-                            <td className="py-3 text-fi-text">{t.hosts.join(', ')}</td>
-                            <td className="py-3 font-semibold text-white">{t.champion}</td>
-                            <td className="py-3 text-fi-muted">{finalText(t.final)}</td>
+                            <td className="py-3 text-fi-text">
+                                <span className="flex flex-wrap gap-x-3 gap-y-1">
+                                    {t.hosts.map((h) => (
+                                        <Nation key={h} name={h} />
+                                    ))}
+                                </span>
+                            </td>
+                            <td className="py-3 font-semibold text-white">
+                                <Nation name={t.champion} size="sm" className="gap-2" />
+                            </td>
+                            <td className="py-3 text-fi-muted">
+                                <FinalScore final={t.final} />
+                            </td>
                             <td className="px-5 py-3 text-right tabular-nums text-fi-text sm:px-6">{t.goals_per_match}</td>
                         </tr>
                     ))}
