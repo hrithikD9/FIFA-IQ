@@ -258,6 +258,12 @@ def _predict(request: Any) -> dict[str, Any]:
     )
 
 
+def _data_up_to(predictor: Any) -> str | None:
+    """Date of the last match in the dataset the model's features come from (None for the baseline)."""
+    engine = getattr(predictor, "engine", None)
+    return engine.last_day.isoformat() if engine else None
+
+
 @router.get("/summary", status_code=status.HTTP_200_OK)
 async def model_summary() -> dict[str, Any]:
     """Public model card for the homepage: the active model, how it was tested and
@@ -265,7 +271,11 @@ async def model_summary() -> dict[str, Any]:
     Local only: no external API calls."""
     predictor = get_predictor()
     meta = getattr(predictor, "meta", None)
-    summary: dict[str, Any] = {"model": predictor.info.__dict__, "teams": len(predictor.supported_teams())}
+    summary: dict[str, Any] = {
+        "model": predictor.info.__dict__,
+        "teams": len(predictor.supported_teams()),
+        "data_up_to": _data_up_to(predictor),
+    }
     if not meta:
         return summary
     summary["evaluation"] = {
@@ -318,7 +328,7 @@ async def get_model_info(current_user: dict[str, Any] = Depends(get_current_user
         entry = next((directory[k] for k in [name.lower(), *aliases_for(name)] if k in directory), None)
         if entry:
             team_info[name] = {"id": entry.get("id"), "tla": entry.get("tla"), "crest": entry.get("crest")}
-    return {"model": predictor.info.__dict__, "teams": teams, "team_info": team_info}
+    return {"model": predictor.info.__dict__, "teams": teams, "team_info": team_info, "data_up_to": _data_up_to(predictor)}
 
 
 @router.post("/compute", response_model=PredictionComputeResponse, status_code=status.HTTP_200_OK)
