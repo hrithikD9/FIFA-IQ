@@ -7,6 +7,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Fixtures, Results & Scorecards, Live Scores**: real data from football-data.org, with head-to-head records.
 - **Teams and Players**: club profiles, squads, league tables, top scorers and player profiles (photos and bios from TheSportsDB; missing photos are filled from Wikipedia / Wikimedia Commons). FC Barcelona is the featured club.
 - **Match Prediction** (international matches only): home / draw / away probabilities from a deep-learning model, with the reasons behind each forecast. Predictions can be saved and are **graded automatically** against real results. A built-in **model check** grades the model on the 2026 World Cup.
+- **Fan vs AI League**: pick upcoming results before kick-off (3 points for the exact score, 1 for the result) and compete with the FIFA-IQ model, which picks every match: club Elo for club games (`ml/reports/club_elo.md`), the deep-learning model for internationals.
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, model accuracy and external API health.
@@ -44,6 +45,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 6. `backend/supabase_predictions_fix.sql`: one match row per real fixture, so saved predictions never overwrite each other
 7. `backend/supabase_security_policies.sql`: removes browser write access the app doesn't use (predictions, follows) and limits notification updates to `read_at`
 8. `backend/supabase_admin_stats.sql`: admin dashboard counts computed in the database (not capped at 1,000 rows)
+9. `backend/supabase_league.sql`: Fan vs AI prediction league (picks locked at kick-off, leaderboard)
 
 ### 3. Backend
 
@@ -116,6 +118,8 @@ venv/bin/python update_data.py   # optional: download the latest international r
 venv/bin/python train.py         # ~15 s on a laptop CPU
 venv/bin/python train.py --report-only   # rewrite ml/reports from the saved model (no retraining)
 ```
+
+Club Elo, used by the prediction league, is checked on a held-back season with `ml/club_elo_report.py` (needs `FOOTBALL_DATA_API_KEY`; about 18 requests, paced for the free tier): 51.4% of 2025/26 results against 44.6% for always picking the home side, Brier 0.596 against 0.646.
 
 Training writes `backend/app/ml/artifacts/` (weights and metadata) and `ml/reports/evaluation.{md,json}`. Restart the backend afterwards. `PREDICTION_MODEL=baseline` in `backend/.env` switches back to the old formula for comparison.
 

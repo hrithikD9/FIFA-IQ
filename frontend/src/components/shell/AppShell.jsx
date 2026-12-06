@@ -17,6 +17,7 @@ const NAV = [
     { to: '/teams', label: 'Teams' },
     { to: '/players', label: 'Players' },
     { to: '/predict', label: 'Match Prediction' },
+    { to: '/league', label: 'Fan vs AI League' },
     { to: '/history', label: 'Football History' },
 ]
 

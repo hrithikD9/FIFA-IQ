@@ -24,6 +24,7 @@ import Players from './pages/Players'
 import PlayerDetails from './pages/PlayerDetails'
 import LiveScores from './pages/LiveScores'
 import MatchPrediction from './pages/MatchPrediction'
+import League from './pages/League'
 import Notifications from './pages/Notifications'
 
 function App() {
@@ -61,6 +62,7 @@ function App() {
           <Route path='/notifications' element={<Notifications />}/>
           <Route path='/predict' element={<MatchPrediction />}/>
           <Route path='/predictions' element={<Navigate to='/predict' replace />}/>
+          <Route path='/league' element={<League />}/>
           <Route path='/fixtures' element={<Fixtures />}/>
           <Route path='/live' element={<LiveScores />}/>
           <Route path='/results' element={<Results />}/>
