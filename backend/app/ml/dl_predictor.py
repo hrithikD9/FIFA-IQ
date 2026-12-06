@@ -36,6 +36,8 @@ ALIASES = {
 # Teams that played within this many years of the dataset's last match are predictable.
 ACTIVE_YEARS = 5
 
+NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}
+
 # Same checks as ml/update_data.py before a downloaded dataset replaces DATA.
 EXPECTED_HEADER = ["date", "home_team", "away_team", "home_score", "away_score", "tournament", "city", "country", "neutral"]
 MIN_ROWS = 40000
@@ -70,15 +72,19 @@ class DeepLearningPredictor:
         self._teams = self.engine.teams(active_since)
         self._by_key = {t.lower(): t for t in self._teams}
 
-        test = self.meta["metrics"]["test_world_cup_2026"]["deep_learning"]
+        test = self.meta["metrics"]["test_world_cup_2026"]
+        dl, elo = test["deep_learning"], test["elo_logistic"]
+        gap = round((dl["accuracy"] - elo["accuracy"]) * dl["n"])  # in matches
         self.info = ModelInfo(
             name="Deep learning model (MLP)",
             version=self.meta["version"],
             kind="deep-learning",
             description=(
                 f"Neural network trained on international results up to {self.meta['training_cutoff']} using Elo ratings, "
-                f"form, head-to-head and venue. On the unseen 2026 World Cup it called {test['accuracy']:.0%} of results "
-                f"(Brier {test['brier']:.3f})."
+                f"form, head-to-head and venue. Matches a strong Elo baseline on the 2026 World Cup "
+                f"({dl['accuracy']:.1%} vs {elo['accuracy']:.1%} accuracy over {dl['n']} matches, a difference of about "
+                f"{NUMBER_WORDS.get(gap, gap)} matches), with better Brier score ({dl['brier']:.3f} vs {elo['brier']:.3f}) "
+                "and good calibration."
             ),
         )
 

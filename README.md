@@ -11,7 +11,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, model accuracy and external API health.
 
-> **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it called **66.3%** of results (log loss 0.838, Brier 0.488), ahead of an Elo-only baseline (64.4%, Brier 0.501) and uniform guessing (Brier 0.667). Full report: `ml/reports/evaluation.md`.
+> **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
 ## Project structure
 
@@ -114,6 +114,7 @@ venv/bin/pip install numpy==2.5.5
 venv/bin/pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 venv/bin/python update_data.py   # optional: download the latest international results
 venv/bin/python train.py         # ~15 s on a laptop CPU
+venv/bin/python train.py --report-only   # rewrite ml/reports from the saved model (no retraining)
 ```
 
 Training writes `backend/app/ml/artifacts/` (weights and metadata) and `ml/reports/evaluation.{md,json}`. Restart the backend afterwards. `PREDICTION_MODEL=baseline` in `backend/.env` switches back to the old formula for comparison.
