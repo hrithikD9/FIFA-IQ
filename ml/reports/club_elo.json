@@ -1,0 +1,54 @@
+{
+  "matches": 5756,
+  "test_from": "2025-07-01",
+  "results": {
+    "club_elo": {
+      "n": 1940,
+      "accuracy": 0.5144,
+      "log_loss": 1.0058,
+      "brier": 0.5958,
+      "ci95": {
+        "accuracy": [
+          0.4923,
+          0.5361
+        ],
+        "brier": [
+          0.5793,
+          0.6123
+        ]
+      }
+    },
+    "home_frequency": {
+      "n": 1940,
+      "accuracy": 0.4459,
+      "log_loss": 1.0685,
+      "brier": 0.6462,
+      "ci95": {
+        "accuracy": [
+          0.4242,
+          0.468
+        ],
+        "brier": [
+          0.6394,
+          0.6529
+        ]
+      }
+    },
+    "uniform": {
+      "n": 1940,
+      "accuracy": 0.4459,
+      "log_loss": 1.0986,
+      "brier": 0.6667,
+      "ci95": {
+        "accuracy": [
+          0.4242,
+          0.468
+        ],
+        "brier": [
+          0.6667,
+          0.6667
+        ]
+      }
+    }
+  }
+}
