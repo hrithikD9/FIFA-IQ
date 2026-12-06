@@ -175,6 +175,9 @@ def db(monkeypatch):
     fake = FakeSupabase()
     monkeypatch.setattr(notifier_module, "supabase", fake)
     monkeypatch.setattr(notifications_router, "supabase", fake)
+    # No network and no change to the real dataset; tests that care override these.
+    monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: CSV))
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
     return fake
 
 
@@ -217,6 +220,27 @@ def test_run_once_skips_daily_download_until_due(db, monkeypatch):
     asyncio.run(notifier.run_once(NOW))
     asyncio.run(notifier.run_once(NOW.replace(hour=18)))
     assert len(calls) == 1
+
+
+def test_daily_step_refreshes_model_data_without_national_team_follows(db, monkeypatch):
+    from app.routers.history import world_cup_summary
+    from app.services.on_this_day import _matches_by_day
+
+    world_cup_summary(), _matches_by_day()  # filled from the old dataset
+    received = []
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: received.append(text) or "2026-12-02")
+    asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
+    assert received == [CSV]
+    assert world_cup_summary.cache_info().currsize == 0 and _matches_by_day.cache_info().currsize == 0
+
+
+def test_rejected_dataset_does_not_stop_the_daily_step(db, monkeypatch):
+    def reject(text):
+        raise ValueError("unexpected results dataset")
+
+    monkeypatch.setattr(notifier_module, "refresh_model_data", reject)
+    asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
+    assert db.tables["notifier_state"][0]["key"] == "daily"
 
 
 def test_daily_step_clears_old_api_logs_and_long_expired_cache(db):

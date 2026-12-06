@@ -118,6 +118,8 @@ venv/bin/python train.py         # ~15 s on a laptop CPU
 
 Training writes `backend/app/ml/artifacts/` (weights and metadata) and `ml/reports/evaluation.{md,json}`. Restart the backend afterwards. `PREDICTION_MODEL=baseline` in `backend/.env` switches back to the old formula for comparison.
 
+With the notifier on (`NOTIFIER=1`), the backend also downloads the latest international results once a day and, if the file passes the same checks as `update_data.py`, serves the model with it (same weights, no retraining). The prediction page shows "Model data up to <date>".
+
 How leakage is avoided: features for a match use only matches **before** its date; the World Cup test set is excluded from training; and when predicting a match that has already been played (from a fixture link or the model check), the backend uses the local match date and real venue, so the result never feeds into the forecast.
 
 ## Tests and checks

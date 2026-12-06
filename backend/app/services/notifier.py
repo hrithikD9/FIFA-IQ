@@ -35,8 +35,11 @@ from typing import Any, Iterable
 from starlette.concurrency import run_in_threadpool
 
 from app.database import supabase
+from app.routers.history import world_cup_summary
 from app.services.football import CATALOG_LEAGUES, FootballService
 from app.services.grading import grade
+from app.services.on_this_day import _matches_by_day
+from app.services.predictor import refresh_model_data
 from app.services.providers import ProviderError
 
 logger = logging.getLogger(__name__)
@@ -375,6 +378,19 @@ class Notifier:
         with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310 (fixed https URL)
             return resp.read().decode("utf-8")
 
+    @staticmethod
+    def _refresh_model_data(text: str) -> None:
+        """Serve the model with the downloaded dataset; on a bad download keep the current one."""
+        try:
+            data_up_to = refresh_model_data(text)
+        except Exception as exc:
+            logger.warning("Notifier: results dataset not updated (%s)", exc)
+            return
+        if data_up_to:
+            world_cup_summary.cache_clear()  # history pages read the same file
+            _matches_by_day.cache_clear()
+            logger.info("Notifier: model data now up to %s", data_up_to)
+
     async def _pause(self) -> None:
         if self.spacing:
             await asyncio.sleep(self.spacing)
@@ -425,19 +441,22 @@ class Notifier:
                     events += found
                     await run_in_threadpool(self._set_state, f"scorers:{code}", current)
 
-        # Daily: international results dataset + clean-up of old notifications, API logs and cache.
+        # Daily: international results dataset (followers' results + the model's data),
+        # clean-up of old notifications, API logs and cache.
         daily = await run_in_threadpool(self._get_state, "daily") or {}
         last = _parse_utc(daily.get("checked_at"))
         if last is None or now - last >= INTL_REFRESH:
             names = national_team_names(follows)
             done = True
-            if names:
-                try:
-                    text = await run_in_threadpool(self._download_intl)
+            try:
+                text = await run_in_threadpool(self._download_intl)
+                if names:
                     events += intl_result_events(text, names, today)
-                except Exception as exc:  # network trouble: try again next run
-                    logger.info("Notifier: international results download failed (%s)", exc)
-                    done = False
+            except Exception as exc:  # network trouble: try again next run
+                logger.info("Notifier: international results download failed (%s)", exc)
+                done = False
+            else:
+                await run_in_threadpool(self._refresh_model_data, text)
             if done:
                 await run_in_threadpool(self._delete_old, now)
                 await run_in_threadpool(self._set_state, "daily", {"checked_at": now.isoformat()})
