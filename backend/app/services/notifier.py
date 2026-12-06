@@ -37,6 +37,7 @@ from starlette.concurrency import run_in_threadpool
 from app.database import supabase
 from app.routers.history import world_cup_summary
 from app.services.football import CATALOG_LEAGUES, FootballService
+from app.services import league
 from app.services.grading import grade
 from app.services.on_this_day import _matches_by_day
 from app.services.predictor import refresh_model_data
@@ -242,6 +243,22 @@ def prediction_events(predictions: list[dict[str, Any]], matches: dict[int, dict
     return events
 
 
+def league_events(graded: list[dict[str, Any]]) -> list[Event]:
+    """Tell users their prediction league pick was graded."""
+    verdicts = {3: "Exact score: 3 points", 1: "Correct result: 1 point", 0: "Missed: 0 points"}
+    events = []
+    for r in graded:
+        h, a = r["home_team"], r["away_team"]
+        picked = {"home": f"{h} to win", "draw": "a draw", "away": f"{a} to win"}[r["pick"]]
+        if r.get("home_goals") is not None:
+            picked += f" ({r['home_goals']}–{r['away_goals']})"
+        events.append(
+            Event("prediction", f"league:{r['id']}", f"Your pick was graded: {h} {r['result_home']}–{r['result_away']} {a}",
+                  f"{verdicts[r['points']]}. You picked {picked}.", link="/league", user_ids=[r["user_id"]])
+        )
+    return events
+
+
 def intl_result_events(csv_text: str, name_to_id: dict[str, int], today: date) -> list[Event]:
     """Recent national-team results from the international results dataset."""
     since = today - timedelta(days=INTL_LOOKBACK_DAYS)
@@ -405,6 +422,7 @@ class Notifier:
 
         # Matches: yesterday..tomorrow (the same request the cache warm-up makes).
         finished: dict[int, dict[str, Any]] = {}
+        matches: list[dict[str, Any]] = []
         try:
             matches = (await self.svc.matches(today - timedelta(days=1), today + timedelta(days=1), None, None))["matches"]
             events += match_events(matches, now)
@@ -415,6 +433,19 @@ class Notifier:
         if finished:
             predictions = await run_in_threadpool(self._predictions_for, list(finished))
             events += prediction_events(predictions, finished)
+
+        # Prediction league: club ratings, the model's picks before kick-off, grading after.
+        if league.club_elo_due(now):
+            try:
+                await league.refresh_club_elo(self.svc, now, self._pause)
+            except ProviderError as exc:  # cached seasons make the next try cheaper
+                logger.info("Notifier: club Elo not refreshed (%s)", type(exc).__name__)
+        try:
+            await run_in_threadpool(league.ensure_model_picks, matches, now)
+            if finished:
+                events += league_events(await run_in_threadpool(league.grade_matches, finished, now))
+        except Exception as exc:  # tables from supabase_league.sql may not exist
+            logger.warning("Notifier: prediction league step failed (%s)", exc)
 
         if follows:
             types = {f["entity_type"] for f in follows}

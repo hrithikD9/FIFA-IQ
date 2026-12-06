@@ -1,0 +1,328 @@
+"""Fan vs AI prediction league.
+
+Users pick the result (optionally the exact score) of upcoming fixtures before
+kick-off: 3 points for the exact score, 1 for the correct result. The FIFA-IQ
+model picks every fixture too: the deep-learning model for international matches,
+club Elo (app/ml/club_elo.py) for club matches. Its score pick is the most common
+final score among past matches with the same result and a similar rating gap.
+
+Seasons run from 1 August; rounds are Monday-to-Sunday UTC weeks.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+from typing import Any, Awaitable, Callable, Iterable
+
+from app.database import supabase
+from app.ml.club_elo import ClubElo, ClubMatch, likely_score
+from app.services.grading import OUTCOMES, grade, predicted_outcome
+from app.services.predictor import UnsupportedTeamError, get_predictor
+
+logger = logging.getLogger(__name__)
+
+CLUB_COMPETITIONS = ("PD", "PL", "BL1", "SA", "FL1", "CL")
+LEAGUE_COMPETITIONS = (*CLUB_COMPETITIONS, "WC", "EC")
+LOOKAHEAD_DAYS = 7
+CLUB_SEASONS_BACK = 3
+CLUB_ELO_REFRESH = timedelta(hours=20)
+CLUB_MODEL = "club-elo-1"
+MODEL_NAME = "FIFA-IQ model"
+NAMES_TTL_SECONDS = 600
+
+
+class PickLocked(Exception):
+    """The match has kicked off (or is no longer scheduled)."""
+
+
+# -- calendar -----------------------------------------------------------------------
+def season_start(now: datetime) -> datetime:
+    year = now.year if now.month >= 8 else now.year - 1
+    return datetime(year, 8, 1, tzinfo=timezone.utc)
+
+
+def round_start(now: datetime) -> datetime:
+    day = now.astimezone(timezone.utc).date()
+    monday = day - timedelta(days=day.weekday())
+    return datetime(monday.year, monday.month, monday.day, tzinfo=timezone.utc)
+
+
+def kickoff(match: dict[str, Any]) -> datetime:
+    return datetime.fromisoformat(str(match["utc_date"]).replace("Z", "+00:00"))
+
+
+def is_locked(match: dict[str, Any], now: datetime) -> bool:
+    return match.get("status") != "scheduled" or kickoff(match) <= now
+
+
+# -- scoring --------------------------------------------------------------------------
+def points(pick: str, home_goals: int | None, away_goals: int | None, match: dict[str, Any]) -> int | None:
+    """3 for the exact score, 1 for the correct result, 0 otherwise; None until the match is finished."""
+    g = grade(*(1.0 if o == pick else 0.0 for o in OUTCOMES), match)
+    if g["status"] != "graded":
+        return None
+    if home_goals is not None and (home_goals, away_goals) == (g["score"]["home"], g["score"]["away"]):
+        return 3
+    return 1 if g["correct"] else 0
+
+
+# -- club Elo ---------------------------------------------------------------------------
+_club: dict[str, Any] = {"elo": None, "built_at": None}
+
+
+def club_matches(matches: Iterable[dict[str, Any]]) -> list[ClubMatch]:
+    """Finished normalized matches (see football.normalize_match) as Elo inputs."""
+    out = []
+    for m in matches:
+        score = m.get("score") or {}
+        if m.get("status") != "finished" or score.get("home") is None or score.get("away") is None:
+            continue
+        out.append(ClubMatch(kickoff(m).date(), m["home_team"]["id"], m["away_team"]["id"], score["home"], score["away"]))
+    return out
+
+
+def get_club_elo() -> ClubElo | None:
+    return _club["elo"]
+
+
+def club_elo_due(now: datetime) -> bool:
+    return _club["built_at"] is None or now - _club["built_at"] >= CLUB_ELO_REFRESH
+
+
+async def refresh_club_elo(svc: Any, now: datetime, pause: Callable[[], Awaitable[None]] | None = None) -> None:
+    """Rebuild club ratings from the last seasons and the current one. A provider
+    error leaves the previous ratings in place (cached seasons make the retry cheap)."""
+    current = now.year if now.month >= 8 else now.year - 1
+    matches: list[dict[str, Any]] = []
+    for code in CLUB_COMPETITIONS:
+        for season in range(current - CLUB_SEASONS_BACK, current):
+            matches += await svc.season_matches(code, season)
+            if pause:
+                await pause()
+        matches += await svc.competition_matches(code)
+    _club["elo"] = ClubElo(club_matches(matches))
+    _club["built_at"] = now
+    logger.info("League: club Elo rebuilt from %d matches", len(matches))
+
+
+@lru_cache(maxsize=1)
+def _international_history() -> list[tuple[float, int, int]]:
+    """(home expected score, goals) of international matches since 2000, pre-match Elo."""
+    from app.services.on_this_day import _matches_by_day
+
+    return [
+        (m["expected_home"], m["home_goals"], m["away_goals"])
+        for day in _matches_by_day().values()
+        for m in day
+        if m["date"] >= "2000"
+    ]
+
+
+# -- the model's pick ---------------------------------------------------------------------
+def model_pick(match: dict[str, Any]) -> dict[str, Any] | None:
+    """The model's pick for a fixture, or None if it can't predict it."""
+    home, away = match["home_team"], match["away_team"]
+    code = (match.get("competition") or {}).get("code")
+    if match.get("is_international"):
+        predictor = get_predictor()
+        if not hasattr(predictor, "engine"):
+            return None
+        try:
+            p = predictor.predict(home["name"], away["name"], neutral=True, match_type="world_cup" if code == "WC" else "tournament")
+        except UnsupportedTeamError:
+            return None
+        from app.services.on_this_day import _expected_home
+
+        probs = (p["home_win"], p["draw"], p["away_win"])
+        expected = _expected_home(p["factors"]["elo_home"], p["factors"]["elo_away"], True)
+        history, model, explanation = _international_history(), predictor.info.version, p["insight"]
+    else:
+        elo = get_club_elo()
+        if elo is None:
+            return None
+        probs = elo.probabilities(home["id"], away["id"])
+        expected = elo.expected(home["id"], away["id"])
+        history, model = elo.history, CLUB_MODEL
+        explanation = _club_explanation(elo, home, away, probs)
+    pick = predicted_outcome(*probs)
+    home_goals, away_goals = likely_score(pick, expected, history)
+    return {
+        **_fixture_columns(match),
+        "model": model,
+        "win_prob_home": round(probs[0], 4),
+        "draw_prob": round(probs[1], 4),
+        "win_prob_away": round(probs[2], 4),
+        "pick": pick,
+        "home_goals": home_goals,
+        "away_goals": away_goals,
+        "explanation": explanation,
+    }
+
+
+def _team_name(team: dict[str, Any]) -> str:
+    return team.get("short_name") or team["name"]
+
+
+def _club_explanation(elo: ClubElo, home: dict[str, Any], away: dict[str, Any], probs: tuple[float, float, float]) -> str:
+    home_first = probs[0] >= probs[2]
+    fav, dog = (home, away) if home_first else (away, home)
+    rating = f"{_team_name(fav)} are rated {round(elo.rating(fav['id']))} on club Elo against {round(elo.rating(dog['id']))}"
+    venue = ", plus home advantage" if home_first else ", despite playing away"
+    return f"{rating}{venue}: {round(max(probs[0], probs[2]) * 100)}% to win, {round(probs[1] * 100)}% for a draw."
+
+
+def _fixture_columns(match: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "external_match_id": match["id"],
+        "kickoff": match["utc_date"],
+        "competition_code": (match.get("competition") or {}).get("code"),
+        "home_team": match["home_team"]["name"],
+        "away_team": match["away_team"]["name"],
+    }
+
+
+# -- database (synchronous: call through run_in_threadpool) ---------------------------------
+def _chunks(items: list[Any], size: int = 100) -> Iterable[list[Any]]:
+    for i in range(0, len(items), size):
+        yield items[i : i + size]
+
+
+def model_picks_for(match_ids: list[int]) -> dict[int, dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for chunk in _chunks(match_ids):
+        rows += supabase.table("league_model_picks").select("*").in_("external_match_id", chunk).execute().data or []
+    return {r["external_match_id"]: r for r in rows}
+
+
+def user_picks_for(user_id: str, match_ids: list[int]) -> dict[int, dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for chunk in _chunks(match_ids):
+        rows += (
+            supabase.table("league_picks").select("*").eq("user_id", user_id).in_("external_match_id", chunk).execute().data
+            or []
+        )
+    return {r["external_match_id"]: r for r in rows}
+
+
+def ensure_model_picks(matches: list[dict[str, Any]], now: datetime) -> dict[int, dict[str, Any]]:
+    """The model's stored picks for these fixtures, adding any missing ones that are still open."""
+    league = [m for m in matches if (m.get("competition") or {}).get("code") in LEAGUE_COMPETITIONS]
+    stored = model_picks_for([m["id"] for m in league])
+    for m in league:
+        if m["id"] in stored or is_locked(m, now):
+            continue
+        row = model_pick(m)
+        if row is None:
+            continue
+        try:  # one at a time: a fixture that kicks off meanwhile is refused by the lock trigger
+            supabase.table("league_model_picks").upsert(row, on_conflict="external_match_id", ignore_duplicates=True).execute()
+            stored[m["id"]] = row
+        except Exception as exc:
+            logger.warning("League: model pick for match %s not saved (%s)", m["id"], exc)
+    return stored
+
+
+def save_pick(user_id: str, match: dict[str, Any], pick: str, home_goals: int | None, away_goals: int | None) -> dict[str, Any]:
+    row = {**_fixture_columns(match), "user_id": user_id, "pick": pick, "home_goals": home_goals, "away_goals": away_goals}
+    try:
+        resp = supabase.table("league_picks").upsert(row, on_conflict="user_id,external_match_id").execute()
+    except Exception as exc:
+        if "locked" in str(exc):
+            raise PickLocked() from exc
+        raise
+    return (resp.data or [row])[0]
+
+
+def grade_matches(finished: dict[int, dict[str, Any]], now: datetime) -> list[dict[str, Any]]:
+    """Score ungraded user and model picks for finished matches. Returns the graded user picks."""
+    graded_users: list[dict[str, Any]] = []
+    ids = [i for i, m in finished.items() if (m.get("competition") or {}).get("code") in LEAGUE_COMPETITIONS]
+    for table in ("league_picks", "league_model_picks"):
+        for chunk in _chunks(ids):
+            rows = supabase.table(table).select("*").in_("external_match_id", chunk).is_("graded_at", "null").execute().data or []
+            for r in rows:
+                m = finished[r["external_match_id"]]
+                pts = points(r["pick"], r.get("home_goals"), r.get("away_goals"), m)
+                if pts is None:
+                    continue
+                update = {"points": pts, "result_home": m["score"]["home"], "result_away": m["score"]["away"], "graded_at": now.isoformat()}
+                key = "id" if table == "league_picks" else "external_match_id"
+                supabase.table(table).update(update).eq(key, r[key]).execute()
+                if table == "league_picks":
+                    graded_users.append({**r, **update})
+    return graded_users
+
+
+_names: dict[str, Any] = {"at": 0.0, "by_id": {}}
+
+
+def _display_names() -> dict[str, str]:
+    """User id -> name shown on the leaderboard (full name, never the email); cached briefly."""
+    if time.monotonic() - _names["at"] > NAMES_TTL_SECONDS:
+        from app.routers.admin import _list_all_users
+        from app.services.admin_stats import user_row
+
+        rows = (user_row(u, 0) for u in _list_all_users())
+        _names["by_id"] = {r["id"]: r["full_name"] for r in rows if r["full_name"]}
+        _names["at"] = time.monotonic()
+    return _names["by_id"]
+
+
+def leaderboard(user_id: str, now: datetime) -> dict[str, Any]:
+    season, rnd = season_start(now), round_start(now)
+    rows = supabase.rpc("league_leaderboard", {"season_start": season.isoformat(), "round_start": rnd.isoformat()}).execute().data or []
+    names = _display_names()
+    entries = []
+    for r in rows:
+        uid = r.get("user_id")
+        entries.append(
+            {
+                "name": MODEL_NAME if r["is_model"] else names.get(uid) or f"Fan {str(uid)[:4]}",
+                "is_model": bool(r["is_model"]),
+                "is_you": uid == user_id,
+                **{k: int(r[k]) for k in ("points", "round_points", "exact", "correct", "graded", "picks")},
+            }
+        )
+    entries.sort(key=lambda e: (-e["points"], -e["exact"], -e["correct"], e["name"]))
+    for i, e in enumerate(entries):
+        same = i and (e["points"], e["exact"]) == (entries[i - 1]["points"], entries[i - 1]["exact"])
+        e["rank"] = entries[i - 1]["rank"] if same else i + 1
+    return {"season_start": season.date().isoformat(), "round_start": rnd.date().isoformat(), "entries": entries}
+
+
+def last_round(user_id: str, now: datetime) -> dict[str, Any]:
+    """Your picks and the model's for the previous round's matches, with results and points."""
+    end = round_start(now)
+    start = end - timedelta(days=7)
+
+    def window(query: Any) -> list[dict[str, Any]]:
+        return query.gte("kickoff", start.isoformat()).lt("kickoff", end.isoformat()).order("kickoff").execute().data or []
+
+    mine = {r["external_match_id"]: r for r in window(supabase.table("league_picks").select("*").eq("user_id", user_id))}
+    model = {r["external_match_id"]: r for r in window(supabase.table("league_model_picks").select("*"))}
+    matches = []
+    for mid in sorted(set(mine) | set(model), key=lambda i: (mine.get(i) or model[i])["kickoff"]):
+        base = mine.get(mid) or model[mid]
+        graded = base if base.get("graded_at") else (model.get(mid) or {})
+        matches.append(
+            {
+                "external_match_id": mid,
+                "kickoff": base["kickoff"],
+                "home_team": base["home_team"],
+                "away_team": base["away_team"],
+                "result": {"home": graded["result_home"], "away": graded["result_away"]} if graded.get("graded_at") else None,
+                "you": pick_view(mine.get(mid)),
+                "model": pick_view(model.get(mid)),
+            }
+        )
+    return {"start": start.date().isoformat(), "end": (end - timedelta(days=1)).date().isoformat(), "matches": matches}
+
+
+def pick_view(row: dict[str, Any] | None) -> dict[str, Any] | None:
+    if row is None:
+        return None
+    score = {"home": row["home_goals"], "away": row["away_goals"]} if row.get("home_goals") is not None else None
+    return {"pick": row["pick"], "score": score, "points": row.get("points")}

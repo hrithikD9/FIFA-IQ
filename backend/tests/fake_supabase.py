@@ -208,8 +208,33 @@ def _api_usage(tables: dict[str, list[dict[str, Any]]], params: dict[str, Any]) 
     return out
 
 
+# -- stand-in for the SQL function in backend/supabase_league.sql ----
+def _league_leaderboard(tables: dict[str, list[dict[str, Any]]], params: dict[str, Any]) -> list[dict[str, Any]]:
+    def totals(rows: list[dict[str, Any]]) -> dict[str, int]:
+        pts = [r.get("points") for r in rows]
+        return {
+            "points": sum(p or 0 for p in pts),
+            "round_points": sum(r.get("points") or 0 for r in rows if r["kickoff"] >= params["round_start"]),
+            "exact": sum(1 for p in pts if p == 3),
+            "correct": sum(1 for p in pts if p is not None and p >= 1),
+            "graded": sum(1 for r in rows if r.get("graded_at")),
+            "picks": len(rows),
+        }
+
+    in_season = [r for r in tables.get("league_picks", []) if r["kickoff"] >= params["season_start"]]
+    out = [
+        {"user_id": uid, "is_model": False, **totals([r for r in in_season if r["user_id"] == uid])}
+        for uid in sorted({r["user_id"] for r in in_season})
+    ]
+    model = [r for r in tables.get("league_model_picks", []) if r["kickoff"] >= params["season_start"]]
+    if model:
+        out.append({"user_id": None, "is_model": True, **totals(model)})
+    return out
+
+
 SQL_FUNCTIONS: dict[str, Callable[[dict[str, list[dict[str, Any]]], dict[str, Any]], Any]] = {
     "admin_prediction_summary": _prediction_summary,
     "admin_prediction_counts_by_user": _counts_by_user,
     "admin_api_usage": _api_usage,
+    "league_leaderboard": _league_leaderboard,
 }

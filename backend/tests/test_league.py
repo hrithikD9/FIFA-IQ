@@ -1,0 +1,313 @@
+"""Fan vs AI prediction league: picks, locking, scoring, grading, leaderboard."""
+
+import asyncio
+from collections import defaultdict, deque
+from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.security import get_current_user
+from app.main import app
+from app.ml.club_elo import ClubElo, ClubMatch
+from app.routers import admin as admin_router
+from app.routers import league as league_router
+from app.services import league
+from app.services import notifier as notifier_module
+from app.services.notifier import Notifier
+from app.services.providers import ProviderNotFound
+from tests.fake_supabase import FakeSupabase
+
+NOW = datetime.now(timezone.utc)
+LALIGA = {"code": "PD", "name": "Primera Division", "is_international": False}
+EREDIVISIE = {"code": "DED", "name": "Eredivisie", "is_international": False}
+BARCA = {"id": 81, "name": "FC Barcelona", "short_name": "Barça"}
+SEVILLA = {"id": 559, "name": "Sevilla FC", "short_name": "Sevilla"}
+
+
+def fixture(mid, when, status="scheduled", competition=LALIGA, score=None):
+    return {
+        "id": mid, "status": status, "utc_date": when.isoformat(), "competition": competition,
+        "is_international": competition.get("is_international", False), "home_team": BARCA, "away_team": SEVILLA,
+        "score": {"home": None, "away": None, "winner": None, **(score or {})},
+    }  # fmt: skip
+
+
+OPEN = fixture(1, NOW + timedelta(days=2))
+KICKED_OFF = fixture(2, NOW - timedelta(minutes=5))  # provider still says scheduled
+LIVE = fixture(3, NOW - timedelta(minutes=30), status="live")
+OTHER_LEAGUE = fixture(4, NOW + timedelta(days=1), competition=EREDIVISIE)
+
+
+class FakeService:
+    def __init__(self, matches):
+        self.by_id = {m["id"]: m for m in matches}
+
+    async def matches(self, date_from, date_to, competitions, status):
+        wanted = [m for m in self.by_id.values() if m["status"] == "scheduled" and m["competition"]["code"] in competitions]
+        return {"matches": wanted, "meta": {}}
+
+    async def match(self, match_id):
+        if match_id not in self.by_id:
+            raise ProviderNotFound()
+        return self.by_id[match_id]
+
+    async def season_matches(self, code, season):
+        return []
+
+    async def competition_matches(self, code):
+        return []
+
+
+USERS = [
+    {"id": "u1", "email": "ana@x.io", "user_metadata": {"full_name": "Ana"}, "app_metadata": {}},
+    {"id": "u2-abcdef", "email": "secret@x.io", "user_metadata": {}, "app_metadata": {}},
+]
+
+
+@pytest.fixture
+def db(monkeypatch):
+    fake = FakeSupabase()
+    fake.auth = SimpleNamespace(admin=SimpleNamespace(list_users=lambda page, per_page: USERS if page == 1 else []))
+    for module in (league, admin_router, notifier_module):
+        monkeypatch.setattr(module, "supabase", fake)
+    history = [ClubMatch(date(2025, 8, 1) + timedelta(days=i), 81, 559, 2, 0) for i in range(30)]
+    monkeypatch.setitem(league._club, "elo", ClubElo(history))
+    monkeypatch.setitem(league._club, "built_at", NOW)
+    monkeypatch.setitem(league._names, "at", float("-inf"))
+    monkeypatch.setattr(league_router, "_recent_picks", defaultdict(deque))
+    svc = FakeService([OPEN, KICKED_OFF, LIVE, OTHER_LEAGUE])
+    monkeypatch.setattr(league_router, "get_football_service", lambda: svc)
+    yield fake
+    app.dependency_overrides.clear()
+
+
+def client(uid="u1"):
+    app.dependency_overrides[get_current_user] = lambda: {"id": uid}
+    return TestClient(app)
+
+
+# -- scoring ---------------------------------------------------------------------------
+FINISHED = fixture(9, NOW - timedelta(hours=3), status="finished", score={"home": 2, "away": 1, "winner": "home"})
+
+
+@pytest.mark.parametrize(
+    ("pick", "home", "away", "expected"),
+    [("home", 2, 1, 3), ("home", 1, 0, 1), ("home", None, None, 1), ("draw", 1, 1, 0), ("away", None, None, 0)],
+)
+def test_points_for_exact_score_result_and_miss(pick, home, away, expected):
+    assert league.points(pick, home, away, FINISHED) == expected
+
+
+def test_no_points_before_the_final_whistle():
+    assert league.points("home", 2, 1, OPEN) is None
+
+
+def test_a_shootout_counts_as_a_draw():
+    shootout = fixture(10, NOW, status="finished", score={"home": 1, "away": 1, "winner": "draw"})
+    assert league.points("draw", 1, 1, shootout) == 3
+
+
+def test_rounds_start_on_monday_and_seasons_in_august():
+    wednesday = datetime(2026, 12, 9, 15, tzinfo=timezone.utc)
+    assert league.round_start(wednesday) == datetime(2026, 12, 7, tzinfo=timezone.utc)
+    assert league.season_start(wednesday) == datetime(2026, 8, 1, tzinfo=timezone.utc)
+    assert league.season_start(datetime(2027, 3, 1, tzinfo=timezone.utc)) == datetime(2026, 8, 1, tzinfo=timezone.utc)
+
+
+# -- fixtures and picks -------------------------------------------------------------------
+def test_fixtures_list_open_matches_with_the_models_pick(db):
+    body = client().get("/api/v1/league/fixtures").json()
+    ids = [f["match"]["id"] for f in body["fixtures"]]
+    assert ids == [1]  # the kicked-off match is never offered
+    first = body["fixtures"][0]
+    assert first["you"] is None
+    model = first["model"]
+    assert model["pick"] == "home" and model["score"]["home"] > model["score"]["away"]
+    assert "club Elo" in model["explanation"] and model["model"] == league.CLUB_MODEL
+    assert [r["external_match_id"] for r in db.tables["league_model_picks"]] == [1]  # league competitions only
+
+
+def test_pick_is_saved_then_changed_before_kickoff(db):
+    c = client()
+    assert c.post("/api/v1/league/picks", json={"external_match_id": 1, "pick": "draw"}).status_code == 200
+    resp = c.post("/api/v1/league/picks", json={"external_match_id": 1, "home_goals": 2, "away_goals": 0})
+    assert resp.json() == {"external_match_id": 1, "pick": "home", "score": {"home": 2, "away": 0}, "points": None}
+    assert len(db.tables["league_picks"]) == 1
+    assert client().get("/api/v1/league/fixtures").json()["fixtures"][0]["you"]["pick"] == "home"
+
+
+@pytest.mark.parametrize("match_id", [2, 3])
+def test_picks_lock_at_kickoff(db, match_id):
+    resp = client().post("/api/v1/league/picks", json={"external_match_id": match_id, "pick": "home"})
+    assert resp.status_code == 409
+    assert not db.tables.get("league_picks")
+
+
+def test_database_lock_is_reported_as_locked(db, monkeypatch):
+    def refuse(*args):
+        raise league.PickLocked()
+
+    monkeypatch.setattr(league, "save_pick", refuse)
+    assert client().post("/api/v1/league/picks", json={"external_match_id": 1, "pick": "home"}).status_code == 409
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"external_match_id": 1, "pick": "away", "home_goals": 2, "away_goals": 0},  # score contradicts pick
+        {"external_match_id": 1, "home_goals": 2},  # half a score
+        {"external_match_id": 1},  # nothing picked
+        {"external_match_id": 4, "pick": "home"},  # not a league competition
+    ],
+)
+def test_invalid_picks_are_rejected(db, body):
+    assert client().post("/api/v1/league/picks", json=body).status_code == 422
+
+
+def test_pick_saves_are_rate_limited_per_user(db):
+    c = client()
+    for _ in range(league_router.PICKS_PER_MINUTE):
+        assert c.post("/api/v1/league/picks", json={"external_match_id": 1, "pick": "home"}).status_code == 200
+    assert c.post("/api/v1/league/picks", json={"external_match_id": 1, "pick": "home"}).status_code == 429
+    assert client("u2-abcdef").post("/api/v1/league/picks", json={"external_match_id": 1, "pick": "home"}).status_code == 200
+
+
+def test_missing_tables_give_setup_hint(db):
+    db.fail = "relation public.league_picks does not exist"
+    resp = client().get("/api/v1/league/leaderboard")
+    assert resp.status_code == 503 and "supabase_league.sql" in resp.text
+
+
+# -- grading -------------------------------------------------------------------------------------
+def pick_row(pid, uid, mid, pick, home=None, away=None, when=None, points=None):
+    return {"id": pid, "user_id": uid, "external_match_id": mid, "kickoff": (when or NOW).isoformat(),
+            "competition_code": "PD", "home_team": "FC Barcelona", "away_team": "Sevilla FC", "pick": pick,
+            "home_goals": home, "away_goals": away, "points": points, "graded_at": None if points is None else NOW.isoformat(),
+            "result_home": None, "result_away": None}  # fmt: skip
+
+
+def model_row(mid, pick, home, away, when=None, points=None):
+    return {"external_match_id": mid, "kickoff": (when or NOW).isoformat(), "home_team": "FC Barcelona",
+            "away_team": "Sevilla FC", "model": league.CLUB_MODEL, "pick": pick, "home_goals": home, "away_goals": away,
+            "win_prob_home": 0.6, "draw_prob": 0.25, "win_prob_away": 0.15, "explanation": "x", "points": points,
+            "graded_at": None if points is None else NOW.isoformat(), "result_home": None, "result_away": None}  # fmt: skip
+
+
+class NotifierService(FakeService):
+    async def matches(self, date_from, date_to, competitions, status):
+        return {"matches": list(self.by_id.values()), "meta": {}}
+
+    async def standings(self, code):
+        raise ProviderNotFound()
+
+    async def scorers(self, code, limit):
+        raise ProviderNotFound()
+
+
+def test_notifier_grades_picks_and_tells_the_user(db, monkeypatch):
+    monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", 2, 1), pick_row(2, "u2-abcdef", 9, "away")]
+    db.tables["league_model_picks"] = [model_row(9, "home", 1, 0)]
+    notifier = Notifier(NotifierService([FINISHED]), spacing_seconds=0)
+
+    asyncio.run(notifier.run_once(NOW))
+    assert [(r["user_id"], r["points"], r["result_home"]) for r in db.tables["league_picks"]] == [("u1", 3, 2), ("u2-abcdef", 0, 2)]
+    assert db.tables["league_model_picks"][0]["points"] == 1
+    notes = {n["user_id"]: n for n in db.tables["notifications"] if n["dedupe_key"].startswith("league:")}
+    assert notes["u1"]["title"] == "Your pick was graded: FC Barcelona 2–1 Sevilla FC"
+    assert "Exact score" in notes["u1"]["body"] and notes["u1"]["link"] == "/league"
+
+    asyncio.run(notifier.run_once(NOW))  # graded once, told once
+    assert sum(1 for n in db.tables["notifications"] if n["dedupe_key"].startswith("league:")) == 2
+
+
+def test_notifier_records_the_models_pick_before_kickoff(db, monkeypatch):
+    monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    asyncio.run(Notifier(NotifierService([OPEN, KICKED_OFF]), spacing_seconds=0).run_once(NOW))
+    assert [r["external_match_id"] for r in db.tables["league_model_picks"]] == [1]
+
+
+# -- standings -------------------------------------------------------------------------------------
+def test_leaderboard_orders_by_points_and_includes_the_model(db):
+    old = NOW - timedelta(days=20)
+    db.tables["league_picks"] = [
+        pick_row(1, "u1", 5, "home", 2, 1, when=old, points=3), pick_row(2, "u1", 6, "home", when=NOW, points=1),
+        pick_row(3, "u2-abcdef", 5, "home", when=old, points=1),
+    ]  # fmt: skip
+    db.tables["league_model_picks"] = [model_row(5, "home", 2, 1, when=old, points=3), model_row(6, "home", 1, 0, when=NOW, points=1),
+                                       model_row(7, "draw", 1, 1, when=NOW, points=1)]  # fmt: skip
+    entries = client().get("/api/v1/league/leaderboard").json()["entries"]
+    assert [(e["name"], e["points"], e["rank"]) for e in entries] == [("FIFA-IQ model", 5, 1), ("Ana", 4, 2), ("Fan u2-a", 1, 3)]
+    assert [e["is_you"] for e in entries] == [False, True, False]
+    assert entries[0]["is_model"] and entries[1]["round_points"] == 1 and entries[1]["exact"] == 1
+    assert "secret@x.io" not in str(entries)
+
+
+def test_me_shows_last_round_with_both_picks_and_the_result(db):
+    last_round = league.round_start(NOW) - timedelta(days=3)
+    graded = {"result_home": 2, "result_away": 1}
+    db.tables["league_picks"] = [{**pick_row(1, "u1", 5, "home", 2, 1, when=last_round, points=3), **graded},
+                                 pick_row(2, "u2-abcdef", 5, "away", when=last_round, points=0)]  # fmt: skip
+    db.tables["league_model_picks"] = [{**model_row(5, "home", 1, 0, when=last_round, points=1), **graded},
+                                       model_row(8, "draw", 1, 1, when=NOW)]  # fmt: skip
+    body = client().get("/api/v1/league/me").json()
+    assert body["you"]["points"] == 3
+    [match] = body["last_round"]["matches"]
+    assert match["result"] == {"home": 2, "away": 1}
+    assert match["you"] == {"pick": "home", "score": {"home": 2, "away": 1}, "points": 3}
+    assert match["model"] == {"pick": "home", "score": {"home": 1, "away": 0}, "points": 1}
+
+
+# -- the model -----------------------------------------------------------------------------------
+class SeasonService(FakeService):
+    def __init__(self, fail=False):
+        super().__init__([])
+        self.fail, self.calls = fail, []
+
+    async def season_matches(self, code, season):
+        self.calls.append((code, season))
+        if self.fail:
+            raise ProviderNotFound()
+        when = datetime(season, 9, 1, tzinfo=timezone.utc)
+        return [fixture(season * 10 + i, when + timedelta(days=i), status="finished", score={"home": 3, "away": 0, "winner": "home"})
+                for i in range(3)]  # fmt: skip
+
+
+def test_club_elo_refresh_uses_three_past_seasons_and_the_current_one(monkeypatch):
+    monkeypatch.setitem(league._club, "elo", None)
+    monkeypatch.setitem(league._club, "built_at", None)
+    svc = SeasonService()
+    now = datetime(2026, 12, 7, tzinfo=timezone.utc)
+    assert league.club_elo_due(now)
+    asyncio.run(league.refresh_club_elo(svc, now))
+    assert sorted({s for _, s in svc.calls}) == [2023, 2024, 2025]
+    assert {c for c, _ in svc.calls} == set(league.CLUB_COMPETITIONS)
+    assert league.get_club_elo().ratings[81] > league.get_club_elo().ratings[559]
+    assert not league.club_elo_due(now + timedelta(hours=1))
+
+
+def test_failed_club_elo_refresh_keeps_the_previous_ratings(monkeypatch):
+    previous = ClubElo([])
+    monkeypatch.setitem(league._club, "elo", previous)
+    monkeypatch.setitem(league._club, "built_at", None)
+    with pytest.raises(ProviderNotFound):
+        asyncio.run(league.refresh_club_elo(SeasonService(fail=True), NOW))
+    assert league.get_club_elo() is previous
+
+
+def test_international_fixtures_use_the_deep_learning_model(monkeypatch):
+    from app.ml.dl_predictor import load_dl_predictor
+    from app.services import predictor as predictor_module
+
+    monkeypatch.setattr(predictor_module, "_predictor", load_dl_predictor())  # tests default to the baseline
+    wc = {"code": "WC", "name": "FIFA World Cup", "is_international": True}
+    match = {**fixture(20, NOW + timedelta(days=3), competition=wc),
+             "home_team": {"id": 760, "name": "Spain"}, "away_team": {"id": 773, "name": "France"}}  # fmt: skip
+    row = league.model_pick(match)
+    assert row["model"].startswith("dl-") and row["explanation"]
+    assert abs(row["win_prob_home"] + row["draw_prob"] + row["win_prob_away"] - 1) < 1e-3
+    assert league.model_pick({**match, "home_team": {"id": 1, "name": "Atlantis"}}) is None

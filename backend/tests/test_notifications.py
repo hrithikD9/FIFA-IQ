@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from app.core.security import get_current_user
 from app.main import app
 from app.routers import notifications as notifications_router
+from app.services import league
 from app.services import notifier as notifier_module
 from app.services.notifier import (
     Notifier,
@@ -178,6 +179,8 @@ def db(monkeypatch):
     # No network and no change to the real dataset; tests that care override these.
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: CSV))
     monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    monkeypatch.setattr(league, "supabase", fake)
+    monkeypatch.setitem(league._club, "built_at", NOW)  # club Elo is covered in test_league.py
     return fake
 
 
