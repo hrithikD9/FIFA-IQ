@@ -259,6 +259,16 @@ def league_events(graded: list[dict[str, Any]]) -> list[Event]:
     return events
 
 
+def deliver_to_users(events: list[Event]) -> None:
+    """Deliver events addressed to specific users outside a notifier run (synchronous)."""
+    user_ids = sorted({u for e in events for u in e.user_ids})
+    if not user_ids:
+        return
+    rows = fan_out(events, [], Notifier._load_prefs(user_ids))
+    if rows:
+        Notifier._insert(rows)
+
+
 def intl_result_events(csv_text: str, name_to_id: dict[str, int], today: date) -> list[Event]:
     """Recent national-team results from the international results dataset."""
     since = today - timedelta(days=INTL_LOOKBACK_DAYS)
@@ -348,7 +358,8 @@ class Notifier:
                 return rows
             start += page
 
-    def _load_prefs(self, user_ids: list[str]) -> dict[str, dict[str, bool]]:
+    @staticmethod
+    def _load_prefs(user_ids: list[str]) -> dict[str, dict[str, bool]]:
         prefs: dict[str, dict[str, bool]] = {}
         for chunk in _chunks(user_ids, 200):
             resp = supabase.table("notification_prefs").select("user_id, prefs").in_("user_id", chunk).execute()
@@ -364,7 +375,8 @@ class Notifier:
             {"key": key, "value": value, "updated_at": datetime.now(timezone.utc).isoformat()}, on_conflict="key"
         ).execute()
 
-    def _insert(self, rows: list[dict[str, Any]]) -> None:
+    @staticmethod
+    def _insert(rows: list[dict[str, Any]]) -> None:
         for chunk in _chunks(rows, 500):
             supabase.table("notifications").upsert(chunk, on_conflict="user_id,dedupe_key", ignore_duplicates=True).execute()
 

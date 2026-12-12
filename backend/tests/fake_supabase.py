@@ -232,9 +232,21 @@ def _league_leaderboard(tables: dict[str, list[dict[str, Any]]], params: dict[st
     return out
 
 
+def _league_head_to_head(tables: dict[str, list[dict[str, Any]]], params: dict[str, Any]) -> list[dict[str, Any]]:
+    model = {r["external_match_id"]: r for r in tables.get("league_model_picks", []) if r.get("graded_at")}
+    mine = [
+        r for r in tables.get("league_picks", [])
+        if r["user_id"] == params["target_user"] and r["kickoff"] >= params["season_start"] and r.get("graded_at")
+        and r["external_match_id"] in model
+    ]  # fmt: skip
+    return [{"matches": len(mine), "user_points": sum(r["points"] for r in mine),
+             "model_points": sum(model[r["external_match_id"]]["points"] for r in mine)}]  # fmt: skip
+
+
 SQL_FUNCTIONS: dict[str, Callable[[dict[str, list[dict[str, Any]]], dict[str, Any]], Any]] = {
     "admin_prediction_summary": _prediction_summary,
     "admin_prediction_counts_by_user": _counts_by_user,
     "admin_api_usage": _api_usage,
     "league_leaderboard": _league_leaderboard,
+    "league_head_to_head": _league_head_to_head,
 }

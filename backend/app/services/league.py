@@ -6,11 +6,15 @@ model picks every fixture too: the deep-learning model for international matches
 club Elo (app/ml/club_elo.py) for club matches. Its score pick is the most common
 final score among past matches with the same result and a similar rating gap.
 
-Seasons run from 1 August; rounds are Monday-to-Sunday UTC weeks.
+Seasons run from 1 August; rounds are Monday-to-Sunday UTC weeks. The model
+picks every fixture and fans pick some, so the leaderboard ranks by points per
+graded pick (from MIN_GRADED_TO_RANK picks), and "you vs the model" compares
+points only on the matches you picked.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from datetime import datetime, timedelta, timezone
@@ -21,6 +25,7 @@ from app.database import supabase
 from app.ml.club_elo import ClubElo, ClubMatch, likely_score
 from app.services.grading import OUTCOMES, grade, predicted_outcome
 from app.services.predictor import UnsupportedTeamError, get_predictor
+from app.services.providers import ProviderError
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +37,10 @@ CLUB_ELO_REFRESH = timedelta(hours=20)
 CLUB_MODEL = "club-elo-1"
 MODEL_NAME = "FIFA-IQ model"
 NAMES_TTL_SECONDS = 600
+MIN_GRADED_TO_RANK = 10
+LATE_GRADE_AFTER = timedelta(hours=2)  # a match this long after kick-off has usually finished
+LATE_GRADE_LIMIT = 10  # matches checked per standings request
+REFRESH_SPACING_SECONDS = 6.5  # on-demand refresh: stay under football-data's 10 requests a minute
 
 
 class PickLocked(Exception):
@@ -286,11 +295,80 @@ def leaderboard(user_id: str, now: datetime) -> dict[str, Any]:
                 **{k: int(r[k]) for k in ("points", "round_points", "exact", "correct", "graded", "picks")},
             }
         )
-    entries.sort(key=lambda e: (-e["points"], -e["exact"], -e["correct"], e["name"]))
-    for i, e in enumerate(entries):
-        same = i and (e["points"], e["exact"]) == (entries[i - 1]["points"], entries[i - 1]["exact"])
-        e["rank"] = entries[i - 1]["rank"] if same else i + 1
-    return {"season_start": season.date().isoformat(), "round_start": rnd.date().isoformat(), "entries": entries}
+    for e in entries:
+        e["points_per_pick"] = round(e["points"] / e["graded"], 2) if e["graded"] else None
+    ranked = sorted(
+        (e for e in entries if e["graded"] >= MIN_GRADED_TO_RANK),
+        key=lambda e: (-e["points_per_pick"], -e["points"], -e["exact"], e["name"]),
+    )
+    for i, e in enumerate(ranked):
+        same = i and (e["points_per_pick"], e["points"]) == (ranked[i - 1]["points_per_pick"], ranked[i - 1]["points"])
+        e["rank"] = ranked[i - 1]["rank"] if same else i + 1
+    unranked = sorted(
+        (e for e in entries if e["graded"] < MIN_GRADED_TO_RANK), key=lambda e: (-e["graded"], -e["points"], e["name"])
+    )
+    for e in unranked:
+        e["rank"] = None
+    return {
+        "season_start": season.date().isoformat(),
+        "round_start": rnd.date().isoformat(),
+        "min_graded": MIN_GRADED_TO_RANK,
+        "ranked": ranked,
+        "unranked": unranked,
+    }
+
+
+def head_to_head(user_id: str, now: datetime) -> dict[str, int]:
+    """You and the model, scored only on the graded matches you picked this season."""
+    params = {"target_user": user_id, "season_start": season_start(now).isoformat()}
+    row = (supabase.rpc("league_head_to_head", params).execute().data or [{}])[0]
+    return {"matches": int(row.get("matches") or 0), "you": int(row.get("user_points") or 0), "model": int(row.get("model_points") or 0)}
+
+
+def ungraded_match_ids(now: datetime) -> list[int]:
+    """Recent matches that should be over but still have ungraded picks."""
+    cutoff = (now - LATE_GRADE_AFTER).isoformat()
+    ids: set[int] = set()
+    for table in ("league_picks", "league_model_picks"):
+        rows = (
+            supabase.table(table).select("external_match_id").is_("graded_at", "null").lt("kickoff", cutoff)
+            .order("kickoff", desc=True).limit(LATE_GRADE_LIMIT).execute().data or []
+        )  # fmt: skip
+        ids |= {r["external_match_id"] for r in rows}
+    return sorted(ids)[:LATE_GRADE_LIMIT]
+
+
+async def grade_late(svc: Any, now: datetime) -> list[dict[str, Any]]:
+    """Grade picks the notifier hasn't graded yet. Matches come through the football
+    cache, so an already-cached result costs no provider request. Returns graded user picks."""
+    from starlette.concurrency import run_in_threadpool
+
+    finished: dict[int, dict[str, Any]] = {}
+    for mid in await run_in_threadpool(ungraded_match_ids, now):
+        try:
+            match = await svc.match(mid)
+        except ProviderError:
+            continue
+        if match.get("status") == "finished":
+            finished[mid] = match
+    return await run_in_threadpool(grade_matches, finished, now) if finished else []
+
+
+async def refresh_now(svc: Any, now: datetime) -> dict[str, int]:
+    """The notifier's league step on demand: rebuild club Elo, then record the model's
+    picks for the coming week's fixtures. Paced for the free tier on a cold cache."""
+    from starlette.concurrency import run_in_threadpool
+
+    async def pause() -> None:
+        if REFRESH_SPACING_SECONDS:
+            await asyncio.sleep(REFRESH_SPACING_SECONDS)
+
+    await refresh_club_elo(svc, now, pause)
+    today = now.date()
+    data = await svc.matches(today, today + timedelta(days=LOOKAHEAD_DAYS), list(LEAGUE_COMPETITIONS), "scheduled")
+    picks = await run_in_threadpool(ensure_model_picks, data["matches"], now)
+    elo = get_club_elo()
+    return {"club_elo_matches": len(elo.history) if elo else 0, "model_picks": len(picks)}
 
 
 def last_round(user_id: str, now: datetime) -> dict[str, Any]:

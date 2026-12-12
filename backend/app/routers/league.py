@@ -16,6 +16,7 @@ from app.core.security import get_current_user
 from app.ml.club_elo import outcome_of
 from app.services import league
 from app.services.football import get_football_service
+from app.services.notifier import deliver_to_users, league_events
 from app.services.providers import ProviderError
 
 router = APIRouter()
@@ -134,24 +135,36 @@ async def save_league_pick(request: PickRequest, current_user: dict[str, Any] = 
     return {"external_match_id": match["id"], **league.pick_view(row)}
 
 
+async def _grade_late(now: datetime) -> None:
+    """Grade finished matches the notifier hasn't reached yet, and tell those users."""
+    graded = await league.grade_late(get_football_service(), now)
+    if graded:
+        await run_in_threadpool(deliver_to_users, league_events(graded))
+
+
 @router.get("/leaderboard", status_code=status.HTTP_200_OK)
-def league_leaderboard(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    """Season and this round's standings, including the FIFA-IQ model."""
+async def league_leaderboard(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """Standings ranked by points per graded pick, including the FIFA-IQ model."""
+    now = datetime.now(timezone.utc)
     try:
-        return league.leaderboard(current_user["id"], datetime.now(timezone.utc))
+        await _grade_late(now)
+        return await run_in_threadpool(league.leaderboard, current_user["id"], now)
     except Exception as exc:
         raise _unavailable(exc) from exc
 
 
 @router.get("/me", status_code=status.HTTP_200_OK)
-def league_me(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    """Your season totals and last round's matches (your pick, the model's, the result)."""
+async def league_me(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """Your season totals, you vs the model on your matches, and last round's matches."""
     now = datetime.now(timezone.utc)
+    uid = current_user["id"]
     try:
-        board = league.leaderboard(current_user["id"], now)
-        last = league.last_round(current_user["id"], now)
+        await _grade_late(now)
+        board = await run_in_threadpool(league.leaderboard, uid, now)
+        duel = await run_in_threadpool(league.head_to_head, uid, now)
+        last = await run_in_threadpool(league.last_round, uid, now)
     except Exception as exc:
         raise _unavailable(exc) from exc
-    me = next((e for e in board["entries"] if e["is_you"]), None)
-    return {"season_start": board["season_start"], "you": me, "last_round": last}
+    me = next((e for e in board["ranked"] + board["unranked"] if e["is_you"]), None)
+    return {"season_start": board["season_start"], "you": me, "head_to_head": duel, "last_round": last}
 

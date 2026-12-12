@@ -10,7 +10,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.core.security import get_current_user
 from app.database import supabase
 from app.models.team import Team
+from app.services import league
 from app.services.admin_stats import build_overview, user_row
+from app.services.football import get_football_service
+from app.services.providers import ProviderError
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -315,3 +318,13 @@ def list_users(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, 
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=_STATS_UNAVAILABLE,
         ) from exc
+
+
+@router.post("/league/refresh", status_code=status.HTTP_200_OK)
+async def refresh_league(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, int]:
+    """Run the notifier's prediction-league step now: rebuild club Elo and record the
+    model's picks for the coming week. On a cold cache this takes a few minutes."""
+    try:
+        return await league.refresh_now(get_football_service(), datetime.now(timezone.utc))
+    except ProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc

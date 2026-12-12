@@ -232,19 +232,73 @@ def test_notifier_records_the_models_pick_before_kickoff(db, monkeypatch):
 
 
 # -- standings -------------------------------------------------------------------------------------
-def test_leaderboard_orders_by_points_and_includes_the_model(db):
+def graded_picks(uid, points, start_id, when):
+    return [pick_row(start_id + i, uid, 100 + i, "home", when=when, points=p) for i, p in enumerate(points)]
+
+
+def test_leaderboard_ranks_by_points_per_pick_after_ten_graded_picks(db):
     old = NOW - timedelta(days=20)
-    db.tables["league_picks"] = [
-        pick_row(1, "u1", 5, "home", 2, 1, when=old, points=3), pick_row(2, "u1", 6, "home", when=NOW, points=1),
-        pick_row(3, "u2-abcdef", 5, "home", when=old, points=1),
-    ]  # fmt: skip
-    db.tables["league_model_picks"] = [model_row(5, "home", 2, 1, when=old, points=3), model_row(6, "home", 1, 0, when=NOW, points=1),
-                                       model_row(7, "draw", 1, 1, when=NOW, points=1)]  # fmt: skip
-    entries = client().get("/api/v1/league/leaderboard").json()["entries"]
-    assert [(e["name"], e["points"], e["rank"]) for e in entries] == [("FIFA-IQ model", 5, 1), ("Ana", 4, 2), ("Fan u2-a", 1, 3)]
-    assert [e["is_you"] for e in entries] == [False, True, False]
-    assert entries[0]["is_model"] and entries[1]["round_points"] == 1 and entries[1]["exact"] == 1
-    assert "secret@x.io" not in str(entries)
+    db.tables["league_picks"] = (
+        graded_picks("u1", [1] * 10, 1, old)  # Ana: 10 points from 10 picks = 1.0
+        + graded_picks("u2-abcdef", [3, 0], 50, old)  # 1.5 per pick, but only 2 graded: not ranked yet
+    )
+    db.tables["league_model_picks"] = [model_row(200 + i, "home", 1, 0, when=old, points=1 if i % 2 else 0) for i in range(30)]
+    board = client().get("/api/v1/league/leaderboard").json()
+    assert [(e["name"], e["points_per_pick"], e["points"], e["picks"], e["rank"]) for e in board["ranked"]] == [
+        ("Ana", 1.0, 10, 10, 1),
+        ("FIFA-IQ model", 0.5, 15, 30, 2),  # more total points, fewer per pick
+    ]
+    assert [(e["name"], e["graded"]) for e in board["unranked"]] == [("Fan u2-a", 2)]
+    assert board["min_graded"] == 10
+    assert board["ranked"][0]["is_you"] and board["ranked"][1]["is_model"]
+    assert "secret@x.io" not in str(board)
+
+
+def test_me_compares_you_with_the_model_only_on_your_matches(db):
+    old = NOW - timedelta(days=20)
+    db.tables["league_picks"] = [pick_row(1, "u1", 5, "home", when=old, points=3), pick_row(2, "u1", 6, "draw", when=old, points=0)]
+    db.tables["league_model_picks"] = [model_row(5, "home", 1, 0, when=old, points=1), model_row(6, "home", 1, 0, when=old, points=1),
+                                       model_row(7, "home", 1, 0, when=old, points=3)]  # fmt: skip
+    body = client().get("/api/v1/league/me").json()
+    assert body["head_to_head"] == {"matches": 2, "you": 3, "model": 2}
+
+
+def test_late_grading_scores_finished_matches_when_standings_are_requested(db, monkeypatch):
+    finished = fixture(9, NOW - timedelta(hours=3), status="finished", score={"home": 2, "away": 1, "winner": "home"})
+    svc = FakeService([finished])
+    monkeypatch.setattr(league_router, "get_football_service", lambda: svc)
+    db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", 2, 1, when=NOW - timedelta(hours=3))]
+    db.tables["league_model_picks"] = [model_row(9, "away", 0, 1, when=NOW - timedelta(hours=3))]
+    board = client().get("/api/v1/league/leaderboard").json()
+    you = next(e for e in board["ranked"] + board["unranked"] if e["is_you"])
+    assert you["points"] == 3 and db.tables["league_model_picks"][0]["points"] == 0
+    note = next(n for n in db.tables["notifications"] if n["dedupe_key"] == "league:1")
+    assert note["title"] == "Your pick was graded: FC Barcelona 2–1 Sevilla FC"
+
+
+def test_late_grading_skips_matches_that_have_not_finished(db, monkeypatch):
+    svc = FakeService([fixture(9, NOW - timedelta(hours=3), status="live")])
+    monkeypatch.setattr(league_router, "get_football_service", lambda: svc)
+    db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", when=NOW - timedelta(hours=3))]
+    client().get("/api/v1/league/me")
+    assert db.tables["league_picks"][0]["points"] is None
+
+
+def test_admin_refresh_builds_club_elo_and_records_model_picks(db, monkeypatch):
+    monkeypatch.setitem(league._club, "elo", None)
+    monkeypatch.setitem(league._club, "built_at", None)
+    svc = SeasonService()
+    svc.by_id = {OPEN["id"]: OPEN}
+    monkeypatch.setattr(admin_router, "get_football_service", lambda: svc)
+    monkeypatch.setattr(league, "REFRESH_SPACING_SECONDS", 0)
+    app.dependency_overrides[get_current_user] = lambda: {"id": "a1", "app_metadata": {"role": "admin"}}
+    resp = TestClient(app).post("/api/v1/admin/league/refresh")
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["model_picks"] == 1
+    assert league.get_club_elo() is not None
+    assert [r["external_match_id"] for r in db.tables["league_model_picks"]] == [1]
+    app.dependency_overrides[get_current_user] = lambda: {"id": "u1"}
+    assert TestClient(app).post("/api/v1/admin/league/refresh").status_code == 403
 
 
 def test_me_shows_last_round_with_both_picks_and_the_result(db):
