@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+import logging
 import os
 from contextlib import asynccontextmanager
 
@@ -14,6 +15,9 @@ from app.services.notifier import notifier_enabled, notifier_loop
 from app.services.warmup import warmup_enabled, warmup_loop
 
 load_dotenv()
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger(__name__)
 
 
 def _get_cors_origins() -> list[str]:
@@ -30,23 +34,7 @@ def _get_cors_origins() -> list[str]:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("\n" + "="*50)
-    print("=== REGISTERED ROUTES ===")
-    for route in app.routes:
-        path = getattr(route, "path", None)
-        methods = getattr(route, "methods", None)
-
-        # Check if it's a standard APIRoute
-        if path is not None:
-            print(f"Path: {path} | Methods: {methods}")
-        # If it's an IncludedRouter or Mounting object, inspect internal routes
-        else:
-            for sub_route in getattr(route, "routes", []):
-                print(
-                    f"Sub-Path: {getattr(sub_route, 'path', None)} | Methods: {getattr(sub_route, 'methods', None)}"
-                )
-    print("=========================")
-    print("="*50 + "\n")
+    logger.info("FIFA-IQ API ready: %d routes (see /docs)", len(app.routes))
 
     tasks = []
     if warmup_enabled():
