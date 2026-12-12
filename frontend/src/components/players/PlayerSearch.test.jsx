@@ -2,7 +2,7 @@
 import React from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PlayerSearch from './PlayerSearch'
 import { fetchPlayerPhotos, searchPlayers } from '../../services/footballApi'
 
@@ -28,9 +28,12 @@ const renderSearch = (props = {}) =>
         </MemoryRouter>,
     )
 
-afterEach(() => {
-    searchPlayers.mockReset()
-    fetchPlayerPhotos.mockReset()
+// Reset before each test, not after: the previous test's photo lookup can still
+// run during its clean-up (a passive effect committed with the last results), and
+// it must get a promise, never the undefined of a freshly reset mock.
+beforeEach(() => {
+    searchPlayers.mockReset().mockResolvedValue({ players: [], indexed: 0 })
+    fetchPlayerPhotos.mockReset().mockResolvedValue({ photos: {}, pending: 0 })
 })
 
 describe('PlayerSearch', () => {
