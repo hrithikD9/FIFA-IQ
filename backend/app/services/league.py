@@ -101,9 +101,8 @@ def club_elo_due(now: datetime) -> bool:
     return _club["built_at"] is None or now - _club["built_at"] >= CLUB_ELO_REFRESH
 
 
-async def refresh_club_elo(svc: Any, now: datetime, pause: Callable[[], Awaitable[None]] | None = None) -> None:
-    """Rebuild club ratings from the last seasons and the current one. A provider
-    error leaves the previous ratings in place (cached seasons make the retry cheap)."""
+async def club_history_matches(svc: Any, now: datetime, pause: Callable[[], Awaitable[None]] | None = None) -> list[dict[str, Any]]:
+    """Normalized matches of the last seasons and the current one, for club Elo."""
     current = now.year if now.month >= 8 else now.year - 1
     matches: list[dict[str, Any]] = []
     for code in CLUB_COMPETITIONS:
@@ -112,6 +111,13 @@ async def refresh_club_elo(svc: Any, now: datetime, pause: Callable[[], Awaitabl
             if pause:
                 await pause()
         matches += await svc.competition_matches(code)
+    return matches
+
+
+async def refresh_club_elo(svc: Any, now: datetime, pause: Callable[[], Awaitable[None]] | None = None) -> None:
+    """Rebuild club ratings from the last seasons and the current one. A provider
+    error leaves the previous ratings in place (cached seasons make the retry cheap)."""
+    matches = await club_history_matches(svc, now, pause)
     _club["elo"] = ClubElo(club_matches(matches))
     _club["built_at"] = now
     logger.info("League: club Elo rebuilt from %d matches", len(matches))
@@ -131,8 +137,9 @@ def _international_history() -> list[tuple[float, int, int]]:
 
 
 # -- the model's pick ---------------------------------------------------------------------
-def model_pick(match: dict[str, Any]) -> dict[str, Any] | None:
-    """The model's pick for a fixture, or None if it can't predict it."""
+def model_pick(match: dict[str, Any], elo: ClubElo | None = None) -> dict[str, Any] | None:
+    """The model's pick for a fixture, or None if it can't predict it. ``elo``
+    replaces the current club ratings (the demo seed uses ratings from before a round)."""
     home, away = match["home_team"], match["away_team"]
     code = (match.get("competition") or {}).get("code")
     if match.get("is_international"):
@@ -149,7 +156,7 @@ def model_pick(match: dict[str, Any]) -> dict[str, Any] | None:
         expected = _expected_home(p["factors"]["elo_home"], p["factors"]["elo_away"], True)
         history, model, explanation = _international_history(), predictor.info.version, p["insight"]
     else:
-        elo = get_club_elo()
+        elo = elo or get_club_elo()
         if elo is None:
             return None
         probs = elo.probabilities(home["id"], away["id"])
