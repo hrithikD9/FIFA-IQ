@@ -113,6 +113,33 @@ describe('predictionState', () => {
         expect(predictionState({ ...m, is_international: false }).neutral).toBe(false)
         expect(predictionState({ ...m, competition: { code: 'WC', name: 'FIFA World Cup' } }).matchType).toBe('world_cup')
     })
+
+    it('gives a World Cup host home advantage, and keeps every other international neutral', () => {
+        const wc = (home, away, utcDate = '2026-06-12T19:00:00Z') => ({
+            id: 1,
+            is_international: true,
+            utc_date: utcDate,
+            competition: { code: 'WC', name: 'FIFA World Cup' },
+            home_team: home,
+            away_team: away,
+        })
+        const usa = { name: 'United States', short_name: 'USA' }
+        const mexico = { name: 'Mexico' }
+        const canada = { name: 'Canada' }
+        const paraguay = { name: 'Paraguay' }
+        expect(predictionState(wc(usa, paraguay)).neutral).toBe(false)
+        expect(predictionState(wc({ name: 'USA' }, paraguay)).neutral).toBe(false)
+        expect(predictionState(wc(mexico, { name: 'South Africa' })).neutral).toBe(false)
+        expect(predictionState(wc(canada, paraguay)).neutral).toBe(false)
+        // Neither side hosts, both do, or only the listed away side does (the model can
+        // only give the listed home side the advantage): neutral, which the user can change.
+        expect(predictionState(wc({ name: 'Spain' }, paraguay)).neutral).toBe(true)
+        expect(predictionState(wc(usa, mexico)).neutral).toBe(true)
+        expect(predictionState(wc(paraguay, usa)).neutral).toBe(true)
+        // Hosts only for their own tournament.
+        expect(predictionState(wc(usa, paraguay, '2030-06-12T19:00:00Z')).neutral).toBe(true)
+        expect(predictionState({ ...wc(usa, paraguay), competition: { code: 'EC', name: 'European Championship' } }).neutral).toBe(true)
+    })
 })
 
 describe('splitPercents', () => {

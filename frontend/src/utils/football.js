@@ -161,15 +161,31 @@ export const splitPercents = (...probs) => {
 // Competition code -> prediction match type (see backend MatchType).
 export const COMPETITION_MATCH_TYPES = { WC: 'world_cup', EC: 'tournament' }
 
+// Host nations by competition code and tournament year (names as the data provider spells them).
+const TOURNAMENT_HOSTS = {
+    WC: { 2026: ['united states', 'usa', 'mexico', 'canada'] },
+}
+
+const isHost = (team, match) => {
+    const hosts = TOURNAMENT_HOSTS[match.competition?.code]?.[new Date(match.utc_date).getUTCFullYear()] ?? []
+    return [team?.name, team?.short_name].some((n) => n && hosts.includes(n.toLowerCase()))
+}
+
 /**
- * Router state for "Predict with AI" links. International tournament matches
- * are treated as neutral-venue by default (the user can untick it).
+ * Whether a fixture link starts as a neutral venue. Internationals are neutral
+ * unless the listed home side hosts the tournament and the away side doesn't.
+ * If only the away side hosts, it stays neutral: the model can only give the
+ * listed home side the advantage. The user can always change the venue.
  */
+const neutralVenue = (match) =>
+    Boolean(match.is_international) && !(isHost(match.home_team, match) && !isHost(match.away_team, match))
+
+/** Router state for "Predict with AI" links. */
 export const predictionState = (match) => ({
     home: match.home_team?.name,
     away: match.away_team?.name,
     externalMatchId: match.id,
-    neutral: Boolean(match.is_international),
+    neutral: neutralVenue(match),
     competition: match.competition?.name,
     utcDate: match.utc_date,
     homeCrest: match.home_team?.crest ?? null,
