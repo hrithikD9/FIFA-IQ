@@ -46,6 +46,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 7. `backend/supabase_security_policies.sql`: removes browser write access the app doesn't use (predictions, follows) and limits notification updates to `read_at`
 8. `backend/supabase_admin_stats.sql`: admin dashboard counts computed in the database (not capped at 1,000 rows)
 9. `backend/supabase_league.sql`: Fan vs AI prediction league (picks locked at kick-off, leaderboard)
+10. `backend/supabase_league_fairness.sql`: "You vs the model", scored only on the matches you picked
 
 ### 3. Backend
 
@@ -125,6 +126,8 @@ Training writes `backend/app/ml/artifacts/` (weights and metadata) and `ml/repor
 
 With the notifier on (`NOTIFIER=1`), the backend also downloads the latest international results once a day and, if the file passes the same checks as `update_data.py`, serves the model with it (same weights, no retraining). The prediction page shows "Model data up to <date>".
 
+The model picks the coming week's league fixtures from the notifier. To do that step now (for example on a new deployment, so no fixture shows "The model hasn't picked this match yet"), sign in as an admin and call `POST /api/v1/admin/league/refresh`, or run `cd backend && venv/bin/python -m scripts.league_refresh` (this one updates the database only; the running server rebuilds its ratings on its next notifier run).
+
 How leakage is avoided: features for a match use only matches **before** its date; the World Cup test set is excluded from training; and when predicting a match that has already been played (from a fixture link or the model check), the backend uses the local match date and real venue, so the result never feeds into the forecast.
 
 ## Tests and checks
@@ -137,6 +140,47 @@ npm run build           # frontend production build
 npm run test:frontend   # frontend unit and component tests (Vitest + Testing Library)
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
+
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts and the demo seed functions. CI runs them on every push. Locally, against an empty database you can drop:
+
+```bash
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
+```
+
+Without a local Postgres, paste `backend/tests/sql/test_league_lock.sql` into the Supabase SQL editor: it runs inside a transaction and rolls back.
+
+## Demo mode
+
+`DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
+
+1. Create a second free Supabase project for the demo.
+2. In its SQL editor, run the ten migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+3. Add to `backend/.env` (or export):
+
+   ```env
+   DEMO_SUPABASE_URL=https://<demo project>.supabase.co
+   DEMO_SUPABASE_SERVICE_ROLE_KEY=<demo project service role key>
+   ```
+
+4. On the demo day, with `FOOTBALL_DATA_API_KEY` (and `HIGHLIGHTLY_API_KEY` for scorecards) set, fill the snapshot. It takes a few minutes, paced for the free tier:
+
+   ```bash
+   cd backend
+   DEMO_MODE=1 venv/bin/python -m scripts.demo_snapshot --match <scorecard match id> --write-demo-league
+   ```
+
+   It caches competitions, the onboarding catalog, fixtures for three days, recent results, national teams, the `--match` scorecards (repeatable), the club Elo seasons, the week's league fixtures and the model's picks. `--write-demo-league` adds sample players "Demo fan 1" to "Demo fan 8" with graded picks on the last two rounds, made before each kick-off, and the model's picks for those rounds from club Elo built before them. `/league` then says "Leaderboard includes sample demo players." `--clean-demo-league` deletes the sample players, their picks and the seeded model picks. The script refuses to run unless `DEMO_MODE=1` and `DEMO_SUPABASE_URL` differs from `SUPABASE_URL`.
+
+5. Create `frontend/.env.demo` with the demo project's public settings, so sign-up goes to the demo project:
+
+   ```env
+   VITE_SUPABASE_URL=https://<demo project>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<demo project anon key>
+   ```
+
+6. Run the backend with `DEMO_MODE=1 uvicorn app.main:app --port 8000` and the frontend with `npm run dev -- --mode demo`.
+
+Pages that need data not in the snapshot say "This data isn't in the demo snapshot." instead of calling out.
 
 ## Free data tier limits
 
