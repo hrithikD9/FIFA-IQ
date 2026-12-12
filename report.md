@@ -1109,8 +1109,9 @@ The findings below are kept as found on 5 December. Their status now:
 | Status | Findings |
 |---|---|
 | **Fixed** | **S1, S2** (`supabase_security_policies.sql`: unused prediction and follow write policies dropped; notification updates limited to `read_at`); **C1** (`supabase_predictions_fix.sql`: one match row per real fixture); **C2** (`supabase_admin_stats.sql`: counts in SQL, not capped at 1,000); **C4** (daily dataset refresh with validation and an atomic swap, when `NOTIFIER=1`); **P1** (Supabase calls off the event loop); **P3** (30-day retention for request logs and expired cache rows); **R1** (cache and logger switch off only for a missing table, and retry after 5 minutes); **M1** (dead files removed; the 7 legacy endpoints are kept but marked deprecated in OpenAPI); **M3, M4, M5**; **O1** (GitHub Actions: Node 22, Python 3.14, Postgres 16 for the migrations and SQL tests) |
-| Partly fixed | **S3** (league picks are limited to 30 a minute per user; other costly endpoints are not); **O2** (`logging.basicConfig` is now called; still no deployment files); **14.6** (see below) |
-| Open | S4 (by design), S5, S6, C3, C5, C6, P2, P4, P5, R2, M2, M6, M7, O3, O4 |
+| Partly fixed | **S3** (league picks are limited to 30 a minute per user; other costly endpoints are not); **O2** (`logging.basicConfig` is now called; still no deployment files); **C3** (fixture links give a World Cup host home advantage when it is listed at home; a host listed away stays neutral, and the venue switch remains; the league's model still predicts internationals as neutral); **P2** (documented: run the backend with a single worker; background jobs and rate limits are per process. Startup logs a warning when `--workers` or `WEB_CONCURRENCY` is above 1. A shared job runner is still not built) |
+| Accepted risk | **14.6** Vitest's `tinypool` advisories: test-only, never shipped; the fix needs the breaking Vitest 5 upgrade |
+| Open | S4 (by design), S5, S6, C5, C6, P4, P5, R2, M2, M6, M7, O3, O4 |
 
 Added since the audit: the Fan vs AI League (picks locked at kick-off by a database trigger, points per pick, "You vs the model", late grading, club Elo tested on the 2025/26 season), bootstrap confidence intervals in the model report, and a demo mode that serves outside data only from a snapshot in a separate Supabase project.
 
@@ -1175,7 +1176,7 @@ Done well: service-role key only on the server; admin rights only from `app_meta
 
 ### 14.6 Dependencies
 
-**Update, 12 December 2026:** `npm audit fix`, `vite` 8.4.2 and `react-router-dom` 7.18.7 fixed the four rows below. Three findings remain, all in Vitest's `tinypool` (test runner only, never shipped): the fix needs Vitest 5, a breaking upgrade that was not made. Root `npm audit`: 0.
+**Update, 12 December 2026:** `npm audit fix`, `vite` 8.4.2 and `react-router-dom` 7.18.7 fixed the four rows below. Three findings remain, all in Vitest's `tinypool` (test runner only, never shipped): the fix needs Vitest 5, a breaking upgrade that was not made. **Accepted risk:** the code runs only on developer machines and in CI against our own test files, and is never part of the built app. Root `npm audit`: 0.
 
 `npm audit` in `frontend/` (5 December 2026):
 

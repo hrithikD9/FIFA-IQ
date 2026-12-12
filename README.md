@@ -75,6 +75,8 @@ uvicorn app.main:app --reload --port 8000
 
 The API runs at <http://localhost:8000>; interactive docs are at <http://localhost:8000/docs>.
 
+Run the backend with a single worker; background jobs and rate limits are per process. With `--workers` or `WEB_CONCURRENCY` above 1, the warm-up and notifier run once per worker and together exceed football-data.org's 10 requests a minute; the backend logs a warning at startup.
+
 ### 4. Frontend
 
 Create `frontend/.env`:
@@ -126,7 +128,7 @@ Training writes `backend/app/ml/artifacts/` (weights and metadata) and `ml/repor
 
 With the notifier on (`NOTIFIER=1`), the backend also downloads the latest international results once a day and, if the file passes the same checks as `update_data.py`, serves the model with it (same weights, no retraining). The prediction page shows "Model data up to <date>".
 
-The model picks the coming week's league fixtures from the notifier. To do that step now (for example on a new deployment, so no fixture shows "The model hasn't picked this match yet"), sign in as an admin and call `POST /api/v1/admin/league/refresh`, or run `cd backend && venv/bin/python -m scripts.league_refresh` (this one updates the database only; the running server rebuilds its ratings on its next notifier run).
+The model picks the coming week's league fixtures from the notifier. To do that step now (for example on a new deployment, so no fixture shows "The model hasn't picked this match yet"), sign in as an admin and call `POST /api/v1/admin/league/refresh`, or run `cd backend && venv/bin/python -m scripts.league_refresh` (this one updates the database only: a running server keeps its old ratings until it is restarted or the admin endpoint is called).
 
 How leakage is avoided: features for a match use only matches **before** its date; the World Cup test set is excluded from training; and when predicting a match that has already been played (from a fixture link or the model check), the backend uses the local match date and real venue, so the result never feeds into the forecast.
 
