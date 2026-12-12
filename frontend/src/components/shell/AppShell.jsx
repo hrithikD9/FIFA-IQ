@@ -5,6 +5,8 @@ import { FollowsProvider } from '../../context/FollowsContext'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import NotificationBell from '../notifications/NotificationBell'
 import UserMenu from './UserMenu'
+import { Pill } from '../football/ui'
+import { useDemoMode } from '../../hooks/useDemoMode'
 import { useAuth } from '../../context/useAuth'
 import { fetchLiveMatches } from '../../services/footballApi'
 
@@ -181,6 +183,7 @@ const Drawer = ({ open, onClose, children }) => {
 }
 
 const AppShell = () => {
+    const demo = useDemoMode()
     const { user } = useAuth()
     const location = useLocation()
     const liveCount = useLiveCount()
@@ -245,6 +248,11 @@ const AppShell = () => {
                     </Link>
                 </div>
                 <div className="flex items-center gap-3">
+                {demo && (
+                    <span title="Football data comes from a saved snapshot" className="inline-flex">
+                        <Pill tone="momentum">Demo data</Pill>
+                    </span>
+                )}
                 <NotificationBell />
                 <UserMenu />
                 </div>

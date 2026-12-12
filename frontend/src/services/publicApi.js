@@ -24,3 +24,6 @@ export const fetchHistoryShowcase = (signal) => getPublic('/history/showcase', s
 /** Memorable international matches played on this date (MM-DD) in past years. */
 export const fetchOnThisDay = (monthDay, signal) =>
     getPublic(`/history/on-this-day?date=${encodeURIComponent(monthDay)}`, signal)
+
+/** { demo }: true when the backend serves the frozen demo snapshot (DEMO_MODE=1). */
+export const fetchStatus = (signal) => getPublic('/status', signal)

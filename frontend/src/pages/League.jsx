@@ -7,6 +7,7 @@ import { CLUB_MODEL_TESTED, pickLabel } from '../components/league/labels'
 import PickCard from '../components/league/PickCard'
 import { Card, EmptyState, ErrorState, Pill, SectionHeader, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
+import { useDemoMode } from '../hooks/useDemoMode'
 import { fetchLeaderboard, fetchLeagueFixtures, fetchLeagueMe, saveLeaguePick } from '../services/leagueApi'
 import { formatKickoff, formatMatchDate } from '../utils/football'
 
@@ -16,6 +17,7 @@ const League = () => {
     const board = useApi('league-leaderboard', (signal) => fetchLeaderboard(signal))
     const me = useApi('league-me', (signal) => fetchLeagueMe(signal))
     const [selectedId, setSelectedId] = useState(null)
+    const demo = useDemoMode()
 
     const list = fixtures.data?.fixtures ?? []
     const selected = list.find((f) => f.match.id === selectedId) ?? list[0]
@@ -84,6 +86,7 @@ const League = () => {
                     title="Leaderboard"
                     subtitle={board.data ? `Season since ${board.data.season_start} · ranked by points per graded pick` : null}
                 />
+                {demo && <p className="text-sm text-fi-momentum">Leaderboard includes sample demo players.</p>}
                 {me.data && <HeadToHead duel={me.data.head_to_head} />}
                 {board.error ? (
                     <ErrorState error={board.error} onRetry={board.reload} />

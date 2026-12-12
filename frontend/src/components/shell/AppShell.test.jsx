@@ -9,6 +9,8 @@ vi.mock('../../context/useAuth', () => ({
     useAuth: () => ({ user: { fullName: 'Test Fan', email: 'fan@example.com', isAdmin: false } }),
 }))
 vi.mock('../../services/footballApi', () => ({ fetchLiveMatches: vi.fn(async () => ({ matches: [] })) }))
+const status = vi.hoisted(() => ({ demo: false }))
+vi.mock('../../services/publicApi', () => ({ fetchStatus: vi.fn(async () => status) }))
 vi.mock('../../services/followsApi', () => ({ fetchFollows: vi.fn(async () => ({ follows: [] })) }))
 vi.mock('../../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(async () => ({ notifications: [], unread: 0 })),
@@ -100,5 +102,16 @@ describe('AppShell sidebar', () => {
         expect(document.getElementById('app-sidebar')).toBeNull()
         fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
         expect(drawerOpen()).toBe(true)
+    })
+})
+
+describe('AppShell demo badge', () => {
+    it('shows "Demo data" only when the backend serves the demo snapshot', async () => {
+        setDesktop(true)
+        status.demo = true
+        const { unmount } = renderAt('/fixtures')
+        expect(await screen.findByText('Demo data')).toBeTruthy()
+        unmount()
+        status.demo = false
     })
 })
