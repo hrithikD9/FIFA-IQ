@@ -39,14 +39,15 @@ const renderDay = (day) =>
         </MemoryRouter>,
     )
 
-const NOTE = /Club predictions need a long club results history/
+const NOTE = /picks club matches with a simpler club Elo rating/
 
 describe('Fixtures club prediction note', () => {
     it('explains why club matches have no predictions', async () => {
         renderDay('2026-12-10')
         expect(await screen.findByText('Barcelona')).toBeTruthy()
         expect(screen.getByText(NOTE)).toBeTruthy()
-        expect(screen.getByRole('link', { name: 'Predictions cover international matches.' }).getAttribute('href')).toBe('/predict')
+        expect(screen.getByRole('link', { name: 'Match predictions' }).getAttribute('href')).toBe('/predict')
+        expect(screen.getByRole('link', { name: 'Fan vs AI League' }).getAttribute('href')).toBe('/league')
     })
 
     it('stays out of the way when only international matches are listed', async () => {

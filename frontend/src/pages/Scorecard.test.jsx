@@ -155,13 +155,14 @@ describe('Scorecard', () => {
             meta: {},
         })
         renderScorecard()
-        expect(await screen.findByText(/Club predictions need a long club results history/)).toBeTruthy()
-        expect(screen.getByRole('link', { name: 'Predictions cover international matches.' }).getAttribute('href')).toBe('/predict')
+        expect(await screen.findByText(/picks club matches with a simpler club Elo rating/)).toBeTruthy()
+        expect(screen.getByRole('link', { name: 'Match predictions' }).getAttribute('href')).toBe('/predict')
+        expect(screen.getByRole('link', { name: 'Fan vs AI League' }).getAttribute('href')).toBe('/league')
     })
 
     it('shows no club note on an international match', async () => {
         renderScorecard()
         expect(await screen.findByText('Won on penalties')).toBeTruthy()
-        expect(screen.queryByText(/Club predictions need/)).toBeNull()
+        expect(screen.queryByText(/picks club matches with a simpler club Elo rating/)).toBeNull()
     })
 })
