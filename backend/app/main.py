@@ -2,6 +2,7 @@ import asyncio
 import contextlib
 import logging
 import os
+import sys
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
@@ -32,9 +33,28 @@ def _get_cors_origins() -> list[str]:
     return origins or ["http://localhost:5173"]
 
 
+def worker_count(argv: list[str], env: dict[str, str] | os._Environ[str]) -> int:
+    """Workers asked for by `--workers N` / `-w N` (uvicorn, gunicorn) or WEB_CONCURRENCY."""
+    for i, arg in enumerate(argv):
+        value = None
+        if arg.startswith("--workers="):
+            value = arg.split("=", 1)[1]
+        elif arg in ("--workers", "-w") and i + 1 < len(argv):
+            value = argv[i + 1]
+        if value is not None and value.isdigit():
+            return int(value)
+    concurrency = env.get("WEB_CONCURRENCY", "")
+    return int(concurrency) if concurrency.isdigit() else 1
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("FIFA-IQ API ready: %d routes (see /docs)", len(app.routes))
+    if worker_count(sys.argv, os.environ) > 1:
+        logger.warning(
+            "Run the backend with a single worker: background jobs and rate limits are per process, "
+            "so more workers repeat the jobs and exceed the free-tier limits."
+        )
 
     tasks = []
     if warmup_enabled():
