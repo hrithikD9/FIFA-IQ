@@ -51,23 +51,23 @@ FC Barcelona (football-data.org id `81`) is the default "featured club" for anyo
 
 | Item | Count |
 |---|---|
-| Tracked files | 195 |
-| Backend application code (`backend/app`, Python) | ~5,960 lines in 30 modules |
-| Frontend source (`frontend/src`, JS/JSX/CSS, excluding tests) | ~12,050 lines |
-| Backend routers | 8 (+1 health route) |
-| Backend service modules | 15 |
-| **Backend HTTP endpoints** | **44** (10 public, 28 signed-in, 6 admin-only) |
-| Endpoints the frontend actually calls | 37 (7 are unused, see [14.4](#144-maintainability-and-dead-code)) |
+| Tracked files | 239 |
+| Backend application code (`backend/app`, Python) | ~6,940 lines in 39 modules |
+| Frontend source (`frontend/src`, JS/JSX/CSS, excluding tests) | ~12,490 lines |
+| Backend routers | 9 (+ health and status routes) |
+| Backend service modules | 17 |
+| **Backend HTTP endpoints** | **50** (11 public, 32 signed-in, 7 admin-only) |
+| Endpoints the frontend actually calls | 42 (7 legacy ones are marked deprecated, see [14.4](#144-maintainability-and-dead-code); `POST /admin/league/refresh` is an operator tool) |
 | **External services the system talks to** | **9** (football-data.org, Highlightly, TheSportsDB, Wikipedia API, GitHub raw, Supabase Auth, Supabase PostgREST, plus static CDNs: flagcdn / Wikimedia / Google Fonts) |
 | External provider endpoints called by the backend | 20 (11 football-data, 4 TheSportsDB, 3 Highlightly, 1 Wikipedia `query` API in 3 forms, 1 GitHub raw file) |
-| Database tables | 10 (`teams`, `matches`, `predictions`, `api_cache`, `api_request_logs`, `follows`, `follow_seeds`, `notifications`, `notification_prefs`, `notifier_state`) |
-| SQL migration files | 5 |
-| Frontend pages (route components) | 19 |
+| Database tables | 12 (`teams`, `matches`, `predictions`, `api_cache`, `api_request_logs`, `follows`, `follow_seeds`, `notifications`, `notification_prefs`, `notifier_state`, `league_picks`, `league_model_picks`) |
+| SQL migration files | 10 (+ 1 demo-project-only seed file) |
+| Frontend pages (route components) | 20 |
 | Frontend component files | 34 (217 named React components across components + pages) |
 | React contexts / hooks / service modules / util modules | 3 / 5 / 9 / 5 |
-| Routes in the React router | 22 paths |
-| Backend tests | 150 passing (16 files) |
-| Frontend tests | 115 passing (26 files) |
+| Routes in the React router | 23 paths |
+| Backend tests | 230 passing (25 files), plus 4 SQL test files on Postgres 16 |
+| Frontend tests | 133 passing (30 files) |
 | ML model | MLP 20 → 64 → 32 → 3, 20 features, 33,590 training rows |
 | Model accuracy on unseen 2026 World Cup | 66.3% (Brier 0.488; Elo baseline 64.4%, Brier 0.501) |
 
@@ -1086,9 +1086,33 @@ Backend tests use dummy Supabase settings, an in-memory Supabase fake (`tests/fa
 
 Frontend tests (Vitest + Testing Library, jsdom opt-in per file) cover `useApi`, `usePlayerPhotos`, utilities, flags, comparison profiles, auth pages, shell and user menu, the carousel, on-this-day, matchup builder, prediction result, scorecard, follows, notifications, player search/compare and the history page.
 
+### Re-run on 12 December 2026, after the fix phases
+
+| Check | Result |
+|---|---|
+| Backend tests | **230 passed** (25 files) |
+| Frontend tests | **133 passed** in 30 files |
+| Lint | clean |
+| Production build | success |
+| SQL tests (`backend/tests/sql/run.sh`, Postgres 16) | all migrations apply; kick-off lock, standings, admin counts and demo seed tests pass. With the lock trigger dropped, the lock test fails, as it should |
+| npm audit (frontend) | 3 left (1 moderate, 2 critical), all in Vitest's `tinypool`; see 14.6 |
+| npm audit (root) | 0 |
+
 ---
 
 ## 14. Full audit
+
+### 14.0 Status after the fix phases (12 December 2026)
+
+The findings below are kept as found on 5 December. Their status now:
+
+| Status | Findings |
+|---|---|
+| **Fixed** | **S1, S2** (`supabase_security_policies.sql`: unused prediction and follow write policies dropped; notification updates limited to `read_at`); **C1** (`supabase_predictions_fix.sql`: one match row per real fixture); **C2** (`supabase_admin_stats.sql`: counts in SQL, not capped at 1,000); **C4** (daily dataset refresh with validation and an atomic swap, when `NOTIFIER=1`); **P1** (Supabase calls off the event loop); **P3** (30-day retention for request logs and expired cache rows); **R1** (cache and logger switch off only for a missing table, and retry after 5 minutes); **M1** (dead files removed; the 7 legacy endpoints are kept but marked deprecated in OpenAPI); **M3, M4, M5**; **O1** (GitHub Actions: Node 22, Python 3.14, Postgres 16 for the migrations and SQL tests) |
+| Partly fixed | **S3** (league picks are limited to 30 a minute per user; other costly endpoints are not); **O2** (`logging.basicConfig` is now called; still no deployment files); **14.6** (see below) |
+| Open | S4 (by design), S5, S6, C3, C5, C6, P2, P4, P5, R2, M2, M6, M7, O3, O4 |
+
+Added since the audit: the Fan vs AI League (picks locked at kick-off by a database trigger, points per pick, "You vs the model", late grading, club Elo tested on the 2025/26 season), bootstrap confidence intervals in the model report, and a demo mode that serves outside data only from a snapshot in a separate Supabase project.
 
 Severity: **High** = can lose or corrupt data or break a security promise; **Medium** = real bug or risk under realistic conditions; **Low** = minor bug, hygiene or future risk. Each finding was checked against the code; none of them was reproduced against a live Supabase project.
 
@@ -1150,6 +1174,8 @@ Done well: service-role key only on the server; admin rights only from `app_meta
 | O4 | Info | The older `PROJECT_AUDIT_AND_PROGRESS_REPORT.md` (17 Nov) describes a baseline-only model and several features as missing; it is now out of date and git-ignored. | Archive it or replace it with this report. |
 
 ### 14.6 Dependencies
+
+**Update, 12 December 2026:** `npm audit fix`, `vite` 8.4.2 and `react-router-dom` 7.18.7 fixed the four rows below. Three findings remain, all in Vitest's `tinypool` (test runner only, never shipped): the fix needs Vitest 5, a breaking upgrade that was not made. Root `npm audit`: 0.
 
 `npm audit` in `frontend/` (5 December 2026):
 
