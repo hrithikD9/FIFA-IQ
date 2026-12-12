@@ -21,6 +21,8 @@ from typing import Any, Awaitable, Callable, Protocol
 
 from starlette.concurrency import run_in_threadpool
 
+from app.core.demo import demo_mode
+from app.services.providers import NotInDemoSnapshot
 from app.services.table_guard import TableGuard
 
 logger = logging.getLogger(__name__)
@@ -133,7 +135,7 @@ class ApiCache:
             entry = await run_in_threadpool(self._store.get, key)
             if entry is not None:
                 self._remember(key, entry)
-        if entry is not None and entry.is_fresh:
+        if entry is not None and (entry.is_fresh or demo_mode()):
             return CacheResult(entry.payload, entry.fetched_at, stale=False)
         return None
 
@@ -152,6 +154,11 @@ class ApiCache:
         ttl: TtlSpec,
         fetcher: Callable[[], Awaitable[Any]],
     ) -> CacheResult:
+        if demo_mode():  # the snapshot only, however old; never the provider
+            snapshot = await self.peek(key)
+            if snapshot is None:
+                raise NotInDemoSnapshot()
+            return snapshot
         entry = self._memory.get(key)
         if entry and entry.is_fresh:
             return CacheResult(entry.payload, entry.fetched_at, stale=False)

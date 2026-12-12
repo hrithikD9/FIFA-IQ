@@ -34,6 +34,7 @@ from typing import Any, Iterable
 
 from starlette.concurrency import run_in_threadpool
 
+from app.core.demo import demo_mode
 from app.database import supabase
 from app.routers.history import world_cup_summary
 from app.services.football import CATALOG_LEAGUES, FootballService
@@ -41,7 +42,7 @@ from app.services import league
 from app.services.grading import grade
 from app.services.on_this_day import _matches_by_day
 from app.services.predictor import refresh_model_data
-from app.services.providers import ProviderError
+from app.services.providers import NotInDemoSnapshot, ProviderError
 
 logger = logging.getLogger(__name__)
 
@@ -403,6 +404,8 @@ class Notifier:
 
     @staticmethod
     def _download_intl() -> str:
+        if demo_mode():  # frozen data: no results download, no model data refresh
+            raise NotInDemoSnapshot()
         url = os.getenv("NOTIFIER_INTL_URL", INTL_URL)
         with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310 (fixed https URL)
             return resp.read().decode("utf-8")

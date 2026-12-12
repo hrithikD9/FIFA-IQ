@@ -16,7 +16,8 @@ from urllib.parse import unquote, urlsplit
 import httpx
 
 from app.services.api_cache import ApiCache, ttl_seconds
-from app.services.providers import ProviderError
+from app.core.demo import demo_mode
+from app.services.providers import NotInDemoSnapshot, ProviderError
 
 logger = logging.getLogger(__name__)
 
@@ -152,6 +153,8 @@ def parse_batch(body: dict[str, Any], requested: list[str]) -> dict[str, dict[st
 
 async def fetch_wikipedia(titles: list[str]) -> dict[str, dict[str, Any]]:
     """Summaries and pictures for the titles, in batches. Raises ProviderError if Wikipedia fails."""
+    if demo_mode():
+        raise NotInDemoSnapshot()
     out: dict[str, dict[str, Any]] = {}
     async with httpx.AsyncClient(timeout=20.0, headers={"User-Agent": USER_AGENT}) as client:
         for i in range(0, len(titles), BATCH):

@@ -24,6 +24,7 @@ from typing import Any, Callable
 import httpx
 from starlette.concurrency import run_in_threadpool
 
+from app.core.demo import demo_mode
 from app.services.table_guard import TableGuard
 
 logger = logging.getLogger(__name__)
@@ -54,6 +55,13 @@ class ProviderNotFound(ProviderError):
 class ProviderForbidden(ProviderError):
     status_code = 403
     public_message = "This data is not available on the current football data plan."
+
+
+class NotInDemoSnapshot(ProviderError):
+    """Demo mode: the data isn't in the snapshot, and providers are never called."""
+
+    status_code = 503
+    public_message = "This data isn't in the demo snapshot."
 
 
 class SlidingWindowLimiter:
@@ -153,6 +161,8 @@ class BaseProvider:
             logger.debug("Request log write failed", exc_info=True)
 
     async def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
+        if demo_mode():
+            raise NotInDemoSnapshot()
         headers = self._headers()
         if self._limiter is not None:
             try:

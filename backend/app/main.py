@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.demo import demo_mode
 from app.routers import admin, follows, football, history, home, league, notifications, predictions, teams
 from app.services.football import close_football_service, get_football_service
 from app.services.notifier import notifier_enabled, notifier_loop
@@ -85,3 +86,9 @@ app.include_router(league.router, prefix="/api/v1/league", tags=["League"])
 def root() -> dict[str, str]:
     """Health check endpoint for the FIFA-IQ backend."""
     return {"status": "ok", "message": "FIFA-IQ backend is running"}
+
+
+@app.get("/api/v1/status", tags=["Status"])
+def app_status() -> dict[str, bool]:
+    """Public: whether the app is serving the frozen demo snapshot (DEMO_MODE=1)."""
+    return {"demo": demo_mode()}

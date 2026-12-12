@@ -17,6 +17,7 @@ import os
 from datetime import date, timedelta
 from typing import Any, Awaitable, Callable
 
+from app.core.demo import demo_mode
 from app.services.football import FEATURED_TEAM_ID, FootballService
 from app.services.highlights import home_highlights
 from app.services.providers import ProviderError
@@ -72,4 +73,5 @@ async def warmup_loop(svc: FootballService) -> None:
 
 
 def warmup_enabled() -> bool:
-    return os.getenv("FOOTBALL_WARMUP", "1").lower() not in ("0", "false", "no")
+    """Off in demo mode: the snapshot is all there is."""
+    return not demo_mode() and os.getenv("FOOTBALL_WARMUP", "1").lower() not in ("0", "false", "no")
