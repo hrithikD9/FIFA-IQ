@@ -14,6 +14,8 @@ for f in supabase_schema supabase_football_api supabase_predictions_grading supa
          supabase_admin_stats supabase_league supabase_league_fairness; do
     run "$backend/$f.sql"
 done
+# Demo-only seed functions: applied here only so test_demo_seed.sql can test them.
+run "$backend/demo/supabase_demo_seed.sql"
 for t in "$here"/test_*.sql; do
     run "$t"
 done
