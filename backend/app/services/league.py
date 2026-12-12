@@ -23,7 +23,7 @@ from typing import Any, Awaitable, Callable, Iterable
 
 from app.database import supabase
 from app.ml.club_elo import ClubElo, ClubMatch, likely_score
-from app.services.grading import OUTCOMES, grade, predicted_outcome
+from app.services.grading import OUTCOMES, grade, predicted_outcome, split_percents
 from app.services.predictor import UnsupportedTeamError, get_predictor
 from app.services.providers import ProviderError
 
@@ -187,7 +187,8 @@ def _club_explanation(elo: ClubElo, home: dict[str, Any], away: dict[str, Any], 
     fav, dog = (home, away) if home_first else (away, home)
     rating = f"{_team_name(fav)} are rated {round(elo.rating(fav['id']))} on club Elo against {round(elo.rating(dog['id']))}"
     venue = ", plus home advantage" if home_first else ", despite playing away"
-    return f"{rating}{venue}: {round(max(probs[0], probs[2]) * 100)}% to win, {round(probs[1] * 100)}% for a draw."
+    shown = split_percents(*probs)
+    return f"{rating}{venue}: {shown[0] if home_first else shown[2]}% to win, {shown[1]}% for a draw."
 
 
 def _fixture_columns(match: dict[str, Any]) -> dict[str, Any]:

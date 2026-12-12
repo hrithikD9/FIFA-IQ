@@ -14,6 +14,19 @@ OUTCOMES = ("home", "draw", "away")
 UNIFORM_BRIER = round(2 / 3, 4)
 
 
+def split_percents(home: float, draw: float, away: float) -> tuple[int, int, int]:
+    """Whole percentages that add up to exactly 100 (largest remainder), as the UI shows them."""
+    values = (home or 0.0, draw or 0.0, away or 0.0)
+    total = sum(values)
+    if total <= 0:
+        return (0, 0, 0)
+    exact = [v / total * 100 for v in values]
+    shown = [int(e) for e in exact]
+    for i in sorted(range(3), key=lambda i: shown[i] - exact[i])[: 100 - sum(shown)]:
+        shown[i] += 1
+    return (shown[0], shown[1], shown[2])
+
+
 def predicted_outcome(home: float, draw: float, away: float) -> str:
     probs = {"home": home, "draw": draw, "away": away}
     return max(OUTCOMES, key=lambda o: probs[o])

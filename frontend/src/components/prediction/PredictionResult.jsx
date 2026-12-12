@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Check, CheckCircle2, FlaskConical, Lightbulb, MapPin, Save, Scale, Trophy } from 'lucide-react'
 import { Button, Card, CrestBadge, Pill } from '../football/ui'
 import { useCountUp } from '../../hooks/useCountUp'
+import { splitPercents } from '../../utils/football'
 
 const TONES = {
     home: { text: 'text-fi-accent-light', bar: 'bg-fi-accent', ring: 'ring-fi-accent/60', glow: 'from-fi-accent/15' },
@@ -21,12 +22,12 @@ const verdictFor = (sorted) => {
 const fairOdds = (p) => (p > 0 ? (1 / p).toFixed(2) : '—')
 
 /** Count-up percentage; screen readers get the final value. */
-const AnimatedPercent = ({ value, className }) => {
-    const shown = useCountUp(Math.round(value * 100))
+const AnimatedPercent = ({ percent, className }) => {
+    const shown = useCountUp(percent)
     return (
         <span className={className}>
             <span aria-hidden="true">{Math.round(shown)}</span>
-            <span className="sr-only">{Math.round(value * 100)}</span>%
+            <span className="sr-only">{percent}</span>%
         </span>
     )
 }
@@ -56,7 +57,7 @@ const TeamSide = ({ name, badge, role, align }) => (
     </div>
 )
 
-const OutcomeTile = ({ outcome, label, shortLabel, value, likely, delay }) => {
+const OutcomeTile = ({ outcome, label, shortLabel, value, percent, likely, delay }) => {
     const tone = TONES[outcome]
     return (
         <div
@@ -77,7 +78,7 @@ const OutcomeTile = ({ outcome, label, shortLabel, value, likely, delay }) => {
                     </Pill>
                 )}
             </div>
-            <AnimatedPercent value={value} className={`relative font-display text-4xl font-bold tabular-nums sm:text-5xl ${tone.text}`} />
+            <AnimatedPercent percent={percent} className={`relative font-display text-4xl font-bold tabular-nums sm:text-5xl ${tone.text}`} />
             <div className="relative h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
                 <GrowBar value={value} className={tone.bar} />
             </div>
@@ -159,8 +160,10 @@ const Factors = ({ result }) => {
 
 const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
     const probs = { home: result.win_prob_home, draw: result.draw_prob, away: result.win_prob_away }
+    const [homePct, drawPct, awayPct] = splitPercents(probs.home, probs.draw, probs.away)
+    const percents = { home: homePct, draw: drawPct, away: awayPct }
     const sorted = Object.entries(probs).sort((a, b) => b[1] - a[1])
-    const [likely, likelyValue] = sorted[0]
+    const [likely] = sorted[0]
     const verdict = verdictFor(sorted)
     const likelyText = likely === 'draw' ? 'A draw' : `${likely === 'home' ? result.home_team : result.away_team} win`
     const model = result.model
@@ -203,9 +206,9 @@ const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 sm:gap-4">
-                    <OutcomeTile outcome="home" label={`${result.home_team} win`} shortLabel={result.home_team} value={probs.home} likely={likely === 'home'} delay={120} />
-                    <OutcomeTile outcome="draw" label="Draw" value={probs.draw} likely={likely === 'draw'} delay={180} />
-                    <OutcomeTile outcome="away" label={`${result.away_team} win`} shortLabel={result.away_team} value={probs.away} likely={likely === 'away'} delay={240} />
+                    <OutcomeTile outcome="home" label={`${result.home_team} win`} shortLabel={result.home_team} value={probs.home} percent={homePct} likely={likely === 'home'} delay={120} />
+                    <OutcomeTile outcome="draw" label="Draw" value={probs.draw} percent={drawPct} likely={likely === 'draw'} delay={180} />
+                    <OutcomeTile outcome="away" label={`${result.away_team} win`} shortLabel={result.away_team} value={probs.away} percent={awayPct} likely={likely === 'away'} delay={240} />
                 </div>
 
                 {/* At-a-glance split of the three outcomes. */}
@@ -213,7 +216,7 @@ const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
                     className="fi-rise flex h-2.5 gap-0.5 overflow-hidden rounded-full"
                     style={{ animationDelay: '300ms' }}
                     role="img"
-                    aria-label={`${result.home_team} ${Math.round(probs.home * 100)}%, draw ${Math.round(probs.draw * 100)}%, ${result.away_team} ${Math.round(probs.away * 100)}%`}
+                    aria-label={`${result.home_team} ${homePct}%, draw ${drawPct}%, ${result.away_team} ${awayPct}%`}
                 >
                     {['home', 'draw', 'away'].map((o) => (
                         <span key={o} className="h-full" style={{ width: `${probs[o] * 100}%` }}>
@@ -233,7 +236,7 @@ const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
                                 <Pill tone={verdict.tone}>{verdict.label}</Pill>
                             </div>
                             <p className="mt-1 text-[13px] text-fi-muted">
-                                {Math.round(likelyValue * 100)}% vs {Math.round(sorted[1][1] * 100)}% for the next outcome. {verdict.text}
+                                {percents[likely]}% vs {percents[sorted[1][0]]}% for the next outcome. {verdict.text}
                             </p>
                         </div>
                     </div>

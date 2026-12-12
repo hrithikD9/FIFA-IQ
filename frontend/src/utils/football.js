@@ -139,6 +139,25 @@ export const timeAgo = (iso, now = new Date()) => {
 /** 0.4234 -> "42%" */
 export const pct0 = (p) => `${Math.round((Number(p) || 0) * 100)}%`
 
+/**
+ * Whole percentages of a home / draw / away split that add up to exactly 100
+ * (largest remainder: floor each, then give the missing points to the largest
+ * remainders). 0.8155 / 0.1365 / 0.048 -> [81, 14, 5], not 82 / 14 / 5.
+ */
+export const splitPercents = (...probs) => {
+    const values = probs.map((p) => Number(p) || 0)
+    const total = values.reduce((a, b) => a + b, 0)
+    if (total <= 0) return values.map(() => 0)
+    const exact = values.map((v) => (v / total) * 100)
+    const shown = exact.map(Math.floor)
+    const order = exact.map((v, i) => i).sort((a, b) => exact[b] - shown[b] - (exact[a] - shown[a]))
+    const missing = 100 - shown.reduce((a, b) => a + b, 0)
+    order.slice(0, missing).forEach((i) => {
+        shown[i] += 1
+    })
+    return shown
+}
+
 // Competition code -> prediction match type (see backend MatchType).
 export const COMPETITION_MATCH_TYPES = { WC: 'world_cup', EC: 'tournament' }
 

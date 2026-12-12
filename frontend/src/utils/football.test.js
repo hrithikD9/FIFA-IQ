@@ -5,6 +5,7 @@ import {
     initials,
     ordinal,
     pct0,
+    splitPercents,
     predictionState,
     prettyStage,
     resultFor,
@@ -111,5 +112,26 @@ describe('predictionState', () => {
         })
         expect(predictionState({ ...m, is_international: false }).neutral).toBe(false)
         expect(predictionState({ ...m, competition: { code: 'WC', name: 'FIFA World Cup' } }).matchType).toBe('world_cup')
+    })
+})
+
+describe('splitPercents', () => {
+    it('makes the three shown percentages add up to exactly 100', () => {
+        // Rounded one by one these are 82 / 14 / 5 = 101.
+        expect(splitPercents(0.8155, 0.1365, 0.048)).toEqual([81, 14, 5])
+        // ... and these 33 / 33 / 33 = 99.
+        expect(splitPercents(1 / 3, 1 / 3, 1 / 3)).toEqual([34, 33, 33])
+        for (let i = 0; i < 500; i += 1) {
+            const a = Math.random()
+            const b = Math.random() * (1 - a)
+            const parts = splitPercents(a, b, 1 - a - b)
+            expect(parts.reduce((x, y) => x + y, 0)).toBe(100)
+            parts.forEach((v, k) => expect(Math.abs(v - [a, b, 1 - a - b][k] * 100)).toBeLessThan(1))
+        }
+    })
+
+    it('keeps exact values and handles missing ones', () => {
+        expect(splitPercents(0.5, 0.25, 0.25)).toEqual([50, 25, 25])
+        expect(splitPercents(undefined, undefined, undefined)).toEqual([0, 0, 0])
     })
 })

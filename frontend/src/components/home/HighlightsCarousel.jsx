@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Flame, Goal, Sparkles, Star } from 'lucide-react'
 import ProbabilitySplit from '../football/ProbabilitySplit'
 import { Card, CrestBadge, FormChips, Inset, Pill, PlayerAvatar, Skeleton } from '../football/ui'
-import { formatKickoff, formatMatchDate, ordinal, pct0, playerPath } from '../../utils/football'
+import { formatKickoff, formatMatchDate, ordinal, playerPath, splitPercents } from '../../utils/football'
 
 const SLIDE_MS = 3000
 const LEAGUE_NAMES = { PD: 'La Liga', PL: 'Premier League', BL1: 'Bundesliga', SA: 'Serie A', FL1: 'Ligue 1' }
@@ -51,12 +51,12 @@ const ModelCheckSlide = ({ ex }) => {
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
                 {[
-                    [pct0(p.home), ex.home_team, 'text-fi-accent-light'],
-                    [pct0(p.draw), 'Draw', 'text-fi-text'],
-                    [pct0(p.away), ex.away_team, 'text-fi-opp'],
-                ].map(([v, label, tone]) => (
+                    [ex.home_team, 'text-fi-accent-light'],
+                    ['Draw', 'text-fi-text'],
+                    [ex.away_team, 'text-fi-opp'],
+                ].map(([label, tone], i) => (
                     <Inset key={label} className="px-2 py-3">
-                        <p className={`font-display text-2xl font-bold ${tone}`}>{v}</p>
+                        <p className={`font-display text-2xl font-bold ${tone}`}>{splitPercents(p.home, p.draw, p.away)[i]}%</p>
                         <p className="truncate text-xs text-fi-muted">{label}</p>
                     </Inset>
                 ))}

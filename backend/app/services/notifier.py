@@ -39,7 +39,7 @@ from app.database import supabase
 from app.routers.history import world_cup_summary
 from app.services.football import CATALOG_LEAGUES, FootballService
 from app.services import league
-from app.services.grading import grade
+from app.services.grading import OUTCOMES, grade, split_percents
 from app.services.on_this_day import _matches_by_day
 from app.services.predictor import refresh_model_data
 from app.services.providers import NotInDemoSnapshot, ProviderError
@@ -230,11 +230,11 @@ def prediction_events(predictions: list[dict[str, Any]], matches: dict[int, dict
         if g["status"] != "graded":
             continue
         h, a = _name(m.get("home_team")), _name(m.get("away_team"))
-        probs = {"home": p["win_prob_home"], "draw": p["draw_prob"], "away": p["win_prob_away"]}
+        shown = dict(zip(OUTCOMES, split_percents(p["win_prob_home"], p["draw_prob"], p["win_prob_away"])))
         label = {"home": f"{h} to win", "draw": "a draw", "away": f"{a} to win"}
         verdict = "Correct" if g["correct"] else "Missed"
         body = (
-            f"{verdict}: you favoured {label[g['predicted']]} ({round(probs[g['predicted']] * 100)}%)."
+            f"{verdict}: you favoured {label[g['predicted']]} ({shown[g['predicted']]}%)."
             f" Brier score {g['brier']:.2f} (lower is better)."
         )
         events.append(

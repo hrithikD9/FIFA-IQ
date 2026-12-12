@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Lock, Sparkles } from 'lucide-react'
 import { Button, Card, CrestBadge, Inset, Pill, Segmented } from '../football/ui'
-import { formatKickoff, formatMatchDate } from '../../utils/football'
+import { formatKickoff, formatMatchDate, splitPercents } from '../../utils/football'
 import { pickLabel, teamName } from './labels'
 
 const outcomeOf = (home, away) => (home > away ? 'home' : home < away ? 'away' : 'draw')
@@ -121,8 +121,9 @@ const PickCard = ({ fixture, onSave, now }) => {
                                 </span>
                             </p>
                             <p className="text-xs text-fi-muted">
-                                Home {Math.round(model.probabilities.home * 100)}% · Draw {Math.round(model.probabilities.draw * 100)}% · Away{' '}
-                                {Math.round(model.probabilities.away * 100)}%
+                                {(([h, d, a]) => `Home ${h}% · Draw ${d}% · Away ${a}%`)(
+                                    splitPercents(model.probabilities.home, model.probabilities.draw, model.probabilities.away),
+                                )}
                             </p>
                             <p className="text-sm leading-relaxed text-fi-text">{model.explanation}</p>
                         </>
