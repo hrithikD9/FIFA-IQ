@@ -19,7 +19,7 @@ def _normalize_team_payload(payload: Any) -> Team:
     return Team.model_validate(payload)
 
 
-@router.get("/", response_model=list[Team], status_code=status.HTTP_200_OK)
+@router.get("/", response_model=list[Team], status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
 def get_all_teams() -> list[Team]:
     """Fetch all teams from Supabase."""
     try:
@@ -60,7 +60,7 @@ async def catalog_squad(team_id: int, svc: FootballService = Depends(get_footbal
         raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc
 
 
-@router.get("/{team_id}", response_model=Team, status_code=status.HTTP_200_OK)
+@router.get("/{team_id}", response_model=Team, status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
 def get_team_by_id(team_id: int) -> Team:
     """Fetch a single team by ID from Supabase."""
     try:

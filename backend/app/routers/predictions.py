@@ -55,7 +55,7 @@ def _validate_prediction(payload: dict[str, Any]) -> Prediction:
     return Prediction.model_validate(payload)
 
 
-@router.get("/", response_model=list[Prediction], status_code=status.HTTP_200_OK)
+@router.get("/", response_model=list[Prediction], status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
 def get_all_predictions(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> list[Prediction]:

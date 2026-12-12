@@ -67,7 +67,7 @@ class AdminTelemetry(BaseModel):
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
-@router.get("/teams", response_model=list[Team], status_code=status.HTTP_200_OK)
+@router.get("/teams", response_model=list[Team], status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
 def list_all_teams(admin: dict[str, Any] = Depends(verify_admin_user)) -> list[Team]:
     """Return all national teams and their metrics (admin only)."""
     try:
@@ -83,7 +83,7 @@ def list_all_teams(admin: dict[str, Any] = Depends(verify_admin_user)) -> list[T
         ) from exc
 
 
-@router.put("/teams/{team_id}", response_model=Team, status_code=status.HTTP_200_OK)
+@router.put("/teams/{team_id}", response_model=Team, status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
 def update_team_metrics(
     team_id: int,
     payload: TeamMetricsUpdate,
@@ -128,7 +128,7 @@ def update_team_metrics(
         ) from exc
 
 
-@router.get("/telemetry", response_model=AdminTelemetry, status_code=status.HTTP_200_OK)
+@router.get("/telemetry", response_model=AdminTelemetry, status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
 def get_admin_telemetry(admin: dict[str, Any] = Depends(verify_admin_user)) -> AdminTelemetry:
     """Return total prediction counts and recent system activity (admin only)."""
     try:

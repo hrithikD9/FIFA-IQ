@@ -82,7 +82,7 @@ app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["
 app.include_router(league.router, prefix="/api/v1/league", tags=["League"])
 
 
-@app.get("/")
+@app.get("/", tags=["Legacy (deprecated)"], deprecated=True)
 def root() -> dict[str, str]:
     """Health check endpoint for the FIFA-IQ backend."""
     return {"status": "ok", "message": "FIFA-IQ backend is running"}
