@@ -4,6 +4,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import LastRoundTable from './LastRoundTable'
+import HeadToHead from './HeadToHead'
 import Leaderboard from './Leaderboard'
 import PickCard from './PickCard'
 
@@ -62,25 +63,46 @@ describe('PickCard', () => {
 })
 
 describe('Leaderboard', () => {
-    const entry = (name, points, extra = {}) => ({
-        name, points, rank: 1, round_points: 0, exact: 0, correct: 0, graded: 0, picks: 3, is_you: false, is_model: false, ...extra,
+    const entry = (name, ppp, extra = {}) => ({
+        name, points_per_pick: ppp, points: 10, rank: 1, round_points: 0, exact: 0, correct: 0, graded: 10, picks: 10,
+        is_you: false, is_model: false, ...extra,
     })
 
-    it('highlights you and the FIFA-IQ model', () => {
+    it('ranks by points per pick and highlights you and the FIFA-IQ model', () => {
         render(
             <Leaderboard
-                entries={[entry('FIFA-IQ model', 9, { is_model: true }), entry('Ana', 7, { is_you: true, rank: 2 }), entry('Fan 1a2b', 1, { rank: 3 })]}
+                ranked={[entry('Ana', 1.2, { is_you: true }), entry('FIFA-IQ model', 0.9, { is_model: true, rank: 2, points: 40, picks: 44 })]}
+                unranked={[entry('Fan 1a2b', 1.5, { rank: null, graded: 2, picks: 2, points: 3 })]}
             />,
         )
-        const rows = screen.getAllByRole('row').slice(1)
-        expect(rows.map((r) => within(r).getAllByRole('cell')[1].textContent)).toEqual(['FIFA-IQ modelAI', 'AnaYou', 'Fan 1a2b'])
+        const ranked = screen.getByRole('table', { name: 'Ranked players' })
+        const rows = within(ranked).getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell').map((c) => c.textContent))
+        expect(rows).toEqual([
+            ['1', 'AnaYou', '1.20', '10', '0', '10'],
+            ['2', 'FIFA-IQ modelModel', '0.90', '40', '0', '44'],
+        ])
         expect(screen.getByTestId('row-you').className).toMatch(/bg-fi-accent/)
         expect(screen.getByTestId('row-model').className).toMatch(/bg-fi-opp/)
+        const waiting = screen.getByRole('table', { name: 'Not ranked yet' })
+        expect(within(waiting).getByText('Fan 1a2b')).toBeTruthy()
+        expect(screen.getByText(/after 10 graded picks/)).toBeTruthy()
     })
 
     it('invites the first pick when empty', () => {
-        render(<Leaderboard entries={[]} />)
+        render(<Leaderboard ranked={[]} unranked={[]} />)
         expect(screen.getByText('No picks yet')).toBeTruthy()
+    })
+})
+
+describe('HeadToHead', () => {
+    it('compares points only on your matches', () => {
+        render(<HeadToHead duel={{ matches: 12, you: 14, model: 11 }} />)
+        expect(screen.getByText(/on the 12 matches you picked: you 14 points, the model 11/)).toBeTruthy()
+    })
+
+    it('waits for a graded pick', () => {
+        render(<HeadToHead duel={{ matches: 0, you: 0, model: 0 }} />)
+        expect(screen.getByText(/appears once one of your picks is graded/)).toBeTruthy()
     })
 })
 

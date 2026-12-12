@@ -2,7 +2,8 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import LastRoundTable from '../components/league/LastRoundTable'
 import Leaderboard from '../components/league/Leaderboard'
-import { pickLabel } from '../components/league/labels'
+import HeadToHead from '../components/league/HeadToHead'
+import { CLUB_MODEL_TESTED, pickLabel } from '../components/league/labels'
 import PickCard from '../components/league/PickCard'
 import { Card, EmptyState, ErrorState, Pill, SectionHeader, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
@@ -22,6 +23,7 @@ const League = () => {
         await saveLeaguePick(pick)
         fixtures.reload()
         board.reload()
+        me.reload()
     }
 
     return (
@@ -37,6 +39,7 @@ const League = () => {
                     </Link>{' '}
                     for internationals.
                 </p>
+                <p className="mt-2 text-xs text-fi-muted">{CLUB_MODEL_TESTED}</p>
             </header>
 
             <section className="flex flex-col gap-4" aria-label="Next match">
@@ -77,13 +80,17 @@ const League = () => {
             </section>
 
             <section className="flex flex-col gap-4" aria-label="Leaderboard">
-                <SectionHeader title="Leaderboard" subtitle={board.data ? `Season since ${board.data.season_start}` : null} />
+                <SectionHeader
+                    title="Leaderboard"
+                    subtitle={board.data ? `Season since ${board.data.season_start} · ranked by points per graded pick` : null}
+                />
+                {me.data && <HeadToHead duel={me.data.head_to_head} />}
                 {board.error ? (
                     <ErrorState error={board.error} onRetry={board.reload} />
                 ) : board.loading && !board.data ? (
                     <Skeleton className="h-60" />
                 ) : (
-                    <Leaderboard entries={board.data?.entries} />
+                    <Leaderboard ranked={board.data?.ranked} unranked={board.data?.unranked} minGraded={board.data?.min_graded} />
                 )}
             </section>
 
