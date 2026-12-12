@@ -138,4 +138,31 @@ describe('Scorecard', () => {
         expect(await screen.findByText(/for this match aren’t available yet/)).toBeTruthy()
         expect(screen.getByText(/match statistics/)).toBeTruthy()
     })
+
+    it('explains that club matches are not predicted', async () => {
+        fetchMatch.mockResolvedValueOnce({
+            match: {
+                id: 7,
+                status: 'scheduled',
+                utc_date: '2026-12-13T20:00:00Z',
+                competition: { code: 'PD', name: 'Primera Division', is_international: false },
+                is_international: false,
+                home_team: { id: 81, name: 'FC Barcelona', short_name: 'Barça', tla: 'FCB' },
+                away_team: { id: 559, name: 'Sevilla FC', short_name: 'Sevilla', tla: 'SEV' },
+                score: { home: null, away: null, winner: null },
+            },
+            head_to_head: { summary: { matches: 0 }, matches: [] },
+            meta: {},
+        })
+        renderScorecard()
+        expect(await screen.findByText(/picks club matches with a simpler club Elo rating/)).toBeTruthy()
+        expect(screen.getByRole('link', { name: 'Match predictions' }).getAttribute('href')).toBe('/predict')
+        expect(screen.getByRole('link', { name: 'Fan vs AI League' }).getAttribute('href')).toBe('/league')
+    })
+
+    it('shows no club note on an international match', async () => {
+        renderScorecard()
+        expect(await screen.findByText('Won on penalties')).toBeTruthy()
+        expect(screen.queryByText(/picks club matches with a simpler club Elo rating/)).toBeNull()
+    })
 })

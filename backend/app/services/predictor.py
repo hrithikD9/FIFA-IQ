@@ -123,3 +123,19 @@ def get_predictor() -> Predictor:
         else:
             _predictor = BaselinePredictor()
     return _predictor
+
+
+def refresh_model_data(text: str) -> str | None:
+    """Serve the deep-learning model with a newer results dataset (no retraining).
+
+    Returns the new last match date, or None when the baseline is active. Raises
+    ValueError (nothing changed) if the dataset is rejected.
+    """
+    global _predictor
+    if not hasattr(get_predictor(), "engine"):
+        return None
+    from app.ml.dl_predictor import refresh_data
+
+    fresh = refresh_data(text)
+    _predictor = fresh
+    return fresh.engine.last_day.isoformat()

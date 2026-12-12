@@ -18,7 +18,8 @@ from typing import Any
 
 import httpx
 
-from app.services.providers import ProviderError
+from app.core.demo import demo_mode
+from app.services.providers import NotInDemoSnapshot, ProviderError
 
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 USER_AGENT = "FIFA-IQ/1.0 (university project)"
@@ -82,6 +83,8 @@ def parse_pages(body: dict[str, Any], requested: list[str]) -> dict[str, dict[st
 
 async def fetch_pages(titles: list[str]) -> dict[str, dict[str, Any]]:
     """Description and free thumbnail for each title. Raises ProviderError if Wikipedia fails."""
+    if demo_mode():
+        raise NotInDemoSnapshot()
     out: dict[str, dict[str, Any]] = {}
     async with httpx.AsyncClient(timeout=20.0, headers={"User-Agent": USER_AGENT}) as client:
         for i in range(0, len(titles), BATCH):
@@ -148,7 +151,7 @@ async def wikipedia_photos(players: list[dict[str, Any]]) -> dict[str, str | Non
         # Last resort for names the provider spells differently ("Pablo Gavira" is
         # "Gavi"): a search, only when we can check the birth year.
         searchable = [p for p in unresolved if birth_year(p)][:SEARCH_LIMIT]
-        if searchable:
+        if searchable and not demo_mode():
             async with httpx.AsyncClient(timeout=20.0, headers={"User-Agent": USER_AGENT}) as client:
                 for p in searchable:
                     try:

@@ -5,6 +5,7 @@ import {
     initials,
     ordinal,
     pct0,
+    splitPercents,
     predictionState,
     prettyStage,
     resultFor,
@@ -111,5 +112,53 @@ describe('predictionState', () => {
         })
         expect(predictionState({ ...m, is_international: false }).neutral).toBe(false)
         expect(predictionState({ ...m, competition: { code: 'WC', name: 'FIFA World Cup' } }).matchType).toBe('world_cup')
+    })
+
+    it('gives a World Cup host home advantage, and keeps every other international neutral', () => {
+        const wc = (home, away, utcDate = '2026-06-12T19:00:00Z') => ({
+            id: 1,
+            is_international: true,
+            utc_date: utcDate,
+            competition: { code: 'WC', name: 'FIFA World Cup' },
+            home_team: home,
+            away_team: away,
+        })
+        const usa = { name: 'United States', short_name: 'USA' }
+        const mexico = { name: 'Mexico' }
+        const canada = { name: 'Canada' }
+        const paraguay = { name: 'Paraguay' }
+        expect(predictionState(wc(usa, paraguay)).neutral).toBe(false)
+        expect(predictionState(wc({ name: 'USA' }, paraguay)).neutral).toBe(false)
+        expect(predictionState(wc(mexico, { name: 'South Africa' })).neutral).toBe(false)
+        expect(predictionState(wc(canada, paraguay)).neutral).toBe(false)
+        // Neither side hosts, both do, or only the listed away side does (the model can
+        // only give the listed home side the advantage): neutral, which the user can change.
+        expect(predictionState(wc({ name: 'Spain' }, paraguay)).neutral).toBe(true)
+        expect(predictionState(wc(usa, mexico)).neutral).toBe(true)
+        expect(predictionState(wc(paraguay, usa)).neutral).toBe(true)
+        // Hosts only for their own tournament.
+        expect(predictionState(wc(usa, paraguay, '2030-06-12T19:00:00Z')).neutral).toBe(true)
+        expect(predictionState({ ...wc(usa, paraguay), competition: { code: 'EC', name: 'European Championship' } }).neutral).toBe(true)
+    })
+})
+
+describe('splitPercents', () => {
+    it('makes the three shown percentages add up to exactly 100', () => {
+        // Rounded one by one these are 82 / 14 / 5 = 101.
+        expect(splitPercents(0.8155, 0.1365, 0.048)).toEqual([81, 14, 5])
+        // ... and these 33 / 33 / 33 = 99.
+        expect(splitPercents(1 / 3, 1 / 3, 1 / 3)).toEqual([34, 33, 33])
+        for (let i = 0; i < 500; i += 1) {
+            const a = Math.random()
+            const b = Math.random() * (1 - a)
+            const parts = splitPercents(a, b, 1 - a - b)
+            expect(parts.reduce((x, y) => x + y, 0)).toBe(100)
+            parts.forEach((v, k) => expect(Math.abs(v - [a, b, 1 - a - b][k] * 100)).toBeLessThan(1))
+        }
+    })
+
+    it('keeps exact values and handles missing ones', () => {
+        expect(splitPercents(0.5, 0.25, 0.25)).toEqual([50, 25, 25])
+        expect(splitPercents(undefined, undefined, undefined)).toEqual([0, 0, 0])
     })
 })

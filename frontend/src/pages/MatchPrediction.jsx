@@ -36,7 +36,7 @@ const LazyModelCheck = () => {
     )
 }
 
-const ModelBadge = ({ model }) =>
+export const ModelBadge = ({ model, dataUpTo }) =>
     model ? (
         <Card className="flex max-w-sm flex-col gap-1.5 p-4">
             <div className="flex items-center gap-2">
@@ -45,6 +45,10 @@ const ModelBadge = ({ model }) =>
                 <Pill tone={model.kind === 'baseline' ? 'momentum' : 'win'}>{model.version}</Pill>
             </div>
             <p className="text-xs leading-relaxed text-fi-muted">{model.description}</p>
+            {dataUpTo ? (
+                // Noon UTC keeps the calendar date the same in every time zone.
+                <p className="text-xs text-fi-muted">Model data up to {formatLongDate(`${dataUpTo}T12:00:00Z`)}</p>
+            ) : null}
         </Card>
     ) : null
 
@@ -151,7 +155,7 @@ const MatchPrediction = () => {
                         predicted.
                     </p>
                 </div>
-                <ModelBadge model={modelQuery.data?.model} />
+                <ModelBadge model={modelQuery.data?.model} dataUpTo={modelQuery.data?.data_up_to} />
             </header>
 
             {modelQuery.error ? (

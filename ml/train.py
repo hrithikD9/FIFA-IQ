@@ -1,6 +1,7 @@
 """Train the FIFA-IQ deep-learning match outcome model (international matches).
 
     cd ml && venv/bin/python train.py
+    cd ml && venv/bin/python train.py --report-only   # rewrite the reports from the saved model, no retraining
 
 Data:  backend/app/ml/data/results.csv (international results since 1872).
 Split: train 1994-2022 | validation 2023 -> World Cup 2026 start (early stopping)
@@ -28,6 +29,7 @@ from torch import nn
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
+from app.ml.evaluation import BOOTSTRAP_SAMPLES, bootstrap_ci  # noqa: E402
 from app.ml.features import FEATURE_NAMES, FeatureEngine, Match, load_matches  # noqa: E402
 
 DATA = ROOT / "backend/app/ml/data/results.csv"
@@ -159,7 +161,28 @@ def predict_matches(model: nn.Module, engine: FeatureEngine, matches: list[Match
     return probs
 
 
-def main() -> None:
+def load_saved_mlp(n_in: int) -> tuple[nn.Module, np.ndarray, np.ndarray]:
+    """The served model (artifacts/model.npz) as a PyTorch module, with its feature normalisation."""
+    arrays = np.load(ARTIFACTS / "model.npz")
+    mlp = MLP(n_in)
+    for i, layer in enumerate(m for m in mlp.net if isinstance(m, nn.Linear)):
+        layer.weight.data = torch.from_numpy(arrays[f"W{i}"])
+        layer.bias.data = torch.from_numpy(arrays[f"b{i}"])
+    mlp.eval()
+    return mlp, arrays["mean"], arrays["std"]
+
+
+def headline(metrics_by_split: dict) -> dict:
+    """Metrics without calibration / intervals, as stored in meta.json."""
+    return {k: {m: {kk: vv for kk, vv in v.items() if kk not in ("calibration", "ci95")} for m, v in r.items()} for k, r in metrics_by_split.items()}
+
+
+def main(report_only: bool = False) -> None:
+    """Train, export and report; with report_only, reload the saved model and only rewrite the reports.
+
+    report_only refits the small Elo baseline (it is not saved) and stops without
+    writing anything if the reproduced metrics differ from meta.json.
+    """
     set_seed(SEED)
     matches = load_matches(DATA)
     engine = FeatureEngine(matches)
@@ -173,12 +196,16 @@ def main() -> None:
     xva, yva = build_rows(engine, valid_m, mirror_neutral=False)
     xte, yte = build_rows(engine, test_m, mirror_neutral=False)
 
-    mean, std = xtr.mean(0), xtr.std(0) + 1e-6
+    if report_only:
+        mlp, mean, std = load_saved_mlp(xtr.shape[1])
+    else:
+        mean, std = xtr.mean(0), xtr.std(0) + 1e-6
     norm = lambda x: ((x - mean) / std).astype(np.float32)  # noqa: E731
     xtr_n, xva_n, xte_n = norm(xtr), norm(xva), norm(xte)
 
     # --- deep-learning model --------------------------------------------------
-    mlp, epochs = train_softmax(MLP(xtr.shape[1]), xtr_n, ytr, xva_n, yva)
+    if not report_only:
+        mlp, epochs = train_softmax(MLP(xtr.shape[1]), xtr_n, ytr, xva_n, yva)
 
     # --- baselines -------------------------------------------------------------
     set_seed(SEED)
@@ -189,12 +216,23 @@ def main() -> None:
     results = {}
     for name, ms, x_n, y in (("validation", valid_m, xva_n, yva), ("test_world_cup_2026", test_m, xte_n, yte)):
         dl_probs = predict_matches(mlp, engine, ms, norm)
+        elo_probs = predict(elo_lr, x_n[:, elo_cols])
         results[name] = {
             "deep_learning": {**metrics(dl_probs, y), "calibration": calibration(dl_probs, y)},
-            "elo_logistic": metrics(predict(elo_lr, x_n[:, elo_cols]), y),
+            "elo_logistic": metrics(elo_probs, y),
             "class_frequency": metrics(np.tile(priors, (len(y), 1)), y),
             "uniform": metrics(np.full((len(y), 3), 1 / 3), y),
         }
+        if name == "test_world_cup_2026":
+            results[name]["deep_learning"]["ci95"] = bootstrap_ci(dl_probs, y)
+            results[name]["elo_logistic"]["ci95"] = bootstrap_ci(elo_probs, y)
+
+    if report_only:
+        meta = json.loads((ARTIFACTS / "meta.json").read_text())
+        if headline(results) != meta["metrics"]:
+            raise SystemExit("Reproduced metrics differ from meta.json; reports not rewritten. Run a full train.py.")
+        write_reports(meta, results)
+        return
 
     # --- export (NumPy weights for serving) -------------------------------------
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
@@ -217,10 +255,13 @@ def main() -> None:
         "data_last_match": engine.last_day.isoformat(),
         "train_rows": int(len(ytr)),
         "best_epoch": epochs,
-        "metrics": {k: {m: {kk: vv for kk, vv in v.items() if kk != "calibration"} for m, v in r.items()} for k, r in results.items()},
+        "metrics": headline(results),
     }
     (ARTIFACTS / "meta.json").write_text(json.dumps(meta, indent=2))
+    write_reports(meta, results)
 
+
+def write_reports(meta: dict, results: dict) -> None:
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / "evaluation.json").write_text(json.dumps({"meta": meta, "results": results}, indent=2))
     (REPORTS / "evaluation.md").write_text(render_report(meta, results))
@@ -245,9 +286,24 @@ def render_report(meta: dict, results: dict) -> str:
         if cal:
             lines += ["", "Calibration (deep learning): predicted confidence vs actual hit rate", "", "| Confidence | n | Avg confidence | Hit rate |", "|---|---|---|---|"]
             lines += [f"| {c['range']} | {c['n']} | {c['confidence']:.2f} | {c['accuracy']:.2f} |" for c in cal]
+        with_ci = {name: m for name, m in rows.items() if "ci95" in m}
+        if with_ci:
+            lines += [
+                "",
+                f"95% bootstrap intervals ({BOOTSTRAP_SAMPLES:,} resamples of the {rows['deep_learning']['n']} matches, "
+                "the same resamples for each model)",
+                "",
+                "| Model | Accuracy | 95% interval | Brier | 95% interval |",
+                "|---|---|---|---|---|",
+            ]
+            for name, m in with_ci.items():
+                (a_lo, a_hi), (b_lo, b_hi) = m["ci95"]["accuracy"], m["ci95"]["brier"]
+                lines.append(
+                    f"| {name.replace('_', ' ')} | {m['accuracy']:.1%} | {a_lo:.1%} to {a_hi:.1%} | {m['brier']:.3f} | {b_lo:.3f} to {b_hi:.3f} |"
+                )
         lines.append("")
     return "\n".join(lines)
 
 
 if __name__ == "__main__":
-    main()
+    main(report_only="--report-only" in sys.argv[1:])

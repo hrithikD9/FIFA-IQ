@@ -1,14 +1,21 @@
 import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [
+    react(),
     tailwindcss(),
   ],
   test: {
     // Component tests opt into a DOM with `// @vitest-environment jsdom`.
     environment: 'node',
     setupFiles: ['./src/test/setup.js'],
+    // Dummy values so tests never read frontend/.env or reach a real Supabase project.
+    env: {
+      VITE_SUPABASE_URL: 'http://localhost:54321',
+      VITE_SUPABASE_ANON_KEY: 'test-anon-key',
+    },
   },
   build: {
     rollupOptions: {

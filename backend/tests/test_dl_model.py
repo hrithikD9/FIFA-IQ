@@ -146,3 +146,13 @@ def test_public_summary_and_history(monkeypatch):
     assert set(years[2026]["hosts"]) == {"United States", "Mexico", "Canada"}
     assert years[1950]["final"] is None and years[2022]["final"]["on_penalties"] is True
     assert wc["totals"]["most_titles"][0] == {"team": "Brazil", "titles": 5}
+
+
+def test_model_card_compares_honestly_with_the_elo_baseline():
+    from app.ml.dl_predictor import DeepLearningPredictor
+
+    text = DeepLearningPredictor().info.description
+    assert (
+        "Matches a strong Elo baseline on the 2026 World Cup (66.3% vs 64.4% accuracy over 104 matches, "
+        "a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration."
+    ) in text

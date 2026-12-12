@@ -2,6 +2,7 @@ import React from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Info, Share2, Sparkles } from 'lucide-react'
 import FollowButton from '../components/follows/FollowButton'
+import ClubPredictionNote from '../components/football/ClubPredictionNote'
 import { DetailsNotice, HeroScorers, Lineups, MatchTimeline } from '../components/football/MatchDetails'
 import ResultRow from '../components/football/ResultRow'
 import { Button, Card, CrestBadge, ErrorState, Inset, Pill, Skeleton, StaleNotice } from '../components/football/ui'
@@ -118,6 +119,7 @@ const Hero = ({ match, events }) => {
                     </Link>
                 </div>
             )}
+            {!match.is_international && <ClubPredictionNote className="justify-center text-center" />}
         </Card>
     )
 }

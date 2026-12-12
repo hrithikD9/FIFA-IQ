@@ -1,18 +1,24 @@
 import asyncio
 import contextlib
+import logging
 import os
+import sys
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import admin, follows, football, history, home, notifications, predictions, teams
+from app.core.demo import demo_mode
+from app.routers import admin, follows, football, history, home, league, notifications, predictions, teams
 from app.services.football import close_football_service, get_football_service
 from app.services.notifier import notifier_enabled, notifier_loop
 from app.services.warmup import warmup_enabled, warmup_loop
 
 load_dotenv()
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger(__name__)
 
 
 def _get_cors_origins() -> list[str]:
@@ -27,25 +33,28 @@ def _get_cors_origins() -> list[str]:
     return origins or ["http://localhost:5173"]
 
 
+def worker_count(argv: list[str], env: dict[str, str] | os._Environ[str]) -> int:
+    """Workers asked for by `--workers N` / `-w N` (uvicorn, gunicorn) or WEB_CONCURRENCY."""
+    for i, arg in enumerate(argv):
+        value = None
+        if arg.startswith("--workers="):
+            value = arg.split("=", 1)[1]
+        elif arg in ("--workers", "-w") and i + 1 < len(argv):
+            value = argv[i + 1]
+        if value is not None and value.isdigit():
+            return int(value)
+    concurrency = env.get("WEB_CONCURRENCY", "")
+    return int(concurrency) if concurrency.isdigit() else 1
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("\n" + "="*50)
-    print("=== REGISTERED ROUTES ===")
-    for route in app.routes:
-        path = getattr(route, "path", None)
-        methods = getattr(route, "methods", None)
-
-        # Check if it's a standard APIRoute
-        if path is not None:
-            print(f"Path: {path} | Methods: {methods}")
-        # If it's an IncludedRouter or Mounting object, inspect internal routes
-        else:
-            for sub_route in getattr(route, "routes", []):
-                print(
-                    f"Sub-Path: {getattr(sub_route, 'path', None)} | Methods: {getattr(sub_route, 'methods', None)}"
-                )
-    print("=========================")
-    print("="*50 + "\n")
+    logger.info("FIFA-IQ API ready: %d routes (see /docs)", len(app.routes))
+    if worker_count(sys.argv, os.environ) > 1:
+        logger.warning(
+            "Run the backend with a single worker: background jobs and rate limits are per process, "
+            "so more workers repeat the jobs and exceed the free-tier limits."
+        )
 
     tasks = []
     if warmup_enabled():
@@ -78,9 +87,16 @@ app.include_router(history.router, prefix="/api/v1/history", tags=["History"])
 app.include_router(home.router, prefix="/api/v1/home", tags=["Home"])
 app.include_router(follows.router, prefix="/api/v1/follows", tags=["Follows"])
 app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["Notifications"])
+app.include_router(league.router, prefix="/api/v1/league", tags=["League"])
 
 
-@app.get("/")
+@app.get("/", tags=["Legacy (deprecated)"], deprecated=True)
 def root() -> dict[str, str]:
     """Health check endpoint for the FIFA-IQ backend."""
     return {"status": "ok", "message": "FIFA-IQ backend is running"}
+
+
+@app.get("/api/v1/status", tags=["Status"])
+def app_status() -> dict[str, bool]:
+    """Public: whether the app is serving the frozen demo snapshot (DEMO_MODE=1)."""
+    return {"demo": demo_mode()}

@@ -692,6 +692,13 @@ class FootballService:
         matches.sort(key=lambda m: m["utc_date"] or "")
         return matches
 
+    async def season_matches(self, code: str, season: int) -> list[dict[str, Any]]:
+        """Finished matches of a past season (season = its start year), oldest first."""
+        res = await self._fd(f"competitions/{code}/matches", ttl_seconds(days=30), {"season": season, "status": "FINISHED"})
+        matches = [normalize_match(m) for m in res.payload.get("matches") or []]
+        matches.sort(key=lambda m: m["utc_date"] or "")
+        return matches
+
     async def match_detail(self, match_id: int) -> dict[str, Any]:
         res = await self._fd(f"matches/{match_id}", _match_detail_ttl)
         match = normalize_match(res.payload)

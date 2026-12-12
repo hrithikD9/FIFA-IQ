@@ -42,3 +42,10 @@ Calibration (deep learning): predicted confidence vs actual hit rate
 | 0.60-0.73 | 25 | 0.67 | 0.76 |
 | 0.73-0.87 | 20 | 0.78 | 0.80 |
 | 0.87-1.00 | 2 | 0.87 | 0.50 |
+
+95% bootstrap intervals (10,000 resamples of the 104 matches, the same resamples for each model)
+
+| Model | Accuracy | 95% interval | Brier | 95% interval |
+|---|---|---|---|---|
+| deep learning | 66.3% | 56.7% to 75.0% | 0.488 | 0.416 to 0.564 |
+| elo logistic | 64.4% | 54.8% to 73.1% | 0.501 | 0.428 to 0.575 |

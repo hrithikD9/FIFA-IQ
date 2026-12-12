@@ -6,7 +6,10 @@ features from the same FeatureEngine used in training.
 
 from __future__ import annotations
 
+import csv
+import io
 import json
+import os
 import threading
 from dataclasses import asdict
 from datetime import date, datetime, timedelta
@@ -32,6 +35,12 @@ ALIASES = {
 
 # Teams that played within this many years of the dataset's last match are predictable.
 ACTIVE_YEARS = 5
+
+NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}
+
+# Same checks as ml/update_data.py before a downloaded dataset replaces DATA.
+EXPECTED_HEADER = ["date", "home_team", "away_team", "home_score", "away_score", "tournament", "city", "country", "neutral"]
+MIN_ROWS = 40000
 
 
 def artifacts_available() -> bool:
@@ -63,15 +72,19 @@ class DeepLearningPredictor:
         self._teams = self.engine.teams(active_since)
         self._by_key = {t.lower(): t for t in self._teams}
 
-        test = self.meta["metrics"]["test_world_cup_2026"]["deep_learning"]
+        test = self.meta["metrics"]["test_world_cup_2026"]
+        dl, elo = test["deep_learning"], test["elo_logistic"]
+        gap = round((dl["accuracy"] - elo["accuracy"]) * dl["n"])  # in matches
         self.info = ModelInfo(
             name="Deep learning model (MLP)",
             version=self.meta["version"],
             kind="deep-learning",
             description=(
                 f"Neural network trained on international results up to {self.meta['training_cutoff']} using Elo ratings, "
-                f"form, head-to-head and venue. On the unseen 2026 World Cup it called {test['accuracy']:.0%} of results "
-                f"(Brier {test['brier']:.3f})."
+                f"form, head-to-head and venue. Matches a strong Elo baseline on the 2026 World Cup "
+                f"({dl['accuracy']:.1%} vs {elo['accuracy']:.1%} accuracy over {dl['n']} matches, a difference of about "
+                f"{NUMBER_WORDS.get(gap, gap)} matches), with better Brier score ({dl['brier']:.3f} vs {elo['brier']:.3f}) "
+                "and good calibration."
             ),
         )
 
@@ -189,3 +202,26 @@ def load_dl_predictor() -> DeepLearningPredictor:
         if _instance is None:
             _instance = DeepLearningPredictor()
     return _instance
+
+
+def refresh_data(text: str) -> DeepLearningPredictor:
+    """Replace DATA with a newer results dataset and serve a predictor built from it (same weights).
+
+    The text must pass the update_data.py checks and load into a predictor before
+    DATA is replaced (atomically). On any failure DATA and the served predictor stay
+    as they were. Callers already holding the old predictor keep using it unchanged.
+    """
+    global _instance
+    rows = list(csv.reader(io.StringIO(text)))
+    if not rows or rows[0] != EXPECTED_HEADER or len(rows) < MIN_ROWS:
+        raise ValueError(f"unexpected results dataset (header {rows[0] if rows else None}, {len(rows)} rows)")
+    tmp = DATA.with_name(DATA.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        fresh = DeepLearningPredictor(data=tmp)
+        os.replace(tmp, DATA)
+    finally:
+        tmp.unlink(missing_ok=True)
+    with _lock:
+        _instance = fresh
+    return fresh

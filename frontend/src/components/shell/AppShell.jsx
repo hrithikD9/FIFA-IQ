@@ -5,6 +5,8 @@ import { FollowsProvider } from '../../context/FollowsContext'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import NotificationBell from '../notifications/NotificationBell'
 import UserMenu from './UserMenu'
+import { Pill } from '../football/ui'
+import { useDemoMode } from '../../hooks/useDemoMode'
 import { useAuth } from '../../context/useAuth'
 import { fetchLiveMatches } from '../../services/footballApi'
 
@@ -17,6 +19,7 @@ const NAV = [
     { to: '/teams', label: 'Teams' },
     { to: '/players', label: 'Players' },
     { to: '/predict', label: 'Match Prediction' },
+    { to: '/league', label: 'Fan vs AI League' },
     { to: '/history', label: 'Football History' },
 ]
 
@@ -78,10 +81,10 @@ const SidebarContent = ({ liveCount, isAdmin, onNavigate }) => (
     <>
         <div className="flex items-center gap-3 px-2">
             <span className="grid size-10 place-items-center rounded-xl bg-fi-accent font-display text-sm font-bold text-[#11152A]">
-                TP
+                IQ
             </span>
             <div>
-                <p className="text-sm font-semibold text-white">The Pitch</p>
+                <p className="text-sm font-semibold text-white">FIFA-IQ</p>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-fi-muted">Elite analytics</p>
             </div>
         </div>
@@ -180,6 +183,7 @@ const Drawer = ({ open, onClose, children }) => {
 }
 
 const AppShell = () => {
+    const demo = useDemoMode()
     const { user } = useAuth()
     const location = useLocation()
     const liveCount = useLiveCount()
@@ -244,6 +248,11 @@ const AppShell = () => {
                     </Link>
                 </div>
                 <div className="flex items-center gap-3">
+                {demo && (
+                    <span title="Football data comes from a saved snapshot" className="inline-flex">
+                        <Pill tone="momentum">Demo data</Pill>
+                    </span>
+                )}
                 <NotificationBell />
                 <UserMenu />
                 </div>

@@ -34,10 +34,15 @@ from typing import Any, Iterable
 
 from starlette.concurrency import run_in_threadpool
 
+from app.core.demo import demo_mode
 from app.database import supabase
+from app.routers.history import world_cup_summary
 from app.services.football import CATALOG_LEAGUES, FootballService
-from app.services.grading import grade
-from app.services.providers import ProviderError
+from app.services import league
+from app.services.grading import OUTCOMES, grade, split_percents
+from app.services.on_this_day import _matches_by_day
+from app.services.predictor import refresh_model_data
+from app.services.providers import NotInDemoSnapshot, ProviderError
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +60,7 @@ INTL_REFRESH = timedelta(hours=20)
 # Already covered (live) by football-data.org, so not repeated from the dataset.
 INTL_SKIP_TOURNAMENTS = {"FIFA World Cup", "UEFA Euro"}
 RETENTION_DAYS = 60
+API_DATA_RETENTION_DAYS = 30  # api_request_logs rows, and api_cache rows this long past expiry
 
 # football-data.org name -> results dataset name (where they differ).
 DATASET_ALIASES = {
@@ -224,11 +230,11 @@ def prediction_events(predictions: list[dict[str, Any]], matches: dict[int, dict
         if g["status"] != "graded":
             continue
         h, a = _name(m.get("home_team")), _name(m.get("away_team"))
-        probs = {"home": p["win_prob_home"], "draw": p["draw_prob"], "away": p["win_prob_away"]}
+        shown = dict(zip(OUTCOMES, split_percents(p["win_prob_home"], p["draw_prob"], p["win_prob_away"])))
         label = {"home": f"{h} to win", "draw": "a draw", "away": f"{a} to win"}
         verdict = "Correct" if g["correct"] else "Missed"
         body = (
-            f"{verdict}: you favoured {label[g['predicted']]} ({round(probs[g['predicted']] * 100)}%)."
+            f"{verdict}: you favoured {label[g['predicted']]} ({shown[g['predicted']]}%)."
             f" Brier score {g['brier']:.2f} (lower is better)."
         )
         events.append(
@@ -236,6 +242,32 @@ def prediction_events(predictions: list[dict[str, Any]], matches: dict[int, dict
                   body, link="/dashboard", user_ids=[p["user_id"]])
         )
     return events
+
+
+def league_events(graded: list[dict[str, Any]]) -> list[Event]:
+    """Tell users their prediction league pick was graded."""
+    verdicts = {3: "Exact score: 3 points", 1: "Correct result: 1 point", 0: "Missed: 0 points"}
+    events = []
+    for r in graded:
+        h, a = r["home_team"], r["away_team"]
+        picked = {"home": f"{h} to win", "draw": "a draw", "away": f"{a} to win"}[r["pick"]]
+        if r.get("home_goals") is not None:
+            picked += f" ({r['home_goals']}–{r['away_goals']})"
+        events.append(
+            Event("prediction", f"league:{r['id']}", f"Your pick was graded: {h} {r['result_home']}–{r['result_away']} {a}",
+                  f"{verdicts[r['points']]}. You picked {picked}.", link="/league", user_ids=[r["user_id"]])
+        )
+    return events
+
+
+def deliver_to_users(events: list[Event]) -> None:
+    """Deliver events addressed to specific users outside a notifier run (synchronous)."""
+    user_ids = sorted({u for e in events for u in e.user_ids})
+    if not user_ids:
+        return
+    rows = fan_out(events, [], Notifier._load_prefs(user_ids))
+    if rows:
+        Notifier._insert(rows)
 
 
 def intl_result_events(csv_text: str, name_to_id: dict[str, int], today: date) -> list[Event]:
@@ -327,7 +359,8 @@ class Notifier:
                 return rows
             start += page
 
-    def _load_prefs(self, user_ids: list[str]) -> dict[str, dict[str, bool]]:
+    @staticmethod
+    def _load_prefs(user_ids: list[str]) -> dict[str, dict[str, bool]]:
         prefs: dict[str, dict[str, bool]] = {}
         for chunk in _chunks(user_ids, 200):
             resp = supabase.table("notification_prefs").select("user_id, prefs").in_("user_id", chunk).execute()
@@ -343,7 +376,8 @@ class Notifier:
             {"key": key, "value": value, "updated_at": datetime.now(timezone.utc).isoformat()}, on_conflict="key"
         ).execute()
 
-    def _insert(self, rows: list[dict[str, Any]]) -> None:
+    @staticmethod
+    def _insert(rows: list[dict[str, Any]]) -> None:
         for chunk in _chunks(rows, 500):
             supabase.table("notifications").upsert(chunk, on_conflict="user_id,dedupe_key", ignore_duplicates=True).execute()
 
@@ -361,12 +395,33 @@ class Notifier:
     def _delete_old(self, now: datetime) -> None:
         cutoff = (now - timedelta(days=RETENTION_DAYS)).isoformat()
         supabase.table("notifications").delete().lt("created_at", cutoff).execute()
+        api_cutoff = (now - timedelta(days=API_DATA_RETENTION_DAYS)).isoformat()
+        try:
+            supabase.table("api_request_logs").delete().lt("created_at", api_cutoff).execute()
+            supabase.table("api_cache").delete().lt("expires_at", api_cutoff).execute()
+        except Exception as exc:  # tables from supabase_football_api.sql may not exist
+            logger.warning("Notifier: API log / cache clean-up failed (%s)", exc)
 
     @staticmethod
     def _download_intl() -> str:
+        if demo_mode():  # frozen data: no results download, no model data refresh
+            raise NotInDemoSnapshot()
         url = os.getenv("NOTIFIER_INTL_URL", INTL_URL)
         with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310 (fixed https URL)
             return resp.read().decode("utf-8")
+
+    @staticmethod
+    def _refresh_model_data(text: str) -> None:
+        """Serve the model with the downloaded dataset; on a bad download keep the current one."""
+        try:
+            data_up_to = refresh_model_data(text)
+        except Exception as exc:
+            logger.warning("Notifier: results dataset not updated (%s)", exc)
+            return
+        if data_up_to:
+            world_cup_summary.cache_clear()  # history pages read the same file
+            _matches_by_day.cache_clear()
+            logger.info("Notifier: model data now up to %s", data_up_to)
 
     async def _pause(self) -> None:
         if self.spacing:
@@ -382,6 +437,7 @@ class Notifier:
 
         # Matches: yesterday..tomorrow (the same request the cache warm-up makes).
         finished: dict[int, dict[str, Any]] = {}
+        matches: list[dict[str, Any]] = []
         try:
             matches = (await self.svc.matches(today - timedelta(days=1), today + timedelta(days=1), None, None))["matches"]
             events += match_events(matches, now)
@@ -392,6 +448,19 @@ class Notifier:
         if finished:
             predictions = await run_in_threadpool(self._predictions_for, list(finished))
             events += prediction_events(predictions, finished)
+
+        # Prediction league: club ratings, the model's picks before kick-off, grading after.
+        if league.club_elo_due(now):
+            try:
+                await league.refresh_club_elo(self.svc, now, self._pause)
+            except ProviderError as exc:  # cached seasons make the next try cheaper
+                logger.info("Notifier: club Elo not refreshed (%s)", type(exc).__name__)
+        try:
+            await run_in_threadpool(league.ensure_model_picks, matches, now)
+            if finished:
+                events += league_events(await run_in_threadpool(league.grade_matches, finished, now))
+        except Exception as exc:  # tables from supabase_league.sql may not exist
+            logger.warning("Notifier: prediction league step failed (%s)", exc)
 
         if follows:
             types = {f["entity_type"] for f in follows}
@@ -418,19 +487,22 @@ class Notifier:
                     events += found
                     await run_in_threadpool(self._set_state, f"scorers:{code}", current)
 
-        # Daily: international results dataset + clean-up of old notifications.
+        # Daily: international results dataset (followers' results + the model's data),
+        # clean-up of old notifications, API logs and cache.
         daily = await run_in_threadpool(self._get_state, "daily") or {}
         last = _parse_utc(daily.get("checked_at"))
         if last is None or now - last >= INTL_REFRESH:
             names = national_team_names(follows)
             done = True
-            if names:
-                try:
-                    text = await run_in_threadpool(self._download_intl)
+            try:
+                text = await run_in_threadpool(self._download_intl)
+                if names:
                     events += intl_result_events(text, names, today)
-                except Exception as exc:  # network trouble: try again next run
-                    logger.info("Notifier: international results download failed (%s)", exc)
-                    done = False
+            except Exception as exc:  # network trouble: try again next run
+                logger.info("Notifier: international results download failed (%s)", exc)
+                done = False
+            else:
+                await run_in_threadpool(self._refresh_model_data, text)
             if done:
                 await run_in_threadpool(self._delete_old, now)
                 await run_in_threadpool(self._set_state, "daily", {"checked_at": now.isoformat()})

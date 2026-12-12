@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CalendarDays, ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import ClubPredictionNote from '../components/football/ClubPredictionNote'
 import MatchCard, { PostponedRow } from '../components/football/MatchCard'
 import {
     Card,
@@ -319,6 +320,7 @@ const Fixtures = () => {
             </Card>
 
             <StaleNotice meta={matchesQuery.data?.meta} />
+            {filtered.some((m) => !m.is_international) && <ClubPredictionNote />}
 
             {matchesQuery.error ? (
                 <ErrorState error={matchesQuery.error} onRetry={matchesQuery.reload} />

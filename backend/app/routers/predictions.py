@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from starlette.concurrency import run_in_threadpool
 
 from app.core.security import get_current_user
 from app.database import supabase
@@ -54,8 +55,8 @@ def _validate_prediction(payload: dict[str, Any]) -> Prediction:
     return Prediction.model_validate(payload)
 
 
-@router.get("/", response_model=list[Prediction], status_code=status.HTTP_200_OK)
-async def get_all_predictions(
+@router.get("/", response_model=list[Prediction], status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
+def get_all_predictions(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> list[Prediction]:
     """Fetch only predictions owned by the authenticated user."""
@@ -79,6 +80,54 @@ async def get_all_predictions(
         ) from exc
 
 
+def _history_rows(user_id: str) -> list[dict[str, Any]]:
+    """The user's predictions, newest first, with their match and team rows (database reads only)."""
+    predictions_res = (
+        supabase.table("predictions")
+        .select("*")
+        .eq("user_id", user_id)
+        .order("created_at", desc=True)
+        .execute()
+    )
+    prediction_rows = cast(list[dict[str, Any]], predictions_res.data or [])
+
+    if not prediction_rows:
+        return []
+
+    match_ids = sorted({row["match_id"] for row in prediction_rows if row.get("match_id") is not None})
+    matches_res = supabase.table("matches").select("*").in_("id", match_ids).execute()
+    match_rows = cast(list[dict[str, Any]], matches_res.data or [])
+    matches_by_id = {row["id"]: row for row in match_rows}
+
+    team_ids = sorted(
+        {
+            team_id
+            for row in match_rows
+            for team_id in (row.get("home_team_id"), row.get("away_team_id"))
+            if team_id is not None
+        }
+    )
+    teams_res = supabase.table("teams").select("*").in_("id", team_ids).execute() if team_ids else None
+    team_rows = cast(list[dict[str, Any]], (teams_res.data if teams_res else []) or [])
+    teams_by_id = {row["id"]: row for row in team_rows}
+
+    history: list[dict[str, Any]] = []
+    for row in prediction_rows:
+        match_data = matches_by_id.get(row.get("match_id")) or {}
+        home_team = teams_by_id.get(match_data.get("home_team_id"))
+        away_team = teams_by_id.get(match_data.get("away_team_id"))
+
+        history.append(
+            {
+                **row,
+                "match": match_data or None,
+                "home_team": home_team,
+                "away_team": away_team,
+            }
+        )
+    return history
+
+
 @router.get("/history", status_code=status.HTTP_200_OK)
 async def get_prediction_history(
     current_user: dict[str, Any] = Depends(get_current_user),
@@ -91,49 +140,7 @@ async def get_prediction_history(
         user_id = current_user["id"]
         logger.info(f"Fetching prediction history for user_id: {user_id}")
 
-        predictions_res = (
-            supabase.table("predictions")
-            .select("*")
-            .eq("user_id", user_id)
-            .order("created_at", desc=True)
-            .execute()
-        )
-        prediction_rows = cast(list[dict[str, Any]], predictions_res.data or [])
-
-        if not prediction_rows:
-            return []
-
-        match_ids = sorted({row["match_id"] for row in prediction_rows if row.get("match_id") is not None})
-        matches_res = supabase.table("matches").select("*").in_("id", match_ids).execute()
-        match_rows = cast(list[dict[str, Any]], matches_res.data or [])
-        matches_by_id = {row["id"]: row for row in match_rows}
-
-        team_ids = sorted(
-            {
-                team_id
-                for row in match_rows
-                for team_id in (row.get("home_team_id"), row.get("away_team_id"))
-                if team_id is not None
-            }
-        )
-        teams_res = supabase.table("teams").select("*").in_("id", team_ids).execute() if team_ids else None
-        team_rows = cast(list[dict[str, Any]], (teams_res.data if teams_res else []) or [])
-        teams_by_id = {row["id"]: row for row in team_rows}
-
-        history: list[dict[str, Any]] = []
-        for row in prediction_rows:
-            match_data = matches_by_id.get(row.get("match_id")) or {}
-            home_team = teams_by_id.get(match_data.get("home_team_id"))
-            away_team = teams_by_id.get(match_data.get("away_team_id"))
-
-            history.append(
-                {
-                    **row,
-                    "match": match_data or None,
-                    "home_team": home_team,
-                    "away_team": away_team,
-                }
-            )
+        history = await run_in_threadpool(_history_rows, user_id)
 
         # Predictions linked to a real fixture are graded once it has finished.
         for item, result in zip(history, await _grade_rows(history)):
@@ -193,28 +200,15 @@ def _fetch_or_create_team(name: str) -> Team:
     return _validate_team(created_rows[0])
 
 
-def _fetch_or_create_match(home_team_id: int, away_team_id: int) -> Match:
-    """Return a scheduled match for the given pairing, creating one (auto id) if absent."""
-    existing = (
-        supabase.table("matches")
-        .select("*")
-        .eq("home_team_id", home_team_id)
-        .eq("away_team_id", away_team_id)
-        .eq("status", "scheduled")
-        .order("id")
-        .limit(1)
-        .execute()
-    )
-    existing_rows = cast(list[dict[str, Any]], existing.data or [])
-
-    if existing_rows:
-        return _validate_match(existing_rows[0])
-
-    created = (
-        supabase.table("matches")
-        .insert({"home_team_id": home_team_id, "away_team_id": away_team_id})
-        .execute()
-    )
+def _create_match(home_team_id: int, away_team_id: int, external_match_id: int | None = None) -> Match:
+    """A match row for a prediction: one per real fixture (keyed on its football-data id),
+    else a new row for every manual prediction, so saved predictions never overwrite each other."""
+    row: dict[str, Any] = {"home_team_id": home_team_id, "away_team_id": away_team_id}
+    if external_match_id is None:
+        created = supabase.table("matches").insert(row).execute()
+    else:
+        row["external_match_id"] = external_match_id
+        created = supabase.table("matches").upsert(row, on_conflict="external_match_id").execute()
     created_rows = cast(list[dict[str, Any]], created.data or [])
 
     if not created_rows:
@@ -264,6 +258,12 @@ def _predict(request: Any) -> dict[str, Any]:
     )
 
 
+def _data_up_to(predictor: Any) -> str | None:
+    """Date of the last match in the dataset the model's features come from (None for the baseline)."""
+    engine = getattr(predictor, "engine", None)
+    return engine.last_day.isoformat() if engine else None
+
+
 @router.get("/summary", status_code=status.HTTP_200_OK)
 async def model_summary() -> dict[str, Any]:
     """Public model card for the homepage: the active model, how it was tested and
@@ -271,7 +271,11 @@ async def model_summary() -> dict[str, Any]:
     Local only: no external API calls."""
     predictor = get_predictor()
     meta = getattr(predictor, "meta", None)
-    summary: dict[str, Any] = {"model": predictor.info.__dict__, "teams": len(predictor.supported_teams())}
+    summary: dict[str, Any] = {
+        "model": predictor.info.__dict__,
+        "teams": len(predictor.supported_teams()),
+        "data_up_to": _data_up_to(predictor),
+    }
     if not meta:
         return summary
     summary["evaluation"] = {
@@ -324,7 +328,7 @@ async def get_model_info(current_user: dict[str, Any] = Depends(get_current_user
         entry = next((directory[k] for k in [name.lower(), *aliases_for(name)] if k in directory), None)
         if entry:
             team_info[name] = {"id": entry.get("id"), "tla": entry.get("tla"), "crest": entry.get("crest")}
-    return {"model": predictor.info.__dict__, "teams": teams, "team_info": team_info}
+    return {"model": predictor.info.__dict__, "teams": teams, "team_info": team_info, "data_up_to": _data_up_to(predictor)}
 
 
 @router.post("/compute", response_model=PredictionComputeResponse, status_code=status.HTTP_200_OK)
@@ -355,15 +359,15 @@ async def compute_prediction(
 
 
 @router.post("/save", response_model=Prediction, status_code=status.HTTP_201_CREATED)
-async def save_prediction(
+def save_prediction(
     request: PredictionSaveRequest,
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> Prediction:
     """Recompute with the current model and persist for the authenticated user.
 
-    The match row is looked up or created for the pairing. When
-    `external_match_id` is given, the prediction is linked to that real fixture
-    and graded automatically once it finishes.
+    When `external_match_id` is given, the prediction is linked to that real
+    fixture (re-saving it replaces the user's earlier prediction for it) and
+    graded automatically once it finishes. Otherwise every save is a new row.
     """
     _same_team(request.home_team, request.away_team)
     try:
@@ -374,10 +378,8 @@ async def save_prediction(
     try:
         home_team = _fetch_or_create_team(result["home_team"])
         away_team = _fetch_or_create_team(result["away_team"])
-        match = _fetch_or_create_match(home_team.id, away_team.id)
 
         payload: dict[str, Any] = {
-            "match_id": match.id,
             "user_id": current_user["id"],
             "win_prob_home": result["home_win"],
             "win_prob_away": result["away_win"],
@@ -385,17 +387,27 @@ async def save_prediction(
             "underdog_insight": result["insight"],
             "model_version": result["model"]["version"],
         }
-        if request.external_match_id is not None:
-            payload["external_match_id"] = request.external_match_id
-
-        prediction_response = (
-            supabase.table("predictions")
-            .upsert(payload, on_conflict="user_id,match_id")
-            .execute()
-        )
+        ext = request.external_match_id
+        if ext is None:
+            payload["match_id"] = _create_match(home_team.id, away_team.id).id
+            prediction_response = supabase.table("predictions").insert(payload).execute()
+        else:
+            payload["external_match_id"] = ext
+            # Saved before one-row-per-fixture existed (shared per-pairing match row): update it in place.
+            existing = (
+                supabase.table("predictions").select("id")
+                .eq("user_id", current_user["id"]).eq("external_match_id", ext).limit(1).execute()
+            )
+            if existing.data:
+                prediction_response = supabase.table("predictions").update(payload).eq("id", existing.data[0]["id"]).execute()
+            else:
+                payload["match_id"] = _create_match(home_team.id, away_team.id, ext).id
+                prediction_response = (
+                    supabase.table("predictions").upsert(payload, on_conflict="user_id,match_id").execute()
+                )
 
         prediction_data = cast(dict[str, Any], (prediction_response.data or [payload])[0])
-        logger.info(f"Prediction saved for user {current_user['id']} on match_id: {match.id}")
+        logger.info(f"Prediction saved for user {current_user['id']} on match_id: {prediction_data.get('match_id')}")
         return _validate_prediction(prediction_data)
     except HTTPException:
         raise

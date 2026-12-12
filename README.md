@@ -7,11 +7,12 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Fixtures, Results & Scorecards, Live Scores**: real data from football-data.org, with head-to-head records.
 - **Teams and Players**: club profiles, squads, league tables, top scorers and player profiles (photos and bios from TheSportsDB; missing photos are filled from Wikipedia / Wikimedia Commons). FC Barcelona is the featured club.
 - **Match Prediction** (international matches only): home / draw / away probabilities from a deep-learning model, with the reasons behind each forecast. Predictions can be saved and are **graded automatically** against real results. A built-in **model check** grades the model on the 2026 World Cup.
+- **Fan vs AI League**: pick upcoming results before kick-off (3 points for the exact score, 1 for the result) and compete with the FIFA-IQ model, which picks every match: club Elo for club games (`ml/reports/club_elo.md`), the deep-learning model for internationals.
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, model accuracy and external API health.
 
-> **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it called **66.3%** of results (log loss 0.838, Brier 0.488), ahead of an Elo-only baseline (64.4%, Brier 0.501) and uniform guessing (Brier 0.667). Full report: `ml/reports/evaluation.md`.
+> **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
 ## Project structure
 
@@ -41,6 +42,11 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 3. `backend/supabase_predictions_grading.sql`: prediction grading and model versions
 4. `backend/supabase_follows.sql`: followed clubs, national teams and players
 5. `backend/supabase_notifications.sql`: notifications, notification settings and notifier state
+6. `backend/supabase_predictions_fix.sql`: one match row per real fixture, so saved predictions never overwrite each other
+7. `backend/supabase_security_policies.sql`: removes browser write access the app doesn't use (predictions, follows) and limits notification updates to `read_at`
+8. `backend/supabase_admin_stats.sql`: admin dashboard counts computed in the database (not capped at 1,000 rows)
+9. `backend/supabase_league.sql`: Fan vs AI prediction league (picks locked at kick-off, leaderboard)
+10. `backend/supabase_league_fairness.sql`: "You vs the model", scored only on the matches you picked
 
 ### 3. Backend
 
@@ -68,6 +74,8 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 The API runs at <http://localhost:8000>; interactive docs are at <http://localhost:8000/docs>.
+
+Run the backend with a single worker; background jobs and rate limits are per process. With `--workers` or `WEB_CONCURRENCY` above 1, the warm-up and notifier run once per worker and together exceed football-data.org's 10 requests a minute; the backend logs a warning at startup.
 
 ### 4. Frontend
 
@@ -111,9 +119,16 @@ venv/bin/pip install numpy==2.5.5
 venv/bin/pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 venv/bin/python update_data.py   # optional: download the latest international results
 venv/bin/python train.py         # ~15 s on a laptop CPU
+venv/bin/python train.py --report-only   # rewrite ml/reports from the saved model (no retraining)
 ```
 
+Club Elo, used by the prediction league, is checked on a held-back season with `ml/club_elo_report.py` (needs `FOOTBALL_DATA_API_KEY`; about 18 requests, paced for the free tier): 51.4% of 2025/26 results against 44.6% for always picking the home side, Brier 0.596 against 0.646.
+
 Training writes `backend/app/ml/artifacts/` (weights and metadata) and `ml/reports/evaluation.{md,json}`. Restart the backend afterwards. `PREDICTION_MODEL=baseline` in `backend/.env` switches back to the old formula for comparison.
+
+With the notifier on (`NOTIFIER=1`), the backend also downloads the latest international results once a day and, if the file passes the same checks as `update_data.py`, serves the model with it (same weights, no retraining). The prediction page shows "Model data up to <date>".
+
+The model picks the coming week's league fixtures from the notifier. To do that step now (for example on a new deployment, so no fixture shows "The model hasn't picked this match yet"), sign in as an admin and call `POST /api/v1/admin/league/refresh`, or run `cd backend && venv/bin/python -m scripts.league_refresh` (this one updates the database only: a running server keeps its old ratings until it is restarted or the admin endpoint is called).
 
 How leakage is avoided: features for a match use only matches **before** its date; the World Cup test set is excluded from training; and when predicting a match that has already been played (from a fixture link or the model check), the backend uses the local match date and real venue, so the result never feeds into the forecast.
 
@@ -127,6 +142,47 @@ npm run build           # frontend production build
 npm run test:frontend   # frontend unit and component tests (Vitest + Testing Library)
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
+
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts and the demo seed functions. CI runs them on every push. Locally, against an empty database you can drop:
+
+```bash
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
+```
+
+Without a local Postgres, paste `backend/tests/sql/test_league_lock.sql` into the Supabase SQL editor: it runs inside a transaction and rolls back.
+
+## Demo mode
+
+`DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
+
+1. Create a second free Supabase project for the demo.
+2. In its SQL editor, run the ten migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+3. Add to `backend/.env` (or export):
+
+   ```env
+   DEMO_SUPABASE_URL=https://<demo project>.supabase.co
+   DEMO_SUPABASE_SERVICE_ROLE_KEY=<demo project service role key>
+   ```
+
+4. On the demo day, with `FOOTBALL_DATA_API_KEY` (and `HIGHLIGHTLY_API_KEY` for scorecards) set, fill the snapshot. It takes a few minutes, paced for the free tier:
+
+   ```bash
+   cd backend
+   DEMO_MODE=1 venv/bin/python -m scripts.demo_snapshot --match <scorecard match id> --write-demo-league
+   ```
+
+   It caches competitions, the onboarding catalog, fixtures for three days, recent results, national teams, the `--match` scorecards (repeatable), the club Elo seasons, the week's league fixtures and the model's picks. `--write-demo-league` adds sample players "Demo fan 1" to "Demo fan 8" with graded picks on the last two rounds, made before each kick-off, and the model's picks for those rounds from club Elo built before them. `/league` then says "Leaderboard includes sample demo players." `--clean-demo-league` deletes the sample players, their picks and the seeded model picks. The script refuses to run unless `DEMO_MODE=1` and `DEMO_SUPABASE_URL` differs from `SUPABASE_URL`.
+
+5. Create `frontend/.env.demo` with the demo project's public settings, so sign-up goes to the demo project:
+
+   ```env
+   VITE_SUPABASE_URL=https://<demo project>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<demo project anon key>
+   ```
+
+6. Run the backend with `DEMO_MODE=1 uvicorn app.main:app --port 8000` and the frontend with `npm run dev -- --mode demo`.
+
+Pages that need data not in the snapshot say "This data isn't in the demo snapshot." instead of calling out.
 
 ## Free data tier limits
 

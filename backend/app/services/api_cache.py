@@ -6,7 +6,8 @@ fails, the most recent stale copy is served instead of an error, so the UI keeps
 working when the free-tier rate limit is hit or the provider is down.
 
 If the ``api_cache`` table does not exist yet, the Supabase level is disabled
-after the first failure and the cache keeps working in memory only.
+and the cache keeps working in memory only. Other Supabase errors pause that level
+for a few minutes, then it is tried again (see table_guard.py).
 """
 
 from __future__ import annotations
@@ -19,6 +20,10 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Awaitable, Callable, Protocol
 
 from starlette.concurrency import run_in_threadpool
+
+from app.core.demo import demo_mode
+from app.services.providers import NotInDemoSnapshot
+from app.services.table_guard import TableGuard
 
 logger = logging.getLogger(__name__)
 
@@ -54,19 +59,10 @@ class SupabaseStore:
 
     def __init__(self, client: Any) -> None:
         self._client = client
-        self.enabled = True
-
-    def _disable(self, exc: Exception) -> None:
-        if self.enabled:
-            logger.warning(
-                "api_cache table unavailable (%s). Falling back to in-memory cache only. "
-                "Run backend/supabase_football_api.sql to enable persistent caching.",
-                exc,
-            )
-        self.enabled = False
+        self._guard = TableGuard("api_cache", "backend/supabase_football_api.sql")
 
     def get(self, key: str) -> CacheEntry | None:
-        if not self.enabled:
+        if not self._guard.available:
             return None
         try:
             resp = (
@@ -77,7 +73,7 @@ class SupabaseStore:
                 .execute()
             )
         except Exception as exc:  # table missing, network, etc.
-            self._disable(exc)
+            self._guard.failed(exc)
             return None
         rows = resp.data or []
         if not rows:
@@ -90,7 +86,7 @@ class SupabaseStore:
         )
 
     def set(self, key: str, provider: str, entry: CacheEntry) -> None:
-        if not self.enabled:
+        if not self._guard.available:
             return
         try:
             self._client.table("api_cache").upsert(
@@ -104,7 +100,7 @@ class SupabaseStore:
                 on_conflict="cache_key",
             ).execute()
         except Exception as exc:
-            self._disable(exc)
+            self._guard.failed(exc)
 
 
 def _parse_ts(value: str) -> float:
@@ -139,7 +135,7 @@ class ApiCache:
             entry = await run_in_threadpool(self._store.get, key)
             if entry is not None:
                 self._remember(key, entry)
-        if entry is not None and entry.is_fresh:
+        if entry is not None and (entry.is_fresh or demo_mode()):
             return CacheResult(entry.payload, entry.fetched_at, stale=False)
         return None
 
@@ -158,6 +154,11 @@ class ApiCache:
         ttl: TtlSpec,
         fetcher: Callable[[], Awaitable[Any]],
     ) -> CacheResult:
+        if demo_mode():  # the snapshot only, however old; never the provider
+            snapshot = await self.peek(key)
+            if snapshot is None:
+                raise NotInDemoSnapshot()
+            return snapshot
         entry = self._memory.get(key)
         if entry and entry.is_fresh:
             return CacheResult(entry.payload, entry.fetched_at, stale=False)
