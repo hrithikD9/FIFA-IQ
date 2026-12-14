@@ -37,12 +37,13 @@ from starlette.concurrency import run_in_threadpool
 from app.core.demo import demo_mode
 from app.database import supabase
 from app.routers.history import world_cup_summary
+from app.services import jobs
 from app.services.football import CATALOG_LEAGUES, FootballService
 from app.services import league
 from app.services.grading import OUTCOMES, grade, split_percents
 from app.services.on_this_day import _matches_by_day
 from app.services.predictor import refresh_model_data
-from app.services.providers import NotInDemoSnapshot, ProviderError
+from app.services.providers import NotInDemoSnapshot, ProviderError, ProviderRateLimited
 
 logger = logging.getLogger(__name__)
 
@@ -345,6 +346,7 @@ class Notifier:
     def __init__(self, svc: FootballService, spacing_seconds: float = 6.0) -> None:
         self.svc = svc
         self.spacing = spacing_seconds
+        self.issues: list[str] = []  # what went wrong in the last run, for the admin dashboard
 
     def _load_follows(self) -> list[dict[str, Any]]:
         rows, start, page = [], 0, 1000
@@ -432,6 +434,7 @@ class Notifier:
         now = now or datetime.now(timezone.utc)
         today = now.date()
         stats = {"events": 0, "rows": 0}
+        self.issues = []
         follows = await run_in_threadpool(self._load_follows)
         events: list[Event] = []
 
@@ -444,23 +447,31 @@ class Notifier:
             finished = {m["id"]: m for m in matches if m.get("status") == "finished"}
         except ProviderError as exc:
             logger.info("Notifier: matches unavailable (%s)", type(exc).__name__)
+            self.issues.append(f"matches unavailable ({_reason(exc)})")
 
         if finished:
             predictions = await run_in_threadpool(self._predictions_for, list(finished))
             events += prediction_events(predictions, finished)
 
         # Prediction league: club ratings, the model's picks before kick-off, grading after.
+        league_state, league_detail = "ok", "Model picks and grading up to date"
         if league.club_elo_due(now):
             try:
                 await league.refresh_club_elo(self.svc, now, self._pause)
+                league_detail = "Club ratings rebuilt; model picks and grading up to date"
             except ProviderError as exc:  # cached seasons make the next try cheaper
                 logger.info("Notifier: club Elo not refreshed (%s)", type(exc).__name__)
+                league_state, league_detail = "degraded", f"Club ratings not refreshed ({_reason(exc)})"
         try:
             await run_in_threadpool(league.ensure_model_picks, matches, now)
             if finished:
                 events += league_events(await run_in_threadpool(league.grade_matches, finished, now))
         except Exception as exc:  # tables from supabase_league.sql may not exist
             logger.warning("Notifier: prediction league step failed (%s)", exc)
+            league_state, league_detail = "failed", f"Model picks or grading failed ({type(exc).__name__})"
+        if league_state != "ok":
+            self.issues.append(league_detail[0].lower() + league_detail[1:])
+        await run_in_threadpool(jobs.record, jobs.LEAGUE, league_state, league_detail, now)
 
         if follows:
             types = {f["entity_type"] for f in follows}
@@ -469,7 +480,8 @@ class Notifier:
                     await self._pause()
                     try:
                         standings = await self.svc.standings(code)
-                    except ProviderError:
+                    except ProviderError as exc:
+                        self.issues.append(f"{code} standings skipped ({_reason(exc)})")
                         continue
                     previous = await run_in_threadpool(self._get_state, f"standings:{code}")
                     found, current = standings_events(code, standings, previous)
@@ -480,7 +492,8 @@ class Notifier:
                     await self._pause()
                     try:
                         scorers = (await self.svc.scorers(code, SCORER_LIMIT))["scorers"]
-                    except ProviderError:
+                    except ProviderError as exc:
+                        self.issues.append(f"{code} scorers skipped ({_reason(exc)})")
                         continue
                     previous = await run_in_threadpool(self._get_state, f"scorers:{code}")
                     found, current = scorer_events(code, scorers, previous)
@@ -500,6 +513,7 @@ class Notifier:
                     events += intl_result_events(text, names, today)
             except Exception as exc:  # network trouble: try again next run
                 logger.info("Notifier: international results download failed (%s)", exc)
+                self.issues.append("international results download failed")
                 done = False
             else:
                 await run_in_threadpool(self._refresh_model_data, text)
@@ -517,6 +531,18 @@ class Notifier:
         return stats
 
 
+def _reason(exc: Exception) -> str:
+    return "rate limit" if isinstance(exc, ProviderRateLimited) else "provider unavailable"
+
+
+def run_status(stats: dict[str, int], issues: list[str]) -> tuple[str, str]:
+    """(state, detail) of a run that finished: degraded when any step was skipped."""
+    if not issues:
+        return "ok", f"{stats['events']} event(s), {stats['rows']} notification(s) sent"
+    shown = "; ".join(issues[:3]) + (f"; +{len(issues) - 3} more" if len(issues) > 3 else "")
+    return "degraded", f"{len(issues)} step(s) skipped: {shown}"
+
+
 async def notifier_loop(svc: FootballService) -> None:
     interval = float(os.getenv("NOTIFIER_INTERVAL_SECONDS", "300"))
     notifier = Notifier(svc, float(os.getenv("NOTIFIER_SPACING_SECONDS", "6")))
@@ -525,8 +551,11 @@ async def notifier_loop(svc: FootballService) -> None:
         try:
             stats = await notifier.run_once()
             logger.info("Notifier run: %d event(s), %d notification row(s)", stats["events"], stats["rows"])
+            state, detail = run_status(stats, notifier.issues)
         except Exception as exc:  # never let the background task die (e.g. tables not created yet)
             logger.warning("Notifier run failed: %s", exc)
+            state, detail = "failed", f"Run crashed ({type(exc).__name__})"
+        await run_in_threadpool(jobs.record, jobs.NOTIFIER, state, detail)
         await asyncio.sleep(interval)
 
 

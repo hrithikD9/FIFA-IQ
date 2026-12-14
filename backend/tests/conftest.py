@@ -30,3 +30,14 @@ def no_wikipedia_photos(monkeypatch):
         return {p["key"]: None for p in players}
 
     monkeypatch.setattr("app.services.football.wikipedia_photos", none)
+
+
+@pytest.fixture(autouse=True)
+def job_status_db(monkeypatch):
+    """Background-job status goes to an in-memory table, never a real Supabase project."""
+    from app.services import jobs
+    from tests.fake_supabase import FakeSupabase
+
+    fake = FakeSupabase()
+    monkeypatch.setattr(jobs, "supabase", fake)
+    return fake

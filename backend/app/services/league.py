@@ -23,9 +23,10 @@ from typing import Any, Awaitable, Callable, Iterable
 
 from app.database import supabase
 from app.ml.club_elo import ClubElo, ClubMatch, likely_score
+from app.services import jobs
 from app.services.grading import OUTCOMES, grade, predicted_outcome, split_percents
 from app.services.predictor import UnsupportedTeamError, get_predictor
-from app.services.providers import ProviderError
+from app.services.providers import ProviderError, ProviderRateLimited
 
 logger = logging.getLogger(__name__)
 
@@ -385,6 +386,24 @@ async def refresh_now(svc: Any, now: datetime) -> dict[str, int]:
     picks = await run_in_threadpool(ensure_model_picks, data["matches"], now)
     elo = get_club_elo()
     return {"club_elo_matches": len(elo.history) if elo else 0, "model_picks": len(picks)}
+
+
+async def refresh_and_record(svc: Any, now: datetime) -> dict[str, int]:
+    """refresh_now, with the outcome recorded for the admin dashboard's job status."""
+    from starlette.concurrency import run_in_threadpool
+
+    try:
+        result = await refresh_now(svc, now)
+    except Exception as exc:
+        if isinstance(exc, ProviderError):
+            reason = "rate limit" if isinstance(exc, ProviderRateLimited) else "provider unavailable"
+        else:
+            reason = type(exc).__name__
+        await run_in_threadpool(jobs.record, jobs.LEAGUE, "failed", f"Manual refresh failed ({reason})")
+        raise
+    detail = f"Manual refresh: club Elo from {result['club_elo_matches']:,} matches; model picks for {result['model_picks']} fixtures"
+    await run_in_threadpool(jobs.record, jobs.LEAGUE, "ok", detail)
+    return result
 
 
 def last_round(user_id: str, now: datetime) -> dict[str, Any]:
