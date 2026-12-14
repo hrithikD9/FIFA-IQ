@@ -6,7 +6,7 @@ const label = (iso, opts) => new Date(`${iso}T12:00:00`).toLocaleDateString(unde
  * Single-series daily bar chart. `data` = [{ date: 'YYYY-MM-DD', count }], oldest first.
  * The card title names the series, so there is no legend.
  */
-const DailyBars = ({ data, unit = 'prediction' }) => {
+const DailyBars = ({ data, unit = 'prediction', fill = false }) => {
     const [hover, setHover] = useState(null)
     const max = Math.max(1, ...data.map((d) => d.count))
     // A "nice" top gridline: next value up from the max.
@@ -16,8 +16,8 @@ const DailyBars = ({ data, unit = 'prediction' }) => {
     const plural = (n) => `${n} ${unit}${n === 1 ? '' : 's'}`
 
     return (
-        <div className="flex flex-col gap-2">
-            <div className="relative h-44 pl-8">
+        <div className={`flex flex-col gap-2 ${fill ? 'flex-1' : ''}`}>
+            <div className={`relative pl-8 ${fill ? 'min-h-44 flex-1' : 'h-44'}`}>
                 {/* Recessive gridlines: top value and baseline. */}
                 <div className="pointer-events-none absolute inset-x-0 top-0 flex -translate-y-1/2 items-center gap-2" aria-hidden="true">
                     <span className="w-6 text-right text-[11px] text-fi-muted tabular-nums">{top}</span>

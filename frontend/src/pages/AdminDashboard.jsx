@@ -48,7 +48,7 @@ const ApiHealth = ({ data }) => {
                                 {healthy ? 'Healthy' : 'Degraded'}
                             </Pill>
                         </div>
-                        <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+                        <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4 xl:grid-cols-2">
                             {[
                                 ['Requests', num(p.requests_24h)],
                                 ['Errors', `${num(p.errors_24h)} (${Math.round(errorRate * 100)}%)`],
@@ -155,7 +155,7 @@ const RecentPredictions = ({ rows }) =>
             {rows.map((p) => (
                 <li key={p.id}>
                     <Inset className="flex h-full flex-col gap-2 p-4">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div className="flex flex-col gap-1">
                             <p className="flex flex-wrap items-center gap-x-2 font-semibold text-white">
                                 <Nation name={p.home_team ?? 'Home'} size="sm" /> <span className="text-fi-muted">vs</span>{' '}
                                 <Nation name={p.away_team ?? 'Away'} size="sm" />
@@ -243,7 +243,7 @@ const AdminDashboard = () => {
                     <PanelState query={overview} label="predictions per day" skeleton="h-48">
                         {() =>
                             daily.some((d) => d.count > 0) ? (
-                                <DailyBars data={daily} />
+                                <DailyBars data={daily} fill />
                             ) : (
                                 <EmptyState title="No predictions in the last 14 days">
                                     {num(o.predictions.total)} saved in total; the chart fills in as users save new predictions.
