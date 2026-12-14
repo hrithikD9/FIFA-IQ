@@ -10,7 +10,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Fan vs AI League**: pick upcoming results before kick-off (3 points for the exact score, 1 for the result) and compete with the FIFA-IQ model, which picks every match: club Elo for club games (`ml/reports/club_elo.md`), the deep-learning model for internationals.
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
-- **Admin dashboard**: users, prediction activity, model accuracy and external API health.
+- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health.
 
 > **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
@@ -152,6 +152,18 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/test
 ```
 
 Without a local Postgres, paste `backend/tests/sql/test_league_lock.sql` into the Supabase SQL editor: it runs inside a transaction and rolls back.
+
+### Admin dashboard screenshots
+
+`docs/screenshots/admin/admin-<width>.png` show the admin page at 1440, 1280, 1024, 768 and 390 px with made-up data. To retake them (CI doesn't run this):
+
+```bash
+cd frontend
+npx playwright install chromium   # once, downloads the browser
+npm run screenshots:admin
+```
+
+The script starts the dev server with fake Supabase and API addresses, signs in a fake admin, answers every request from `frontend/scripts/admin-screenshot-data.mjs` and blocks other traffic except fonts and flags, so nothing reaches your Supabase project or backend. It fails if any width scrolls sideways.
 
 ## Demo mode
 
