@@ -7,12 +7,29 @@ const OWN = `${FOLDER}/u1/avatar.webp?v=1734000000`
 const GOOGLE = 'https://lh3.googleusercontent.com/a/photo'
 
 describe('profile photo priority', () => {
+    const google = { provider: 'google', providers: ['google'] }
+
     it('shows the uploaded photo, then Google’s, then initials (null)', () => {
-        expect(avatarFor('u1', { custom_avatar_url: OWN, avatar_url: GOOGLE })).toBe(OWN)
-        expect(avatarFor('u1', { avatar_url: GOOGLE })).toBe(GOOGLE)
-        expect(avatarFor('u1', { picture: GOOGLE })).toBe(GOOGLE)
-        expect(avatarFor('u1', {})).toBeNull()
-        expect(avatarFor('u1', { avatar_url: 'http://insecure.example/x.png' })).toBeNull()
+        expect(avatarFor('u1', { custom_avatar_url: OWN, avatar_url: GOOGLE }, google)).toBe(OWN)
+        expect(avatarFor('u1', { avatar_url: GOOGLE }, google)).toBe(GOOGLE)
+        expect(avatarFor('u1', { picture: GOOGLE }, google)).toBe(GOOGLE)
+        expect(avatarFor('u1', {}, google)).toBeNull()
+    })
+
+    it('uses a provider photo only when Google sign-in set it', () => {
+        expect(avatarFor('u1', { avatar_url: GOOGLE }, { provider: 'email', providers: ['email', 'google'] })).toBe(GOOGLE)
+        expect(avatarFor('u1', { avatar_url: GOOGLE }, { provider: 'email', providers: ['email'] })).toBeNull() // typed in
+        expect(avatarFor('u1', { avatar_url: GOOGLE }, undefined)).toBeNull()
+        for (const url of [
+            'https://evil.example/me.png',
+            'http://lh3.googleusercontent.com/a/x',
+            'https://lh3.googleusercontent.com.evil.example/a/x',
+            'https://lh3.googleusercontent.com@evil.example/a/x',
+            'https://googleusercontent.com/a/x',
+            'not a url',
+        ]) {
+            expect(avatarFor('u1', { avatar_url: url }, google)).toBeNull()
+        }
     })
 
     it('uses an uploaded photo only from the user’s own folder', () => {
@@ -26,7 +43,7 @@ describe('profile photo priority', () => {
             42,
         ]) {
             expect(customAvatar('u1', { custom_avatar_url: url })).toBeNull()
-            expect(avatarFor('u1', { custom_avatar_url: url, avatar_url: GOOGLE })).toBe(GOOGLE)
+            expect(avatarFor('u1', { custom_avatar_url: url, avatar_url: GOOGLE }, google)).toBe(GOOGLE)
         }
         expect(customAvatar('u1', { custom_avatar_url: OWN })).toBe(OWN)
     })

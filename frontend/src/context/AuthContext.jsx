@@ -54,7 +54,7 @@ const mapAuthUser = (authUser) => {
         favoriteClub,
         favoriteNation,
         // Uploaded photo (only from the user's own folder), then Google's, else initials.
-        avatarUrl: avatarFor(authUser.id, userMetadata),
+        avatarUrl: avatarFor(authUser.id, userMetadata, appMetadata),
         customAvatarUrl: customAvatar(authUser.id, userMetadata),
         provider: appMetadata.provider ?? 'email',
         createdAt: authUser.created_at ?? null,

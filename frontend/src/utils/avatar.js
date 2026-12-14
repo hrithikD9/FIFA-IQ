@@ -26,11 +26,27 @@ export const customAvatar = (userId, meta) => {
     return url
 }
 
-/** Photo to show: uploaded, then the sign-in provider's (https only), else null (initials). */
-export const avatarFor = (userId, meta) => {
-    const provider = meta?.avatar_url ?? meta?.picture
-    return customAvatar(userId, meta) ?? (typeof provider === 'string' && provider.startsWith('https://') ? provider : null)
+/**
+ * The photo Google sign-in set: only for accounts that signed in with Google
+ * (app_metadata, which users can't change) and only from *.googleusercontent.com.
+ * Any other link typed into user_metadata is ignored.
+ */
+export const googleAvatar = (meta, appMeta) => {
+    const providers = [appMeta?.provider, ...(appMeta?.providers ?? [])]
+    const url = meta?.avatar_url ?? meta?.picture
+    if (!providers.includes('google') || typeof url !== 'string') return null
+    let parsed
+    try {
+        parsed = new URL(url)
+    } catch {
+        return null
+    }
+    const ok = parsed.protocol === 'https:' && !parsed.username && !parsed.password && parsed.hostname.endsWith('.googleusercontent.com')
+    return ok ? url : null
 }
+
+/** Photo to show: uploaded, then Google's, else null (initials). */
+export const avatarFor = (userId, meta, appMeta) => customAvatar(userId, meta) ?? googleAvatar(meta, appMeta)
 
 /** Why a chosen file can't be used, or '' if it can. */
 export const avatarFileError = (file) => {

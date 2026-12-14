@@ -17,7 +17,8 @@ from tests.test_league import NOW, graded_picks
 PROJECT = "https://proj.supabase.co"
 OWN = f"{PROJECT}/storage/v1/object/public/avatars/u1/avatar.webp?v=1734000000"
 GOOGLE = "https://lh3.googleusercontent.com/a/photo"
-ANA = {"id": "u1", "email": "ana@x.io", "user_metadata": {"full_name": "Ana", "avatar_url": GOOGLE}, "app_metadata": {}}
+ANA = {"id": "u1", "email": "ana@x.io", "user_metadata": {"full_name": "Ana", "avatar_url": GOOGLE},
+       "app_metadata": {"provider": "google", "providers": ["google"]}}
 BEN = {"id": "u2", "email": "ben@x.io", "user_metadata": {"full_name": "Ben"}, "app_metadata": {}}
 
 
@@ -94,8 +95,27 @@ def test_photo_priority_is_custom_then_google_then_initials(db):
     assert profiles.avatar_url(ANA) == GOOGLE
     bad_custom = {**ANA, "user_metadata": {**ANA["user_metadata"], "custom_avatar_url": "https://evil.example/x.png"}}
     assert profiles.avatar_url(bad_custom) == GOOGLE
-    assert profiles.avatar_url({"id": "u3", "user_metadata": {"avatar_url": "http://insecure/x.png"}}) is None
     assert profiles.avatar_url(BEN) is None  # initials
+
+
+@pytest.mark.parametrize(
+    "app_metadata, url, shown",
+    [
+        ({"provider": "google"}, GOOGLE, True),
+        ({"provider": "email", "providers": ["email", "google"]}, GOOGLE, True),  # Google linked later
+        ({"provider": "email", "providers": ["email"]}, GOOGLE, False),  # typed in, not from Google sign-in
+        ({}, GOOGLE, False),
+        ({"provider": "google"}, "https://evil.example/me.png", False),  # any other https link
+        ({"provider": "google"}, "http://lh3.googleusercontent.com/a/x", False),
+        ({"provider": "google"}, "https://lh3.googleusercontent.com.evil.example/a/x", False),
+        ({"provider": "google"}, "https://lh3.googleusercontent.com@evil.example/a/x", False),
+        ({"provider": "google"}, "https://googleusercontent.com/a/x", False),
+    ],
+)
+def test_provider_photo_only_from_google_sign_in(db, app_metadata, url, shown):
+    user = {"id": "u3", "user_metadata": {"avatar_url": url}, "app_metadata": app_metadata}
+    assert (profiles.avatar_url(user) == url) is shown
+    assert (profiles.avatar_url({**user, "user_metadata": {"picture": url}}) == url) is shown
 
 
 # -- read and update ---------------------------------------------------------------------

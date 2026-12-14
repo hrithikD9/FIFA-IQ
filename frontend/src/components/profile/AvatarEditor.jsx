@@ -5,7 +5,7 @@ import { Button, PlayerAvatar } from '../football/ui'
 import { useToast } from '../useToast'
 import { useAuth } from '../../context/useAuth'
 import { removeAvatar, updateProfile, uploadAvatar } from '../../services/profileApi'
-import { AVATAR_SIZE, AVATAR_TYPES, ZOOM_RANGE, avatarFileError, cropSquare } from '../../utils/avatar'
+import { AVATAR_SIZE, AVATAR_TYPES, ZOOM_RANGE, avatarFileError, cropSquare, googleAvatar } from '../../utils/avatar'
 
 const VIEW = 256 // crop window, CSS pixels
 const STEP = 0.04 // arrow keys move the crop by 4% of the image
@@ -118,7 +118,7 @@ const AvatarEditor = ({ onDirty }) => {
         try {
             await removeAvatar()
             await refreshUser()
-            toast.success('Photo removed', user?.user_metadata?.avatar_url ? 'Your Google photo shows again.' : 'Your initials show instead.')
+            toast.success('Photo removed', googleAvatar(user?.user_metadata, user?.app_metadata) ? 'Your Google photo shows again.' : 'Your initials show instead.')
         } catch (err) {
             setError(err?.message || 'Couldn’t remove your photo. Please try again.')
         } finally {

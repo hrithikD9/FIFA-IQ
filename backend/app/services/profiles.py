@@ -14,6 +14,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import urlsplit
 
 from app.database import supabase
 from app.services.table_guard import MISSING_TABLE_CODES
@@ -65,11 +66,29 @@ def custom_avatar(user: dict[str, Any]) -> str | None:
     return url
 
 
-def avatar_url(user: dict[str, Any]) -> str | None:
-    """Photo to show: the custom upload, then the sign-in provider's (https only), else None (initials)."""
+def google_avatar(user: dict[str, Any]) -> str | None:
+    """The photo Google sign-in put in user_metadata: only for accounts signed in with
+    Google (app_metadata, which users can't change) and only from *.googleusercontent.com.
+    Any other link a user typed into their metadata is ignored."""
+    app_meta = user.get("app_metadata") or {}
+    providers = {app_meta.get("provider"), *(app_meta.get("providers") or [])}
     meta = user.get("user_metadata") or {}
-    provider = meta.get("avatar_url") or meta.get("picture")
-    return custom_avatar(user) or (provider if isinstance(provider, str) and provider.startswith("https://") else None)
+    url = meta.get("avatar_url") or meta.get("picture")
+    if "google" not in providers or not isinstance(url, str):
+        return None
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return None
+    host = parts.hostname or ""
+    if parts.scheme != "https" or parts.username or parts.password or not host.endswith(".googleusercontent.com"):
+        return None
+    return url
+
+
+def avatar_url(user: dict[str, Any]) -> str | None:
+    """Photo to show: the custom upload, then Google's, else None (initials)."""
+    return custom_avatar(user) or google_avatar(user)
 
 
 def remove_avatar_files(user_id: str) -> None:
