@@ -276,14 +276,20 @@ def grade_matches(finished: dict[int, dict[str, Any]], now: datetime) -> list[di
 _names: dict[str, Any] = {"at": 0.0, "by_id": {}}
 
 
-def _display_names() -> dict[str, str]:
-    """User id -> name shown on the leaderboard (full name, never the email); cached briefly."""
+def forget_names() -> None:
+    """Drop the cached names, so a profile change shows on the next leaderboard request."""
+    _names["at"] = float("-inf")
+
+
+def _display_names() -> dict[str, dict[str, Any]]:
+    """User id -> {name, avatar_url} other players see (leaderboard name or full name,
+    never the email; "Anonymous fan" and no photo when hidden). Cached briefly."""
     if time.monotonic() - _names["at"] > NAMES_TTL_SECONDS:
         from app.routers.admin import _list_all_users
-        from app.services.admin_stats import user_row
+        from app.services import profiles
 
-        rows = (user_row(u, 0) for u in _list_all_users())
-        _names["by_id"] = {r["id"]: r["full_name"] for r in rows if r["full_name"]}
+        rows = profiles.profiles_by_id()
+        _names["by_id"] = {u["id"]: profiles.leaderboard_identity(u, rows.get(u["id"])) for u in _list_all_users()}
         _names["at"] = time.monotonic()
     return _names["by_id"]
 
@@ -295,9 +301,11 @@ def leaderboard(user_id: str, now: datetime) -> dict[str, Any]:
     entries = []
     for r in rows:
         uid = r.get("user_id")
+        who = {} if r["is_model"] else names.get(uid) or {}
         entries.append(
             {
-                "name": MODEL_NAME if r["is_model"] else names.get(uid) or f"Fan {str(uid)[:4]}",
+                "name": MODEL_NAME if r["is_model"] else who.get("name") or f"Fan {str(uid)[:4]}",
+                "avatar_url": who.get("avatar_url"),
                 "is_model": bool(r["is_model"]),
                 "is_you": uid == user_id,
                 **{k: int(r[k]) for k in ("points", "round_points", "exact", "correct", "graded", "picks")},

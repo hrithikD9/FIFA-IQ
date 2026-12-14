@@ -1,0 +1,99 @@
+"""Your profile: details, photo, leaderboard visibility, and deleting your account."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
+
+from app.core.security import forget_user, get_current_user
+from app.services import league, profiles
+
+router = APIRouter()
+logger = logging.getLogger(__name__)
+
+_UNAVAILABLE = "Profiles are unavailable right now. If this is a new setup, run backend/supabase_profiles.sql."
+
+
+class ProfileUpdate(BaseModel):
+    """Only the fields sent are changed. Limits are checked again in the service and the database."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    full_name: str | None = Field(default=None, max_length=200)
+    bio: str | None = Field(default=None, max_length=1000)
+    leaderboard_name: str | None = Field(default=None, max_length=200)
+    show_on_leaderboard: bool | None = None
+    custom_avatar_url: str | None = Field(default=None, max_length=1000)
+
+
+class DeleteAccount(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    confirm: Literal["DELETE"]
+
+
+def _unavailable(exc: Exception) -> HTTPException:
+    logger.error("Profile error: %s", exc, exc_info=True)
+    return HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=_UNAVAILABLE)
+
+
+@router.get("/", status_code=status.HTTP_200_OK)
+async def get_profile(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    try:
+        row = await run_in_threadpool(profiles.get_or_create, current_user)
+    except Exception as exc:
+        raise _unavailable(exc) from exc
+    return profiles.view(current_user, row)
+
+
+@router.patch("/", status_code=status.HTTP_200_OK)
+async def update_profile(body: ProfileUpdate, current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    changes = body.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Nothing to update.")
+    try:
+        result = await run_in_threadpool(profiles.update, current_user, changes)
+    except profiles.ProfileError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    except Exception as exc:
+        raise _unavailable(exc) from exc
+    forget_user(current_user["id"])  # the next request sees the new metadata
+    league.forget_names()  # the leaderboard shows the new name and visibility at once
+    return result
+
+
+@router.delete("/avatar", status_code=status.HTTP_200_OK)
+async def remove_avatar(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    try:
+        await run_in_threadpool(profiles.remove_avatar_files, current_user["id"])
+        result = await run_in_threadpool(profiles.update, current_user, {"custom_avatar_url": None})
+    except Exception as exc:
+        raise _unavailable(exc) from exc
+    forget_user(current_user["id"])
+    league.forget_names()
+    return result
+
+
+@router.delete("/", status_code=status.HTTP_200_OK)
+async def delete_account(body: DeleteAccount, current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """Delete your own data and login. Type DELETE to confirm. Admin accounts can't delete themselves."""
+    if profiles.is_admin(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin accounts can't be deleted here. Ask another admin to remove the admin role first.",
+        )
+    try:
+        await run_in_threadpool(profiles.delete_account, current_user)
+    except Exception as exc:
+        logger.error("Account deletion failed: %s", exc, exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Your account couldn't be fully deleted right now. Please try again.",
+        ) from exc
+    forget_user(current_user["id"])
+    league.forget_names()
+    return {"deleted": True}
