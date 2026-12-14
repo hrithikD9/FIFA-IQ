@@ -10,10 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.core.security import get_current_user
 from app.database import supabase
 from app.models.team import Team
-from app.services import league
+from app.services import jobs, league
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
+from app.services.notifier import notifier_enabled
 from app.services.providers import ProviderError
+from app.services.warmup import warmup_enabled
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -325,6 +327,80 @@ async def refresh_league(admin: dict[str, Any] = Depends(verify_admin_user)) -> 
     """Run the notifier's prediction-league step now: rebuild club Elo and record the
     model's picks for the coming week. On a cold cache this takes a few minutes."""
     try:
-        return await league.refresh_now(get_football_service(), datetime.now(timezone.utc))
+        return await league.refresh_and_record(get_football_service(), datetime.now(timezone.utc))
     except ProviderError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc
+
+
+# ---------------------------------------------------------------------------
+# Dashboard: background jobs + Fan vs AI League
+# ---------------------------------------------------------------------------
+_JOB_LABELS = {jobs.WARMUP: "Cache warm-up", jobs.NOTIFIER: "Notifier", jobs.LEAGUE: "League refresh"}
+
+
+@router.get("/jobs", status_code=status.HTTP_200_OK)
+def get_jobs(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Last run of each background job: ok, degraded, failed, off, or never (not run yet)."""
+    try:
+        runs = jobs.latest()
+    except Exception as exc:
+        logger.error(f"Admin Router Error (jobs): {exc}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Job status is unavailable. Run backend/supabase_notifications.sql in Supabase.",
+        ) from exc
+
+    # The league refresh runs inside the notifier, or on demand (admin button, script).
+    enabled = {jobs.WARMUP: warmup_enabled(), jobs.NOTIFIER: notifier_enabled(), jobs.LEAGUE: notifier_enabled()}
+    out = []
+    for name in jobs.JOBS:
+        run = runs.get(name) or {}
+        state = run.get("state") if run.get("state") in jobs.STATES else "never"
+        if not enabled[name] and (name != jobs.LEAGUE or not run):
+            state = "off"
+        out.append({"name": name, "label": _JOB_LABELS[name], "enabled": enabled[name], "state": state,
+                    "at": run.get("at"), "detail": run.get("detail")})  # fmt: skip
+    return {"jobs": out}
+
+
+def _per_pick(points: int, graded: int) -> float | None:
+    return round(points / graded, 2) if graded else None
+
+
+@router.get("/league", status_code=status.HTTP_200_OK)
+def get_league_stats(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Fan vs AI League this season: players, picks this round, fans vs the model in points per graded pick."""
+    now = datetime.now(timezone.utc)
+    season, rnd = league.season_start(now), league.round_start(now)
+    try:
+        rows = cast(
+            list[dict[str, Any]],
+            supabase.rpc("league_leaderboard", {"season_start": season.isoformat(), "round_start": rnd.isoformat()}).execute().data or [],
+        )
+        week = (
+            supabase.table("league_picks").select("id", count="exact")
+            .gte("kickoff", rnd.isoformat()).lt("kickoff", (rnd + timedelta(days=7)).isoformat())
+            .limit(1).execute()
+        )  # fmt: skip
+    except Exception as exc:
+        logger.error(f"Admin Router Error (league): {exc}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="League stats are unavailable. Run backend/supabase_league.sql in Supabase.",
+        ) from exc
+
+    fans = [r for r in rows if not r.get("is_model")]
+    model = next((r for r in rows if r.get("is_model")), {})
+    fan_points, fan_graded = sum(int(r["points"]) for r in fans), sum(int(r["graded"]) for r in fans)
+    return {
+        "season_start": season.date().isoformat(),
+        "round_start": rnd.date().isoformat(),
+        "players": len(fans),
+        "picks_this_round": week.count or 0,
+        "fans": {"points": fan_points, "graded": fan_graded, "per_pick": _per_pick(fan_points, fan_graded)},
+        "model": {
+            "points": int(model.get("points") or 0),
+            "graded": int(model.get("graded") or 0),
+            "per_pick": _per_pick(int(model.get("points") or 0), int(model.get("graded") or 0)),
+        },
+    }
