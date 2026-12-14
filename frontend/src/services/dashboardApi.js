@@ -9,3 +9,7 @@ export const fetchAdminOverview = (signal) => authenticatedFetch('/admin/overvie
 export const fetchAdminUsers = (signal) => authenticatedFetch('/admin/users', { signal })
 
 export const fetchApiUsage = (signal) => authenticatedFetch('/admin/api-usage', { signal })
+
+export const fetchAdminJobs = (signal) => authenticatedFetch('/admin/jobs', { signal })
+
+export const fetchAdminLeague = (signal) => authenticatedFetch('/admin/league', { signal })

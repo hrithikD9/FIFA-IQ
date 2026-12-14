@@ -33,7 +33,7 @@ const DailyBars = ({ data, unit = 'prediction' }) => {
                         <button
                             key={d.date}
                             type="button"
-                            className="group relative flex h-full flex-1 items-end justify-center focus:outline-none"
+                            className="group relative flex h-full flex-1 items-end justify-center rounded-sm"
                             onMouseEnter={() => setHover(i)}
                             onFocus={() => setHover(i)}
                             onBlur={() => setHover(null)}
@@ -75,8 +75,8 @@ const DailyBars = ({ data, unit = 'prediction' }) => {
                 <caption>Daily {unit} counts</caption>
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Count</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Count</th>
                     </tr>
                 </thead>
                 <tbody>

@@ -215,10 +215,10 @@ export const Skeleton = ({ className = '' }) => (
     <div className={`animate-pulse rounded-2xl border border-fi-border bg-fi-surface ${className}`} aria-hidden="true" />
 )
 
-export const ErrorState = ({ error, onRetry, className = '' }) => (
+export const ErrorState = ({ error, onRetry, title = "Couldn't load football data", className = '' }) => (
     <Card className={`flex flex-col items-center gap-3 px-6 py-10 text-center ${className}`}>
         <AlertTriangle className="size-6 text-fi-momentum" aria-hidden="true" />
-        <p className="font-medium text-fi-text">Couldn&apos;t load football data</p>
+        <p className="font-medium text-fi-text">{title}</p>
         <p className="max-w-md text-sm text-fi-muted">{error?.message || 'Something went wrong.'}</p>
         {onRetry && (
             <Button onClick={onRetry}>

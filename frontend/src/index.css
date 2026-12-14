@@ -50,6 +50,12 @@ body {
     }
 }
 
+/* Admin dashboard: keyboard focus is always visible (unlayered, so it beats outline utilities). */
+.admin-focus :focus-visible {
+    outline: 2px solid var(--color-fi-accent-light);
+    outline-offset: 2px;
+}
+
 /* Horizontally scrolling strips (mobile nav, date strip, tabs) without a visible bar. */
 .no-scrollbar {
     scrollbar-width: none;
