@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { AuthContextObject } from './useAuth'
 import { supabase } from '../services/supabaseClient'
+import { avatarFor, customAvatar } from '../utils/avatar'
 
 const mapAuthUser = (authUser) => {
     if (!authUser) {
@@ -52,7 +53,9 @@ const mapAuthUser = (authUser) => {
         favorites: userMetadata.favorites ?? null,
         favoriteClub,
         favoriteNation,
-        avatarUrl: userMetadata.avatar_url ?? userMetadata.picture ?? null,
+        // Uploaded photo (only from the user's own folder), then Google's, else initials.
+        avatarUrl: avatarFor(authUser.id, userMetadata),
+        customAvatarUrl: customAvatar(authUser.id, userMetadata),
         provider: appMetadata.provider ?? 'email',
         createdAt: authUser.created_at ?? null,
         // Every non-admin account picks a club and a national team (sign-up wizard,

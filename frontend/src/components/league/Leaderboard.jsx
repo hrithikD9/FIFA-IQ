@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card, EmptyState, Pill } from '../football/ui'
+import { Card, EmptyState, Pill, PlayerAvatar } from '../football/ui'
 
 const Row = ({ e }) => (
     <tr
@@ -9,6 +9,7 @@ const Row = ({ e }) => (
         <td className="px-4 py-3 text-fi-muted">{e.rank ?? '–'}</td>
         <td className="px-4 py-3">
             <span className="flex items-center gap-2 font-medium text-white">
+                {!e.is_model && <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />}
                 {e.name}
                 {e.is_you && <Pill tone="accent">You</Pill>}
                 {e.is_model && <Pill tone="opp">Model</Pill>}

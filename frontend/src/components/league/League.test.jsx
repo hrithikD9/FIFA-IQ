@@ -71,16 +71,22 @@ describe('Leaderboard', () => {
     it('ranks by points per pick and highlights you and the FIFA-IQ model', () => {
         render(
             <Leaderboard
-                ranked={[entry('Ana', 1.2, { is_you: true }), entry('FIFA-IQ model', 0.9, { is_model: true, rank: 2, points: 40, picks: 44 })]}
+                ranked={[
+                    entry('Ana', 1.2, { is_you: true, avatar_url: 'https://p/ana.webp' }),
+                    entry('FIFA-IQ model', 0.9, { is_model: true, rank: 2, points: 40, picks: 44 }),
+                ]}
                 unranked={[entry('Fan 1a2b', 1.5, { rank: null, graded: 2, picks: 2, points: 3 })]}
             />,
         )
         const ranked = screen.getByRole('table', { name: 'Ranked players' })
         const rows = within(ranked).getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell').map((c) => c.textContent))
         expect(rows).toEqual([
-            ['1', 'AnaYou', '1.20', '10', '0', '10'],
+            ['1', expect.stringMatching(/AnaYou$/), '1.20', '10', '0', '10'],
             ['2', 'FIFA-IQ modelModel', '0.90', '40', '0', '44'],
         ])
+        // Players show their photo (or initials); the model has none.
+        expect(screen.getByTestId('row-you').querySelector('img').getAttribute('src')).toBe('https://p/ana.webp')
+        expect(screen.getByTestId('row-model').querySelector('img')).toBeNull()
         expect(screen.getByTestId('row-you').className).toMatch(/bg-fi-accent/)
         expect(screen.getByTestId('row-model').className).toMatch(/bg-fi-opp/)
         const waiting = screen.getByRole('table', { name: 'Not ranked yet' })

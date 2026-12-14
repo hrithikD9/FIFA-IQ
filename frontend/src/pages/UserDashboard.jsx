@@ -4,7 +4,7 @@ import { AlertTriangle, CalendarDays, Radio, Sparkles, Trophy, Users, X } from '
 import FollowingCard from '../components/follows/FollowingCard'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import ResultRow from '../components/football/ResultRow'
-import { Card, CrestBadge, EmptyState, ErrorState, FormChips, Nation, Pill, SectionHeader, Skeleton } from '../components/football/ui'
+import { Card, CrestBadge, EmptyState, ErrorState, FormChips, Nation, Pill, PlayerAvatar, SectionHeader, Skeleton } from '../components/football/ui'
 import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
 import { useMyClub } from '../hooks/useMyClub'
@@ -285,12 +285,15 @@ const UserDashboard = () => {
             )}
 
             <header className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <Pill tone="accent">Your dashboard</Pill>
-                    <h1 className="mt-3 font-display text-4xl font-bold text-white sm:text-[44px]">Welcome back, {firstName}</h1>
-                    <p className="mt-2 text-[15px] text-fi-muted">
-                        {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-                    </p>
+                <div className="flex items-center gap-4">
+                    <PlayerAvatar name={user?.fullName || firstName} photoUrl={user?.avatarUrl} size="lg" className="size-16! rounded-full! text-xl! sm:size-20!" />
+                    <div>
+                        <Pill tone="accent">Your dashboard</Pill>
+                        <h1 className="mt-3 font-display text-4xl font-bold text-white sm:text-[44px]">Welcome back, {firstName}</h1>
+                        <p className="mt-2 text-[15px] text-fi-muted">
+                            {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+                        </p>
+                    </div>
                 </div>
                 <Link
                     to="/predict"

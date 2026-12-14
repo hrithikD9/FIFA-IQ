@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, UserRound, X } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
-import { initials } from '../utils/football'
+import { PlayerAvatar } from './football/ui'
 
 const linkClass = ({ isActive }) =>
     `inline-flex min-h-10 items-center rounded-lg px-3 text-[15px] font-medium transition-colors ${
@@ -83,9 +83,7 @@ const Navbar = () => {
                                     aria-haspopup="menu"
                                     className="flex min-h-10 items-center gap-2 rounded-full border border-fi-border bg-fi-surface py-1 pr-2.5 pl-1 hover:border-fi-accent/50"
                                 >
-                                    <span className="grid size-8 place-items-center rounded-full bg-fi-nav text-xs font-semibold text-white">
-                                        {initials(user?.fullName || name)}
-                                    </span>
+                                    <PlayerAvatar name={user?.fullName || name} photoUrl={user?.avatarUrl} size="xs" />
                                     <span className="hidden max-w-32 truncate text-sm font-medium text-fi-text sm:block">{name}</span>
                                     <ChevronDown className={`size-4 text-fi-muted transition-transform ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                                 </button>
