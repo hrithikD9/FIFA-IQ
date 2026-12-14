@@ -15,6 +15,7 @@ from app.routers import admin as admin_router
 from app.routers import league as league_router
 from app.services import league
 from app.services import notifier as notifier_module
+from app.services import profiles as profiles_module
 from app.services.notifier import Notifier
 from app.services.providers import ProviderNotFound
 from tests.fake_supabase import FakeSupabase
@@ -70,7 +71,7 @@ USERS = [
 def db(monkeypatch):
     fake = FakeSupabase()
     fake.auth = SimpleNamespace(admin=SimpleNamespace(list_users=lambda page, per_page: USERS if page == 1 else []))
-    for module in (league, admin_router, notifier_module):
+    for module in (league, admin_router, notifier_module, profiles_module):
         monkeypatch.setattr(module, "supabase", fake)
     history = [ClubMatch(date(2025, 8, 1) + timedelta(days=i), 81, 559, 2, 0) for i in range(30)]
     monkeypatch.setitem(league._club, "elo", ClubElo(history))

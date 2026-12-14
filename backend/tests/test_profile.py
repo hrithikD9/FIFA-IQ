@@ -1,0 +1,229 @@
+"""Profile: validation, photo links and their display priority, removing a photo,
+leaderboard privacy and names, and deleting your own account."""
+
+from datetime import timedelta
+from types import SimpleNamespace
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.security import get_current_user
+from app.main import app
+from app.routers import admin as admin_router
+from app.services import league, profiles
+from tests.fake_supabase import FakeSupabase
+from tests.test_league import NOW, graded_picks
+
+PROJECT = "https://proj.supabase.co"
+OWN = f"{PROJECT}/storage/v1/object/public/avatars/u1/avatar.webp?v=1734000000"
+GOOGLE = "https://lh3.googleusercontent.com/a/photo"
+ANA = {"id": "u1", "email": "ana@x.io", "user_metadata": {"full_name": "Ana", "avatar_url": GOOGLE},
+       "app_metadata": {"provider": "google", "providers": ["google"]}}
+BEN = {"id": "u2", "email": "ben@x.io", "user_metadata": {"full_name": "Ben"}, "app_metadata": {}}
+
+
+class MissingTable(Exception):
+    code = "PGRST205"
+
+
+class FakeProject(FakeSupabase):
+    """The fake database plus Auth admin and Storage calls, recorded."""
+
+    def __init__(self, users):
+        super().__init__()
+        self.supabase_url = PROJECT
+        self.users = users
+        self.metadata_updates: list[tuple[str, dict]] = []
+        self.deleted_users: list[str] = []
+        self.files = {"u1": [{"name": "avatar.webp"}], "u2": [{"name": "avatar.webp"}]}
+        self.removed: list[str] = []
+        self.missing_tables: set[str] = set()
+        self.auth = SimpleNamespace(
+            admin=SimpleNamespace(
+                list_users=lambda page, per_page: self.users if page == 1 else [],
+                update_user_by_id=lambda uid, attrs: self.metadata_updates.append((uid, attrs["user_metadata"])),
+                delete_user=lambda uid: self.deleted_users.append(uid),
+            )
+        )
+        bucket = SimpleNamespace(list=lambda folder: self.files.get(folder, []), remove=lambda paths: self.removed.extend(paths))
+        self.storage = SimpleNamespace(from_=lambda name: bucket)
+
+    def table(self, name):
+        if name in self.missing_tables:
+            def fail(*args, **kwargs):
+                raise MissingTable(f"relation {name} does not exist")
+            return SimpleNamespace(select=fail, delete=fail, update=fail, upsert=fail, insert=fail)
+        return super().table(name)
+
+
+@pytest.fixture
+def db(monkeypatch):
+    fake = FakeProject([ANA, BEN])
+    for module in (profiles, league, admin_router):
+        monkeypatch.setattr(module, "supabase", fake)
+    monkeypatch.setitem(league._names, "at", float("-inf"))
+    yield fake
+    app.dependency_overrides.clear()
+
+
+def as_user(user):
+    app.dependency_overrides[get_current_user] = lambda: user
+    return TestClient(app)
+
+
+# -- photo links -------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "url, shown",
+    [
+        (OWN, True),
+        (f"{PROJECT}/storage/v1/object/public/avatars/u2/avatar.webp", False),  # someone else's folder
+        ("https://evil.example/avatars/u1/avatar.webp", False),  # not our storage
+        (f"{PROJECT}/storage/v1/object/public/avatars/u1/../u2/avatar.webp", False),
+        (f"{PROJECT}/storage/v1/object/public/avatars/u1/nested/avatar.webp", False),
+        (f"{PROJECT}/storage/v1/object/public/avatars/u1/", False),
+        (f'{PROJECT}/storage/v1/object/public/avatars/u1/a.webp"onerror="x', False),
+        (12, False),
+    ],
+)
+def test_custom_photo_must_be_in_the_users_own_folder(db, url, shown):
+    user = {"id": "u1", "user_metadata": {"custom_avatar_url": url}}
+    assert (profiles.custom_avatar(user) == url) is shown
+
+
+def test_photo_priority_is_custom_then_google_then_initials(db):
+    assert profiles.avatar_url({**ANA, "user_metadata": {**ANA["user_metadata"], "custom_avatar_url": OWN}}) == OWN
+    assert profiles.avatar_url(ANA) == GOOGLE
+    bad_custom = {**ANA, "user_metadata": {**ANA["user_metadata"], "custom_avatar_url": "https://evil.example/x.png"}}
+    assert profiles.avatar_url(bad_custom) == GOOGLE
+    assert profiles.avatar_url(BEN) is None  # initials
+
+
+@pytest.mark.parametrize(
+    "app_metadata, url, shown",
+    [
+        ({"provider": "google"}, GOOGLE, True),
+        ({"provider": "email", "providers": ["email", "google"]}, GOOGLE, True),  # Google linked later
+        ({"provider": "email", "providers": ["email"]}, GOOGLE, False),  # typed in, not from Google sign-in
+        ({}, GOOGLE, False),
+        ({"provider": "google"}, "https://evil.example/me.png", False),  # any other https link
+        ({"provider": "google"}, "http://lh3.googleusercontent.com/a/x", False),
+        ({"provider": "google"}, "https://lh3.googleusercontent.com.evil.example/a/x", False),
+        ({"provider": "google"}, "https://lh3.googleusercontent.com@evil.example/a/x", False),
+        ({"provider": "google"}, "https://googleusercontent.com/a/x", False),
+    ],
+)
+def test_provider_photo_only_from_google_sign_in(db, app_metadata, url, shown):
+    user = {"id": "u3", "user_metadata": {"avatar_url": url}, "app_metadata": app_metadata}
+    assert (profiles.avatar_url(user) == url) is shown
+    assert (profiles.avatar_url({**user, "user_metadata": {"picture": url}}) == url) is shown
+
+
+# -- read and update ---------------------------------------------------------------------
+def test_first_read_creates_the_missing_profile_row(db):
+    body = as_user(ANA).get("/api/v1/profile/").json()
+    assert body == {"full_name": "Ana", "bio": None, "leaderboard_name": None, "show_on_leaderboard": True,
+                    "custom_avatar_url": None, "avatar_url": GOOGLE}  # fmt: skip
+    assert [r["id"] for r in db.tables["profiles"]] == ["u1"]
+
+
+@pytest.mark.parametrize(
+    "change, message",
+    [
+        ({"full_name": "A"}, "Display name must be 2–60 characters."),
+        ({"full_name": "x" * 61}, "Display name must be 2–60 characters."),
+        ({"full_name": "   "}, "Enter your name."),
+        ({"bio": "x" * 161}, "Bio must be at most 160 characters."),
+        ({"leaderboard_name": "A"}, "Leaderboard name must be 2–30 characters."),
+        ({"leaderboard_name": "x" * 31}, "Leaderboard name must be 2–30 characters."),
+        ({"custom_avatar_url": f"{PROJECT}/storage/v1/object/public/avatars/u2/avatar.webp"}, "That photo link isn't in your own photo folder."),
+    ],
+)
+def test_invalid_changes_are_refused_by_the_server(db, change, message):
+    resp = as_user(ANA).patch("/api/v1/profile/", json=change)
+    assert resp.status_code == 422 and resp.json()["detail"] == message
+    assert db.metadata_updates == []
+
+
+def test_unknown_or_empty_updates_are_refused(db):
+    client = as_user(ANA)
+    assert client.patch("/api/v1/profile/", json={"role": "Admin"}).status_code == 422
+    assert client.patch("/api/v1/profile/", json={}).status_code == 422
+
+
+def test_saving_details_updates_metadata_and_the_profile_row(db):
+    resp = as_user(ANA).patch("/api/v1/profile/", json={"full_name": "  Ana   Lopez ", "bio": " Culer since 1999 ",
+                                                         "leaderboard_name": "AnaL", "custom_avatar_url": OWN})  # fmt: skip
+    assert resp.status_code == 200
+    body = resp.json()
+    assert (body["full_name"], body["bio"], body["leaderboard_name"], body["custom_avatar_url"], body["avatar_url"]) == (
+        "Ana Lopez", "Culer since 1999", "AnaL", OWN, OWN)  # fmt: skip
+    assert db.metadata_updates == [("u1", {"full_name": "Ana Lopez", "custom_avatar_url": OWN})]
+    row = db.tables["profiles"][0]
+    assert (row["full_name"], row["bio"], row["leaderboard_name"]) == ("Ana Lopez", "Culer since 1999", "AnaL")
+    assert "google" not in str(db.metadata_updates)  # Google's avatar_url is never touched
+
+
+def test_removing_the_photo_deletes_only_your_files_and_falls_back_to_google(db):
+    with_photo = {**ANA, "user_metadata": {**ANA["user_metadata"], "custom_avatar_url": OWN}}
+    body = as_user(with_photo).delete("/api/v1/profile/avatar").json()
+    assert db.removed == ["u1/avatar.webp"]
+    assert db.metadata_updates == [("u1", {"custom_avatar_url": None})]
+    assert body["custom_avatar_url"] is None and body["avatar_url"] == GOOGLE
+
+
+# -- leaderboard -------------------------------------------------------------------------
+def test_leaderboard_uses_the_public_name_photo_and_privacy_switch(db):
+    old = NOW - timedelta(days=20)
+    db.tables["league_picks"] = graded_picks("u1", [1] * 10, 1, old) + graded_picks("u2", [3] * 10, 50, old)
+    as_user(ANA).patch("/api/v1/profile/", json={"leaderboard_name": "AnaL"})
+    as_user(BEN).patch("/api/v1/profile/", json={"show_on_leaderboard": False})
+    board = as_user(ANA).get("/api/v1/league/leaderboard").json()  # overrides are app-wide: set the user each time
+    by_name = {e["name"]: e for e in board["ranked"]}
+    assert set(by_name) >= {"AnaL", "Anonymous fan"}
+    assert by_name["AnaL"]["avatar_url"] == GOOGLE and by_name["AnaL"]["is_you"]
+    assert by_name["Anonymous fan"]["avatar_url"] is None
+    assert "Ben" not in str(board) and "ben@x.io" not in str(board)
+
+    as_user(BEN).patch("/api/v1/profile/", json={"show_on_leaderboard": True})  # shown again at once
+    names = {e["name"] for e in as_user(ANA).get("/api/v1/league/leaderboard").json()["ranked"]}
+    assert "Ben" in names
+
+
+def test_admin_users_table_gets_the_checked_photo(db):
+    from app.services.admin_stats import user_row
+
+    spoofed = {**BEN, "user_metadata": {"full_name": "Ben", "custom_avatar_url": "https://evil.example/x.png"}}
+    assert user_row(spoofed, 0)["avatar_url"] is None
+    assert user_row(ANA, 0)["avatar_url"] == GOOGLE
+
+
+# -- deleting an account -------------------------------------------------------------------
+def test_delete_needs_the_typed_confirmation(db):
+    client = as_user(ANA)
+    for body in ({}, {"confirm": "delete"}, {"confirm": "yes"}):
+        assert client.request("DELETE", "/api/v1/profile/", json=body).status_code == 422
+    assert db.deleted_users == []
+
+
+def test_admins_cannot_delete_themselves(db):
+    admin = {**ANA, "app_metadata": {"role": "admin"}}
+    resp = as_user(admin).request("DELETE", "/api/v1/profile/", json={"confirm": "DELETE"})
+    assert resp.status_code == 403 and db.deleted_users == []
+
+
+def test_deleting_removes_only_your_data_files_and_login(db):
+    for table, column in profiles.USER_TABLES:
+        db.tables[table] = [{column: "u1", "v": 1}, {column: "u2", "v": 2}]
+    db.missing_tables = {"feedback"}  # an optional table this project doesn't have
+    resp = as_user(ANA).request("DELETE", "/api/v1/profile/", json={"confirm": "DELETE"})
+    assert resp.status_code == 200 and resp.json() == {"deleted": True}
+    for table, column in profiles.USER_TABLES:
+        if table != "feedback":
+            assert [r[column] for r in db.tables[table]] == ["u2"], table
+    assert db.removed == ["u1/avatar.webp"] and db.deleted_users == ["u1"]
+
+
+def test_a_failed_step_keeps_the_login(db):
+    db.fail = "database down"
+    resp = as_user(ANA).request("DELETE", "/api/v1/profile/", json={"confirm": "DELETE"})
+    assert resp.status_code == 503 and db.deleted_users == []

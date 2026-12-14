@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Activity, AlertTriangle, CheckCircle2, FlaskConical, RefreshCw } from 'lucide-react'
 import DailyBars from '../components/admin/DailyBars'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
-import { Button, Card, EmptyState, ErrorState, Inset, Nation, Pill, SectionHeader, Segmented, Skeleton } from '../components/football/ui'
+import { Button, Card, EmptyState, ErrorState, Inset, Nation, Pill, PlayerAvatar, SectionHeader, Segmented, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchAdminOverview, fetchAdminUsers, fetchApiUsage } from '../services/dashboardApi'
 import { fetchModelCheck } from '../services/predictionApi'
@@ -159,8 +159,13 @@ const UsersTable = ({ query }) => {
                             {users.map((u) => (
                                 <tr key={u.id} className="border-t border-fi-border/50">
                                     <td className={tdClass}>
-                                        <p className="font-semibold text-white">{u.full_name || '—'}</p>
-                                        <p className="text-xs text-fi-muted">{u.email}</p>
+                                        <div className="flex items-center gap-3">
+                                            <PlayerAvatar name={u.full_name || u.email} photoUrl={u.avatar_url} size="xs" />
+                                            <div className="min-w-0">
+                                                <p className="font-semibold text-white">{u.full_name || '—'}</p>
+                                                <p className="text-xs text-fi-muted">{u.email}</p>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td className={tdClass}>
                                         <Pill tone={u.is_admin ? 'accent' : 'neutral'}>{u.is_admin ? 'Admin' : 'User'}</Pill>

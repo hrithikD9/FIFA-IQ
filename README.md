@@ -47,6 +47,8 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 8. `backend/supabase_admin_stats.sql`: admin dashboard counts computed in the database (not capped at 1,000 rows)
 9. `backend/supabase_league.sql`: Fan vs AI prediction league (picks locked at kick-off, leaderboard)
 10. `backend/supabase_league_fairness.sql`: "You vs the model", scored only on the matches you picked
+11. `backend/supabase_avatars.sql`: the public-read `avatars` storage bucket; each user can write only under `avatars/<their id>/`
+12. `backend/supabase_profiles.sql`: documents the existing `profiles` table and adds bio, public leaderboard name and visibility (only the backend writes it; `profiles.role` is never used for permissions)
 
 ### 3. Backend
 
@@ -156,7 +158,7 @@ Without a local Postgres, paste `backend/tests/sql/test_league_lock.sql` into th
 `DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
 
 1. Create a second free Supabase project for the demo.
-2. In its SQL editor, run the ten migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+2. In its SQL editor, run the twelve migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
 3. Add to `backend/.env` (or export):
 
    ```env

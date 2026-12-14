@@ -46,6 +46,12 @@ def _cache_user(token: str, user: dict[str, Any]) -> None:
     _user_cache[_cache_key(token)] = (expires_at, user)
 
 
+def forget_user(user_id: str) -> None:
+    """Drop cached identities of a user, so the next request sees their changes (or deletion)."""
+    for key in [k for k, (_, u) in _user_cache.items() if u.get("id") == user_id]:
+        _user_cache.pop(key, None)
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ) -> dict[str, Any]:

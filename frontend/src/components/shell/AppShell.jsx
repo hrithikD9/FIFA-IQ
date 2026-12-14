@@ -5,7 +5,7 @@ import { FollowsProvider } from '../../context/FollowsContext'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import NotificationBell from '../notifications/NotificationBell'
 import UserMenu from './UserMenu'
-import { Pill } from '../football/ui'
+import { PlayerAvatar, Pill } from '../football/ui'
 import { useDemoMode } from '../../hooks/useDemoMode'
 import { useAuth } from '../../context/useAuth'
 import { fetchLiveMatches } from '../../services/footballApi'
@@ -77,7 +77,7 @@ const saveDocked = (on) => {
 }
 
 /** Brand, page links and the data-source note; shared by the docked sidebar and the drawer. */
-const SidebarContent = ({ liveCount, isAdmin, onNavigate }) => (
+const SidebarContent = ({ liveCount, isAdmin, user, onNavigate }) => (
     <>
         <div className="flex items-center gap-3 px-2">
             <span className="grid size-10 place-items-center rounded-xl bg-fi-accent font-display text-sm font-bold text-[#11152A]">
@@ -114,6 +114,20 @@ const SidebarContent = ({ liveCount, isAdmin, onNavigate }) => (
                 </NavLink>
             ))}
         </nav>
+
+        {user && (
+            <Link
+                to="/profile"
+                onClick={onNavigate}
+                className="mt-6 flex min-h-11 items-center gap-3 rounded-xl border border-fi-border bg-fi-surface px-3 py-2 hover:border-fi-accent/50"
+            >
+                <PlayerAvatar name={user.fullName || user.email} photoUrl={user.avatarUrl} size="xs" />
+                <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-white">{user.fullName || user.email?.split('@')[0]}</span>
+                    <span className="block text-xs text-fi-muted">Your profile</span>
+                </span>
+            </Link>
+        )}
 
         <div className="mt-6 rounded-2xl border border-fi-border bg-fi-surface p-4">
             <p className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -264,7 +278,7 @@ const AppShell = () => {
                         id="app-sidebar"
                         className="sticky top-[77px] h-[calc(100vh-77px)] w-60 shrink-0 overflow-y-auto border-r border-fi-border px-4 py-6 [scrollbar-color:#232838_transparent] [scrollbar-width:thin]"
                     >
-                        <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} />
+                        <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} user={user} />
                     </aside>
                 )}
                 <main className="min-w-0 flex-1 px-4 py-6 sm:px-8">
@@ -276,7 +290,7 @@ const AppShell = () => {
 
             {drawerMode && (
                 <Drawer open={drawerOpen} onClose={closeDrawer}>
-                    <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} onNavigate={() => setDrawerOpen(false)} />
+                    <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} user={user} onNavigate={() => setDrawerOpen(false)} />
                 </Drawer>
             )}
         </div>

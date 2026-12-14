@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +8,15 @@ import { ToastProvider } from '../components/ToastContext'
 import { AuthContextObject } from '../context/useAuth'
 import { FollowsContextObject } from '../context/useFollows'
 import PersonalSettings from './PersonalSettings'
+import { deleteAccount, fetchProfile, removeAvatar, updateProfile, uploadAvatar } from '../services/profileApi'
+
+vi.mock('../services/profileApi', () => ({
+    fetchProfile: vi.fn(),
+    updateProfile: vi.fn(),
+    removeAvatar: vi.fn(),
+    deleteAccount: vi.fn(),
+    uploadAvatar: vi.fn(),
+}))
 
 vi.mock('../services/teamApi', () => ({
     fetchTeams: vi.fn(async () => [
@@ -42,6 +51,9 @@ const makeUser = (extra = {}) => ({
 let auth
 let follows
 
+const PROFILE = { full_name: 'Leo Fan', bio: null, leaderboard_name: null, show_on_leaderboard: true, custom_avatar_url: null, avatar_url: null }
+const OWN_PHOTO = 'http://localhost:54321/storage/v1/object/public/avatars/u1/avatar.webp?v=1'
+
 const renderAt = (path, user = makeUser()) => {
     auth = {
         user,
@@ -58,6 +70,7 @@ const renderAt = (path, user = makeUser()) => {
                         <Routes>
                             <Route path="/profile" element={<PersonalSettings />} />
                             <Route path="/login" element={<p>login page</p>} />
+                            <Route path="/" element={<p>home page</p>} />
                         </Routes>
                     </MemoryRouter>
                 </FollowsContextObject.Provider>
@@ -66,20 +79,155 @@ const renderAt = (path, user = makeUser()) => {
     )
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+    vi.clearAllMocks()
+    fetchProfile.mockResolvedValue(PROFILE)
+    updateProfile.mockImplementation(async (changes) => ({ ...PROFILE, ...changes }))
+    removeAvatar.mockResolvedValue({ ...PROFILE })
+    deleteAccount.mockResolvedValue({ deleted: true })
+    uploadAvatar.mockResolvedValue(OWN_PHOTO)
+})
 
 describe('Profile page', () => {
-    it('shows the account and saves profile details', async () => {
+    it('shows the account and saves the name and bio through the server', async () => {
         renderAt('/profile')
         expect(screen.getByRole('heading', { name: 'Leo Fan' })).toBeTruthy()
         expect(screen.getByText(/Member since November 2026/)).toBeTruthy()
 
-        const name = screen.getByLabelText('Full name')
+        const name = await screen.findByLabelText('Display name')
         await userEvent.clear(name)
         await userEvent.type(name, 'Leo Messi Fan')
+        await userEvent.type(screen.getByLabelText(/Bio/), 'Culer since 1999')
         await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
-        expect(auth.supabase.auth.updateUser).toHaveBeenCalledWith({ data: { full_name: 'Leo Messi Fan', avatar_url: null } })
+        expect(updateProfile).toHaveBeenCalledWith({ full_name: 'Leo Messi Fan', bio: 'Culer since 1999' })
         expect(auth.refreshUser).toHaveBeenCalled()
+        expect(await screen.findByText('Your details were saved.')).toBeTruthy()
+    })
+
+    it('checks the name and bio before saving', async () => {
+        renderAt('/profile')
+        const name = await screen.findByLabelText('Display name')
+        await userEvent.clear(name)
+        await userEvent.type(name, 'L')
+        expect(screen.getByText('Display name must be 2–60 characters.')).toBeTruthy()
+        expect(screen.getByRole('button', { name: 'Save changes' }).disabled).toBe(true)
+
+        await userEvent.type(name, 'eo')
+        fireEvent.change(screen.getByLabelText(/Bio/), { target: { value: 'x'.repeat(161) } })
+        expect(screen.getByText('Bio must be at most 160 characters.')).toBeTruthy()
+        expect(screen.getByText('161/160')).toBeTruthy()
+        expect(screen.getByRole('button', { name: 'Save changes' }).disabled).toBe(true)
+        expect(updateProfile).not.toHaveBeenCalled()
+    })
+
+    it('refuses photos of the wrong type or over 5 MB', async () => {
+        renderAt('/profile')
+        const picker = await screen.findByLabelText('Choose a profile photo')
+        fireEvent.change(picker, { target: { files: [new File(['<svg/>'], 'a.svg', { type: 'image/svg+xml' })] } })
+        expect(screen.getByText('Use a JPEG, PNG or WebP photo.')).toBeTruthy()
+        fireEvent.change(picker, { target: { files: [new File(['gif'], 'a.gif', { type: 'image/gif' })] } })
+        expect(screen.getByText('Use a JPEG, PNG or WebP photo.')).toBeTruthy()
+        const big = new File(['x'], 'big.jpg', { type: 'image/jpeg' })
+        Object.defineProperty(big, 'size', { value: 5 * 1024 * 1024 + 1 })
+        fireEvent.change(picker, { target: { files: [big] } })
+        expect(screen.getByText('That photo is over 5 MB. Choose a smaller one.')).toBeTruthy()
+        expect(uploadAvatar).not.toHaveBeenCalled()
+    })
+
+    it('crops, uploads as a 512×512 WebP and saves the link', async () => {
+        const drawn = []
+        URL.createObjectURL = vi.fn(() => 'blob:photo') // jsdom has neither
+        URL.revokeObjectURL = vi.fn()
+        vi.stubGlobal('Image', class {
+            naturalWidth = 1200
+            naturalHeight = 800
+            set src(value) {
+                this._src = value
+                setTimeout(() => this.onload())
+            }
+        })
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: (...args) => drawn.push(args) })
+        vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (cb, type) {
+            drawn.push(['size', this.width, this.height, type])
+            cb(new Blob(['webp'], { type: 'image/webp' }))
+        })
+        renderAt('/profile')
+        fireEvent.change(await screen.findByLabelText('Choose a profile photo'), {
+            target: { files: [new File(['jpg'], 'me.jpg', { type: 'image/jpeg' })] },
+        })
+        await screen.findByRole('img', { name: /Photo crop/ })
+        await userEvent.click(screen.getByRole('button', { name: 'Save photo' }))
+
+        await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ custom_avatar_url: OWN_PHOTO }))
+        expect(uploadAvatar.mock.calls[0][0]).toMatchObject({ userId: 'u1' })
+        expect(drawn.at(-1)).toEqual(['size', 512, 512, 'image/webp'])
+        expect(drawn[0].slice(1, 5)).toEqual([200, 0, 800, 800]) // centred square of the 1200×800 photo
+        expect(auth.refreshUser).toHaveBeenCalled()
+        expect(await screen.findByText('Your new photo shows across FIFA-IQ.')).toBeTruthy()
+        vi.restoreAllMocks()
+        delete URL.createObjectURL
+        delete URL.revokeObjectURL
+    })
+
+    it('removes an uploaded photo', async () => {
+        renderAt('/profile', makeUser({ customAvatarUrl: OWN_PHOTO, avatarUrl: OWN_PHOTO }))
+        await userEvent.click(await screen.findByRole('button', { name: 'Remove photo' }))
+        expect(removeAvatar).toHaveBeenCalled()
+        expect(auth.refreshUser).toHaveBeenCalled()
+        expect(await screen.findByText('Your initials show instead.')).toBeTruthy()
+    })
+
+    it('hides you from the public leaderboard', async () => {
+        renderAt('/profile?tab=league')
+        expect(await screen.findByText('Your leaderboard name and photo are visible to other signed-in users.')).toBeTruthy()
+        expect(screen.getByText('Leo Fan', { selector: 'span' })).toBeTruthy() // the preview
+        await userEvent.click(screen.getByRole('switch', { name: 'Show me on the public leaderboard' }))
+        expect(screen.getByText('Anonymous fan', { selector: 'span' })).toBeTruthy()
+        await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+        expect(updateProfile).toHaveBeenCalledWith({ show_on_leaderboard: false })
+    })
+
+    it('checks the public leaderboard name', async () => {
+        renderAt('/profile?tab=league')
+        await userEvent.type(await screen.findByLabelText('Public leaderboard name'), 'L')
+        expect(screen.getByText('Leaderboard name must be 2–30 characters.')).toBeTruthy()
+        await userEvent.type(screen.getByLabelText('Public leaderboard name'), 'eoF')
+        await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+        expect(updateProfile).toHaveBeenCalledWith({ leaderboard_name: 'LeoF' })
+    })
+
+    it('warns before leaving a section with unsaved changes', async () => {
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+        renderAt('/profile')
+        await userEvent.type(await screen.findByLabelText('Display name'), 'x')
+        await userEvent.click(screen.getByRole('radio', { name: 'League' }))
+        expect(confirm).toHaveBeenCalledWith('You have unsaved changes. Leave without saving?')
+        expect(screen.getByLabelText('Display name')).toBeTruthy() // stayed
+
+        confirm.mockReturnValue(true)
+        await userEvent.click(screen.getByRole('radio', { name: 'League' }))
+        expect(await screen.findByLabelText('Public leaderboard name')).toBeTruthy()
+        confirm.mockRestore()
+    })
+
+    it('deletes the account only after DELETE is typed', async () => {
+        renderAt('/profile?tab=danger')
+        const button = screen.getByRole('button', { name: 'Delete my account' })
+        expect(button.disabled).toBe(true)
+        await userEvent.type(screen.getByLabelText('Type DELETE to confirm'), 'delete')
+        expect(button.disabled).toBe(true)
+        await userEvent.clear(screen.getByLabelText('Type DELETE to confirm'))
+        await userEvent.type(screen.getByLabelText('Type DELETE to confirm'), 'DELETE')
+        await userEvent.click(button)
+        expect(deleteAccount).toHaveBeenCalled()
+        expect(auth.signOut).toHaveBeenCalled()
+        expect(await screen.findByText('home page')).toBeTruthy()
+    })
+
+    it('does not offer deletion to admins', () => {
+        renderAt('/profile?tab=danger', makeUser({ isAdmin: true }))
+        expect(screen.getByText(/Admin accounts can’t be deleted here/)).toBeTruthy()
+        expect(screen.queryByRole('button', { name: 'Delete my account' })).toBeNull()
     })
 
     it('changes the favourite club, keeps the other favourites and follows the new club', async () => {

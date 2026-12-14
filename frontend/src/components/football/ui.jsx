@@ -111,7 +111,7 @@ export const Nation = ({ name, size = 'xs', className = '' }) => (
     </span>
 )
 
-/** Player photo, falling back to initials. */
+/** Player or user photo, falling back to initials. */
 export const PlayerAvatar = ({ name, photoUrl, size = 'md', className = '' }) => {
     const [failed, setFailed] = useState(false)
     const sizes = {
@@ -124,7 +124,7 @@ export const PlayerAvatar = ({ name, photoUrl, size = 'md', className = '' }) =>
     if (photoUrl && !failed) {
         return (
             <span className={`${box} block ${className}`}>
-                <img src={photoUrl} alt="" loading="lazy" onError={() => setFailed(true)} className="size-full object-cover object-top" />
+                <img src={photoUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="size-full object-cover object-top" />
             </span>
         )
     }
@@ -177,6 +177,26 @@ export const Button = ({ variant = 'secondary', className = '', children, ...res
         </button>
     )
 }
+
+/** On/off switch. `label` names it for screen readers. */
+export const Switch = ({ checked, onChange, label, disabled = false }) => (
+    <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+            checked ? 'border-fi-accent bg-fi-accent' : 'border-fi-border bg-fi-inset'
+        }`}
+    >
+        <span
+            className={`absolute top-0.5 size-[18px] rounded-full transition-all ${checked ? 'left-[22px] bg-[#11152A]' : 'left-0.5 bg-fi-muted'}`}
+            aria-hidden="true"
+        />
+    </button>
+)
 
 export const SectionHeader = ({ badge, title, subtitle, right }) => (
     <div className="flex flex-wrap items-center justify-between gap-3">

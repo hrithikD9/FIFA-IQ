@@ -1,29 +1,10 @@
 import React, { useState } from 'react'
 import { BellRing, Send } from 'lucide-react'
-import { Button, Card, ErrorState, Eyebrow, Skeleton } from '../football/ui'
+import { Button, Card, ErrorState, Eyebrow, Skeleton, Switch } from '../football/ui'
 import { useNotifications } from '../../context/useNotifications'
 import { useApi } from '../../hooks/useApi'
 import { fetchNotificationPrefs, sendTestNotification, updateNotificationPrefs } from '../../services/notificationsApi'
 import { KIND_META, PREF_KINDS } from '../../utils/notifications'
-
-const Switch = ({ checked, onChange, label, disabled = false }) => (
-    <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-            checked ? 'border-fi-accent bg-fi-accent' : 'border-fi-border bg-fi-inset'
-        }`}
-    >
-        <span
-            className={`absolute top-0.5 size-[18px] rounded-full transition-all ${checked ? 'left-[22px] bg-[#11152A]' : 'left-0.5 bg-fi-muted'}`}
-            aria-hidden="true"
-        />
-    </button>
-)
 
 const BROWSER_NOTES = {
     unsupported: 'This browser doesn’t support notification pop-ups.',

@@ -11,7 +11,8 @@ run() { echo "== $1"; "$PSQL" "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$1"; }
 run "$here/supabase_stub.sql"
 for f in supabase_schema supabase_football_api supabase_predictions_grading supabase_follows \
          supabase_notifications supabase_predictions_fix supabase_security_policies \
-         supabase_admin_stats supabase_league supabase_league_fairness; do
+         supabase_admin_stats supabase_league supabase_league_fairness \
+         supabase_avatars supabase_profiles; do
     run "$backend/$f.sql"
 done
 # Demo-only seed functions: applied here only so test_demo_seed.sql can test them.

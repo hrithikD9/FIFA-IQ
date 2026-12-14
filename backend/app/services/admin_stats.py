@@ -8,6 +8,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from app.services.profiles import avatar_url
+
 
 def parse_ts(value: Any) -> datetime | None:
     """Accept datetimes or ISO strings (Supabase returns both)."""
@@ -31,6 +33,7 @@ def user_row(user: dict[str, Any], prediction_count: int) -> dict[str, Any]:
         "id": user.get("id"),
         "email": user.get("email"),
         "full_name": meta.get("full_name") or meta.get("fullName") or meta.get("name"),
+        "avatar_url": avatar_url(user),
         "is_admin": bool(app_meta.get("is_admin") or app_meta.get("role") == "admin"),
         "provider": app_meta.get("provider"),
         "created_at": created.isoformat() if created else None,

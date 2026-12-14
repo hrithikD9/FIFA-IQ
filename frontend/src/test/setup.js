@@ -23,13 +23,26 @@ vi.mock('../services/supabaseClient', () => {
     }
 })
 
-// No network in tests: any fetch fails the test that made it.
+// No network in tests: any fetch or XMLHttpRequest fails the test that made it.
+const xhrCalls = []
+class BlockedXhr {
+    open(method, url) {
+        xhrCalls.push(url)
+    }
+    setRequestHeader() {}
+    send() {
+        throw new Error('Network call in a test (XMLHttpRequest)')
+    }
+}
+
 beforeEach(() => {
+    xhrCalls.length = 0
     vi.stubGlobal('fetch', vi.fn(async (url) => Promise.reject(new Error(`Network call in a test: ${url}`))))
+    vi.stubGlobal('XMLHttpRequest', BlockedXhr)
 })
 
 afterEach(() => {
-    const calls = globalThis.fetch.mock?.calls ?? []
+    const calls = [...(globalThis.fetch.mock?.calls ?? []), ...xhrCalls.map((url) => [url])]
     vi.unstubAllGlobals()
     // Unmount rendered components between tests.
     cleanup()

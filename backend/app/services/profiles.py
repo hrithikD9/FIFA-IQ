@@ -1,0 +1,217 @@
+"""Profile details, profile photos and account deletion.
+
+The display name and custom photo live in Supabase Auth's user_metadata (shown
+across the app); bio and the public leaderboard settings live in
+public.profiles (supabase_profiles.sql), which only this backend writes.
+user_metadata can also be changed by the user directly, so a custom photo link
+is checked every time it is shown (``custom_avatar``), not only when saved.
+
+Synchronous Supabase calls: use through run_in_threadpool.
+"""
+
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timezone
+from typing import Any
+from urllib.parse import urlsplit
+
+from app.database import supabase
+from app.services.table_guard import MISSING_TABLE_CODES
+
+logger = logging.getLogger(__name__)
+
+AVATAR_BUCKET = "avatars"
+ANONYMOUS = "Anonymous fan"
+FULL_NAME_LIMITS = (2, 60)
+LEADERBOARD_NAME_LIMITS = (2, 30)
+BIO_MAX = 160
+PROFILE_COLUMNS = "id, full_name, bio, leaderboard_name, show_on_leaderboard"
+# Rows that belong to a user, removed when they delete their account (before the
+# auth user, so nothing is left behind if a step fails). feedback references
+# profiles, so it goes first.
+USER_TABLES = (
+    ("feedback", "user_id"),
+    ("predictions", "user_id"),
+    ("follows", "user_id"),
+    ("follow_seeds", "user_id"),
+    ("notifications", "user_id"),
+    ("notification_prefs", "user_id"),
+    ("league_picks", "user_id"),
+    ("profiles", "id"),
+)
+
+
+def is_admin(user: dict[str, Any]) -> bool:
+    app_meta = user.get("app_metadata") or {}
+    return bool(app_meta.get("is_admin") or app_meta.get("role") == "admin")
+
+
+# -- photos ------------------------------------------------------------------------------
+def avatar_prefix(user_id: str) -> str:
+    """Public link prefix of a user's own avatar folder in this project's storage."""
+    base = str(getattr(supabase, "supabase_url", "") or "").rstrip("/")
+    return f"{base}/storage/v1/object/public/{AVATAR_BUCKET}/{user_id}/"
+
+
+def custom_avatar(user: dict[str, Any]) -> str | None:
+    """The user's uploaded photo, only if the link points into their own avatar folder."""
+    url = (user.get("user_metadata") or {}).get("custom_avatar_url")
+    if not isinstance(url, str) or not user.get("id"):
+        return None
+    prefix = avatar_prefix(str(user["id"]))
+    rest = url[len(prefix) :]
+    if not url.startswith(prefix) or not rest or ".." in rest or "/" in rest.split("?")[0] or any(c in url for c in "\"'<> \\"):
+        return None
+    return url
+
+
+def google_avatar(user: dict[str, Any]) -> str | None:
+    """The photo Google sign-in put in user_metadata: only for accounts signed in with
+    Google (app_metadata, which users can't change) and only from *.googleusercontent.com.
+    Any other link a user typed into their metadata is ignored."""
+    app_meta = user.get("app_metadata") or {}
+    providers = {app_meta.get("provider"), *(app_meta.get("providers") or [])}
+    meta = user.get("user_metadata") or {}
+    url = meta.get("avatar_url") or meta.get("picture")
+    if "google" not in providers or not isinstance(url, str):
+        return None
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return None
+    host = parts.hostname or ""
+    if parts.scheme != "https" or parts.username or parts.password or not host.endswith(".googleusercontent.com"):
+        return None
+    return url
+
+
+def avatar_url(user: dict[str, Any]) -> str | None:
+    """Photo to show: the custom upload, then Google's, else None (initials)."""
+    return custom_avatar(user) or google_avatar(user)
+
+
+def remove_avatar_files(user_id: str) -> None:
+    bucket = supabase.storage.from_(AVATAR_BUCKET)
+    files = bucket.list(user_id) or []
+    if files:
+        bucket.remove([f"{user_id}/{f['name']}" for f in files])
+
+
+# -- validation ----------------------------------------------------------------------------
+class ProfileError(ValueError):
+    """Invalid profile input; the message is safe to show."""
+
+
+def clean_text(value: str | None, limits: tuple[int, int], label: str) -> str | None:
+    """Trimmed text within limits; empty means 'not set' (None)."""
+    if value is None:
+        return None
+    text = " ".join(value.split())
+    if not text:
+        return None
+    low, high = limits
+    if not low <= len(text) <= high:
+        raise ProfileError(f"{label} must be {low}–{high} characters.")
+    return text
+
+
+def clean_bio(value: str | None) -> str | None:
+    if value is None:
+        return None
+    text = value.strip()
+    if len(text) > BIO_MAX:
+        raise ProfileError(f"Bio must be at most {BIO_MAX} characters.")
+    return text or None
+
+
+# -- the profiles row ----------------------------------------------------------------------
+def get_or_create(user: dict[str, Any]) -> dict[str, Any]:
+    uid = user["id"]
+    rows = supabase.table("profiles").select(PROFILE_COLUMNS).eq("id", uid).limit(1).execute().data or []
+    if rows:
+        return rows[0]
+    row = {"id": uid, "full_name": (user.get("user_metadata") or {}).get("full_name")}
+    supabase.table("profiles").upsert(row, on_conflict="id", ignore_duplicates=True).execute()
+    rows = supabase.table("profiles").select(PROFILE_COLUMNS).eq("id", uid).limit(1).execute().data or []
+    return rows[0] if rows else {**row, "bio": None, "leaderboard_name": None, "show_on_leaderboard": True}
+
+
+def view(user: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
+    meta = user.get("user_metadata") or {}
+    return {
+        "full_name": meta.get("full_name") or row.get("full_name"),
+        "bio": row.get("bio"),
+        "leaderboard_name": row.get("leaderboard_name"),
+        "show_on_leaderboard": row.get("show_on_leaderboard") is not False,
+        "custom_avatar_url": custom_avatar(user),
+        "avatar_url": avatar_url(user),
+    }
+
+
+def update(user: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
+    """Apply validated changes; returns the new profile view. Raises ProfileError."""
+    uid = user["id"]
+    row = get_or_create(user)
+    metadata: dict[str, Any] = {}
+    columns: dict[str, Any] = {}
+    if "full_name" in changes:
+        name = clean_text(changes["full_name"], FULL_NAME_LIMITS, "Display name")
+        if name is None:
+            raise ProfileError("Enter your name.")
+        metadata["full_name"] = columns["full_name"] = name
+    if "bio" in changes:
+        columns["bio"] = clean_bio(changes["bio"])
+    if "leaderboard_name" in changes:
+        columns["leaderboard_name"] = clean_text(changes["leaderboard_name"], LEADERBOARD_NAME_LIMITS, "Leaderboard name")
+    if "show_on_leaderboard" in changes:
+        columns["show_on_leaderboard"] = bool(changes["show_on_leaderboard"])
+    if "custom_avatar_url" in changes:
+        url = changes["custom_avatar_url"]
+        if url is not None and custom_avatar({"id": uid, "user_metadata": {"custom_avatar_url": url}}) is None:
+            raise ProfileError("That photo link isn't in your own photo folder.")
+        metadata["custom_avatar_url"] = url  # None removes it
+
+    if columns:
+        supabase.table("profiles").update({**columns, "updated_at": datetime.now(timezone.utc).isoformat()}).eq("id", uid).execute()
+        row = {**row, **columns}
+    if metadata:  # GoTrue merges user_metadata keys; None deletes a key
+        supabase.auth.admin.update_user_by_id(uid, {"user_metadata": metadata})
+    meta = {k: v for k, v in {**(user.get("user_metadata") or {}), **metadata}.items() if v is not None}
+    return view({**user, "user_metadata": meta}, row)
+
+
+# -- leaderboard --------------------------------------------------------------------------
+def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None) -> dict[str, Any]:
+    """Name and photo other players see; hidden players are anonymous with no photo."""
+    row = row or {}
+    if row.get("show_on_leaderboard") is False:
+        return {"name": ANONYMOUS, "avatar_url": None}
+    meta = user.get("user_metadata") or {}
+    name = row.get("leaderboard_name") or meta.get("full_name") or meta.get("fullName") or meta.get("name")
+    return {"name": name, "avatar_url": avatar_url(user)}
+
+
+def profiles_by_id() -> dict[str, dict[str, Any]]:
+    try:
+        rows = supabase.table("profiles").select(PROFILE_COLUMNS).limit(10000).execute().data or []
+    except Exception as exc:
+        if getattr(exc, "code", None) in MISSING_TABLE_CODES:
+            return {}  # supabase_profiles.sql not run yet: everyone shown with their name
+        raise
+    return {r["id"]: r for r in rows}
+
+
+# -- account deletion ------------------------------------------------------------------------
+def delete_account(user: dict[str, Any]) -> None:
+    """Remove the user's own rows, photos and finally their login. Admins are refused upstream."""
+    uid = user["id"]
+    for table, column in USER_TABLES:
+        try:
+            supabase.table(table).delete().eq(column, uid).execute()
+        except Exception as exc:
+            if getattr(exc, "code", None) in MISSING_TABLE_CODES:
+                continue  # an optional table this project doesn't have
+            raise
+    remove_avatar_files(uid)
+    supabase.auth.admin.delete_user(uid)

@@ -1,116 +1,36 @@
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Heart, KeyRound, LogOut, MonitorSmartphone, Pencil, UserRound } from 'lucide-react'
-import { Alert, PasswordField, PasswordRules, TextField } from '../components/auth/Fields'
+import { Heart, KeyRound, LogOut, MonitorSmartphone, Pencil } from 'lucide-react'
+import { Alert, PasswordField, PasswordRules } from '../components/auth/Fields'
 import FollowingCard from '../components/follows/FollowingCard'
 import { Button, Card, CrestBadge, Pill, PlayerAvatar, Segmented } from '../components/football/ui'
 import NotificationSettings from '../components/notifications/NotificationSettings'
+import { DangerZone, LeagueSettings, ProfileDetails } from '../components/profile/ProfileSections'
+import SectionTitle from '../components/profile/SectionTitle'
 import { ClubStep, NationalStep } from '../components/onboarding/WizardSteps'
 import { useToast } from '../components/useToast'
 import { useAuth } from '../context/useAuth'
 import { useFollows } from '../context/useFollows'
 import { useApi } from '../hooks/useApi'
+import { LEAVE_MESSAGE, useUnsavedChanges } from '../hooks/useUnsavedChanges'
+import { fetchProfile } from '../services/profileApi'
 import { fetchTeams } from '../services/teamApi'
 import { teamRef } from '../utils/onboarding'
 import { isStrongPassword } from '../utils/password'
 
 const TABS = [
     { value: 'profile', label: 'Profile' },
-    { value: 'favourites', label: 'Favourites' },
-    { value: 'following', label: 'Following' },
+    { value: 'football', label: 'Football' },
+    { value: 'league', label: 'League' },
     { value: 'notifications', label: 'Notifications' },
     { value: 'security', label: 'Security' },
+    { value: 'danger', label: 'Danger zone' },
 ]
-
-const SectionTitle = ({ icon, title, subtitle }) => {
-    const Icon = icon
-    return (
-        <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-fi-accent/10 text-fi-accent">
-                <Icon className="size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-                <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
-                {subtitle && <p className="text-[13px] text-fi-muted">{subtitle}</p>}
-            </div>
-        </div>
-    )
-}
+// Older links (?tab=favourites, ?tab=following) open the Football section.
+const TAB_ALIASES = { favourites: 'football', following: 'football' }
 
 const memberSince = (iso) =>
     iso ? new Date(iso).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : null
-
-// -- Profile -------------------------------------------------------------------
-
-const ProfileDetails = ({ user, supabase, refreshUser, toast }) => {
-    const meta = user?.user_metadata ?? {}
-    const [edits, setEdits] = useState({})
-    const fullName = edits.fullName ?? user?.fullName ?? ''
-    const avatarUrl = edits.avatarUrl ?? meta.avatar_url ?? meta.picture ?? ''
-    const [saving, setSaving] = useState(false)
-    const dirty = Object.keys(edits).length > 0
-    const nameError = fullName.trim().length < 2 ? 'Enter your name.' : ''
-    const urlError = avatarUrl && !/^https:\/\//i.test(avatarUrl.trim()) ? 'Use an https:// image link.' : ''
-
-    const save = async (e) => {
-        e.preventDefault()
-        if (saving || !dirty || nameError || urlError) return
-        setSaving(true)
-        try {
-            const { error } = await supabase.auth.updateUser({
-                data: { full_name: fullName.trim(), avatar_url: avatarUrl.trim() || null },
-            })
-            if (error) throw error
-            await refreshUser()
-            setEdits({})
-            toast.success('Profile updated', 'Your details were saved.')
-        } catch (err) {
-            toast.error('Update failed', err?.message || 'Unable to update your profile right now.')
-        } finally {
-            setSaving(false)
-        }
-    }
-
-    return (
-        <Card className="flex flex-col gap-5 p-5 sm:p-6">
-            <SectionTitle icon={UserRound} title="Profile details" subtitle="Shown across FIFA-IQ" />
-            <form onSubmit={save} noValidate className="flex max-w-xl flex-col gap-4">
-                <TextField
-                    label="Full name"
-                    autoComplete="name"
-                    maxLength={80}
-                    value={fullName}
-                    error={dirty && nameError}
-                    onChange={(e) => setEdits({ ...edits, fullName: e.target.value })}
-                />
-                <TextField label="Email" value={user?.email ?? ''} readOnly disabled hint="Your sign-in email can’t be changed here." />
-                <div className="flex items-end gap-4">
-                    <PlayerAvatar name={fullName || user?.email} photoUrl={urlError ? null : avatarUrl || null} size="md" />
-                    <TextField
-                        className="flex-1"
-                        label="Profile photo URL"
-                        type="url"
-                        placeholder="https://…"
-                        value={avatarUrl}
-                        error={urlError}
-                        hint="Optional. Your initials are used otherwise."
-                        onChange={(e) => setEdits({ ...edits, avatarUrl: e.target.value })}
-                    />
-                </div>
-                <div className="flex items-center gap-3">
-                    <Button type="submit" variant="primary" disabled={!dirty || saving || Boolean(nameError || urlError)}>
-                        {saving ? 'Saving…' : 'Save changes'}
-                    </Button>
-                    {dirty && (
-                        <button type="button" onClick={() => setEdits({})} className="text-sm font-semibold text-fi-muted hover:text-white">
-                            Discard
-                        </button>
-                    )}
-                </div>
-            </form>
-        </Card>
-    )
-}
 
 // -- Favourites -------------------------------------------------------------------
 
@@ -219,7 +139,7 @@ const Favourites = ({ user, supabase, refreshUser, toast }) => {
             {!editing && (
                 <p className="text-xs text-fi-muted">
                     A new favourite is followed automatically. Your old one stays in{' '}
-                    <Link to="/profile?tab=following" className="font-semibold text-fi-link hover:text-fi-accent-light">
+                    <Link to="/profile?tab=football" className="font-semibold text-fi-link hover:text-fi-accent-light">
                         Following
                     </Link>{' '}
                     until you unfollow it.
@@ -311,8 +231,22 @@ const PersonalSettings = () => {
     const toast = useToast()
     const navigate = useNavigate()
     const [params, setParams] = useSearchParams()
-    const tab = TABS.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'profile'
+    const asked = TAB_ALIASES[params.get('tab')] ?? params.get('tab')
+    const tab = TABS.some((t) => t.value === asked) ? asked : 'profile'
     const shared = { user, supabase, refreshUser, toast }
+    const profile = useApi('profile', (signal) => fetchProfile(signal))
+    const [dirty, setDirty] = useState({})
+    const markDirty = useCallback((section, value) => setDirty((d) => (d[section] === value ? d : { ...d, [section]: value })), [])
+    const onProfileDirty = useCallback((value) => markDirty('profile', value), [markDirty])
+    const onLeagueDirty = useCallback((value) => markDirty('league', value), [markDirty])
+    useUnsavedChanges(Object.values(dirty).some(Boolean))
+
+    const switchTab = (value) => {
+        if (value === tab) return
+        if (dirty[tab] && !window.confirm(LEAVE_MESSAGE)) return
+        setDirty((d) => ({ ...d, [tab]: false }))
+        setParams(value === 'profile' ? {} : { tab: value }, { replace: true })
+    }
 
     const displayName = user?.fullName || user?.firstName || user?.email?.split('@')[0] || 'Your account'
     const since = memberSince(user?.createdAt)
@@ -368,15 +302,15 @@ const PersonalSettings = () => {
                 <Segmented
                     options={TABS}
                     value={tab}
-                    onChange={(value) => setParams(value === 'profile' ? {} : { tab: value }, { replace: true })}
+                    onChange={switchTab}
                     label="Profile sections"
                     className="self-start"
                 />
             </div>
 
-            {tab === 'profile' && <ProfileDetails {...shared} />}
-            {tab === 'favourites' && <Favourites {...shared} />}
-            {tab === 'following' && (
+            {tab === 'profile' && <ProfileDetails profile={profile} onDirty={onProfileDirty} />}
+            {tab === 'football' && <Favourites {...shared} />}
+            {tab === 'football' && (
                 <div className="flex flex-col gap-3">
                     <FollowingCard
                         title="Everything you follow"
@@ -399,7 +333,9 @@ const PersonalSettings = () => {
                     </Link>
                 </div>
             )}
+            {tab === 'league' && <LeagueSettings profile={profile} onDirty={onLeagueDirty} />}
             {tab === 'security' && <Security {...shared} signOut={signOut} navigate={navigate} />}
+            {tab === 'danger' && <DangerZone />}
         </div>
     )
 }

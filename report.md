@@ -733,6 +733,12 @@ RLS is **enabled on every table**. Backend-only tables (`api_cache`, `api_reques
 
 The backend uses the service-role key and bypasses all of this; the policies only matter for direct browser access with the anon key (see audit [14.1](#141-security)).
 
+### 8.3a Profiles and photos (December 2026)
+
+`public.profiles` existed in the live project before any migration created it (columns `id` → `auth.users`, `full_name`, `role` with a check of `User / Analyst / Research / Admin`, default `User`, `created_at`); `public.feedback.user_id` references it and is unused by the app (0 rows). `backend/supabase_profiles.sql` now documents and extends it, never replacing it: it adds `bio` (≤ 160 characters), `leaderboard_name` (2–30), `show_on_leaderboard` (default on) and `updated_at`, backfills a row for every user, turns on row-level security (read your own row; only the backend writes), and records that **`profiles.role` is never used for authorisation**: admin rights come only from `app_metadata`. `backend/supabase_avatars.sql` adds the public-read `avatars` bucket (JPEG/PNG/WebP, 5 MB) whose policies let a user write only under `avatars/<their id>/`; `backend/tests/sql/test_avatar_policies.sql` checks that user A can't add, replace or delete user B's photo. The display name and photo link stay in `user_metadata`, which users can edit directly, so an uploaded photo is shown only if its link points into the user's own folder, and a provider photo only if the account signed in with Google (`app_metadata`) and the link is on `*.googleusercontent.com`; anything else falls back to initials (checked in the backend and the frontend).
+
+**Known limitation:** the profile page warns about unsaved changes when switching sections or closing the tab, but not when following an in-app link to another page: the app uses `BrowserRouter`, which has no navigation blocker. Moving to a data router (`createBrowserRouter`) would allow it.
+
 ### 8.4 Seed data
 `supabase_schema.sql` seeds 6 national teams (with `https://example.com/logos/...` placeholder logos and baseline xG/possession values) and 2 matches; it deletes predictions with no `user_id`.
 

@@ -88,7 +88,12 @@ class FakeQuery:
     def _new(self, row: dict[str, Any]) -> dict[str, Any]:
         row = {**row}
         row.setdefault("id", next(self.db.ids))
-        row.setdefault("created_at", f"2026-12-03T00:00:{row['id']:02d}+00:00")
+        seq = row["id"] if isinstance(row["id"], int) else next(self.db.ids)  # profiles use uuid ids
+        row.setdefault("created_at", f"2026-12-03T00:00:{seq:02d}+00:00")
+        if self.name == "profiles":  # column defaults in supabase_profiles.sql
+            row.setdefault("bio", None)
+            row.setdefault("leaderboard_name", None)
+            row.setdefault("show_on_leaderboard", True)
         if self.name == "notifications":
             row.setdefault("read_at", None)
         if self.name == "matches":  # column defaults in supabase_schema.sql
