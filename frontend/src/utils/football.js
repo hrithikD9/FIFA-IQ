@@ -161,6 +161,14 @@ export const splitPercents = (...probs) => {
 // Competition code -> prediction match type (see backend MatchType).
 export const COMPETITION_MATCH_TYPES = { WC: 'world_cup', EC: 'tournament' }
 
+/** Match types the prediction model knows. */
+export const MATCH_TYPES = [
+    { value: 'friendly', label: 'Friendly' },
+    { value: 'qualifier', label: 'Qualifier' },
+    { value: 'tournament', label: 'Tournament' },
+    { value: 'world_cup', label: 'World Cup' },
+]
+
 // Host nations by competition code and tournament year (names as the data provider spells them).
 const TOURNAMENT_HOSTS = {
     WC: { 2026: ['united states', 'usa', 'mexico', 'canada'] },

@@ -338,8 +338,9 @@ All paths are prefixed with `/api/v1`. "Public" means no token needed.
 | GET | `/` | user | Raw prediction rows of the user (unused by frontend) |
 | GET | `/history` | user | User's predictions newest first, joined with match + teams, each **graded** live against the real fixture if `external_match_id` is set |
 | GET | `/summary` | **public** | Model card for the homepage: model info, test metrics, a worked example (2026 World Cup final predicted from pre-match data) with flags |
-| GET | `/model` | user | Active model, list of predictable teams (~ national teams active in the last 5 years), flag/code per team |
+| GET | `/model` | user | Active model, list of predictable teams (~ national teams active in the last 5 years), flag/code per team, dataset range (`data_from`, `data_up_to`) |
 | POST | `/compute` | user | Probabilities for two teams; writes nothing. Body: `home_team`, `away_team`, `neutral`, `match_type` (`friendly`/`qualifier`/`tournament`/`world_cup`), `kickoff_utc` |
+| POST | `/what-if` | user | The same body plus `overrides` (`venue` home/neutral/away, `match_type`, `form_date` or `form_year_earlier` home/away, `elo_shift_home`/`elo_shift_away` −100…+100 in steps of 25). Returns the real and the hypothetical probabilities, the changed inputs and one sentence from `explain()`. Never saved; 30 a minute per user; 409 with the baseline model |
 | POST | `/save` | user | Recomputes on the server (client probabilities are ignored), finds or creates team and match rows, upserts the prediction (`user_id, match_id`), stores `model_version` and optional `external_match_id` |
 | GET | `/model-check` | user | Predicts every finished 2026 World Cup match as of its kick-off date and grades the lot (accuracy, Brier) |
 
@@ -609,6 +610,7 @@ Calibration on validation is close to the diagonal (e.g. 0.80 average confidence
 - **Neutral venue symmetry:** the prediction is averaged with the swapped fixture (flipped back), so team order doesn't matter.
 - `as_of` defaults to the day after the dataset's last match.
 - `explain()` writes a plain-language reason from the real inputs (Elo gap, form, head-to-head).
+- **What-if scenarios** ([backend/app/ml/what_if.py](backend/app/ml/what_if.py)): the same model runs on the real feature vector with only the requested inputs changed. Venue and match type are model inputs already; "form from a date" replaces both sides' four form inputs (points per game over 10 and 5, goals for and against over 10) with their values on that date, while Elo, head-to-head and experience stay at the real match date; "form a year earlier" does that for one side, 365 days before the match; an Elo shift changes that side's rating and the Elo gap. Per-team changes travel with the team, so the neutral-venue averaging still makes team order irrelevant. Tests check each override changes only its own inputs. A scenario shows how the inputs drive the prediction; it is **not causal** and not a forecast of what would really happen.
 - Name aliases bridge football-data and dataset spellings (`Czechia` → `Czech Republic`, etc.).
 
 ---
@@ -846,7 +848,7 @@ Other hooks: `useMyClub()` (favourite club, else featured club id from `/footbal
 | **TeamDetails** | Club header, season stats tile row, next match, league table excerpt, squad grouped by position with photos, results and fixtures tabs, follow button; national teams handled | `/football/teams/{id}`, team matches, standings, team photos |
 | **Players** | Player search, competition scorer tables with photos, follow, compare modal | `/football/competitions/{code}/scorers`, `/football/players/search`, photos |
 | **PlayerDetails** | Photo, facts (age, height, weight, foot, birthplace), bio, season stats by competition, benchmark against the league's top scorer, next match, follow | `/football/players/{id}`, scorers, team matches |
-| **MatchPrediction** | Matchup builder (team pickers with flags, swap, venue switch, match type), prediction result (animated outcome tiles, verdict, fair odds, the model's real inputs side by side, explanation, save), lazy-loaded model check | `/predictions/model`, `/predictions/compute`, `/predictions/save`, `/predictions/model-check` |
+| **MatchPrediction** | Matchup builder (team pickers with flags, swap, venue switch, match type), prediction result (animated outcome tiles, verdict, fair odds, the model's real inputs side by side, explanation, save), "What if?" panel for the deep-learning model (venue, match type, form, hypothetical Elo; presets; real vs hypothetical bars; nothing saved), lazy-loaded model check | `/predictions/model`, `/predictions/compute`, `/predictions/what-if`, `/predictions/save`, `/predictions/model-check` |
 | **Notifications** | Filter (all / unread / by kind), list, mark all read, settings (per-kind switches, browser pop-ups, test) | `/notifications/*` |
 | **PersonalSettings** | Profile name, favourite club/nation change (also follows them), following list, notification settings, password change, sign out everywhere | Supabase `updateUser`, `/teams/catalog`, `/follows`, `/notifications/preferences` |
 | **LegacyTimelinePage** (Football History) | Hero with stadium photo, totals, most titles, goals-per-match chart, every World Cup table, milestone timeline that fills as you scroll, match-ball strip, stadium grid, further reading | `/history/world-cups`, `/history/showcase` |

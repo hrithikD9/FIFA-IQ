@@ -20,6 +20,21 @@ export const computePrediction = ({ homeTeam, awayTeam, neutral = false, matchTy
         signal,
     })
 
+/** The real prediction and a hypothetical one with `overrides` applied (never saved). */
+export const whatIfPrediction = ({ homeTeam, awayTeam, neutral = false, matchType = 'friendly', kickoffUtc = null, overrides }, signal) =>
+    authenticatedFetch('/predictions/what-if', {
+        method: 'POST',
+        body: JSON.stringify({
+            home_team: homeTeam,
+            away_team: awayTeam,
+            neutral,
+            match_type: matchType,
+            kickoff_utc: kickoffUtc,
+            overrides,
+        }),
+        signal,
+    })
+
 /**
  * Save for the current user. The server recomputes the probabilities with the
  * current model; `externalMatchId` links it to a real fixture for grading.

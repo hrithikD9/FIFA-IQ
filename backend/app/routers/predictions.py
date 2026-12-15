@@ -8,6 +8,7 @@ from typing import Any, cast
 from fastapi import APIRouter, Depends, HTTPException, status
 from starlette.concurrency import run_in_threadpool
 
+from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
 from app.database import supabase
 from app.models.match import Match
@@ -16,6 +17,7 @@ from app.models.prediction import (
     PredictionComputeRequest,
     PredictionComputeResponse,
     PredictionSaveRequest,
+    WhatIfRequest,
 )
 from app.models.team import Team
 from app.services.football import get_football_service
@@ -264,6 +266,12 @@ def _data_up_to(predictor: Any) -> str | None:
     return engine.last_day.isoformat() if engine else None
 
 
+def _data_from(predictor: Any) -> str | None:
+    """Date of the first match in the model's dataset (None for the baseline)."""
+    engine = getattr(predictor, "engine", None)
+    return engine.matches[0].day.isoformat() if engine else None
+
+
 @router.get("/summary", status_code=status.HTTP_200_OK)
 async def model_summary() -> dict[str, Any]:
     """Public model card for the homepage: the active model, how it was tested and
@@ -328,7 +336,13 @@ async def get_model_info(current_user: dict[str, Any] = Depends(get_current_user
         entry = next((directory[k] for k in [name.lower(), *aliases_for(name)] if k in directory), None)
         if entry:
             team_info[name] = {"id": entry.get("id"), "tla": entry.get("tla"), "crest": entry.get("crest")}
-    return {"model": predictor.info.__dict__, "teams": teams, "team_info": team_info, "data_up_to": _data_up_to(predictor)}
+    return {
+        "model": predictor.info.__dict__,
+        "teams": teams,
+        "team_info": team_info,
+        "data_up_to": _data_up_to(predictor),
+        "data_from": _data_from(predictor),
+    }
 
 
 @router.post("/compute", response_model=PredictionComputeResponse, status_code=status.HTTP_200_OK)
@@ -356,6 +370,44 @@ async def compute_prediction(
         factors=result.get("factors"),
         model=result["model"],
     )
+
+
+WHAT_IF_PER_MINUTE = 30
+what_if_limiter = RateLimiter(WHAT_IF_PER_MINUTE, 60)
+
+
+@router.post("/what-if", status_code=status.HTTP_200_OK)
+def what_if_prediction(request: WhatIfRequest, current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """The real prediction and a hypothetical one with some inputs changed, from the
+    same model. Writes nothing to the database: scenarios are never saved."""
+    if not what_if_limiter.allow(current_user["id"]):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many scenarios in a minute. Wait a moment and try again.",
+        )
+    _same_team(request.home_team, request.away_team)
+    predictor = get_predictor()
+    if not hasattr(predictor, "engine"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="What-if scenarios need the deep-learning model, which isn't loaded on this server.",
+        )
+    from app.ml.what_if import Overrides, WhatIfError, what_if
+
+    try:
+        return what_if(
+            predictor,
+            request.home_team,
+            request.away_team,
+            request.neutral,
+            request.match_type,
+            _as_of(request.home_team, request.away_team, request.kickoff_utc),
+            Overrides(**request.overrides.model_dump()),
+        )
+    except UnsupportedTeamError as exc:
+        raise _unsupported(exc) from exc
+    except WhatIfError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
 
 
 @router.post("/save", response_model=Prediction, status_code=status.HTTP_201_CREATED)

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
@@ -12,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.concurrency import run_in_threadpool
 
+from app.core import rate_limit
 from app.core.security import get_current_user
 from app.ml.club_elo import outcome_of
 from app.services import league
@@ -53,13 +53,7 @@ class PickRequest(BaseModel):
 
 def _allow_pick(user_id: str) -> bool:
     """At most PICKS_PER_MINUTE pick saves per user per minute (per worker process)."""
-    now, hits = time.monotonic(), _recent_picks[user_id]
-    while hits and now - hits[0] >= 60:
-        hits.popleft()
-    if len(hits) >= PICKS_PER_MINUTE:
-        return False
-    hits.append(now)
-    return True
+    return rate_limit.allow(_recent_picks, user_id, PICKS_PER_MINUTE, 60)
 
 
 def _unavailable(exc: Exception) -> HTTPException:
