@@ -173,6 +173,14 @@ class DeepLearningPredictor:
 
 def explain(home: str, away: str, home_win: float, away_win: float, f: dict[str, Any]) -> str:
     """Plain-language reason for the forecast, from the model's actual inputs."""
+    return " ".join(explain_parts(home, away, home_win, away_win, f))
+
+
+def explain_parts(
+    home: str, away: str, home_win: float, away_win: float, f: dict[str, Any], form_only: bool = False
+) -> list[str]:
+    """explain() as sentences: [rating, then form or head-to-head]. `form_only` keeps the
+    second sentence on form (for a what-if scenario that changed only form)."""
     fav, dog = (home, away) if home_win >= away_win else (away, home)
     fav_elo, dog_elo = (f["elo_home"], f["elo_away"]) if fav == home else (f["elo_away"], f["elo_home"])
     fav_ppg, dog_ppg = (f["ppg_home"], f["ppg_away"]) if fav == home else (f["ppg_away"], f["ppg_home"])
@@ -181,6 +189,8 @@ def explain(home: str, away: str, home_win: float, away_win: float, f: dict[str,
              f"{fav} are favoured despite a lower Elo rating ({fav_elo} vs {dog_elo})."]
     if dog_ppg > fav_ppg:
         parts.append(f"{dog}'s upset path is form: {dog_ppg} points per game over their last 10, against {fav_ppg}.")
+    elif form_only:
+        parts.append(f"{fav} also lead on form ({fav_ppg} vs {dog_ppg} points per game).")
     elif f["meetings"]:
         balance = f["h2h_balance"] if dog == home else -f["h2h_balance"]
         if balance > 0:
@@ -189,7 +199,7 @@ def explain(home: str, away: str, home_win: float, away_win: float, f: dict[str,
             parts.append(f"{fav} also lead on form ({fav_ppg} vs {dog_ppg} points per game).")
     else:
         parts.append(f"{fav} also lead on form ({fav_ppg} vs {dog_ppg} points per game); the sides have not met recently.")
-    return " ".join(parts)
+    return parts
 
 
 _lock = threading.Lock()

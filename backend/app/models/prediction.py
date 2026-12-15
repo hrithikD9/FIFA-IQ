@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -70,3 +70,30 @@ class PredictionSaveRequest(BaseModel):
     win_prob_away: float | None = Field(default=None, ge=0, le=1)
     draw_prob: float | None = Field(default=None, ge=0, le=1)
     underdog_insight: str | None = None
+
+
+class WhatIfOverrides(BaseModel):
+    """Inputs to change for a hypothetical scenario (see app/ml/what_if.py)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    venue: Literal["home", "neutral", "away"] | None = None
+    match_type: MatchType | None = None
+    form_date: date | None = None
+    form_year_earlier: Literal["home", "away"] | None = None
+    elo_shift_home: int = Field(default=0, ge=-100, le=100, multiple_of=25)
+    elo_shift_away: int = Field(default=0, ge=-100, le=100, multiple_of=25)
+
+    @model_validator(mode="after")
+    def one_form_change(self) -> "WhatIfOverrides":
+        if self.form_date and self.form_year_earlier:
+            raise ValueError("Use either form from a date or one side's form a year earlier, not both.")
+        return self
+
+
+class WhatIfRequest(PredictionComputeRequest):
+    """The real prediction's inputs plus the changes to try. Never saved."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    overrides: WhatIfOverrides
