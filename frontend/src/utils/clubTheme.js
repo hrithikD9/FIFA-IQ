@@ -3,11 +3,16 @@
  * ("Red / Navy Blue / Orange"), or a hand-tuned entry for the clubs we demo.
  *
  * clubTheme(team) returns CSS variables for the page wrapper, or null (normal theme).
- * Only the accent changes: the fi-accent tokens are pointed at a club colour that is
- * checked for contrast, so text, cards and backgrounds stay as they are.
- *   --club-primary, --club-secondary   the raw colours, for decoration only (the hero band): some club
- *                                      colours are mid-tones no text colour reaches AA on
- *   --club-accent, --club-on-accent    the accent (fills, borders) and text on it, AA 4.5:1
+ * Only the accent changes: index.css points the fi-accent tokens at a club colour that is
+ * checked for contrast, so text, cards and backgrounds stay as they are. There is one set
+ * per theme (dark, light), as a colour that reads on our dark cards may not on white ones.
+ *   --club-primary, --club-secondary     the raw colours, for decoration only: some club colours
+ *                                        are mid-tones no text colour reaches AA on
+ *   --club-{dark,light}-accent           the accent (fills, borders), 3:1 against the page
+ *   --club-{dark,light}-on-accent        text on it, AA 4.5:1
+ *   --club-{dark,light}-accent-text      accent-coloured text on a 15% accent tint, AA
+ *   --club-{dark,light}-accent-hover     a filled button's hover, AA with its text
+ *   --club-{dark,light}-band             the hero band, solid blocks that show on the card
  */
 
 // Common football colour names (every name in football-data's clubColors we have seen, and a few more).
@@ -64,11 +69,15 @@ export const CLUB_OVERRIDES = {
     78: { name: 'Atlético de Madrid', colours: ['#CB3524', '#272E61'] },
 }
 
-// Our theme (index.css): the accent is checked against these.
-const SURFACE = '#131622'
-const BG = '#0B0D14'
+// Our themes (index.css): the accent is checked against their card and page colours; `away`
+// is the direction that adds contrast against them.
 const DARK_TEXT = '#11152A'
 const WHITE = '#FFFFFF'
+const BLACK = '#000000'
+export const MODES = {
+    dark: { surface: '#131622', bg: '#0B0D14', away: WHITE },
+    light: { surface: '#FFFFFF', bg: '#F4F6FB', away: BLACK },
+}
 const AA = 4.5
 const UI = 3 // non-text contrast (WCAG 1.4.11): a fill or border against the page
 const BAND = 1.5 // the decorative band only needs to be visible
@@ -125,22 +134,46 @@ export const parseClubColours = (text) => {
 
 // -- the theme -----------------------------------------------------------------------------
 
-const standsOut = (c) => Math.min(contrast(c, SURFACE), contrast(c, BG)) >= UI
+const standsOut = (c, mode) => Math.min(contrast(c, mode.surface), contrast(c, mode.bg)) >= UI
+const readable = (c) => contrast(c, textOn(c)) >= AA
 
 /**
- * The accent: the first colour that isn't white (white is only a detail) and stands out
- * against our dark background, else the first one lightened until it does. If neither white
- * nor near-black text reaches AA on it, it is nudged the shorter way: darker for white text
- * (while it still stands out) or lighter for dark text; a tie keeps white text.
+ * The accent for a theme: the first colour that isn't white (white is only a detail) and
+ * stands out against the page, else the first one moved away from the page colour until it
+ * does. If neither white nor near-black text reaches AA on it, it is nudged the shorter way:
+ * darker for white text or lighter for dark text, still standing out; a tie keeps white text.
  */
-export const pickAccent = (colours) => {
+export const pickAccent = (colours, mode = MODES.dark) => {
     const candidates = colours.filter((c) => !isWhiteish(c))
     if (!candidates.length) return null
-    const base = candidates.find(standsOut) ?? adjust(candidates[0], WHITE, standsOut)
-    if (contrast(base, textOn(base)) >= AA) return base
-    const [darker, down] = adjustSteps(base, '#000000', (c) => contrast(c, WHITE) >= AA && standsOut(c))
-    const [lighter, up] = adjustSteps(base, WHITE, (c) => contrast(c, DARK_TEXT) >= AA)
+    const base = candidates.find((c) => standsOut(c, mode)) ?? adjust(candidates[0], mode.away, (c) => standsOut(c, mode))
+    if (readable(base)) return base
+    const [darker, down] = adjustSteps(base, BLACK, (c) => contrast(c, WHITE) >= AA && standsOut(c, mode))
+    const [lighter, up] = adjustSteps(base, WHITE, (c) => contrast(c, DARK_TEXT) >= AA && standsOut(c, mode))
+    if (down === Infinity && up === Infinity) return adjust(base, mode.away, (c) => readable(c) && standsOut(c, mode))
     return down <= up ? darker : lighter
+}
+
+/** The accent's variables for one theme. */
+const modeVars = (name, colours, accent, mode) => {
+    const onAccent = textOn(accent)
+    // Accent-coloured text on cards (pills, chips): moved away from the page until AA on a 15% accent tint.
+    const accentText = adjust(accent, mode.away, (c) => contrast(c, mix(mode.surface, accent, 0.15)) >= AA)
+    // Hover for filled buttons: a little lighter, or darker for white text, keeping AA.
+    const hover = adjust(mix(accent, onAccent === WHITE ? BLACK : WHITE, 0.12), accent, (c) => contrast(c, onAccent) >= AA)
+    // The hero band: one solid block per colour (no muddy blends); a colour too close to the
+    // card (black or navy on dark, white on light) is moved just enough to show.
+    const band = colours
+        .map((c) => adjust(c, mode.away, (x) => contrast(x, mode.surface) >= BAND))
+        .map((c, i, all) => `${c} ${+((i * 100) / all.length).toFixed(2)}% ${+(((i + 1) * 100) / all.length).toFixed(2)}%`)
+        .join(', ')
+    return {
+        [`--club-${name}-accent`]: accent,
+        [`--club-${name}-on-accent`]: onAccent,
+        [`--club-${name}-accent-text`]: accentText,
+        [`--club-${name}-accent-hover`]: hover,
+        [`--club-${name}-band`]: band,
+    }
 }
 
 /** CSS variables for a team page, or null to keep our normal theme. Never throws. */
@@ -149,34 +182,19 @@ export const clubTheme = (team) => {
         const override = team?.id != null ? CLUB_OVERRIDES[team.id] : null
         const colours = override?.colours ?? parseClubColours(team?.club_colors)
         if (!colours.length) return null
-        const accent = override?.accent ?? pickAccent(colours)
-        if (!accent) return null // only white: keep our accent
-
-        const primary = colours[0]
-        const secondary = colours[1] ?? colours[0]
-        const onAccent = textOn(accent)
-        // Text in the accent colour on dark cards (pills, chips): lighten until AA on a 15% accent tint.
-        const accentText = adjust(accent, WHITE, (c) => contrast(c, mix(SURFACE, accent, 0.15)) >= AA)
-        // Hover for filled buttons: a little lighter, or darker for white text, keeping AA.
-        const hover = adjust(mix(accent, onAccent === WHITE ? '#000000' : WHITE, 0.12), accent, (c) => contrast(c, onAccent) >= AA)
-
-        // The hero band: one solid block per colour (no muddy blends); a colour too close to our
-        // dark card (black, navy) is lifted just enough to show.
-        const band = colours
-            .map((c) => adjust(c, WHITE, (x) => contrast(x, SURFACE) >= BAND))
-            .map((c, i, all) => `${c} ${+((i * 100) / all.length).toFixed(2)}% ${+(((i + 1) * 100) / all.length).toFixed(2)}%`)
-            .join(', ')
+        // A hand-picked accent is used where it works as it is; otherwise (Real Madrid's gold or
+        // Juventus's silver on white) the club's colours are picked from as for any club.
+        const fits = (c, mode) => c && standsOut(c, mode) && readable(c)
+        const accents = Object.fromEntries(
+            Object.entries(MODES).map(([name, mode]) => [name, fits(override?.accent, mode) ? override.accent : pickAccent(colours, mode)]),
+        )
+        if (!accents.dark || !accents.light) return null // only white: keep our accent
 
         return {
-            '--club-primary': primary,
-            '--club-secondary': secondary,
-            '--club-band': band,
-            '--club-accent': accent,
-            '--club-on-accent': onAccent,
-            '--color-fi-accent': 'var(--club-accent)',
-            '--color-fi-on-accent': 'var(--club-on-accent)',
-            '--color-fi-accent-light': accentText,
-            '--color-fi-accent-hover': hover,
+            '--club-primary': colours[0],
+            '--club-secondary': colours[1] ?? colours[0],
+            ...modeVars('dark', colours, accents.dark, MODES.dark),
+            ...modeVars('light', colours, accents.light, MODES.light),
         }
     } catch {
         return null
