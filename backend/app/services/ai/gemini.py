@@ -84,7 +84,7 @@ class GeminiProvider:
         self.models = list(dict.fromkeys([self.model, *(m.strip() for m in fallbacks if m.strip())]))
         self._transport = transport
 
-    async def generate_json(self, system: str, prompt: str) -> str:
+    async def generate_json(self, system: str, prompt: str, schema: dict[str, Any] | None = None) -> str:
         """Try the main model, then each fallback once, within TOTAL_SECONDS."""
         if not self._key:
             raise AINotConfigured("gemini: GEMINI_API_KEY is not set on the server")
@@ -96,7 +96,7 @@ class GeminiProvider:
                 logger.warning("Gemini: no time left for %s", ", ".join(self.models[i:]))
                 break
             try:
-                text = await self._generate(model, system, prompt, min(ATTEMPT_SECONDS, left))
+                text = await self._generate(model, system, prompt, min(ATTEMPT_SECONDS, left), schema or ANSWER_SCHEMA)
             except AIError as exc:
                 if not _try_next_model(exc):
                     raise
@@ -110,10 +110,10 @@ class GeminiProvider:
         assert last is not None
         raise last
 
-    async def _generate(self, model: str, system: str, prompt: str, timeout: float) -> str:
+    async def _generate(self, model: str, system: str, prompt: str, timeout: float, schema: dict[str, Any]) -> str:
         config: dict[str, Any] = {
             "responseMimeType": "application/json",
-            "responseSchema": ANSWER_SCHEMA,
+            "responseSchema": schema,
             "temperature": 0.2,
             "maxOutputTokens": 1024,
         }

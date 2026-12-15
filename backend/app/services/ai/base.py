@@ -54,8 +54,9 @@ class AIProvider(Protocol):
     name: str
     model: str
 
-    async def generate_json(self, system: str, prompt: str) -> str:
-        """The model's raw text, which should be a JSON object."""
+    async def generate_json(self, system: str, prompt: str, schema: dict[str, Any] | None = None) -> str:
+        """The model's raw text, which should be a JSON object. `schema` (Gemini's format)
+        replaces the default answer schema where the provider supports one."""
         ...
 
 

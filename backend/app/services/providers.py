@@ -228,6 +228,25 @@ class TheSportsDbProvider(BaseProvider):
         return f"https://www.thesportsdb.com/api/v1/json/{key}"
 
 
+class WikipediaProvider(BaseProvider):
+    """English Wikipedia's action API (no key). Used by "Ask about the club"; the
+    player-photo and history code still call Wikipedia directly."""
+
+    name = "wikipedia"
+    base_url = "https://en.wikipedia.org/w"
+    user_agent = "FIFA-IQ/1.0 (university project)"
+
+    def __init__(self, **kwargs: Any) -> None:
+        kwargs.setdefault("limiter", SlidingWindowLimiter(limit=30))
+        super().__init__(**kwargs)
+
+    def _headers(self) -> dict[str, str]:
+        return {"User-Agent": self.user_agent}
+
+    async def query(self, params: dict[str, Any]) -> Any:
+        return await self.get("api.php", {"action": "query", "format": "json", "formatversion": 2, **params})
+
+
 class HighlightlyProvider(BaseProvider):
     """Highlightly football API: match events and lineups.
 
