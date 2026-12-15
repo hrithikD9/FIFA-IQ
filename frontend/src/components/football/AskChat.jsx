@@ -206,7 +206,7 @@ const AskChat = ({ title, subtitle, icon, suggestions, ask, renderAnswer, inputL
                             <p
                                 key={m.id}
                                 lang={m.lang}
-                                className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-fi-accent px-4 py-2 text-sm text-[#11152A]"
+                                className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-fi-accent px-4 py-2 text-sm text-fi-on-accent"
                             >
                                 {m.text}
                             </p>

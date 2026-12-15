@@ -23,6 +23,7 @@ import { fetchStandings, fetchTeam, fetchTeamMatches } from '../services/footbal
 import { formatKickoff, formatMatchDate, ordinal, playerPath, resultFor } from '../utils/football'
 import { useMyClub } from '../hooks/useMyClub'
 import { useSquadPhotos } from '../hooks/usePlayerPhotos'
+import { clubTheme } from '../utils/clubTheme'
 
 const TABS = [
     { value: 'overview', label: 'Overview' },
@@ -215,7 +216,7 @@ const NextMatch = ({ match, teamId }) => {
             </p>
             <Link
                 to={`/results/${match.id}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-fi-accent text-sm font-semibold text-[#11152A] hover:bg-fi-accent-light"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-fi-accent text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
             >
                 Match preview & head-to-head
             </Link>
@@ -367,9 +368,11 @@ const TeamDetails = () => {
         team.coach && `Coach: ${team.coach.name}`,
         team.founded && `Founded ${team.founded}`,
     ].filter(Boolean)
+    // The club's colours as the page's accent (null: our normal theme).
+    const theme = clubTheme(team)
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6" style={theme ?? undefined} data-club-theme={theme ? 'on' : undefined}>
             <nav aria-label="Breadcrumb" className="text-sm text-fi-muted">
                 <Link to="/fixtures" className="hover:text-fi-text">
                     Football
@@ -380,7 +383,13 @@ const TeamDetails = () => {
                 <span className="text-white">{team.name}</span>
             </nav>
 
-            <Card className="flex flex-col gap-6 p-5 sm:p-8 lg:flex-row lg:items-center">
+            <Card className="relative flex flex-col gap-6 overflow-hidden p-5 sm:p-8 lg:flex-row lg:items-center">
+                {theme && (
+                    <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-2 bg-[linear-gradient(90deg,var(--club-band))]"
+                    />
+                )}
                 <CrestBadge team={team} size="xl" />
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
                     <div className="flex flex-wrap items-center gap-3">

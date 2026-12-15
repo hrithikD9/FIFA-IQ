@@ -21,6 +21,9 @@
     --color-fi-accent: #A9B4FF;
     --color-fi-link: #AEB8FF;
     --color-fi-accent-light: #C3CBFF;
+    /* Text on an accent fill, and a filled accent's hover (a club page sets its own: utils/clubTheme.js). */
+    --color-fi-on-accent: #11152A;
+    --color-fi-accent-hover: #C3CBFF;
     --color-fi-nav: #1A1F33;
     --color-fi-win: #86EFAC;
     --color-fi-draw: #FCD34D;

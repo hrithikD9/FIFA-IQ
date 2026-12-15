@@ -152,7 +152,7 @@ export const Segmented = ({ options, value, onChange, label, className = '' }) =
                     aria-checked={active}
                     onClick={() => onChange(opt.value)}
                     className={`min-h-9 whitespace-nowrap rounded-[9px] px-3.5 text-sm font-medium transition-colors ${
-                        active ? 'bg-fi-accent text-[#11152A]' : 'text-fi-muted hover:text-fi-text'
+                        active ? 'bg-fi-accent text-fi-on-accent' : 'text-fi-muted hover:text-fi-text'
                     }`}
                 >
                     {opt.label}
@@ -165,7 +165,7 @@ export const Segmented = ({ options, value, onChange, label, className = '' }) =
 export const Button = ({ variant = 'secondary', className = '', children, ...rest }) => {
     const styles =
         variant === 'primary'
-            ? 'bg-fi-accent text-[#11152A] hover:bg-fi-accent-light'
+            ? 'bg-fi-accent text-fi-on-accent hover:bg-fi-accent-hover'
             : 'border border-fi-border bg-fi-surface text-fi-text hover:border-fi-accent/50'
     return (
         <button
