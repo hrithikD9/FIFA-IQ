@@ -6,6 +6,7 @@ import logging
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.rate_limit import RateLimiter
@@ -43,12 +44,12 @@ def suggestions(current_user: dict[str, Any] = Depends(get_current_user)) -> dic
     return ask_service.SUGGESTIONS
 
 
-@router.post("/matches/{match_id}")
+@router.post("/matches/{match_id}", response_model=None)
 async def ask_match(
     request: AskRequest,
     match_id: int = Path(..., ge=1),
     current_user: dict[str, Any] = Depends(get_current_user),
-) -> dict[str, Any]:
+) -> dict[str, Any] | JSONResponse:
     """A short answer from this match's facts only, with the facts used as evidence.
     Saved answers are free; new ones count against 20 AI calls an hour per user."""
     try:
@@ -70,5 +71,6 @@ async def ask_match(
     except ProviderError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from None
     except AIError as exc:
-        logger.warning("Ask: AI call failed (%s: %s)", type(exc).__name__, exc)
-        raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from None
+        logger.warning("Ask: AI call failed [%s] %s", exc.code, exc)
+        # `code` lets the panel tell the cases apart (not_configured, refused, quota, timeout, ...).
+        return JSONResponse(status_code=exc.status_code, content={"detail": exc.public_message, "code": exc.code})

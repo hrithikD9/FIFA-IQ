@@ -4,7 +4,7 @@ from typing import Any
 
 import httpx
 
-from app.services.ai.base import AIBadOutput, AIUnavailable, post_json
+from app.services.ai.base import AIBadOutput, AINotConfigured, post_json
 
 DEFAULT_MODEL = "gemini-2.5-flash"
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -31,7 +31,7 @@ class GeminiProvider:
 
     async def generate_json(self, system: str, prompt: str) -> str:
         if not self._key:
-            raise AIUnavailable("GEMINI_API_KEY is not set on the server.")
+            raise AINotConfigured("gemini: GEMINI_API_KEY is not set on the server")
         config: dict[str, Any] = {
             "responseMimeType": "application/json",
             "responseSchema": ANSWER_SCHEMA,
@@ -45,9 +45,12 @@ class GeminiProvider:
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": config,
         }
-        data = await post_json(URL.format(model=self.model), {"x-goog-api-key": self._key}, body, self._transport)
+        data = await post_json(
+            URL.format(model=self.model), {"x-goog-api-key": self._key}, body, self._transport, provider=self.name, model=self.model
+        )
         try:
             parts = data["candidates"][0]["content"]["parts"]
             return "".join(p.get("text", "") for p in parts)
         except (KeyError, IndexError, TypeError):
-            raise AIBadOutput() from None
+            reason = data.get("promptFeedback", {}).get("blockReason") if isinstance(data, dict) else None
+            raise AIBadOutput(f"gemini {self.model}: no answer in the reply (blockReason={reason})") from None

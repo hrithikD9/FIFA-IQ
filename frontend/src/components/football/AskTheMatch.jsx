@@ -13,6 +13,23 @@ const LANGS = [
 
 const NOT_IN_DATA = { en: "Not in this match's data", bn: 'এই ম্যাচের ডেটায় নেই' }
 
+// Why a question failed, from the backend's `code`. Retrying can't help when the server's AI isn't set up or is refused.
+const FAILURES = {
+    not_configured: { title: 'AI not set up', retry: false },
+    refused: { title: 'AI provider refused the request', retry: false },
+    quota: { title: 'Free AI quota used up', retry: true },
+    timeout: { title: 'The AI took too long', retry: true },
+    bad_output: { title: 'No reliable answer', retry: true },
+    unavailable: { title: 'AI unavailable', retry: true },
+}
+
+const failure = (e) => {
+    if (e?.status === 429) return { title: 'Too many new questions', retry: false, text: e.message }
+    if (e?.status == null) return { title: "Couldn't reach FIFA-IQ", retry: true, text: 'Check your connection and try again.' }
+    const kind = FAILURES[e.body?.code] ?? { title: "Couldn't answer", retry: true }
+    return { ...kind, text: e.message || 'Something went wrong. Please try again.' }
+}
+
 const Typing = () => (
     <div className="flex items-center gap-1 self-start rounded-2xl rounded-bl-md border border-fi-border bg-fi-inset px-4 py-3" role="status">
         <span className="sr-only">Writing an answer…</span>
@@ -88,17 +105,24 @@ const AskTheMatch = ({ matchId }) => {
 
     const add = (message) => setMessages((all) => [...all, { id: nextId.current++, ...message }])
 
-    const send = async (question, language = lang) => {
+    // Only one failure is shown at a time: a retry takes the old one away, and a new failure replaces it.
+    const dropFailures = () => setMessages((all) => all.filter((m) => m.role !== 'error'))
+
+    const send = async (question, language = lang, { retry = false } = {}) => {
         const text = question.trim()
         if (!text || pending) return
-        add({ role: 'user', text, lang: language })
-        setInput('')
+        if (retry) dropFailures()
+        else {
+            add({ role: 'user', text, lang: language })
+            setInput('')
+        }
         setPending(true)
         try {
             const res = await askMatch(matchId, { question: text, lang: language })
             add({ role: 'assistant', text: res.answer, lang: language, answerable: res.answerable, evidence: res.evidence ?? [], cached: res.cached })
         } catch (e) {
-            add({ role: 'error', text: e.message || 'Something went wrong. Please try again.', question: text, lang: language })
+            dropFailures()
+            add({ role: 'error', ...failure(e), question: text, lang: language })
         } finally {
             setPending(false)
         }
@@ -148,11 +172,16 @@ const AskTheMatch = ({ matchId }) => {
                                 {m.text}
                             </p>
                         ) : m.role === 'error' ? (
-                            <div key={m.id} className="flex max-w-[90%] flex-wrap items-center gap-2 self-start rounded-2xl border border-fi-loss/40 px-4 py-3">
-                                <p className="text-sm text-fi-loss">{m.text}</p>
-                                <Button onClick={() => send(m.question, m.lang)} disabled={pending} className="min-h-9 px-3">
-                                    <RefreshCw className="size-4" aria-hidden="true" /> Try again
-                                </Button>
+                            <div key={m.id} className="flex max-w-[90%] flex-col items-start gap-2 self-start rounded-2xl border border-fi-loss/40 px-4 py-3">
+                                <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-fi-loss">
+                                    <AlertTriangle className="size-4" aria-hidden="true" /> {m.title}
+                                </p>
+                                <p className="text-sm text-fi-text">{m.text}</p>
+                                {m.retry && (
+                                    <Button onClick={() => send(m.question, m.lang, { retry: true })} disabled={pending} className="min-h-9 px-3">
+                                        <RefreshCw className="size-4" aria-hidden="true" /> Try again
+                                    </Button>
+                                )}
                             </div>
                         ) : (
                             <Answer key={m.id} message={m} />

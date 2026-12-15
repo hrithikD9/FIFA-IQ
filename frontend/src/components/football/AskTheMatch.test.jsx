@@ -99,16 +99,62 @@ describe('Ask the match', () => {
         expect(screen.getByText('এই ম্যাচের ডেটায় নেই')).toBeTruthy()
     })
 
-    it('shows a friendly error and retries the same question', async () => {
-        api.askMatch.mockRejectedValueOnce(new Error('The AI has used its free quota for now.'))
+    const apiError = (status, code, message) => Object.assign(new Error(message), { status, body: { detail: message, code } })
+
+    it.each([
+        ['not_configured', 503, 'AI not set up', false],
+        ['refused', 503, 'AI provider refused the request', false],
+        ['quota', 503, 'Free AI quota used up', true],
+        ['timeout', 504, 'The AI took too long', true],
+    ])('names the failure (%s) and offers a retry only when it can help', async (code, status, title, retry) => {
+        api.askMatch.mockRejectedValueOnce(apiError(status, code, `Server says ${code}.`))
         renderPanel()
         fireEvent.change(input(), { target: { value: 'Who scored?' } })
         fireEvent.submit(input().closest('form'))
 
-        expect(await screen.findByText('The AI has used its free quota for now.')).toBeTruthy()
+        expect(await screen.findByText(title)).toBeTruthy()
+        expect(screen.getByText(`Server says ${code}.`)).toBeTruthy()
+        expect(Boolean(screen.queryByRole('button', { name: /Try again/ }))).toBe(retry)
+    })
+
+    it('retries the same question without repeating it, then answers', async () => {
+        api.askMatch.mockRejectedValueOnce(apiError(504, 'timeout', 'The AI took too long to answer.'))
+        renderPanel()
+        fireEvent.change(input(), { target: { value: 'Who scored?' } })
+        fireEvent.submit(input().closest('form'))
+
+        expect(await screen.findByText('The AI took too long')).toBeTruthy()
         fireEvent.click(screen.getByRole('button', { name: /Try again/ }))
         expect(await screen.findByText(ANSWER.answer)).toBeTruthy()
         expect(api.askMatch).toHaveBeenLastCalledWith(42, { question: 'Who scored?', lang: 'en' })
+        expect(screen.getAllByText('Who scored?')).toHaveLength(1)
+        expect(screen.queryByText('The AI took too long')).toBeNull()
+    })
+
+    it('shows only one failed bubble at a time', async () => {
+        api.askMatch.mockRejectedValue(apiError(504, 'timeout', 'The AI took too long to answer.'))
+        renderPanel()
+        fireEvent.change(input(), { target: { value: 'Who scored?' } })
+        fireEvent.submit(input().closest('form'))
+        await screen.findByText('The AI took too long')
+
+        for (let i = 0; i < 2; i++) {
+            fireEvent.click(screen.getByRole('button', { name: /Try again/ }))
+            await waitFor(() => expect(screen.getByRole('button', { name: /Try again/ }).disabled).toBe(false))
+        }
+        fireEvent.change(input(), { target: { value: 'Who was sent off?' } })
+        fireEvent.submit(input().closest('form'))
+        await waitFor(() => expect(api.askMatch).toHaveBeenCalledTimes(4))
+        await waitFor(() => expect(screen.getAllByText('The AI took too long')).toHaveLength(1))
+        expect(screen.getAllByText('Who scored?')).toHaveLength(1)
+    })
+
+    it('says when the server cannot be reached', async () => {
+        api.askMatch.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        renderPanel()
+        fireEvent.change(input(), { target: { value: 'Who scored?' } })
+        fireEvent.submit(input().closest('form'))
+        expect(await screen.findByText("Couldn't reach FIFA-IQ")).toBeTruthy()
     })
 
     it('limits questions to 200 characters and ignores blank ones', async () => {

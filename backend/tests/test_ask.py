@@ -14,7 +14,7 @@ from app.main import app
 from app.routers import ask as router
 from app.services import ask as ask_service
 from app.services import match_facts
-from app.services.ai import AIQuota, AITimeout, AIUnavailable, get_provider
+from app.services.ai import AINotConfigured, AIQuota, AIRefused, AITimeout, AIUnavailable, get_provider
 from app.services.ai.anthropic import AnthropicProvider
 from app.services.ai.gemini import GeminiProvider
 from tests.fake_supabase import FakeSupabase
@@ -318,20 +318,30 @@ def test_long_answers_are_cut_to_ninety_words(setup):
 
 
 @pytest.mark.parametrize(
-    "ai, status, text",
+    "ai, status, code, text",
     [
-        (FakeAI("not json at all"), 502, "couldn't produce a reliable answer"),
-        (FakeAI({"answer": 5, "answerable": True}), 502, "couldn't produce a reliable answer"),
-        (FakeAI(error=AIQuota()), 503, "free quota"),
-        (FakeAI(error=AITimeout()), 504, "too long"),
-        (FakeAI(error=AIUnavailable("GEMINI_API_KEY is not set on the server.")), 503, "unavailable right now"),
+        (FakeAI("not json at all"), 502, "bad_output", "couldn't produce a reliable answer"),
+        (FakeAI({"answer": 5, "answerable": True}), 502, "bad_output", "couldn't produce a reliable answer"),
+        (FakeAI(error=AIQuota()), 503, "quota", "free quota"),
+        (FakeAI(error=AITimeout()), 504, "timeout", "too long"),
+        (FakeAI(error=AINotConfigured("gemini: GEMINI_API_KEY is not set on the server")), 503, "not_configured", "isn't set up"),
+        (FakeAI(error=AIRefused("gemini gemini-2.5-flash: HTTP 404 NOT_FOUND: gone")), 503, "refused", "refused the request"),
+        (FakeAI(error=AIUnavailable("gemini gemini-2.5-flash: HTTP 500 INTERNAL: oops")), 503, "unavailable", "unavailable right now"),
     ],
 )
-def test_friendly_errors_and_nothing_cached(setup, db, ai, status, text):
+def test_friendly_errors_and_nothing_cached(setup, db, ai, status, code, text):
     resp = ask(setup(ai))
     assert resp.status_code == status and text in resp.json()["detail"]
-    assert "GEMINI_API_KEY" not in resp.text
+    assert resp.json()["code"] == code
+    assert "GEMINI_API_KEY" not in resp.text and "HTTP" not in resp.text  # the diagnosis is for the log only
     assert not db.tables.get("ai_answers")
+
+
+def test_the_log_names_the_real_cause_but_not_the_key(setup, caplog):
+    diagnosis = "gemini gemini-2.5-flash: HTTP 404 NOT_FOUND: models/gemini-2.5-flash is not found"
+    with caplog.at_level("WARNING", logger="app.routers.ask"):
+        ask(setup(FakeAI(error=AIRefused(diagnosis))))
+    assert f"[refused] {diagnosis}" in caplog.text
 
 
 def test_twenty_new_questions_an_hour(setup, monkeypatch):
@@ -377,20 +387,40 @@ def test_gemini_sends_the_key_in_a_header_and_asks_for_json():
 
 @pytest.mark.parametrize(
     "status, error",
-    [(429, AIQuota), (403, AIUnavailable), (500, AIUnavailable)],
+    [(429, AIQuota), (400, AIRefused), (403, AIRefused), (404, AIRefused), (500, AIUnavailable)],
 )
-def test_gemini_errors_never_include_the_response(status, error):
-    _, transport = capture(status=status, body={"error": {"message": "key secret-key is invalid"}})
+def test_gemini_errors_never_include_the_key(status, error):
+    body = {"error": {"code": status, "status": "SOME_STATUS", "message": "key secret-key-123 is bad; AIzaSyExampleExampleExample1 too"}}
+    _, transport = capture(status=status, body=body)
     with pytest.raises(error) as info:
-        asyncio.run(GeminiProvider("secret-key", transport=transport).generate_json("S", "P"))
-    assert "secret-key" not in str(info.value) and "secret-key" not in info.value.public_message
+        asyncio.run(GeminiProvider("secret-key-123", transport=transport).generate_json("S", "P"))
+    diagnosis = str(info.value)
+    assert diagnosis.startswith(f"gemini gemini-2.5-flash: HTTP {status} SOME_STATUS: key [redacted] is bad")
+    assert "secret-key-123" not in diagnosis and "AIza" not in diagnosis
+    assert "secret-key-123" not in info.value.public_message and "HTTP" not in info.value.public_message
+
+
+def test_gemini_404_diagnosis_names_the_model_problem():
+    body = {"error": {"code": 404, "status": "NOT_FOUND", "message": "models/gemini-2.5-flash is not found for API version v1beta."}}
+    _, transport = capture(status=404, body=body)
+    with pytest.raises(AIRefused) as info:
+        asyncio.run(GeminiProvider("k-12345678", transport=transport).generate_json("S", "P"))
+    assert str(info.value) == "gemini gemini-2.5-flash: HTTP 404 NOT_FOUND: models/gemini-2.5-flash is not found for API version v1beta."
+    assert info.value.code == "refused"
+
+
+def test_anthropic_error_diagnosis():
+    body = {"type": "error", "error": {"type": "authentication_error", "message": "invalid x-api-key"}}
+    _, transport = capture(status=401, body=body)
+    with pytest.raises(AIRefused, match="anthropic claude-haiku-5-5: HTTP 401 authentication_error: invalid x-api-key"):
+        asyncio.run(AnthropicProvider("ant-key-123", transport=transport).generate_json("S", "P"))
 
 
 def test_gemini_timeout_and_missing_key():
     _, transport = capture(error=httpx.ReadTimeout("slow"))
-    with pytest.raises(AITimeout):
+    with pytest.raises(AITimeout, match="gemini gemini-2.5-flash: no reply"):
         asyncio.run(GeminiProvider("k", transport=transport).generate_json("S", "P"))
-    with pytest.raises(AIUnavailable, match="GEMINI_API_KEY is not set"):
+    with pytest.raises(AINotConfigured, match="GEMINI_API_KEY is not set"):
         asyncio.run(GeminiProvider("").generate_json("S", "P"))
 
 
@@ -411,7 +441,7 @@ def test_provider_is_chosen_by_ai_provider(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
     assert isinstance(get_provider(), AnthropicProvider) and get_provider().model == "claude-sonnet-5-5"
     monkeypatch.setenv("AI_PROVIDER", "openai")
-    with pytest.raises(AIUnavailable):
+    with pytest.raises(AINotConfigured):
         get_provider()
 
 

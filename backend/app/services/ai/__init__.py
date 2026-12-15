@@ -4,17 +4,28 @@
     anthropic         ANTHROPIC_API_KEY, model ANTHROPIC_MODEL (default claude-haiku-5-5)
 
 Keys are read from the backend environment only and sent in request headers,
-never in URLs. Errors carry a status code and a fixed public message, never
-the provider's response body.
+never in URLs. Errors carry a status code, a short `code` and a fixed public message for
+users; their str() is a log-only diagnosis (provider, model, HTTP status and the
+provider's error code/message, with anything key-like redacted).
 """
 
 from __future__ import annotations
 
 import os
 
-from app.services.ai.base import AIBadOutput, AIError, AIProvider, AIQuota, AITimeout, AIUnavailable
+from app.services.ai.base import AIBadOutput, AIError, AINotConfigured, AIProvider, AIQuota, AIRefused, AITimeout, AIUnavailable
 
-__all__ = ["AIBadOutput", "AIError", "AIProvider", "AIQuota", "AITimeout", "AIUnavailable", "get_provider"]
+__all__ = [
+    "AIBadOutput",
+    "AIError",
+    "AINotConfigured",
+    "AIProvider",
+    "AIQuota",
+    "AIRefused",
+    "AITimeout",
+    "AIUnavailable",
+    "get_provider",
+]
 
 
 def get_provider() -> AIProvider:
@@ -24,7 +35,7 @@ def get_provider() -> AIProvider:
 
         return AnthropicProvider(os.getenv("ANTHROPIC_API_KEY", ""), os.getenv("ANTHROPIC_MODEL") or None)
     if name != "gemini":
-        raise AIUnavailable(f"Unknown AI_PROVIDER {name!r}: use gemini or anthropic.")
+        raise AINotConfigured(f"unknown AI_PROVIDER {name!r}: use gemini or anthropic")
     from app.services.ai.gemini import GeminiProvider
 
     return GeminiProvider(os.getenv("GEMINI_API_KEY", ""), os.getenv("GEMINI_MODEL") or None)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import httpx
 
-from app.services.ai.base import AIBadOutput, AIUnavailable, post_json
+from app.services.ai.base import AIBadOutput, AINotConfigured, post_json
 
 DEFAULT_MODEL = "claude-haiku-5-5"
 URL = "https://api.anthropic.com/v1/messages"
@@ -18,7 +18,7 @@ class AnthropicProvider:
 
     async def generate_json(self, system: str, prompt: str) -> str:
         if not self._key:
-            raise AIUnavailable("ANTHROPIC_API_KEY is not set on the server.")
+            raise AINotConfigured("anthropic: ANTHROPIC_API_KEY is not set on the server")
         body = {
             "model": self.model,
             "max_tokens": 600,
@@ -27,8 +27,8 @@ class AnthropicProvider:
             "messages": [{"role": "user", "content": prompt}],
         }
         headers = {"x-api-key": self._key, "anthropic-version": "2023-06-01"}
-        data = await post_json(URL, headers, body, self._transport)
+        data = await post_json(URL, headers, body, self._transport, provider=self.name, model=self.model)
         try:
             return "".join(block.get("text", "") for block in data["content"] if block.get("type") == "text")
         except (KeyError, TypeError):
-            raise AIBadOutput() from None
+            raise AIBadOutput(f"anthropic {self.model}: no text in the reply") from None
