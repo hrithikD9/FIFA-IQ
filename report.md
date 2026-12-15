@@ -1394,8 +1394,8 @@ Responses that wrap data add `"meta": {"fetched_at": "...", "stale": false, "sou
 | `NOTIFIER_INTL_URL` | GitHub raw results.csv | Daily dataset URL |
 | `AI_PROVIDER` | `gemini` | "Ask the match" provider: `gemini` or `anthropic` |
 | `GEMINI_API_KEY` | unset | Gemini key (Google AI Studio); without it new questions get a friendly "unavailable" |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model (thinking off for 2.5 flash models, minimal for later flash models) |
-| `GEMINI_FALLBACK_MODELS` | unset | Comma-separated models tried once each, in order, when the model before returns 503 or 429, times out, is no longer available (404 naming the model) or rejects a generation setting (400 naming it); never on 401/403, an invalid key or other 400/404. Recommended: `GEMINI_MODEL=gemini-3.1-flash-lite`, `GEMINI_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.5-flash` |
+| `GEMINI_MODEL` | `gemini-3.1-flash-lite` | Gemini model (thinking off for 2.5 flash models, minimal for later flash models) |
+| `GEMINI_FALLBACK_MODELS` | `gemini-3.5-flash-lite,gemini-3.5-flash` (empty: none) | Comma-separated models tried once each, in order, when the model before returns 503 or 429, times out, is no longer available (404 naming the model) or rejects a generation setting (400 naming it); never on 401/403, an invalid key or other 400/404. |
 | `ANTHROPIC_API_KEY` | unset | Used when `AI_PROVIDER=anthropic` |
 | `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Anthropic model |
 

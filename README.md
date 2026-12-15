@@ -97,11 +97,9 @@ Run the backend with a single worker; background jobs and rate limits are per pr
 ```env
 AI_PROVIDER=gemini
 GEMINI_API_KEY=<your key>
-GEMINI_MODEL=gemini-3.1-flash-lite                              # recommended
-GEMINI_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.5-flash   # recommended
+GEMINI_MODEL=gemini-3.1-flash-lite                              # optional; this is the default
+GEMINI_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.5-flash   # optional; this is the default (set it empty for none)
 ```
-
-Set `GEMINI_MODEL`: the built-in default, `gemini-2.5-flash`, is no longer available to new keys.
 
 Each fallback model is tried once, in order, when the model before it is busy (503), over quota (429), slow, no longer available to your key (a 404 naming the model) or rejects one of our generation settings (a 400 naming it, e.g. the thinking setting). Any other refusal is not retried: an invalid key, 401/403 or another 400/404. Each attempt gets about 12 seconds and all attempts together at most 28, so a question is answered or fails within 30 seconds. The server log names the model that answered. To see which models your key can use, list them at `https://generativelanguage.googleapis.com/v1beta/models` with your key in the `x-goog-api-key` header.
 

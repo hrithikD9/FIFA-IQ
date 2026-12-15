@@ -411,7 +411,7 @@ def test_gemini_sends_the_key_in_a_header_and_asks_for_json():
     req = seen["request"]
     assert json.loads(text)["answer"] == "Hi"
     assert req.headers["x-goog-api-key"] == "secret-key" and "secret-key" not in str(req.url)
-    assert str(req.url).endswith("/models/gemini-2.5-flash:generateContent")
+    assert str(req.url).endswith("/models/gemini-3.1-flash-lite:generateContent")
     body = json.loads(req.content)
     assert body["systemInstruction"]["parts"][0]["text"] == "SYS"
     assert body["contents"][0]["parts"][0]["text"] == "PROMPT"
@@ -428,17 +428,17 @@ def test_gemini_errors_never_include_the_key(status, error):
     with pytest.raises(error) as info:
         asyncio.run(GeminiProvider("secret-key-123", transport=transport).generate_json("S", "P"))
     diagnosis = str(info.value)
-    assert diagnosis.startswith(f"gemini gemini-2.5-flash: HTTP {status} SOME_STATUS: key [redacted] is bad")
+    assert diagnosis.startswith(f"gemini gemini-3.1-flash-lite: HTTP {status} SOME_STATUS: key [redacted] is bad")
     assert "secret-key-123" not in diagnosis and "AIza" not in diagnosis
     assert "secret-key-123" not in info.value.public_message and "HTTP" not in info.value.public_message
 
 
 def test_gemini_404_diagnosis_names_the_model_problem():
-    body = {"error": {"code": 404, "status": "NOT_FOUND", "message": "models/gemini-2.5-flash is not found for API version v1beta."}}
+    body = {"error": {"code": 404, "status": "NOT_FOUND", "message": "models/gemini-3.1-flash-lite is not found for API version v1beta."}}
     _, transport = capture(status=404, body=body)
     with pytest.raises(AIRefused) as info:
         asyncio.run(GeminiProvider("k-12345678", transport=transport).generate_json("S", "P"))
-    assert str(info.value) == "gemini gemini-2.5-flash: HTTP 404 NOT_FOUND: models/gemini-2.5-flash is not found for API version v1beta."
+    assert str(info.value) == "gemini gemini-3.1-flash-lite: HTTP 404 NOT_FOUND: models/gemini-3.1-flash-lite is not found for API version v1beta."
     assert info.value.code == "refused"
 
 
@@ -451,7 +451,7 @@ def test_anthropic_error_diagnosis():
 
 def test_gemini_timeout_and_missing_key():
     _, transport = capture(error=httpx.ReadTimeout("slow"))
-    with pytest.raises(AITimeout, match="gemini gemini-2.5-flash: no reply"):
+    with pytest.raises(AITimeout, match="gemini gemini-3.1-flash-lite: no reply"):
         asyncio.run(GeminiProvider("k", transport=transport).generate_json("S", "P"))
     with pytest.raises(AINotConfigured, match="GEMINI_API_KEY is not set"):
         asyncio.run(GeminiProvider("").generate_json("S", "P"))
@@ -608,6 +608,14 @@ def test_fallback_models_come_from_the_environment(monkeypatch):
     assert get_provider().models == ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite"]
     monkeypatch.setenv("GEMINI_FALLBACK_MODELS", "")
     assert get_provider().models == ["gemini-3.8-flash"]
+
+
+def test_defaults_work_with_an_incomplete_env(monkeypatch):
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    monkeypatch.delenv("GEMINI_FALLBACK_MODELS", raising=False)
+    assert get_provider().models == ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash"]
+    monkeypatch.setenv("GEMINI_FALLBACK_MODELS", "")  # set but empty: no fallbacks
+    assert get_provider().models == ["gemini-3.1-flash-lite"]
 
 
 def test_the_answering_model_is_saved_with_the_answer(setup, db):

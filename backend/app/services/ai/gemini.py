@@ -11,7 +11,8 @@ from app.services.ai.base import AIBadOutput, AIError, AINotConfigured, AIQuota,
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.1-flash-lite"
+DEFAULT_FALLBACKS = ("gemini-3.5-flash-lite", "gemini-3.5-flash")  # when GEMINI_FALLBACK_MODELS is not set
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 ATTEMPT_SECONDS = 12.0  # one model's attempt
