@@ -12,7 +12,7 @@ run "$here/supabase_stub.sql"
 for f in supabase_schema supabase_football_api supabase_predictions_grading supabase_follows \
          supabase_notifications supabase_predictions_fix supabase_security_policies \
          supabase_admin_stats supabase_league supabase_league_fairness \
-         supabase_avatars supabase_profiles; do
+         supabase_avatars supabase_profiles supabase_ai_answers; do
     run "$backend/$f.sql"
 done
 # Demo-only seed functions: applied here only so test_demo_seed.sql can test them.
