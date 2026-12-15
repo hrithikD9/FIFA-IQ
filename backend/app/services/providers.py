@@ -228,20 +228,38 @@ class TheSportsDbProvider(BaseProvider):
         return f"https://www.thesportsdb.com/api/v1/json/{key}"
 
 
+# Every Wikipedia request identifies the app with this, as Wikipedia's policy asks.
+WIKIPEDIA_USER_AGENT = "FIFA-IQ/1.0 (https://github.com/hrithikD9/FIFA-IQ; student project)"
+
+
 class WikipediaProvider(BaseProvider):
     """English Wikipedia's action API (no key). Used by "Ask about the club"; the
-    player-photo and history code still call Wikipedia directly."""
+    player-photo and history code still call Wikipedia directly.
+
+    min_interval (seconds, default 0) keeps a gap between requests; the
+    pre-generation script sets it so a batch run never hits Wikipedia's 429.
+    """
 
     name = "wikipedia"
     base_url = "https://en.wikipedia.org/w"
-    user_agent = "FIFA-IQ/1.0 (university project)"
+    user_agent = WIKIPEDIA_USER_AGENT
+    min_interval = 0.0
 
     def __init__(self, **kwargs: Any) -> None:
         kwargs.setdefault("limiter", SlidingWindowLimiter(limit=30))
         super().__init__(**kwargs)
+        self._last_request: float | None = None
 
     def _headers(self) -> dict[str, str]:
         return {"User-Agent": self.user_agent}
+
+    async def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
+        if self.min_interval and self._last_request is not None:
+            wait = self._last_request + self.min_interval - time.monotonic()
+            if wait > 0:
+                await asyncio.sleep(wait)
+        self._last_request = time.monotonic()
+        return await super().get(path, params)
 
     async def query(self, params: dict[str, Any]) -> Any:
         return await self.get("api.php", {"action": "query", "format": "json", "formatversion": 2, **params})

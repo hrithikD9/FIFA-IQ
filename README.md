@@ -124,7 +124,7 @@ python -m scripts.ask_pregenerate 537785 --lang en      # one language only
 python -m scripts.ask_pregenerate --team-ids 81 86      # clubs, for Ask about the club (team id from the club page URL)
 ```
 
-It prints only counts, skips answers already saved, waits a few seconds between calls (`--spacing`) and stops early if the quota runs out (run it again later to finish). A saved answer is reused until that match's data changes (for clubs: until the Wikipedia article gets a new revision). For clubs it also saves the verified Wikipedia page and caches the article, so the demo needs no Wikipedia call. For a demo in demo mode, run it with the demo project's `SUPABASE_URL` and key.
+It prints only counts, skips answers already saved, waits a few seconds between calls (`--spacing`) and stops early if the quota runs out (run it again later to finish). A saved answer is reused until that match's data changes (for clubs: until the Wikipedia article gets a new revision). For clubs it also saves the verified Wikipedia page and caches the article, so the demo needs no Wikipedia call; its Wikipedia requests are spaced about a second apart. For a demo in demo mode, run it with the demo project's `SUPABASE_URL` and key.
 
 ### 4. Frontend
 

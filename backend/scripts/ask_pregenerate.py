@@ -8,7 +8,7 @@ questions, so a demo works with zero AI quota (saved answers never call the AI).
 Uses backend/.env like the server (AI_PROVIDER and its key, Supabase). Writes the
 answer caches (ai_answers, club_ai_answers) and, for clubs, the verified Wikipedia
 page (club_wiki_pages) plus the article in api_cache, so the demo needs no outside
-call. Answers already saved for the same data are skipped. AI calls are spaced out
+call. Wikipedia requests are spaced about a second apart. Answers already saved for the same data are skipped. AI calls are spaced out
 for the free tier, and the run stops at the first quota error. Prints counts only:
 never a key or an answer.
 """
@@ -30,6 +30,7 @@ from app.services.football import close_football_service, get_football_service  
 from app.services.providers import ProviderError  # noqa: E402
 
 
+WIKI_SPACING = 1.0  # seconds between Wikipedia requests, so a batch run never hits a 429
 QUOTA_STOP = "Stopped: the AI's free quota is used up. Run again later; saved answers are kept."
 
 
@@ -40,6 +41,7 @@ class QuotaUsedUp(Exception):
 async def run_clubs(svc, team_ids: list[int], langs: list[str], spacing: float) -> int:
     """Club answers; returns the number of failed questions, raises QuotaUsedUp."""
     wiki, failures = get_wiki(), 0
+    wiki.min_interval = WIKI_SPACING
     for team_id in team_ids:
         for lang in langs:
             saved = already = failed = 0

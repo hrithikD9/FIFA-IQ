@@ -541,8 +541,37 @@ def test_wikipedia_requests_are_logged_and_identify_the_app():
 
     wiki = WikipediaProvider(transport=httpx.MockTransport(handler), request_logger=rows.append)
     run(wiki.query({"titles": "FC Barcelona"}))
-    assert seen == ["FIFA-IQ/1.0 (university project)"]
+    assert seen == ["FIFA-IQ/1.0 (https://github.com/hrithikD9/FIFA-IQ; student project)"]
     assert rows[0]["provider"] == "wikipedia" and rows[0]["ok"] is True and rows[0]["status_code"] == 200
+
+
+def test_every_wikipedia_caller_uses_the_shared_user_agent():
+    from app.services import history_showcase, player_photos, providers
+
+    assert history_showcase.USER_AGENT == player_photos.USER_AGENT == providers.WIKIPEDIA_USER_AGENT
+    assert WikipediaProvider.user_agent == providers.WIKIPEDIA_USER_AGENT
+
+
+def test_wikipedia_min_interval_spaces_requests(monkeypatch):
+    from app.services import providers
+
+    waits = []
+
+    async def fake_sleep(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr(providers.asyncio, "sleep", fake_sleep)
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json={"query": {"pages": []}}))
+
+    wiki = WikipediaProvider(transport=transport)
+    for _ in range(3):
+        run(wiki.query({"titles": "FC Barcelona"}))
+    assert waits == []  # no gap by default (the server)
+
+    wiki.min_interval = 1.0
+    for _ in range(3):
+        run(wiki.query({"titles": "FC Barcelona"}))
+    assert len(waits) == 3 and all(0.9 < w <= 1.0 for w in waits)
 
 
 def test_tests_cannot_reach_the_real_wikipedia():
@@ -567,6 +596,7 @@ def test_pregenerate_clubs_saves_then_skips_and_stops_on_quota(db, monkeypatch, 
     monkeypatch.setattr(script, "get_provider", lambda: ai)
     monkeypatch.setattr(script, "close_football_service", nothing)
     monkeypatch.setattr(script, "close_wiki", nothing)
+    monkeypatch.setattr(script, "WIKI_SPACING", 0)
 
     assert run(script.run([], ["en", "bn"], spacing=0, team_ids=[81])) == 0
     assert len(db.tables["club_ai_answers"]) == 8 and len(ai.calls) == 8
@@ -585,3 +615,23 @@ def test_pregenerate_clubs_saves_then_skips_and_stops_on_quota(db, monkeypatch, 
     monkeypatch.setattr(script, "get_wiki", lambda: FakeWiki(pages={}).provider())
     assert run(script.run([], ["en"], spacing=0, team_ids=[999])) == 1
     assert "team 999: not supported (no verified Wikipedia page), skipped" in capsys.readouterr().out
+
+
+def test_pregenerate_spaces_wikipedia_requests_a_second_apart(db, monkeypatch):
+    from scripts import ask_pregenerate as script
+
+    wiki = FakeWiki().provider()
+
+    async def nothing():
+        return None
+
+    monkeypatch.setattr(script, "get_football_service", lambda: FakeService())
+    monkeypatch.setattr(script, "get_wiki", lambda: wiki)
+    monkeypatch.setattr(script, "get_provider", lambda: FakeAI(reply("x", evidence=[], answerable=False, missing="other")))
+    monkeypatch.setattr(script, "close_football_service", nothing)
+    monkeypatch.setattr(script, "close_wiki", nothing)
+    assert script.WIKI_SPACING == 1.0
+    monkeypatch.setattr(script, "WIKI_SPACING", 0.001)  # the real gap, shortened for the test
+
+    run(script.run([], ["en"], spacing=0, team_ids=[81]))
+    assert wiki.min_interval == 0.001

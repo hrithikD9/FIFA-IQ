@@ -19,10 +19,9 @@ from typing import Any
 import httpx
 
 from app.core.demo import demo_mode
-from app.services.providers import NotInDemoSnapshot, ProviderError
+from app.services.providers import WIKIPEDIA_USER_AGENT as USER_AGENT, NotInDemoSnapshot, ProviderError
 
 WIKI_API = "https://en.wikipedia.org/w/api.php"
-USER_AGENT = "FIFA-IQ/1.0 (university project)"
 BATCH = 50
 THUMB = 330  # a standard Wikimedia thumbnail width
 BORN = re.compile(r"born (\d{4})")
