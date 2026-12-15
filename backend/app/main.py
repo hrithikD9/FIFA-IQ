@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.demo import demo_mode
 from app.routers import admin, ask, follows, football, history, home, league, notifications, predictions, profile, teams
+from app.services.club_wiki import close_wiki
 from app.services.football import close_football_service, get_football_service
 from app.services.notifier import notifier_enabled, notifier_loop
 from app.services.warmup import warmup_enabled, warmup_loop
@@ -67,6 +68,7 @@ async def lifespan(app: FastAPI):
         with contextlib.suppress(asyncio.CancelledError):
             await task
     await close_football_service()
+    await close_wiki()
 
 
 app = FastAPI(title="FIFA-IQ API", version="1.0.0", lifespan=lifespan)

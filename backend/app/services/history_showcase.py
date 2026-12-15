@@ -17,12 +17,11 @@ import httpx
 
 from app.services.api_cache import ApiCache, ttl_seconds
 from app.core.demo import demo_mode
-from app.services.providers import NotInDemoSnapshot, ProviderError
+from app.services.providers import WIKIPEDIA_USER_AGENT as USER_AGENT, NotInDemoSnapshot, ProviderError
 
 logger = logging.getLogger(__name__)
 
 WIKI_API = "https://en.wikipedia.org/w/api.php"
-USER_AGENT = "FIFA-IQ/1.0 (university project)"
 BATCH = 20  # most page summaries Wikipedia returns per request (all titles fit in three)
 CACHE_KEY = "wiki:history-showcase:v2"
 

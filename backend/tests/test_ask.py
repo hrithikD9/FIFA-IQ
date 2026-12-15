@@ -208,6 +208,7 @@ def test_answer_with_evidence_labels_is_saved(setup, db):
     body = ask(setup(ai)).json()
     assert body == {
         "answer": "Declan Rice's 78th-minute goal won it 2–1 after Palmer had equalised.",
+        "answer_segments": [{"text": "Declan Rice's 78th-minute goal won it 2–1 after Palmer had equalised.", "highlight": False}],
         "answerable": True,
         "evidence": [
             {"id": "goal-3", "label": "Goal: Declan Rice 78'"},
@@ -305,7 +306,13 @@ def test_unanswerable_question_gets_the_plain_not_in_data_answer(setup):
     ai = FakeAI(reply("Possession isn't in the data, but Chelsea probably had more.", False, ["no-stats"], "stats"))
     body = ask(setup(ai), "Who had more possession?").json()
     expected = "We don't have possession, shots or xG for this match."
-    assert body == {"answer": expected, "answerable": False, "evidence": [], "cached": False}
+    assert body == {
+        "answer": expected,
+        "answer_segments": [{"text": expected, "highlight": False}],
+        "answerable": False,
+        "evidence": [],
+        "cached": False,
+    }
 
 
 NO_VENUE = {**MATCH, "venue": None}
@@ -739,3 +746,54 @@ def test_pregenerate_saves_then_skips_and_stops_on_quota(db, monkeypatch, capsys
     db.tables["ai_answers"].clear()
     assert asyncio.run(script.run([77], ["en"], spacing=0)) == 1
     assert "free quota is used up" in capsys.readouterr().out
+
+
+# -- highlights -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "answer, answerable",
+    [
+        ("[[Declan Rice]] scored late on to win the match [[2–1]] for Arsenal.", True),
+        ("Arsenal won [[3–0]].", False),  # a made-up score inside a marker is still caught
+        ("Arsenal had [[60% possession]].", False),  # so is a statistic we don't have
+    ],
+)
+def test_checks_run_on_the_answer_without_markers(setup, answer, answerable):
+    body = ask(setup(FakeAI(reply(answer, evidence=["score", "goal-3"])))).json()
+    assert body["answerable"] is answerable
+    assert "[[" not in body["answer"] and "]]" not in body["answer"]
+    if answerable:
+        assert body["answer"] == "Declan Rice scored late on to win the match 2–1 for Arsenal."
+        assert [s["text"] for s in body["answer_segments"] if s["highlight"]] == ["Declan Rice", "2–1"]
+    else:
+        assert all(not s["highlight"] for s in body["answer_segments"])
+
+
+@pytest.mark.parametrize(
+    "lang, answer, highlighted",
+    [
+        ("en", "[[Arsenal]] beat Chelsea [[2–1]]: [[Bukayo Saka]] scored at 14' and [[Declan Rice]] got the late winner at 78'.",
+         ["Arsenal", "2–1", "Bukayo Saka"]),  # 4 markers: the first 3 are kept
+        ("bn", "[[আর্সেনাল]] চেলসিকে [[২–১]] গোলে হারায়; [[বুকায়ো সাকা]] ১৪ মিনিটে ও [[ডেক্লান রাইস]] ৭৮ মিনিটে গোল করেন।",
+         ["আর্সেনাল", "২–১", "বুকায়ো সাকা"]),
+    ],
+)
+def test_match_answers_keep_the_first_three_highlights(setup, lang, answer, highlighted):
+    body = ask(setup(FakeAI(reply(answer, evidence=["score", "goal-1", "goal-3"]))), lang=lang).json()
+    assert body["answerable"] is True
+    assert [s["text"] for s in body["answer_segments"] if s["highlight"]] == highlighted
+    assert "".join(s["text"] for s in body["answer_segments"]) == body["answer"]
+
+
+def test_saved_match_answers_from_an_older_prompt_are_regenerated(setup, db, monkeypatch):
+    client = setup(FakeAI(reply("Arsenal won 2–1 at home against Chelsea in the end.")))
+    ask(client)
+    monkeypatch.setattr(ask_service, "SYSTEM_PROMPT", ask_service.SYSTEM_PROMPT + "\n- A newer rule.")  # the prompt changes
+    ai = FakeAI(reply("[[Arsenal]] won [[2–1]] at home against Chelsea in the end."))
+    monkeypatch.setattr(router, "get_provider", lambda: ai)
+    body = ask(client).json()
+    assert body["cached"] is False and len(ai.calls) == 1
+    assert [s["text"] for s in body["answer_segments"] if s["highlight"]] == ["Arsenal", "2–1"]
+    rows = db.tables["ai_answers"]
+    assert len(rows) == 1 and rows[0]["answer"].startswith("[[Arsenal]]")  # the old row was replaced

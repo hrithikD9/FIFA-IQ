@@ -25,6 +25,7 @@
 12. [APIs: internal and external](#12-apis-internal-and-external)
 13. [Quality checks run for this report](#13-quality-checks-run-for-this-report)
 14. [Full audit](#14-full-audit)
+    - [Future work: Ask about the club](#14a-future-work-ask-about-the-club)
 15. [Rebuild guide (reverse-engineering order)](#15-rebuild-guide)
 16. [Appendix: data shapes, cache keys, configuration](#16-appendix)
 
@@ -60,7 +61,7 @@ FC Barcelona (football-data.org id `81`) is the default "featured club" for anyo
 | Endpoints the frontend actually calls | 42 (7 legacy ones are marked deprecated, see [14.4](#144-maintainability-and-dead-code); `POST /admin/league/refresh` is an operator tool) |
 | **External services the system talks to** | **9** (football-data.org, Highlightly, TheSportsDB, Wikipedia API, GitHub raw, Supabase Auth, Supabase PostgREST, plus static CDNs: flagcdn / Wikimedia / Google Fonts) |
 | External provider endpoints called by the backend | 20 (11 football-data, 4 TheSportsDB, 3 Highlightly, 1 Wikipedia `query` API in 3 forms, 1 GitHub raw file) |
-| Database tables | 13 (`teams`, `matches`, `predictions`, `api_cache`, `api_request_logs`, `follows`, `follow_seeds`, `notifications`, `notification_prefs`, `notifier_state`, `league_picks`, `league_model_picks`, `ai_answers`) |
+| Database tables | 15 (`teams`, `matches`, `predictions`, `api_cache`, `api_request_logs`, `follows`, `follow_seeds`, `notifications`, `notification_prefs`, `notifier_state`, `league_picks`, `league_model_picks`, `ai_answers`, `club_wiki_pages`, `club_ai_answers`) |
 | SQL migration files | 10 (+ 1 demo-project-only seed file) |
 | Frontend pages (route components) | 20 |
 | Frontend component files | 34 (217 named React components across components + pages) |
@@ -383,7 +384,7 @@ Leakage protection in `_as_of()`: for a fixture that already kicked off, the mod
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/suggestions` | Suggested questions in English and Bangla (one of them deliberately unanswerable: possession) |
-| POST | `/matches/{match_id}` | Body `{question (1–200 chars, stripped), lang: en/bn}`, extra fields rejected. Returns `{answer, answerable, evidence: [{id, label}], cached}`. 409 if the match isn't finished; 429 after 20 new AI answers an hour per user (cached answers don't count); 502/503/504 with a friendly message on bad AI output, quota, a missing key or a timeout |
+| POST | `/matches/{match_id}` | Body `{question (1–200 chars, stripped), lang: en/bn}`, extra fields rejected. Returns `{answer, answer_segments: [{text, highlight}], answerable, evidence: [{id, label}], cached}`. 409 if the match isn't finished; 429 after 20 new AI answers an hour per user (cached answers don't count); 502/503/504 with a friendly message on bad AI output, quota, a missing key or a timeout |
 
 How an answer is built ([services/ask.py](backend/app/services/ask.py), [services/match_facts.py](backend/app/services/match_facts.py)):
 
@@ -394,6 +395,27 @@ How an answer is built ([services/ask.py](backend/app/services/ask.py), [service
 5. **Save and return.** The answer and labelled evidence are upserted into `ai_answers`; a failed save is only logged.
 
 Keys stay in `backend/.env` and are sent only in request headers (`x-goog-api-key`, `x-api-key`); on a failure the server log gets the provider, model, HTTP status and the provider's error code and message (with the key and anything key-like redacted), while the user gets a fixed message and a `code` (`not_configured`, `refused`, `quota`, `timeout`, `bad_output`, `unavailable`) that the panel turns into a specific heading, offering "Try again" only where it can help. `scripts/ask_pregenerate.py` saves answers for the suggested questions in both languages for chosen matches, so a demo needs no AI quota.
+
+#### Ask about the club: `/ask/club` ([routers/ask.py](backend/app/routers/ask.py)), signed-in
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/club/{team_id}` | `{supported, reason?, article: {title, url}, suggestions}`; `reason` is `no_page` (no verified article) or `national` (national teams aren't supported yet) |
+| POST | `/club/{team_id}` | Body `{question (1–200), lang: en/bn}`. Returns `{answer, answer_segments: [{text, highlight}], answerable, evidence: [{id, label}], link: {title, url}, as_of, cached}`. 404 `unsupported`, 429 after the shared hourly limit, 503 `source_unavailable` when Wikipedia or football-data can't be reached, AI errors as in Ask the match |
+
+How an answer is built ([services/club_wiki.py](backend/app/services/club_wiki.py), [services/club_ask.py](backend/app/services/club_ask.py)):
+
+1. **Which article.** The football-data.org team is matched to an English Wikipedia page through `WikipediaProvider` (rate-limited to 30 requests a minute, every call logged in `api_request_logs`). Candidates are the team's name and short name (redirects followed), then the top 3 search results for "<name> football club". A page is accepted only if its short description says football (or sports) club, it isn't a disambiguation or women's page, and its opening text contains the club's founded year or a distinctive word of its stadium (both from football-data.org). The result is stored in `club_wiki_pages`; with no verified page the club is `unsupported` (re-checked after 30 days), never guessed. The existence of "List of <club> records and statistics", "… seasons" and "… players" is stored too. The code also accepts "national football team" pages, ready for national teams later.
+2. **Chunks.** The article is fetched as plain text with its revision id and date (cached 7 days in `api_cache`) and split by section into chunks of about 450 characters with stable ids such as `sec:History/Golden era#2` (section path + position; references, notes and "See also" are dropped). List articles get their own prefixes (`rec:`, `seasons:`, `players:`) and are fetched only when the question needs them (top scorers and appearances → records; seasons → seasons).
+3. **Relevance.** Chunks are scored by the question's words and a small topic table (legends, top scorers, appearances, honours, memorable matches, coaches, founding, stadium, rivalries, seasons, history) that also lists Bangla words, so Bangla questions find English sections. At most 8 chunks and 6,000 characters go to the AI, in article order; with no match, the article's opening. Questions about now ("current", "this season", "who is the coach") also get this season's facts from football-data.org (`now:coach`, `now:venue`, `now:squad`, `now:position`, `now:form`, `now:next`).
+4. **Too broad.** "All players", "every player", "full list", "সব খেলোয়াড়" and similar are caught by keywords before any AI call; the AI can also flag `too_broad`. Both get a fixed line and a link to the matching list article.
+5. **AI call and checks.** The same providers, fallback models and untrusted-question rules as Ask the match, with a club prompt (answer only from the chunks and facts; never write a number, name or date that isn't in them; at most 80 words) and a JSON schema whose `missing` is `none`, `not_in_article`, `too_broad` or `other`. Evidence ids not sent are dropped; an answer with no valid evidence, or with any number not found in what was sent, becomes unanswerable. Numbers are compared after normalising digits, Bangla digits, English number words ("five", "twenty-five", "three hundred") and common Bangla number words ("পাঁচ", "পাঁচটি", "বিশ"); "one"/"এক" and a bare "নয়" (which also means "not") are not counted. Unanswerable replies are fixed English or Bangla lines, never the AI's text.
+
+**Highlights (both features).** Both prompts share one rule (`HIGHLIGHT_RULE` in [answer_check.py](backend/app/services/answer_check.py)): wrap key phrases in `[[...]]`, always the direct answer to the question first (the key number, name, date, score or title), then at most 2 other key facts, each a short phrase (at most 8 words) in the answer's language. The marked text is what gets saved; every check above runs on the text with the markers removed, so a marker can't hide an invented number, score or statistic. The API returns that plain `answer` and `answer_segments` for display. Only unbalanced or nested markers drop all highlighting; otherwise a phrase over 8 words loses its own highlight, only the first 3 phrases are kept, and the last ones are dropped until the highlights cover at most 40% of the answer. Markers never fail an answer. The rules apply when an answer is returned, so they also cover saved answers. Both answer caches hash the full system prompt (including this rule), so changing the prompt regenerates every saved answer on its next ask. The frontend renders segments as text nodes (no HTML from the AI) with highlighted phrases in orange (`text-orange-400` on `bg-orange-500/15`, about 6.8:1 contrast).
+6. **Cache and limit.** `club_ai_answers` is keyed by `(team_id, lang, question_hash, revision_id)` and also stores a hash of the chunks, facts and prompt, so a new article revision or a changed prompt is a fresh answer. New answers count against the same 20-an-hour limiter as Ask the match; saved answers and keyword-caught too-broad questions are free.
+7. **Every reply links** to the article (or the list article it used), and the panel shows "According to Wikipedia, as of <revision date>" and the CC BY-SA attribution.
+
+Known limits: plain-text extracts drop most tables, so honours or records kept only in tables may be missing (the article's prose and the records list usually cover the common questions); names in Bangla answers can't be checked the way numbers are.
 
 #### Public pages: `/teams`, `/history`, `/home`
 
@@ -407,7 +429,7 @@ Keys stay in `backend/.env` and are sent only in request headers (`x-goog-api-ke
 | GET | `/history/on-this-day?date=MM-DD` | Up to 5 notable internationals played on that date, ranked by a "notability" score |
 | GET | `/home/highlights` | Featured club card, the week's 3 biggest matches, top 5 scorers across the top 5 leagues (with photos); each part may be `null` |
 
-**Totals:** 46 endpoints = 13 football + 7 predictions + 3 follows + 6 notifications + 6 admin + 2 ask + 4 teams + 3 history + 1 home + 1 health.
+**Totals:** 48 endpoints = 13 football + 7 predictions + 3 follows + 6 notifications + 6 admin + 4 ask + 4 teams + 3 history + 1 home + 1 health.
 
 ### 6.4 Provider layer ([services/providers.py](backend/app/services/providers.py))
 
@@ -768,6 +790,10 @@ The cache warm-up, the notifier and the league refresh each record their last ru
 
 `backend/supabase_ai_answers.sql` adds `public.ai_answers`: `match_id`, `lang` (`en`/`bn`), `question_hash` (SHA-256 of the normalised question), `question` (≤ 200 characters), `answer`, `answerable`, `evidence` (JSON list of `{id, label}`), `facts_hash`, `provider`, `model`, `created_at`, unique on `(match_id, lang, question_hash)`. RLS is on with no policies and all rights are revoked from `anon` and `authenticated`; only the backend reads and writes it. `backend/tests/sql/test_ai_answers.sql` checks the constraints and that neither browser role can read or write it.
 
+### 8.3d Ask about the club (December 2026)
+
+`backend/supabase_club_ai.sql` adds two backend-only tables (RLS on, no policies, all rights revoked from `anon` and `authenticated`). `club_wiki_pages`: `team_id` (primary key), `status` (`supported`/`unsupported`; a supported row must have `title` and `page_id`), `description`, `lists` (JSON of list-article titles), `checked_at`. `club_ai_answers`: `team_id`, `lang`, `question_hash`, `revision_id`, `question` (≤ 200), `answer`, `answerable`, `evidence`, `link_title`, `facts_hash`, `provider`, `model`, `created_at`, unique on `(team_id, lang, question_hash, revision_id)`. `backend/tests/sql/test_club_ai.sql` checks the constraints and that neither browser role can read or write either table.
+
 ### 8.4 Seed data
 `supabase_schema.sql` seeds 6 national teams (with `https://example.com/logos/...` placeholder logos and baseline xG/possession values) and 2 matches; it deletes predictions with no `user_id`.
 
@@ -866,7 +892,7 @@ Other hooks: `useMyClub()` (favourite club, else featured club id from `/footbal
 | **LiveScores** | Live cards with minute, "nothing live" state with countdown to the next kick-off | `/football/matches/live`, `/football/matches` |
 | **Results** | Results over a window of days, own club's last 5 results | `/football/matches`, `/football/teams/{id}/matches` |
 | **Scorecard** | Hero with score and scorers, timeline (home left / away right, running score), lineups on a pitch with photos and marks (goals, cards, subs), bench, head-to-head split bar and list, share button, follow buttons, "Ask the match" panel for finished matches (EN/Bangla, evidence chips, saved-answer tag) | `/football/matches/{id}`, `/football/matches/{id}/details`, photos, `/ask/suggestions`, `/ask/matches/{id}` |
-| **TeamDetails** | Club header, season stats tile row, next match, league table excerpt, squad grouped by position with photos, results and fixtures tabs, follow button; national teams handled | `/football/teams/{id}`, team matches, standings, team photos |
+| **TeamDetails** | Club header, season stats tile row, next match, league table excerpt, squad grouped by position with photos, results and fixtures tabs, follow button; national teams handled; "Ask about <club>" panel (Wikipedia-only answers, section chips, article date, read-more link, CC BY-SA footer) | `/football/teams/{id}`, team matches, standings, team photos, `/ask/club/{id}` |
 | **Players** | Player search, competition scorer tables with photos, follow, compare modal | `/football/competitions/{code}/scorers`, `/football/players/search`, photos |
 | **PlayerDetails** | Photo, facts (age, height, weight, foot, birthplace), bio, season stats by competition, benchmark against the league's top scorer, next match, follow | `/football/players/{id}`, scorers, team matches |
 | **MatchPrediction** | Matchup builder (team pickers with flags, swap, venue switch, match type), prediction result (animated outcome tiles, verdict, fair odds, the model's real inputs side by side, explanation, save), "What if?" panel for the deep-learning model (venue, match type, form, hypothetical Elo; presets; real vs hypothetical bars; nothing saved), lazy-loaded model check | `/predictions/model`, `/predictions/compute`, `/predictions/what-if`, `/predictions/save`, `/predictions/model-check` |
@@ -1071,11 +1097,11 @@ sequenceDiagram
 | `/follows` | 3 | | 3 | | 3 |
 | `/notifications` | 6 | | 6 | | 6 |
 | `/admin` | 6 | | | 6 | 3 |
-| `/ask` | 2 | | 2 | | 2 |
+| `/ask` | 4 | | 4 | | 4 |
 | `/teams` | 4 | 4 | | | 2 |
 | `/history` | 3 | 3 | | | 3 |
 | `/home` | 1 | 1 | | | 1 |
-| **Total** | **46** | **10** | **30** | **6** | **39** |
+| **Total** | **48** | **10** | **32** | **6** | **41** |
 
 Interactive docs: `http://localhost:8000/docs` (FastAPI OpenAPI).
 
@@ -1086,13 +1112,13 @@ Interactive docs: `http://localhost:8000/docs` (FastAPI OpenAPI).
 | 1 | **football-data.org v4** | Competitions, matches, live, standings, scorers, teams/squads, persons, head-to-head | `X-Auth-Token` (`FOOTBALL_DATA_API_KEY`) | Free: 10 req/min, delayed scores, no lineups/events/stats; local limiter 9/min | backend |
 | 2 | **Highlightly** (`soccer.highlightly.net`) | Match events and lineups for 7 competitions | `x-rapidapi-key` (`HIGHLIGHTLY_API_KEY`, optional) | Free: 100 req/day; stops at 5 remaining; limiter 20/min | backend |
 | 3 | **TheSportsDB v1** | Player photos (cut-outs), bios, height/weight/foot, team rosters | public key `123` or `THESPORTSDB_API_KEY` | ~30 req/min on free key; limiter 25/min; 2 concurrent searches | backend |
-| 4 | **Wikipedia API** (`en.wikipedia.org/w/api.php`) | Player photos (free Commons images), history showcase summaries and pictures | none (User-Agent `FIFA-IQ/1.0 (university project)`) | Batches of 50 / 20 titles; ≤ 6 searches per call | backend |
+| 4 | **Wikipedia API** (`en.wikipedia.org/w/api.php`) | Player photos (free Commons images), history showcase summaries and pictures; "Ask about the club" articles | none (User-Agent `FIFA-IQ/1.0 (https://github.com/hrithikD9/FIFA-IQ; student project)`, one shared constant `WIKIPEDIA_USER_AGENT`) | Batches of 50 / 20 titles; ≤ 6 searches per call. Ask about the club goes through `WikipediaProvider` (30 a minute, logged in `api_request_logs`, articles cached 7 days; the pre-generation script spaces requests 1 s apart); photos and the showcase still call Wikipedia directly | backend |
 | 5 | **GitHub raw** (`martj42/international_results`) | Daily international results for notifications; `update_data.py` for retraining | none | once a day | backend notifier, `ml/` |
 | 6 | **Supabase Auth (GoTrue)** | Token verification, admin user list (backend); sign-up, sign-in, Google OAuth, sessions, password reset, metadata updates (frontend) | service-role key / anon key | | both |
 | 7 | **Supabase PostgREST** | All table reads/writes | service-role key | | backend only |
 | 8 | **Static image hosts**: football-data.org crest images, `flagcdn.com`, `upload.wikimedia.org`, TheSportsDB image host | Crests, flags, photos shown in `<img>` (URLs come from provider payloads and `utils/flags.js`) | none | | browser |
 | 9 | **Google Fonts** | Inter, Space Grotesk, Noto Sans Bengali | none | | browser |
-| 10 | **Gemini API** (`generativelanguage.googleapis.com`), default; or **Anthropic API** (`api.anthropic.com`) | "Ask the match" answers | `x-goog-api-key` (`GEMINI_API_KEY`) or `x-api-key` (`ANTHROPIC_API_KEY`) | Free Gemini tier; 20 new answers an hour per user; answers cached; 12 s per attempt, Gemini fallback models within 28 s in all | backend |
+| 10 | **Gemini API** (`generativelanguage.googleapis.com`), default; or **Anthropic API** (`api.anthropic.com`) | "Ask the match" and "Ask about the club" answers | `x-goog-api-key` (`GEMINI_API_KEY`) or `x-api-key` (`ANTHROPIC_API_KEY`) | Free Gemini tier; 20 new answers an hour per user; answers cached; 12 s per attempt, Gemini fallback models within 28 s in all | backend |
 
 Provider endpoints the backend calls:
 
@@ -1250,6 +1276,12 @@ All have fixes (`npm audit fix`; bump the two exact pins). Python dependencies a
 8. Dependency upgrades (14.6), then the Low items.
 
 ---
+
+## 14a. Future work (Ask about the club)
+
+- **National teams.** The panel is for clubs only, because national teams have no team page yet. The mapping already verifies "national football team" pages, so adding a national-team page (or the panel on the predictor) is the remaining step.
+- **One Wikipedia client.** Player photos and the history showcase still call Wikipedia directly with their own `httpx` clients, so those calls aren't rate-limited together or logged in `api_request_logs`. They should move onto `WikipediaProvider`.
+- **Tables.** Plain-text extracts drop tables; parsing the article HTML would let honours and records tables be used too.
 
 ## 15. Rebuild guide
 

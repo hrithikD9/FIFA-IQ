@@ -64,3 +64,18 @@ def no_real_ai_calls(monkeypatch):
         return real(transport, timeout)
 
     monkeypatch.setattr(base, "make_client", guarded)
+
+
+@pytest.fixture(autouse=True)
+def no_real_wikipedia_calls(monkeypatch):
+    """A WikipediaProvider without a test transport fails the test instead of going online."""
+    from app.services.providers import WikipediaProvider
+
+    real = WikipediaProvider._get_client
+
+    def guarded(self):
+        if self._transport is None:
+            raise AssertionError("a test tried to make a real Wikipedia request")
+        return real(self)
+
+    monkeypatch.setattr(WikipediaProvider, "_get_client", guarded)

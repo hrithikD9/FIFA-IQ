@@ -168,4 +168,61 @@ describe('Ask the match', () => {
         fireEvent.submit(input().closest('form'))
         expect(api.askMatch).not.toHaveBeenCalled()
     })
+
+    it('highlights the key phrases in orange, as text only', async () => {
+        api.askMatch.mockResolvedValue({
+            ...ANSWER,
+            answer: 'Saka scored early and Arsenal held on to win 2–1.',
+            answer_segments: [
+                { text: 'Saka', highlight: true },
+                { text: ' scored early and Arsenal held on to win ', highlight: false },
+                { text: '2–1', highlight: true },
+                { text: '.', highlight: false },
+            ],
+        })
+        renderPanel()
+        fireEvent.click(await screen.findByRole('button', { name: 'How did the match turn?' }))
+        const log = await screen.findByRole('log')
+        await waitFor(() => expect(log.querySelectorAll('mark')).toHaveLength(2))
+        const marks = [...log.querySelectorAll('mark')]
+        expect(marks.map((m) => m.textContent)).toEqual(['Saka', '2–1'])
+        expect(marks[0].className).toContain('text-orange-400')
+        expect(marks[0].closest('p').textContent).toBe(ANSWER.answer)
+    })
+
+    it('never renders HTML from an answer', async () => {
+        api.askMatch.mockResolvedValue({
+            ...ANSWER,
+            answer: '<img src=x onerror=alert(1)> won <b>2–1</b>',
+            answer_segments: [
+                { text: '<img src=x onerror=alert(1)>', highlight: true },
+                { text: ' won <b>2–1</b>', highlight: false },
+            ],
+        })
+        renderPanel()
+        fireEvent.click(await screen.findByRole('button', { name: 'How did the match turn?' }))
+        const log = await screen.findByRole('log')
+        await waitFor(() => expect(log.querySelector('mark')).not.toBeNull())
+        expect(log.querySelector('img')).toBeNull()
+        expect(log.querySelector('b')).toBeNull()
+        expect(log.querySelector('mark').textContent).toBe('<img src=x onerror=alert(1)>')
+    })
+
+    it('shows an older saved answer without segments as plain text', async () => {
+        api.askMatch.mockResolvedValue({ ...ANSWER, cached: true }) // no answer_segments
+        renderPanel()
+        fireEvent.click(await screen.findByRole('button', { name: 'How did the match turn?' }))
+        const text = await screen.findByText(ANSWER.answer)
+        expect(text.querySelector('mark')).toBeNull()
+        expect(screen.getByText('Saved answer')).toBeTruthy()
+    })
+
+    it('keeps screen-reader text inside the answer log (no blank space below the page)', async () => {
+        // jsdom has no layout: this checks the class that makes the log the containing block of the
+        // absolutely positioned sr-only text; without it that text stretched the page (checked in a browser).
+        renderPanel()
+        fireEvent.click(await screen.findByRole('button', { name: 'How did the match turn?' }))
+        const log = await screen.findByRole('log')
+        expect(log.className.split(' ')).toEqual(expect.arrayContaining(['relative', 'overflow-y-auto']))
+    })
 })

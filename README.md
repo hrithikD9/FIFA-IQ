@@ -9,6 +9,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Match Prediction** (international matches only): home / draw / away probabilities from a deep-learning model, with the reasons behind each forecast. Predictions can be saved and are **graded automatically** against real results. A built-in **model check** grades the model on the 2026 World Cup. A **"What if?"** panel reruns the same model with changed inputs (venue, match type, form, a hypothetical rating) to show how each input moves the prediction; scenarios are never saved.
 - **Fan vs AI League**: pick upcoming results before kick-off (3 points for the exact score, 1 for the result) and compete with the FIFA-IQ model, which picks every match: club Elo for club games (`ml/reports/club_elo.md`), the deep-learning model for internationals.
 - **Ask the match**: on a finished match's scorecard, ask a short question in English or Bangla. The answer is built only from that match's data (score, goals, cards, substitutions, line-ups, venue, referee, head-to-head, table positions and the model's pre-match probabilities), with the facts it used shown under it. Questions the data can't answer (possession, shots, xG) are marked "Not in this match's data". Answers are cached, so a repeated question costs no AI quota.
+- **Ask about the club**: on a club's page, ask about its history (legends, all-time top scorers, honours, memorable matches, coaches, founding, stadium) in English or Bangla. Answers (80 words at most) come only from the club's English Wikipedia article, show the sections used and the article's date, and always link to the article. Numbers that aren't in the article are never shown. Clubs only for now.
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health.
@@ -52,6 +53,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 11. `backend/supabase_avatars.sql`: the public-read `avatars` storage bucket; each user can write only under `avatars/<their id>/`
 12. `backend/supabase_profiles.sql`: documents the existing `profiles` table and adds bio, public leaderboard name and visibility (only the backend writes it; `profiles.role` is never used for permissions)
 13. `backend/supabase_ai_answers.sql`: the `ai_answers` cache for "Ask the match" (backend only; the browser can't read or write it)
+14. `backend/supabase_club_ai.sql`: "Ask about the club": verified Wikipedia page per club (`club_wiki_pages`) and the answer cache (`club_ai_answers`), both backend only
 
 ### 3. Backend
 
@@ -119,9 +121,10 @@ Each user can trigger 20 new AI answers an hour; saved answers are free and unli
 cd backend && source venv/bin/activate
 python -m scripts.ask_pregenerate 537785 537790        # match ids from the scorecard URL
 python -m scripts.ask_pregenerate 537785 --lang en      # one language only
+python -m scripts.ask_pregenerate --team-ids 81 86      # clubs, for Ask about the club (team id from the club page URL)
 ```
 
-It prints only counts, skips answers already saved, waits a few seconds between calls (`--spacing`) and stops early if the quota runs out (run it again later to finish). A saved answer is reused until that match's data changes. For a demo in demo mode, run it with the demo project's `SUPABASE_URL` and key.
+It prints only counts, skips answers already saved, waits a few seconds between calls (`--spacing`) and stops early if the quota runs out (run it again later to finish). A saved answer is reused until that match's data changes (for clubs: until the Wikipedia article gets a new revision). For clubs it also saves the verified Wikipedia page and caches the article, so the demo needs no Wikipedia call; its Wikipedia requests are spaced about a second apart. For a demo in demo mode, run it with the demo project's `SUPABASE_URL` and key.
 
 ### 4. Frontend
 
@@ -214,7 +217,7 @@ The script starts the dev server with fake Supabase and API addresses, signs in 
 `DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
 
 1. Create a second free Supabase project for the demo.
-2. In its SQL editor, run the thirteen migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+2. In its SQL editor, run the fourteen migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
 3. Add to `backend/.env` (or export):
 
    ```env

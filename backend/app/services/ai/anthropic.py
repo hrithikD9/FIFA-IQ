@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 import httpx
 
 from app.services.ai.base import AIBadOutput, AINotConfigured, post_json
@@ -16,7 +18,8 @@ class AnthropicProvider:
         self.model = model or DEFAULT_MODEL
         self._transport = transport
 
-    async def generate_json(self, system: str, prompt: str) -> str:
+    async def generate_json(self, system: str, prompt: str, schema: dict[str, Any] | None = None) -> str:
+        """`schema` is ignored: the system prompt describes the JSON."""
         if not self._key:
             raise AINotConfigured("anthropic: ANTHROPIC_API_KEY is not set on the server")
         body = {
