@@ -192,7 +192,15 @@ const AskChat = ({ title, subtitle, icon, suggestions, ask, renderAnswer, inputL
             )}
 
             {(messages.length > 0 || pending) && (
-                <div ref={logRef} role="log" aria-live="polite" aria-label="Answers" className="flex max-h-[28rem] flex-col gap-3 overflow-y-auto pr-1">
+                // `relative`: the log is the containing block of the screen-reader-only text inside it (absolutely
+                // positioned); without it that text sits outside the scroll box and stretches the page below the panel.
+                <div
+                    ref={logRef}
+                    role="log"
+                    aria-live="polite"
+                    aria-label="Answers"
+                    className="relative flex max-h-[28rem] flex-col gap-3 overflow-y-auto pr-1"
+                >
                     {messages.map((m) =>
                         m.role === 'user' ? (
                             <p

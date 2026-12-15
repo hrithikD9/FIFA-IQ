@@ -216,4 +216,13 @@ describe('Ask the match', () => {
         expect(text.querySelector('mark')).toBeNull()
         expect(screen.getByText('Saved answer')).toBeTruthy()
     })
+
+    it('keeps screen-reader text inside the answer log (no blank space below the page)', async () => {
+        // jsdom has no layout: this checks the class that makes the log the containing block of the
+        // absolutely positioned sr-only text; without it that text stretched the page (checked in a browser).
+        renderPanel()
+        fireEvent.click(await screen.findByRole('button', { name: 'How did the match turn?' }))
+        const log = await screen.findByRole('log')
+        expect(log.className.split(' ')).toEqual(expect.arrayContaining(['relative', 'overflow-y-auto']))
+    })
 })
