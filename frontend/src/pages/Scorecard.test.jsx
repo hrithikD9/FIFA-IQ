@@ -36,6 +36,11 @@ vi.mock('../services/footballApi', () => ({
     fetchPlayerPhotos: vi.fn(async () => ({ photos: { 7001: 'https://p/pedri.png' }, pending: 0 })),
 }))
 
+vi.mock('../services/askApi', () => ({
+    fetchAskSuggestions: vi.fn(async () => ({ en: ['How did the match turn?'], bn: [] })),
+    askMatch: vi.fn(),
+}))
+
 const player = (id, name, number) => ({ id, name, number, position: 'Midfielder' })
 const ev = (minute, order, type, side, player, extra = {}) => ({
     minute,
@@ -158,11 +163,17 @@ describe('Scorecard', () => {
         expect(await screen.findByText(/picks club matches with a simpler club Elo rating/)).toBeTruthy()
         expect(screen.getByRole('link', { name: 'Match predictions' }).getAttribute('href')).toBe('/predict')
         expect(screen.getByRole('link', { name: 'Fan vs AI League' }).getAttribute('href')).toBe('/league')
+        expect(screen.queryByRole('region', { name: 'Ask the match' })).toBeNull()
     })
 
     it('shows no club note on an international match', async () => {
         renderScorecard()
         expect(await screen.findByText('Won on penalties')).toBeTruthy()
         expect(screen.queryByText(/picks club matches with a simpler club Elo rating/)).toBeNull()
+    })
+    it('offers Ask the match on a finished match', async () => {
+        renderScorecard()
+        expect(await screen.findByRole('region', { name: 'Ask the match' })).toBeTruthy()
+        expect(await screen.findByRole('button', { name: 'How did the match turn?' })).toBeTruthy()
     })
 })

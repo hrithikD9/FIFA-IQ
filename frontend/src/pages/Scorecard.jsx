@@ -2,6 +2,7 @@ import React from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Info, Share2, Sparkles } from 'lucide-react'
 import FollowButton from '../components/follows/FollowButton'
+import AskTheMatch from '../components/football/AskTheMatch'
 import ClubPredictionNote from '../components/football/ClubPredictionNote'
 import { DetailsNotice, HeroScorers, Lineups, MatchTimeline } from '../components/football/MatchDetails'
 import ResultRow from '../components/football/ResultRow'
@@ -253,6 +254,7 @@ const Scorecard = () => {
                             {info && <MatchTimeline events={info.events} match={match} />}
                             {details.data && !info && <DetailsNotice reason={details.data.reason} />}
                             <HeadToHead match={match} h2h={data.head_to_head} />
+                            {match.status === 'finished' && <AskTheMatch matchId={match.id} />}
                         </div>
 
                         <div className="flex min-w-0 flex-col gap-6">

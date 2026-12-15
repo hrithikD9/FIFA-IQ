@@ -1,0 +1,125 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import AskTheMatch from './AskTheMatch'
+
+const api = vi.hoisted(() => ({ fetchAskSuggestions: vi.fn(), askMatch: vi.fn() }))
+vi.mock('../../services/askApi', () => api)
+
+const SUGGESTIONS = {
+    en: ['How did the match turn?', 'Who had more possession?'],
+    bn: ['ম্যাচের মোড় কীভাবে ঘুরল?'],
+}
+
+const ANSWER = {
+    answer: 'Saka scored early and Arsenal held on to win 2–1.',
+    answerable: true,
+    evidence: [
+        { id: 'goal-1', label: "Goal: Bukayo Saka 14'" },
+        { id: 'score', label: 'Final score' },
+    ],
+    cached: false,
+}
+
+const UNANSWERABLE = { answer: "That isn't in this match's data.", answerable: false, evidence: [], cached: false }
+
+const deferred = () => {
+    let resolve
+    const promise = new Promise((r) => {
+        resolve = r
+    })
+    return { promise, resolve }
+}
+
+const renderPanel = () => render(<AskTheMatch matchId={42} />)
+const input = () => screen.getByLabelText('Your question about this match')
+
+beforeEach(() => {
+    api.fetchAskSuggestions.mockReset()
+    api.fetchAskSuggestions.mockResolvedValue(SUGGESTIONS)
+    api.askMatch.mockReset()
+    api.askMatch.mockResolvedValue(ANSWER)
+})
+
+describe('Ask the match', () => {
+    it('asks a suggested question and shows evidence chips in plain words', async () => {
+        renderPanel()
+        fireEvent.click(await screen.findByRole('button', { name: 'How did the match turn?' }))
+        expect(api.askMatch).toHaveBeenCalledWith(42, { question: 'How did the match turn?', lang: 'en' })
+
+        expect(await screen.findByText(ANSWER.answer)).toBeTruthy()
+        const chips = within(screen.getByRole('list', { name: 'Facts used' })).getAllByRole('listitem')
+        expect(chips.map((c) => c.textContent)).toEqual(["Goal: Bukayo Saka 14'", 'Final score'])
+        expect(screen.queryByText('goal-1')).toBeNull()
+        expect(screen.queryByText('Saved answer')).toBeNull()
+        expect(screen.getByText("Only from this match's data")).toBeTruthy()
+    })
+
+    it('shows a typing indicator while waiting', async () => {
+        const reply = deferred()
+        api.askMatch.mockReturnValue(reply.promise)
+        renderPanel()
+        fireEvent.change(input(), { target: { value: 'Who scored?' } })
+        fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+
+        expect(screen.getByText('Writing an answer…')).toBeTruthy()
+        expect(screen.getByText('Who scored?')).toBeTruthy()
+        expect(input().value).toBe('')
+        reply.resolve(ANSWER)
+        await waitFor(() => expect(screen.queryByText('Writing an answer…')).toBeNull())
+    })
+
+    it('tags saved answers', async () => {
+        api.askMatch.mockResolvedValue({ ...ANSWER, cached: true })
+        renderPanel()
+        fireEvent.click(await screen.findByRole('button', { name: 'How did the match turn?' }))
+        expect(await screen.findByText('Saved answer')).toBeTruthy()
+    })
+
+    it('marks questions the data cannot answer in amber', async () => {
+        api.askMatch.mockResolvedValue(UNANSWERABLE)
+        renderPanel()
+        fireEvent.click(await screen.findByRole('button', { name: 'Who had more possession?' }))
+        expect(await screen.findByText("Not in this match's data")).toBeTruthy()
+        expect(screen.getByText(UNANSWERABLE.answer)).toBeTruthy()
+        expect(screen.queryByRole('list', { name: 'Facts used' })).toBeNull()
+    })
+
+    it('asks in Bangla after switching language', async () => {
+        api.askMatch.mockResolvedValue({ ...UNANSWERABLE, answer: 'এই ম্যাচের ডেটায় এর উত্তর নেই।' })
+        renderPanel()
+        await screen.findByRole('button', { name: 'How did the match turn?' })
+        fireEvent.click(screen.getByRole('radio', { name: 'বাংলা' }))
+
+        fireEvent.click(screen.getByRole('button', { name: 'ম্যাচের মোড় কীভাবে ঘুরল?' }))
+        expect(api.askMatch).toHaveBeenCalledWith(42, { question: 'ম্যাচের মোড় কীভাবে ঘুরল?', lang: 'bn' })
+        const answer = await screen.findByText('এই ম্যাচের ডেটায় এর উত্তর নেই।')
+        expect(answer.closest('[lang]').getAttribute('lang')).toBe('bn')
+        expect(screen.getByText('এই ম্যাচের ডেটায় নেই')).toBeTruthy()
+    })
+
+    it('shows a friendly error and retries the same question', async () => {
+        api.askMatch.mockRejectedValueOnce(new Error('The AI has used its free quota for now.'))
+        renderPanel()
+        fireEvent.change(input(), { target: { value: 'Who scored?' } })
+        fireEvent.submit(input().closest('form'))
+
+        expect(await screen.findByText('The AI has used its free quota for now.')).toBeTruthy()
+        fireEvent.click(screen.getByRole('button', { name: /Try again/ }))
+        expect(await screen.findByText(ANSWER.answer)).toBeTruthy()
+        expect(api.askMatch).toHaveBeenLastCalledWith(42, { question: 'Who scored?', lang: 'en' })
+    })
+
+    it('limits questions to 200 characters and ignores blank ones', async () => {
+        renderPanel()
+        expect(input().getAttribute('maxLength')).toBe('200')
+        fireEvent.change(input(), { target: { value: 'Who won?' } })
+        expect(screen.getByText('8/200')).toBeTruthy()
+
+        fireEvent.change(input(), { target: { value: '   ' } })
+        expect(screen.getByRole('button', { name: 'Ask' }).disabled).toBe(true)
+        fireEvent.submit(input().closest('form'))
+        expect(api.askMatch).not.toHaveBeenCalled()
+    })
+})
