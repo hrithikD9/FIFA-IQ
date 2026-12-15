@@ -30,7 +30,7 @@ const FollowButton = ({ type, id, name, crest = null, meta = {}, size = 'md', cl
             className={`group inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border font-semibold transition-colors disabled:cursor-wait disabled:opacity-60 ${SIZES[size] ?? SIZES.md} ${
                 following
                     ? 'border-fi-accent/40 bg-fi-accent/15 text-fi-accent-light hover:border-fi-loss/50 hover:bg-fi-loss/10 hover:text-fi-loss'
-                    : 'border-fi-accent bg-fi-accent text-[#11152A] hover:bg-fi-accent-light'
+                    : 'border-fi-accent bg-fi-accent text-fi-on-accent hover:bg-fi-accent-hover'
             } ${className}`}
         >
             <Icon className="size-4" aria-hidden="true" />
