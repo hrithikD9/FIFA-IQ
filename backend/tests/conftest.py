@@ -17,6 +17,13 @@ os.environ.setdefault("PREDICTION_MODEL", "baseline")
 # Background jobs never run in tests.
 os.environ["FOOTBALL_WARMUP"] = "0"
 os.environ["NOTIFIER"] = "0"
+# AI: dummy keys set before app.database runs load_dotenv() (which never overrides),
+# so a real key from backend/.env can't reach a test. Real AI calls are blocked below.
+os.environ["AI_PROVIDER"] = "gemini"
+os.environ["GEMINI_API_KEY"] = "test-gemini-key"
+os.environ["ANTHROPIC_API_KEY"] = "test-anthropic-key"
+os.environ["GEMINI_MODEL"] = ""
+os.environ["ANTHROPIC_MODEL"] = ""
 
 
 import pytest  # noqa: E402
@@ -41,3 +48,18 @@ def job_status_db(monkeypatch):
     fake = FakeSupabase()
     monkeypatch.setattr(jobs, "supabase", fake)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def no_real_ai_calls(monkeypatch):
+    """Any AI request without a test transport fails the test (no network, no quota)."""
+    from app.services.ai import base
+
+    real = base.make_client
+
+    def guarded(transport=None):
+        if transport is None:
+            raise AssertionError("a test tried to make a real AI request")
+        return real(transport)
+
+    monkeypatch.setattr(base, "make_client", guarded)
