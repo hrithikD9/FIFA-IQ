@@ -50,6 +50,11 @@ body {
     }
 }
 
+/* Bangla text ("Ask the match" answers, the language toggle). */
+:lang(bn) {
+    font-family: "Noto Sans Bengali", var(--font-body);
+}
+
 /* Admin dashboard: keyboard focus is always visible (unlayered, so it beats outline utilities). */
 .admin-focus :focus-visible {
     outline: 2px solid var(--color-fi-accent-light);

@@ -8,6 +8,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Teams and Players**: club profiles, squads, league tables, top scorers and player profiles (photos and bios from TheSportsDB; missing photos are filled from Wikipedia / Wikimedia Commons). FC Barcelona is the featured club.
 - **Match Prediction** (international matches only): home / draw / away probabilities from a deep-learning model, with the reasons behind each forecast. Predictions can be saved and are **graded automatically** against real results. A built-in **model check** grades the model on the 2026 World Cup. A **"What if?"** panel reruns the same model with changed inputs (venue, match type, form, a hypothetical rating) to show how each input moves the prediction; scenarios are never saved.
 - **Fan vs AI League**: pick upcoming results before kick-off (3 points for the exact score, 1 for the result) and compete with the FIFA-IQ model, which picks every match: club Elo for club games (`ml/reports/club_elo.md`), the deep-learning model for internationals.
+- **Ask the match**: on a finished match's scorecard, ask a short question in English or Bangla. The answer is built only from that match's data (score, goals, cards, substitutions, line-ups, venue, referee, head-to-head, table positions and the model's pre-match probabilities), with the facts it used shown under it. Questions the data can't answer (possession, shots, xG) are marked "Not in this match's data". Answers are cached, so a repeated question costs no AI quota.
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health.
@@ -32,6 +33,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - A **Supabase** project (database and authentication).
 - A free **football-data.org** API key: <https://www.football-data.org/client/register>.
 - TheSportsDB needs no key (its public free key is used).
+- A free **Gemini API key** for "Ask the match" (optional): see [Ask the match: AI key](#ask-the-match-ai-key).
 
 ### 2. Database
 
@@ -49,6 +51,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 10. `backend/supabase_league_fairness.sql`: "You vs the model", scored only on the matches you picked
 11. `backend/supabase_avatars.sql`: the public-read `avatars` storage bucket; each user can write only under `avatars/<their id>/`
 12. `backend/supabase_profiles.sql`: documents the existing `profiles` table and adds bio, public leaderboard name and visibility (only the backend writes it; `profiles.role` is never used for permissions)
+13. `backend/supabase_ai_answers.sql`: the `ai_answers` cache for "Ask the match" (backend only; the browser can't read or write it)
 
 ### 3. Backend
 
@@ -65,6 +68,8 @@ CORS_ORIGINS=http://localhost:5173              # comma-separated allowed origin
 FOOTBALL_WARMUP=1                               # background cache warm-up (0 to disable)
 NOTIFIER=1                                      # background notifications for followers (0 to disable)
 NOTIFIER_INTERVAL_SECONDS=300                   # how often the notifier runs
+AI_PROVIDER=gemini                              # "Ask the match": gemini (default) or anthropic
+GEMINI_API_KEY=<Google AI Studio key>           # server only
 ```
 
 ```bash
@@ -78,6 +83,45 @@ uvicorn app.main:app --reload --port 8000
 The API runs at <http://localhost:8000>; interactive docs are at <http://localhost:8000/docs>.
 
 Run the backend with a single worker; background jobs and rate limits are per process. With `--workers` or `WEB_CONCURRENCY` above 1, the warm-up and notifier run once per worker and together exceed football-data.org's 10 requests a minute; the backend logs a warning at startup.
+
+### Ask the match: AI key
+
+"Ask the match" needs an AI key in `backend/.env` only; keys never reach the browser. Without one, cached answers still work and new questions get a friendly "unavailable" message.
+
+**Free Gemini key (default):**
+
+1. Open <https://aistudio.google.com/apikey> and sign in with a Google account.
+2. Click **Create API key** (create or pick a Google Cloud project when asked). The free tier needs no billing.
+3. Add it to `backend/.env` and restart the backend:
+
+```env
+AI_PROVIDER=gemini
+GEMINI_API_KEY=<your key>
+GEMINI_MODEL=gemini-3.1-flash-lite                              # optional; this is the default
+GEMINI_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.5-flash   # optional; this is the default (set it empty for none)
+```
+
+Each fallback model is tried once, in order, when the model before it is busy (503), over quota (429), slow, no longer available to your key (a 404 naming the model) or rejects one of our generation settings (a 400 naming it, e.g. the thinking setting). Any other refusal is not retried: an invalid key, 401/403 or another 400/404. Each attempt gets about 12 seconds and all attempts together at most 28, so a question is answered or fails within 30 seconds. The server log names the model that answered. To see which models your key can use, list them at `https://generativelanguage.googleapis.com/v1beta/models` with your key in the `x-goog-api-key` header.
+
+**Switch to Anthropic (optional):**
+
+```env
+AI_PROVIDER=anthropic
+ANTHROPIC_API_KEY=<your key>
+ANTHROPIC_MODEL=claude-haiku-5-5  # optional; this is the default
+```
+
+Each user can trigger 20 new AI answers an hour; saved answers are free and unlimited. When the free quota runs out, the panel says so and saved answers keep working.
+
+**Demo safety: pre-generate answers.** To make the suggested questions work with no AI quota on the day, save their answers in both languages ahead of time for the matches you'll show:
+
+```bash
+cd backend && source venv/bin/activate
+python -m scripts.ask_pregenerate 537785 537790        # match ids from the scorecard URL
+python -m scripts.ask_pregenerate 537785 --lang en      # one language only
+```
+
+It prints only counts, skips answers already saved, waits a few seconds between calls (`--spacing`) and stops early if the quota runs out (run it again later to finish). A saved answer is reused until that match's data changes. For a demo in demo mode, run it with the demo project's `SUPABASE_URL` and key.
 
 ### 4. Frontend
 
@@ -170,7 +214,7 @@ The script starts the dev server with fake Supabase and API addresses, signs in 
 `DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
 
 1. Create a second free Supabase project for the demo.
-2. In its SQL editor, run the twelve migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+2. In its SQL editor, run the thirteen migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
 3. Add to `backend/.env` (or export):
 
    ```env
