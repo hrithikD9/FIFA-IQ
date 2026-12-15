@@ -16,7 +16,7 @@ const SaveRow = ({ dirty, saving, invalid, onDiscard }) => (
             {saving ? 'Saving…' : 'Save changes'}
         </Button>
         {dirty && !saving && (
-            <button type="button" onClick={onDiscard} className="min-h-11 text-sm font-semibold text-fi-muted hover:text-white">
+            <button type="button" onClick={onDiscard} className="min-h-11 text-sm font-semibold text-fi-muted hover:text-fi-strong">
                 Discard
             </button>
         )}
@@ -95,7 +95,7 @@ export const ProfileDetails = ({ profile, onDirty }) => {
                         aria-describedby={errors.bio ? `${bioId}-error` : undefined}
                         placeholder="A line about you as a fan"
                         onChange={(e) => setEdits({ ...edits, bio: e.target.value })}
-                        className={`w-full resize-y rounded-xl border bg-fi-inset px-4 py-3 text-[15px] text-white placeholder:text-fi-muted focus:outline-none ${
+                        className={`w-full resize-y rounded-xl border bg-fi-inset px-4 py-3 text-[15px] text-fi-strong placeholder:text-fi-muted focus:outline-none ${
                             errors.bio ? 'border-fi-loss focus:border-fi-loss' : 'border-fi-border focus:border-fi-accent'
                         }`}
                     />
@@ -172,7 +172,7 @@ export const LeagueSettings = ({ profile, onDirty }) => {
                 <div className="flex items-center gap-3 rounded-xl border border-fi-border px-4 py-3">
                     <PlayerAvatar name={preview} photoUrl={shown ? user?.avatarUrl : null} size="xs" />
                     <p className="min-w-0 text-sm text-fi-muted">
-                        Others see you as <span className="font-semibold text-white">{preview}</span>
+                        Others see you as <span className="font-semibold text-fi-strong">{preview}</span>
                     </p>
                 </div>
                 <SaveRow dirty={dirty} saving={saving} invalid={Boolean(error)} onDiscard={() => setEdits({})} />

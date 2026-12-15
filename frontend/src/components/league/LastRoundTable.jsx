@@ -33,10 +33,10 @@ const LastRoundTable = ({ round }) => {
                 <tbody>
                     {round.matches.map((m) => (
                         <tr key={m.external_match_id} className="border-t border-fi-border">
-                            <td className="px-4 py-3 text-white">
+                            <td className="px-4 py-3 text-fi-strong">
                                 {m.home_team} vs {m.away_team}
                             </td>
-                            <td className="px-4 py-3 font-semibold text-white">
+                            <td className="px-4 py-3 font-semibold text-fi-strong">
                                 {m.result ? `${m.result.home}–${m.result.away}` : <span className="text-fi-muted">pending</span>}
                             </td>
                             <td className="px-4 py-3">

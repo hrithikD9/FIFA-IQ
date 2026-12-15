@@ -16,7 +16,7 @@ import { fetchModelSummary } from '../services/publicApi'
 import { pct0 } from '../utils/football'
 import { calendarDate } from '../utils/time'
 
-const Kpi = ({ label, value, caption, tone = 'text-white' }) => (
+const Kpi = ({ label, value, caption, tone = 'text-fi-strong' }) => (
     <Card className="flex min-h-28 flex-col justify-between gap-1 p-4">
         <p className="text-[13px] text-fi-muted">{label}</p>
         <p className={`font-display text-3xl font-bold tabular-nums ${tone}`}>{value}</p>
@@ -38,7 +38,7 @@ const ApiHealth = ({ data }) => {
                 return (
                     <Inset key={p.provider} className="flex flex-col gap-4 p-4">
                         <div className="flex items-center justify-between gap-2">
-                            <p className="font-semibold text-white">{p.provider}</p>
+                            <p className="font-semibold text-fi-strong">{p.provider}</p>
                             <Pill tone={healthy ? 'win' : 'draw'}>
                                 {healthy ? (
                                     <CheckCircle2 className="size-3.5" aria-hidden="true" />
@@ -57,7 +57,7 @@ const ApiHealth = ({ data }) => {
                             ].map(([k, v]) => (
                                 <div key={k}>
                                     <dt className="text-xs text-fi-muted">{k}</dt>
-                                    <dd className="font-semibold tabular-nums text-white">{v}</dd>
+                                    <dd className="font-semibold tabular-nums text-fi-strong">{v}</dd>
                                 </div>
                             ))}
                         </dl>
@@ -92,21 +92,21 @@ const ModelHealth = ({ data }) => {
     return (
         <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-white">{model.name}</span>
+                <span className="font-semibold text-fi-strong">{model.name}</span>
                 <Pill tone={model.kind === 'baseline' ? 'momentum' : 'win'}>{model.version}</Pill>
             </div>
             <dl className="grid grid-cols-3 gap-4 text-sm">
                 <div>
                     <dt className="text-xs text-fi-muted">Accuracy</dt>
-                    <dd className="font-display text-xl font-bold tabular-nums text-white">{s.accuracy == null ? '—' : pct0(s.accuracy)}</dd>
+                    <dd className="font-display text-xl font-bold tabular-nums text-fi-strong">{s.accuracy == null ? '—' : pct0(s.accuracy)}</dd>
                 </div>
                 <div>
                     <dt className="text-xs text-fi-muted">Brier</dt>
-                    <dd className="font-display text-xl font-bold tabular-nums text-white">{s.brier ?? '—'}</dd>
+                    <dd className="font-display text-xl font-bold tabular-nums text-fi-strong">{s.brier ?? '—'}</dd>
                 </div>
                 <div>
                     <dt className="text-xs text-fi-muted">Coverage</dt>
-                    <dd className="font-display text-xl font-bold tabular-nums text-white">
+                    <dd className="font-display text-xl font-bold tabular-nums text-fi-strong">
                         {coverage.evaluated}/{coverage.finished}
                     </dd>
                 </div>
@@ -137,7 +137,7 @@ const ModelFreshness = ({ query }) => {
     const { data_up_to: upTo, evaluation } = query.data
     return (
         <Inset className="flex flex-col gap-1 p-4">
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-semibold text-fi-strong">
                 {upTo ? `Model data up to ${calendarDate(upTo)}` : 'The baseline model has no match dataset'}
             </p>
             {evaluation?.dataset_matches != null && (
@@ -156,7 +156,7 @@ const RecentPredictions = ({ rows }) =>
                 <li key={p.id}>
                     <Inset className="flex h-full flex-col gap-2 p-4">
                         <div className="flex flex-col gap-1">
-                            <p className="flex flex-wrap items-center gap-x-2 font-semibold text-white">
+                            <p className="flex flex-wrap items-center gap-x-2 font-semibold text-fi-strong">
                                 <Nation name={p.home_team ?? 'Home'} size="sm" /> <span className="text-fi-muted">vs</span>{' '}
                                 <Nation name={p.away_team ?? 'Away'} size="sm" />
                             </p>
@@ -200,7 +200,7 @@ const AdminDashboard = () => {
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <Pill tone="accent">Admin</Pill>
-                    <h1 className="mt-4 font-display text-4xl font-bold text-white sm:text-[44px]">Platform overview</h1>
+                    <h1 className="mt-4 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Platform overview</h1>
                     <p className="mt-2 text-[15px] text-fi-muted">Users, prediction activity, the league and background jobs.</p>
                 </div>
                 <Button onClick={refresh} disabled={busy}>
@@ -226,7 +226,7 @@ const AdminDashboard = () => {
                         label="API requests (24 h)"
                         value={apiUsage.data ? num(apiRequests) : '—'}
                         caption={apiUsage.data ? `${num(apiErrors)} error${apiErrors === 1 ? '' : 's'}` : 'Request log unavailable'}
-                        tone={apiErrors ? 'text-fi-momentum' : 'text-white'}
+                        tone={apiErrors ? 'text-fi-momentum' : 'text-fi-strong'}
                     />
                 </div>
             )}

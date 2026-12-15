@@ -46,7 +46,7 @@ const AccountStep = ({ account, setAccount, onNext, error }) => {
             <button
                 type="button"
                 onClick={() => signInWithGoogle().catch((err) => setGoogleError(err?.message || 'Google sign-up is not available right now.'))}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-fi-border bg-fi-surface font-semibold text-white hover:border-fi-accent/50"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-fi-border bg-fi-surface font-semibold text-fi-strong hover:border-fi-accent/50"
             >
                 <GoogleIcon /> Sign up with Google
             </button>
@@ -144,7 +144,7 @@ const Signup = () => {
                         <MailCheck className="size-7" aria-hidden="true" />
                     </span>
                     <p className="text-[15px] text-fi-text">
-                        We sent a confirmation link to <span className="font-semibold text-white">{confirmEmail}</span>. Open it, then
+                        We sent a confirmation link to <span className="font-semibold text-fi-strong">{confirmEmail}</span>. Open it, then
                         sign in. Your favourites are saved with your account and will be ready.
                     </p>
                     <Link to="/login" state={{ email: confirmEmail }} className="font-semibold text-fi-link hover:text-fi-accent-light">

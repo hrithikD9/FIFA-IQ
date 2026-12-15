@@ -4,7 +4,7 @@ import React from 'react'
 const HeadToHead = ({ duel }) =>
     duel?.matches ? (
         <p className="text-sm text-fi-text">
-            <span className="font-semibold text-white">You vs the model</span> on the {duel.matches}{' '}
+            <span className="font-semibold text-fi-strong">You vs the model</span> on the {duel.matches}{' '}
             {duel.matches === 1 ? 'match' : 'matches'} you picked: you {duel.you} points, the model {duel.model}.
         </p>
     ) : (

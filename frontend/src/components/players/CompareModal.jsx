@@ -43,7 +43,7 @@ const CompareModal = ({ open, onClose, suggestions }) => {
                 >
                     <header className="flex items-start justify-between gap-4 border-b border-fi-border/70 px-5 py-4 sm:px-6">
                         <div>
-                            <h2 id="compare-title" className="flex items-center gap-2 font-display text-xl font-bold text-white">
+                            <h2 id="compare-title" className="flex items-center gap-2 font-display text-xl font-bold text-fi-strong">
                                 <Scale className="size-5 text-fi-accent" aria-hidden="true" /> Player comparison
                             </h2>
                             <p className="mt-1 text-sm text-fi-muted">This season, club competitions combined, measured by position.</p>
@@ -52,7 +52,7 @@ const CompareModal = ({ open, onClose, suggestions }) => {
                             type="button"
                             onClick={onClose}
                             aria-label="Close comparison"
-                            className="grid size-9 shrink-0 place-items-center rounded-lg text-fi-muted hover:bg-white/[0.05] hover:text-white"
+                            className="grid size-9 shrink-0 place-items-center rounded-lg text-fi-muted hover:bg-fi-strong/[0.05] hover:text-fi-strong"
                         >
                             <X className="size-5" aria-hidden="true" />
                         </button>

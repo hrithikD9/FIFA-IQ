@@ -45,7 +45,7 @@ const ModelCheckSlide = ({ ex }) => {
                 {[ex.home_team, ex.away_team].map((team) => (
                     <div key={team} className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
                         <CrestBadge team={{ name: team, crest: ex.flags?.[team] }} size="lg" className="rounded-2xl" />
-                        <span className="truncate font-display text-lg font-bold text-white">{team}</span>
+                        <span className="truncate font-display text-lg font-bold text-fi-strong">{team}</span>
                     </div>
                 ))}
             </div>
@@ -65,8 +65,8 @@ const ModelCheckSlide = ({ ex }) => {
             <Inset className="flex items-center gap-3 p-4">
                 <CheckCircle2 className={`size-5 shrink-0 ${pick === actual ? 'text-fi-win' : 'text-fi-muted'}`} aria-hidden="true" />
                 <p className="text-sm text-fi-text">
-                    Model pick before kick-off: <span className="font-semibold text-white">{pickName}</span>. Final score:{' '}
-                    <span className="font-semibold text-white">
+                    Model pick before kick-off: <span className="font-semibold text-fi-strong">{pickName}</span>. Final score:{' '}
+                    <span className="font-semibold text-fi-strong">
                         {ex.home_team} {ex.result.home}–{ex.result.away} {ex.away_team}
                     </span>
                     .
@@ -90,11 +90,11 @@ const FeaturedSlide = ({ f }) => {
             <Link to={`/teams/${team.id}`} className="group flex items-center gap-4 rounded-xl">
                 <CrestBadge team={team} size="xl" className="rounded-2xl" />
                 <div className="flex min-w-0 flex-col gap-1.5">
-                    <p className="font-display text-2xl font-bold text-white group-hover:text-fi-accent-light sm:text-3xl">{team.name}</p>
+                    <p className="font-display text-2xl font-bold text-fi-strong group-hover:text-fi-accent-light sm:text-3xl">{team.name}</p>
                     {table && (
                         <p className="text-sm text-fi-muted">
-                            <span className="font-semibold text-white">{ordinal(table.position)}</span> of {table.of} ·{' '}
-                            <span className="font-semibold text-white">{table.points}</span> pts
+                            <span className="font-semibold text-fi-strong">{ordinal(table.position)}</span> of {table.of} ·{' '}
+                            <span className="font-semibold text-fi-strong">{table.points}</span> pts
                         </p>
                     )}
                     {f.form?.length > 0 && <FormChips form={f.form} />}
@@ -110,7 +110,7 @@ const FeaturedSlide = ({ f }) => {
                     <div className="mt-3 flex items-center gap-3">
                         <CrestBadge team={next.home_team} size="md" />
                         <div className="min-w-0 flex-1 text-center">
-                            <p className="truncate font-semibold text-white">
+                            <p className="truncate font-semibold text-fi-strong">
                                 {next.home_team?.short_name} <span className="text-fi-muted">vs</span> {next.away_team?.short_name}
                             </p>
                             <p className="text-sm text-fi-muted">
@@ -140,7 +140,7 @@ const FeaturedSlide = ({ f }) => {
                         {table.rows.map((r) => {
                             const mine = r.team?.id === team.id
                             return (
-                                <tr key={r.team?.id} className={`border-t border-fi-border/50 ${mine ? 'text-white' : 'text-fi-text'}`}>
+                                <tr key={r.team?.id} className={`border-t border-fi-border/50 ${mine ? 'text-fi-strong' : 'text-fi-text'}`}>
                                     <td className={`py-1.5 tabular-nums ${mine ? 'font-bold text-fi-accent-light' : 'text-fi-muted'}`}>{r.position}</td>
                                     <td className="py-1.5">
                                         <span className="flex min-w-0 items-center gap-2">
@@ -163,7 +163,7 @@ const FeaturedSlide = ({ f }) => {
             {lastScore && (
                 <p className="text-sm text-fi-muted">
                     Last result:{' '}
-                    <Link to={`/results/${last.id}`} className="font-semibold text-white hover:text-fi-accent-light">
+                    <Link to={`/results/${last.id}`} className="font-semibold text-fi-strong hover:text-fi-accent-light">
                         {lastScore}
                     </Link>
                 </p>
@@ -203,7 +203,7 @@ const BigMatchesSlide = ({ items }) => (
                             <div className="flex min-w-0 items-center gap-2.5">
                                 <CrestBadge team={m.home_team} size="sm" />
                                 <div className="flex min-w-0 flex-col">
-                                    <span className="truncate font-semibold text-white">{m.home_team?.short_name}</span>
+                                    <span className="truncate font-semibold text-fi-strong">{m.home_team?.short_name}</span>
                                     <Place place={hp} />
                                 </div>
                             </div>
@@ -211,7 +211,7 @@ const BigMatchesSlide = ({ items }) => (
                             <div className="flex min-w-0 flex-row-reverse items-center gap-2.5 text-right">
                                 <CrestBadge team={m.away_team} size="sm" />
                                 <div className="flex min-w-0 flex-col items-end">
-                                    <span className="truncate font-semibold text-white">{m.away_team?.short_name}</span>
+                                    <span className="truncate font-semibold text-fi-strong">{m.away_team?.short_name}</span>
                                     <Place place={ap} />
                                 </div>
                             </div>
@@ -239,7 +239,7 @@ const ScorersSlide = ({ items }) => (
                         <span className="w-4 text-center font-display text-sm font-bold text-fi-muted">{i + 1}</span>
                         <PlayerAvatar name={s.player.name} photoUrl={s.photo_url} size="sm" />
                         <div className="min-w-0 flex-1">
-                            <p className="truncate font-semibold text-white">{s.player.name}</p>
+                            <p className="truncate font-semibold text-fi-strong">{s.player.name}</p>
                             <p className="flex items-center gap-1.5 text-xs text-fi-muted">
                                 <CrestBadge team={s.team} size="xs" />
                                 <span className="truncate">
@@ -248,7 +248,7 @@ const ScorersSlide = ({ items }) => (
                             </p>
                         </div>
                         <div className="shrink-0 text-right">
-                            <p className="font-display text-2xl leading-none font-bold text-white">{s.goals}</p>
+                            <p className="font-display text-2xl leading-none font-bold text-fi-strong">{s.goals}</p>
                             <p className="text-[11px] text-fi-muted">{s.played ? `in ${s.played} games` : 'goals'}</p>
                         </div>
                     </Link>
@@ -299,7 +299,7 @@ const Controls = ({ slides, active, paused, go }) => (
                 >
                     <span
                         className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-300 ${
-                            i === active ? 'w-8 bg-white/15' : 'w-1.5 bg-white/25 group-hover:bg-white/50'
+                            i === active ? 'w-8 bg-fi-strong/15' : 'w-1.5 bg-fi-strong/25 group-hover:bg-fi-strong/50'
                         }`}
                     >
                         {i === active && (
@@ -330,7 +330,7 @@ const Controls = ({ slides, active, paused, go }) => (
                         type="button"
                         onClick={() => go(target, direction)}
                         aria-label={label}
-                        className="grid size-9 place-items-center rounded-lg border border-fi-border bg-fi-surface text-fi-text hover:border-fi-accent/50 hover:text-white"
+                        className="grid size-9 place-items-center rounded-lg border border-fi-border bg-fi-surface text-fi-text hover:border-fi-accent/50 hover:text-fi-strong"
                     >
                         <Icon className="size-4" aria-hidden="true" />
                     </button>

@@ -49,14 +49,14 @@ const NotificationSettings = ({ id = 'settings' }) => {
     return (
         <Card id={id} className="flex scroll-mt-24 flex-col gap-5 p-5">
             <div>
-                <h2 className="font-display text-lg font-semibold text-white">Notification settings</h2>
+                <h2 className="font-display text-lg font-semibold text-fi-strong">Notification settings</h2>
                 <p className="text-[13px] text-fi-muted">For the clubs, national teams and players you follow.</p>
             </div>
 
             <section aria-label="Browser pop-ups" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
                 <div className="flex items-center gap-3">
                     <BellRing className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 text-sm font-semibold text-white">Browser pop-ups</span>
+                    <span className="min-w-0 flex-1 text-sm font-semibold text-fi-strong">Browser pop-ups</span>
                     <Switch
                         checked={browser.enabled}
                         onChange={setBrowserEnabled}
@@ -82,7 +82,7 @@ const NotificationSettings = ({ id = 'settings' }) => {
                                     <meta.icon className="size-4" aria-hidden="true" />
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                    <span className="block text-sm font-semibold text-white">{meta.label}</span>
+                                    <span className="block text-sm font-semibold text-fi-strong">{meta.label}</span>
                                     <span className="block text-xs text-fi-muted">{meta.hint}</span>
                                 </span>
                                 <Switch checked={Boolean(current[kind])} onChange={(on) => toggle(kind, on)} label={meta.label} />

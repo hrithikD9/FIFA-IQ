@@ -89,7 +89,7 @@ const Welcome = () => {
             title={title}
             subtitle={subtitle}
             footer={
-                <button type="button" onClick={leave} className="inline-flex items-center gap-1.5 font-semibold text-fi-muted hover:text-white">
+                <button type="button" onClick={leave} className="inline-flex items-center gap-1.5 font-semibold text-fi-muted hover:text-fi-strong">
                     <LogOut className="size-4" aria-hidden="true" /> Not you? Sign out
                 </button>
             }
@@ -109,7 +109,7 @@ const Welcome = () => {
                     <div className="flex items-center gap-4 rounded-2xl border border-fi-border bg-fi-surface p-4">
                         <PlayerAvatar name={name || user?.email} photoUrl={user?.avatarUrl} size="md" />
                         <div className="min-w-0 flex-1">
-                            <p className="truncate font-semibold text-white">{user?.email}</p>
+                            <p className="truncate font-semibold text-fi-strong">{user?.email}</p>
                             {isGoogle ? <Pill className="mt-1">Signed in with Google</Pill> : <p className="text-xs text-fi-muted">Email account</p>}
                         </div>
                     </div>

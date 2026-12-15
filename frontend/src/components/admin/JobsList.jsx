@@ -23,7 +23,7 @@ const JobsList = ({ jobs }) => (
                 <li key={job.name}>
                     <Inset className="flex flex-col gap-2 p-4">
                         <div className="flex items-center justify-between gap-2">
-                            <p className="font-semibold text-white">{job.label}</p>
+                            <p className="font-semibold text-fi-strong">{job.label}</p>
                             <Pill tone={state.tone}>
                                 <state.Icon className="size-3.5" aria-hidden="true" />
                                 {state.label}

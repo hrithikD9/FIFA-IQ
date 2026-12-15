@@ -34,17 +34,17 @@ const Fact = ({ label, value }) =>
     value ? (
         <span className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-fi-border bg-fi-inset px-3 text-sm">
             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">{label}</span>
-            <span className="font-semibold text-white">{value}</span>
+            <span className="font-semibold text-fi-strong">{value}</span>
         </span>
     ) : null
 
 const StatTile = ({ label, value, caption, bar }) => (
     <Card className="flex min-h-32 flex-col gap-2 p-4">
         <p className="text-[13px] text-fi-muted">{label}</p>
-        <p className="font-display text-3xl font-bold tabular-nums text-white">{value}</p>
+        <p className="font-display text-3xl font-bold tabular-nums text-fi-strong">{value}</p>
         <p className="text-xs text-fi-muted">{caption}</p>
         {bar != null && (
-            <div className="mt-auto h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
+            <div className="mt-auto h-1.5 overflow-hidden rounded-full bg-fi-strong/[0.06]" aria-hidden="true">
                 <div className="h-full rounded-full bg-fi-accent" style={{ width: `${Math.min(100, bar * 100)}%` }} />
             </div>
         )}
@@ -76,7 +76,7 @@ const rate = (s) => (s?.played ? (s.goals / s.played).toFixed(2) : '—')
 const BenchmarkSide = ({ s, name, photoUrl, align }) => (
     <div className={`flex min-w-0 flex-1 flex-col gap-1 ${align === 'right' ? 'items-end text-right' : ''}`}>
         <PlayerAvatar name={name} photoUrl={photoUrl} size="sm" />
-        <p className="w-full truncate font-semibold text-white">{name}</p>
+        <p className="w-full truncate font-semibold text-fi-strong">{name}</p>
         <p className="text-sm text-fi-muted">
             <span className="font-semibold text-fi-accent-light">{s?.goals ?? 0}</span> goals ·{' '}
             <span className="font-semibold text-fi-text">{s?.assists ?? 0}</span> ast
@@ -181,7 +181,7 @@ const PlayerDetails = () => {
             {team?.id && (
                 <Link
                     to={`/teams/${team.id}?tab=squad`}
-                    className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border border-fi-border bg-fi-surface px-4 text-sm font-semibold text-white hover:border-fi-accent/50"
+                    className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border border-fi-border bg-fi-surface px-4 text-sm font-semibold text-fi-strong hover:border-fi-accent/50"
                 >
                     <ArrowLeft className="size-4" aria-hidden="true" /> {team.short_name} squad
                 </Link>
@@ -191,7 +191,7 @@ const PlayerDetails = () => {
                 <div className="relative self-start">
                     <PlayerAvatar name={player.name} photoUrl={profile.photo_url} size="lg" />
                     {player.shirt_number != null && (
-                        <span className="absolute -top-2 -left-2 rounded-lg bg-fi-accent px-2 py-0.5 font-display text-sm font-bold text-[#11152A]">
+                        <span className="absolute -top-2 -left-2 rounded-lg bg-fi-accent px-2 py-0.5 font-display text-sm font-bold text-fi-on-accent">
                             #{player.shirt_number}
                         </span>
                     )}
@@ -199,7 +199,7 @@ const PlayerDetails = () => {
 
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
                     <div className="flex flex-wrap items-center gap-3">
-                        <h1 className="font-display text-3xl font-bold text-white sm:text-[44px]">{player.name}</h1>
+                        <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-[44px]">{player.name}</h1>
                         {position && <Pill tone={GROUP_TONES[player.position_group] ?? 'accent'}>{position}</Pill>}
                         <FollowButton
                             type="player"
@@ -219,7 +219,7 @@ const PlayerDetails = () => {
                         {player.nationality && <Nation name={player.nationality} size="md" className="gap-2" />}
                         {profile.preferred_foot && (
                             <span>
-                                Preferred foot: <span className="font-semibold text-white">{profile.preferred_foot}</span>
+                                Preferred foot: <span className="font-semibold text-fi-strong">{profile.preferred_foot}</span>
                             </span>
                         )}
                     </p>
@@ -295,7 +295,7 @@ const PlayerDetails = () => {
                                     {stats.map((s) => (
                                         <tr key={s.competition.code} className="border-b border-fi-border/50 last:border-0">
                                             <td className="px-5 py-3">
-                                                <span className="flex items-center gap-2 font-semibold text-white">
+                                                <span className="flex items-center gap-2 font-semibold text-fi-strong">
                                                     {s.competition.emblem && (
                                                         <img src={s.competition.emblem} alt="" className="size-5 object-contain" />
                                                     )}
@@ -303,7 +303,7 @@ const PlayerDetails = () => {
                                                 </span>
                                             </td>
                                             <td className="px-3 py-3 text-right tabular-nums">{s.played ?? '—'}</td>
-                                            <td className="px-3 py-3 text-right font-semibold tabular-nums text-white">{s.goals}</td>
+                                            <td className="px-3 py-3 text-right font-semibold tabular-nums text-fi-strong">{s.goals}</td>
                                             <td className="px-3 py-3 text-right tabular-nums">{s.assists}</td>
                                             <td className="px-5 py-3 text-right tabular-nums text-fi-muted">{s.penalties}</td>
                                         </tr>

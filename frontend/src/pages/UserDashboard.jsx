@@ -18,7 +18,7 @@ const StatTile = ({ label, value, caption }) => (
     <Card className="flex min-h-28 flex-col justify-between gap-1 p-4">
         <p className="text-[13px] text-fi-muted">{label}</p>
         <p
-            className={`truncate font-display font-bold text-white ${typeof value === 'string' ? 'text-xl sm:text-2xl' : 'text-3xl'}`}
+            className={`truncate font-display font-bold text-fi-strong ${typeof value === 'string' ? 'text-xl sm:text-2xl' : 'text-3xl'}`}
             title={typeof value === 'string' ? value : undefined}
         >
             {value}
@@ -47,7 +47,7 @@ const PredictionItem = ({ p }) => {
     return (
         <div className="flex flex-col gap-3 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="flex flex-wrap items-center gap-x-2 font-display text-base font-semibold text-white">
+                <p className="flex flex-wrap items-center gap-x-2 font-display text-base font-semibold text-fi-strong">
                     <Nation name={home} size="sm" /> <span className="text-fi-muted">vs</span> <Nation name={away} size="sm" />
                 </p>
                 <span className="flex items-center gap-2 text-xs text-fi-muted">
@@ -122,12 +122,12 @@ const MyNationalTeam = ({ nation }) =>
             <CrestBadge team={{ name: nation.name, crest: nation.crest, tla: nation.tla }} size="lg" className="rounded-2xl" />
             <div className="min-w-0 flex-1">
                 <Pill tone="opp">National team</Pill>
-                <p className="mt-1 truncate font-display text-xl font-semibold text-white">{nation.name}</p>
+                <p className="mt-1 truncate font-display text-xl font-semibold text-fi-strong">{nation.name}</p>
             </div>
             <Link
                 to="/predict"
                 state={{ home: nation.name }}
-                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-fi-border px-3 text-sm font-semibold text-white hover:border-fi-accent/50"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-fi-border px-3 text-sm font-semibold text-fi-strong hover:border-fi-accent/50"
             >
                 <Sparkles className="size-4 text-fi-accent" aria-hidden="true" /> Predict
             </Link>
@@ -153,7 +153,7 @@ const FeaturedClub = ({ teamId, label }) => {
                 <CrestBadge team={team} size="lg" />
                 <div className="min-w-0">
                     <Pill tone="accent">{label}</Pill>
-                    <p className="mt-1 truncate font-display text-xl font-semibold text-white">{team?.name ?? label}</p>
+                    <p className="mt-1 truncate font-display text-xl font-semibold text-fi-strong">{team?.name ?? label}</p>
                 </div>
             </div>
             {results.error || fixtures.error ? (
@@ -289,7 +289,7 @@ const UserDashboard = () => {
                     <PlayerAvatar name={user?.fullName || firstName} photoUrl={user?.avatarUrl} size="lg" className="size-16! rounded-full! text-xl! sm:size-20!" />
                     <div>
                         <Pill tone="accent">Your dashboard</Pill>
-                        <h1 className="mt-3 font-display text-4xl font-bold text-white sm:text-[44px]">Welcome back, {firstName}</h1>
+                        <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Welcome back, {firstName}</h1>
                         <p className="mt-2 text-[15px] text-fi-muted">
                             {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
                         </p>
@@ -297,7 +297,7 @@ const UserDashboard = () => {
                 </div>
                 <Link
                     to="/predict"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-fi-accent px-4 text-sm font-semibold text-[#11152A] hover:bg-fi-accent-light"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-fi-accent px-4 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                 >
                     <Sparkles className="size-4" aria-hidden="true" /> New prediction
                 </Link>
@@ -354,7 +354,7 @@ const UserDashboard = () => {
                             <q.icon className="size-5" aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
-                            <span className="block font-semibold text-white">{q.label}</span>
+                            <span className="block font-semibold text-fi-strong">{q.label}</span>
                             <span className="block truncate text-xs text-fi-muted">{q.text}</span>
                         </span>
                     </Link>
@@ -367,7 +367,7 @@ const UserDashboard = () => {
                         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-fi-accent/10 text-fi-accent">
                             <Users className="size-5" aria-hidden="true" />
                         </span>
-                        <span className="font-semibold text-white">{myClub.name ?? 'Featured club'} squad</span>
+                        <span className="font-semibold text-fi-strong">{myClub.name ?? 'Featured club'} squad</span>
                         <span className="ml-auto text-sm text-fi-link">Browse players →</span>
                     </Link>
                 )}

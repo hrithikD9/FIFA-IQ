@@ -42,7 +42,7 @@ export const ModelBadge = ({ model, dataUpTo }) =>
         <Card className="flex max-w-sm flex-col gap-1.5 p-4">
             <div className="flex items-center gap-2">
                 <FlaskConical className="size-4 text-fi-accent" aria-hidden="true" />
-                <p className="text-sm font-semibold text-white">{model.name}</p>
+                <p className="text-sm font-semibold text-fi-strong">{model.name}</p>
                 <Pill tone={model.kind === 'baseline' ? 'momentum' : 'win'}>{model.version}</Pill>
             </div>
             <p className="text-xs leading-relaxed text-fi-muted">{model.description}</p>
@@ -150,7 +150,7 @@ const MatchPrediction = () => {
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div className="max-w-2xl">
                     <Pill tone="accent">International matches</Pill>
-                    <h1 className="mt-3 font-display text-4xl font-bold text-white sm:text-[44px]">Match Prediction</h1>
+                    <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Match Prediction</h1>
                     <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
                         Home win, draw and away win probabilities for national-team matches. Club matches aren&apos;t
                         predicted.

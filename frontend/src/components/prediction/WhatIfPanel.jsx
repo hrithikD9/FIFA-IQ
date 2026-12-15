@@ -28,7 +28,7 @@ const EloSlider = ({ id, team, value, onChange }) => (
             <label htmlFor={id} className="text-[13px] font-semibold text-fi-text">
                 {team} rating change <span className="font-normal text-fi-muted">(hypothetical)</span>
             </label>
-            <output htmlFor={id} className="text-sm font-semibold tabular-nums text-white">
+            <output htmlFor={id} className="text-sm font-semibold tabular-nums text-fi-strong">
                 {formatShift(value)} Elo
             </output>
         </div>
@@ -83,7 +83,7 @@ const WhatIfPanel = ({ base, dataFrom, dataUpTo }) => {
                         <FlaskConical className="size-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                        <h2 className="font-display text-xl font-semibold text-white">What if?</h2>
+                        <h2 className="font-display text-xl font-semibold text-fi-strong">What if?</h2>
                         <p className="text-[13px] text-fi-muted">Change the model&apos;s inputs and run the same model again.</p>
                     </div>
                 </div>
@@ -123,7 +123,7 @@ const WhatIfPanel = ({ base, dataFrom, dataUpTo }) => {
                             id={`${ids}-form`}
                             value={scenario.form}
                             onChange={(e) => set('form')(e.target.value)}
-                            className="min-h-11 min-w-0 flex-1 rounded-xl border border-fi-border bg-fi-inset px-3 text-sm text-white"
+                            className="min-h-11 min-w-0 flex-1 rounded-xl border border-fi-border bg-fi-inset px-3 text-sm text-fi-strong"
                         >
                             <option value="current">Current form</option>
                             <option value="date">Both sides&apos; form from a date</option>
@@ -138,7 +138,7 @@ const WhatIfPanel = ({ base, dataFrom, dataUpTo }) => {
                                 min={dataFrom ?? undefined}
                                 max={dataUpTo ?? undefined}
                                 onChange={(e) => set('formDate')(e.target.value)}
-                                className="min-h-11 rounded-xl border border-fi-border bg-fi-inset px-3 text-sm text-white [color-scheme:dark]"
+                                className="min-h-11 rounded-xl border border-fi-border bg-fi-inset px-3 text-sm text-fi-strong [color-scheme:dark]"
                             />
                         )}
                     </div>
@@ -205,7 +205,7 @@ const WhatIfPanel = ({ base, dataFrom, dataUpTo }) => {
                         <ul aria-label="Changed inputs" className="flex flex-wrap gap-2">
                             {result.changes.map((c) => (
                                 <li key={c.field}>
-                                    <span className="inline-flex rounded-full bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-fi-text">
+                                    <span className="inline-flex rounded-full bg-fi-strong/[0.06] px-2.5 py-1 text-xs font-semibold text-fi-text">
                                         {c.label}: {c.from} → {c.to}
                                     </span>
                                 </li>

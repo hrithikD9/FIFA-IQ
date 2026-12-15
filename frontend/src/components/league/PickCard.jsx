@@ -18,7 +18,7 @@ const ScoreInput = ({ label, value, onChange, disabled }) => (
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-16 rounded-xl border border-fi-border bg-fi-inset text-center font-display text-lg text-white focus:border-fi-accent focus:outline-none disabled:opacity-50"
+        className="h-11 w-16 rounded-xl border border-fi-border bg-fi-inset text-center font-display text-lg text-fi-strong focus:border-fi-accent focus:outline-none disabled:opacity-50"
     />
 )
 
@@ -64,7 +64,7 @@ const PickCard = ({ fixture, onSave, now }) => {
     return (
         <Card className="flex flex-col gap-5 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-white">
+                <span className="text-sm font-semibold text-fi-strong">
                     {match.competition?.name} · {formatMatchDate(match.utc_date)} · {formatKickoff(match.utc_date)}
                 </span>
                 {locked ? (
@@ -78,7 +78,7 @@ const PickCard = ({ fixture, onSave, now }) => {
 
             <div className="flex items-center justify-center gap-4">
                 <CrestBadge team={match.home_team} size="md" />
-                <p className="font-display text-lg font-semibold text-white">
+                <p className="font-display text-lg font-semibold text-fi-strong">
                     {teamName(match.home_team)} <span className="text-fi-muted">vs</span> {teamName(match.away_team)}
                 </p>
                 <CrestBadge team={match.away_team} size="md" />
@@ -114,7 +114,7 @@ const PickCard = ({ fixture, onSave, now }) => {
                     </p>
                     {model ? (
                         <>
-                            <p className="font-display text-xl font-semibold text-white">
+                            <p className="font-display text-xl font-semibold text-fi-strong">
                                 {pickLabel(model.pick, match)}{' '}
                                 <span className="text-fi-muted">
                                     {model.score.home}–{model.score.away}

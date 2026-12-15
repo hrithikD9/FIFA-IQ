@@ -107,7 +107,7 @@ const ResetPassword = () => {
                     {error && <p className="text-sm text-fi-loss">{error}</p>}
                     <Link
                         to="/forgot-password"
-                        className="inline-flex min-h-11 items-center rounded-xl bg-fi-accent px-5 font-semibold text-[#11152A] hover:bg-fi-accent-light"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-fi-accent px-5 font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                     >
                         Send a new link
                     </Link>

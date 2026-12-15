@@ -100,7 +100,7 @@ const EventText = ({ e, side }) => {
     if (e.type === 'substitution') {
         return (
             <div className={`flex min-w-0 flex-col ${align}`}>
-                <span className="flex max-w-full items-center gap-1 text-sm font-medium text-white">
+                <span className="flex max-w-full items-center gap-1 text-sm font-medium text-fi-strong">
                     <ArrowUp className="size-3.5 shrink-0 text-fi-win" aria-label="On" />
                     <span className="truncate">{e.player_in ?? 'Unknown'}</span>
                 </span>
@@ -117,7 +117,7 @@ const EventText = ({ e, side }) => {
             : KIND_TEXT[e.type] ?? e.label
     return (
         <div className={`flex min-w-0 flex-col ${align}`}>
-            <span className={`max-w-full truncate text-sm font-medium ${e.type === 'missed_penalty' ? 'text-fi-muted' : 'text-white'}`}>
+            <span className={`max-w-full truncate text-sm font-medium ${e.type === 'missed_penalty' ? 'text-fi-muted' : 'text-fi-strong'}`}>
                 {e.player ?? e.label}
             </span>
             {secondary && <span className="max-w-full truncate text-xs text-fi-muted">{secondary}</span>}
@@ -178,7 +178,7 @@ export const MatchTimeline = ({ events, match }) => {
         rows.push(
             <li
                 key={`${i}-${e.minute}-${e.type}`}
-                className="grid grid-cols-[minmax(0,1fr)_3.25rem_minmax(0,1fr)] items-center gap-2 rounded-lg py-1.5 hover:bg-white/[0.02]"
+                className="grid grid-cols-[minmax(0,1fr)_3.25rem_minmax(0,1fr)] items-center gap-2 rounded-lg py-1.5 hover:bg-fi-strong/[0.02]"
             >
                 <div className="flex min-w-0 justify-end">{e.side === 'home' && content}</div>
                 <span className="justify-self-center rounded-full border border-fi-border bg-fi-inset px-2 py-0.5 text-xs font-semibold tabular-nums text-fi-text">
@@ -195,7 +195,7 @@ export const MatchTimeline = ({ events, match }) => {
             <div className="flex items-end justify-between gap-3">
                 <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Timeline</p>
-                    <h2 className="mt-1 font-display text-xl font-semibold text-white">Match events</h2>
+                    <h2 className="mt-1 font-display text-xl font-semibold text-fi-strong">Match events</h2>
                 </div>
                 <div className="flex items-center gap-2 text-xs font-semibold text-fi-muted">
                     <span className="flex max-w-28 items-center gap-1.5 truncate">
@@ -281,7 +281,7 @@ const PlayerName = ({ p, teamId, className, children }) =>
     )
 
 const PitchPlayer = ({ p, m, side, photo, teamId }) => {
-    const shirt = side === 'home' ? 'bg-fi-accent text-[#11152A]' : 'bg-fi-opp-dark text-white'
+    const shirt = side === 'home' ? 'bg-fi-accent text-fi-on-accent' : 'bg-fi-opp-dark text-white'
     return (
         <li className="flex w-16 min-w-0 flex-col items-center gap-1 sm:w-20" title={p.name}>
             {photo ? (
@@ -349,12 +349,12 @@ const Half = ({ team, side, marks, photos, teamId }) => {
 
 const TeamHeader = ({ team, lineup }) => (
     <div className="flex items-center justify-between gap-3 px-1">
-        <span className="flex min-w-0 items-center gap-2 font-semibold text-white">
+        <span className="flex min-w-0 items-center gap-2 font-semibold text-fi-strong">
             <CrestBadge team={team} size="xs" />
             <span className="truncate">{team?.name}</span>
         </span>
         {lineup?.formation && (
-            <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-fi-text">
+            <span className="shrink-0 rounded-full bg-fi-strong/[0.06] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-fi-text">
                 {lineup.formation}
             </span>
         )}
@@ -371,7 +371,7 @@ const Bench = ({ team, lineup, marks, photos }) => (
                 {lineup.substitutes.map((p) => {
                     const m = marks.get(p.id)
                     return (
-                        <li key={p.id ?? p.name} className={`flex items-center gap-2 text-sm ${m?.on ? 'text-white' : 'text-fi-muted'}`}>
+                        <li key={p.id ?? p.name} className={`flex items-center gap-2 text-sm ${m?.on ? 'text-fi-strong' : 'text-fi-muted'}`}>
                             <span className="w-6 shrink-0 text-right text-xs tabular-nums text-fi-muted">{p.number}</span>
                             <PlayerAvatar name={p.name} photoUrl={p.player_id ? photos[p.player_id] : null} size="xs" />
                             <PlayerName p={p} teamId={team?.id} className="min-w-0 truncate">
@@ -413,7 +413,7 @@ export const Lineups = ({ lineups, events, match }) => {
         <Card className="flex flex-col gap-4 p-5 sm:p-6">
             <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Starting XI</p>
-                <h2 className="mt-1 font-display text-xl font-semibold text-white">Lineups</h2>
+                <h2 className="mt-1 font-display text-xl font-semibold text-fi-strong">Lineups</h2>
             </div>
 
             <TeamHeader team={match.away_team} lineup={away} />

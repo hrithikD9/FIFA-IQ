@@ -8,7 +8,7 @@ export const KIND_META = {
     standings: { label: 'League positions', hint: 'When a club you follow moves up or down', icon: ListOrdered, tone: 'text-fi-momentum bg-fi-momentum/10' },
     player: { label: 'Player goals & assists', hint: 'From the league scorer tables', icon: UserRound, tone: 'text-fi-opp bg-fi-opp/10' },
     prediction: { label: 'Prediction results', hint: 'When a prediction you saved is graded', icon: Sparkles, tone: 'text-fi-accent-light bg-fi-accent/10' },
-    system: { label: 'FIFA-IQ', hint: '', icon: Bell, tone: 'text-fi-text bg-white/[0.06]' },
+    system: { label: 'FIFA-IQ', hint: '', icon: Bell, tone: 'text-fi-text bg-fi-strong/[0.06]' },
 }
 
 export const PREF_KINDS = ['match_reminder', 'result', 'schedule_change', 'standings', 'player', 'prediction']

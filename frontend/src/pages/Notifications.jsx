@@ -33,7 +33,7 @@ const Notifications = () => {
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <Pill tone="accent">Updates</Pill>
-                    <h1 className="mt-2 font-display text-3xl font-bold text-white sm:text-[40px]">Notifications</h1>
+                    <h1 className="mt-2 font-display text-3xl font-bold text-fi-strong sm:text-[40px]">Notifications</h1>
                     <p className="mt-1 text-[15px] text-fi-muted">
                         Results, reminders and news about what you follow. National-team friendlies and qualifiers arrive about a day
                         late, from the daily results update.

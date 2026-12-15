@@ -26,14 +26,14 @@ const FollowRow = ({ follow, photoUrl, favourite, onUnfollow, busy }) => {
             <Link
                 to={to}
                 state={state}
-                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 hover:bg-white/[0.03]"
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 hover:bg-fi-strong/[0.03]"
             >
                 {follow.entity_type === 'player' ? (
                     <PlayerAvatar name={follow.name} photoUrl={follow.crest || photoUrl} size="xs" />
                 ) : (
                     <CrestBadge team={{ name: follow.name, crest: follow.crest }} size="sm" />
                 )}
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{follow.name}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fi-strong">{follow.name}</span>
                 {favourite && <span className="text-[10px] font-bold uppercase tracking-wider text-fi-accent">Favourite</span>}
             </Link>
             <button
@@ -68,7 +68,7 @@ const FollowingCard = ({ favourites = null, limit = 6, title = 'Following' }) =>
     return (
         <Card className="flex flex-col gap-4 p-5">
             <div className="flex items-center justify-between gap-3">
-                <p className="flex items-center gap-2 font-display text-lg font-semibold text-white">
+                <p className="flex items-center gap-2 font-display text-lg font-semibold text-fi-strong">
                     <Bell className="size-4 text-fi-accent" aria-hidden="true" /> {title}
                 </p>
                 {status === 'ready' && <span className="text-sm text-fi-muted">{follows.length}</span>}

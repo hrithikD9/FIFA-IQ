@@ -34,7 +34,7 @@ const yearsAgo = (m) => (m.years_ago === 1 ? '1 year ago' : `${m.years_ago} year
 const Scoreline = ({ m, big = false }) => {
     const homeWon = m.home_goals > m.away_goals
     const awayWon = m.away_goals > m.home_goals
-    const team = (won) => (won || (!homeWon && !awayWon) ? 'text-white' : 'text-fi-muted')
+    const team = (won) => (won || (!homeWon && !awayWon) ? 'text-fi-strong' : 'text-fi-muted')
     return (
         <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 font-display font-bold ${big ? 'text-2xl sm:text-3xl' : 'text-base'}`}>
             <span className={`inline-flex items-center gap-2 ${team(homeWon)}`}>
@@ -55,7 +55,7 @@ const Scoreline = ({ m, big = false }) => {
 const Headline = ({ m }) => (
     <div className="relative flex flex-1 flex-col justify-center gap-4 overflow-hidden rounded-2xl border border-fi-accent/25 bg-linear-to-br from-fi-nav to-fi-surface p-6 sm:p-8">
         <span
-            className="pointer-events-none absolute -right-3 -bottom-8 font-display text-[9rem] leading-none font-bold text-white/[0.045] select-none"
+            className="pointer-events-none absolute -right-3 -bottom-8 font-display text-[9rem] leading-none font-bold text-fi-strong/[0.045] select-none"
             aria-hidden="true"
         >
             {m.year}
@@ -123,7 +123,7 @@ const OnThisDay = () => {
                     <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-fi-accent">
                         <CalendarDays className="size-3.5" aria-hidden="true" /> On this day
                     </p>
-                    <h2 id="on-this-day" className="font-display text-3xl font-bold text-white sm:text-4xl">
+                    <h2 id="on-this-day" className="font-display text-3xl font-bold text-fi-strong sm:text-4xl">
                         {longDate(day)} in football history
                     </h2>
                     {shown && (
@@ -147,7 +147,7 @@ const OnThisDay = () => {
                         type="button"
                         onClick={() => setOffset((o) => o - 1)}
                         aria-label="Previous day"
-                        className="grid size-10 place-items-center rounded-xl border border-fi-border bg-fi-surface text-fi-text hover:border-fi-accent/50 hover:text-white"
+                        className="grid size-10 place-items-center rounded-xl border border-fi-border bg-fi-surface text-fi-text hover:border-fi-accent/50 hover:text-fi-strong"
                     >
                         <ChevronLeft className="size-5" aria-hidden="true" />
                     </button>
@@ -155,7 +155,7 @@ const OnThisDay = () => {
                         type="button"
                         onClick={() => setOffset((o) => o + 1)}
                         aria-label="Next day"
-                        className="grid size-10 place-items-center rounded-xl border border-fi-border bg-fi-surface text-fi-text hover:border-fi-accent/50 hover:text-white"
+                        className="grid size-10 place-items-center rounded-xl border border-fi-border bg-fi-surface text-fi-text hover:border-fi-accent/50 hover:text-fi-strong"
                     >
                         <ChevronRight className="size-5" aria-hidden="true" />
                     </button>

@@ -82,7 +82,7 @@ const AskTheClub = ({ teamId, clubName }) => {
                     <Library className="size-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                    <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
+                    <h2 className="font-display text-xl font-semibold text-fi-strong">{title}</h2>
                     <p className="text-[13px] text-fi-muted">
                         This club isn&apos;t supported yet: we couldn&apos;t confirm its Wikipedia article.
                     </p>

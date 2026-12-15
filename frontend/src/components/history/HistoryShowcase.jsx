@@ -87,7 +87,7 @@ export const FinalScore = ({ final: f }) =>
 export const SectionTitle = ({ eyebrow, title, children }) => (
     <div className="flex flex-col gap-1">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-fi-accent">{eyebrow}</p>
-        <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">{title}</h2>
+        <h2 className="font-display text-2xl font-bold text-fi-strong sm:text-3xl">{title}</h2>
         {children && <p className="max-w-2xl text-[15px] text-fi-muted">{children}</p>}
     </div>
 )
@@ -147,12 +147,12 @@ const Milestone = ({ m, index, tournament }) => {
                 <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
                     <Icon className="size-3.5" aria-hidden="true" /> {kind.label}
                 </span>
-                <span className="absolute bottom-2 left-4 font-display text-5xl leading-none font-bold text-white/95 drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
+                <span className="absolute bottom-2 left-4 font-display text-5xl leading-none font-bold text-fi-strong/95 drop-shadow-[0_4px_20px_rgba(255,255,255,0.8)] dark:text-white/95 dark:drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
                     {m.year}
                 </span>
             </div>
             <div className="flex flex-col gap-3 p-5">
-                <h3 className="font-display text-xl font-semibold text-white">{m.title}</h3>
+                <h3 className="font-display text-xl font-semibold text-fi-strong">{m.title}</h3>
                 <p className="text-[15px] leading-relaxed text-fi-muted">{m.text}</p>
                 {tournament && (
                     <div className="flex flex-wrap gap-2">
@@ -253,7 +253,7 @@ export const BallStrip = ({ balls }) => {
                                 type="button"
                                 onClick={() => scroll(dir)}
                                 aria-label={label}
-                                className="grid size-10 place-items-center rounded-xl border border-fi-border bg-fi-surface text-fi-text hover:border-fi-accent/50 hover:text-white"
+                                className="grid size-10 place-items-center rounded-xl border border-fi-border bg-fi-surface text-fi-text hover:border-fi-accent/50 hover:text-fi-strong"
                             >
                                 <Icon className="size-4" aria-hidden="true" />
                             </button>
@@ -272,7 +272,7 @@ export const BallStrip = ({ balls }) => {
                         </div>
                         <div>
                             <p className="font-display text-sm font-bold text-fi-accent">{b.year}</p>
-                            <p className="font-display text-lg font-semibold text-white">{b.name}</p>
+                            <p className="font-display text-lg font-semibold text-fi-strong">{b.name}</p>
                         </div>
                         <p className="text-[13px] leading-relaxed text-fi-muted">{b.text}</p>
                         <div className="mt-auto flex flex-col items-center gap-1">
@@ -312,7 +312,7 @@ const Stadium = ({ s, index }) => {
                 <h3 className="font-display text-lg font-semibold text-white">{s.name}</h3>
                 <p className="text-[13px] leading-snug text-white/80">{s.text}</p>
                 <div className="mt-1 flex items-center justify-between gap-2">
-                    <a href={s.wiki_url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-fi-accent-light hover:text-white">
+                    <a href={s.wiki_url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[#C3CBFF] hover:text-white">
                         Read more ↗
                     </a>
                     <Credit image={s.image} className="text-white/60" />
@@ -339,7 +339,7 @@ export const StadiumGrid = ({ stadiums }) => (
 /** The "further reading" corner: top articles on the history of football. */
 export const FurtherReading = ({ articles }) => (
     <Card className="flex flex-col gap-4 p-5">
-        <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-white">
+        <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-fi-strong">
             <BookOpen className="size-5 text-fi-accent" aria-hidden="true" /> Further reading
         </h2>
         <ol className="flex flex-col gap-4">
@@ -351,7 +351,7 @@ export const FurtherReading = ({ articles }) => (
                             href={a.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-start gap-1 text-sm font-semibold text-white hover:text-fi-accent-light"
+                            className="inline-flex items-start gap-1 text-sm font-semibold text-fi-strong hover:text-fi-accent-light"
                         >
                             {a.title} <ArrowUpRight className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                         </a>

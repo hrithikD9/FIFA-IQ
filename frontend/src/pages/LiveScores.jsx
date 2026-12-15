@@ -85,11 +85,11 @@ const LiveCard = ({ match }) => {
                         <CrestBadge team={team} size="sm" />
                         <Link
                             to={team?.id ? `/teams/${team.id}` : '#'}
-                            className="min-w-0 flex-1 truncate font-semibold text-white hover:text-fi-accent-light"
+                            className="min-w-0 flex-1 truncate font-semibold text-fi-strong hover:text-fi-accent-light"
                         >
                             {team?.name ?? 'TBD'}
                         </Link>
-                        <span className="font-display text-2xl font-bold tabular-nums text-white">{goals ?? 0}</span>
+                        <span className="font-display text-2xl font-bold tabular-nums text-fi-strong">{goals ?? 0}</span>
                     </div>
                 ))}
             </div>
@@ -124,7 +124,7 @@ const LiveCard = ({ match }) => {
 const NothingLive = ({ next, now }) => (
     <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center">
         <Clock className="size-6 text-fi-accent" aria-hidden="true" />
-        <p className="font-display text-xl font-semibold text-white">No matches in play right now</p>
+        <p className="font-display text-xl font-semibold text-fi-strong">No matches in play right now</p>
         {next ? (
             <>
                 <p className="max-w-md text-sm text-fi-muted">
@@ -228,7 +228,7 @@ const LiveScores = () => {
                     <Pill tone={live.length ? 'live' : 'neutral'} dot={live.length > 0}>
                         {live.length ? `${live.length} ${live.length === 1 ? 'match' : 'matches'} live now` : 'Nothing live'}
                     </Pill>
-                    <h1 className="mt-3 font-display text-4xl font-bold text-white sm:text-[44px]">Live Scores</h1>
+                    <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Live Scores</h1>
                     <p className="mt-2 text-[15px] text-fi-muted">
                         Auto-refreshing every 60 s
                         {fetchedAt && ` · Last update ${new Date(fetchedAt).toLocaleTimeString()}`} · Scores are delayed on the
@@ -257,7 +257,7 @@ const LiveScores = () => {
                             onClick={() => setLeague(c.code)}
                             className={`min-h-9 shrink-0 rounded-full border px-3.5 text-sm transition-colors ${
                                 league === c.code
-                                    ? 'border-fi-accent/50 bg-fi-nav text-white'
+                                    ? 'border-fi-accent/50 bg-fi-nav text-fi-strong'
                                     : 'border-fi-border text-fi-muted hover:text-fi-text'
                             }`}
                         >

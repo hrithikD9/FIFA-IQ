@@ -8,14 +8,14 @@ const Row = ({ e }) => (
     >
         <td className="px-4 py-3 text-fi-muted">{e.rank ?? '–'}</td>
         <td className="px-4 py-3">
-            <span className="flex items-center gap-2 font-medium text-white">
+            <span className="flex items-center gap-2 font-medium text-fi-strong">
                 {!e.is_model && <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />}
                 {e.name}
                 {e.is_you && <Pill tone="accent">You</Pill>}
                 {e.is_model && <Pill tone="opp">Model</Pill>}
             </span>
         </td>
-        <td className="px-4 py-3 text-right font-semibold text-white">{e.points_per_pick?.toFixed(2) ?? '–'}</td>
+        <td className="px-4 py-3 text-right font-semibold text-fi-strong">{e.points_per_pick?.toFixed(2) ?? '–'}</td>
         <td className="px-4 py-3 text-right">{e.points}</td>
         <td className="px-4 py-3 text-right">{e.round_points}</td>
         <td className="px-4 py-3 text-right text-fi-muted">{e.picks}</td>
@@ -59,7 +59,7 @@ const Leaderboard = ({ ranked = [], unranked = [], minGraded = 10 }) => {
             </Card>
             {unranked.length > 0 && (
                 <Card className="overflow-x-auto">
-                    <p className="px-4 pt-4 text-sm font-semibold text-white">Not ranked yet</p>
+                    <p className="px-4 pt-4 text-sm font-semibold text-fi-strong">Not ranked yet</p>
                     <p className="px-4 text-xs text-fi-muted">Players appear in the ranking after {minGraded} graded picks.</p>
                     <table className="w-full text-sm" aria-label="Not ranked yet">
                         <Head />

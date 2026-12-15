@@ -29,7 +29,7 @@ const Hero = ({ image, first, last }) => (
             <Pill tone="accent" className="self-start">
                 Football history
             </Pill>
-            <h1 className="font-display text-4xl leading-[1.05] font-bold text-white sm:text-6xl">
+            <h1 className="font-display text-4xl leading-[1.05] font-bold text-fi-strong sm:text-6xl">
                 From a London tavern to a{' '}
                 <span className="bg-linear-to-r from-fi-accent to-fi-opp bg-clip-text text-transparent">48-team World Cup</span>
             </h1>
@@ -43,7 +43,7 @@ const Hero = ({ image, first, last }) => (
                 href={image.credit_url}
                 target="_blank"
                 rel="noreferrer"
-                className="absolute right-4 bottom-3 text-[11px] text-white/50 hover:text-white/80"
+                className="absolute right-4 bottom-3 text-[11px] text-fi-strong/50 hover:text-fi-strong/80"
             >
                 Photo: Estadio Centenario, Wikimedia Commons
             </a>
@@ -53,20 +53,20 @@ const Hero = ({ image, first, last }) => (
 
 const MostTitles = ({ totals }) => (
     <Card className="flex flex-col gap-4 p-5">
-        <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-white">
+        <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-fi-strong">
             <Trophy className="size-5 text-fi-draw" aria-hidden="true" /> Most titles
         </h2>
         <ol className="flex flex-col gap-3">
             {totals.most_titles.map((t, i) => (
                 <li key={t.team} className="flex flex-col gap-1.5">
                     <div className="flex items-baseline justify-between text-sm">
-                        <span className="inline-flex items-center gap-2 font-semibold text-white">
+                        <span className="inline-flex items-center gap-2 font-semibold text-fi-strong">
                             <span className="w-3 text-fi-muted">{i + 1}</span>
                             <Nation name={t.team} size="sm" className="gap-2" />
                         </span>
                         <span className="font-semibold tabular-nums text-fi-text">{t.titles}</span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-fi-strong/[0.06]" aria-hidden="true">
                         <div className="h-full rounded-full bg-fi-accent" style={{ width: `${(t.titles / totals.most_titles[0].titles) * 100}%` }} />
                     </div>
                 </li>
@@ -78,7 +78,7 @@ const MostTitles = ({ totals }) => (
 
 const EveryWorldCup = ({ data }) => (
     <Card className="overflow-hidden">
-        <h2 className="px-5 pt-5 font-display text-xl font-semibold text-white sm:px-6">Every World Cup</h2>
+        <h2 className="px-5 pt-5 font-display text-xl font-semibold text-fi-strong sm:px-6">Every World Cup</h2>
         <div className="no-scrollbar mt-3 overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
                 <thead>
@@ -93,7 +93,7 @@ const EveryWorldCup = ({ data }) => (
                 <tbody>
                     {[...data.tournaments].reverse().map((t) => (
                         <tr key={t.year} className="border-b border-fi-border/50 last:border-0">
-                            <td className="px-5 py-3 font-semibold text-white sm:px-6">{t.year}</td>
+                            <td className="px-5 py-3 font-semibold text-fi-strong sm:px-6">{t.year}</td>
                             <td className="py-3 text-fi-text">
                                 <span className="flex flex-wrap gap-x-3 gap-y-1">
                                     {t.hosts.map((h) => (
@@ -101,7 +101,7 @@ const EveryWorldCup = ({ data }) => (
                                     ))}
                                 </span>
                             </td>
-                            <td className="py-3 font-semibold text-white">
+                            <td className="py-3 font-semibold text-fi-strong">
                                 <Nation name={t.champion} size="sm" className="gap-2" />
                             </td>
                             <td className="py-3 text-fi-muted">
@@ -148,7 +148,7 @@ const FootballHistory = () => {
                         [totals.goals_per_match, 'goals per match'],
                     ].map(([v, label]) => (
                         <Card key={label} className="flex flex-col gap-1 p-5">
-                            <p className="font-display text-3xl font-bold text-white">{v}</p>
+                            <p className="font-display text-3xl font-bold text-fi-strong">{v}</p>
                             <p className="text-sm text-fi-muted">{label}</p>
                         </Card>
                     ))}
