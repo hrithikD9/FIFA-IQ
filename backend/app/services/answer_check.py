@@ -52,6 +52,38 @@ def clip_words(answer: str, limit: int) -> str:
     return answer
 
 
+# -- highlights ------------------------------------------------------------------------
+# The AI marks the key phrases of an answer like [[this]]. The marked text is what gets
+# saved; every check runs on plain_text(). Markers that break any rule are all dropped
+# (the answer is shown plain), never the answer itself.
+
+_MARKED = re.compile(r"\[\[([^\[\]]+)\]\]")
+MAX_HIGHLIGHTS, MAX_HIGHLIGHT_WORDS, MAX_HIGHLIGHT_SHARE = 3, 8, 0.4
+
+
+def plain_text(answer: str) -> str:
+    return answer.replace("[[", "").replace("]]", "")
+
+
+def answer_segments(answer: str) -> list[dict[str, Any]]:
+    """[{text, highlight}] for the frontend; one plain segment unless the markers are well-formed:
+    balanced, not nested, at most 3, each at most 8 words, together at most 40% of the answer."""
+    plain = plain_text(answer)
+    parts = _MARKED.split(answer)  # odd positions are the marked phrases
+    marked, rest = parts[1::2], "".join(parts[0::2])
+    ok = (
+        bool(marked)
+        and "[[" not in rest
+        and "]]" not in rest
+        and len(marked) <= MAX_HIGHLIGHTS
+        and all(m.strip() and len(m.split()) <= MAX_HIGHLIGHT_WORDS for m in marked)
+        and sum(len(m) for m in marked) <= MAX_HIGHLIGHT_SHARE * len(plain)
+    )
+    if not ok:
+        return [{"text": plain, "highlight": False}]
+    return [{"text": part, "highlight": i % 2 == 1} for i, part in enumerate(parts) if part]
+
+
 # -- numbers ---------------------------------------------------------------------------
 # Digits (Western or Bangla), English number words ("five", "twenty-five", "three hundred")
 # and common Bangla number words ("পাঁচ", "পাঁচটি", "বিশ") all become the same number, so

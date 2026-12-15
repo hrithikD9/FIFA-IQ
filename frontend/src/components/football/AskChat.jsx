@@ -75,6 +75,29 @@ export const AnswerBubble = ({ lang, answerable, cached, notInLabel, children })
     </div>
 )
 
+/**
+ * The answer text, with the backend's highlighted key phrases in orange. Segments are rendered
+ * as text nodes (never as HTML); an answer without segments (older responses) is shown plain.
+ */
+export const AnswerText = ({ res }) => {
+    const segments = Array.isArray(res.answer_segments) && res.answer_segments.length > 0
+        ? res.answer_segments
+        : [{ text: res.answer, highlight: false }]
+    return (
+        <p className="text-sm leading-relaxed text-fi-text">
+            {segments.map((s, i) =>
+                s.highlight ? (
+                    <mark key={i} className="rounded bg-orange-500/15 px-1 font-medium text-orange-400">
+                        {s.text}
+                    </mark>
+                ) : (
+                    <React.Fragment key={i}>{s.text}</React.Fragment>
+                ),
+            )}
+        </p>
+    )
+}
+
 /** The facts or sections an answer used, by their plain labels. */
 export const EvidenceChips = ({ evidence, label }) =>
     evidence.length > 0 && (

@@ -20,7 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from app.database import supabase
 from app.services import match_facts
 from app.services.ai import AIProvider
-from app.services.answer_check import BANGLA_DIGITS, clip_words, known_evidence, load_reply, question_hash
+from app.services.answer_check import BANGLA_DIGITS, answer_segments, clip_words, known_evidence, load_reply, plain_text, question_hash
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +72,7 @@ Rules:
 - There is no possession, shots, xG or other match statistics. Never mention or estimate them, not even to say they are missing. If the question is about them, set "answerable" to false.
 - "missing" says what is missing when "answerable" is false: "ratings" (player ratings, man of the match, awards), "stats" (possession, shots, xG, passes or other statistics), "venue" (no venue fact), "referee" (no referee fact), "detail" (another match detail such as attendance or weather), "other" (anything else). Use "none" when "answerable" is true.
 - Write at most 90 words, in {language}. Keep player and team names as they appear in the facts.
+- Wrap the 1 to 3 most important short phrases (the direct answer, key names, dates or scores; at most 8 words each) in double square brackets, like [[Lionel Messi]]. Never wrap the whole answer or a whole sentence. Do this in Bangla too.
 - "evidence" lists the ids of the facts you used (exact ids from the list).
 - Reply with one JSON object only: {{"answer": string, "answerable": boolean, "evidence": [string], "missing": string}}."""
 
@@ -103,17 +104,18 @@ def parse_answer(raw: str, facts: list[dict[str, str]], lang: str) -> dict[str, 
     data = load_reply(raw)
     known = {f["id"] for f in facts}
     evidence = known_evidence(data["evidence"], known)
-    answer = clip_words(data["answer"], MAX_WORDS)
-    answerable = data["answerable"] and bool(answer)
+    answer = clip_words(data["answer"], MAX_WORDS)  # may hold [[highlight]] markers
+    plain = plain_text(answer)
+    answerable = data["answerable"] and bool(plain.strip())
     reason = missing_reason(data.get("missing"), known)
 
     if answerable:
-        # Facts-only checks: any of these means the answer went beyond our data.
+        # Facts-only checks, on the text without markers: any of these means the answer went beyond our data.
         allowed = set().union(*(_scores_in(f["text"]) for f in facts))
         allowed |= {(b, a) for a, b in allowed}
-        if UNKNOWN_STATS.search(answer):
+        if UNKNOWN_STATS.search(plain):
             answerable, reason = False, "stats"
-        elif not evidence or not _scores_in(answer) <= allowed:
+        elif not evidence or not _scores_in(plain) <= allowed:
             answerable, reason = False, "other"
     if not answerable:
         # Always a fixed line: a declined or rejected reply may still contain made-up claims.
@@ -153,7 +155,13 @@ def labelled(evidence: list[str], facts: list[dict[str, str]]) -> list[dict[str,
 
 def response(answer: str, answerable: bool, evidence: list[Any], cached: bool) -> dict[str, Any]:
     chips = [e for e in evidence if isinstance(e, dict) and isinstance(e.get("id"), str) and isinstance(e.get("label"), str)]
-    return {"answer": answer, "answerable": answerable, "evidence": chips, "cached": cached}
+    return {
+        "answer": plain_text(answer),
+        "answer_segments": answer_segments(answer),
+        "answerable": answerable,
+        "evidence": chips,
+        "cached": cached,
+    }
 
 
 def answer_key(facts: list[dict[str, str]]) -> str:

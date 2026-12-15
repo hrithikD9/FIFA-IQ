@@ -139,4 +139,22 @@ describe('Ask about the club', () => {
         fireEvent.click(screen.getByRole('button', { name: /Try again/ }))
         expect(await panel()).toBeTruthy()
     })
+
+    it('highlights the key phrases of a club answer', async () => {
+        api.askClub.mockResolvedValue({
+            ...ANSWER,
+            answer_segments: [
+                { text: 'Lionel Messi', highlight: true },
+                { text: " is the club's all-time top scorer with ", highlight: false },
+                { text: '672 goals', highlight: true },
+                { text: '.', highlight: false },
+            ],
+        })
+        renderPanel()
+        fireEvent.click(await screen.findByRole('button', { name: 'Who is the all-time top scorer?' }))
+        const log = await screen.findByRole('log')
+        await waitFor(() => expect(log.querySelectorAll('mark')).toHaveLength(2))
+        expect([...log.querySelectorAll('mark')].map((m) => m.textContent)).toEqual(['Lionel Messi', '672 goals'])
+        expect(screen.getByRole('link', { name: /Read more on Wikipedia/ })).toBeTruthy()
+    })
 })

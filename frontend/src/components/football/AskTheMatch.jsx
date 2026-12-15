@@ -1,6 +1,6 @@
 import React from 'react'
 import { MessagesSquare, ShieldCheck } from 'lucide-react'
-import AskChat, { AnswerBubble, EvidenceChips } from './AskChat'
+import AskChat, { AnswerBubble, AnswerText, EvidenceChips } from './AskChat'
 import { useApi } from '../../hooks/useApi'
 import { askMatch, fetchAskSuggestions } from '../../services/askApi'
 
@@ -8,7 +8,7 @@ const NOT_IN_DATA = { en: "Not in this match's data", bn: 'এই ম্যা�
 
 const Answer = ({ lang, res }) => (
     <AnswerBubble lang={lang} answerable={res.answerable} cached={res.cached} notInLabel={NOT_IN_DATA[lang]}>
-        <p className="text-sm leading-relaxed text-fi-text">{res.answer}</p>
+        <AnswerText res={res} />
         <EvidenceChips evidence={res.evidence ?? []} label="Facts used" />
     </AnswerBubble>
 )

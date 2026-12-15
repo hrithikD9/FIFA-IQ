@@ -1,6 +1,6 @@
 import React from 'react'
 import { BookOpen, ExternalLink, Library } from 'lucide-react'
-import AskChat, { AnswerBubble, EvidenceChips } from './AskChat'
+import AskChat, { AnswerBubble, AnswerText, EvidenceChips } from './AskChat'
 import { Card, ErrorState, Skeleton } from './ui'
 import { useApi } from '../../hooks/useApi'
 import { askClub, fetchClubAskInfo } from '../../services/askApi'
@@ -41,7 +41,7 @@ const ReadMore = ({ link }) =>
 const Answer = ({ lang, res }) => (
     <AnswerBubble lang={lang} answerable={res.answerable} cached={res.cached} notInLabel={NOT_IN_ARTICLE[lang]}>
         {res.answerable && <AsOf date={res.as_of} lang={lang} />}
-        <p className="text-sm leading-relaxed text-fi-text">{res.answer}</p>
+        <AnswerText res={res} />
         <EvidenceChips evidence={res.evidence ?? []} label="Sections used" />
         <ReadMore link={res.link} />
     </AnswerBubble>

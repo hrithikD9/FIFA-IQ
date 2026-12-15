@@ -21,7 +21,15 @@ from starlette.concurrency import run_in_threadpool
 from app.database import supabase
 from app.services import club_wiki
 from app.services.ai import AIProvider
-from app.services.answer_check import clip_words, invented_numbers, known_evidence, load_reply, question_hash
+from app.services.answer_check import (
+    answer_segments,
+    clip_words,
+    invented_numbers,
+    known_evidence,
+    load_reply,
+    plain_text,
+    question_hash,
+)
 from app.services.ask import LANGS, RateLimited
 from app.services.match_facts import facts_hash
 from app.services.providers import ProviderError
@@ -96,6 +104,7 @@ Rules:
 - If a full answer would need a long list (every player, all matches, all seasons), set "answerable" to false and "missing" to "too_broad".
 - Otherwise set "missing" to "none".
 - Write at most 80 words, in {language}. Keep names as they appear in the chunks (in Bangla, names may be written in Bangla script).
+- Wrap the 1 to 3 most important short phrases (the direct answer, key names, dates or scores; at most 8 words each) in double square brackets, like [[Lionel Messi]]. Never wrap the whole answer or a whole sentence. Do this in Bangla too.
 - "evidence" lists the ids of the chunks and facts you used (exact ids from the list).
 - Reply with one JSON object only: {{"answer": string, "answerable": boolean, "evidence": [string], "missing": string}}."""
 
@@ -189,10 +198,11 @@ def parse_answer(raw: str, sources: list[dict[str, Any]], lang: str) -> dict[str
     sources; otherwise a fixed line chosen from the "missing" category."""
     data = load_reply(raw)
     evidence = known_evidence(data["evidence"], {s["id"] for s in sources})
-    answer = clip_words(data["answer"], MAX_WORDS)
+    answer = clip_words(data["answer"], MAX_WORDS)  # may hold [[highlight]] markers
+    plain = plain_text(answer)  # the checks run on the text without markers
     reason = data.get("missing") if data.get("missing") in NOT_ANSWERED["en"] else "other"
-    answerable = data["answerable"] and bool(answer)
-    if answerable and (not evidence or invented_numbers(answer, [s["text"] for s in sources])):
+    answerable = data["answerable"] and bool(plain.strip())
+    if answerable and (not evidence or invented_numbers(plain, [s["text"] for s in sources])):
         answerable, reason = False, "other"
     if not answerable:
         return {"answer": NOT_ANSWERED[lang][reason], "answerable": False, "evidence": [], "missing": reason}
@@ -226,7 +236,15 @@ def save_answer(row: dict[str, Any]) -> None:
 
 def response(answer: str, answerable: bool, evidence: list[Any], link_title: str, as_of: str | None, cached: bool) -> dict[str, Any]:
     chips = [e for e in evidence if isinstance(e, dict) and isinstance(e.get("id"), str) and isinstance(e.get("label"), str)]
-    return {"answer": answer, "answerable": answerable, "evidence": chips, "link": link(link_title), "as_of": as_of, "cached": cached}
+    return {
+        "answer": plain_text(answer),
+        "answer_segments": answer_segments(answer),
+        "answerable": answerable,
+        "evidence": chips,
+        "link": link(link_title),
+        "as_of": as_of,
+        "cached": cached,
+    }
 
 
 # -- the flow ---------------------------------------------------------------------------

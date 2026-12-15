@@ -208,6 +208,7 @@ def test_answer_with_evidence_labels_is_saved(setup, db):
     body = ask(setup(ai)).json()
     assert body == {
         "answer": "Declan Rice's 78th-minute goal won it 2–1 after Palmer had equalised.",
+        "answer_segments": [{"text": "Declan Rice's 78th-minute goal won it 2–1 after Palmer had equalised.", "highlight": False}],
         "answerable": True,
         "evidence": [
             {"id": "goal-3", "label": "Goal: Declan Rice 78'"},
@@ -305,7 +306,13 @@ def test_unanswerable_question_gets_the_plain_not_in_data_answer(setup):
     ai = FakeAI(reply("Possession isn't in the data, but Chelsea probably had more.", False, ["no-stats"], "stats"))
     body = ask(setup(ai), "Who had more possession?").json()
     expected = "We don't have possession, shots or xG for this match."
-    assert body == {"answer": expected, "answerable": False, "evidence": [], "cached": False}
+    assert body == {
+        "answer": expected,
+        "answer_segments": [{"text": expected, "highlight": False}],
+        "answerable": False,
+        "evidence": [],
+        "cached": False,
+    }
 
 
 NO_VENUE = {**MATCH, "venue": None}
@@ -739,3 +746,25 @@ def test_pregenerate_saves_then_skips_and_stops_on_quota(db, monkeypatch, capsys
     db.tables["ai_answers"].clear()
     assert asyncio.run(script.run([77], ["en"], spacing=0)) == 1
     assert "free quota is used up" in capsys.readouterr().out
+
+
+# -- highlights -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "answer, answerable",
+    [
+        ("[[Declan Rice]] scored late on to win the match [[2–1]] for Arsenal.", True),
+        ("Arsenal won [[3–0]].", False),  # a made-up score inside a marker is still caught
+        ("Arsenal had [[60% possession]].", False),  # so is a statistic we don't have
+    ],
+)
+def test_checks_run_on_the_answer_without_markers(setup, answer, answerable):
+    body = ask(setup(FakeAI(reply(answer, evidence=["score", "goal-3"])))).json()
+    assert body["answerable"] is answerable
+    assert "[[" not in body["answer"] and "]]" not in body["answer"]
+    if answerable:
+        assert body["answer"] == "Declan Rice scored late on to win the match 2–1 for Arsenal."
+        assert [s["text"] for s in body["answer_segments"] if s["highlight"]] == ["Declan Rice", "2–1"]
+    else:
+        assert all(not s["highlight"] for s in body["answer_segments"])

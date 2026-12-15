@@ -635,3 +635,83 @@ def test_pregenerate_spaces_wikipedia_requests_a_second_apart(db, monkeypatch):
 
     run(script.run([], ["en"], spacing=0, team_ids=[81]))
     assert wiki.min_interval == 0.001
+
+
+# -- highlights -------------------------------------------------------------------------
+
+
+def _shown(segments):
+    return [(s["text"], s["highlight"]) for s in segments]
+
+
+@pytest.mark.parametrize(
+    "answer, expected",
+    [
+        ("[[Lionel Messi]] is the club's all-time top scorer with [[672 goals]].",
+         [("Lionel Messi", True), (" is the club's all-time top scorer with ", False), ("672 goals", True), (".", False)]),
+        ("[[লিওনেল মেসি]] ক্লাবের সর্বোচ্চ গোলদাতা, [[৬৭২টি গোল]] নিয়ে।",
+         [("লিওনেল মেসি", True), (" ক্লাবের সর্বোচ্চ গোলদাতা, ", False), ("৬৭২টি গোল", True), (" নিয়ে।", False)]),
+        ("No markers at all.", [("No markers at all.", False)]),
+        ("[[Messi is the club's top scorer with 672 goals in 778 games.", None),  # unbalanced
+        ("Messi]] is the club's top scorer with 672 goals in 778 games.", None),  # unbalanced
+        ("[[Messi [[672]] goals]] is the club's record, set over many seasons there.", None),  # nested
+        ("[[Messi]], [[Xavi]], [[Iniesta]] and [[Cruyff]] are legends of the club and its history.", None),  # 4 > 3
+        ("[[Messi scored more goals than anyone else in the club]] across many seasons and many games.", None),  # > 8 words
+        ("[[Lionel Messi, 672 goals]] in total.", None),  # > 40% of the answer
+        ("[[ ]] Messi is the club's top scorer with 672 goals.", None),  # empty marker
+    ],
+)
+def test_highlight_markers_become_segments_or_are_all_dropped(answer, expected):
+    plain = answer_check.plain_text(answer)
+    assert "[[" not in plain and "]]" not in plain
+    got = answer_check.answer_segments(answer)
+    assert _shown(got) == (expected or [(plain, False)])
+    assert "".join(s["text"] for s in got) == plain
+
+
+def test_both_prompts_ask_for_highlight_markers():
+    from app.services import ask as match_ask
+
+    for prompt in (club_ask.SYSTEM_PROMPT, match_ask.SYSTEM_PROMPT):
+        assert "[[Lionel Messi]]" in prompt and "1 to 3" in prompt and "8 words" in prompt and "Bangla too" in prompt
+
+
+def test_highlighted_answer_is_returned_as_segments_and_saved_with_markers(setup, db):
+    ai = FakeAI(reply("[[Lionel Messi]] is the club's all-time top scorer with [[672 goals]]."))
+    client = setup(ai)
+    body = ask(client).json()
+    assert body["answerable"] is True
+    assert body["answer"] == "Lionel Messi is the club's all-time top scorer with 672 goals."
+    assert _shown(body["answer_segments"])[0] == ("Lionel Messi", True)
+    assert db.tables["club_ai_answers"][0]["answer"] == "[[Lionel Messi]] is the club's all-time top scorer with [[672 goals]]."
+    again = ask(client).json()  # the saved answer keeps its highlights
+    assert again["cached"] is True and again["answer_segments"] == body["answer_segments"]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Barcelona won [[50 league titles]].",
+        "Barcelona won [[fifty]] league titles.",
+        "Barcelona won 5[[0]] league titles.",  # a marker splitting a number can't hide it
+    ],
+)
+def test_highlights_never_let_an_invented_number_through(setup, answer):
+    body = ask(setup(FakeAI(reply(answer, evidence=["sec:Honours#1"]))), "How many league titles?").json()
+    assert body["answerable"] is False and "50" not in body["answer"]
+    assert all(not s["highlight"] for s in body["answer_segments"])
+
+
+def test_broken_markers_still_give_the_answer_as_plain_text(setup):
+    body = ask(setup(FakeAI(reply("[[Lionel Messi is the top scorer with 672 goals.")))).json()
+    assert body["answerable"] is True and body["answer"] == "Lionel Messi is the top scorer with 672 goals."
+    assert _shown(body["answer_segments"]) == [(body["answer"], False)]
+
+
+def test_old_saved_answers_without_markers_come_back_plain(setup, db):
+    client = setup(FakeAI(reply("[[Lionel Messi]], with 672 goals.")))
+    ask(client)
+    db.tables["club_ai_answers"][0]["answer"] = "Messi, with 672 goals."  # saved before highlights existed
+    body = ask(client).json()
+    assert body["cached"] is True and body["answer"] == "Messi, with 672 goals."
+    assert _shown(body["answer_segments"]) == [("Messi, with 672 goals.", False)]
