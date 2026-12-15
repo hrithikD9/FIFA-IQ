@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { ExternalLink, Lock } from 'lucide-react'
 import FollowButton from '../components/follows/FollowButton'
+import AskTheClub from '../components/football/AskTheClub'
 import ResultRow from '../components/football/ResultRow'
 import {
     Card,
@@ -463,6 +464,8 @@ const TeamDetails = () => {
                             <LeagueTable standings={standingsQuery.data} teamId={teamId} />
                         </aside>
                     </div>
+
+                    {!team.is_national_team && <AskTheClub teamId={team.id} clubName={team.short_name || team.name} />}
                 </>
             )}
 
