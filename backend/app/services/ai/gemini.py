@@ -26,8 +26,12 @@ ANSWER_SCHEMA = {
         "answer": {"type": "STRING"},
         "answerable": {"type": "BOOLEAN"},
         "evidence": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "missing": {  # what is missing when not answerable; same values as app.services.ask.MISSING
+            "type": "STRING",
+            "enum": ["none", "ratings", "stats", "venue", "referee", "detail", "other"],
+        },
     },
-    "required": ["answer", "answerable", "evidence"],
+    "required": ["answer", "answerable", "evidence", "missing"],
 }
 
 

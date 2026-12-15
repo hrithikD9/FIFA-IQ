@@ -87,8 +87,9 @@ class FakeAI:
         return self.reply if isinstance(self.reply, str) else json.dumps(self.reply, ensure_ascii=False)
 
 
-def reply(answer, answerable=True, evidence=("score",)):
-    return {"answer": answer, "answerable": answerable, "evidence": list(evidence)}
+def reply(answer, answerable=True, evidence=("score",), missing=None):
+    missing = missing or ("none" if answerable else "other")
+    return {"answer": answer, "answerable": answerable, "evidence": list(evidence), "missing": missing}
 
 
 @pytest.fixture
@@ -274,7 +275,7 @@ def test_a_fair_result_question_is_answered_from_the_facts(setup, db):
 def test_a_judgement_that_mentions_shots_is_still_blocked(setup):
     ai = FakeAI(reply("Fair: Arsenal won 2–1 and had more shots.", evidence=["score"]))
     body = ask(setup(ai), "Was it a fair result?").json()
-    assert body["answerable"] is False and body["answer"] == ask_service.NOT_IN_DATA["en"]
+    assert body["answerable"] is False and body["answer"] == ask_service.NOT_IN_DATA["en"]["stats"]
 
 
 def test_cache_is_per_language(setup):
@@ -301,15 +302,69 @@ def test_missing_cache_table_still_answers(setup, db, monkeypatch):
 
 
 def test_unanswerable_question_gets_the_plain_not_in_data_answer(setup):
-    ai = FakeAI(reply("Possession isn't in the data, but Chelsea probably had more.", answerable=False, evidence=["no-stats"]))
+    ai = FakeAI(reply("Possession isn't in the data, but Chelsea probably had more.", False, ["no-stats"], "stats"))
     body = ask(setup(ai), "Who had more possession?").json()
-    assert body == {"answer": ask_service.NOT_IN_DATA["en"], "answerable": False, "evidence": [], "cached": False}
+    expected = "We don't have possession, shots or xG for this match."
+    assert body == {"answer": expected, "answerable": False, "evidence": [], "cached": False}
+
+
+NO_VENUE = {**MATCH, "venue": None}
+
+
+def test_a_missing_venue_gets_the_venue_line(setup):
+    ai = FakeAI(reply("Not in the facts.", False, [], "venue"))
+    body = ask(setup(ai, FakeService(match=NO_VENUE)), "What was the venue?").json()
+    assert body["answerable"] is False and body["answer"] == "The venue isn't in our data for this match."
+    assert "venue" not in [f["id"] for f in json.loads(ai.calls[0][1])["facts"]]  # nothing to cite
+
+
+def test_a_known_venue_is_answered_and_its_evidence_kept(setup):
+    ai = FakeAI(reply("It was played at Emirates Stadium.", evidence=["venue"]))
+    body = ask(setup(ai), "What was the venue?").json()
+    assert body["answerable"] is True and body["answer"] == "It was played at Emirates Stadium."
+    assert body["evidence"] == [{"id": "venue", "label": "Venue"}]
+    assert {"id": "venue", "text": "Venue: Emirates Stadium."} in json.loads(ai.calls[0][1])["facts"]
+
+
+@pytest.mark.parametrize(
+    "missing, lang, expected",
+    [
+        ("ratings", "en", "We don't have player ratings or awards for this match."),
+        ("stats", "en", "We don't have possession, shots or xG for this match."),
+        ("referee", "en", "The referee isn't in our data for this match."),
+        ("detail", "en", "That detail isn't in our data for this match."),
+        ("other", "en", "That isn't in this match's data."),
+        ("none", "en", "That isn't in this match's data."),  # "none" with answerable false
+        ("banana", "en", "That isn't in this match's data."),  # not in the list
+        (None, "en", "That isn't in this match's data."),
+        ("venue", "bn", "এই ম্যাচের ভেন্যু আমাদের ডেটায় নেই।"),
+        ("ratings", "bn", "এই ম্যাচের খেলোয়াড় রেটিং বা পুরস্কারের তথ্য আমাদের কাছে নেই।"),
+    ],
+)
+def test_not_in_data_lines_come_from_a_fixed_list(setup, missing, lang, expected):
+    raw = {"answer": "Made-up text the user must never see.", "answerable": False, "evidence": [], "missing": missing}
+    body = ask(setup(FakeAI(raw), FakeService(match={**NO_VENUE, "referee": None})), "?", lang=lang).json()
+    assert body["answer"] == expected and "Made-up" not in body["answer"]
+
+
+def test_venue_or_referee_claimed_missing_when_we_have_it_is_generic(setup):
+    ai = FakeAI(reply("No venue.", False, [], "venue"))
+    assert ask(setup(ai), "What was the venue?").json()["answer"] == "That isn't in this match's data."
+
+
+def test_every_category_has_both_languages_and_matches_the_gemini_schema():
+    from app.services.ai.gemini import ANSWER_SCHEMA
+
+    assert set(ask_service.NOT_IN_DATA["en"]) == set(ask_service.NOT_IN_DATA["bn"]) and "other" in ask_service.NOT_IN_DATA["en"]
+    assert ANSWER_SCHEMA["properties"]["missing"]["enum"] == list(ask_service.MISSING)
+    assert "missing" in ANSWER_SCHEMA["required"]
+    assert '"missing"' in ask_service.SYSTEM_PROMPT
 
 
 def test_made_up_statistics_become_unanswerable(setup):
     ai = FakeAI(reply("Arsenal dominated with 62% possession and 15 shots.", evidence=["score"]))
     body = ask(setup(ai), "Who dominated?").json()
-    assert body["answerable"] is False and "possession" not in body["answer"].replace(ask_service.NOT_IN_DATA["en"], "")
+    assert body["answerable"] is False and body["answer"] == ask_service.NOT_IN_DATA["en"]["stats"]
 
 
 def test_answer_without_evidence_is_unanswerable(setup):
@@ -319,7 +374,7 @@ def test_answer_without_evidence_is_unanswerable(setup):
 def test_bangla_answers_use_the_bangla_not_in_data_text(setup):
     ai = FakeAI(reply("চেলসি ৯-০ গোলে জিতেছে।", evidence=["score"]))  # an invented score in Bangla digits
     body = ask(setup(ai), "কে জিতেছে?", lang="bn").json()
-    assert body["answerable"] is False and body["answer"] == ask_service.NOT_IN_DATA["bn"]
+    assert body["answerable"] is False and body["answer"] == ask_service.NOT_IN_DATA["bn"]["other"]
 
 
 @pytest.mark.parametrize(
