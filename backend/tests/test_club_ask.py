@@ -652,28 +652,50 @@ def _shown(segments):
         ("[[লিওনেল মেসি]] ক্লাবের সর্বোচ্চ গোলদাতা, [[৬৭২টি গোল]] নিয়ে।",
          [("লিওনেল মেসি", True), (" ক্লাবের সর্বোচ্চ গোলদাতা, ", False), ("৬৭২টি গোল", True), (" নিয়ে।", False)]),
         ("No markers at all.", [("No markers at all.", False)]),
-        ("[[Messi is the club's top scorer with 672 goals in 778 games.", None),  # unbalanced
+        # more than 3: the first 3 are kept
+        ("Barcelona has won a record 82 domestic trophies, including [[29 La Liga]] titles and [[32 Copa del Rey]] titles. "
+         "Internationally it has [[five European Cups]] and [[three Club World Cups]].",
+         [("Barcelona has won a record 82 domestic trophies, including ", False), ("29 La Liga", True), (" titles and ", False),
+          ("32 Copa del Rey", True), (" titles. Internationally it has ", False), ("five European Cups", True),
+          (" and three Club World Cups.", False)]),
+        ("বার্সেলোনা [[২৯টি লা লিগা]], [[৩২টি কোপা দেল রে]], [[পাঁচটি ইউরোপিয়ান কাপ]] ও [[তিনটি ক্লাব বিশ্বকাপ]] জিতেছে, এটি ক্লাবের ইতিহাসে বড় সাফল্য।",
+         [("বার্সেলোনা ", False), ("২৯টি লা লিগা", True), (", ", False), ("৩২টি কোপা দেল রে", True), (", ", False),
+          ("পাঁচটি ইউরোপিয়ান কাপ", True), (" ও তিনটি ক্লাব বিশ্বকাপ জিতেছে, এটি ক্লাবের ইতিহাসে বড় সাফল্য।", False)]),
+        # a phrase over 8 words loses only its own highlight
+        ("[[Messi scored more goals than anyone else in the club]] across [[778 games]] for the club over many seasons there.",
+         [("Messi scored more goals than anyone else in the club across ", False), ("778 games", True),
+          (" for the club over many seasons there.", False)]),
+        # over 40%: highlights are dropped from the end until it fits
+        ("[[Lionel Messi]] with [[672 goals]] in all.",
+         [("Lionel Messi", True), (" with 672 goals in all.", False)]),
+        ("[[Lionel Messi, 672 goals]] in total.", [("Lionel Messi, 672 goals in total.", False)]),
+        # truly broken markers drop everything
+        ("[[Messi is the club's top scorer with [[672]] goals in 778 games.", None),  # unbalanced
         ("Messi]] is the club's top scorer with 672 goals in 778 games.", None),  # unbalanced
         ("[[Messi [[672]] goals]] is the club's record, set over many seasons there.", None),  # nested
-        ("[[Messi]], [[Xavi]], [[Iniesta]] and [[Cruyff]] are legends of the club and its history.", None),  # 4 > 3
-        ("[[Messi scored more goals than anyone else in the club]] across many seasons and many games.", None),  # > 8 words
-        ("[[Lionel Messi, 672 goals]] in total.", None),  # > 40% of the answer
-        ("[[ ]] Messi is the club's top scorer with 672 goals.", None),  # empty marker
+        ("[[ ]] Messi is the club's top scorer with [[672 goals]] in 778 games for the club.",  # empty marker ignored
+         [("  Messi is the club's top scorer with ", False), ("672 goals", True), (" in 778 games for the club.", False)]),
     ],
 )
-def test_highlight_markers_become_segments_or_are_all_dropped(answer, expected):
+def test_highlight_markers_become_segments(answer, expected):
     plain = answer_check.plain_text(answer)
     assert "[[" not in plain and "]]" not in plain
     got = answer_check.answer_segments(answer)
     assert _shown(got) == (expected or [(plain, False)])
     assert "".join(s["text"] for s in got) == plain
+    highlighted = [s["text"] for s in got if s["highlight"]]
+    assert len(highlighted) <= 3 and sum(map(len, highlighted)) <= 0.4 * len(plain)
+    assert all(len(h.split()) <= 8 for h in highlighted)
 
 
-def test_both_prompts_ask_for_highlight_markers():
+def test_both_prompts_share_the_general_highlight_rule():
     from app.services import ask as match_ask
 
+    rule = answer_check.HIGHLIGHT_RULE
+    assert "direct answer to the question" in rule and "at most 2 other" in rule and "8 words" in rule
+    assert "answer's language" in rule
     for prompt in (club_ask.SYSTEM_PROMPT, match_ask.SYSTEM_PROMPT):
-        assert "[[Lionel Messi]]" in prompt and "1 to 3" in prompt and "8 words" in prompt and "Bangla too" in prompt
+        assert rule in prompt and "Messi" not in prompt  # general, not tied to a club or player
 
 
 def test_highlighted_answer_is_returned_as_segments_and_saved_with_markers(setup, db):
@@ -700,6 +722,27 @@ def test_highlights_never_let_an_invented_number_through(setup, answer):
     body = ask(setup(FakeAI(reply(answer, evidence=["sec:Honours#1"]))), "How many league titles?").json()
     assert body["answerable"] is False and "50" not in body["answer"]
     assert all(not s["highlight"] for s in body["answer_segments"])
+
+
+def test_four_markers_keep_the_first_three_in_a_live_answer(setup):
+    ai = FakeAI(reply("[[Lionel Messi]] is the club's [[all-time top scorer]] with [[672 goals]], [[a club record]], "
+                      "ahead of every other player in its long history."))  # fmt: skip
+    body = ask(setup(ai)).json()
+    assert body["answerable"] is True
+    assert [s["text"] for s in body["answer_segments"] if s["highlight"]] == ["Lionel Messi", "all-time top scorer", "672 goals"]
+
+
+def test_saved_answers_from_an_older_prompt_are_regenerated(setup, db, monkeypatch):
+    client = setup(FakeAI(reply("Messi, with 672 goals, is the club's top scorer.")))
+    ask(client)
+    monkeypatch.setattr(club_ask, "SYSTEM_PROMPT", club_ask.SYSTEM_PROMPT + "\n- A newer rule.")  # the prompt changes
+    ai = FakeAI(reply("[[Lionel Messi]] is the club's all-time top scorer with [[672 goals]]."))
+    monkeypatch.setattr(router, "get_provider", lambda: ai)
+    body = ask(client).json()
+    assert body["cached"] is False and len(ai.calls) == 1
+    assert [s["text"] for s in body["answer_segments"] if s["highlight"]] == ["Lionel Messi", "672 goals"]
+    rows = db.tables["club_ai_answers"]
+    assert len(rows) == 1 and rows[0]["answer"].startswith("[[Lionel Messi]]")  # the old row was replaced
 
 
 def test_broken_markers_still_give_the_answer_as_plain_text(setup):

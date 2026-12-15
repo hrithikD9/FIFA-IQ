@@ -768,3 +768,32 @@ def test_checks_run_on_the_answer_without_markers(setup, answer, answerable):
         assert [s["text"] for s in body["answer_segments"] if s["highlight"]] == ["Declan Rice", "2–1"]
     else:
         assert all(not s["highlight"] for s in body["answer_segments"])
+
+
+@pytest.mark.parametrize(
+    "lang, answer, highlighted",
+    [
+        ("en", "[[Arsenal]] beat Chelsea [[2–1]]: [[Bukayo Saka]] scored at 14' and [[Declan Rice]] got the late winner at 78'.",
+         ["Arsenal", "2–1", "Bukayo Saka"]),  # 4 markers: the first 3 are kept
+        ("bn", "[[আর্সেনাল]] চেলসিকে [[২–১]] গোলে হারায়; [[বুকায়ো সাকা]] ১৪ মিনিটে ও [[ডেক্লান রাইস]] ৭৮ মিনিটে গোল করেন।",
+         ["আর্সেনাল", "২–১", "বুকায়ো সাকা"]),
+    ],
+)
+def test_match_answers_keep_the_first_three_highlights(setup, lang, answer, highlighted):
+    body = ask(setup(FakeAI(reply(answer, evidence=["score", "goal-1", "goal-3"]))), lang=lang).json()
+    assert body["answerable"] is True
+    assert [s["text"] for s in body["answer_segments"] if s["highlight"]] == highlighted
+    assert "".join(s["text"] for s in body["answer_segments"]) == body["answer"]
+
+
+def test_saved_match_answers_from_an_older_prompt_are_regenerated(setup, db, monkeypatch):
+    client = setup(FakeAI(reply("Arsenal won 2–1 at home against Chelsea in the end.")))
+    ask(client)
+    monkeypatch.setattr(ask_service, "SYSTEM_PROMPT", ask_service.SYSTEM_PROMPT + "\n- A newer rule.")  # the prompt changes
+    ai = FakeAI(reply("[[Arsenal]] won [[2–1]] at home against Chelsea in the end."))
+    monkeypatch.setattr(router, "get_provider", lambda: ai)
+    body = ask(client).json()
+    assert body["cached"] is False and len(ai.calls) == 1
+    assert [s["text"] for s in body["answer_segments"] if s["highlight"]] == ["Arsenal", "2–1"]
+    rows = db.tables["ai_answers"]
+    assert len(rows) == 1 and rows[0]["answer"].startswith("[[Arsenal]]")  # the old row was replaced

@@ -54,11 +54,19 @@ def clip_words(answer: str, limit: int) -> str:
 
 # -- highlights ------------------------------------------------------------------------
 # The AI marks the key phrases of an answer like [[this]]. The marked text is what gets
-# saved; every check runs on plain_text(). Markers that break any rule are all dropped
-# (the answer is shown plain), never the answer itself.
+# saved; every check runs on plain_text(). Only broken markers (unbalanced or nested) drop
+# all highlighting; otherwise the rules below trim highlights, never the answer itself.
 
 _MARKED = re.compile(r"\[\[([^\[\]]+)\]\]")
 MAX_HIGHLIGHTS, MAX_HIGHLIGHT_WORDS, MAX_HIGHLIGHT_SHARE = 3, 8, 0.4
+
+# The prompt rule, shared by Ask the match and Ask about the club.
+HIGHLIGHT_RULE = (
+    "- Highlight key phrases by wrapping them in double square brackets, like [[this]]. "
+    "First, always highlight the direct answer to the question (the key number, name, date, score or title). "
+    "Then highlight at most 2 other key facts. Each highlight is a short phrase of at most 8 words, "
+    "in the answer's language; never wrap a whole sentence or the whole answer.\n"
+)
 
 
 def plain_text(answer: str) -> str:
@@ -66,22 +74,30 @@ def plain_text(answer: str) -> str:
 
 
 def answer_segments(answer: str) -> list[dict[str, Any]]:
-    """[{text, highlight}] for the frontend; one plain segment unless the markers are well-formed:
-    balanced, not nested, at most 3, each at most 8 words, together at most 40% of the answer."""
+    """[{text, highlight}] for the frontend. Unbalanced or nested markers: one plain segment.
+    Otherwise a phrase over 8 words isn't highlighted, only the first 3 phrases are, and the
+    last ones are dropped until the highlights cover at most 40% of the answer."""
     plain = plain_text(answer)
     parts = _MARKED.split(answer)  # odd positions are the marked phrases
-    marked, rest = parts[1::2], "".join(parts[0::2])
-    ok = (
-        bool(marked)
-        and "[[" not in rest
-        and "]]" not in rest
-        and len(marked) <= MAX_HIGHLIGHTS
-        and all(m.strip() and len(m.split()) <= MAX_HIGHLIGHT_WORDS for m in marked)
-        and sum(len(m) for m in marked) <= MAX_HIGHLIGHT_SHARE * len(plain)
-    )
-    if not ok:
+    rest = "".join(parts[0::2])
+    if "[[" in rest or "]]" in rest:
         return [{"text": plain, "highlight": False}]
-    return [{"text": part, "highlight": i % 2 == 1} for i, part in enumerate(parts) if part]
+
+    marked = [i for i in range(1, len(parts), 2) if parts[i].strip() and len(parts[i].split()) <= MAX_HIGHLIGHT_WORDS]
+    keep = marked[:MAX_HIGHLIGHTS]
+    while keep and sum(len(parts[i]) for i in keep) > MAX_HIGHLIGHT_SHARE * len(plain):
+        keep.pop()
+
+    segments: list[dict[str, Any]] = []
+    for i, part in enumerate(parts):
+        highlight = i in keep
+        if not part:
+            continue
+        if segments and not highlight and not segments[-1]["highlight"]:
+            segments[-1]["text"] += part  # a dropped highlight joins the plain text around it
+        else:
+            segments.append({"text": part, "highlight": highlight})
+    return segments or [{"text": plain, "highlight": False}]
 
 
 # -- numbers ---------------------------------------------------------------------------

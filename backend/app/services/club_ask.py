@@ -22,6 +22,7 @@ from app.database import supabase
 from app.services import club_wiki
 from app.services.ai import AIProvider
 from app.services.answer_check import (
+    HIGHLIGHT_RULE,
     answer_segments,
     clip_words,
     invented_numbers,
@@ -93,7 +94,8 @@ PRESENT = re.compile(
     re.IGNORECASE,
 )
 
-SYSTEM_PROMPT = """You answer questions about one football club's history for fans, using only extracts ("chunks") from the club's English Wikipedia article and a few facts about the current season.
+SYSTEM_PROMPT = (
+    """You answer questions about one football club's history for fans, using only extracts ("chunks") from the club's English Wikipedia article and a few facts about the current season.
 
 Rules:
 - Use ONLY the chunks and facts given. Never use outside knowledge, and never guess.
@@ -104,9 +106,11 @@ Rules:
 - If a full answer would need a long list (every player, all matches, all seasons), set "answerable" to false and "missing" to "too_broad".
 - Otherwise set "missing" to "none".
 - Write at most 80 words, in {language}. Keep names as they appear in the chunks (in Bangla, names may be written in Bangla script).
-- Wrap the 1 to 3 most important short phrases (the direct answer, key names, dates or scores; at most 8 words each) in double square brackets, like [[Lionel Messi]]. Never wrap the whole answer or a whole sentence. Do this in Bangla too.
-- "evidence" lists the ids of the chunks and facts you used (exact ids from the list).
+"""
+    + HIGHLIGHT_RULE
+    + """- "evidence" lists the ids of the chunks and facts you used (exact ids from the list).
 - Reply with one JSON object only: {{"answer": string, "answerable": boolean, "evidence": [string], "missing": string}}."""
+)
 
 
 class Unsupported(Exception):

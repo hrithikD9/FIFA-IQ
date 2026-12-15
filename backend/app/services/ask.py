@@ -20,7 +20,16 @@ from starlette.concurrency import run_in_threadpool
 from app.database import supabase
 from app.services import match_facts
 from app.services.ai import AIProvider
-from app.services.answer_check import BANGLA_DIGITS, answer_segments, clip_words, known_evidence, load_reply, plain_text, question_hash
+from app.services.answer_check import (
+    BANGLA_DIGITS,
+    HIGHLIGHT_RULE,
+    answer_segments,
+    clip_words,
+    known_evidence,
+    load_reply,
+    plain_text,
+    question_hash,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +71,8 @@ UNKNOWN_STATS = re.compile(
 )
 SCORE = re.compile(r"(?<!\d)(?<!\d\.)(\d{1,2})\s*[-–—:]\s*(\d{1,2})(?!\.?\d)")
 
-SYSTEM_PROMPT = """You answer questions about one finished football match for fans.
+SYSTEM_PROMPT = (
+    """You answer questions about one finished football match for fans.
 
 Rules:
 - Use ONLY the facts in the "facts" list. Never use outside knowledge, and never guess.
@@ -72,9 +82,11 @@ Rules:
 - There is no possession, shots, xG or other match statistics. Never mention or estimate them, not even to say they are missing. If the question is about them, set "answerable" to false.
 - "missing" says what is missing when "answerable" is false: "ratings" (player ratings, man of the match, awards), "stats" (possession, shots, xG, passes or other statistics), "venue" (no venue fact), "referee" (no referee fact), "detail" (another match detail such as attendance or weather), "other" (anything else). Use "none" when "answerable" is true.
 - Write at most 90 words, in {language}. Keep player and team names as they appear in the facts.
-- Wrap the 1 to 3 most important short phrases (the direct answer, key names, dates or scores; at most 8 words each) in double square brackets, like [[Lionel Messi]]. Never wrap the whole answer or a whole sentence. Do this in Bangla too.
-- "evidence" lists the ids of the facts you used (exact ids from the list).
+"""
+    + HIGHLIGHT_RULE
+    + """- "evidence" lists the ids of the facts you used (exact ids from the list).
 - Reply with one JSON object only: {{"answer": string, "answerable": boolean, "evidence": [string], "missing": string}}."""
+)
 
 
 def build_prompt(facts: list[dict[str, str]], question: str, lang: str) -> str:
