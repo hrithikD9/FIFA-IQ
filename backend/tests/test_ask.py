@@ -245,6 +245,38 @@ def test_changed_facts_are_a_cache_miss(setup, db):
     assert len(ai.calls) == 2 and len(db.tables["ai_answers"]) == 1
 
 
+def test_a_changed_prompt_is_a_cache_miss(setup, db, monkeypatch):
+    ai = FakeAI(reply("Arsenal won 2–1.", evidence=["score"]))
+    client = setup(ai)
+    ask(client)
+    monkeypatch.setattr(ask_service, "SYSTEM_PROMPT", ask_service.SYSTEM_PROMPT + "\n- A new rule.")
+    assert ask(client).json()["cached"] is False  # an old (e.g. wrongly unanswerable) answer isn't reused
+    assert len(ai.calls) == 2 and len(db.tables["ai_answers"]) == 1
+
+
+def test_a_fair_result_question_is_answered_from_the_facts(setup, db):
+    db.tables["league_model_picks"] = [
+        {"external_match_id": 77, "model": "club-elo-1", "win_prob_home": 0.52, "draw_prob": 0.25, "win_prob_away": 0.23}
+    ]
+    answer = (
+        "On these facts it looks a fair result: the model made Arsenal favourites (52% to 23%), "
+        "Saka scored at 14' and Arsenal won 2–1."
+    )
+    ai = FakeAI(reply(answer, evidence=["model", "goal-1", "score"]))
+    body = ask(setup(ai), "Was it a fair result?").json()
+    assert body["answerable"] is True and body["answer"] == answer
+    assert [e["id"] for e in body["evidence"]] == ["model", "goal-1", "score"]
+    system = ai.calls[0][0]
+    assert "fair or deserved result" in system and "pre-match probabilities" in system
+    assert "Never mention or estimate them, not even to say they are missing" in system
+
+
+def test_a_judgement_that_mentions_shots_is_still_blocked(setup):
+    ai = FakeAI(reply("Fair: Arsenal won 2–1 and had more shots.", evidence=["score"]))
+    body = ask(setup(ai), "Was it a fair result?").json()
+    assert body["answerable"] is False and body["answer"] == ask_service.NOT_IN_DATA["en"]
+
+
 def test_cache_is_per_language(setup):
     ai = FakeAI(reply("আর্সেনাল ২–১ গোলে জিতেছে।", evidence=["score"]))
     client = setup(ai)
@@ -473,6 +505,46 @@ def test_gemini_never_falls_back_when_refused(status):
     with pytest.raises(AIRefused):
         asyncio.run(gemini(transport).generate_json("S", "P"))
     assert [c[0] for c in calls] == ["gemini-3.8-flash"]
+
+
+def gemini_error(status, message):
+    return (status, {"error": {"code": status, "status": "X", "message": message}})
+
+
+@pytest.mark.parametrize(
+    "status, message",
+    [
+        (404, "models/gemini-2.5-flash-lite is no longer available to new users."),
+        (404, "models/gemini-9-flash is not found for API version v1beta, or is not supported for generateContent."),
+        (400, "Thinking level MINIMAL is not supported for this model."),
+        (400, "Invalid JSON payload received. Unknown name \"thinkingLevel\" at 'generation_config.thinking_config'."),
+        (400, "Budget 0 is invalid. This model only works in thinking mode."),
+    ],
+)
+def test_gemini_falls_back_when_the_model_is_gone_or_rejects_a_setting(status, message, caplog):
+    calls, transport = fake_gemini({"gemini-3.8-flash": gemini_error(status, message)})
+    provider = gemini(transport)
+    with caplog.at_level("INFO", logger="app.services.ai.gemini"):
+        asyncio.run(provider.generate_json("S", "P"))
+    assert [c[0] for c in calls] == ["gemini-3.8-flash", "gemini-3.5-flash"] and provider.model == "gemini-3.5-flash"
+    assert f"HTTP {status}" in caplog.text and "answered by gemini-3.5-flash" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "status, message",
+    [
+        (400, "API key not valid. Please pass a valid API key."),
+        (400, "User location is not supported for the API use."),
+        (401, "models/gemini-3.8-flash is no longer available"),  # only 404 counts as "model gone"
+        (403, "Permission denied on resource project; thinking"),  # 403 never falls back
+        (404, "Requested entity was not found."),
+    ],
+)
+def test_gemini_does_not_fall_back_on_other_refusals(status, message):
+    calls, transport = fake_gemini({"gemini-3.8-flash": gemini_error(status, message)})
+    with pytest.raises(AIRefused):
+        asyncio.run(gemini(transport).generate_json("S", "P"))
+    assert len(calls) == 1
 
 
 def test_gemini_does_not_fall_back_on_other_server_errors():

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from typing import Any
 
@@ -38,9 +39,29 @@ def thinking_config(model: str) -> dict[str, Any] | None:
     return {"thinkingLevel": "minimal"}
 
 
+# A 400 that names a generation setting: this model won't take our request, another may.
+_UNSUPPORTED_SETTING = re.compile(r"thinking|budget|generation_?config|response_?schema|response_?mime|max_?output_?tokens|temperature", re.I)
+
+
+def _model_gone(message: str) -> bool:
+    """A 404 saying this model is closed to the key or doesn't exist (not any other 404)."""
+    text = message.lower()
+    return "no longer available" in text or ("not found" in text and "model" in text)
+
+
 def _try_next_model(exc: AIError) -> bool:
-    """Busy, over quota or too slow: another model may answer. Never for 400/401/403/404."""
-    return isinstance(exc, (AIQuota, AITimeout)) or (type(exc) is AIUnavailable and exc.http_status == 503)
+    """Another model may answer when this one is busy (503), over quota (429), too slow, gone for
+    this key (404 naming the model) or rejects a generation setting (400 naming it). Never on
+    401/403, an invalid key or any other 400/404."""
+    if isinstance(exc, (AIQuota, AITimeout)):
+        return True
+    if exc.http_status == 503:
+        return type(exc) is AIUnavailable
+    if exc.http_status == 404:
+        return _model_gone(exc.provider_message)
+    if exc.http_status == 400:
+        return bool(_UNSUPPORTED_SETTING.search(exc.provider_message))
+    return False
 
 
 class GeminiProvider:

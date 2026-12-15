@@ -15,6 +15,7 @@ class AIError(Exception):
     code = "unavailable"
     public_message = "The AI assistant is unavailable right now. Please try again later."
     http_status: int | None = None  # the provider's HTTP status, when there was one
+    provider_message = ""  # the provider's own error message (redacted), for deciding on a fallback
 
 
 class AIUnavailable(AIError):
@@ -67,21 +68,22 @@ def make_client(transport: httpx.AsyncBaseTransport | None = None, timeout: floa
 _KEY_LIKE = re.compile(r"AIza[0-9A-Za-z_-]{10,}|sk-ant-[0-9A-Za-z_-]+")
 
 
-def provider_error(resp: httpx.Response, secrets: list[str]) -> str:
-    """The provider's own error code and message (Gemini or Anthropic shape), redacted and shortened."""
+def provider_error(resp: httpx.Response, secrets: list[str]) -> tuple[str, str]:
+    """(summary for the log, message): the provider's own error code and message
+    (Gemini or Anthropic shape), redacted and shortened."""
     try:
         error = resp.json().get("error")
     except (ValueError, AttributeError):
         error = None
     if not isinstance(error, dict):
-        return "no error details"
+        return "no error details", ""
     code = str(error.get("status") or error.get("type") or error.get("code") or "?")
     message = " ".join(str(error.get("message") or "").split())
     for secret in secrets:
         if len(secret) >= 8:
             message = message.replace(secret, "[redacted]")
-    message = _KEY_LIKE.sub("[redacted]", message)
-    return f"{code}: {message[:300]}"
+    message = _KEY_LIKE.sub("[redacted]", message)[:300]
+    return f"{code}: {message}", message
 
 
 async def post_json(
@@ -105,7 +107,8 @@ async def post_json(
     except httpx.HTTPError as exc:
         raise AIUnavailable(f"{where}: request failed ({type(exc).__name__})") from None
     if resp.status_code >= 400:
-        detail = f"{where}: HTTP {resp.status_code} {provider_error(resp, list(headers.values()))}"
+        summary, message = provider_error(resp, list(headers.values()))
+        detail = f"{where}: HTTP {resp.status_code} {summary}"
         if resp.status_code == 429:
             error: AIError = AIQuota(detail)
         elif resp.status_code in (400, 401, 403, 404):
@@ -113,6 +116,7 @@ async def post_json(
         else:
             error = AIUnavailable(detail)
         error.http_status = resp.status_code
+        error.provider_message = message
         raise error
     try:
         return resp.json()
