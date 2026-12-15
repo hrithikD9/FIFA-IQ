@@ -1,0 +1,190 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import AdminDashboard from './AdminDashboard'
+
+const api = vi.hoisted(() => ({
+    fetchAdminOverview: vi.fn(),
+    fetchAdminUsers: vi.fn(),
+    fetchApiUsage: vi.fn(),
+    fetchAdminJobs: vi.fn(),
+    fetchAdminLeague: vi.fn(),
+    fetchModelCheck: vi.fn(),
+    fetchModelSummary: vi.fn(),
+}))
+vi.mock('../services/dashboardApi', () => ({
+    fetchAdminOverview: api.fetchAdminOverview,
+    fetchAdminUsers: api.fetchAdminUsers,
+    fetchApiUsage: api.fetchApiUsage,
+    fetchAdminJobs: api.fetchAdminJobs,
+    fetchAdminLeague: api.fetchAdminLeague,
+}))
+vi.mock('../services/predictionApi', () => ({ fetchModelCheck: api.fetchModelCheck }))
+vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary }))
+
+const OVERVIEW = {
+    users: { total: 30, new_7d: 2, active_7d: 5, admins: 1 },
+    predictions: {
+        total: 1234,
+        last_7d: 40,
+        predictors_7d: 6,
+        daily: [
+            { date: '2026-12-12', count: 3 },
+            { date: '2026-12-13', count: 5 },
+        ],
+    },
+    recent_predictions: [],
+}
+
+// 30 users: user 0 is the newest account, user 29 the oldest; user 7 has the most predictions.
+const USERS = Array.from({ length: 30 }, (_, i) => ({
+    id: `u${i}`,
+    email: `fan${i}@x.io`,
+    full_name: i === 3 ? 'Zara Ahmed' : `Fan ${i}`,
+    avatar_url: null,
+    is_admin: i === 0,
+    provider: i % 2 ? 'google' : 'email',
+    created_at: new Date(Date.UTC(2026, 10, 30 - i)).toISOString(),
+    last_sign_in_at: i === 5 ? null : '2026-12-13T08:15:00Z',
+    prediction_count: i === 7 ? 1500 : i,
+}))
+
+const JOBS = {
+    jobs: [
+        { name: 'warmup', label: 'Cache warm-up', enabled: true, state: 'degraded', at: '2026-12-14T03:30:00Z', detail: '3 of 12 steps skipped (rate limit)' },
+        { name: 'notifier', label: 'Notifier', enabled: true, state: 'ok', at: '2026-12-14T03:35:00Z', detail: '2 event(s), 4 notification(s) sent' },
+        { name: 'league_refresh', label: 'League refresh', enabled: true, state: 'failed', at: '2026-12-14T03:35:00Z', detail: 'Model picks or grading failed (RuntimeError)' },
+    ],
+}
+
+const LEAGUE = {
+    season_start: '2026-08-01',
+    round_start: '2026-12-14',
+    players: 12,
+    picks_this_round: 31,
+    fans: { points: 40, graded: 30, per_pick: 1.33 },
+    model: { points: 70, graded: 30, per_pick: 2.33 },
+}
+
+const MODEL_CHECK = {
+    model: { name: 'FIFA-IQ DL', version: 'dl-1', kind: 'dl' },
+    summary: { accuracy: 0.55, brier: 0.58, uniform_brier: 0.667 },
+    coverage: { evaluated: 104, finished: 104 },
+    competition: { name: '2026 FIFA World Cup' },
+}
+
+const renderPage = () =>
+    render(
+        <MemoryRouter>
+            <AdminDashboard />
+        </MemoryRouter>,
+    )
+
+const panel = (name) => screen.getByRole('region', { name })
+
+beforeEach(() => {
+    api.fetchAdminOverview.mockResolvedValue(OVERVIEW)
+    api.fetchAdminUsers.mockResolvedValue({ users: USERS, total: USERS.length })
+    api.fetchApiUsage.mockResolvedValue({ window_hours: 24, providers: [], recent_errors: [] })
+    api.fetchAdminJobs.mockResolvedValue(JOBS)
+    api.fetchAdminLeague.mockResolvedValue(LEAGUE)
+    api.fetchModelCheck.mockResolvedValue(MODEL_CHECK)
+    api.fetchModelSummary.mockResolvedValue({ data_up_to: '2026-12-02', evaluation: { dataset_matches: 49215 } })
+})
+
+describe('Admin dashboard', () => {
+    it('shows each job state as a word, with the local time and exact UTC on hover', async () => {
+        renderPage()
+        const jobs = panel('Background jobs')
+        expect(await within(jobs).findByText('Degraded')).toBeTruthy()
+        expect(within(jobs).getByText('OK')).toBeTruthy()
+        expect(within(jobs).getByText('Failed')).toBeTruthy()
+        expect(within(jobs).getByText('3 of 12 steps skipped (rate limit)')).toBeTruthy()
+        const time = within(jobs).getAllByText((_, el) => el?.tagName === 'TIME')[0]
+        expect(time.getAttribute('dateTime')).toBe('2026-12-14T03:30:00.000Z')
+        expect(time.getAttribute('title')).toBe('2026-12-14 03:30:00 UTC')
+    })
+
+    it('compares fans and the model in the league panel', async () => {
+        renderPage()
+        const league = panel('Fan vs AI League')
+        expect(await within(league).findByText('2.33')).toBeTruthy()
+        expect(within(league).getByText('1.33')).toBeTruthy()
+        expect(within(league).getByText('12')).toBeTruthy()
+        expect(within(league).getByText('31')).toBeTruthy()
+        expect(within(league).getByText('70 points from 30 graded picks')).toBeTruthy()
+    })
+
+    it("says how fresh the model's data is", async () => {
+        renderPage()
+        const model = panel('Prediction model')
+        expect(await within(model).findByText(/^Model data up to .*2026$/)).toBeTruthy()
+        expect(within(model).getByText('49,215 international matches')).toBeTruthy()
+    })
+
+    it('pages users 25 at a time', async () => {
+        renderPage()
+        const users = panel('Users')
+        expect(await within(users).findByText('Showing 1–25 of 30')).toBeTruthy()
+        expect(within(users).getAllByRole('row')).toHaveLength(26) // header + 25
+        fireEvent.click(within(users).getByRole('button', { name: /Next/ }))
+        expect(within(users).getByText('Showing 26–30 of 30')).toBeTruthy()
+        expect(within(users).getByText('fan29@x.io')).toBeTruthy()
+        expect(within(users).getByRole('button', { name: /Next/ }).disabled).toBe(true)
+    })
+
+    it('searches users and goes back to the first page', async () => {
+        renderPage()
+        const users = panel('Users')
+        await within(users).findByText('Showing 1–25 of 30')
+        fireEvent.click(within(users).getByRole('button', { name: /Next/ }))
+        fireEvent.change(within(users).getByPlaceholderText('Search name or email'), { target: { value: 'zara' } })
+        expect(within(users).getByText('Showing 1–1 of 1')).toBeTruthy()
+        expect(within(users).getByText('Zara Ahmed')).toBeTruthy()
+        fireEvent.change(within(users).getByPlaceholderText('Search name or email'), { target: { value: 'nobody' } })
+        expect(within(users).getByText('No users match “nobody”')).toBeTruthy()
+    })
+
+    it('sorts by a column and says so on the header', async () => {
+        renderPage()
+        const users = panel('Users')
+        await within(users).findByText('Showing 1–25 of 30')
+        const header = within(users).getByRole('columnheader', { name: /Predictions/ })
+        expect(header.getAttribute('aria-sort')).toBe('none')
+        expect(header.getAttribute('scope')).toBe('col')
+        fireEvent.click(within(header).getByRole('button'))
+        expect(header.getAttribute('aria-sort')).toBe('descending')
+        const firstRow = within(users).getAllByRole('row')[1]
+        expect(within(firstRow).getByText('fan7@x.io')).toBeTruthy()
+        expect(within(firstRow).getByText('1,500')).toBeTruthy()
+        expect(within(firstRow).getByText('Google')).toBeTruthy()
+    })
+
+    it('shows a retry on a failed panel and recovers', async () => {
+        api.fetchAdminJobs.mockRejectedValueOnce(new Error('Job status is unavailable. Run backend/supabase_notifications.sql in Supabase.'))
+        renderPage()
+        const jobs = panel('Background jobs')
+        expect(await within(jobs).findByText("Couldn't load job status")).toBeTruthy()
+        expect(within(jobs).getByText(/supabase_notifications\.sql/)).toBeTruthy()
+        fireEvent.click(within(jobs).getByRole('button', { name: /Try again/ }))
+        expect(await within(jobs).findByText('Degraded')).toBeTruthy()
+    })
+
+    it('shows empty states', async () => {
+        api.fetchAdminLeague.mockResolvedValue({ ...LEAGUE, players: 0, picks_this_round: 0, model: { points: 0, graded: 0, per_pick: null } })
+        renderPage()
+        expect(await within(panel('Fan vs AI League')).findByText('No league picks this season yet')).toBeTruthy()
+        expect(await within(panel('Latest predictions')).findByText('No predictions saved yet')).toBeTruthy()
+        expect(await within(panel('API monitoring')).findByText('No provider requests in the last 24 hours')).toBeTruthy()
+    })
+
+    it('gives the chart a text alternative', async () => {
+        renderPage()
+        const chart = panel('Predictions per day')
+        const table = await within(chart).findByRole('table')
+        expect(within(table).getByText('Daily prediction counts')).toBeTruthy()
+        expect(within(table).getAllByRole('columnheader').map((th) => th.getAttribute('scope'))).toEqual(['col', 'col'])
+    })
+})

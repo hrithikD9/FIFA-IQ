@@ -16,6 +16,7 @@ from app.services.notifier import (
     match_events,
     national_team_names,
     prediction_events,
+    run_status,
     scorer_events,
     standings_events,
 )
@@ -326,3 +327,50 @@ def test_missing_tables_give_setup_hint(db):
     db.fail = 'relation "public.notifications" does not exist'
     resp = client_for().get("/api/v1/notifications/")
     assert resp.status_code == 503 and "supabase_notifications.sql" in resp.json()["detail"]
+
+
+# -- job status for the admin dashboard ---------------------------------------------
+
+
+def job(job_db, name):
+    return next(r["value"] for r in job_db.tables["notifier_state"] if r["key"] == f"job:{name}")
+
+
+def test_clean_run_is_ok_and_records_the_league_step(db, job_status_db):
+    notifier = Notifier(FakeService([]), spacing_seconds=0)
+    stats = asyncio.run(notifier.run_once(NOW))
+    assert notifier.issues == []
+    assert run_status(stats, notifier.issues) == ("ok", "0 event(s), 0 notification(s) sent")
+    assert job(job_status_db, "league_refresh")["state"] == "ok"
+
+
+def test_skipped_steps_make_the_run_degraded(db, job_status_db):
+    class NoMatches(FakeService):
+        async def matches(self, *_):
+            raise ProviderRateLimited("busy")
+
+    db.tables["follows"] = [{"id": 1, "user_id": "fan", "entity_type": "club", "entity_id": 81, "name": "FC Barcelona", "crest": None}]
+    notifier = Notifier(NoMatches([], standings={"PD": {"standings": []}}), spacing_seconds=0)
+    stats = asyncio.run(notifier.run_once(NOW))
+    state, detail = run_status(stats, notifier.issues)
+    assert state == "degraded"
+    assert detail.startswith(f"{len(notifier.issues)} step(s) skipped: matches unavailable (rate limit); ")
+    assert "PD standings" not in detail and detail.endswith("more")
+
+
+def test_failed_league_step_is_recorded_as_failed(db, job_status_db, monkeypatch):
+    def broken(*_):
+        raise RuntimeError("relation public.league_model_picks does not exist")
+
+    monkeypatch.setattr(league, "ensure_model_picks", broken)
+    notifier = Notifier(FakeService([]), spacing_seconds=0)
+    asyncio.run(notifier.run_once(NOW))
+    assert job(job_status_db, "league_refresh") == {
+        "at": NOW.isoformat(), "state": "failed", "detail": "Model picks or grading failed (RuntimeError)",
+    }  # fmt: skip
+    assert run_status({"events": 0, "rows": 0}, notifier.issues)[0] == "degraded"
+
+
+def test_job_status_never_breaks_a_run(db, job_status_db):
+    job_status_db.fail = "relation public.notifier_state does not exist"
+    asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))  # no exception

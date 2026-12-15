@@ -25,7 +25,7 @@ from app.services.football import get_football_service  # noqa: E402
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    result = asyncio.run(league.refresh_now(get_football_service(), datetime.now(timezone.utc)))
+    result = asyncio.run(league.refresh_and_record(get_football_service(), datetime.now(timezone.utc)))
     print(f"Club Elo built from {result['club_elo_matches']:,} matches; model picks for {result['model_picks']} fixtures.")
     print(
         "Note: this updated the database only. A running server keeps its old club ratings until it is "

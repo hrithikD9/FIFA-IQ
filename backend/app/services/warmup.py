@@ -14,13 +14,17 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any, Awaitable, Callable
 
+from starlette.concurrency import run_in_threadpool
+
 from app.core.demo import demo_mode
+from app.services import jobs
 from app.services.football import FEATURED_TEAM_ID, FootballService
 from app.services.highlights import home_highlights
-from app.services.providers import ProviderError
+from app.services.providers import ProviderError, ProviderRateLimited
 
 logger = logging.getLogger(__name__)
 
@@ -46,20 +50,42 @@ def warmup_steps(svc: FootballService, today: date | None = None) -> list[tuple[
     return steps
 
 
-async def run_warmup_once(svc: FootballService, spacing_seconds: float) -> int:
-    """Run every warm-up step, pausing between them. Returns the number that failed."""
-    failures = 0
-    for name, step in warmup_steps(svc):
+@dataclass
+class WarmupResult:
+    total: int
+    reasons: list[str] = field(default_factory=list)  # one per step that didn't succeed
+
+    @property
+    def skipped(self) -> int:
+        return len(self.reasons)
+
+    def status(self) -> tuple[str, str]:
+        """(state, detail) for the admin dashboard."""
+        state = jobs.steps_state(self.total, self.skipped)
+        if not self.skipped:
+            return state, f"All {self.total} steps succeeded"
+        why = ", ".join(sorted(set(self.reasons)))
+        return state, f"{self.skipped} of {self.total} steps skipped ({why})"
+
+
+async def run_warmup_once(svc: FootballService, spacing_seconds: float) -> WarmupResult:
+    """Run every warm-up step, pausing between them."""
+    steps = warmup_steps(svc)
+    result = WarmupResult(total=len(steps))
+    for name, step in steps:
         try:
             await step()
+        except ProviderRateLimited:
+            result.reasons.append("rate limit")
+            logger.info("Warm-up step %r skipped: rate limited", name)
         except ProviderError as exc:
-            failures += 1
+            result.reasons.append("provider unavailable")
             logger.info("Warm-up step %r skipped: %s", name, type(exc).__name__)
         except Exception:  # never let the background task die
-            failures += 1
+            result.reasons.append("error")
             logger.exception("Warm-up step %r failed", name)
         await asyncio.sleep(spacing_seconds)
-    return failures
+    return result
 
 
 async def warmup_loop(svc: FootballService) -> None:
@@ -67,8 +93,14 @@ async def warmup_loop(svc: FootballService) -> None:
     spacing = float(os.getenv("FOOTBALL_WARMUP_SPACING_SECONDS", "8"))
     await asyncio.sleep(5)  # let the app finish starting
     while True:
-        failures = await run_warmup_once(svc, spacing)
-        logger.info("Football cache warm-up finished (%d step(s) skipped)", failures)
+        try:
+            result = await run_warmup_once(svc, spacing)
+            state, detail = result.status()
+        except Exception as exc:  # e.g. the step list itself failed
+            logger.warning("Football cache warm-up crashed: %s", exc)
+            state, detail = "failed", f"Run crashed ({type(exc).__name__})"
+        logger.info("Football cache warm-up finished: %s", detail)
+        await run_in_threadpool(jobs.record, jobs.WARMUP, state, detail)
         await asyncio.sleep(interval)
 
 

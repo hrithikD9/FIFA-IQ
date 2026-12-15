@@ -371,6 +371,8 @@ Leakage protection in `_as_of()`: for a fixture that already kicked off, the mod
 | GET | `/overview` | User KPIs (total, new 7 d, active 7 d, admins), prediction KPIs (total, 7 d, predictors 7 d, 14-day daily series), 10 latest predictions with team names and user email | yes |
 | GET | `/users` | All users (paged from Supabase Auth admin API) with role, provider, sign-in time and prediction count | yes |
 | GET | `/api-usage` | Per provider over 24 h: requests, errors, 429s, average latency, last request/error; 20 latest errors | yes |
+| GET | `/jobs` | Last run of the cache warm-up, notifier and league refresh: `ok` / `degraded` / `failed`, or `off` / `never`, with time and detail (from `notifier_state`, keys `job:<name>`) | yes |
+| GET | `/league` | Fan vs AI League this season: players, fan picks this week, points per graded pick for fans and the model | yes |
 | GET | `/teams` | Legacy teams table | no |
 | PUT | `/teams/{id}` | Update legacy team metrics (`extra="forbid"`) | no |
 | GET | `/telemetry` | Legacy counts | no |
@@ -739,6 +741,10 @@ The backend uses the service-role key and bypasses all of this; the policies onl
 
 **Known limitation:** the profile page warns about unsaved changes when switching sections or closing the tab, but not when following an in-app link to another page: the app uses `BrowserRouter`, which has no navigation blocker. Moving to a data router (`createBrowserRouter`) would allow it.
 
+### 8.3b Background job status (December 2026)
+
+The cache warm-up, the notifier and the league refresh each record their last run in `notifier_state` under `job:warmup`, `job:notifier` and `job:league_refresh` as `{at, state, detail}`, best-effort (a missing table never stops a job). **OK**: every step succeeded. **Degraded**: some steps were skipped or failed but at least one succeeded, e.g. "3 of 12 steps skipped (rate limit)". **Failed**: nothing succeeded, or the run crashed. The notifier is Degraded when any sub-step (matches, standings, scorers, the daily download, the league step) was skipped, and Failed only when the run crashed. The league refresh is recorded by the notifier's league step, by `POST /admin/league/refresh` and by `scripts/league_refresh.py`. The admin dashboard shows each state as a word with an icon; colour is never the only signal.
+
 ### 8.4 Seed data
 `supabase_schema.sql` seeds 6 national teams (with `https://example.com/logos/...` placeholder logos and baseline xG/possession values) and 2 matches; it deletes predictions with no `user_id`.
 
@@ -815,7 +821,7 @@ Other hooks: `useMyClub()` (favourite club, else featured club id from `/footbal
 | `api.js` | `authenticatedFetch(path, options)`: token, JSON headers, one refresh-and-retry on 401, `ApiError(message, status, body)` | Bearer |
 | `footballApi.js` | 13 `/football/*` functions | Bearer |
 | `predictionApi.js` | `fetchModel`, `computePrediction`, `savePrediction`, `fetchModelCheck` | Bearer |
-| `dashboardApi.js` | `/predictions/history`, `/admin/overview`, `/admin/users`, `/admin/api-usage` | Bearer |
+| `dashboardApi.js` | `/predictions/history`, `/admin/overview`, `/admin/users`, `/admin/api-usage`, `/admin/jobs`, `/admin/league` | Bearer |
 | `followsApi.js` | list / follow / unfollow | Bearer |
 | `notificationsApi.js` | list, read, delete, prefs get/put, test | Bearer |
 | `publicApi.js` | `/predictions/summary`, `/history/world-cups`, `/history/showcase`, `/history/on-this-day`, `/home/highlights` | none |
@@ -832,7 +838,7 @@ Other hooks: `useMyClub()` (favourite club, else featured club id from `/footbal
 | **Welcome** | Same wizard for Google sign-ups / older accounts (name → club → nation → players), saves with `updateUser` | `/teams/catalog`, squad |
 | **Forgot / Reset password** | Reset email; recovery session detection, strong-password rules | Supabase Auth |
 | **UserDashboard** | Stat tiles, prediction history with grade badges and probability split, featured/own club results and fixtures, upcoming matches (own league + CL + WC + EC) and recent results, national-team shortcut to predict, following card | `/predictions/history`, `/football/teams/{id}/matches`, `/football/matches` |
-| **AdminDashboard** | KPIs, 14-day prediction bars, external API health per provider, model health (model check), users table, recent predictions | `/admin/overview`, `/admin/users`, `/admin/api-usage`, `/predictions/model-check` |
+| **AdminDashboard** | KPIs, 14-day prediction bars, external API health per provider, Fan vs AI League, model health and "Model data up to" date, background jobs, users table (search, sort, 25 a page), recent predictions. Every panel has loading, empty and error-with-retry states; times are local with the exact UTC time on hover | `/admin/overview`, `/admin/users`, `/admin/api-usage`, `/admin/jobs`, `/admin/league`, `/predictions/model-check`, `/predictions/summary` |
 | **Fixtures** | Date strip, competition filter and search, cards grouped by competition (La Liga and CL first, own club first), league positions on cards, "Predict with AI" link for international fixtures | `/football/competitions`, `/football/matches`, `/football/competitions/{code}/standings` |
 | **LiveScores** | Live cards with minute, "nothing live" state with countdown to the next kick-off | `/football/matches/live`, `/football/matches` |
 | **Results** | Results over a window of days, own club's last 5 results | `/football/matches`, `/football/teams/{id}/matches` |

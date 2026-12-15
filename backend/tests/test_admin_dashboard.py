@@ -135,3 +135,82 @@ def test_counts_are_not_capped_at_one_api_page(monkeypatch):
         assert usage["requests_24h"] == 1500 and usage["avg_latency_ms"] == 100
     finally:
         app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------------------
+# Background jobs + Fan vs AI League
+# ---------------------------------------------------------------------------
+def test_jobs_endpoint_reports_each_state(admin_client, job_status_db, monkeypatch):
+    from app.services import jobs
+
+    monkeypatch.setattr(admin_router, "warmup_enabled", lambda: True)
+    monkeypatch.setattr(admin_router, "notifier_enabled", lambda: True)
+    jobs.record(jobs.WARMUP, "degraded", "3 of 12 steps skipped (rate limit)", NOW)
+    jobs.record(jobs.LEAGUE, "failed", "Manual refresh failed (rate limit)", NOW)
+    body = {j["name"]: j for j in admin_client.get("/api/v1/admin/jobs").json()["jobs"]}
+    assert body["warmup"] == {"name": "warmup", "label": "Cache warm-up", "enabled": True, "state": "degraded",
+                              "at": NOW.isoformat(), "detail": "3 of 12 steps skipped (rate limit)"}  # fmt: skip
+    assert body["league_refresh"]["state"] == "failed"
+    assert body["notifier"]["state"] == "never" and body["notifier"]["at"] is None
+
+
+def test_disabled_jobs_show_off(admin_client, job_status_db, monkeypatch):
+    from app.services import jobs
+
+    monkeypatch.setattr(admin_router, "warmup_enabled", lambda: False)
+    monkeypatch.setattr(admin_router, "notifier_enabled", lambda: False)
+    jobs.record(jobs.WARMUP, "ok", "All 12 steps succeeded", NOW)
+    states = {j["name"]: j["state"] for j in admin_client.get("/api/v1/admin/jobs").json()["jobs"]}
+    assert states == {"warmup": "off", "notifier": "off", "league_refresh": "off"}
+    # A manual league refresh still shows while the notifier is off.
+    jobs.record(jobs.LEAGUE, "ok", "Manual refresh", NOW)
+    states = {j["name"]: j["state"] for j in admin_client.get("/api/v1/admin/jobs").json()["jobs"]}
+    assert states["league_refresh"] == "ok"
+
+
+def test_jobs_endpoint_without_the_table_is_a_clear_503(admin_client, job_status_db):
+    job_status_db.fail = "relation public.notifier_state does not exist"
+    resp = admin_client.get("/api/v1/admin/jobs")
+    assert resp.status_code == 503 and "supabase_notifications.sql" in resp.text and "relation" not in resp.text
+
+
+def test_league_endpoint_compares_fans_and_model(monkeypatch):
+    from app.services import league
+
+    now = datetime.now(timezone.utc)
+    rnd = league.round_start(now)
+    db = fake_db()
+
+    def pick(i, uid, points, kickoff):
+        return {"id": i, "user_id": uid, "external_match_id": i, "points": points,
+                "graded_at": None if points is None else kickoff.isoformat(), "kickoff": kickoff.isoformat()}  # fmt: skip
+
+    db.tables["league_picks"] = [
+        pick(1, "u2", 3, rnd - timedelta(days=2)),
+        pick(2, "u2", 0, rnd - timedelta(days=1)),
+        pick(3, "u3", 1, rnd - timedelta(days=1)),
+        pick(4, "u3", None, rnd + timedelta(days=1)),  # this round, not graded yet
+        pick(5, "u2", None, rnd + timedelta(days=8)),  # next round
+    ]
+    db.tables["league_model_picks"] = [pick(i, None, p, rnd - timedelta(days=1)) for i, p in ((1, 1), (2, 3), (3, 3))]
+    monkeypatch.setattr(admin_router, "supabase", db)
+    app.dependency_overrides[get_current_user] = lambda: {"id": "u1", "app_metadata": {"role": "admin"}}
+    try:
+        body = TestClient(app).get("/api/v1/admin/league").json()
+    finally:
+        app.dependency_overrides.clear()
+    assert body["players"] == 2 and body["picks_this_round"] == 1
+    assert body["fans"] == {"points": 4, "graded": 3, "per_pick": 1.33}
+    assert body["model"] == {"points": 7, "graded": 3, "per_pick": 2.33}
+    assert body["round_start"] == rnd.date().isoformat()
+
+
+def test_new_admin_endpoints_reject_non_admins(monkeypatch):
+    monkeypatch.setattr(admin_router, "supabase", fake_db())
+    app.dependency_overrides[get_current_user] = lambda: {"id": "u2", "app_metadata": {}}
+    try:
+        client = TestClient(app)
+        assert client.get("/api/v1/admin/jobs").status_code == 403
+        assert client.get("/api/v1/admin/league").status_code == 403
+    finally:
+        app.dependency_overrides.clear()

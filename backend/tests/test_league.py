@@ -285,7 +285,7 @@ def test_late_grading_skips_matches_that_have_not_finished(db, monkeypatch):
     assert db.tables["league_picks"][0]["points"] is None
 
 
-def test_admin_refresh_builds_club_elo_and_records_model_picks(db, monkeypatch):
+def test_admin_refresh_builds_club_elo_and_records_model_picks(db, job_status_db, monkeypatch):
     monkeypatch.setitem(league._club, "elo", None)
     monkeypatch.setitem(league._club, "built_at", None)
     svc = SeasonService()
@@ -298,6 +298,8 @@ def test_admin_refresh_builds_club_elo_and_records_model_picks(db, monkeypatch):
     assert resp.json()["model_picks"] == 1
     assert league.get_club_elo() is not None
     assert [r["external_match_id"] for r in db.tables["league_model_picks"]] == [1]
+    status = next(r["value"] for r in job_status_db.tables["notifier_state"] if r["key"] == "job:league_refresh")
+    assert status["state"] == "ok" and status["detail"].endswith("model picks for 1 fixtures")
     app.dependency_overrides[get_current_user] = lambda: {"id": "u1"}
     assert TestClient(app).post("/api/v1/admin/league/refresh").status_code == 403
 
@@ -366,3 +368,13 @@ def test_international_fixtures_use_the_deep_learning_model(monkeypatch):
     assert row["model"].startswith("dl-") and row["explanation"]
     assert abs(row["win_prob_home"] + row["draw_prob"] + row["win_prob_away"] - 1) < 1e-3
     assert league.model_pick({**match, "home_team": {"id": 1, "name": "Atlantis"}}) is None
+
+
+def test_failed_admin_refresh_is_recorded(db, job_status_db, monkeypatch):
+    monkeypatch.setitem(league._club, "built_at", None)
+    monkeypatch.setattr(admin_router, "get_football_service", lambda: SeasonService(fail=True))
+    monkeypatch.setattr(league, "REFRESH_SPACING_SECONDS", 0)
+    app.dependency_overrides[get_current_user] = lambda: {"id": "a1", "app_metadata": {"role": "admin"}}
+    assert TestClient(app).post("/api/v1/admin/league/refresh").status_code >= 400
+    status = next(r["value"] for r in job_status_db.tables["notifier_state"] if r["key"] == "job:league_refresh")
+    assert status["state"] == "failed" and status["detail"] == "Manual refresh failed (provider unavailable)"
