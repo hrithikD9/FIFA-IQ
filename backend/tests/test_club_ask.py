@@ -548,3 +548,40 @@ def test_wikipedia_requests_are_logged_and_identify_the_app():
 def test_tests_cannot_reach_the_real_wikipedia():
     with pytest.raises(AssertionError, match="real Wikipedia request"):
         run(WikipediaProvider().query({"titles": "FC Barcelona"}))
+
+
+# -- the demo pre-generation script ---------------------------------------------------
+
+
+def test_pregenerate_clubs_saves_then_skips_and_stops_on_quota(db, monkeypatch, capsys):
+    from scripts import ask_pregenerate as script
+
+    ai = FakeAI(reply("Secret answer text.", evidence=[], answerable=False, missing="not_in_article"))
+    wiki = FakeWiki()
+
+    async def nothing():
+        return None
+
+    monkeypatch.setattr(script, "get_football_service", lambda: FakeService())
+    monkeypatch.setattr(script, "get_wiki", lambda: wiki.provider())
+    monkeypatch.setattr(script, "get_provider", lambda: ai)
+    monkeypatch.setattr(script, "close_football_service", nothing)
+    monkeypatch.setattr(script, "close_wiki", nothing)
+
+    assert run(script.run([], ["en", "bn"], spacing=0, team_ids=[81])) == 0
+    assert len(db.tables["club_ai_answers"]) == 8 and len(ai.calls) == 8
+    assert db.tables["club_wiki_pages"][0]["title"] == "FC Barcelona"
+    assert run(script.run([], ["en"], spacing=0, team_ids=[81])) == 0
+    assert len(ai.calls) == 8  # nothing asked twice
+    out = capsys.readouterr().out
+    assert "team 81 [en]: 4 saved" in out and "team 81 [en]: 0 saved, 4 already saved, 0 failed" in out
+    assert "Secret answer" not in out and "isn't in the club's" not in out  # counts only
+
+    ai.error = AIQuota()
+    db.tables["club_ai_answers"].clear()
+    assert run(script.run([], ["en"], spacing=0, team_ids=[81])) == 1
+    assert "free quota is used up" in capsys.readouterr().out
+
+    monkeypatch.setattr(script, "get_wiki", lambda: FakeWiki(pages={}).provider())
+    assert run(script.run([], ["en"], spacing=0, team_ids=[999])) == 1
+    assert "team 999: not supported (no verified Wikipedia page), skipped" in capsys.readouterr().out
