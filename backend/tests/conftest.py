@@ -23,6 +23,7 @@ os.environ["AI_PROVIDER"] = "gemini"
 os.environ["GEMINI_API_KEY"] = "test-gemini-key"
 os.environ["ANTHROPIC_API_KEY"] = "test-anthropic-key"
 os.environ["GEMINI_MODEL"] = ""
+os.environ["GEMINI_FALLBACK_MODELS"] = ""
 os.environ["ANTHROPIC_MODEL"] = ""
 
 
@@ -57,9 +58,9 @@ def no_real_ai_calls(monkeypatch):
 
     real = base.make_client
 
-    def guarded(transport=None):
+    def guarded(transport=None, timeout=base.TIMEOUT_SECONDS):
         if transport is None:
             raise AssertionError("a test tried to make a real AI request")
-        return real(transport)
+        return real(transport, timeout)
 
     monkeypatch.setattr(base, "make_client", guarded)

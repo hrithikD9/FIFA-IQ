@@ -1,6 +1,7 @@
 """AI text providers behind one small interface, chosen by AI_PROVIDER.
 
-    gemini (default)  GEMINI_API_KEY, model GEMINI_MODEL (default gemini-2.5-flash)
+    gemini (default)  GEMINI_API_KEY, model GEMINI_MODEL (default gemini-2.5-flash),
+                      then GEMINI_FALLBACK_MODELS (comma-separated) when it is busy, over quota or slow
     anthropic         ANTHROPIC_API_KEY, model ANTHROPIC_MODEL (default claude-haiku-5-5)
 
 Keys are read from the backend environment only and sent in request headers,
@@ -38,4 +39,5 @@ def get_provider() -> AIProvider:
         raise AINotConfigured(f"unknown AI_PROVIDER {name!r}: use gemini or anthropic")
     from app.services.ai.gemini import GeminiProvider
 
-    return GeminiProvider(os.getenv("GEMINI_API_KEY", ""), os.getenv("GEMINI_MODEL") or None)
+    fallbacks = os.getenv("GEMINI_FALLBACK_MODELS", "").split(",")
+    return GeminiProvider(os.getenv("GEMINI_API_KEY", ""), os.getenv("GEMINI_MODEL") or None, fallbacks=fallbacks)

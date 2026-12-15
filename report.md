@@ -1092,7 +1092,7 @@ Interactive docs: `http://localhost:8000/docs` (FastAPI OpenAPI).
 | 7 | **Supabase PostgREST** | All table reads/writes | service-role key | | backend only |
 | 8 | **Static image hosts**: football-data.org crest images, `flagcdn.com`, `upload.wikimedia.org`, TheSportsDB image host | Crests, flags, photos shown in `<img>` (URLs come from provider payloads and `utils/flags.js`) | none | | browser |
 | 9 | **Google Fonts** | Inter, Space Grotesk, Noto Sans Bengali | none | | browser |
-| 10 | **Gemini API** (`generativelanguage.googleapis.com`), default; or **Anthropic API** (`api.anthropic.com`) | "Ask the match" answers | `x-goog-api-key` (`GEMINI_API_KEY`) or `x-api-key` (`ANTHROPIC_API_KEY`) | Free Gemini tier; 20 new answers an hour per user; answers cached; 25 s timeout | backend |
+| 10 | **Gemini API** (`generativelanguage.googleapis.com`), default; or **Anthropic API** (`api.anthropic.com`) | "Ask the match" answers | `x-goog-api-key` (`GEMINI_API_KEY`) or `x-api-key` (`ANTHROPIC_API_KEY`) | Free Gemini tier; 20 new answers an hour per user; answers cached; 12 s per attempt, Gemini fallback models within 28 s in all | backend |
 
 Provider endpoints the backend calls:
 
@@ -1394,7 +1394,8 @@ Responses that wrap data add `"meta": {"fetched_at": "...", "stale": false, "sou
 | `NOTIFIER_INTL_URL` | GitHub raw results.csv | Daily dataset URL |
 | `AI_PROVIDER` | `gemini` | "Ask the match" provider: `gemini` or `anthropic` |
 | `GEMINI_API_KEY` | unset | Gemini key (Google AI Studio); without it new questions get a friendly "unavailable" |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model (thinking off for 2.5 flash models, minimal for later flash models) |
+| `GEMINI_FALLBACK_MODELS` | unset | Comma-separated models tried once each, in order, when the main model returns 503 or 429 or times out (never on 400/401/403/404) |
 | `ANTHROPIC_API_KEY` | unset | Used when `AI_PROVIDER=anthropic` |
 | `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Anthropic model |
 

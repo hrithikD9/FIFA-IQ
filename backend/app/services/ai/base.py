@@ -5,7 +5,7 @@ from typing import Any, Protocol
 
 import httpx
 
-TIMEOUT_SECONDS = 25.0
+TIMEOUT_SECONDS = 12.0  # per attempt; Gemini's fallbacks also share a total deadline (see gemini.py)
 
 
 class AIError(Exception):
@@ -14,6 +14,7 @@ class AIError(Exception):
     status_code = 503
     code = "unavailable"
     public_message = "The AI assistant is unavailable right now. Please try again later."
+    http_status: int | None = None  # the provider's HTTP status, when there was one
 
 
 class AIUnavailable(AIError):
@@ -57,9 +58,9 @@ class AIProvider(Protocol):
         ...
 
 
-def make_client(transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:
+def make_client(transport: httpx.AsyncBaseTransport | None = None, timeout: float = TIMEOUT_SECONDS) -> httpx.AsyncClient:
     """Tests replace this (see tests/conftest.py), so no real AI request can leave a test run."""
-    return httpx.AsyncClient(timeout=TIMEOUT_SECONDS, transport=transport)
+    return httpx.AsyncClient(timeout=timeout, transport=transport)
 
 
 # Key-like strings, removed from provider messages before they are logged.
@@ -91,24 +92,28 @@ async def post_json(
     *,
     provider: str,
     model: str,
+    timeout: float = TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
     """POST and return the JSON body. Failures become AIError with a log-only diagnosis
     (provider, model, HTTP status, the provider's error code and message); never the key."""
     where = f"{provider} {model}"
     try:
-        async with make_client(transport) as client:
+        async with make_client(transport, timeout) as client:
             resp = await client.post(url, headers=headers, json=body)
     except httpx.TimeoutException:
-        raise AITimeout(f"{where}: no reply within {TIMEOUT_SECONDS:g} s") from None
+        raise AITimeout(f"{where}: no reply within {timeout:g} s") from None
     except httpx.HTTPError as exc:
         raise AIUnavailable(f"{where}: request failed ({type(exc).__name__})") from None
     if resp.status_code >= 400:
         detail = f"{where}: HTTP {resp.status_code} {provider_error(resp, list(headers.values()))}"
         if resp.status_code == 429:
-            raise AIQuota(detail)
-        if resp.status_code in (400, 401, 403, 404):
-            raise AIRefused(detail)  # bad key, model not available to this key, or a request it won't take
-        raise AIUnavailable(detail)
+            error: AIError = AIQuota(detail)
+        elif resp.status_code in (400, 401, 403, 404):
+            error = AIRefused(detail)  # bad key, model not available to this key, or a request it won't take
+        else:
+            error = AIUnavailable(detail)
+        error.http_status = resp.status_code
+        raise error
     try:
         return resp.json()
     except ValueError:

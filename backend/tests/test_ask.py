@@ -16,6 +16,7 @@ from app.services import ask as ask_service
 from app.services import match_facts
 from app.services.ai import AINotConfigured, AIQuota, AIRefused, AITimeout, AIUnavailable, get_provider
 from app.services.ai.anthropic import AnthropicProvider
+from app.services.ai import gemini as gemini_module
 from app.services.ai.gemini import GeminiProvider
 from tests.fake_supabase import FakeSupabase
 
@@ -422,6 +423,132 @@ def test_gemini_timeout_and_missing_key():
         asyncio.run(GeminiProvider("k", transport=transport).generate_json("S", "P"))
     with pytest.raises(AINotConfigured, match="GEMINI_API_KEY is not set"):
         asyncio.run(GeminiProvider("").generate_json("S", "P"))
+
+
+# -- Gemini fallback models (fake Gemini behind a MockTransport) ------------------------
+
+BUSY = (503, {"error": {"code": 503, "status": "UNAVAILABLE", "message": "The model is overloaded. Please try again later."}})
+QUOTA = (429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "Quota exceeded."}})
+SLOW = "timeout"
+
+
+def fake_gemini(behaviour):
+    """behaviour: model -> BUSY / QUOTA / SLOW / (status, body); models not listed answer.
+    Returns (calls, transport); calls lists (model, generationConfig, read timeout) per request."""
+    calls = []
+
+    def handler(request):
+        model = request.url.path.rsplit("/", 1)[-1].removesuffix(":generateContent")
+        calls.append((model, json.loads(request.content)["generationConfig"], request.extensions["timeout"]["read"]))
+        outcome = behaviour.get(model)
+        if outcome == SLOW:
+            raise httpx.ReadTimeout("slow", request=request)
+        if outcome:
+            return httpx.Response(outcome[0], json=outcome[1])
+        return httpx.Response(200, json=GEMINI_OK)
+
+    return calls, httpx.MockTransport(handler)
+
+
+def gemini(transport, fallbacks=("gemini-3.5-flash", "gemini-2.5-flash-lite")):
+    return GeminiProvider("k-12345678", "gemini-3.8-flash", transport=transport, fallbacks=list(fallbacks))
+
+
+@pytest.mark.parametrize("failure", [BUSY, QUOTA, SLOW], ids=["503", "429", "timeout"])
+def test_gemini_falls_back_when_the_main_model_is_busy(failure, caplog):
+    calls, transport = fake_gemini({"gemini-3.8-flash": failure})
+    provider = gemini(transport)
+    with caplog.at_level("INFO", logger="app.services.ai.gemini"):
+        text = asyncio.run(provider.generate_json("S", "P"))
+    assert json.loads(text)["answer"] == "Hi"
+    assert [c[0] for c in calls] == ["gemini-3.8-flash", "gemini-3.5-flash"]
+    assert provider.model == "gemini-3.5-flash"  # saved with the answer
+    assert "answered by gemini-3.5-flash (fallback)" in caplog.text
+    assert "gemini gemini-3.8-flash" in caplog.text and "k-12345678" not in caplog.text
+
+
+@pytest.mark.parametrize("status", [400, 401, 403, 404])
+def test_gemini_never_falls_back_when_refused(status):
+    calls, transport = fake_gemini({"gemini-3.8-flash": (status, {"error": {"status": "NO", "message": "no"}})})
+    with pytest.raises(AIRefused):
+        asyncio.run(gemini(transport).generate_json("S", "P"))
+    assert [c[0] for c in calls] == ["gemini-3.8-flash"]
+
+
+def test_gemini_does_not_fall_back_on_other_server_errors():
+    calls, transport = fake_gemini({"gemini-3.8-flash": (500, {"error": {"status": "INTERNAL", "message": "oops"}})})
+    with pytest.raises(AIUnavailable):
+        asyncio.run(gemini(transport).generate_json("S", "P"))
+    assert len(calls) == 1
+
+
+def test_gemini_tries_each_model_once_then_gives_the_last_error():
+    calls, transport = fake_gemini({"gemini-3.8-flash": BUSY, "gemini-3.5-flash": SLOW, "gemini-2.5-flash-lite": QUOTA})
+    with pytest.raises(AIQuota, match="gemini-2.5-flash-lite"):
+        asyncio.run(gemini(transport).generate_json("S", "P"))
+    assert [c[0] for c in calls] == ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite"]
+
+
+def test_gemini_without_fallbacks_makes_one_attempt():
+    calls, transport = fake_gemini({"gemini-3.8-flash": BUSY})
+    with pytest.raises(AIUnavailable, match="HTTP 503 UNAVAILABLE"):
+        asyncio.run(gemini(transport, fallbacks=()).generate_json("S", "P"))
+    assert len(calls) == 1
+
+
+def test_gemini_attempts_are_short_and_stop_before_30_seconds(monkeypatch):
+    clock = {"now": 1000.0}
+    monkeypatch.setattr(gemini_module.time, "monotonic", lambda: clock["now"])
+    calls = []
+
+    def handler(request):  # every attempt uses its full timeout
+        calls.append(request.extensions["timeout"]["read"])
+        clock["now"] += calls[-1]
+        raise httpx.ReadTimeout("slow", request=request)
+
+    with pytest.raises(AITimeout):
+        asyncio.run(gemini(httpx.MockTransport(handler), fallbacks=("a-flash", "b-flash", "c-flash")).generate_json("S", "P"))
+    assert calls == [12.0, 12.0, 4.0]  # the third gets what's left of 28 s; no time for the fourth
+    assert sum(calls) <= 28.0
+
+
+@pytest.mark.parametrize(
+    "model, thinking",
+    [
+        ("gemini-2.5-flash", {"thinkingBudget": 0}),
+        ("gemini-2.5-flash-lite", {"thinkingBudget": 0}),
+        ("gemini-3.5-flash", {"thinkingLevel": "minimal"}),
+        ("gemini-3.8-flash", {"thinkingLevel": "minimal"}),
+        ("gemini-3.1-flash-lite", {"thinkingLevel": "minimal"}),
+        ("gemini-flash-latest", {"thinkingLevel": "minimal"}),
+    ],
+)
+def test_thinking_is_off_or_minimal_for_flash_models(model, thinking):
+    calls, transport = fake_gemini({})
+    asyncio.run(GeminiProvider("k-12345678", model, transport=transport).generate_json("S", "P"))
+    assert calls[0][1]["thinkingConfig"] == thinking
+    assert calls[0][2] == 12.0
+
+
+def test_fallback_models_come_from_the_environment(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.8-flash")
+    monkeypatch.setenv("GEMINI_FALLBACK_MODELS", " gemini-3.5-flash, ,gemini-2.5-flash-lite,gemini-3.8-flash")
+    assert get_provider().models == ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite"]
+    monkeypatch.setenv("GEMINI_FALLBACK_MODELS", "")
+    assert get_provider().models == ["gemini-3.8-flash"]
+
+
+def test_the_answering_model_is_saved_with_the_answer(setup, db):
+    answer = json.dumps(reply("Arsenal won 2–1."), ensure_ascii=False)
+
+    def handler(request):
+        if "gemini-3.8-flash" in request.url.path:
+            return httpx.Response(BUSY[0], json=BUSY[1])
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": answer}]}}]})
+
+    resp = ask(setup(gemini(httpx.MockTransport(handler))))
+    assert resp.status_code == 200 and resp.json()["answerable"] is True
+    assert db.tables["ai_answers"][0]["model"] == "gemini-3.5-flash"
 
 
 def test_anthropic_request_and_reply():

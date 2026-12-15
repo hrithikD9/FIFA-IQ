@@ -1,13 +1,21 @@
 from __future__ import annotations
 
+import logging
+import time
 from typing import Any
 
 import httpx
 
-from app.services.ai.base import AIBadOutput, AINotConfigured, post_json
+from app.services.ai.base import AIBadOutput, AIError, AINotConfigured, AIQuota, AITimeout, AIUnavailable, post_json
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "gemini-2.5-flash"
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+ATTEMPT_SECONDS = 12.0  # one model's attempt
+TOTAL_SECONDS = 28.0  # all attempts together, so a question is answered (or fails) within 30 s
+MIN_ATTEMPT_SECONDS = 3.0  # don't start a fallback with less time than this left
 
 # Gemini's structured output: the reply must be this JSON object.
 ANSWER_SCHEMA = {
@@ -21,36 +29,82 @@ ANSWER_SCHEMA = {
 }
 
 
+def thinking_config(model: str) -> dict[str, Any] | None:
+    """Thinking off (2.5) or minimal (3.x and the -latest aliases) for flash models: short factual answers."""
+    if "flash" not in model:
+        return None
+    if model.startswith("gemini-2.5"):
+        return {"thinkingBudget": 0}
+    return {"thinkingLevel": "minimal"}
+
+
+def _try_next_model(exc: AIError) -> bool:
+    """Busy, over quota or too slow: another model may answer. Never for 400/401/403/404."""
+    return isinstance(exc, (AIQuota, AITimeout)) or (type(exc) is AIUnavailable and exc.http_status == 503)
+
+
 class GeminiProvider:
     name = "gemini"
 
-    def __init__(self, api_key: str, model: str | None = None, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        model: str | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+        fallbacks: list[str] | tuple[str, ...] = (),
+    ) -> None:
         self._key = api_key.strip()
-        self.model = model or DEFAULT_MODEL
+        self.model = model or DEFAULT_MODEL  # after a reply: the model that answered (saved with the answer)
+        self.models = list(dict.fromkeys([self.model, *(m.strip() for m in fallbacks if m.strip())]))
         self._transport = transport
 
     async def generate_json(self, system: str, prompt: str) -> str:
+        """Try the main model, then each fallback once, within TOTAL_SECONDS."""
         if not self._key:
             raise AINotConfigured("gemini: GEMINI_API_KEY is not set on the server")
+        start = time.monotonic()
+        last: AIError | None = None
+        for i, model in enumerate(self.models):
+            left = TOTAL_SECONDS - (time.monotonic() - start)
+            if last is not None and left < MIN_ATTEMPT_SECONDS:
+                logger.warning("Gemini: no time left for %s", ", ".join(self.models[i:]))
+                break
+            try:
+                text = await self._generate(model, system, prompt, min(ATTEMPT_SECONDS, left))
+            except AIError as exc:
+                if not _try_next_model(exc):
+                    raise
+                last = exc
+                more = i + 1 < len(self.models)
+                logger.warning("Gemini: %s%s", exc, "; trying the next model" if more else "; no more models")
+                continue
+            self.model = model
+            logger.info("Gemini: answered by %s%s", model, " (fallback)" if i else "")
+            return text
+        assert last is not None
+        raise last
+
+    async def _generate(self, model: str, system: str, prompt: str, timeout: float) -> str:
         config: dict[str, Any] = {
             "responseMimeType": "application/json",
             "responseSchema": ANSWER_SCHEMA,
             "temperature": 0.2,
             "maxOutputTokens": 1024,
         }
-        if self.model.startswith("gemini-2.5-flash"):
-            config["thinkingConfig"] = {"thinkingBudget": 0}  # short factual answers; keeps latency and tokens low
+        thinking = thinking_config(model)
+        if thinking:
+            config["thinkingConfig"] = thinking
         body = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": config,
         }
         data = await post_json(
-            URL.format(model=self.model), {"x-goog-api-key": self._key}, body, self._transport, provider=self.name, model=self.model
+            URL.format(model=model), {"x-goog-api-key": self._key}, body, self._transport, provider=self.name, model=model, timeout=timeout
         )
         try:
             parts = data["candidates"][0]["content"]["parts"]
             return "".join(p.get("text", "") for p in parts)
         except (KeyError, IndexError, TypeError):
             reason = data.get("promptFeedback", {}).get("blockReason") if isinstance(data, dict) else None
-            raise AIBadOutput(f"gemini {self.model}: no answer in the reply (blockReason={reason})") from None
+            raise AIBadOutput(f"gemini {model}: no answer in the reply (blockReason={reason})") from None
