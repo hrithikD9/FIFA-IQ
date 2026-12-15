@@ -3,10 +3,11 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, UserRound, X } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import { PlayerAvatar } from './football/ui'
+import ThemeToggle from './shell/ThemeToggle'
 
 const linkClass = ({ isActive }) =>
     `inline-flex min-h-10 items-center rounded-lg px-3 text-[15px] font-medium transition-colors ${
-        isActive ? 'text-white' : 'text-fi-muted hover:text-fi-text'
+        isActive ? 'text-fi-strong' : 'text-fi-muted hover:text-fi-text'
     }`
 
 /** Public site header (homepage, football history). The app pages use the sidebar shell. */
@@ -66,11 +67,12 @@ const Navbar = () => {
                 </ul>
 
                 <div className="ml-auto flex items-center gap-2">
+                    <ThemeToggle className="size-10" />
                     {isAuthenticated ? (
                         <>
                             <Link
                                 to={home}
-                                className="hidden min-h-10 items-center gap-2 rounded-xl border border-fi-border bg-fi-surface px-3.5 text-sm font-semibold text-white hover:border-fi-accent/50 sm:inline-flex"
+                                className="hidden min-h-10 items-center gap-2 rounded-xl border border-fi-border bg-fi-surface px-3.5 text-sm font-semibold text-fi-strong hover:border-fi-accent/50 sm:inline-flex"
                             >
                                 <LayoutDashboard className="size-4 text-fi-accent" aria-hidden="true" />
                                 {user?.isAdmin ? 'Admin' : 'Dashboard'}
@@ -93,7 +95,7 @@ const Navbar = () => {
                                         className="absolute right-0 mt-2 w-64 rounded-2xl border border-fi-border bg-fi-surface p-2 shadow-2xl"
                                     >
                                         <div className="border-b border-fi-border px-3 py-2.5">
-                                            <p className="truncate font-semibold text-white">{user?.fullName || name}</p>
+                                            <p className="truncate font-semibold text-fi-strong">{user?.fullName || name}</p>
                                             <p className="truncate text-xs text-fi-muted">{user?.email}</p>
                                         </div>
                                         {[
@@ -105,7 +107,7 @@ const Navbar = () => {
                                                 to={item.to}
                                                 role="menuitem"
                                                 onClick={() => setMenuOpen(false)}
-                                                className="mt-1 flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-fi-text hover:bg-white/[0.04] hover:text-white"
+                                                className="mt-1 flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-fi-text hover:bg-fi-strong/[0.04] hover:text-fi-strong"
                                             >
                                                 <item.icon className="size-4 text-fi-muted" aria-hidden="true" />
                                                 {item.label}
@@ -125,12 +127,12 @@ const Navbar = () => {
                         </>
                     ) : (
                         <>
-                            <Link to="/login" className="hidden min-h-10 items-center px-3 text-sm font-semibold text-fi-text hover:text-white sm:inline-flex">
+                            <Link to="/login" className="hidden min-h-10 items-center px-3 text-sm font-semibold text-fi-text hover:text-fi-strong sm:inline-flex">
                                 Sign in
                             </Link>
                             <Link
                                 to="/signup"
-                                className="inline-flex min-h-10 items-center rounded-xl bg-fi-accent px-4 text-sm font-semibold text-[#11152A] hover:bg-fi-accent-light"
+                                className="inline-flex min-h-10 items-center rounded-xl bg-fi-accent px-4 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                             >
                                 Get started
                             </Link>

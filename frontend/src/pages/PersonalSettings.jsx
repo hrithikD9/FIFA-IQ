@@ -7,6 +7,7 @@ import { Button, Card, CrestBadge, Pill, PlayerAvatar, Segmented } from '../comp
 import NotificationSettings from '../components/notifications/NotificationSettings'
 import { DangerZone, LeagueSettings, ProfileDetails } from '../components/profile/ProfileSections'
 import SectionTitle from '../components/profile/SectionTitle'
+import AppearanceSettings from '../components/profile/AppearanceSettings'
 import { ClubStep, NationalStep } from '../components/onboarding/WizardSteps'
 import { useToast } from '../components/useToast'
 import { useAuth } from '../context/useAuth'
@@ -43,7 +44,7 @@ const FavouriteCard = ({ label, team, subtitle, onChange, tone }) => (
         )}
         <div className="min-w-0 flex-1">
             <Pill tone={tone}>{label}</Pill>
-            <p className="mt-1 truncate font-display text-xl font-semibold text-white">{team?.name ?? 'Not chosen yet'}</p>
+            <p className="mt-1 truncate font-display text-xl font-semibold text-fi-strong">{team?.name ?? 'Not chosen yet'}</p>
             {subtitle && <p className="truncate text-sm text-fi-muted">{subtitle}</p>}
         </div>
         <Button onClick={onChange} className="shrink-0">
@@ -266,7 +267,7 @@ const PersonalSettings = () => {
                 <PlayerAvatar name={displayName} photoUrl={user?.avatarUrl} size="lg" className="relative size-24! rounded-full! sm:size-28!" />
                 <div className="relative flex min-w-0 flex-1 flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                        <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">{displayName}</h1>
+                        <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-4xl">{displayName}</h1>
                         <Pill tone={user?.isAdmin ? 'accent' : 'neutral'}>{user?.isAdmin ? 'Admin' : 'Member'}</Pill>
                         {user?.provider === 'google' && <Pill>Google account</Pill>}
                     </div>
@@ -309,6 +310,7 @@ const PersonalSettings = () => {
             </div>
 
             {tab === 'profile' && <ProfileDetails profile={profile} onDirty={onProfileDirty} />}
+            {tab === 'profile' && <AppearanceSettings />}
             {tab === 'football' && <Favourites {...shared} />}
             {tab === 'football' && (
                 <div className="flex flex-col gap-3">

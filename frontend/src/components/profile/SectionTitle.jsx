@@ -10,7 +10,7 @@ const SectionTitle = ({ icon, title, subtitle, tone = 'accent' }) => {
                 <Icon className="size-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-                <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
+                <h2 className="font-display text-xl font-semibold text-fi-strong">{title}</h2>
                 {subtitle && <p className="text-[13px] text-fi-muted">{subtitle}</p>}
             </div>
         </div>

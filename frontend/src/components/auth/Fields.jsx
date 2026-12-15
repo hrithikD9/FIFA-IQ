@@ -3,7 +3,7 @@ import { AlertTriangle, Check, CheckCircle2, Eye, EyeOff, X } from 'lucide-react
 import { checkPassword } from '../../utils/password'
 
 const inputClass = (invalid) =>
-    `min-h-12 w-full rounded-xl border bg-fi-inset px-4 text-[15px] text-white placeholder:text-fi-muted/70 transition-colors focus:outline-none ${
+    `min-h-12 w-full rounded-xl border bg-fi-inset px-4 text-[15px] text-fi-strong placeholder:text-fi-muted/70 transition-colors focus:outline-none ${
         invalid ? 'border-fi-loss/70 focus:border-fi-loss' : 'border-fi-border focus:border-fi-accent'
     }`
 
@@ -59,7 +59,7 @@ export const PasswordField = ({ label, error, labelRight, ...input }) => {
                     type="button"
                     onClick={() => setVisible((v) => !v)}
                     aria-label={visible ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 grid w-12 place-items-center text-fi-muted hover:text-white"
+                    className="absolute inset-y-0 right-0 grid w-12 place-items-center text-fi-muted hover:text-fi-strong"
                 >
                     {visible ? <EyeOff className="size-4.5" aria-hidden="true" /> : <Eye className="size-4.5" aria-hidden="true" />}
                 </button>
@@ -105,7 +105,7 @@ export const SubmitButton = ({ busy, busyLabel, children, ...rest }) => (
     <button
         type="submit"
         disabled={busy || rest.disabled}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-fi-accent to-fi-opp font-display text-base font-bold text-[#11152A] shadow-[0_12px_40px_-14px_rgba(169,180,255,0.7)] transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-fi-accent to-fi-opp font-display text-base font-bold text-fi-on-accent shadow-[0_12px_40px_-14px_rgba(169,180,255,0.7)] transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
         {...rest}
     >
         {busy ? busyLabel : children}

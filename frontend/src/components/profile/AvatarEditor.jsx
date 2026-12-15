@@ -200,7 +200,7 @@ const AvatarEditor = ({ onDirty }) => {
                                     aria-valuemin={0}
                                     aria-valuemax={100}
                                     aria-valuenow={Math.round(progress * 100)}
-                                    className="h-2 overflow-hidden rounded-full bg-white/[0.06]"
+                                    className="h-2 overflow-hidden rounded-full bg-fi-strong/[0.06]"
                                 >
                                     <div className="h-full rounded-full bg-fi-accent transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
                                 </div>

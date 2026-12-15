@@ -52,7 +52,7 @@ const ForgotPassword = () => {
                         <MailCheck className="size-7" aria-hidden="true" />
                     </span>
                     <p className="text-[15px] text-fi-text">
-                        If an account exists for <span className="font-semibold text-white">{sentTo}</span>, a reset link is on its
+                        If an account exists for <span className="font-semibold text-fi-strong">{sentTo}</span>, a reset link is on its
                         way. It may take a minute; check your spam folder too.
                     </p>
                     <button

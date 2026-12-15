@@ -79,7 +79,7 @@ const Home = () => {
                         <Pill tone="accent" className="self-start">
                             <BrainCircuit className="size-3.5" aria-hidden="true" /> Football intelligence
                         </Pill>
-                        <h1 className="font-display text-5xl leading-[1.05] font-bold text-white sm:text-6xl">
+                        <h1 className="font-display text-5xl leading-[1.05] font-bold text-fi-strong sm:text-6xl">
                             Predict international football.{' '}
                             <span className="bg-linear-to-r from-fi-accent to-fi-opp bg-clip-text text-transparent">Follow every match.</span>
                         </h1>
@@ -90,14 +90,14 @@ const Home = () => {
                         <div className="flex flex-wrap gap-3">
                             <Link
                                 to={start}
-                                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-linear-to-r from-fi-accent to-fi-opp px-6 font-semibold text-[#11152A] shadow-[0_12px_40px_-12px_rgba(169,180,255,0.7)] hover:brightness-110"
+                                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-linear-to-r from-fi-accent to-fi-opp px-6 font-semibold text-fi-on-accent shadow-[0_12px_40px_-12px_rgba(169,180,255,0.7)] hover:brightness-110"
                             >
                                 {isAuthenticated ? 'Open your dashboard' : 'Get started free'}
                                 <ArrowRight className="size-4" aria-hidden="true" />
                             </Link>
                             <Link
                                 to={isAuthenticated ? '/predict' : '/login'}
-                                className="inline-flex min-h-12 items-center rounded-xl border border-fi-border bg-fi-surface px-6 font-semibold text-white hover:border-fi-accent/50"
+                                className="inline-flex min-h-12 items-center rounded-xl border border-fi-border bg-fi-surface px-6 font-semibold text-fi-strong hover:border-fi-accent/50"
                             >
                                 {isAuthenticated ? 'Predict a match' : 'Sign in'}
                             </Link>
@@ -110,7 +110,7 @@ const Home = () => {
                     <section aria-label="The model in numbers" className="grid grid-cols-2 gap-3 @4xl:grid-cols-4">
                         {stats.map(([value, label]) => (
                             <Card key={label} className="flex flex-col gap-1 p-5">
-                                <p className="font-display text-3xl font-bold text-white">{value}</p>
+                                <p className="font-display text-3xl font-bold text-fi-strong">{value}</p>
                                 <p className="text-sm text-fi-muted">{label}</p>
                             </Card>
                         ))}
@@ -121,7 +121,7 @@ const Home = () => {
 
                 <section className="flex flex-col gap-6" aria-labelledby="features">
                     <div className="max-w-2xl">
-                        <h2 id="features" className="font-display text-3xl font-bold text-white sm:text-4xl">
+                        <h2 id="features" className="font-display text-3xl font-bold text-fi-strong sm:text-4xl">
                             Everything on one pitch
                         </h2>
                         <p className="mt-2 text-fi-muted">Real data from football-data.org, with nothing invented to fill the gaps.</p>
@@ -137,7 +137,7 @@ const Home = () => {
                                     <f.icon className="size-6" aria-hidden="true" />
                                 </span>
                                 <span className="flex flex-col gap-1.5">
-                                    <span className="font-display text-lg font-semibold text-white">{f.title}</span>
+                                    <span className="font-display text-lg font-semibold text-fi-strong">{f.title}</span>
                                     <span className="text-sm leading-relaxed text-fi-muted">{f.text}</span>
                                 </span>
                             </Link>
@@ -146,7 +146,7 @@ const Home = () => {
                 </section>
 
                 <section className="flex flex-col gap-6" aria-labelledby="how">
-                    <h2 id="how" className="font-display text-3xl font-bold text-white sm:text-4xl">
+                    <h2 id="how" className="font-display text-3xl font-bold text-fi-strong sm:text-4xl">
                         How the prediction works
                     </h2>
                     <ol className="grid gap-4 @3xl:grid-cols-3">
@@ -154,7 +154,7 @@ const Home = () => {
                             <li key={s.title} className="relative flex flex-col gap-3 rounded-2xl border border-fi-border bg-fi-surface p-6">
                                 <span className="font-display text-sm font-bold text-fi-accent">0{i + 1}</span>
                                 <s.icon className="size-6 text-fi-accent-light" aria-hidden="true" />
-                                <p className="font-display text-lg font-semibold text-white">{s.title}</p>
+                                <p className="font-display text-lg font-semibold text-fi-strong">{s.title}</p>
                                 <p className="text-sm leading-relaxed text-fi-muted">{s.text}</p>
                             </li>
                         ))}
@@ -168,7 +168,7 @@ const Home = () => {
                     />
                     <div className="relative mx-auto flex max-w-xl flex-col items-center gap-4">
                         <CalendarDays className="size-8 text-fi-accent" aria-hidden="true" />
-                        <h2 className="font-display text-3xl font-bold text-white">
+                        <h2 className="font-display text-3xl font-bold text-fi-strong">
                             {isAuthenticated ? 'Pick up where you left off' : 'Follow the next match day with FIFA-IQ'}
                         </h2>
                         <p className="text-fi-muted">
@@ -178,7 +178,7 @@ const Home = () => {
                         </p>
                         <Link
                             to={start}
-                            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-fi-accent px-6 font-semibold text-[#11152A] hover:bg-fi-accent-light"
+                            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-fi-accent px-6 font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                         >
                             {isAuthenticated ? 'Open your dashboard' : 'Create a free account'}
                             <ArrowRight className="size-4" aria-hidden="true" />

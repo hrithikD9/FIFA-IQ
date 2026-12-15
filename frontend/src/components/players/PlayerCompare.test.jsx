@@ -116,8 +116,8 @@ describe('PlayerCompare', () => {
         const conceded = screen.getAllByTestId('stat-row')[3]
         expect(within(conceded).getByText('Lower is better')).toBeTruthy()
         const [a, , b] = conceded.firstChild.children
-        expect(b.className).toContain('text-white') // Courtois conceded fewer
-        expect(a.className).not.toContain('text-white')
+        expect(b.className).toContain('text-fi-strong') // Courtois conceded fewer
+        expect(a.className).not.toContain('text-fi-strong')
     })
 
     it('swaps the two sides', async () => {

@@ -90,7 +90,7 @@ const Players = () => {
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div className="max-w-2xl">
                     <Pill tone="accent">Player index</Pill>
-                    <h1 className="mt-3 font-display text-4xl font-bold text-white sm:text-[44px]">Players</h1>
+                    <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Players</h1>
                     <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
                         Find any club or national-team player, compare two of them, or browse this season&apos;s leading
                         scorers.
@@ -99,7 +99,7 @@ const Players = () => {
                 {featuredTeamId && (
                     <Link
                         to={`/teams/${featuredTeamId}?tab=squad`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-fi-border bg-fi-surface px-4 text-sm font-semibold text-white hover:border-fi-accent/50"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-fi-border bg-fi-surface px-4 text-sm font-semibold text-fi-strong hover:border-fi-accent/50"
                     >
                         <Users className="size-4 text-fi-accent" aria-hidden="true" /> {myClub.name ?? 'Featured club'} squad
                     </Link>
@@ -115,7 +115,7 @@ const Players = () => {
                     aria-haspopup="dialog"
                     aria-expanded={comparing}
                     title="Compare two players"
-                    className="group inline-flex min-h-14 shrink-0 items-center gap-2.5 rounded-xl border border-fi-accent/40 bg-fi-accent/10 px-4 font-semibold text-white transition-colors hover:border-fi-accent hover:bg-fi-accent/20 sm:px-5"
+                    className="group inline-flex min-h-14 shrink-0 items-center gap-2.5 rounded-xl border border-fi-accent/40 bg-fi-accent/10 px-4 font-semibold text-fi-strong transition-colors hover:border-fi-accent hover:bg-fi-accent/20 sm:px-5"
                 >
                     <Scale className="size-5 text-fi-accent-light transition-transform group-hover:-rotate-6" aria-hidden="true" />
                     <span className="max-sm:sr-only">Compare players</span>
@@ -123,7 +123,7 @@ const Players = () => {
             </div>
             {compareMounted && <CompareModal open={comparing} onClose={closeCompare} suggestions={suggestions} />}
 
-            <h2 className="mt-2 font-display text-2xl font-bold text-white">Leading scorers</h2>
+            <h2 className="mt-2 font-display text-2xl font-bold text-fi-strong">Leading scorers</h2>
             <Segmented options={LEAGUES} value={code} onChange={setCode} label="Competition" className="self-start" />
 
             <StaleNotice meta={data?.meta} />
@@ -165,7 +165,7 @@ const Players = () => {
                                             <td className="py-3">
                                                 <Link
                                                     to={playerPath(s.player.id, national ? null : s.team?.id)}
-                                                    className="flex items-center gap-3 font-semibold text-white hover:text-fi-accent-light"
+                                                    className="flex items-center gap-3 font-semibold text-fi-strong hover:text-fi-accent-light"
                                                 >
                                                     <PlayerAvatar name={s.player.name} photoUrl={photos[s.player.id]} size="sm" />
                                                     <span>
@@ -195,7 +195,7 @@ const Players = () => {
                                                 )}
                                             </td>
                                             <td className="px-3 py-3 text-right tabular-nums">{s.played ?? '—'}</td>
-                                            <td className="px-3 py-3 text-right font-display text-base font-bold tabular-nums text-white">
+                                            <td className="px-3 py-3 text-right font-display text-base font-bold tabular-nums text-fi-strong">
                                                 {s.goals}
                                             </td>
                                             <td className="px-3 py-3 text-right tabular-nums">{s.assists}</td>

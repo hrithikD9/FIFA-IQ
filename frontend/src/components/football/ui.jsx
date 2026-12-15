@@ -4,7 +4,7 @@ import { initials, teamCode } from '../../utils/football'
 import { flagUrl } from '../../utils/flags'
 
 const TONES = {
-    neutral: 'bg-white/[0.06] text-fi-text',
+    neutral: 'bg-fi-strong/[0.06] text-fi-text',
     accent: 'bg-fi-accent/15 text-fi-accent-light',
     win: 'bg-fi-win/15 text-fi-win',
     draw: 'bg-fi-draw/15 text-fi-draw',
@@ -95,7 +95,7 @@ export const Flag = ({ name, size = 'sm', className = '' }) => {
     }
     return (
         <span
-            className={`${box} grid place-items-center bg-white/[0.08] font-bold leading-none text-fi-muted ${className}`}
+            className={`${box} grid place-items-center bg-fi-strong/[0.08] font-bold leading-none text-fi-muted ${className}`}
             aria-hidden="true"
         >
             {teamCode({ name })}
@@ -120,7 +120,7 @@ export const PlayerAvatar = ({ name, photoUrl, size = 'md', className = '' }) =>
         md: 'size-12 rounded-full text-base',
         lg: 'size-40 rounded-2xl text-4xl',
     }
-    const box = `${sizes[size] ?? sizes.md} shrink-0 overflow-hidden border border-fi-border bg-[#16203A]`
+    const box = `${sizes[size] ?? sizes.md} shrink-0 overflow-hidden border border-fi-border bg-fi-inset dark:bg-[#16203A]`
     if (photoUrl && !failed) {
         return (
             <span className={`${box} block ${className}`}>
@@ -192,7 +192,7 @@ export const Switch = ({ checked, onChange, label, disabled = false }) => (
         }`}
     >
         <span
-            className={`absolute top-0.5 size-[18px] rounded-full transition-all ${checked ? 'left-[22px] bg-[#11152A]' : 'left-0.5 bg-fi-muted'}`}
+            className={`absolute top-0.5 size-[18px] rounded-full transition-all ${checked ? 'left-[22px] bg-fi-on-accent' : 'left-0.5 bg-fi-muted'}`}
             aria-hidden="true"
         />
     </button>
@@ -203,7 +203,7 @@ export const SectionHeader = ({ badge, title, subtitle, right }) => (
         <div className="flex min-w-0 items-center gap-3">
             {badge}
             <div className="min-w-0">
-                <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
+                <h2 className="font-display text-xl font-semibold text-fi-strong">{title}</h2>
                 {subtitle && <p className="text-[13px] text-fi-muted">{subtitle}</p>}
             </div>
         </div>

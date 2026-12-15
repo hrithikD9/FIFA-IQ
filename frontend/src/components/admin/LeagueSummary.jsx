@@ -8,9 +8,9 @@ const MAX_PER_PICK = 3 // an exact score
 const PerPick = ({ who, stats, bar }) => (
     <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2 text-sm">
-            <span className="font-semibold text-white">{who}</span>
+            <span className="font-semibold text-fi-strong">{who}</span>
             <span className="tabular-nums text-fi-text">
-                <span className="font-display text-lg font-bold text-white">{stats.per_pick == null ? '—' : stats.per_pick.toFixed(2)}</span>{' '}
+                <span className="font-display text-lg font-bold text-fi-strong">{stats.per_pick == null ? '—' : stats.per_pick.toFixed(2)}</span>{' '}
                 <span className="text-xs text-fi-muted">pts/pick</span>
             </span>
         </div>
@@ -33,11 +33,11 @@ const LeagueSummary = ({ data }) => {
             <dl className="grid grid-cols-2 gap-4">
                 <div>
                     <dt className="text-xs text-fi-muted">Players this season</dt>
-                    <dd className="font-display text-2xl font-bold tabular-nums text-white">{data.players.toLocaleString()}</dd>
+                    <dd className="font-display text-2xl font-bold tabular-nums text-fi-strong">{data.players.toLocaleString()}</dd>
                 </div>
                 <div>
                     <dt className="text-xs text-fi-muted">Fan picks this week</dt>
-                    <dd className="font-display text-2xl font-bold tabular-nums text-white">{data.picks_this_round.toLocaleString()}</dd>
+                    <dd className="font-display text-2xl font-bold tabular-nums text-fi-strong">{data.picks_this_round.toLocaleString()}</dd>
                 </div>
             </dl>
             <div className="flex flex-col gap-4">

@@ -13,7 +13,7 @@ const NotificationItem = ({ n, onOpen, onRemove, compact = false }) => {
             <button
                 type="button"
                 onClick={() => onOpen(n)}
-                className={`flex w-full items-start gap-3 rounded-xl text-left transition-colors hover:bg-white/[0.04] ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5'} ${
+                className={`flex w-full items-start gap-3 rounded-xl text-left transition-colors hover:bg-fi-strong/[0.04] ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5'} ${
                     onRemove ? 'pr-12' : ''
                 }`}
             >
@@ -30,7 +30,7 @@ const NotificationItem = ({ n, onOpen, onRemove, compact = false }) => {
                     )}
                 </span>
                 <span className="min-w-0 flex-1">
-                    <span className={`block text-sm leading-snug ${unread ? 'font-semibold text-white' : 'text-fi-text'}`}>{n.title}</span>
+                    <span className={`block text-sm leading-snug ${unread ? 'font-semibold text-fi-strong' : 'text-fi-text'}`}>{n.title}</span>
                     {n.body && <span className="mt-0.5 block text-[13px] leading-snug text-fi-muted">{n.body}</span>}
                     <span className="mt-1 block text-xs text-fi-muted">
                         {kickoff && (

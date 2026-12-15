@@ -32,7 +32,7 @@ const League = () => {
         <div className="flex flex-col gap-8">
             <header>
                 <Pill tone="accent">Fan vs AI</Pill>
-                <h1 className="mt-2 font-display text-3xl font-bold text-white sm:text-[40px]">Prediction League</h1>
+                <h1 className="mt-2 font-display text-3xl font-bold text-fi-strong sm:text-[40px]">Prediction League</h1>
                 <p className="mt-1 max-w-3xl text-[15px] text-fi-muted">
                     Pick the result of upcoming matches before kick-off: 3 points for the exact score, 1 for the right result. The
                     FIFA-IQ model picks every match too, with club Elo for club games and the{' '}
@@ -63,7 +63,7 @@ const League = () => {
                                     onClick={() => setSelectedId(f.match.id)}
                                     aria-current={f === selected}
                                     className={`flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left text-sm ${
-                                        f === selected ? 'bg-fi-nav text-white' : 'text-fi-text hover:bg-white/[0.03]'
+                                        f === selected ? 'bg-fi-nav text-fi-strong' : 'text-fi-text hover:bg-fi-strong/[0.03]'
                                     }`}
                                 >
                                     <span className="font-medium">

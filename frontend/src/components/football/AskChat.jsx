@@ -87,7 +87,7 @@ export const AnswerText = ({ res }) => {
         <p className="text-sm leading-relaxed text-fi-text">
             {segments.map((s, i) =>
                 s.highlight ? (
-                    <mark key={i} className="rounded bg-orange-500/15 px-1 font-medium text-orange-400">
+                    <mark key={i} className="rounded bg-fi-highlight-fill/15 px-1 font-medium text-fi-highlight">
                         {s.text}
                     </mark>
                 ) : (
@@ -168,7 +168,7 @@ const AskChat = ({ title, subtitle, icon, suggestions, ask, renderAnswer, inputL
                         {icon}
                     </span>
                     <div className="min-w-0">
-                        <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
+                        <h2 className="font-display text-xl font-semibold text-fi-strong">{title}</h2>
                         <p className="text-[13px] text-fi-muted">{subtitle}</p>
                     </div>
                 </div>
@@ -248,7 +248,7 @@ const AskChat = ({ title, subtitle, icon, suggestions, ask, renderAnswer, inputL
                         maxLength={MAX_QUESTION}
                         onChange={(e) => setInput(e.target.value)}
                         placeholder={placeholder[lang]}
-                        className="min-h-11 min-w-0 flex-1 rounded-xl border border-fi-border bg-fi-inset px-4 text-sm text-white placeholder:text-fi-muted focus:border-fi-accent"
+                        className="min-h-11 min-w-0 flex-1 rounded-xl border border-fi-border bg-fi-inset px-4 text-sm text-fi-strong placeholder:text-fi-muted focus:border-fi-accent"
                     />
                     <Button type="submit" variant="primary" disabled={!input.trim() || pending} aria-label="Ask">
                         <Send className="size-4" aria-hidden="true" />

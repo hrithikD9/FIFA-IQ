@@ -38,7 +38,7 @@ export const SearchBox = ({ value, onChange, placeholder }) => (
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className="min-h-11 w-full rounded-xl border border-fi-border bg-fi-inset pr-3 pl-10 text-sm text-white placeholder:text-fi-muted focus:border-fi-accent focus:outline-none"
+            className="min-h-11 w-full rounded-xl border border-fi-border bg-fi-inset pr-3 pl-10 text-sm text-fi-strong placeholder:text-fi-muted focus:border-fi-accent focus:outline-none"
         />
     </label>
 )
@@ -55,7 +55,7 @@ export const TeamOption = ({ team, selected, onSelect, subtitle }) => (
     >
         <CrestBadge team={{ name: team.name, crest: crestOf(team), tla: team.tla }} size="sm" />
         <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-white">{team.short_name || team.name}</span>
+            <span className="block truncate text-sm font-semibold text-fi-strong">{team.short_name || team.name}</span>
             {subtitle && <span className="block truncate text-xs text-fi-muted">{subtitle}</span>}
         </span>
         {selected && <Check className="size-4 shrink-0 text-fi-accent" aria-hidden="true" />}
@@ -71,7 +71,7 @@ export const ChoiceGrid = ({ label, children }) => (
 export const StepNav = ({ onBack, backLabel, children }) => (
     <div className="flex items-center justify-between gap-3 border-t border-fi-border pt-5">
         {onBack ? (
-            <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-fi-muted hover:text-white">
+            <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-fi-muted hover:text-fi-strong">
                 <ArrowLeft className="size-4" aria-hidden="true" /> {backLabel ?? 'Back'}
             </button>
         ) : (
@@ -86,7 +86,7 @@ export const NextButton = ({ disabled, onClick, children = 'Continue' }) => (
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-linear-to-r from-fi-accent to-fi-opp px-6 font-display font-bold text-[#11152A] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-linear-to-r from-fi-accent to-fi-opp px-6 font-display font-bold text-fi-on-accent hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
     >
         {children} <ArrowRight className="size-4" aria-hidden="true" />
     </button>
@@ -122,7 +122,7 @@ export const ClubStep = ({ catalog, club, setClub, onBack, onNext, nextLabel = '
                         <Pill tone="accent">
                             <Star className="size-3" aria-hidden="true" /> Featured club
                         </Pill>
-                        <span className="mt-1.5 block font-display text-xl font-bold text-white">{featured.name}</span>
+                        <span className="mt-1.5 block font-display text-xl font-bold text-fi-strong">{featured.name}</span>
                         <span className="block text-sm text-fi-muted">{featured.league} · fixtures, squad and form across FIFA-IQ</span>
                     </span>
                     {club?.id === featured.id && <Check className="size-6 shrink-0 text-fi-accent" aria-hidden="true" />}
@@ -139,7 +139,7 @@ export const ClubStep = ({ catalog, club, setClub, onBack, onNext, nextLabel = '
                             aria-pressed={league === l}
                             onClick={() => setLeague(l)}
                             className={`min-h-9 shrink-0 rounded-full border px-3.5 text-sm ${
-                                league === l ? 'border-fi-accent/50 bg-fi-nav text-white' : 'border-fi-border text-fi-muted hover:text-fi-text'
+                                league === l ? 'border-fi-accent/50 bg-fi-nav text-fi-strong' : 'border-fi-border text-fi-muted hover:text-fi-text'
                             }`}
                         >
                             {l || 'All leagues'}
@@ -231,7 +231,7 @@ export const PlayersStep = ({ club, players, setPlayers, onBack, onFinish, busy,
                                         >
                                             <PlayerAvatar name={p.name} photoUrl={photos[p.id]} size="sm" />
                                             <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-sm font-semibold text-white">{p.name}</span>
+                                                <span className="block truncate text-sm font-semibold text-fi-strong">{p.name}</span>
                                                 {p.nationality && (
                                                     <span className="mt-0.5 block truncate text-xs text-fi-muted">
                                                         <Nation name={p.nationality} />

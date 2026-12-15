@@ -51,7 +51,7 @@ export const TeamsIndex = () => {
     return <Navigate to={`/teams/${teamId}`} replace />
 }
 
-const StatTile = ({ label, value, caption, tone = 'text-white' }) => (
+const StatTile = ({ label, value, caption, tone = 'text-fi-strong' }) => (
     <Card className="flex min-h-28 flex-col justify-between p-4">
         <p className="text-[13px] text-fi-muted">{label}</p>
         <p className={`font-display text-3xl font-bold tabular-nums ${tone}`}>{value}</p>
@@ -98,7 +98,7 @@ const PlayerCard = ({ player, photoUrl, teamId }) => (
         <div className="flex items-center gap-3">
             <PlayerAvatar name={player.name} photoUrl={photoUrl} />
             <div className="min-w-0 flex-1">
-                <p className="font-display text-base leading-snug font-semibold text-white">{player.name}</p>
+                <p className="font-display text-base leading-snug font-semibold text-fi-strong">{player.name}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-fi-muted">
                     {player.position_group && <Pill tone={GROUP_TONES[player.position_group]}>{player.position_group}</Pill>}
                     {player.nationality ? <Nation name={player.nationality} /> : 'Nationality unknown'}
@@ -107,11 +107,11 @@ const PlayerCard = ({ player, photoUrl, teamId }) => (
         </div>
         <Inset className="grid grid-cols-2 divide-x divide-fi-border/70 py-2.5 text-center">
             <div>
-                <p className="font-display text-lg font-bold text-white">{player.age ?? '—'}</p>
+                <p className="font-display text-lg font-bold text-fi-strong">{player.age ?? '—'}</p>
                 <p className="text-[11px] text-fi-muted">Age</p>
             </div>
             <div>
-                <p className="font-display text-lg font-bold text-white">{player.date_of_birth?.slice(0, 4) ?? '—'}</p>
+                <p className="font-display text-lg font-bold text-fi-strong">{player.date_of_birth?.slice(0, 4) ?? '—'}</p>
                 <p className="text-[11px] text-fi-muted">Born</p>
             </div>
         </Inset>
@@ -200,15 +200,15 @@ const NextMatch = ({ match, teamId }) => {
             <Inset className="flex items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
                     <CrestBadge team={match.home_team} />
-                    <span className="max-w-24 truncate text-sm font-semibold text-white">{match.home_team?.short_name}</span>
+                    <span className="max-w-24 truncate text-sm font-semibold text-fi-strong">{match.home_team?.short_name}</span>
                 </div>
                 <div className="text-center">
-                    <p className="font-display text-2xl font-bold text-white">{formatKickoff(match.utc_date)}</p>
+                    <p className="font-display text-2xl font-bold text-fi-strong">{formatKickoff(match.utc_date)}</p>
                     <p className="text-xs text-fi-muted">{formatMatchDate(match.utc_date)}</p>
                 </div>
                 <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
                     <CrestBadge team={match.away_team} />
-                    <span className="max-w-24 truncate text-sm font-semibold text-white">{match.away_team?.short_name}</span>
+                    <span className="max-w-24 truncate text-sm font-semibold text-fi-strong">{match.away_team?.short_name}</span>
                 </div>
             </Inset>
             <p className="text-center text-xs text-fi-muted">
@@ -258,7 +258,7 @@ const LeagueTable = ({ standings, teamId }) => {
                         ) : (
                             <tr
                                 key={r.team.id}
-                                className={r.team.id === teamId ? 'bg-fi-accent/10 font-semibold text-white' : 'text-fi-text'}
+                                className={r.team.id === teamId ? 'bg-fi-accent/10 font-semibold text-fi-strong' : 'text-fi-text'}
                             >
                                 <td className="rounded-l-lg py-2 pl-1.5 text-fi-muted">{r.position}</td>
                                 <td className="max-w-0 truncate py-2">
@@ -335,7 +335,7 @@ const TeamDetails = () => {
         return (
             <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
                 <Lock className="size-6 text-fi-accent" aria-hidden="true" />
-                <p className="font-display text-xl font-semibold text-white">Team profile not on the free data plan</p>
+                <p className="font-display text-xl font-semibold text-fi-strong">Team profile not on the free data plan</p>
                 <p className="max-w-md text-sm text-fi-muted">
                     National team profiles and squads need a paid football-data.org plan. Their fixtures, results and
                     head-to-head records are still available.
@@ -380,7 +380,7 @@ const TeamDetails = () => {
                 <span className="mx-2">/</span>
                 <span>Teams</span>
                 <span className="mx-2">/</span>
-                <span className="text-white">{team.name}</span>
+                <span className="text-fi-strong">{team.name}</span>
             </nav>
 
             <Card className="relative flex flex-col gap-6 overflow-hidden p-5 sm:p-8 lg:flex-row lg:items-center">
@@ -393,7 +393,7 @@ const TeamDetails = () => {
                 <CrestBadge team={team} size="xl" />
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
                     <div className="flex flex-wrap items-center gap-3">
-                        <h1 className="font-display text-3xl font-bold text-white sm:text-[40px]">{team.name}</h1>
+                        <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-[40px]">{team.name}</h1>
                         {myClub.personal
                             ? team.id === myClub.teamId && <Pill tone="accent">Your club</Pill>
                             : team.is_featured && <Pill tone="accent">Featured club</Pill>}
@@ -455,7 +455,7 @@ const TeamDetails = () => {
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                         <section aria-label="Squad" className="flex min-w-0 flex-col gap-4">
                             <div className="flex flex-wrap items-baseline gap-3">
-                                <h2 className="font-display text-xl font-semibold text-white">Squad</h2>
+                                <h2 className="font-display text-xl font-semibold text-fi-strong">Squad</h2>
                                 <Pill>{team.squad.length} registered</Pill>
                                 <span className="text-[13px] text-fi-muted">Select a player for their profile.</span>
                             </div>

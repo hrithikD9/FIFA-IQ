@@ -9,6 +9,7 @@ import { PlayerAvatar, Pill } from '../football/ui'
 import { useDemoMode } from '../../hooks/useDemoMode'
 import { useAuth } from '../../context/useAuth'
 import { fetchLiveMatches } from '../../services/footballApi'
+import ThemeToggle from './ThemeToggle'
 
 const NAV = [
     { to: '/', label: 'Home', end: true },
@@ -80,11 +81,11 @@ const saveDocked = (on) => {
 const SidebarContent = ({ liveCount, isAdmin, user, onNavigate }) => (
     <>
         <div className="flex items-center gap-3 px-2">
-            <span className="grid size-10 place-items-center rounded-xl bg-fi-accent font-display text-sm font-bold text-[#11152A]">
+            <span className="grid size-10 place-items-center rounded-xl bg-fi-accent font-display text-sm font-bold text-fi-on-accent">
                 IQ
             </span>
             <div>
-                <p className="text-sm font-semibold text-white">FIFA-IQ</p>
+                <p className="text-sm font-semibold text-fi-strong">FIFA-IQ</p>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-fi-muted">Elite analytics</p>
             </div>
         </div>
@@ -99,8 +100,8 @@ const SidebarContent = ({ liveCount, isAdmin, user, onNavigate }) => (
                     className={({ isActive }) =>
                         `flex min-h-11 shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-xl border px-4 text-[15px] transition-colors ${
                             isActive
-                                ? 'border-fi-accent/30 bg-fi-nav text-white'
-                                : 'border-transparent text-fi-muted hover:bg-white/[0.03] hover:text-fi-text'
+                                ? 'border-fi-accent/30 bg-fi-nav text-fi-strong'
+                                : 'border-transparent text-fi-muted hover:bg-fi-strong/[0.03] hover:text-fi-text'
                         }`
                     }
                 >
@@ -123,14 +124,14 @@ const SidebarContent = ({ liveCount, isAdmin, user, onNavigate }) => (
             >
                 <PlayerAvatar name={user.fullName || user.email} photoUrl={user.avatarUrl} size="xs" />
                 <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-white">{user.fullName || user.email?.split('@')[0]}</span>
+                    <span className="block truncate text-sm font-semibold text-fi-strong">{user.fullName || user.email?.split('@')[0]}</span>
                     <span className="block text-xs text-fi-muted">Your profile</span>
                 </span>
             </Link>
         )}
 
         <div className="mt-6 rounded-2xl border border-fi-border bg-fi-surface p-4">
-            <p className="flex items-center gap-2 text-sm font-semibold text-white">
+            <p className="flex items-center gap-2 text-sm font-semibold text-fi-strong">
                 <Database className="size-4 text-fi-accent" aria-hidden="true" /> Data source
             </p>
             <p className="mt-2 text-[13px] leading-relaxed text-fi-muted">
@@ -186,7 +187,7 @@ const Drawer = ({ open, onClose, children }) => {
                     type="button"
                     onClick={onClose}
                     aria-label="Close menu"
-                    className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-fi-muted hover:bg-white/[0.05] hover:text-white"
+                    className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-fi-muted hover:bg-fi-strong/[0.05] hover:text-fi-strong"
                 >
                     <X className="size-5" aria-hidden="true" />
                 </button>
@@ -253,7 +254,7 @@ const AppShell = () => {
                         title={menuLabel}
                         aria-expanded={drawerMode ? drawerOpen : showDocked}
                         aria-controls={drawerMode ? 'app-sidebar-drawer' : 'app-sidebar'}
-                        className="grid size-11 place-items-center rounded-xl border border-fi-border bg-fi-surface text-fi-text transition-colors hover:border-fi-accent/50 hover:text-white"
+                        className="grid size-11 place-items-center rounded-xl border border-fi-border bg-fi-surface text-fi-text transition-colors hover:border-fi-accent/50 hover:text-fi-strong"
                     >
                         <Menu className="size-5" aria-hidden="true" />
                     </button>
@@ -267,6 +268,7 @@ const AppShell = () => {
                         <Pill tone="momentum">Demo data</Pill>
                     </span>
                 )}
+                <ThemeToggle />
                 <NotificationBell />
                 <UserMenu />
                 </div>

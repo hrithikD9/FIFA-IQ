@@ -16,7 +16,7 @@ const TeamSide = ({ team, standing, align = 'left', winner }) => (
     <div className={`flex min-w-0 flex-1 flex-col gap-2 ${align === 'right' ? 'items-end text-right' : ''}`}>
         <CrestBadge team={team} />
         <p
-            className={`w-full truncate font-display text-lg font-semibold ${winner === false ? 'text-fi-muted' : 'text-white'}`}
+            className={`w-full truncate font-display text-lg font-semibold ${winner === false ? 'text-fi-muted' : 'text-fi-strong'}`}
             title={team?.name}
         >
             {team?.short_name || team?.name || 'TBD'}
@@ -33,7 +33,7 @@ const Centre = ({ match }) => {
     if (hasScore) {
         return (
             <div className="flex shrink-0 flex-col items-center px-2">
-                <p className="font-display text-3xl font-bold tabular-nums text-white">
+                <p className="font-display text-3xl font-bold tabular-nums text-fi-strong">
                     {score.home} – {score.away}
                 </p>
                 <p className="mt-1 text-xs text-fi-muted">
@@ -70,7 +70,7 @@ const MatchCard = ({ match, standings, featuredTeamId, featuredLabel = 'Featured
                         {STATUS_LABELS[match.status]}
                     </Pill>
                 )}
-                <span className="text-sm font-semibold text-white">
+                <span className="text-sm font-semibold text-fi-strong">
                     {formatMatchDate(match.utc_date)} · {formatKickoff(match.utc_date)}
                 </span>
                 {featured && match.status !== 'scheduled' && (
@@ -105,7 +105,7 @@ const MatchCard = ({ match, standings, featuredTeamId, featuredLabel = 'Featured
                     <Link
                         to="/predict"
                         state={predictionState(match)}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-fi-accent px-3.5 text-sm font-semibold text-[#11152A] hover:bg-fi-accent-light"
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-fi-accent px-3.5 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                     >
                         <Sparkles className="size-4" aria-hidden="true" /> Predict with AI
                     </Link>
@@ -121,9 +121,9 @@ export const PostponedRow = ({ match }) => (
         <Pill tone={STATUS_TONES[match.status]}>{STATUS_LABELS[match.status]}</Pill>
         <div className="flex min-w-0 items-center gap-2.5">
             <CrestBadge team={match.home_team} size="sm" />
-            <span className="truncate font-semibold text-white">{match.home_team?.short_name}</span>
+            <span className="truncate font-semibold text-fi-strong">{match.home_team?.short_name}</span>
             <span className="text-fi-muted">vs</span>
-            <span className="truncate font-semibold text-white">{match.away_team?.short_name}</span>
+            <span className="truncate font-semibold text-fi-strong">{match.away_team?.short_name}</span>
             <CrestBadge team={match.away_team} size="sm" />
         </div>
         <span className="text-[13px] text-fi-muted sm:ml-auto">

@@ -62,7 +62,7 @@ const FeaturedClubResults = ({ teamId, label }) => {
                     <CrestBadge team={team} size="lg" />
                     <div>
                         <Pill tone="accent">{label}</Pill>
-                        <h2 className="mt-1.5 font-display text-2xl font-semibold text-white">
+                        <h2 className="mt-1.5 font-display text-2xl font-semibold text-fi-strong">
                             {team?.name ?? label}
                         </h2>
                     </div>
@@ -172,7 +172,7 @@ const Results = () => {
         <div className="flex flex-col gap-6">
             <header className="max-w-2xl">
                 <Pill tone="win">Full time</Pill>
-                <h1 className="mt-3 font-display text-4xl font-bold text-white sm:text-[44px]">Results</h1>
+                <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Results</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
                     Final scores from the last few days. Open any match for its scorecard and head-to-head record.
                 </p>
@@ -238,7 +238,7 @@ const Results = () => {
                     days.map(({ day, total, competitions }) => (
                         <Card key={day} className="flex flex-col gap-4 p-4 sm:p-5">
                             <div className="flex items-baseline justify-between gap-3">
-                                <h3 className="font-display text-lg font-semibold text-white">
+                                <h3 className="font-display text-lg font-semibold text-fi-strong">
                                     {relativeDayLabel(new Date(`${day}T12:00:00`))}
                                     <span className="ml-2 text-sm font-normal text-fi-muted">
                                         {new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}

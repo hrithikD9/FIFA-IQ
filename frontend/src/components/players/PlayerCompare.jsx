@@ -33,7 +33,7 @@ const Slot = ({ side, pick, query, editing, onEdit, onPick, onCancel, suggestion
                 <div className="flex items-center justify-between gap-2">
                     <p className={`text-xs font-bold uppercase tracking-[0.12em] ${s.text}`}>{s.label}</p>
                     {pick && (
-                        <button type="button" onClick={onCancel} aria-label="Cancel" className="text-fi-muted hover:text-white">
+                        <button type="button" onClick={onCancel} aria-label="Cancel" className="text-fi-muted hover:text-fi-strong">
                             <X className="size-4" aria-hidden="true" />
                         </button>
                     )}
@@ -46,7 +46,7 @@ const Slot = ({ side, pick, query, editing, onEdit, onPick, onCancel, suggestion
                                 key={c.id}
                                 type="button"
                                 onClick={() => onPick(c)}
-                                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-fi-border bg-fi-inset px-2.5 text-xs font-semibold text-fi-text hover:border-fi-accent/50 hover:text-white"
+                                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-fi-border bg-fi-inset px-2.5 text-xs font-semibold text-fi-text hover:border-fi-accent/50 hover:text-fi-strong"
                             >
                                 {c.name}
                                 {c.followed && <span className="text-[10px] font-bold uppercase text-fi-accent">Following</span>}
@@ -62,7 +62,7 @@ const Slot = ({ side, pick, query, editing, onEdit, onPick, onCancel, suggestion
         <div className={`flex min-w-0 flex-1 items-center gap-3 ${side === 'b' ? 'flex-row-reverse text-right' : ''}`}>
             <PlayerAvatar name={pick.name} photoUrl={photo} size="md" className={`ring-2 ${s.ring}`} />
             <div className="min-w-0 flex-1">
-                <Link to={playerPath(pick.id, pick.teamId)} className="block truncate font-display text-lg font-bold text-white hover:text-fi-accent-light">
+                <Link to={playerPath(pick.id, pick.teamId)} className="block truncate font-display text-lg font-bold text-fi-strong hover:text-fi-accent-light">
                     {player?.name ?? pick.name}
                 </Link>
                 {position && <p className={`text-xs font-semibold ${s.text}`}>{position}</p>}
@@ -80,7 +80,7 @@ const Slot = ({ side, pick, query, editing, onEdit, onPick, onCancel, suggestion
                 onClick={onEdit}
                 aria-label={`Change ${s.label.toLowerCase()}`}
                 title="Change player"
-                className="grid size-9 shrink-0 place-items-center rounded-lg border border-fi-border text-fi-muted hover:border-fi-accent/50 hover:text-white"
+                className="grid size-9 shrink-0 place-items-center rounded-lg border border-fi-border text-fi-muted hover:border-fi-accent/50 hover:text-fi-strong"
             >
                 <Pencil className="size-3.5" aria-hidden="true" />
             </button>
@@ -98,26 +98,26 @@ const StatRow = ({ row, a, b }) => {
     return (
         <div className="flex flex-col gap-1.5" data-testid="stat-row">
             <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className={`w-14 font-display text-lg font-bold tabular-nums ${lead === 'a' ? 'text-white' : 'text-fi-muted'}`}>{show(a)}</span>
+                <span className={`w-14 font-display text-lg font-bold tabular-nums ${lead === 'a' ? 'text-fi-strong' : 'text-fi-muted'}`}>{show(a)}</span>
                 <span className="flex flex-col items-center text-center">
                     <span className="text-xs font-semibold uppercase tracking-widest text-fi-muted">
-                        {row.club && <span className="mr-1.5 rounded bg-white/[0.07] px-1 py-px text-[9px] tracking-wider text-fi-text">Club</span>}
+                        {row.club && <span className="mr-1.5 rounded bg-fi-strong/[0.07] px-1 py-px text-[9px] tracking-wider text-fi-text">Club</span>}
                         {row.label}
                     </span>
                     {(row.hint || row.lower) && (
                         <span className="text-[10px] text-fi-muted/80">{row.lower ? 'Lower is better' : row.hint}</span>
                     )}
                 </span>
-                <span className={`w-14 text-right font-display text-lg font-bold tabular-nums ${lead === 'b' ? 'text-white' : 'text-fi-muted'}`}>{show(b)}</span>
+                <span className={`w-14 text-right font-display text-lg font-bold tabular-nums ${lead === 'b' ? 'text-fi-strong' : 'text-fi-muted'}`}>{show(b)}</span>
             </div>
             <div className="grid grid-cols-2 gap-1" aria-hidden="true">
-                <div className="flex h-2.5 justify-end overflow-hidden rounded-l-full bg-white/5">
+                <div className="flex h-2.5 justify-end overflow-hidden rounded-l-full bg-fi-strong/5">
                     <div
                         className={`h-full rounded-l-full transition-[width] duration-700 ease-out ${SIDES.a.bar} ${lead === 'b' ? 'opacity-45' : ''}`}
                         style={{ width: pct(a) }}
                     />
                 </div>
-                <div className="flex h-2.5 overflow-hidden rounded-r-full bg-white/5">
+                <div className="flex h-2.5 overflow-hidden rounded-r-full bg-fi-strong/5">
                     <div
                         className={`h-full rounded-r-full transition-[width] duration-700 ease-out ${SIDES.b.bar} ${lead === 'a' ? 'opacity-45' : ''}`}
                         style={{ width: pct(b) }}
@@ -186,7 +186,7 @@ const PlayerCompare = ({ suggestions = [] }) => {
                                         onClick={swap}
                                         aria-label="Swap players"
                                         title="Swap sides"
-                                        className="grid size-8 place-items-center rounded-lg border border-fi-border text-fi-muted hover:border-fi-accent/50 hover:text-white"
+                                        className="grid size-8 place-items-center rounded-lg border border-fi-border text-fi-muted hover:border-fi-accent/50 hover:text-fi-strong"
                                     >
                                         <ArrowLeftRight className="size-3.5" aria-hidden="true" />
                                     </button>
@@ -217,7 +217,7 @@ const PlayerCompare = ({ suggestions = [] }) => {
                     <div className="flex items-start gap-2.5 rounded-xl bg-fi-inset px-3.5 py-2.5">
                         <Info className="mt-0.5 size-4 shrink-0 text-fi-accent" aria-hidden="true" />
                         <p className="text-[13px] leading-relaxed text-fi-text">
-                            <span className="font-semibold text-white">{profile.title}.</span> {profile.note}
+                            <span className="font-semibold text-fi-strong">{profile.title}.</span> {profile.note}
                         </p>
                     </div>
                     {rows.length ? (

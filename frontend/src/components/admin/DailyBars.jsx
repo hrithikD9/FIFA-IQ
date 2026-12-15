@@ -55,7 +55,7 @@ const DailyBars = ({ data, unit = 'prediction', fill = false }) => {
                                     <span className="block text-fi-muted">
                                         {label(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}
                                     </span>
-                                    <span className="font-semibold text-white">{plural(d.count)}</span>
+                                    <span className="font-semibold text-fi-strong">{plural(d.count)}</span>
                                 </span>
                             )}
                         </button>

@@ -7,7 +7,7 @@ import { splitPercents } from '../../utils/football'
 
 const TONES = {
     home: { text: 'text-fi-accent-light', bar: 'bg-fi-accent', ring: 'ring-fi-accent/60', glow: 'from-fi-accent/15' },
-    draw: { text: 'text-fi-text', bar: 'bg-fi-muted/60', ring: 'ring-fi-muted/50', glow: 'from-white/5' },
+    draw: { text: 'text-fi-text', bar: 'bg-fi-muted/60', ring: 'ring-fi-muted/50', glow: 'from-fi-strong/5' },
     away: { text: 'text-fi-opp', bar: 'bg-fi-opp-dark', ring: 'ring-fi-opp/60', glow: 'from-fi-opp/15' },
 }
 
@@ -51,7 +51,7 @@ const TeamSide = ({ name, badge, role, align }) => (
     <div className={`flex min-w-0 flex-1 flex-col items-center gap-3 text-center ${align === 'right' ? 'sm:items-end sm:text-right' : 'sm:items-start sm:text-left'}`}>
         <CrestBadge team={{ name, ...badge }} size="xl" className="rounded-2xl max-sm:size-16 max-sm:text-base" />
         <div className="min-w-0">
-            <p className="font-display text-xl leading-tight font-bold text-white sm:text-3xl">{name}</p>
+            <p className="font-display text-xl leading-tight font-bold text-fi-strong sm:text-3xl">{name}</p>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-fi-muted">{role}</p>
         </div>
     </div>
@@ -79,7 +79,7 @@ const OutcomeTile = ({ outcome, label, shortLabel, value, percent, likely, delay
                 )}
             </div>
             <AnimatedPercent percent={percent} className={`relative font-display text-4xl font-bold tabular-nums sm:text-5xl ${tone.text}`} />
-            <div className="relative h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
+            <div className="relative h-1.5 overflow-hidden rounded-full bg-fi-strong/[0.06]" aria-hidden="true">
                 <GrowBar value={value} className={tone.bar} />
             </div>
             <p className="relative text-xs text-fi-muted">
@@ -122,7 +122,7 @@ const Factors = ({ result }) => {
     return (
         <div className="flex flex-col gap-4 rounded-2xl border border-fi-border bg-fi-inset p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-semibold text-white">Why this prediction</p>
+                <p className="font-semibold text-fi-strong">Why this prediction</p>
                 {result.as_of && (
                     <p className="text-xs text-fi-muted">
                         Model inputs from matches before {new Date(`${result.as_of}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -232,7 +232,7 @@ const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
                         </span>
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <p className="font-semibold text-white">{likelyText}</p>
+                                <p className="font-semibold text-fi-strong">{likelyText}</p>
                                 <Pill tone={verdict.tone}>{verdict.label}</Pill>
                             </div>
                             <p className="mt-1 text-[13px] text-fi-muted">
@@ -246,7 +246,7 @@ const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
                                 <Lightbulb className="size-5" aria-hidden="true" />
                             </span>
                             <div className="min-w-0">
-                                <p className="font-semibold text-white">{result.factors ? 'In short' : 'Underdog angle'}</p>
+                                <p className="font-semibold text-fi-strong">{result.factors ? 'In short' : 'Underdog angle'}</p>
                                 <p className="mt-1 text-[13px] leading-relaxed text-fi-muted">{result.underdog_insight}</p>
                             </div>
                         </div>
@@ -302,14 +302,14 @@ const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
 export const PredictionSkeleton = () => (
     <Card className="flex flex-col gap-6 p-5 sm:p-8" aria-busy="true" aria-label="Computing prediction">
         <div className="flex items-center justify-between">
-            <div className="fi-shimmer h-3 w-32 rounded-full bg-white/[0.06]" />
-            <div className="fi-shimmer h-6 w-36 rounded-full bg-white/[0.06]" />
+            <div className="fi-shimmer h-3 w-32 rounded-full bg-fi-strong/[0.06]" />
+            <div className="fi-shimmer h-6 w-36 rounded-full bg-fi-strong/[0.06]" />
         </div>
         <div className="flex items-center gap-6">
             {[0, 1].map((i) => (
                 <div key={i} className={`flex flex-1 flex-col items-center gap-3 ${i ? 'sm:items-end' : 'sm:items-start'}`}>
-                    <div className="fi-shimmer size-16 rounded-2xl bg-white/[0.06] sm:size-24" />
-                    <div className="fi-shimmer h-6 w-32 rounded-lg bg-white/[0.06]" />
+                    <div className="fi-shimmer size-16 rounded-2xl bg-fi-strong/[0.06] sm:size-24" />
+                    <div className="fi-shimmer h-6 w-32 rounded-lg bg-fi-strong/[0.06]" />
                 </div>
             ))}
         </div>
@@ -318,7 +318,7 @@ export const PredictionSkeleton = () => (
                 <div key={i} className="fi-shimmer h-36 rounded-2xl border border-fi-border bg-fi-inset" />
             ))}
         </div>
-        <div className="fi-shimmer h-2.5 rounded-full bg-white/[0.06]" />
+        <div className="fi-shimmer h-2.5 rounded-full bg-fi-strong/[0.06]" />
         <p className="text-center text-sm text-fi-muted">Running the model…</p>
     </Card>
 )

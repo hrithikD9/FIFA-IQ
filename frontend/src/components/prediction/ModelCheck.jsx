@@ -29,19 +29,19 @@ const ModelCheck = () => {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Inset className="flex flex-col gap-1 p-4">
                     <p className="text-xs text-fi-muted">Accuracy</p>
-                    <p className="font-display text-3xl font-bold text-white">{s.accuracy == null ? '—' : pct0(s.accuracy)}</p>
+                    <p className="font-display text-3xl font-bold text-fi-strong">{s.accuracy == null ? '—' : pct0(s.accuracy)}</p>
                     <p className="text-xs text-fi-muted">
                         {s.correct} of {s.graded} outcomes called correctly
                     </p>
                 </Inset>
                 <Inset className="flex flex-col gap-1 p-4">
                     <p className="text-xs text-fi-muted">Brier score (lower is better)</p>
-                    <p className="font-display text-3xl font-bold text-white">{s.brier ?? '—'}</p>
+                    <p className="font-display text-3xl font-bold text-fi-strong">{s.brier ?? '—'}</p>
                     <p className="text-xs text-fi-muted">Pure guessing (⅓ each) scores {s.uniform_brier}</p>
                 </Inset>
                 <Inset className="flex flex-col gap-1 p-4">
                     <p className="text-xs text-fi-muted">Coverage</p>
-                    <p className="font-display text-3xl font-bold text-white">
+                    <p className="font-display text-3xl font-bold text-fi-strong">
                         {data.coverage.evaluated}
                         <span className="text-lg text-fi-muted"> / {data.coverage.finished}</span>
                     </p>
@@ -63,7 +63,7 @@ const ModelCheck = () => {
                                 ) : (
                                     <XCircle className="size-4 shrink-0 text-fi-loss" aria-label="Wrong" />
                                 )}
-                                <span className="inline-flex flex-wrap items-center gap-2 font-semibold text-white">
+                                <span className="inline-flex flex-wrap items-center gap-2 font-semibold text-fi-strong">
                                     <CrestBadge team={match.home_team} size="xs" />
                                     {match.home_team.name} {match.score.home}–{match.score.away} {match.away_team.name}
                                     <CrestBadge team={match.away_team} size="xs" />

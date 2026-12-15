@@ -66,7 +66,7 @@ const UserMenu = () => {
                 aria-expanded={open}
                 aria-controls={open ? menuId : undefined}
                 title={displayName}
-                className={`grid size-11 place-items-center overflow-hidden rounded-full border bg-fi-nav text-sm font-semibold text-white transition-colors hover:border-fi-accent/50 ${
+                className={`grid size-11 place-items-center overflow-hidden rounded-full border bg-fi-nav text-sm font-semibold text-fi-strong transition-colors hover:border-fi-accent/50 ${
                     open ? 'border-fi-accent/60' : 'border-fi-border'
                 }`}
             >
@@ -80,7 +80,7 @@ const UserMenu = () => {
             {open && (
                 <div className="absolute top-14 right-0 z-40 w-64 overflow-hidden rounded-2xl border border-fi-border bg-fi-surface shadow-2xl shadow-black/50">
                     <div className="border-b border-fi-border/70 px-4 py-3">
-                        <p className="truncate text-sm font-semibold text-white">{user?.fullName || 'Signed in'}</p>
+                        <p className="truncate text-sm font-semibold text-fi-strong">{user?.fullName || 'Signed in'}</p>
                         {user?.email && <p className="truncate text-xs text-fi-muted">{user.email}</p>}
                     </div>
                     <div id={menuId} role="menu" aria-label="Account" className="flex flex-col p-1.5" onKeyDown={onMenuKey}>
@@ -91,7 +91,7 @@ const UserMenu = () => {
                             to="/profile"
                             role="menuitem"
                             onClick={() => setOpen(false)}
-                            className={`${item} text-fi-text hover:bg-fi-nav hover:text-white focus-visible:bg-fi-nav focus-visible:text-white`}
+                            className={`${item} text-fi-text hover:bg-fi-nav hover:text-fi-strong focus-visible:bg-fi-nav focus-visible:text-fi-strong`}
                         >
                             <UserRound className="size-4 text-fi-accent-light" aria-hidden="true" /> My profile
                         </Link>

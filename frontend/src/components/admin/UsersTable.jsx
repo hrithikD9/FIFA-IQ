@@ -83,7 +83,7 @@ const UsersTable = ({ users }) => {
                                             <div className="flex items-center gap-3">
                                                 <PlayerAvatar name={u.full_name || u.email} photoUrl={u.avatar_url} size="xs" />
                                                 <div className="min-w-0">
-                                                    <p className="truncate font-semibold text-white">{u.full_name || '—'}</p>
+                                                    <p className="truncate font-semibold text-fi-strong">{u.full_name || '—'}</p>
                                                     <p className="truncate text-xs text-fi-muted">{u.email}</p>
                                                 </div>
                                             </div>
@@ -98,7 +98,7 @@ const UsersTable = ({ users }) => {
                                         <td className={`${tdClass} whitespace-nowrap text-fi-text`}>
                                             <LocalTime iso={u.last_sign_in_at} fallback="Never" />
                                         </td>
-                                        <td className={`${tdClass} text-right font-semibold tabular-nums text-white`}>
+                                        <td className={`${tdClass} text-right font-semibold tabular-nums text-fi-strong`}>
                                             {(u.prediction_count ?? 0).toLocaleString()}
                                         </td>
                                     </tr>

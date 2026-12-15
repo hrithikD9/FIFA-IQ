@@ -68,7 +68,7 @@ const DateStrip = ({ selected, onSelect }) => {
                 type="button"
                 aria-label="Previous day"
                 onClick={() => onSelect(addDays(selected, -1))}
-                className="grid size-11 shrink-0 place-items-center rounded-xl border border-fi-border text-fi-muted hover:text-white"
+                className="grid size-11 shrink-0 place-items-center rounded-xl border border-fi-border text-fi-muted hover:text-fi-strong"
             >
                 <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
@@ -84,11 +84,11 @@ const DateStrip = ({ selected, onSelect }) => {
                             onClick={() => onSelect(day)}
                             className={`min-w-26 shrink-0 rounded-xl border px-3 py-2 text-center transition-colors ${
                                 active
-                                    ? 'border-fi-accent bg-fi-accent text-[#11152A]'
+                                    ? 'border-fi-accent bg-fi-accent text-fi-on-accent'
                                     : 'border-fi-border text-fi-text hover:border-fi-accent/50'
                             }`}
                         >
-                            <span className={`block text-xs ${active ? 'text-[#11152A]/80' : 'text-fi-muted'}`}>
+                            <span className={`block text-xs ${active ? 'text-fi-on-accent/80' : 'text-fi-muted'}`}>
                                 {relativeDayLabel(day, today)}
                             </span>
                             <span className="block text-sm font-semibold">
@@ -102,11 +102,11 @@ const DateStrip = ({ selected, onSelect }) => {
                 type="button"
                 aria-label="Next day"
                 onClick={() => onSelect(addDays(selected, 1))}
-                className="grid size-11 shrink-0 place-items-center rounded-xl border border-fi-border text-fi-muted hover:text-white"
+                className="grid size-11 shrink-0 place-items-center rounded-xl border border-fi-border text-fi-muted hover:text-fi-strong"
             >
                 <ChevronRight className="size-4" aria-hidden="true" />
             </button>
-            <label className="relative hidden min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-fi-border px-4 text-sm font-semibold text-white hover:border-fi-accent/50 sm:inline-flex">
+            <label className="relative hidden min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-fi-border px-4 text-sm font-semibold text-fi-strong hover:border-fi-accent/50 sm:inline-flex">
                 <CalendarDays className="size-4 text-fi-accent" aria-hidden="true" />
                 Choose date
                 <input
@@ -246,7 +246,7 @@ const Fixtures = () => {
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div className="max-w-2xl">
                     <Pill tone="accent">Matchday radar</Pill>
-                    <h1 className="mt-3 font-display text-4xl font-bold text-white sm:text-[44px]">Match Fixtures</h1>
+                    <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Match Fixtures</h1>
                     <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
                         Scheduled fixtures and recent results across the top European leagues, the Champions League
                         and international tournaments, in your local time.
@@ -255,13 +255,13 @@ const Fixtures = () => {
                 <div className="flex flex-wrap gap-3">
                     <Card className="px-4 py-3">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Showing</p>
-                        <p className="mt-0.5 font-semibold text-white">
+                        <p className="mt-0.5 font-semibold text-fi-strong">
                             {selected.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
                         </p>
                     </Card>
                     <Card className="px-4 py-3">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Time zone</p>
-                        <p className="mt-0.5 font-semibold text-white">
+                        <p className="mt-0.5 font-semibold text-fi-strong">
                             {utcOffsetLabel(selected)} · {userTimeZone()}
                         </p>
                     </Card>

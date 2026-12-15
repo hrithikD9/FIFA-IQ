@@ -47,18 +47,18 @@ const ResultRow = ({
                 className={`grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center ${compact ? 'gap-1.5' : 'gap-2 sm:min-w-64 sm:gap-3'}`}
             >
                 <span className={`flex min-w-0 items-center justify-end ${compact ? 'gap-1.5' : 'gap-2'}`}>
-                    <span className={`${compact ? 'shrink-0' : 'truncate'} text-sm font-semibold ${winner && winner !== 'home' ? 'text-fi-muted' : 'text-white'}`}>
+                    <span className={`${compact ? 'shrink-0' : 'truncate'} text-sm font-semibold ${winner && winner !== 'home' ? 'text-fi-muted' : 'text-fi-strong'}`}>
                         <span className={compact ? '' : 'sm:hidden'}>{teamCode(home)}</span>
                         {!compact && <span className="max-sm:hidden">{home?.short_name ?? 'TBD'}</span>}
                     </span>
                     {compact ? <CrestBadge team={home} size="xs" /> : <CrestBadge team={home} size="sm" className="max-sm:size-6" />}
                 </span>
-                <span className={`text-center font-display text-base font-bold tabular-nums text-white ${compact ? 'min-w-11' : 'min-w-14'}`}>
+                <span className={`text-center font-display text-base font-bold tabular-nums text-fi-strong ${compact ? 'min-w-11' : 'min-w-14'}`}>
                     {hasScore ? `${score.home} – ${score.away}` : 'vs'}
                 </span>
                 <span className={`flex min-w-0 items-center ${compact ? 'gap-1.5' : 'gap-2'}`}>
                     {compact ? <CrestBadge team={away} size="xs" /> : <CrestBadge team={away} size="sm" className="max-sm:size-6" />}
-                    <span className={`${compact ? 'shrink-0' : 'truncate'} text-sm font-semibold ${winner && winner !== 'away' ? 'text-fi-muted' : 'text-white'}`}>
+                    <span className={`${compact ? 'shrink-0' : 'truncate'} text-sm font-semibold ${winner && winner !== 'away' ? 'text-fi-muted' : 'text-fi-strong'}`}>
                         <span className={compact ? '' : 'sm:hidden'}>{teamCode(away)}</span>
                         {!compact && <span className="max-sm:hidden">{away?.short_name ?? 'TBD'}</span>}
                     </span>

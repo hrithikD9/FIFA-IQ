@@ -1,13 +1,23 @@
 @import "tailwindcss";
 
+/*
+ * Themes. Dark is the default (these @theme values); <html class="light"> switches every
+ * token to the light set below. index.html sets the class before React renders (no flash);
+ * utils/theme.js and the toggle change it. `dark:` is class-based, for the few one-off colours.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
     color-scheme: dark;
+    --fi-scrollbar: #2b3146;
+    --fi-shimmer: rgb(255 255 255 / 0.05);
+    --fi-body-bg: #171B26;
 }
 
-/* Thin, dark scrollbars everywhere (lists, panels, page). */
+/* Thin scrollbars everywhere (lists, panels, page). */
 * {
     scrollbar-width: thin;
-    scrollbar-color: #2b3146 transparent;
+    scrollbar-color: var(--fi-scrollbar) transparent;
 }
 
 /* FIFA-IQ redesign tokens (frontend/designs/FIFA-IQ Redesign — Design Spec.md) */
@@ -32,13 +42,66 @@
     --color-fi-momentum: #FDBA74;
     --color-fi-opp: #D9C2FF;
     --color-fi-opp-dark: #6E5A9E;
+    /* The strongest text (headings, values) and subtle overlays (fi-strong/5): white on dark. */
+    --color-fi-strong: #FFFFFF;
+    /* The key-phrase highlight in Ask answers: text on a 15% tint of the fill. */
+    --color-fi-highlight: oklch(75% 0.183 55.934);
+    --color-fi-highlight-fill: oklch(70.5% 0.213 47.604);
 
     --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Light: the same tokens, checked for WCAG AA (text 4.5:1 on bg, surface, inset and the 10–20% tints). */
+html.light {
+    color-scheme: light;
+    --fi-scrollbar: #c3c9d8;
+    --fi-shimmer: rgb(14 18 34 / 0.05);
+    --fi-body-bg: #F4F6FB;
+    --color-fi-bg: #F4F6FB;
+    --color-fi-surface: #FFFFFF;
+    --color-fi-inset: #EEF1F7;
+    --color-fi-border: #D5DAE6;
+    --color-fi-text: #262C3F;
+    --color-fi-muted: #596178;
+    --color-fi-accent: #4A56D0;
+    --color-fi-link: #3B47C2;
+    --color-fi-accent-light: #3A45B5;
+    --color-fi-on-accent: #FFFFFF;
+    --color-fi-accent-hover: #3C48BF;
+    --color-fi-nav: #E5E9F4;
+    --color-fi-win: #106B32;
+    --color-fi-draw: #7F4C04;
+    --color-fi-loss: #AD1F1F;
+    --color-fi-live: #B01B1B;
+    --color-fi-momentum: #A13A0A;
+    --color-fi-opp: #6A3DB8;
+    --color-fi-opp-dark: #6E5A9E;
+    --color-fi-strong: #0E1222;
+    --color-fi-highlight: #A63A0B;
+}
+
+/* Club pages (utils/clubTheme.js): the accent in the club's colours, a set per theme. */
+[data-club-theme] {
+    --club-accent: var(--club-dark-accent);
+    --club-on-accent: var(--club-dark-on-accent);
+    --club-band: var(--club-dark-band);
+    --color-fi-accent: var(--club-accent);
+    --color-fi-on-accent: var(--club-on-accent);
+    --color-fi-accent-light: var(--club-dark-accent-text);
+    --color-fi-accent-hover: var(--club-dark-accent-hover);
+}
+html.light [data-club-theme] {
+    --club-accent: var(--club-light-accent);
+    --club-on-accent: var(--club-light-on-accent);
+    --club-band: var(--club-light-band);
+    --color-fi-accent-light: var(--club-light-accent-text);
+    --color-fi-accent-hover: var(--club-light-accent-hover);
+}
+
 body {
-    @apply bg-[#171B26] text-white;
+    background-color: var(--fi-body-bg);
+    color: var(--color-fi-strong);
 }
 
 /* Used by the live engine-log stream to fade each line in as it appears. */
@@ -97,7 +160,7 @@ body {
     }
 }
 .fi-shimmer {
-    background-image: linear-gradient(90deg, transparent 0, rgb(255 255 255 / 0.05) 50%, transparent 100%);
+    background-image: linear-gradient(90deg, transparent 0, var(--fi-shimmer) 50%, transparent 100%);
     background-size: 400px 100%;
     background-repeat: no-repeat;
     animation: fi-shimmer 1.3s ease-in-out infinite;

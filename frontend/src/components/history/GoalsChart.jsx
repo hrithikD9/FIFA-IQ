@@ -66,7 +66,7 @@ const GoalsChart = ({ tournaments, average }) => {
                                     }`}
                                     style={{ bottom: `calc(${y(t.goals_per_match)} + 8px)` }}
                                 >
-                                    <span className="block font-semibold text-white">
+                                    <span className="block font-semibold text-fi-strong">
                                         {t.year} · {t.hosts.join(', ')}
                                     </span>
                                     <span className="block text-fi-muted">

@@ -94,7 +94,7 @@ const PlayerSearch = ({ onSelect, placeholder = 'Search any player, e.g. Yamal, 
                     onFocus={() => setOpen(true)}
                     onBlur={() => setOpen(false)}
                     onKeyDown={onKeyDown}
-                    className={`w-full rounded-xl border border-fi-border bg-fi-inset text-white placeholder:text-fi-muted focus:border-fi-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden ${
+                    className={`w-full rounded-xl border border-fi-border bg-fi-inset text-fi-strong placeholder:text-fi-muted focus:border-fi-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden ${
                         big ? 'min-h-14 pr-12 pl-12 text-base' : 'min-h-11 pr-10 pl-9 text-sm'
                     }`}
                 />
@@ -107,7 +107,7 @@ const PlayerSearch = ({ onSelect, placeholder = 'Search any player, e.g. Yamal, 
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => setText('')}
                             aria-label="Clear search"
-                            className="absolute top-1/2 right-3 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-fi-muted hover:text-white"
+                            className="absolute top-1/2 right-3 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-fi-muted hover:text-fi-strong"
                         >
                             <X className="size-4" aria-hidden="true" />
                         </button>
@@ -135,7 +135,7 @@ const PlayerSearch = ({ onSelect, placeholder = 'Search any player, e.g. Yamal, 
                         >
                             <PlayerAvatar name={p.name} photoUrl={photos[p.id]} size="sm" />
                             <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-semibold text-white">{p.name}</span>
+                                <span className="block truncate text-sm font-semibold text-fi-strong">{p.name}</span>
                                 <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-fi-muted">
                                     {p.nationality && <Nation name={p.nationality} />}
                                     {POSITION[p.position_group] && <span>{POSITION[p.position_group]}</span>}

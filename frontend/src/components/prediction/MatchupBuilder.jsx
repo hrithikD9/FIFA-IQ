@@ -47,7 +47,7 @@ const TeamPanel = ({ side, value, badge, teams, exclude, onChange }) => {
                     id={id}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
-                    className="min-h-12 w-full cursor-pointer appearance-none rounded-xl border border-fi-border bg-fi-inset/80 px-10 text-center font-display text-lg font-bold text-white transition-colors hover:border-fi-accent/50 focus:border-fi-accent focus:outline-none sm:text-xl"
+                    className="min-h-12 w-full cursor-pointer appearance-none rounded-xl border border-fi-border bg-fi-inset/80 px-10 text-center font-display text-lg font-bold text-fi-strong transition-colors hover:border-fi-accent/50 focus:border-fi-accent focus:outline-none sm:text-xl"
                 >
                     <option value="" disabled>
                         Choose a team
@@ -84,7 +84,7 @@ const VenueSwitch = ({ neutral, onChange }) => (
                     aria-checked={active}
                     onClick={() => onChange(value)}
                     className={`inline-flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[9px] px-3 text-[13px] font-medium transition-colors sm:flex-none sm:px-3.5 sm:text-sm ${
-                        active ? 'bg-fi-nav text-white ring-1 ring-fi-accent/40' : 'text-fi-muted hover:text-fi-text'
+                        active ? 'bg-fi-nav text-fi-strong ring-1 ring-fi-accent/40' : 'text-fi-muted hover:text-fi-text'
                     }`}
                 >
                     <option.icon className="size-4" aria-hidden="true" />
@@ -129,7 +129,7 @@ const MatchupBuilder = ({
 
             <div className="flex shrink-0 items-center justify-center gap-3 md:flex-col">
                 <span className="grid size-16 place-items-center rounded-full bg-linear-to-br from-fi-accent/40 to-fi-opp/40 p-px">
-                    <span className="grid size-full place-items-center rounded-full bg-fi-surface font-display text-lg font-bold tracking-wider text-white">
+                    <span className="grid size-full place-items-center rounded-full bg-fi-surface font-display text-lg font-bold tracking-wider text-fi-strong">
                         VS
                     </span>
                 </span>
@@ -139,7 +139,7 @@ const MatchupBuilder = ({
                     disabled={!home && !away}
                     aria-label="Swap home and away"
                     title="Swap home and away"
-                    className="grid size-10 place-items-center rounded-full border border-fi-border bg-fi-surface text-fi-muted transition-colors hover:border-fi-accent/50 hover:text-white disabled:opacity-40"
+                    className="grid size-10 place-items-center rounded-full border border-fi-border bg-fi-surface text-fi-muted transition-colors hover:border-fi-accent/50 hover:text-fi-strong disabled:opacity-40"
                 >
                     <ArrowLeftRight className="size-4" aria-hidden="true" />
                 </button>
@@ -166,7 +166,7 @@ const MatchupBuilder = ({
                             aria-describedby="matchup-type-hint"
                             value={matchType}
                             onChange={(e) => onMatchTypeChange(e.target.value)}
-                            className="min-h-12 w-full appearance-none rounded-xl border border-fi-border bg-fi-surface pr-9 pl-3.5 text-sm font-medium text-white focus:border-fi-accent focus:outline-none sm:w-44"
+                            className="min-h-12 w-full appearance-none rounded-xl border border-fi-border bg-fi-surface pr-9 pl-3.5 text-sm font-medium text-fi-strong focus:border-fi-accent focus:outline-none sm:w-44"
                         >
                             {MATCH_TYPES.map((t) => (
                                 <option key={t.value} value={t.value}>
@@ -185,7 +185,7 @@ const MatchupBuilder = ({
                 type="button"
                 onClick={onPredict}
                 disabled={!canPredict || computing}
-                className="group relative inline-flex min-h-14 items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-linear-to-r from-fi-accent via-fi-accent-light to-fi-opp px-8 font-display text-base font-bold text-[#11152A] shadow-[0_12px_40px_-12px_rgba(169,180,255,0.7)] transition-[transform,filter] hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:brightness-100"
+                className="group relative inline-flex min-h-14 items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-linear-to-r from-fi-accent via-fi-accent-light to-fi-opp px-8 font-display text-base font-bold text-fi-on-accent shadow-[0_12px_40px_-12px_rgba(169,180,255,0.7)] transition-[transform,filter] hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:brightness-100"
             >
                 {computing ? (
                     <Loader2 className="size-5 animate-spin" aria-hidden="true" />

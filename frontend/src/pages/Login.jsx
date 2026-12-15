@@ -83,7 +83,7 @@ const Login = () => {
                 type="button"
                 onClick={handleGoogle}
                 disabled={googleBusy}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-fi-border bg-fi-surface font-semibold text-white transition-colors hover:border-fi-accent/50 disabled:opacity-60"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-fi-border bg-fi-surface font-semibold text-fi-strong transition-colors hover:border-fi-accent/50 disabled:opacity-60"
             >
                 <GoogleIcon />
                 {googleBusy ? 'Opening Google…' : 'Continue with Google'}

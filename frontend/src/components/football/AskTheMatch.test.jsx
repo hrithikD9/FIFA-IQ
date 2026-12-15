@@ -186,7 +186,7 @@ describe('Ask the match', () => {
         await waitFor(() => expect(log.querySelectorAll('mark')).toHaveLength(2))
         const marks = [...log.querySelectorAll('mark')]
         expect(marks.map((m) => m.textContent)).toEqual(['Saka', '2–1'])
-        expect(marks[0].className).toContain('text-orange-400')
+        expect(marks[0].className).toContain('text-fi-highlight')
         expect(marks[0].closest('p').textContent).toBe(ANSWER.answer)
     })
 

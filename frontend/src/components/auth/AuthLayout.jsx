@@ -24,7 +24,7 @@ const BrandPanel = () => {
                 FIFA-IQ
             </Link>
             <div className="relative flex flex-col gap-8">
-                <h2 className="font-display text-4xl leading-tight font-bold text-white">
+                <h2 className="font-display text-4xl leading-tight font-bold text-fi-strong">
                     Follow the game.{' '}
                     <span className="bg-linear-to-r from-fi-accent to-fi-opp bg-clip-text text-transparent">Predict what&apos;s next.</span>
                 </h2>
@@ -41,11 +41,11 @@ const BrandPanel = () => {
             </div>
             <div className="relative grid grid-cols-2 gap-3">
                 <div className="rounded-2xl border border-fi-border bg-fi-inset p-4">
-                    <p className="font-display text-2xl font-bold text-white">{m ? pct0(m.accuracy) : '—'}</p>
+                    <p className="font-display text-2xl font-bold text-fi-strong">{m ? pct0(m.accuracy) : '—'}</p>
                     <p className="text-xs text-fi-muted">of 2026 World Cup results called by the model, unseen in training</p>
                 </div>
                 <div className="rounded-2xl border border-fi-border bg-fi-inset p-4">
-                    <p className="font-display text-2xl font-bold text-white">{data ? data.teams : '—'}</p>
+                    <p className="font-display text-2xl font-bold text-fi-strong">{data ? data.teams : '—'}</p>
                     <p className="text-xs text-fi-muted">national teams the model can predict</p>
                 </div>
             </div>
@@ -65,7 +65,7 @@ const AuthLayout = ({ title, subtitle, children, footer, wide = false }) => (
                 <div className={`flex w-full min-w-0 flex-col gap-7 ${wide ? 'max-w-3xl' : 'max-w-md'}`}>
                     {(title || subtitle) && (
                         <header className="flex flex-col gap-2">
-                            {title && <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">{title}</h1>}
+                            {title && <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-4xl">{title}</h1>}
                             {subtitle && <p className="text-[15px] text-fi-muted">{subtitle}</p>}
                         </header>
                     )}

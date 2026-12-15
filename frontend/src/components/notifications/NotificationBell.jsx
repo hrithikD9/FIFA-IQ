@@ -42,13 +42,13 @@ const NotificationBell = () => {
                 aria-label={label}
                 aria-expanded={open}
                 aria-haspopup="dialog"
-                className={`relative grid size-11 place-items-center rounded-full border bg-fi-nav text-white transition-colors hover:border-fi-accent/50 ${
+                className={`relative grid size-11 place-items-center rounded-full border bg-fi-nav text-fi-strong transition-colors hover:border-fi-accent/50 ${
                     open ? 'border-fi-accent/60' : 'border-fi-border'
                 }`}
             >
                 <Bell className="size-5" aria-hidden="true" />
                 {unread > 0 && (
-                    <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-fi-live px-1 text-[11px] font-bold text-white ring-2 ring-fi-bg">
+                    <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-fi-live px-1 text-[11px] font-bold text-white ring-2 ring-fi-bg dark:text-[#11152A]">
                         {unread > 99 ? '99+' : unread}
                     </span>
                 )}
@@ -61,7 +61,7 @@ const NotificationBell = () => {
                     className="absolute top-14 right-0 z-40 w-[min(400px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-fi-border bg-fi-surface shadow-2xl shadow-black/50"
                 >
                     <div className="flex items-center justify-between gap-3 border-b border-fi-border px-4 py-3">
-                        <p className="font-display text-base font-semibold text-white">
+                        <p className="font-display text-base font-semibold text-fi-strong">
                             Notifications {unread > 0 && <span className="text-sm font-normal text-fi-muted">· {unread} unread</span>}
                         </p>
                         {unread > 0 && (
@@ -96,7 +96,7 @@ const NotificationBell = () => {
                             to="/notifications#settings"
                             onClick={() => setOpen(false)}
                             aria-label="Notification settings"
-                            className="grid size-8 place-items-center rounded-lg text-fi-muted hover:bg-white/[0.04] hover:text-white"
+                            className="grid size-8 place-items-center rounded-lg text-fi-muted hover:bg-fi-strong/[0.04] hover:text-fi-strong"
                         >
                             <Settings className="size-4" aria-hidden="true" />
                         </Link>

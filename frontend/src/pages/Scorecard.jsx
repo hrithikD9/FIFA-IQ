@@ -37,13 +37,13 @@ const roundLabel = (match) =>
 const TeamBlock = ({ team, side, outcome }) => (
     <Link
         to={team?.id ? `/teams/${team.id}` : '#'}
-        className={`flex min-w-0 flex-1 items-center gap-4 rounded-xl p-1 hover:bg-white/[0.02] ${
+        className={`flex min-w-0 flex-1 items-center gap-4 rounded-xl p-1 hover:bg-fi-strong/[0.02] ${
             side === 'away' ? 'flex-row-reverse text-right' : ''
         }`}
     >
         <CrestBadge team={team} size="xl" className="rounded-full max-sm:size-16 max-sm:text-base" />
         <div className={`flex min-w-0 flex-col gap-1.5 ${side === 'away' ? 'items-end' : 'items-start'}`}>
-            <p className="font-display text-xl leading-tight font-bold text-white sm:text-3xl">{team?.name ?? 'TBD'}</p>
+            <p className="font-display text-xl leading-tight font-bold text-fi-strong sm:text-3xl">{team?.name ?? 'TBD'}</p>
             {outcome === 'win' && <Pill tone="win">Winner</Pill>}
             {outcome === 'draw' && <Pill tone="draw">Draw</Pill>}
             {outcome === 'shootout' && <Pill tone="win">Won on penalties</Pill>}
@@ -83,13 +83,13 @@ const Hero = ({ match, events }) => {
                 <TeamBlock team={match.home_team} side="home" outcome={outcome('home')} />
                 <div className="flex shrink-0 flex-col items-center gap-2">
                     {hasScore ? (
-                        <p className="font-display text-6xl leading-none font-bold tabular-nums text-white sm:text-[76px]">
+                        <p className="font-display text-6xl leading-none font-bold tabular-nums text-fi-strong sm:text-[76px]">
                             {score.home}
                             <span className="mx-3 text-fi-muted">–</span>
                             {score.away}
                         </p>
                     ) : (
-                        <p className="font-display text-5xl leading-none font-bold text-white">{formatKickoff(match.utc_date)}</p>
+                        <p className="font-display text-5xl leading-none font-bold text-fi-strong">{formatKickoff(match.utc_date)}</p>
                     )}
                     <span className="rounded-full border border-fi-border bg-fi-inset px-3 py-1 text-xs font-semibold text-fi-text">
                         {hasScore
@@ -114,7 +114,7 @@ const Hero = ({ match, events }) => {
                     <Link
                         to="/predict"
                         state={predictionState(match)}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-fi-accent px-5 text-sm font-semibold text-[#11152A] hover:bg-fi-accent-light"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-fi-accent px-5 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                     >
                         <Sparkles className="size-4" aria-hidden="true" /> Predict with AI
                     </Link>
@@ -148,7 +148,7 @@ const HeadToHead = ({ match, h2h }) => {
         <Card className="flex flex-col gap-5 p-5 sm:p-6">
             <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Head-to-head</p>
-                <h2 className="mt-1 font-display text-xl font-semibold text-white">Previous meetings</h2>
+                <h2 className="mt-1 font-display text-xl font-semibold text-fi-strong">Previous meetings</h2>
             </div>
 
             {!h2h ? (
@@ -223,7 +223,7 @@ const Scorecard = () => {
                 <div className="flex min-w-0 flex-wrap items-center gap-3">
                     <Link
                         to="/results"
-                        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-fi-border bg-fi-surface px-4 text-sm font-semibold text-white hover:border-fi-accent/50"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-fi-border bg-fi-surface px-4 text-sm font-semibold text-fi-strong hover:border-fi-accent/50"
                     >
                         <ArrowLeft className="size-4" aria-hidden="true" /> All results
                     </Link>
@@ -268,7 +268,7 @@ const Scorecard = () => {
                                     >
                                         <CrestBadge team={team} size="sm" />
                                         <div className="min-w-0 flex-1">
-                                            <p className="truncate font-semibold text-white">{team.name}</p>
+                                            <p className="truncate font-semibold text-fi-strong">{team.name}</p>
                                             {/* National-team profiles aren't on the free data tier. */}
                                             {!match.is_international && (
                                                 <Link to={`/teams/${team.id}`} className="text-xs font-semibold text-fi-link hover:text-fi-accent-light">
