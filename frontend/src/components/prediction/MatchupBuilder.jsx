@@ -2,6 +2,7 @@ import React from 'react'
 import { ArrowLeftRight, ChevronDown, Home, Loader2, MapPin, Sparkles } from 'lucide-react'
 import FollowButton from '../follows/FollowButton'
 import { Card, CrestBadge } from '../football/ui'
+import { MATCH_TYPES } from '../../utils/football'
 
 const SIDES = {
     home: { label: 'Home', pill: 'bg-fi-accent/15 text-fi-accent-light', glow: 'bg-fi-accent/20', ring: 'ring-fi-accent/50' },
@@ -93,13 +94,6 @@ const VenueSwitch = ({ neutral, onChange }) => (
         })}
     </div>
 )
-
-const MATCH_TYPES = [
-    { value: 'friendly', label: 'Friendly' },
-    { value: 'qualifier', label: 'Qualifier' },
-    { value: 'tournament', label: 'Tournament' },
-    { value: 'world_cup', label: 'World Cup' },
-]
 
 /**
  * Team picker + venue + match type + predict call-to-action.

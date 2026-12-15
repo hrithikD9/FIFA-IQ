@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { FlaskConical, Info } from 'lucide-react'
 import MatchupBuilder from '../components/prediction/MatchupBuilder'
 import PredictionResult, { PredictionSkeleton } from '../components/prediction/PredictionResult'
+import WhatIfPanel from '../components/prediction/WhatIfPanel'
 import { Card, ErrorState, Pill, Skeleton } from '../components/football/ui'
 import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
@@ -215,6 +216,22 @@ const MatchPrediction = () => {
                         saveState={saveState}
                     />
                 )
+            )}
+
+            {!computing && result?.model?.kind === 'deep-learning' && (
+                <WhatIfPanel
+                    key={`what-if-${result.home_team}-${result.away_team}-${result.neutral}-${result.match_type}-${result.as_of}`}
+                    base={{
+                        homeTeam: result.home_team,
+                        awayTeam: result.away_team,
+                        neutral: result.neutral,
+                        matchType: result.match_type,
+                        kickoffUtc,
+                        asOf: result.as_of,
+                    }}
+                    dataFrom={modelQuery.data?.data_from}
+                    dataUpTo={modelQuery.data?.data_up_to}
+                />
             )}
 
             <LazyModelCheck />
