@@ -35,7 +35,14 @@ const messi = {
         { team: 'Argentina', competition: 'FIFA World Cup', season: '2022', source: 'https://en.wikipedia.org/wiki/2022_FIFA_World_Cup', curated: true },
         { team: 'Barcelona', competition: 'La Liga', season: '2004–05', source: 'https://en.wikipedia.org/wiki/2004–05_La_Liga', curated: true },
     ],
-    awards: [{ name: "Ballon d'Or", year: 2009, source: 'https://www.wikidata.org/wiki/Q615#P166' }],
+    awards: [
+        ...['2005', '2007', '2008', '2009', '2010'].map((y) => ({ name: 'Footballer of the Year of Argentina', year: Number(y), source: 'https://www.wikidata.org/wiki/Q615#P166' })),
+        ...['2010', '2011', '2012'].map((y) => ({ name: 'FIFPro World XI', year: Number(y), source: 'https://www.wikidata.org/wiki/Q615#P166' })),
+        ...['2011', '2012'].map((y) => ({ name: 'Team of the Year', year: Number(y), source: 'https://www.wikidata.org/wiki/Q615#P166' })),
+        { name: 'Golden Boy', year: 2005, source: 'https://www.wikidata.org/wiki/Q615#P166' },
+        { name: 'European Golden Shoe', year: 2010, source: 'https://www.wikidata.org/wiki/Q615#P166' },
+        { name: "Ballon d'Or", year: 2009, source: 'https://www.wikidata.org/wiki/Q615#P166' },
+    ],
     portrait: credit('Messi'),
     photos: [credit('Messi-2'), credit('Messi-3')],
 }
@@ -108,8 +115,11 @@ describe('Legends page', () => {
 
         expect(h.getByText('FIFA World Cup')).toBeTruthy()
         expect(h.getByText('Argentina: 2022')).toBeTruthy()
-        expect(h.getByText("Ballon d'Or")).toBeTruthy()
-        expect(h.getByRole('link', { name: /All 3 achievements, with sources/ }).getAttribute('href')).toBe('/legends/Q615#achievements')
+        // Four award slots: the ball and boot awards first, then the most won.
+        expect(h.getAllByText(/^(Ballon d'Or|European Golden Shoe|Footballer of the Year of Argentina|FIFPro World XI|Team of the Year|Golden Boy)$/).map((e) => e.textContent.replace(/×\d+$/, ''))).toEqual([
+            "Ballon d'Or", 'European Golden Shoe', 'Footballer of the Year of Argentina', 'FIFPro World XI',
+        ])
+        expect(h.getByRole('link', { name: /All 15 achievements, with sources/ }).getAttribute('href')).toBe('/legends/Q615#achievements')
 
         const reel = within(h.getByRole('region', { name: 'Photos of Lionel Messi' }))
         expect(reel.getAllByRole('img')).toHaveLength(2)

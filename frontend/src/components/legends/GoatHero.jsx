@@ -55,7 +55,12 @@ const GoatHero = ({ legend }) => {
     const clubs = careerClubs(legend.clubs)
     const senior = (legend.national_teams ?? []).find((t) => t.senior && t.name === legend.nation)
     const honours = groupHonours(legend.honours, legend.nation).slice(0, HONOURS_SHOWN)
-    const awards = groupAwards(legend.awards).slice(0, AWARDS_SHOWN)
+    // The card's few award slots go to player-of-the-year (ball) and goalscoring (boot) awards first.
+    const rank = { ball: 0, boot: 1, medal: 2 }
+    const awards = groupAwards(legend.awards)
+        .map((g, i) => ({ ...g, i, kind: achievementIcon(g.name) }))
+        .sort((x, y) => rank[x.kind] - rank[y.kind] || x.i - y.i)
+        .slice(0, AWARDS_SHOWN)
     const total = (legend.honours?.length ?? 0) + (legend.awards?.length ?? 0)
 
     return (
@@ -133,7 +138,7 @@ const GoatHero = ({ legend }) => {
                                     />
                                 ))}
                                 {awards.map((a) => (
-                                    <AchievementRow key={a.name} kind={achievementIcon(a.name)} name={a.name} count={a.count} detail={listYears(a.years, 4)} />
+                                    <AchievementRow key={a.name} kind={a.kind} name={a.name} count={a.count} detail={listYears(a.years, 4)} />
                                 ))}
                             </ul>
                             <Link
