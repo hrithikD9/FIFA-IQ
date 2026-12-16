@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 PICKS_PER_MINUTE = 30
 _recent_picks: dict[str, deque[float]] = defaultdict(deque)
-_UNAVAILABLE = "The prediction league is unavailable. Run backend/supabase_league.sql in Supabase."
+_UNAVAILABLE = "The prediction league isn't available right now. Please try again in a moment."
 
 
 class PickRequest(BaseModel):
@@ -56,8 +56,9 @@ def _allow_pick(user_id: str) -> bool:
     return rate_limit.allow(_recent_picks, user_id, PICKS_PER_MINUTE, 60)
 
 
-def _unavailable(exc: Exception) -> HTTPException:
-    logger.error(f"League Router Error: {exc}", exc_info=True)
+def _unavailable(exc: Exception, step: str) -> HTTPException:
+    """A friendly 503 for the user; the cause goes to the server log only."""
+    logger.error("League %s failed: %r", step, exc, exc_info=exc)
     return HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=_UNAVAILABLE)
 
 
@@ -78,7 +79,7 @@ async def league_fixtures(current_user: dict[str, Any] = Depends(get_current_use
         model = await run_in_threadpool(league.ensure_model_picks, matches, now)
         mine = await run_in_threadpool(league.user_picks_for, current_user["id"], ids)
     except Exception as exc:
-        raise _unavailable(exc) from exc
+        raise _unavailable(exc, "fixtures") from exc
     return {
         "fixtures": [
             {
@@ -125,40 +126,47 @@ async def save_league_pick(request: PickRequest, current_user: dict[str, Any] = 
     except league.PickLocked as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Picks are locked: this match has kicked off.") from exc
     except Exception as exc:
-        raise _unavailable(exc) from exc
+        raise _unavailable(exc, "pick save") from exc
     return {"external_match_id": match["id"], **league.pick_view(row)}
 
 
 async def _grade_late(now: datetime) -> None:
-    """Grade finished matches the notifier hasn't reached yet, and tell those users."""
-    graded = await league.grade_late(get_football_service(), now)
-    if graded:
-        await run_in_threadpool(deliver_to_users, league_events(graded))
+    """Grade finished matches the notifier hasn't reached yet, and tell those users.
+    Best effort: the notifier grades them too, so a failure here never fails the page."""
+    try:
+        graded = await league.grade_late(get_football_service(), now)
+        if graded:
+            await run_in_threadpool(deliver_to_users, league_events(graded))
+    except Exception as exc:
+        logger.warning("League late grading failed: %r", exc, exc_info=exc)
 
 
 @router.get("/leaderboard", status_code=status.HTTP_200_OK)
 async def league_leaderboard(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     """Standings ranked by points per graded pick, including the FIFA-IQ model."""
     now = datetime.now(timezone.utc)
+    await _grade_late(now)
     try:
-        await _grade_late(now)
         return await run_in_threadpool(league.leaderboard, current_user["id"], now)
     except Exception as exc:
-        raise _unavailable(exc) from exc
+        raise _unavailable(exc, "leaderboard") from exc
 
 
 @router.get("/me", status_code=status.HTTP_200_OK)
 async def league_me(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    """Your season totals, you vs the model on your matches, and last round's matches."""
+    """You vs the model on your matches (None if it can't be loaded), and last round's matches.
+    Season totals come from /leaderboard, which the page loads alongside this."""
     now = datetime.now(timezone.utc)
     uid = current_user["id"]
+    await _grade_late(now)
     try:
-        await _grade_late(now)
-        board = await run_in_threadpool(league.leaderboard, uid, now)
         duel = await run_in_threadpool(league.head_to_head, uid, now)
+    except Exception as exc:  # e.g. supabase_league_fairness.sql missing: the rest of the page still works
+        logger.error("League head-to-head failed: %r", exc, exc_info=exc)
+        duel = None
+    try:
         last = await run_in_threadpool(league.last_round, uid, now)
     except Exception as exc:
-        raise _unavailable(exc) from exc
-    me = next((e for e in board["ranked"] + board["unranked"] if e["is_you"]), None)
-    return {"season_start": board["season_start"], "you": me, "head_to_head": duel, "last_round": last}
+        raise _unavailable(exc, "last round") from exc
+    return {"head_to_head": duel, "last_round": last}
 
