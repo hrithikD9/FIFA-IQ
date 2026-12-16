@@ -12,7 +12,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.demo import demo_mode
 from app.core.memory import memory_log_loop, memory_mb
-from app.routers import admin, ask, follows, football, history, home, league, notifications, predictions, profile, teams
+from app.routers import admin, ask, follows, football, history, home, league, legends, notifications, predictions, profile, teams
+from app.services import legends as legends_service
 from app.services.club_wiki import close_wiki
 from app.services.football import FootballService, close_football_service, get_football_service
 from app.services.notifier import notifier_enabled, notifier_loop
@@ -96,6 +97,7 @@ app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["
 app.include_router(league.router, prefix="/api/v1/league", tags=["League"])
 app.include_router(profile.router, prefix="/api/v1/profile", tags=["Profile"])
 app.include_router(ask.router, prefix="/api/v1/ask", tags=["Ask the match"])
+app.include_router(legends.router, prefix="/api/v1/legends", tags=["Legends"])
 
 
 @app.api_route("/health", methods=["GET", "HEAD"], tags=["Status"])
@@ -110,9 +112,13 @@ def health_memory(
     _: dict[str, Any] = Depends(admin.verify_admin_user), svc: FootballService = Depends(get_football_service)
 ) -> dict[str, Any]:
     """Admin only: resident memory of this process in MB (Render restarts it at 512 MB)
-    and the API payloads held in memory (count, and MB as JSON)."""
-    cache = svc.cache
-    return {**memory_mb(), "cache_entries": cache.memory_entries(), "cache_mb": round(cache.memory_bytes() / 2**20, 1)}
+    and the API payloads held in memory (count, and MB as JSON; the legends cache included)."""
+    caches = (svc.cache, legends_service.cache)
+    return {
+        **memory_mb(),
+        "cache_entries": sum(c.memory_entries() for c in caches),
+        "cache_mb": round(sum(c.memory_bytes() for c in caches) / 2**20, 1),
+    }
 
 
 @app.get("/", tags=["Legacy (deprecated)"], deprecated=True)

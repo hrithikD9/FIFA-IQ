@@ -12,7 +12,7 @@ run "$here/supabase_stub.sql"
 for f in supabase_schema supabase_football_api supabase_predictions_grading supabase_follows \
          supabase_notifications supabase_predictions_fix supabase_security_policies \
          supabase_admin_stats supabase_league supabase_league_fairness \
-         supabase_avatars supabase_profiles supabase_ai_answers supabase_club_ai; do
+         supabase_avatars supabase_profiles supabase_ai_answers supabase_club_ai supabase_legends; do
     run "$backend/$f.sql"
 done
 # Demo-only seed functions: applied here only so test_demo_seed.sql can test them.
@@ -20,4 +20,14 @@ run "$backend/demo/supabase_demo_seed.sql"
 for t in "$here"/test_*.sql; do
     run "$t"
 done
+# Every committed legend file (what scripts.legends_seed sends) passes the legends tables' checks.
+n=0
+for f in "$backend"/data/legends/Q*.json; do
+    "$PSQL" "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -v rec="$(cat "$f")" -o /dev/null \
+        <<< "select public.legends_upsert(:'rec'::jsonb, $n);"
+    n=$((n + 1))
+done
+loaded="$("$PSQL" "$DATABASE_URL" -At -c "select count(*) from public.legends")"
+[ "$loaded" -eq "$n" ] || { echo "TEST FAILED: $n legend files, $loaded loaded"; exit 1; }
+echo "== $n legend files loaded"
 echo "All migrations and SQL tests passed."
