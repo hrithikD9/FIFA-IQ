@@ -93,14 +93,15 @@ def test_follow_limit(db, monkeypatch):
     assert client.post("/api/v1/follows/", json={"entity_type": "club", "entity_id": 2, "name": "B"}).status_code == 409
 
 
-def test_missing_table_gives_setup_hint(monkeypatch):
+def test_missing_table_gives_a_friendly_message(monkeypatch):
     class Broken:
         def table(self, _):
             raise RuntimeError('relation "public.follows" does not exist')
 
     monkeypatch.setattr(follows_router, "supabase", Broken())
     resp = client_for(user()).get("/api/v1/follows/")
-    assert resp.status_code == 503 and "supabase_follows.sql" in resp.json()["detail"]
+    assert resp.status_code == 503
+    assert resp.json()["detail"] == "Following isn't available right now. Please try again in a moment."
 
 
 def test_requires_sign_in():

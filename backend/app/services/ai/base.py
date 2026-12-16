@@ -24,12 +24,12 @@ class AIUnavailable(AIError):
 
 class AINotConfigured(AIUnavailable):
     code = "not_configured"
-    public_message = "Ask the match isn't set up on this server yet (no AI key). Saved answers still work."
+    public_message = "The AI assistant isn't available right now. Saved answers still work."
 
 
 class AIRefused(AIUnavailable):
     code = "refused"
-    public_message = "The AI provider refused the request, so the server's AI settings need checking. Saved answers still work."
+    public_message = "The AI assistant isn't available right now. Saved answers still work."
 
 
 class AIQuota(AIError):

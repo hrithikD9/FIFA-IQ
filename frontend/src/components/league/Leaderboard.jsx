@@ -1,36 +1,54 @@
 import React from 'react'
 import { Card, EmptyState, Pill, PlayerAvatar } from '../football/ui'
 
+// Below `sm` the table must fit a 360px screen: tighter cells, short headers, no avatars.
+const CELL = 'px-2 py-3 sm:px-4'
+const NUM = `${CELL} text-right tabular-nums`
+
 const Row = ({ e }) => (
     <tr
         data-testid={e.is_you ? 'row-you' : e.is_model ? 'row-model' : undefined}
         className={`border-t border-fi-border ${e.is_you ? 'bg-fi-accent/10' : e.is_model ? 'bg-fi-opp/10' : ''}`}
     >
-        <td className="px-4 py-3 text-fi-muted">{e.rank ?? '–'}</td>
-        <td className="px-4 py-3">
-            <span className="flex items-center gap-2 font-medium text-fi-strong">
-                {!e.is_model && <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />}
+        <td className={`${CELL} text-fi-muted`}>{e.rank ?? '–'}</td>
+        <td className={CELL}>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-fi-strong [overflow-wrap:anywhere]">
+                {!e.is_model && (
+                    <span className="hidden sm:inline-flex">
+                        <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />
+                    </span>
+                )}
                 {e.name}
                 {e.is_you && <Pill tone="accent">You</Pill>}
                 {e.is_model && <Pill tone="opp">Model</Pill>}
             </span>
         </td>
-        <td className="px-4 py-3 text-right font-semibold text-fi-strong">{e.points_per_pick?.toFixed(2) ?? '–'}</td>
-        <td className="px-4 py-3 text-right">{e.points}</td>
-        <td className="px-4 py-3 text-right">{e.round_points}</td>
-        <td className="px-4 py-3 text-right text-fi-muted">{e.picks}</td>
+        <td className={`${NUM} font-semibold text-fi-strong`}>{e.points_per_pick?.toFixed(2) ?? '–'}</td>
+        <td className={NUM}>{e.points}</td>
+        <td className={NUM}>{e.round_points}</td>
+        <td className={`${NUM} text-fi-muted`}>{e.picks}</td>
     </tr>
+)
+
+/** A column header: the short label on phones, the full one from `sm`; screen readers always get the full one. */
+const Th = ({ full, short = full, right = true }) => (
+    <th scope="col" className={`${CELL} whitespace-nowrap font-medium ${right ? 'text-right' : ''}`}>
+        <abbr title={full} aria-hidden="true" className="no-underline sm:hidden">
+            {short}
+        </abbr>
+        <span className="sr-only sm:not-sr-only">{full}</span>
+    </th>
 )
 
 const Head = () => (
     <thead className="text-left text-xs text-fi-muted">
         <tr>
-            <th className="px-4 py-3 font-medium">#</th>
-            <th className="px-4 py-3 font-medium">Player</th>
-            <th className="px-4 py-3 text-right font-medium">Points per pick</th>
-            <th className="px-4 py-3 text-right font-medium">Points</th>
-            <th className="px-4 py-3 text-right font-medium">This round</th>
-            <th className="px-4 py-3 text-right font-medium">Picks</th>
+            <Th full="#" right={false} />
+            <Th full="Player" right={false} />
+            <Th full="Points per pick" short="Per pick" />
+            <Th full="Points" short="Pts" />
+            <Th full="This round" short="Round" />
+            <Th full="Picks" />
         </tr>
     </thead>
 )

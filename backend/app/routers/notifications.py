@@ -44,7 +44,7 @@ def _db_error(exc: Exception) -> HTTPException:
     logger.error("Notifications error: %s", exc, exc_info=True)
     return HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="Notifications aren't available right now. If this is a new setup, run backend/supabase_notifications.sql.",
+        detail="Notifications aren't available right now. Please try again in a moment.",
     )
 
 

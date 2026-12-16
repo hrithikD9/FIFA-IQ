@@ -39,7 +39,7 @@ class ProviderError(Exception):
 
 class ProviderNotConfigured(ProviderError):
     status_code = 503
-    public_message = "Football data provider is not configured on the server."
+    public_message = "Football data isn't available right now. Please try again later."
 
 
 class ProviderRateLimited(ProviderError):

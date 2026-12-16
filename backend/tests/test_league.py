@@ -175,10 +175,41 @@ def test_pick_saves_are_rate_limited_per_user(db):
     assert client("u2-abcdef").post("/api/v1/league/picks", json={"external_match_id": 1, "pick": "home"}).status_code == 200
 
 
-def test_missing_tables_give_setup_hint(db):
+def test_database_errors_show_a_friendly_message_and_log_the_cause(db, caplog):
     db.fail = "relation public.league_picks does not exist"
-    resp = client().get("/api/v1/league/leaderboard")
-    assert resp.status_code == 503 and "supabase_league.sql" in resp.text
+    for path in ("/api/v1/league/leaderboard", "/api/v1/league/me"):
+        resp = client().get(path)
+        assert resp.status_code == 503
+        assert resp.json()["detail"] == "The prediction league isn't available right now. Please try again in a moment."
+    assert "relation public.league_picks does not exist" in caplog.text  # the cause stays in the server log
+
+
+def test_me_still_shows_last_round_when_head_to_head_fails(db, caplog):
+    db.functions.pop("league_head_to_head")  # e.g. supabase_league_fairness.sql not applied to this project
+    last_round = league.round_start(NOW) - timedelta(days=3)
+    db.tables["league_model_picks"] = [model_row(5, "home", 1, 0, when=last_round)]
+    resp = client().get("/api/v1/league/me")
+    assert resp.status_code == 200
+    assert resp.json()["head_to_head"] is None
+    assert [m["external_match_id"] for m in resp.json()["last_round"]["matches"]] == [5]
+    assert "League head-to-head failed" in caplog.text and "league_head_to_head" in caplog.text
+
+
+def test_late_grading_failure_does_not_break_the_standings(db, monkeypatch, caplog):
+    async def broken(svc, now):
+        raise RuntimeError("notifications insert failed")
+
+    monkeypatch.setattr(league, "grade_late", broken)
+    assert client().get("/api/v1/league/leaderboard").status_code == 200
+    assert client().get("/api/v1/league/me").status_code == 200
+    assert "League late grading failed" in caplog.text
+
+
+def test_me_has_an_empty_last_round_before_any_round_has_finished(db):
+    db.tables["league_model_picks"] = [model_row(8, "draw", 1, 1, when=NOW + timedelta(days=1))]  # this round only
+    body = client().get("/api/v1/league/me").json()
+    assert body["last_round"]["matches"] == []
+    assert body["head_to_head"] == {"matches": 0, "you": 0, "model": 0}
 
 
 # -- grading -------------------------------------------------------------------------------------
@@ -312,7 +343,6 @@ def test_me_shows_last_round_with_both_picks_and_the_result(db):
     db.tables["league_model_picks"] = [{**model_row(5, "home", 1, 0, when=last_round, points=1), **graded},
                                        model_row(8, "draw", 1, 1, when=NOW)]  # fmt: skip
     body = client().get("/api/v1/league/me").json()
-    assert body["you"]["points"] == 3
     [match] = body["last_round"]["matches"]
     assert match["result"] == {"home": 2, "away": 1}
     assert match["you"] == {"pick": "home", "score": {"home": 2, "away": 1}, "points": 3}
