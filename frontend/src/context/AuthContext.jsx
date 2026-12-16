@@ -64,6 +64,23 @@ const mapAuthUser = (authUser) => {
     }
 }
 
+const sameJson = (a, b) => JSON.stringify(a ?? {}) === JSON.stringify(b ?? {})
+
+/**
+ * Save the server's current user into the session stored in this browser.
+ *
+ * The backend changes user_metadata (name, photo) through the admin API, so the copy
+ * supabase-js keeps in local storage is out of date: getUser() reads the new user but
+ * doesn't save it, and the stored copy comes back on reload and whenever the tab
+ * regains focus (SIGNED_IN), until the next token refresh, up to an hour later.
+ * refreshSession() replaces the stored copy and tells every open tab.
+ */
+const renewSession = async () => {
+    const { data, error } = await supabase.auth.refreshSession()
+    if (error || !data?.session) throw error ?? new Error('No session to refresh')
+    return data.session
+}
+
 export const AuthProvider = ({ children }) => {
     const [session, setSession] = useState(null)
     const [user, setUser] = useState(null)
@@ -82,6 +99,19 @@ export const AuthProvider = ({ children }) => {
             setSession(data.session ?? null)
             setUser(mapAuthUser(data.session?.user))
             setLoading(false)
+
+            // The stored session may predate a change saved elsewhere (another device,
+            // or before this fix): compare with the server once and renew it if needed.
+            if (!data.session) return
+            const { data: fresh, error } = await supabase.auth.getUser()
+            const stale = fresh?.user && !sameJson(fresh.user.user_metadata, data.session.user?.user_metadata)
+            if (!isMounted || error || !stale) return
+            setUser(mapAuthUser(fresh.user))
+            try {
+                await renewSession() // onAuthStateChange gets the renewed session
+            } catch {
+                // offline or signed out meanwhile: the fresh user is still shown
+            }
         }
 
         initializeAuth()
@@ -159,19 +189,26 @@ export const AuthProvider = ({ children }) => {
         }
     }
 
-    // Re-fetch the latest Supabase auth user and push it through mapAuthUser so
-    // that any consumers (Navbar, Profile, guards) reflect metadata/profile
-    // changes immediately after an updateUser() call, without waiting on the
-    // onAuthStateChange round-trip.
+    // After a profile change (backend or updateUser()): load the latest user, save it
+    // into the stored session so reloads and other tabs keep it (see renewSession),
+    // and push it to every consumer (top bar, sidebar, profile, guards) at once.
     const refreshUser = async () => {
-        const { data, error } = await supabase.auth.getUser()
-
-        if (error) {
-            throw error
+        let authUser
+        try {
+            const renewed = await renewSession()
+            setSession(renewed)
+            authUser = renewed.user
+        } catch {
+            const { data, error } = await supabase.auth.getUser() // at least this page shows it
+            if (error) {
+                throw error
+            }
+            authUser = data.user
         }
 
-        setUser(mapAuthUser(data.user))
-        return mapAuthUser(data.user)
+        const mapped = mapAuthUser(authUser)
+        setUser(mapped)
+        return mapped
     }
 
     const value = useMemo(

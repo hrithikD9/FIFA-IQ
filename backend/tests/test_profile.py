@@ -118,6 +118,17 @@ def test_provider_photo_only_from_google_sign_in(db, app_metadata, url, shown):
     assert (profiles.avatar_url({**user, "user_metadata": {"picture": url}}) == url) is shown
 
 
+def test_github_account_shows_its_upload_then_initials(db):
+    """GitHub sign-in: the uploaded photo wins; GitHub's own photo is not used as a fallback."""
+    github = {"id": "u1", "user_metadata": {"full_name": "Leo Fan", "avatar_url": "https://avatars.githubusercontent.com/u/123?v=4"},
+              "app_metadata": {"provider": "github", "providers": ["github"]}}  # fmt: skip
+    uploaded = {**github, "user_metadata": {**github["user_metadata"], "custom_avatar_url": OWN}}
+    assert profiles.avatar_url(uploaded) == OWN
+    assert profiles.leaderboard_identity(uploaded, {})["avatar_url"] == OWN
+    assert profiles.avatar_url(github) is None  # initials
+    assert profiles.leaderboard_identity(github, {})["avatar_url"] is None
+
+
 # -- read and update ---------------------------------------------------------------------
 def test_first_read_creates_the_missing_profile_row(db):
     body = as_user(ANA).get("/api/v1/profile/").json()
