@@ -1,6 +1,6 @@
 import { API_BASE_URL, ApiError } from './api'
 
-// Endpoints open to visitors who are not signed in (homepage, football history).
+// Endpoints open to visitors who are not signed in (homepage, football history, legends).
 
 const getPublic = async (path, signal) => {
     const response = await fetch(`${API_BASE_URL}${path}`, { signal })
@@ -27,3 +27,18 @@ export const fetchOnThisDay = (monthDay, signal) =>
 
 /** { demo }: true when the backend serves the frozen demo snapshot (DEMO_MODE=1). */
 export const fetchStatus = (signal) => getPublic('/status', signal)
+
+/**
+ * One page (12) of the Hall of Fame: { items, total, page, page_size, has_more, filters }.
+ * `filters`: { q, era, continent, nation, position, club }; empty values are left out.
+ */
+export const fetchLegends = (filters, page, signal) => {
+    const params = new URLSearchParams()
+    for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
+    if (page > 1) params.set('page', String(page))
+    const query = params.toString()
+    return getPublic(`/legends${query ? `?${query}` : ''}`, signal)
+}
+
+/** One legend with everything the detail page shows (404 if there is none). */
+export const fetchLegend = (id, signal) => getPublic(`/legends/${encodeURIComponent(id)}`, signal)

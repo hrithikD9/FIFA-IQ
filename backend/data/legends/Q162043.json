@@ -1,0 +1,284 @@
+{
+ "qid": "Q162043",
+ "goat": false,
+ "name": "Eusébio",
+ "full_name": "Eusébio da Silva Ferreira",
+ "nicknames": [
+  "La pantera negra",
+  "La perla negra"
+ ],
+ "birth": {
+  "date": "1942-01-25",
+  "year": 1942,
+  "place": "Maputo"
+ },
+ "death": {
+  "date": "2014-01-05",
+  "year": 2014,
+  "place": "Lisbon"
+ },
+ "citizenship": [
+  "Portugal"
+ ],
+ "height_cm": 175,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Portugal",
+ "nation_code": "pt",
+ "continent": "Europe",
+ "career": {
+  "first": 1957,
+  "last": 1980,
+  "present": false
+ },
+ "decades": [
+  1950,
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1023202",
+   "name": "C.D. Maxaquene",
+   "start": 1957,
+   "end": 1960,
+   "apps": 42,
+   "goals": 77,
+   "first_team": true
+  },
+  {
+   "qid": "Q131499",
+   "name": "S.L. Benfica",
+   "start": 1960,
+   "end": 1975,
+   "apps": 301,
+   "goals": 317,
+   "first_team": true
+  },
+  {
+   "qid": "Q1133701",
+   "name": "Boston Minutemen",
+   "start": 1975,
+   "end": 1975,
+   "apps": 7,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q768253",
+   "name": "Club de Fútbol Monterrey",
+   "start": 1975,
+   "end": 1975,
+   "apps": 10,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q13404889",
+   "name": "Toronto Blizzard",
+   "start": 1975,
+   "end": 1976,
+   "apps": 21,
+   "goals": 16,
+   "first_team": true
+  },
+  {
+   "qid": "Q688300",
+   "name": "S.C. Beira-Mar",
+   "start": 1976,
+   "end": 1976,
+   "apps": 12,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q6492623",
+   "name": "Las Vegas Quicksilvers",
+   "start": 1976,
+   "end": 1977,
+   "apps": 17,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q4475719",
+   "name": "U.F.C.I. Tomar",
+   "start": 1977,
+   "end": 1978,
+   "apps": 12,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q7009120",
+   "name": "New Jersey Americans",
+   "start": 1978,
+   "end": 1979,
+   "apps": 9,
+   "goals": 2,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q267245",
+   "name": "Portugal",
+   "start": 1961,
+   "end": 1973,
+   "apps": 64,
+   "goals": 41,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q15910413",
+   "name": "UEFA President's Award",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q162043#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q162043#P166"
+  },
+  {
+   "qid": "Q20888781",
+   "name": "Grand Cross of the Order of Merit of Portugal",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q162043#P166"
+  },
+  {
+   "qid": "Q20859490",
+   "name": "Grand Cross of the Order of Prince Henry",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q162043#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Eus%C3%A9bio#Honours",
+ "bio": {
+  "en": {
+   "text": "Eusébio da Silva Ferreira, nicknamed the \"Black Panther\", the \"Black Pearl\" or \"o Rei\", was a Portuguese footballer who played as a striker. He is considered one of the greatest players of all time as well as Benfica's best player ever. He was known for his speed, technique, athleticism and right-footed shot, making him a prolific goalscorer, accumulating 733 goals in 745 matches. Eusébio was the first ever player to win European Golden Boot, World Cup Golden Boot and UCL Golden Boot. In the UEFA Champions League, he ranks second for the all-time Portuguese top goalscorers, scoring 46 goals.",
+   "url": "https://en.wikipedia.org/wiki/Eus%C3%A9bio",
+   "title": "Eusébio",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "ইউসেবিও, পুরো নাম ইউসেবিও দা সিলভা ফেরেইরা, একজন প্রাক্তন পর্তুগীজ ফুটবলার। ভক্তরা তাকে 'কালো চিতা' বলে থাকে। প্রচন্ড গতি, চমৎকার ড্রিবলিং আর নিঁখুত শুটিং-এর জন্য বিখ্যাত এই ফুটবলারকে ফুটবল ইতিহাসের অন্যতম সেরা খেলোয়াড় হিসেবে বিবেচনা করা হয়। এই স্ট্রাইকার ৪১টি আন্তর্জাতিক গোল করেছিলেন মাত্র ৬৪ ম্যাচে। তিনি তার ফুটবলীয় জীবনে ৭৪৫টি পেশাদার ম্যাচ খেলে ৭৩৩টি গোল করেছিলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%87%E0%A6%89%E0%A6%B8%E0%A7%87%E0%A6%AC%E0%A6%BF%E0%A6%93",
+   "title": "ইউসেবিও",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Eusebio en 1973.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Eusebio_en_1973.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 850,
+  "author": "Panini",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Eusebio_en_1973.jpg",
+  "caption": "Eusebio en 1973 - Campioni dello Sport 1973-1974, n°116",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Training en persconferentie PSV en Benfica in Eindhoven vlnr Nené, Rene van d…, Bestanddeelnr 927-7895.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Training_en_persconferentie_PSV_en_Benfica_in_Eindhoven_vlnr_Nen%C3%A9%2C_Rene_van_d%E2%80%A6%2C_Bestanddeelnr_927-7895.jpg/960px-Training_en_persconferentie_PSV_en_Benfica_in_Eindhoven_vlnr_Nen%C3%A9%2C_Rene_van_d%E2%80%A6%2C_Bestanddeelnr_927-7895.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Bert Verhoeff for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Training_en_persconferentie_PSV_en_Benfica_in_Eindhoven_vlnr_Nen%C3%A9,_Rene_van_d%E2%80%A6,_Bestanddeelnr_927-7895.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Training en persconferentie PSV en Benfica in Eindhoven; vlnr. Nené, Rene van de Kerkhof, Eusebio, Jan van Beveren, [Bastos ?], Ralf Edström Datum : 4 maart 1975 Locatie : Eindhoven Trefwoorden : persconferenties, voetballers Persoonsnaam : Beveren, Jan van, Eusebio, Kerkhof, René van de Instellingsnaam : Benfica Fotograaf : Verhoeff, Bert / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 927-7895",
+   "restrictions": []
+  },
+  {
+   "file": "File:Genoa 1893 v SL Benfica (Genoa, 1971) - Eusébio and Bittolo.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Genoa_1893_v_SL_Benfica_%28Genoa%2C_1971%29_-_Eus%C3%A9bio_and_Bittolo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 831,
+   "author": "Nazzaro Wirephoto",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Genoa_1893_v_SL_Benfica_(Genoa,_1971)_-_Eus%C3%A9bio_and_Bittolo.jpg",
+   "caption": "Genoa (Italy), \"Luigi Ferraris\" Stadium, August 23, 1971. From left to right: Benfica's striker Eusébio versus Genoa's Giorgio Bittolo, in the friendly match between Genoa 1893 and SL Benfica (1-2).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Benfica in Rotterdam voor Europacupwedstrijd tegen Feyenoord Walter Ferreira (V…, Bestanddeelnr 925-4360.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Benfica_in_Rotterdam_voor_Europacupwedstrijd_tegen_Feyenoord_Walter_Ferreira_%28V%E2%80%A6%2C_Bestanddeelnr_925-4360.jpg/960px-Benfica_in_Rotterdam_voor_Europacupwedstrijd_tegen_Feyenoord_Walter_Ferreira_%28V%E2%80%A6%2C_Bestanddeelnr_925-4360.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Bert Verhoeff for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Benfica_in_Rotterdam_voor_Europacupwedstrijd_tegen_Feyenoord_Walter_Ferreira_(V%E2%80%A6,_Bestanddeelnr_925-4360.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Benfica in Rotterdam voor Europacupwedstrijd tegen Feyenoord Walter Ferreira (Volendam) en Eusebio, Annotatie : De in Angola geboren Portugees Walter Ferreira maakt op 19 december 1971 namens Volendam zijn debuut in het Nederlandse betaalde voetbal. Ferreira was daarmee de eerste buitenlandse voetballer die voor de Volendamse voetbalclub in actie kwam. Na enkele weken kreeg de aanvaller al de bijnaam “Trapindoelie”, die soms veranderde in “Trapnietindoelie”. Hij speelde twee seizoenen voor Volendam, en daarna nog bij FC Antwerp, Willem II en Racing Genk Hij overleed op slechts 60-jarige leeftijd in 2006 Datum : 6 maart 1972 Locatie : Rotterdam, Zuid-Holland Trefwoorden : sport, voetballers Persoonsnaam : Eusebio, Ferreira, Walter Instellingsnaam : Benfica, Europa Cup, Feyenoord Fotograaf : Verhoeff, Bert / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 925-4360",
+   "restrictions": []
+  },
+  {
+   "file": "File:Training Benfica in Olympisch Stadion spelers verlaten het veld, midden Eusebi, Bestanddeelnr 925-5044.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Training_Benfica_in_Olympisch_Stadion_spelers_verlaten_het_veld%2C_midden_Eusebi%2C_Bestanddeelnr_925-5044.jpg/960px-Training_Benfica_in_Olympisch_Stadion_spelers_verlaten_het_veld%2C_midden_Eusebi%2C_Bestanddeelnr_925-5044.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Rob Mieremet / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Training_Benfica_in_Olympisch_Stadion_spelers_verlaten_het_veld,_midden_Eusebi,_Bestanddeelnr_925-5044.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Training Benfica in Olympisch Stadion ; spelers verlaten het veld, midden Eusebio Annotatie : Voor Eusébio, de keeper van Benfica; Henrique, achter Eusebio Jordão Datum : 4 april 1972 Trefwoorden : sport, voetbal Persoonsnaam : Eusebio Instellingsnaam : Benfica, Olympisch Stadion Fotograaf : Mieremet, Rob / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 925-5044",
+   "restrictions": []
+  },
+  {
+   "file": "File:Training en persconferentie PSV en Benfica in Eindhoven v.l.n.r. Rene van de Ke, Bestanddeelnr 927-7893.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Training_en_persconferentie_PSV_en_Benfica_in_Eindhoven_v.l.n.r._Rene_van_de_Ke%2C_Bestanddeelnr_927-7893.jpg/960px-Training_en_persconferentie_PSV_en_Benfica_in_Eindhoven_v.l.n.r._Rene_van_de_Ke%2C_Bestanddeelnr_927-7893.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Bert Verhoeff for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Training_en_persconferentie_PSV_en_Benfica_in_Eindhoven_v.l.n.r._Rene_van_de_Ke,_Bestanddeelnr_927-7893.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Training en persconferentie PSV en Benfica in Eindhoven; v.l.n.r. Rene van de Kerkhof , Eusébio en Jan van Beveren Datum : 4 maart 1975 Locatie : Eindhoven Trefwoorden : persconferenties, voetballers Persoonsnaam : Beveren, Jan van, Eusebio, Kerkhof, René van de Instellingsnaam : Benfica Fotograaf : Verhoeff, Bert / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 927-7893",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ajax tegen Benfica 2-1, Schrijvers in duel met Eusebio, Bestanddeelnr 917-7453.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Ajax_tegen_Benfica_2-1%2C_Schrijvers_in_duel_met_Eusebio%2C_Bestanddeelnr_917-7453.jpg/960px-Ajax_tegen_Benfica_2-1%2C_Schrijvers_in_duel_met_Eusebio%2C_Bestanddeelnr_917-7453.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 779,
+   "author": "Jack de Nijs for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Ajax_tegen_Benfica_2-1,_Schrijvers_in_duel_met_Eusebio,_Bestanddeelnr_917-7453.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Ajax tegen Benfica 2-1, Schrijvers in duel met Eusebio Annotatie : Op de achtergrond Henk Nuninga. Vriendschappelijke wedstrijd, voor Benfica voorbereiding op Europacup finale van 27 mei tegen AC Milan Datum : 9 mei 1965 Locatie : Amsterdam Trefwoorden : duels, sport, voetbal Persoonsnaam : Eusebio, Schrijvers, Daan Instellingsnaam : Benfica Fotograaf : Nijs, Jac. de / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.03 Bestanddeelnummer : 917-7453",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q162043",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Eus%C3%A9bio",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2575232010,
+  "enwiki": 1391474392
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:18:19+00:00",
+ "media_checked": "2026-12-17"
+}

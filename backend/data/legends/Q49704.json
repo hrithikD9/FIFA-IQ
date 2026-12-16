@@ -1,0 +1,267 @@
+{
+ "qid": "Q49704",
+ "goat": false,
+ "name": "Sergio Busquets",
+ "full_name": "Sergio Busquets Burgos",
+ "nicknames": [],
+ "birth": {
+  "date": "1988-07-16",
+  "year": 1988,
+  "place": "Sabadell"
+ },
+ "death": null,
+ "citizenship": [
+  "Spain"
+ ],
+ "height_cm": 189,
+ "positions": [
+  "defensive midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Spain",
+ "nation_code": "es",
+ "continent": "Europe",
+ "career": {
+  "first": 2008,
+  "last": 2025,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q112841087",
+   "name": "Q112841087",
+   "start": 1995,
+   "end": 1996,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q112841080",
+   "name": "Q112841080",
+   "start": 1996,
+   "end": 1999,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q837218",
+   "name": "UE Lleida",
+   "start": 1999,
+   "end": 2003,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q112840839",
+   "name": "UFB Jàbac i Terrassa",
+   "start": 2003,
+   "end": 2005,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q2346842",
+   "name": "FC Barcelona C",
+   "start": 2006,
+   "end": 2006,
+   "apps": 1,
+   "goals": 0,
+   "first_team": false
+  },
+  {
+   "qid": "Q10467",
+   "name": "FC Barcelona Atlètic",
+   "start": 2007,
+   "end": 2008,
+   "apps": 32,
+   "goals": 1,
+   "first_team": false
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 2008,
+   "end": 2023,
+   "apps": 481,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q16844931",
+   "name": "Inter Miami CF",
+   "start": 2023,
+   "end": 2025,
+   "apps": 74,
+   "goals": 1,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q42267",
+   "name": "Spain",
+   "start": 2009,
+   "end": 2022,
+   "apps": 143,
+   "goals": 2,
+   "senior": true
+  },
+  {
+   "qid": "Q17228",
+   "name": "Catalonia",
+   "start": 2008,
+   "end": 2016,
+   "apps": 8,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q1129595",
+   "name": "Spain national under-21 association football team",
+   "start": 2008,
+   "end": 2009,
+   "apps": 3,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q30860334",
+   "name": "Gold Medal of the Royal Order of Sports Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q49704#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Sergio_Busquets#Honours",
+ "bio": {
+  "en": {
+   "text": "Sergio Busquets Burgos is a Spanish former professional footballer who played as a defensive midfielder and spent most of his career at La Liga club Barcelona. He is currently the assistant manager of Segunda Federación club Barcelona B. A deep-lying playmaker known for his short and calm passing and singular reading of the game, Busquets is regarded as one of the best defensive midfielders of all time. In addition, he is also one of a select number of players who have amassed over 1,000 career appearances.",
+   "url": "https://en.wikipedia.org/wiki/Sergio_Busquets",
+   "title": "Sergio Busquets",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "সের্হিও বুস্কেৎস বুর্গোস একজন স্পেনীয় ফুটবলার যিনি মেজর লিগ সকার দল ইন্টার মায়ামি ফুটবল ক্লাবের হয়ে রক্ষণাত্মক মধ্যমাঠের খেলোয়াড় হিসেবে খেলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B8%E0%A7%87%E0%A6%B0%E0%A7%8D%E0%A6%B9%E0%A6%BF%E0%A6%93_%E0%A6%AC%E0%A7%81%E0%A6%B8%E0%A7%8D%E0%A6%95%E0%A7%87%E0%A7%8E%E0%A6%B8%E0%A7%8D",
+   "title": "সের্হিও বুস্কেৎস্",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Sergio Busquets 2018 (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Sergio_Busquets_2018_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 844,
+  "author": "Анна Нэсси",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sergio_Busquets_2018_(cropped).jpg",
+  "caption": "Хет-трик Роналду приносит Португалии ничью в пиренейском дерби",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Houston Dynamo vs Inter Miami (Mar 2025) 05.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Houston_Dynamo_vs_Inter_Miami_%28Mar_2025%29_05.jpg/960px-Houston_Dynamo_vs_Inter_Miami_%28Mar_2025%29_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 532,
+   "author": "u/reepers_hellcat",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Houston_Dynamo_vs_Inter_Miami_(Mar_2025)_05.jpg",
+   "caption": "Houston Dynamo 1–4 Inter Miami in Houston, Texas",
+   "restrictions": []
+  },
+  {
+   "file": "File:Inter Miami vs. Real Salt Lake 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Inter_Miami_vs._Real_Salt_Lake_02.jpg/960px-Inter_Miami_vs._Real_Salt_Lake_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 450,
+   "author": "TheSoccerBoy",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Inter_Miami_vs._Real_Salt_Lake_02.jpg",
+   "caption": "Scenes from Inter Miami CF’s season opener against Real Salt Lake at the Chase Stadium.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Spain national football team Euro 2012 final.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Spain_national_football_team_Euro_2012_final.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 530,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Spain_national_football_team_Euro_2012_final.jpg",
+   "caption": "Spain national football team starting XI at Euro 2012 final against Italy",
+   "restrictions": []
+  },
+  {
+   "file": "File:Inter Miami vs Real Salt Lake 03.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Inter_Miami_vs_Real_Salt_Lake_03.jpg/960px-Inter_Miami_vs_Real_Salt_Lake_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 450,
+   "author": "TheSoccerBoy",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Inter_Miami_vs_Real_Salt_Lake_03.jpg",
+   "caption": "Scenes from Inter Miami CF’s season opener against Real Salt Lake at the Chase Stadium.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Lionel Messi in a La Liga match at Camp Nou, Barcelona ( Ank Kumar, Infosys Limited) 03.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Lionel_Messi_in_a_La_Liga_match_at_Camp_Nou%2C_Barcelona_%28_Ank_Kumar%2C_Infosys_Limited%29_03.jpg/960px-Lionel_Messi_in_a_La_Liga_match_at_Camp_Nou%2C_Barcelona_%28_Ank_Kumar%2C_Infosys_Limited%29_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Ank Kumar",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Lionel_Messi_in_a_La_Liga_match_at_Camp_Nou,_Barcelona_(_Ank_Kumar,_Infosys_Limited)_03.jpg",
+   "caption": "Lionel Messi in a 2014/2015 La Liga football match (FC Barcelona[2] - Athletic Bilbao[0]) at Camp Nou, Barcelona. This match was played 2 days after the Catalan National Day(11 September). To mark the occasion, the home side(FC Barcelona) wore their away kit bearing the \"Senyera\"- the Catalan national flag, which incorporates the red and yellow colours of Catalonia.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Iran vs Spain 2018 World Cup 27.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Iran_vs_Spain_2018_World_Cup_27.jpg/960px-Iran_vs_Spain_2018_World_Cup_27.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 568,
+   "author": "Министерство спорта Республики Татарстан",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Iran_vs_Spain_2018_World_Cup_27.jpg",
+   "caption": "2018 FIFA World Cup Match Iran vs Spain",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q49704",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Sergio_Busquets",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582564638,
+  "enwiki": 1382546765
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:26:14+00:00",
+ "media_checked": "2026-12-17"
+}

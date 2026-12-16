@@ -23,6 +23,7 @@ const NAV = [
     { to: '/predict', label: 'Match Prediction' },
     { to: '/league', label: 'Fan vs AI League' },
     { to: '/history', label: 'Football History' },
+    { to: '/legends', label: 'Legends' },
 ]
 
 const LIVE_POLL_MS = 60_000

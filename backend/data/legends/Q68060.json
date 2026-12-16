@@ -1,0 +1,418 @@
+{
+ "qid": "Q68060",
+ "goat": false,
+ "name": "Gianluigi Buffon",
+ "full_name": "Gianluigi Buffon",
+ "nicknames": [],
+ "birth": {
+  "date": "1978-01-28",
+  "year": 1978,
+  "place": "Carrara"
+ },
+ "death": null,
+ "citizenship": [
+  "Italy"
+ ],
+ "height_cm": 192,
+ "positions": [
+  "goalkeeper"
+ ],
+ "position_group": "Goalkeeper",
+ "nation": "Italy",
+ "nation_code": "it",
+ "continent": "Europe",
+ "career": {
+  "first": 1995,
+  "last": 2023,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q2693",
+   "name": "Parma Calcio 1913",
+   "start": 1995,
+   "end": 2001,
+   "apps": 169,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 2001,
+   "end": 2018,
+   "apps": 509,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q483020",
+   "name": "Paris Saint-Germain FC",
+   "start": 2018,
+   "end": 2019,
+   "apps": 17,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 2019,
+   "end": 2021,
+   "apps": 17,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q2693",
+   "name": "Parma Calcio 1913",
+   "start": 2021,
+   "end": 2023,
+   "apps": 43,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q676899",
+   "name": "Italy",
+   "start": 1997,
+   "end": 2018,
+   "apps": 176,
+   "goals": 0,
+   "senior": true
+  },
+  {
+   "qid": "Q3873502",
+   "name": "Italy national under-16 football team",
+   "start": 1993,
+   "end": 1994,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q3873513",
+   "name": "Italy national under-18 football team",
+   "start": 1994,
+   "end": 1995,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q2331232",
+   "name": "Italy national under-17 football team",
+   "start": 1995,
+   "end": 1995,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q922698",
+   "name": "Italy national under-21 football team",
+   "start": 1995,
+   "end": 1997,
+   "apps": 11,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q3873569",
+   "name": "Italy national under-23 football team",
+   "start": 1997,
+   "end": 1997,
+   "apps": 4,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q554495",
+   "name": "Bravo Award",
+   "year": 1999,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 1999,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2001,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q530702",
+   "name": "Best European Goalkeeper",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q1187699",
+   "name": "UEFA Club Footballer of the Year",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q14539726",
+   "name": "Officer of the Order of Merit of the Italian Republic",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q530702",
+   "name": "Best European Goalkeeper",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q83710",
+   "name": "Golden Foot",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q14524649",
+   "name": "Adidas Golden Ball",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q530702",
+   "name": "Best European Goalkeeper",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q785843",
+   "name": "Serie A Goalkeeper of the Year",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  },
+  {
+   "qid": "Q15910413",
+   "name": "UEFA President's Award",
+   "year": 2024,
+   "source": "https://www.wikidata.org/wiki/Q68060#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Gianluigi_Buffon#Honours",
+ "bio": {
+  "en": {
+   "text": "Gianluigi \"Gigi\" Buffon is an Italian former professional footballer who played as a goalkeeper. Widely regarded as one of the greatest goalkeepers of all time, he is one of the few recorded players to have made over 1,150 professional career appearances and holds the record for the most appearances in Serie A.",
+   "url": "https://en.wikipedia.org/wiki/Gianluigi_Buffon",
+   "title": "Gianluigi Buffon",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "জিয়ানলুইজি \"জিজি\" বুফন, ইতালীয় গোলরক্ষক যিনি সেরিয়ে বি ক্লাব পারমা এবং ইতালি জাতীয় দলের সাবেক গোলরক্ষক। ইতালি জাতীয় দলের হয়ে তিনি সর্বাধিক সংখ্যক খেলায় মাঠে নেমেছেন। এছাড়া তাকে সর্বকালের অন্যতম সেরা গোলরক্ষক হিসেবেও মনে করা হয়।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%9C%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%A8%E0%A6%B2%E0%A7%81%E0%A6%87%E0%A6%9C%E0%A6%BF_%E0%A6%AC%E0%A7%81%E0%A6%AB%E0%A6%A8",
+   "title": "জিয়ানলুইজি বুফন",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Gianluigi Buffon (31784615942) (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Gianluigi_Buffon_%2831784615942%29_%28cropped%29.jpg/960px-Gianluigi_Buffon_%2831784615942%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 915,
+  "author": "Original: Doha Stadium Plus Qatar from Doha, Qatar Derivative work: Alza08 Author:",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Gianluigi_Buffon_(31784615942)_(cropped).jpg",
+  "caption": "Juventus FC goalkeeper and captain Gianluigi Buffon reacts during the Italian Super Cup match against AC Milan in Doha, Qatar. Doha Stadium Plus - K Mohan.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Juventus line-up vs Malmoe 2014.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Juventus_line-up_vs_Malmoe_2014.jpg/960px-Juventus_line-up_vs_Malmoe_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 604,
+   "author": "Leandro Ceruti from Rosta, Italia",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_line-up_vs_Malmoe_2014.jpg",
+   "caption": "Turin, Juventus Stadium, September 16, 2014. Juventus FC line-up versus Malmoe FF in the 2014-15 UEFA Champions League group stages.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Singapore Selection vs Juventus, 2014, Gianluigi Buffon.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Singapore_Selection_vs_Juventus%2C_2014%2C_Gianluigi_Buffon.jpg/960px-Singapore_Selection_vs_Juventus%2C_2014%2C_Gianluigi_Buffon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Muhammad Ashiq from Singapore, Singapore",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Singapore_Selection_vs_Juventus,_2014,_Gianluigi_Buffon.jpg",
+   "caption": "Singapore Selection vs Juventus @ National Stadium",
+   "restrictions": []
+  },
+  {
+   "file": "File:Italy vs France - FIFA World Cup 2006 final - Gianluigi Buffon.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Italy_vs_France_-_FIFA_World_Cup_2006_final_-_Gianluigi_Buffon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1316,
+   "author": "Original: David Ruddell / Derivative work: Danyele",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Italy_vs_France_-_FIFA_World_Cup_2006_final_-_Gianluigi_Buffon.jpg",
+   "caption": "Italy vs France, FIFA World Cup 2006 final, italian goalkeeper Gianluigi Buffon.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juventus vs Malmoe, 2014, Gianluigi Buffon - CROP (1).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Juventus_vs_Malmoe%2C_2014%2C_Gianluigi_Buffon_-_CROP_%281%29.jpg/960px-Juventus_vs_Malmoe%2C_2014%2C_Gianluigi_Buffon_-_CROP_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Original: Leandro Ceruti from Rosta, Italia / Derivative work: Danyele",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_vs_Malmoe,_2014,_Gianluigi_Buffon_-_CROP_(1).jpg",
+   "caption": "Turin, Juventus Stadium, September 16, 2014. Gianluigi Buffon playing for Juventus FC versus Malmoe FF in the 2014-15 UEFA Champions League group stages.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Real Madrid vs Juventus, 24 October 2013 Champions League 14.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Real_Madrid_vs_Juventus%2C_24_October_2013_Champions_League_14.JPG/960px-Real_Madrid_vs_Juventus%2C_24_October_2013_Champions_League_14.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "LauraHale",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Real_Madrid_vs_Juventus,_24_October_2013_Champions_League_14.JPG",
+   "caption": "Real Madrid vs Juventus, 23 October 2013 Champions League.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Real Madrid vs Juventus, Champions League, 24 October 2013, Gigi Buffon.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Real_Madrid_vs_Juventus%2C_Champions_League%2C_24_October_2013%2C_Gigi_Buffon.jpg/960px-Real_Madrid_vs_Juventus%2C_Champions_League%2C_24_October_2013%2C_Gigi_Buffon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 422,
+   "author": "Original: LauraHale / Derivative work: Danyele",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Real_Madrid_vs_Juventus,_Champions_League,_24_October_2013,_Gigi_Buffon.jpg",
+   "caption": "Madrid, 24 October 2013, Santiago Bernabéu Stadium. Real Madrid CF vs Juventus FC (2-1), 2013-14 UEFA Champions League group stage. Bianconeri's captain and goalkeeper Gianluigi \"Gigi\" Buffon.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q68060",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gianluigi_Buffon",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2575402763,
+  "enwiki": 1391012469
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:20:00+00:00",
+ "media_checked": "2026-12-17"
+}

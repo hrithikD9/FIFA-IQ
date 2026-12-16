@@ -1,0 +1,207 @@
+{
+ "qid": "Q346751",
+ "goat": false,
+ "name": "Cha Bum-kun",
+ "full_name": null,
+ "nicknames": [],
+ "birth": {
+  "date": "1953-05-22",
+  "year": 1953,
+  "place": "Hwaseong"
+ },
+ "death": null,
+ "citizenship": [
+  "South Korea"
+ ],
+ "height_cm": 179,
+ "positions": [
+  "wing half"
+ ],
+ "position_group": "Forward",
+ "nation": "South Korea",
+ "nation_code": "kr",
+ "continent": "Asia",
+ "career": {
+  "first": 1976,
+  "last": 1989,
+  "present": false
+ },
+ "decades": [
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q479351",
+   "name": "SV Darmstadt 98",
+   "start": 1978,
+   "end": 1979,
+   "apps": 1,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q38245",
+   "name": "Eintracht Frankfurt",
+   "start": 1979,
+   "end": 1983,
+   "apps": 122,
+   "goals": 46,
+   "first_team": true
+  },
+  {
+   "qid": "Q104761",
+   "name": "Bayer 04 Leverkusen",
+   "start": 1983,
+   "end": 1989,
+   "apps": 185,
+   "goals": 52,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q543842",
+   "name": "South Korea",
+   "start": 1972,
+   "end": 1986,
+   "apps": 129,
+   "goals": 56,
+   "senior": true
+  },
+  {
+   "qid": "Q495929",
+   "name": "South Korea national under-20 football team",
+   "start": 1970,
+   "end": 1972,
+   "apps": null,
+   "goals": null,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q10905380",
+   "name": "Cross of the Order of Merit of the Federal Republic of Germany",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q346751#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Cha_Bum-kun#Honours",
+ "bio": {
+  "en": {
+   "text": "Cha Bum-kun, popularly known in Germany as Tscha Bum or Cha Boom, is a South Korean former professional football manager and player. Known for his explosive pace and finishing, he is widely regarded as one of the greatest Asian footballers of all time.",
+   "url": "https://en.wikipedia.org/wiki/Cha_Bum-kun",
+   "title": "Cha Bum-kun",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Cha Bum Kun.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Cha_Bum_Kun.jpg/960px-Cha_Bum_Kun.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 1049,
+  "author": "Nationaal Archief, Den Haag, Rijksfotoarchief: Fotocollectie Algemeen Nederlands Fotopersbureau (ANEFO), 1945-1989 - negatiefstroken zwart/wit, nummer toegang 2.24.01.05, bestanddeelnummer 930-5808",
+  "licence": "CC BY-SA 3.0 nl",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Cha_Bum_Kun.jpg",
+  "caption": "Cha Bum Kun in Nederland voor de wedstrijd tussen Feyenoord en Eintracht Frankfurt",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Aankomst van het voetbalelftal van Eintracht Frankfurt op Schiphol i.v.m. de UEF, Bestanddeelnr 930-5808.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Aankomst_van_het_voetbalelftal_van_Eintracht_Frankfurt_op_Schiphol_i.v.m._de_UEF%2C_Bestanddeelnr_930-5808.jpg/960px-Aankomst_van_het_voetbalelftal_van_Eintracht_Frankfurt_op_Schiphol_i.v.m._de_UEF%2C_Bestanddeelnr_930-5808.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Koen Suyk / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Aankomst_van_het_voetbalelftal_van_Eintracht_Frankfurt_op_Schiphol_i.v.m._de_UEF,_Bestanddeelnr_930-5808.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Aankomst van het voetbalelftal van Eintracht Frankfurt op Schiphol i.v.m. de UEFA Cup wedstrijd tegen Feyenoord; v.l.n.r. Cha, trainer Rausch en Hölzenbein Datum : 11 december 1979 Locatie : Noord-Holland, Schiphol Trefwoorden : sport, trainers, vliegvelden, voetbal Persoonsnaam : Cha Bum-Kun, Hölzenbein, Bernd , Rausch, Friedel Instellingsnaam : Feyenoord Fotograaf : Suyk, Koen / Anefo, [onbekend] Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 930-5808",
+   "restrictions": []
+  },
+  {
+   "file": "File:Team Korea Russia WorldCup 04-1 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Team_Korea_Russia_WorldCup_04-1_%28cropped%29.jpg/960px-Team_Korea_Russia_WorldCup_04-1_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 800,
+   "author": "Republic of Korea",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Team_Korea_Russia_WorldCup_04-1_(cropped).jpg",
+   "caption": "Team Korea Official Ceremony for '2018 FIFA World Cup Russia' May 21, 2018 Seoul Plaza, Jung-gu, Seoul Ministry of Culture, Sports and Tourism Korean Culture and Information Service Korea.net (www.korea.net) Official Photographer : Jeon Han This official Republic of Korea photograph is being made available only for publication by news organizations and/or for personal printing by the subject(s) of the photograph. The photograph may not be manipulated in any way. Also, it may not be used in any type of commercial, advertisement, product or promotion that in any way suggests approval or endorsement from the government of the Republic of Korea. '2018 러시아 월드컵’ 대한민국 축구 국가대표팀 출정식 2018-05-21 시청광장 문화체육관광부 해외문화홍보원 코리아넷 전한",
+   "restrictions": []
+  },
+  {
+   "file": "File:Team Korea Russia WorldCup 04.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Team_Korea_Russia_WorldCup_04.jpg/960px-Team_Korea_Russia_WorldCup_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 496,
+   "author": "Republic of Korea",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Team_Korea_Russia_WorldCup_04.jpg",
+   "caption": "Team Korea Official Ceremony for '2018 FIFA World Cup Russia' May 21, 2018 Seoul Plaza, Jung-gu, Seoul Ministry of Culture, Sports and Tourism Korean Culture and Information Service Korea.net (www.korea.net) Official Photographer : Jeon Han This official Republic of Korea photograph is being made available only for publication by news organizations and/or for personal printing by the subject(s) of the photograph. The photograph may not be manipulated in any way. Also, it may not be used in any type of commercial, advertisement, product or promotion that in any way suggests approval or endorsement from the government of the Republic of Korea. '2018 러시아 월드컵’ 대한민국 축구 국가대표팀 출정식 2018-05-21 시청광장 문화체육관광부 해외문화홍보원 코리아넷 전한",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cha Bum-Kun in 2009.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Cha_Bum-Kun_in_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "KallangRoar.com",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cha_Bum-Kun_in_2009.jpg",
+   "caption": "ACL 2009 SAFFC vs Suwon Samsung Bluewings, 18 March.jpg",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cha bum kun elgrafico.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Cha_bum_kun_elgrafico.jpg/960px-Cha_bum_kun_elgrafico.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 703,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Cha_bum_kun_elgrafico.jpg",
+   "caption": "Cha Bum-kun",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cha Bum-Kun in 2012 Olympics.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Cha_Bum-Kun_in_2012_Olympics.jpg/960px-Cha_Bum-Kun_in_2012_Olympics.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Jon Candy",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cha_Bum-Kun_in_2012_Olympics.jpg",
+   "caption": "04/08/12 Great Britain v Korea Republic, Olympic Football, Millennium Stadium, Cardiff, Wales",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q346751",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cha_Bum-kun",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2571896204,
+  "enwiki": 1381390158
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:23:34+00:00",
+ "media_checked": "2026-12-17"
+}

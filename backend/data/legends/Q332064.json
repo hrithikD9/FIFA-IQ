@@ -1,0 +1,205 @@
+{
+ "qid": "Q332064",
+ "goat": false,
+ "name": "Juan Alberto Schiaffino",
+ "full_name": "Juan Alberto Schiaffino Villalba",
+ "nicknames": [],
+ "birth": {
+  "date": "1925-07-28",
+  "year": 1925,
+  "place": "Montevideo"
+ },
+ "death": {
+  "date": "2002-11-13",
+  "year": 2002,
+  "place": "Montevideo"
+ },
+ "citizenship": [
+  "Uruguay"
+ ],
+ "height_cm": 175,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Uruguay",
+ "nation_code": "uy",
+ "continent": "South America",
+ "career": {
+  "first": 1943,
+  "last": 1962,
+  "present": false
+ },
+ "decades": [
+  1940,
+  1950,
+  1960
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q16320",
+   "name": "Club Atlético Peñarol",
+   "start": 1943,
+   "end": 1954,
+   "apps": 227,
+   "goals": 88,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 1954,
+   "end": 1960,
+   "apps": 149,
+   "goals": 47,
+   "first_team": true
+  },
+  {
+   "qid": "Q2739",
+   "name": "AS Roma",
+   "start": 1960,
+   "end": 1962,
+   "apps": 39,
+   "goals": 3,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q134916",
+   "name": "Uruguay",
+   "start": 1946,
+   "end": 1954,
+   "apps": 21,
+   "goals": 8,
+   "senior": true
+  },
+  {
+   "qid": "Q676899",
+   "name": "Italy",
+   "start": 1954,
+   "end": 1958,
+   "apps": 4,
+   "goals": 0,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Juan_Alberto_Schiaffino#Honours",
+ "bio": {
+  "en": {
+   "text": "Juan Alberto \"Pepe\" Schiaffino Villalba was a Uruguayan football player who played as an attacking midfielder or forward. A highly skilful and creative playmaker, at club level, he played for Peñarol in Uruguay, and for AC Milan, and Roma in Italy. At international level, he won the 1950 FIFA World Cup with the Uruguay national team, and also took part at the 1954 FIFA World Cup; he later also represented the Italy national football team.",
+   "url": "https://en.wikipedia.org/wiki/Juan_Alberto_Schiaffino",
+   "title": "Juan Alberto Schiaffino",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Schiaffino (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Schiaffino_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 761,
+  "author": "The original uploader was Freddyballo at Italian Wikipedia .",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Schiaffino_(cropped).jpg",
+  "caption": "This image has been extracted from another file",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:1957–58 Associazione Calcio Milan.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/1957%E2%80%9358_Associazione_Calcio_Milan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 518,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1957%E2%80%9358_Associazione_Calcio_Milan.jpg",
+   "caption": "The first-team squad of AC Milan for the 1957–58 season. From left to right, standing: Reina, Galli, Fontana, Soldan, Buffon, Liedholm, Schiaffino, Radice, Bean; crouched: Beraldo, Grillo, Mariani, Maldini, Bergamaschi, Zannier, Zagatti, Cucchiaroni.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juan Alberto Schiaffino en 1959 (AC Milan).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Juan_Alberto_Schiaffino_en_1959_%28AC_Milan%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 991,
+   "author": "Panini",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Juan_Alberto_Schiaffino_en_1959_(AC_Milan).jpg",
+   "caption": "Juan Alberto Schiaffino en 1959 (AC Milan) - FIGURINA PANINI CAMPIONATO 1970/71.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cremaschi y Schiaffino, Estadio, 1946-02-02 (142).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Cremaschi_y_Schiaffino%2C_Estadio%2C_1946-02-02_%28142%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1128,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Cremaschi_y_Schiaffino,_Estadio,_1946-02-02_(142).jpg",
+   "caption": "Chile.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juan Alberto Schiaffino, Estadio, 1954-06-05 (577).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Juan_Alberto_Schiaffino%2C_Estadio%2C_1954-06-05_%28577%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1107,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Juan_Alberto_Schiaffino,_Estadio,_1954-06-05_(577).jpg",
+   "caption": "Juan Alberto Schiaffino.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Schiaffino, Máspoli y Vidal, Estadio, 1945-12-22 (136).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Schiaffino%2C_M%C3%A1spoli_y_Vidal%2C_Estadio%2C_1945-12-22_%28136%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1190,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Schiaffino,_M%C3%A1spoli_y_Vidal,_Estadio,_1945-12-22_(136).jpg",
+   "caption": "Juan Alberto Schiaffino, Roque Máspoli y Ernesto Vidal.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juan Alberto Schiaffino.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Juan_Alberto_Schiaffino.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 948,
+   "author": "FlikkaD",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juan_Alberto_Schiaffino.png",
+   "caption": "Juan Alberto Schiaffino, el cerebro del equipo Uruguayo en el ataque, sería figura tanto en la Copa del Mundo de 1950 como en la de Suiza 1954. A los 66 minutos de juego en la final ante Brasil, marcó el gol del empate en el Maracaná tras rematar de primera contra la portería de Moacir Barbosa",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q332064",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Juan_Alberto_Schiaffino",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2561099895,
+  "enwiki": 1381397515
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:16:15+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,356 @@
+{
+ "qid": "Q331953",
+ "goat": false,
+ "name": "Kazuyoshi Miura",
+ "full_name": null,
+ "nicknames": [],
+ "birth": {
+  "date": "1967-02-26",
+  "year": 1967,
+  "place": "Shizuoka"
+ },
+ "death": null,
+ "citizenship": [
+  "Japan"
+ ],
+ "height_cm": 175,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Japan",
+ "nation_code": "jp",
+ "continent": "Asia",
+ "career": {
+  "first": 1985,
+  "last": null,
+  "present": true
+ },
+ "decades": [
+  1980,
+  1990,
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q660764",
+   "name": "Clube Atlético Juventus",
+   "start": 1982,
+   "end": 1986,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q80955",
+   "name": "Santos F.C.",
+   "start": 1986,
+   "end": 1986,
+   "apps": 2,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q80964",
+   "name": "Sociedade Esportiva Palmeiras",
+   "start": 1986,
+   "end": 1986,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q3072095",
+   "name": "Sociedade Esportiva Matsubara",
+   "start": 1986,
+   "end": 1986,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1024264",
+   "name": "Clube de Regatas Brasil",
+   "start": 1987,
+   "end": 1987,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q3277715",
+   "name": "Esporte Clube XV de Novembro",
+   "start": 1987,
+   "end": 1988,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q478317",
+   "name": "Coritiba F.C.",
+   "start": 1988,
+   "end": 1989,
+   "apps": 21,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q478317",
+   "name": "Coritiba F.C.",
+   "start": 1989,
+   "end": 1989,
+   "apps": 21,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q80955",
+   "name": "Santos F.C.",
+   "start": 1990,
+   "end": 1990,
+   "apps": 11,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q620499",
+   "name": "Tokyo Verdy",
+   "start": 1990,
+   "end": 1998,
+   "apps": 192,
+   "goals": 100,
+   "first_team": true
+  },
+  {
+   "qid": "Q2074",
+   "name": "Genoa CFC",
+   "start": 1994,
+   "end": 1995,
+   "apps": 21,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q172803",
+   "name": "GNK Dinamo Zagreb",
+   "start": 1999,
+   "end": 1999,
+   "apps": 12,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q1047535",
+   "name": "Kyoto Sanga FC",
+   "start": 1999,
+   "end": 2000,
+   "apps": 41,
+   "goals": 21,
+   "first_team": true
+  },
+  {
+   "qid": "Q844271",
+   "name": "Vissel Kobe",
+   "start": 2001,
+   "end": 2005,
+   "apps": 103,
+   "goals": 24,
+   "first_team": true
+  },
+  {
+   "qid": "Q330143",
+   "name": "Sydney FC",
+   "start": 2005,
+   "end": 2005,
+   "apps": 4,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q1062259",
+   "name": "Yokohama FC",
+   "start": 2005,
+   "end": null,
+   "apps": 278,
+   "goals": 27,
+   "first_team": true
+  },
+  {
+   "qid": "Q3733194",
+   "name": "Espolada Hokkaido",
+   "start": 2012,
+   "end": 2012,
+   "apps": 1,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q5423732",
+   "name": "Atletico Suzuka Club",
+   "start": 2022,
+   "end": 2022,
+   "apps": 18,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q2061414",
+   "name": "U.D. Oliveirense",
+   "start": 2023,
+   "end": 2024,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q5423732",
+   "name": "Atletico Suzuka Club",
+   "start": 2024,
+   "end": 2025,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q3916541",
+   "name": "Fukushima United FC",
+   "start": 2026,
+   "end": null,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q170566",
+   "name": "Japan",
+   "start": 1990,
+   "end": 2000,
+   "apps": 89,
+   "goals": 55,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Kazuyoshi_Miura#Honours",
+ "bio": {
+  "en": {
+   "text": "Kazuyoshi \"Kazu\" Miura , nicknamed King Kazu, is a Japanese professional footballer who plays as a forward for J3 League club Fukushima United, on loan from J2 League club Yokohama FC. He is the world's third oldest professional player. In addition, he is one of the few players to have made over 1,050 official appearances and the first Japanese player to achieve the feat.",
+   "url": "https://en.wikipedia.org/wiki/Kazuyoshi_Miura",
+   "title": "Kazuyoshi Miura",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Kazu Miura at Matsuda tribute match 20120122 (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Kazu_Miura_at_Matsuda_tribute_match_20120122_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 941,
+  "author": "Original: norio nakayama / Derivative work: Akonnchiroll",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kazu_Miura_at_Matsuda_tribute_match_20120122_(cropped).jpg",
+  "caption": "Kazuyoshi Miura playing in the tribute match for Naoki Matsuda.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Kazu Miura at Matsuda tribute match 20120122 (edited).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Kazu_Miura_at_Matsuda_tribute_match_20120122_%28edited%29.jpg/960px-Kazu_Miura_at_Matsuda_tribute_match_20120122_%28edited%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1053,
+   "author": "Original: norio nakayama / Derivative work: Danyele",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kazu_Miura_at_Matsuda_tribute_match_20120122_(edited).jpg",
+   "caption": "Kazuyoshi Miura playing in the tribute match for Naoki Matsuda.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kazu Miura at Matsuda tribute match 20120122.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Kazu_Miura_at_Matsuda_tribute_match_20120122.jpg/960px-Kazu_Miura_at_Matsuda_tribute_match_20120122.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1601,
+   "author": "norio nakayama",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kazu_Miura_at_Matsuda_tribute_match_20120122.jpg",
+   "caption": "Kazuyoshi Miura playing in the tribute match for Naoki Matsuda.",
+   "restrictions": []
+  },
+  {
+   "file": "File:J.League-All-Star-Game-DAZN-Cup---2026-06-13 01875.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/J.League-All-Star-Game-DAZN-Cup---2026-06-13_01875.jpg/960px-J.League-All-Star-Game-DAZN-Cup---2026-06-13_01875.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "RuinDig/Yuki Uchida",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:J.League-All-Star-Game-DAZN-Cup---2026-06-13_01875.jpg",
+   "caption": "日本の東京都新宿区、国立競技場(MUFGスタジアム)で開催された『JリーグオールスターDAZNカップ』の様子。J2・J3EAST-B対J2・J3WEST-Aの試合。J2・J3EAST-Bは 三浦知良 と共に選手兼任監督として 槙野智章 が途中出場。 三平和司 と 渡邉りょう と交代。渡邉りょうからキャプテンマークが三浦知良に渡る。",
+   "restrictions": []
+  },
+  {
+   "file": "File:J.League-All-Star-Game-DAZN-Cup---2026-06-13 01876.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/J.League-All-Star-Game-DAZN-Cup---2026-06-13_01876.jpg/960px-J.League-All-Star-Game-DAZN-Cup---2026-06-13_01876.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "RuinDig/Yuki Uchida",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:J.League-All-Star-Game-DAZN-Cup---2026-06-13_01876.jpg",
+   "caption": "日本の東京都新宿区、国立競技場(MUFGスタジアム)で開催された『JリーグオールスターDAZNカップ』の様子。J2・J3EAST-B対J2・J3WEST-Aの試合。J2・J3EAST-Bは 三浦知良 と共に選手兼任監督として 槙野智章 が途中出場。 三平和司 と 渡邉りょう と交代。渡邉りょうからキャプテンマークが三浦知良に渡る。",
+   "restrictions": []
+  },
+  {
+   "file": "File:J.League-All-Star-Game-DAZN-Cup---2026-06-13 01877.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/J.League-All-Star-Game-DAZN-Cup---2026-06-13_01877.jpg/960px-J.League-All-Star-Game-DAZN-Cup---2026-06-13_01877.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "RuinDig/Yuki Uchida",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:J.League-All-Star-Game-DAZN-Cup---2026-06-13_01877.jpg",
+   "caption": "日本の東京都新宿区、国立競技場(MUFGスタジアム)で開催された『JリーグオールスターDAZNカップ』の様子。J2・J3EAST-B対J2・J3WEST-Aの試合。J2・J3EAST-Bは 三浦知良 と共に選手兼任監督として 槙野智章 が途中出場。 三平和司 と 渡邉りょう と交代。渡邉りょうからキャプテンマークが三浦知良に渡る。",
+   "restrictions": []
+  },
+  {
+   "file": "File:J.League-All-Star-Game-DAZN-Cup---2026-06-13 01878.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/J.League-All-Star-Game-DAZN-Cup---2026-06-13_01878.jpg/960px-J.League-All-Star-Game-DAZN-Cup---2026-06-13_01878.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "RuinDig/Yuki Uchida",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:J.League-All-Star-Game-DAZN-Cup---2026-06-13_01878.jpg",
+   "caption": "日本の東京都新宿区、国立競技場(MUFGスタジアム)で開催された『JリーグオールスターDAZNカップ』の様子。J2・J3EAST-B対J2・J3WEST-Aの試合。J2・J3EAST-Bは 三浦知良 と共に選手兼任監督として 槙野智章 が途中出場。 三平和司 と 渡邉りょう と交代。渡邉りょうからキャプテンマークが三浦知良に渡る。",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q331953",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kazuyoshi_Miura",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582565908,
+  "enwiki": 1390909104
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:24:00+00:00",
+ "media_checked": "2026-12-17"
+}

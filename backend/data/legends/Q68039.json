@@ -1,0 +1,238 @@
+{
+ "qid": "Q68039",
+ "goat": false,
+ "name": "Zbigniew Boniek",
+ "full_name": null,
+ "nicknames": [],
+ "birth": {
+  "date": "1956-03-03",
+  "year": 1956,
+  "place": "Bydgoszcz"
+ },
+ "death": null,
+ "citizenship": [
+  "Poland"
+ ],
+ "height_cm": 180,
+ "positions": [
+  "midfielder",
+  "forward"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Poland",
+ "nation_code": "pl",
+ "continent": "Europe",
+ "career": {
+  "first": 1973,
+  "last": 1988,
+  "present": false
+ },
+ "decades": [
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q167781",
+   "name": "Zawisza Bydgoszcz",
+   "start": 1973,
+   "end": 1975,
+   "apps": 41,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q244981",
+   "name": "RTS Widzew Łódź",
+   "start": 1975,
+   "end": 1982,
+   "apps": 172,
+   "goals": 50,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 1982,
+   "end": 1985,
+   "apps": 81,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q2739",
+   "name": "AS Roma",
+   "start": 1985,
+   "end": 1988,
+   "apps": 76,
+   "goals": 17,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q166196",
+   "name": "Poland",
+   "start": 1976,
+   "end": 1988,
+   "apps": 80,
+   "goals": 24,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q1478280",
+   "name": "Piłka nożna magazine plebiscite",
+   "year": 1978,
+   "source": "https://www.wikidata.org/wiki/Q68039#P166"
+  },
+  {
+   "qid": "Q1478280",
+   "name": "Piłka nożna magazine plebiscite",
+   "year": 1982,
+   "source": "https://www.wikidata.org/wiki/Q68039#P166"
+  },
+  {
+   "qid": "Q462286",
+   "name": "Polish Sportspersonality of the Year",
+   "year": 1982,
+   "source": "https://www.wikidata.org/wiki/Q68039#P166"
+  },
+  {
+   "qid": "Q11733892",
+   "name": "Kalos Kagathos",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q68039#P166"
+  },
+  {
+   "qid": "Q15715250",
+   "name": "Knight of the Order of Polonia Restituta",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q68039#P166"
+  },
+  {
+   "qid": "Q111512907",
+   "name": "honorary citizen of Łódź",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q68039#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Zbigniew_Boniek#Honours",
+ "bio": {
+  "en": {
+   "text": "Zbigniew Boniek is a Polish former footballer and was most recently a UEFA vice-president. A former midfielder, who was also capable of playing mostly as a right winger and second striker, he is considered one of the greatest Polish players of all time, and was selected by Pelé as one of the 100 best living footballers in 2004.",
+   "url": "https://en.wikipedia.org/wiki/Zbigniew_Boniek",
+   "title": "Zbigniew Boniek",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Boniek Zbigniew.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Boniek_Zbigniew.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 781,
+  "author": "Sławek",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Boniek_Zbigniew.jpg",
+  "caption": "Zbigniew Boniek (ur. 3 marca 1956 w Bydgoszczy) – polski piłkarz, trener",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Spelers Pools nationaal elftal in centrum Amsterdam v.l.n.r. Smolarek, Boniek e, Bestanddeelnr 933-8180.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Spelers_Pools_nationaal_elftal_in_centrum_Amsterdam_v.l.n.r._Smolarek%2C_Boniek_e%2C_Bestanddeelnr_933-8180.jpg/960px-Spelers_Pools_nationaal_elftal_in_centrum_Amsterdam_v.l.n.r._Smolarek%2C_Boniek_e%2C_Bestanddeelnr_933-8180.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Bart Molendijk / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Spelers_Pools_nationaal_elftal_in_centrum_Amsterdam_v.l.n.r._Smolarek,_Boniek_e,_Bestanddeelnr_933-8180.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Spelers Pools nationaal elftal in centrum Amsterdam; v.l.n.r. Smolarek, Boniek en Kazmierski Datum : 18 november 1986 Locatie : Amsterdam, Noord-Holland Trefwoorden : SPELERS, centra, elftallen, sport, voetbal Persoonsnaam : smolarek Fotograaf : Molendijk, Bart / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 933-8180",
+   "restrictions": []
+  },
+  {
+   "file": "File:Zbigniew Boniek (6254565201).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Zbigniew_Boniek_%286254565201%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 889,
+   "author": "Piotr Drabik from Poland",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Zbigniew_Boniek_(6254565201).jpg",
+   "caption": "Zdjęcie zrobione podczas losowania par barażowych eliminacji EURO 2012 w Krakowie.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Zbigniew Boniek (6255071066).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Zbigniew_Boniek_%286255071066%29.jpg/960px-Zbigniew_Boniek_%286255071066%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Piotr Drabik from Poland",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Zbigniew_Boniek_(6255071066).jpg",
+   "caption": "Zdjęcie zrobione podczas losowania par barażowych eliminacji EURO 2012 w Krakowie.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Zbigniew Boniek (6255082712).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Zbigniew_Boniek_%286255082712%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1067,
+   "author": "Piotr Drabik from Poland",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Zbigniew_Boniek_(6255082712).jpg",
+   "caption": "Zdjęcie zrobione podczas losowania par barażowych eliminacji EURO 2012 w Krakowie.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Zbigniew Boniek 2011.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Zbigniew_Boniek_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1067,
+   "author": "DrabikPany",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Zbigniew_Boniek_2011.jpg",
+   "caption": "Zbigniew Boniek in 2011.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Spelers Pools nationaal elftal in centrum Amsterdam Boniek in poffertjeskraam o, Bestanddeelnr 933-8181.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Spelers_Pools_nationaal_elftal_in_centrum_Amsterdam_Boniek_in_poffertjeskraam_o%2C_Bestanddeelnr_933-8181.jpg/960px-Spelers_Pools_nationaal_elftal_in_centrum_Amsterdam_Boniek_in_poffertjeskraam_o%2C_Bestanddeelnr_933-8181.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Bart Molendijk / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Spelers_Pools_nationaal_elftal_in_centrum_Amsterdam_Boniek_in_poffertjeskraam_o,_Bestanddeelnr_933-8181.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Spelers Pools nationaal elftal in centrum Amsterdam; Boniek in poffertjeskraam op de Dam Datum : 18 november 1986 Locatie : Amsterdam, Noord-Holland Trefwoorden : SPELERS, centra, elftallen, sport, voetbal Persoonsnaam : boniek Fotograaf : Molendijk, Bart / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 933-8181",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q68039",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Zbigniew_Boniek",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2571846625,
+  "enwiki": 1390721539
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:21:17+00:00",
+ "media_checked": "2026-12-17"
+}

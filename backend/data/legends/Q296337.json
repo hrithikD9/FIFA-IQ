@@ -1,0 +1,234 @@
+{
+ "qid": "Q296337",
+ "goat": false,
+ "name": "Ricardo Zamora",
+ "full_name": "Ricardo Zamora Martínez",
+ "nicknames": [],
+ "birth": {
+  "date": "1901-01-21",
+  "year": 1901,
+  "place": "Barcelona"
+ },
+ "death": {
+  "date": "1978-09-08",
+  "year": 1978,
+  "place": "Barcelona"
+ },
+ "citizenship": [
+  "Spain"
+ ],
+ "height_cm": 181,
+ "positions": [
+  "goalkeeper"
+ ],
+ "position_group": "Goalkeeper",
+ "nation": "Spain",
+ "nation_code": "es",
+ "continent": "Europe",
+ "career": {
+  "first": 1916,
+  "last": 1938,
+  "present": false
+ },
+ "decades": [
+  1910,
+  1920,
+  1930
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q20106740",
+   "name": "Universitary Sport Club",
+   "start": 1914,
+   "end": 1916,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q8780",
+   "name": "RCD Espanyol de Barcelona",
+   "start": 1916,
+   "end": 1919,
+   "apps": null,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 1919,
+   "end": 1922,
+   "apps": null,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q8780",
+   "name": "RCD Espanyol de Barcelona",
+   "start": 1922,
+   "end": 1930,
+   "apps": 26,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 1930,
+   "end": 1936,
+   "apps": 82,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q185163",
+   "name": "OGC Nice",
+   "start": 1937,
+   "end": 1938,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q42267",
+   "name": "Spain",
+   "start": 1920,
+   "end": 1936,
+   "apps": 46,
+   "goals": 0,
+   "senior": true
+  },
+  {
+   "qid": "Q17228",
+   "name": "Catalonia",
+   "start": 1920,
+   "end": 1930,
+   "apps": 46,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Ricardo_Zamora#Honours",
+ "bio": {
+  "en": {
+   "text": "Ricardo Zamora Martínez was a Spanish football player and manager. He played as a goalkeeper for, among others, RCD Espanyol, FC Barcelona and Real Madrid. As an international he played for Spain. As a manager, he won two La Liga titles with Atlético Madrid and briefly managed Spain.",
+   "url": "https://en.wikipedia.org/wiki/Ricardo_Zamora",
+   "title": "Ricardo Zamora",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Ricardo Zamora (arquero español) - El Gráfico 363.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Ricardo_Zamora_%28arquero_espa%C3%B1ol%29_-_El_Gr%C3%A1fico_363.jpg/960px-Ricardo_Zamora_%28arquero_espa%C3%B1ol%29_-_El_Gr%C3%A1fico_363.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 935,
+  "author": "El Gráfico",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Ricardo_Zamora_(arquero_espa%C3%B1ol)_-_El_Gr%C3%A1fico_363.jpg",
+  "caption": "El Grafico del 19 de Junio de 1926. Edicion 363",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Espanyol gira argentina 1926.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Espanyol_gira_argentina_1926.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 499,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Espanyol_gira_argentina_1926.jpg",
+   "caption": "RCD Espanyol football team during their tour on Argentina. The squad played a series of friendly matches there. Players: From left to right, top: Escobal , Olariaga , Martínez , Esparza , Trabal , Caicedo , Zamora , Quesada , Oramas , Cubells , Saprissa ; bottom: Colls , Yurrita , Padrón , Mauri , Urquizu and Ventolrà .",
+   "restrictions": []
+  },
+  {
+   "file": "File:Zamora espanyol.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Zamora_espanyol.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 471,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Zamora_espanyol.jpg",
+   "caption": "Spanish goalkeeper Ricardo Zamora, during his tenure on Club Espanyol, where he debuted in first division.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Arellano y Zamora, Los Sports, 1926-08-20 (180).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Arellano_y_Zamora%2C_Los_Sports%2C_1926-08-20_%28180%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 993,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Arellano_y_Zamora,_Los_Sports,_1926-08-20_(180).jpg",
+   "caption": "Arellano y Zamora.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Zamora barca 1919.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Zamora_barca_1919.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1280,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Zamora_barca_1919.jpg",
+   "caption": "Goalkeeper Ricardo Zamora while playing for FC Barcelona.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Zamora esp 1926.jpeg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Zamora_esp_1926.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1170,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Zamora_esp_1926.jpeg",
+   "caption": "Spanish football goalkeeper Ricardo Zamora on the cover of El Gráfico sports magazine of Argentina. Caption says: \"El maravilloso arquero español (the wonderful Spanish goalkeeper)\".",
+   "restrictions": [
+    "trademarked"
+   ]
+  },
+  {
+   "file": "File:Zamora Barça.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Zamora_Bar%C3%A7a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1134,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Zamora_Bar%C3%A7a.jpg",
+   "caption": "Spanish goalkeeper Ricardo Zamora, playing for FC Barcelona",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q296337",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ricardo_Zamora",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2558223278,
+  "enwiki": 1391633134
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:28:39+00:00",
+ "media_checked": "2026-12-17"
+}

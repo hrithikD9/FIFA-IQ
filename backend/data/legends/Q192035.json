@@ -1,0 +1,253 @@
+{
+ "qid": "Q192035",
+ "goat": false,
+ "name": "Iván Zamorano",
+ "full_name": "Iván Luis Zamorano Zamora",
+ "nicknames": [],
+ "birth": {
+  "date": "1967-01-18",
+  "year": 1967,
+  "place": "Santiago"
+ },
+ "death": null,
+ "citizenship": [
+  "Chile"
+ ],
+ "height_cm": 179,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Chile",
+ "nation_code": "cl",
+ "continent": "South America",
+ "career": {
+  "first": 1985,
+  "last": 2003,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q642669",
+   "name": "Cobresal",
+   "start": 1983,
+   "end": 1988,
+   "apps": 31,
+   "goals": 8,
+   "first_team": true
+  },
+  {
+   "qid": "Q3312620",
+   "name": "Trasandino de Los Andes",
+   "start": 1985,
+   "end": 1986,
+   "apps": 29,
+   "goals": 27,
+   "first_team": true
+  },
+  {
+   "qid": "Q3312620",
+   "name": "Trasandino de Los Andes",
+   "start": 1986,
+   "end": 1986,
+   "apps": 29,
+   "goals": 27,
+   "first_team": true
+  },
+  {
+   "qid": "Q659212",
+   "name": "FC St. Gallen",
+   "start": 1988,
+   "end": 1990,
+   "apps": 56,
+   "goals": 34,
+   "first_team": true
+  },
+  {
+   "qid": "Q10329",
+   "name": "Sevilla FC",
+   "start": 1990,
+   "end": 1992,
+   "apps": 59,
+   "goals": 21,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 1992,
+   "end": 1996,
+   "apps": 137,
+   "goals": 77,
+   "first_team": true
+  },
+  {
+   "qid": "Q631",
+   "name": "Inter Milan",
+   "start": 1996,
+   "end": 2001,
+   "apps": 101,
+   "goals": 25,
+   "first_team": true
+  },
+  {
+   "qid": "Q459090",
+   "name": "Club América",
+   "start": 2001,
+   "end": 2002,
+   "apps": 63,
+   "goals": 33,
+   "first_team": true
+  },
+  {
+   "qid": "Q207373",
+   "name": "Club Social y Deportivo Colo-Colo",
+   "start": 2003,
+   "end": 2003,
+   "apps": 14,
+   "goals": 8,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q172025",
+   "name": "Chile",
+   "start": 1987,
+   "end": 2001,
+   "apps": 69,
+   "goals": 34,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q6084920",
+   "name": "Chilean Sportsman of the Year",
+   "year": 1992,
+   "source": "https://www.wikidata.org/wiki/Q192035#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Iv%C3%A1n_Zamorano#Honours",
+ "bio": {
+  "en": {
+   "text": "Iván Luis Zamorano Zamora is a Chilean former professional footballer who played as a striker. He is regarded as one of Chile's most recognized footballers and one of the greatest strikers of his generation.",
+   "url": "https://en.wikipedia.org/wiki/Iv%C3%A1n_Zamorano",
+   "title": "Iván Zamorano",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Iván Zamorano.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Iv%C3%A1n_Zamorano.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 945,
+  "author": "11-06-2013_Partido_Chile-Bolivia.jpg : tu Foto con el Presidente derivative work: Rec79",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Iv%C3%A1n_Zamorano.jpg",
+  "caption": "11-06-2013 Partido Chile-Bolivia. Ivan Zamorano.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Copa Chilectra 2010.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Copa_Chilectra_2010.jpg/960px-Copa_Chilectra_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 618,
+   "author": "Ministerio Secretaria General de Gobierno",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Copa_Chilectra_2010.jpg",
+   "caption": "La Ministra Secretaria General de Gobierno, Ena von Baer, participa en la gran final de la copa Chilectra 2010. Teatro Caupolican.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Selección chilena de showgol realizará entrenamiento abierto.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Selecci%C3%B3n_chilena_de_showgol_realizar%C3%A1_entrenamiento_abierto.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 591,
+   "author": "Municipalidad de Talcahuano",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Selecci%C3%B3n_chilena_de_showgol_realizar%C3%A1_entrenamiento_abierto.jpg",
+   "caption": "Iván Zamorano y la selección chilena de showgol realizará entrenamiento abierto en Talcahuano.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Clínica de fútbol de Zamorano, Davids y Montero.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Cl%C3%ADnica_de_f%C3%BAtbol_de_Zamorano%2C_Davids_y_Montero.jpg/960px-Cl%C3%ADnica_de_f%C3%BAtbol_de_Zamorano%2C_Davids_y_Montero.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 557,
+   "author": "Gobierno de la Ciudad de Buenos Aires from Ciudad Autónoma de Buenos Aires, Argentina Foto Sandra Hernandez-gv/GCBA",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cl%C3%ADnica_de_f%C3%BAtbol_de_Zamorano,_Davids_y_Montero.jpg",
+   "caption": "Los ex jugadores, Iván Zamorano (Chile), Edgar Davids (Holanda) y Paolo Montero (Uruguay), durante la clinica de futbol que ofrecieron en el Colegio Manuel Belgrano, del barrio de Almagro, con vistas al partido a beneficio de los perjudicados por el terremoto en Chile .",
+   "restrictions": []
+  },
+  {
+   "file": "File:10-03-29 Irarrazaval - Clínica de fútbol de Zamorano, Davis y Montero (4474617430).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/10-03-29_Irarrazaval_-_Cl%C3%ADnica_de_f%C3%BAtbol_de_Zamorano%2C_Davis_y_Montero_%284474617430%29.jpg/960px-10-03-29_Irarrazaval_-_Cl%C3%ADnica_de_f%C3%BAtbol_de_Zamorano%2C_Davis_y_Montero_%284474617430%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 565,
+   "author": "Gobierno de la Ciudad de Buenos Aires from Ciudad Autónoma de Buenos Aires, Argentina",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:10-03-29_Irarrazaval_-_Cl%C3%ADnica_de_f%C3%BAtbol_de_Zamorano,_Davis_y_Montero_(4474617430).jpg",
+   "caption": "Los ex jugadores, Ivan Zamorano (Chile), Edgar Davids (Holanda) y Paolo Montero (Uruguay), durante la clinica de futbol que ofrecieron en el Colegio Manuel Belgrano, del barrio de Almagro, con vistas al partido a beneficio de los perjudicados por el terremoto en Chile.- Foto Sandra Hernandez-gv/GCBA.-",
+   "restrictions": []
+  },
+  {
+   "file": "File:02-05-2011 Plan de infraestructura para el fútbol nacional chileno.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/02-05-2011_Plan_de_infraestructura_para_el_f%C3%BAtbol_nacional_chileno.jpg/960px-02-05-2011_Plan_de_infraestructura_para_el_f%C3%BAtbol_nacional_chileno.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 538,
+   "author": "tu Foto con el Presidente",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:02-05-2011_Plan_de_infraestructura_para_el_f%C3%BAtbol_nacional_chileno.jpg",
+   "caption": "02-05-2011 Plan de infraestructura para el fútbol nacional chileno.",
+   "restrictions": []
+  },
+  {
+   "file": "File:11-06-2013 Partido Chile-Bolivia.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/11-06-2013_Partido_Chile-Bolivia.jpg/960px-11-06-2013_Partido_Chile-Bolivia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 588,
+   "author": "tu Foto con el Presidente",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:11-06-2013_Partido_Chile-Bolivia.jpg",
+   "caption": "11-06-2013 Partido Chile-Bolivia. Sergio Jadue (izquierda), Presidente de la ANFP junto a Ivan Zamorano (centro).",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q192035",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Iv%C3%A1n_Zamorano",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2553021193,
+  "enwiki": 1390999320
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:16:35+00:00",
+ "media_checked": "2026-12-17"
+}

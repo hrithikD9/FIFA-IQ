@@ -1,0 +1,312 @@
+{
+ "qid": "Q487155",
+ "goat": false,
+ "name": "Hugo Sánchez",
+ "full_name": "Hugo Sánchez Márquez",
+ "nicknames": [],
+ "birth": {
+  "date": "1958-07-11",
+  "year": 1958,
+  "place": "Mexico City"
+ },
+ "death": null,
+ "citizenship": [
+  "Mexico"
+ ],
+ "height_cm": 174,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Mexico",
+ "nation_code": "mx",
+ "continent": "North America",
+ "career": {
+  "first": 1976,
+  "last": 1997,
+  "present": false
+ },
+ "decades": [
+  1970,
+  1980,
+  1990
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1143000",
+   "name": "Pumas UNAM",
+   "start": 1976,
+   "end": 1981,
+   "apps": 188,
+   "goals": 97,
+   "first_team": true
+  },
+  {
+   "qid": "Q2017456",
+   "name": "San Diego Sockers",
+   "start": 1979,
+   "end": 1980,
+   "apps": 32,
+   "goals": 26,
+   "first_team": true
+  },
+  {
+   "qid": "Q8701",
+   "name": "Atlético Madrid",
+   "start": 1981,
+   "end": 1985,
+   "apps": 111,
+   "goals": 54,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 1985,
+   "end": 1992,
+   "apps": 207,
+   "goals": 164,
+   "first_team": true
+  },
+  {
+   "qid": "Q459090",
+   "name": "Club América",
+   "start": 1992,
+   "end": 1993,
+   "apps": 29,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q10300",
+   "name": "Rayo Vallecano",
+   "start": 1993,
+   "end": 1994,
+   "apps": 29,
+   "goals": 16,
+   "first_team": true
+  },
+  {
+   "qid": "Q849949",
+   "name": "Atlante F.C.",
+   "start": 1994,
+   "end": 1995,
+   "apps": 31,
+   "goals": 13,
+   "first_team": true
+  },
+  {
+   "qid": "Q595792",
+   "name": "FC Linz",
+   "start": 1995,
+   "end": 1996,
+   "apps": 20,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q392310",
+   "name": "LASK Linz",
+   "start": 1995,
+   "end": 1996,
+   "apps": 20,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q642291",
+   "name": "FC Dallas",
+   "start": 1996,
+   "end": 1996,
+   "apps": 20,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q1052781",
+   "name": "Club Celaya",
+   "start": 1997,
+   "end": 1997,
+   "apps": 12,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q757425",
+   "name": "Atlético Celaya",
+   "start": 1997,
+   "end": 1997,
+   "apps": 12,
+   "goals": 2,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q164089",
+   "name": "Mexico",
+   "start": 1977,
+   "end": 1994,
+   "apps": 58,
+   "goals": 29,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1985,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1986,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1987,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1988,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 1990,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1990,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Hugo_S%C3%A1nchez#Honours",
+ "bio": {
+  "en": {
+   "text": "Hugo Sánchez Márquez is a Mexican former professional footballer and manager, who played as a forward. A prolific goal scorer known for his spectacular strikes and volleys, he is widely regarded as the greatest Mexican footballer of all time, one of the best players of his generation, and one of the greatest strikers of all time. In 1999, the International Federation of Football History and Statistics voted Sánchez the 26th best footballer of the 20th century, and the best footballer from the CONCACAF region. In 2004, Sánchez was named in the FIFA 100 list of the world's greatest living players.",
+   "url": "https://en.wikipedia.org/wiki/Hugo_S%C3%A1nchez",
+   "title": "Hugo Sánchez",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Hugo Sánchez 1988 (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Hugo_S%C3%A1nchez_1988_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 944,
+  "author": "Rob Bogaerts for Anefo",
+  "licence": "CC BY-SA 3.0 nl",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Hugo_S%C3%A1nchez_1988_(cropped).jpg",
+  "caption": "Hugo Sánchez en 1988",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Hugo sanchez e hijo en mexico 1986.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Hugo_sanchez_e_hijo_en_mexico_1986.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1472,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Hugo_sanchez_e_hijo_en_mexico_1986.jpg",
+   "caption": "Hugo Sánchez with his son Hugo (1984-2014)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Hugo Sánchez 1988.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Hugo_S%C3%A1nchez_1988.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1206,
+   "author": "Rob Bogaerts for Anefo",
+   "licence": "CC BY-SA 3.0 nl",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Hugo_S%C3%A1nchez_1988.jpg",
+   "caption": "Hugo Sánchez en 1988",
+   "restrictions": []
+  },
+  {
+   "file": "File:Huguito.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Huguito.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1161,
+   "author": "Wikilast",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Huguito.jpg",
+   "caption": "Hugo Sánchez durante su etapa como entrenador de la U.D. Almería.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Hugo Sánchez 2017.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Hugo_S%C3%A1nchez_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 973,
+   "author": "TheSoccerBoy",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Hugo_S%C3%A1nchez_2017.jpg",
+   "caption": "Hugo Sánchez during an interview",
+   "restrictions": []
+  },
+  {
+   "file": "File:HugoSanchez.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/HugoSanchez.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1004,
+   "author": "No machine-readable author provided. Threner~commonswiki assumed (based on copyright claims).",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:HugoSanchez.JPG",
+   "caption": "Description: Hugo Sánchez, March 2005 at Universidad de las Américas, México Notes: Taken with a Kodak Digital Camera Author: Mario Ortegon",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Hugo Sánchez 2017 2.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Hugo_S%C3%A1nchez_2017_2.jpg/960px-Hugo_S%C3%A1nchez_2017_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 828,
+   "author": "TheSoccerBoy",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Hugo_S%C3%A1nchez_2017_2.jpg",
+   "caption": "Hugo Sánchez with a fan",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q487155",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hugo_S%C3%A1nchez",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2557926024,
+  "enwiki": 1391779744
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:25:10+00:00",
+ "media_checked": "2026-12-17"
+}

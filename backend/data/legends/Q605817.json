@@ -1,0 +1,286 @@
+{
+ "qid": "Q605817",
+ "goat": false,
+ "name": "Jay-Jay Okocha",
+ "full_name": "Augustine Azuka Okocha",
+ "nicknames": [],
+ "birth": {
+  "date": "1973-08-14",
+  "year": 1973,
+  "place": "Enugu"
+ },
+ "death": null,
+ "citizenship": [
+  "Denmark"
+ ],
+ "height_cm": 175,
+ "positions": [
+  "attacking midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Nigeria",
+ "nation_code": "ng",
+ "continent": "Africa",
+ "career": {
+  "first": 1990,
+  "last": 2008,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000
+ ],
+ "comebacks": [
+  {
+   "club": "Durgapur Vox Champions",
+   "start": 2012,
+   "end": 2012,
+   "source": "https://en.wikipedia.org/wiki/Jay-Jay_Okocha"
+  }
+ ],
+ "clubs": [
+  {
+   "qid": "Q819382",
+   "name": "Borussia Neunkirchen",
+   "start": 1991,
+   "end": 1991,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q38245",
+   "name": "Eintracht Frankfurt",
+   "start": 1992,
+   "end": 1996,
+   "apps": 90,
+   "goals": 16,
+   "first_team": true
+  },
+  {
+   "qid": "Q6601875",
+   "name": "Fenerbahçe Istanbul",
+   "start": 1996,
+   "end": 1998,
+   "apps": 62,
+   "goals": 30,
+   "first_team": true
+  },
+  {
+   "qid": "Q483020",
+   "name": "Paris Saint-Germain FC",
+   "start": 1998,
+   "end": 2002,
+   "apps": 84,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q19451",
+   "name": "Bolton Wanderers F.C.",
+   "start": 2002,
+   "end": 2006,
+   "apps": 124,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q1051203",
+   "name": "Qatar SC",
+   "start": 2006,
+   "end": 2007,
+   "apps": 41,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q19477",
+   "name": "Hull City A.F.C.",
+   "start": 2007,
+   "end": 2008,
+   "apps": 18,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q181930",
+   "name": "Nigeria",
+   "start": 1993,
+   "end": 2006,
+   "apps": 75,
+   "goals": 14,
+   "senior": true
+  },
+  {
+   "qid": "Q2069554",
+   "name": "Nigeria national under-23 football team",
+   "start": 1994,
+   "end": 1994,
+   "apps": null,
+   "goals": null,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q406039",
+   "name": "gold medal",
+   "year": 1994,
+   "source": "https://www.wikidata.org/wiki/Q605817#P166"
+  },
+  {
+   "qid": "Q406039",
+   "name": "gold medal",
+   "year": 1996,
+   "source": "https://www.wikidata.org/wiki/Q605817#P166"
+  },
+  {
+   "qid": "Q3320743",
+   "name": "title of honor",
+   "year": 1998,
+   "source": "https://www.wikidata.org/wiki/Q605817#P166"
+  },
+  {
+   "qid": "Q3320743",
+   "name": "title of honor",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q605817#P166"
+  },
+  {
+   "qid": "Q3320743",
+   "name": "title of honor",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q605817#P166"
+  },
+  {
+   "qid": "Q873364",
+   "name": "bronze medal",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q605817#P166"
+  },
+  {
+   "qid": "Q847956",
+   "name": "silver medal",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q605817#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Jay-Jay_Okocha#Honours",
+ "bio": {
+  "en": {
+   "text": "Augustine Azuka \"Jay-Jay\" Okocha is a Nigerian former professional footballer who played as an attacking midfielder. Regarded as one of the greatest African players of all time, Okocha won 73 caps for the Nigeria national team between 1993 and 2006, scoring 14 goals, and was a member of three FIFA World Cup squads. He was known for his ability on the ball, technique, creativity and usage of turns and feints, in particular his version of the stepover.",
+   "url": "https://en.wikipedia.org/wiki/Jay-Jay_Okocha",
+   "title": "Jay-Jay Okocha",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Match legends 2017 CC (5).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Match_legends_2017_CC_%285%29.jpg/960px-Match_legends_2017_CC_%285%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 808,
+  "author": "Кирилл Венедиктов",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Match_legends_2017_CC_(5).jpg",
+  "caption": "Jay-Jay Okocha",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Match legends 2017 CC (1).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Match_legends_2017_CC_%281%29.jpg/960px-Match_legends_2017_CC_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1032,
+   "author": "Кирилл Венедиктов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Match_legends_2017_CC_(1).jpg",
+   "caption": "Jay-Jay Okocha",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ambassador’s UAE Trip in Support of the Abraham Accords. March 28-30, 2022 62.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_62.jpg/960px-Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_62.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 572,
+   "author": "U.S. Embassy Jerusalem",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30,_2022_62.jpg",
+   "caption": "Ambassador Nides travelled to the UAE on March 29 to lead the U.S. delegation to the inaugural Abraham Accords Festival and Games at the Expo 2020 Dubai. Ministers of Culture from Israel, Bahrain, Morocco, and the UAE toured Abraham Accords partner pavilions, saw a soccer exhibition of an Abraham Accords team vs. international legends, and enjoyed dinner together with a signing ceremony on a Culture and Sports Diplomacy agreement and chefs preparing dishes from each country. Photo credit: David Azagury, U.S. Embassy Jerusalem",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ambassador’s UAE Trip in Support of the Abraham Accords. March 28-30, 2022 58.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_58.jpg/960px-Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_58.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 537,
+   "author": "U.S. Embassy Jerusalem",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30,_2022_58.jpg",
+   "caption": "Ambassador Nides travelled to the UAE on March 29 to lead the U.S. delegation to the inaugural Abraham Accords Festival and Games at the Expo 2020 Dubai. Ministers of Culture from Israel, Bahrain, Morocco, and the UAE toured Abraham Accords partner pavilions, saw a soccer exhibition of an Abraham Accords team vs. international legends, and enjoyed dinner together with a signing ceremony on a Culture and Sports Diplomacy agreement and chefs preparing dishes from each country. Photo credit: David Azagury, U.S. Embassy Jerusalem",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ambassador’s UAE Trip in Support of the Abraham Accords. March 28-30, 2022 45.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_45.jpg/960px-Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_45.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 549,
+   "author": "U.S. Embassy Jerusalem",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30,_2022_45.jpg",
+   "caption": "Ambassador Nides travelled to the UAE on March 29 to lead the U.S. delegation to the inaugural Abraham Accords Festival and Games at the Expo 2020 Dubai. Ministers of Culture from Israel, Bahrain, Morocco, and the UAE toured Abraham Accords partner pavilions, saw a soccer exhibition of an Abraham Accords team vs. international legends, and enjoyed dinner together with a signing ceremony on a Culture and Sports Diplomacy agreement and chefs preparing dishes from each country. Photo credit: David Azagury, U.S. Embassy Jerusalem",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ambassador’s UAE Trip in Support of the Abraham Accords. March 28-30, 2022 47.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_47.jpg/960px-Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_47.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 571,
+   "author": "U.S. Embassy Jerusalem",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30,_2022_47.jpg",
+   "caption": "Ambassador Nides travelled to the UAE on March 29 to lead the U.S. delegation to the inaugural Abraham Accords Festival and Games at the Expo 2020 Dubai. Ministers of Culture from Israel, Bahrain, Morocco, and the UAE toured Abraham Accords partner pavilions, saw a soccer exhibition of an Abraham Accords team vs. international legends, and enjoyed dinner together with a signing ceremony on a Culture and Sports Diplomacy agreement and chefs preparing dishes from each country. Photo credit: David Azagury, U.S. Embassy Jerusalem",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ambassador’s UAE Trip in Support of the Abraham Accords. March 28-30, 2022 59.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_59.jpg/960px-Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30%2C_2022_59.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 537,
+   "author": "U.S. Embassy Jerusalem",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ambassador%E2%80%99s_UAE_Trip_in_Support_of_the_Abraham_Accords._March_28-30,_2022_59.jpg",
+   "caption": "Ambassador Nides travelled to the UAE on March 29 to lead the U.S. delegation to the inaugural Abraham Accords Festival and Games at the Expo 2020 Dubai. Ministers of Culture from Israel, Bahrain, Morocco, and the UAE toured Abraham Accords partner pavilions, saw a soccer exhibition of an Abraham Accords team vs. international legends, and enjoyed dinner together with a signing ceremony on a Culture and Sports Diplomacy agreement and chefs preparing dishes from each country. Photo credit: David Azagury, U.S. Embassy Jerusalem",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q605817",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jay-Jay_Okocha",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2579772055,
+  "enwiki": 1391541031
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:22:45+00:00",
+ "media_checked": "2026-12-17"
+}

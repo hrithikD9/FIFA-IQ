@@ -1,0 +1,242 @@
+{
+ "qid": "Q17158",
+ "goat": false,
+ "name": "Carles Puyol",
+ "full_name": "Carles Puyol Saforcada",
+ "nicknames": [
+  "Tarzan"
+ ],
+ "birth": {
+  "date": "1978-04-13",
+  "year": 1978,
+  "place": "La Pobla de Segur"
+ },
+ "death": null,
+ "citizenship": [
+  "Spain"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "centre-back"
+ ],
+ "position_group": "Defender",
+ "nation": "Spain",
+ "nation_code": "es",
+ "continent": "Europe",
+ "career": {
+  "first": 1999,
+  "last": 2014,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q2346842",
+   "name": "FC Barcelona C",
+   "start": 1996,
+   "end": 1997,
+   "apps": 1,
+   "goals": 1,
+   "first_team": false
+  },
+  {
+   "qid": "Q10467",
+   "name": "FC Barcelona Atlètic",
+   "start": 1997,
+   "end": 2000,
+   "apps": 89,
+   "goals": 6,
+   "first_team": false
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 1999,
+   "end": 2014,
+   "apps": 392,
+   "goals": 12,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q42267",
+   "name": "Spain",
+   "start": 2000,
+   "end": 2013,
+   "apps": 100,
+   "goals": 3,
+   "senior": true
+  },
+  {
+   "qid": "Q3589784",
+   "name": "Spain national under-18 football team",
+   "start": 1995,
+   "end": 1995,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q1129595",
+   "name": "Spain national under-21 association football team",
+   "start": 2000,
+   "end": 2000,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q2637337",
+   "name": "Spain national under-23 football team",
+   "start": 2000,
+   "end": 2000,
+   "apps": 5,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q17228",
+   "name": "Catalonia",
+   "start": 2001,
+   "end": 2013,
+   "apps": 6,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q30860334",
+   "name": "Gold Medal of the Royal Order of Sports Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q17158#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Carles_Puyol#Honours",
+ "bio": {
+  "en": {
+   "text": "Carles Puyol Saforcada is a Spanish former professional footballer who played his entire career for Barcelona. Nicknamed \"El Tiburón\" by teammates and fans, he is widely regarded as one of the best defenders of all time and one of the sport's greatest captains. He is currently Director of Relations and International Football of Primera Divisió club Inter d'Escaldes.",
+   "url": "https://en.wikipedia.org/wiki/Carles_Puyol",
+   "title": "Carles Puyol",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "কার্লেস পুয়োল ই সাফোর্কাদা একজন স্পেনীয় সাবেক পেশাদার ফুটবলার যিনি ফুটবল ক্লাব বার্সেলোনা এবং স্পেন জাতীয় দলের হয়ে খেলেছেন। তিনি সাধারণত একজন সেন্ট্রাল ডিফেন্ডার, তবে অন্যান্য অবস্থানেও বিশেষ করে রাইট ব্যাকেও খেলে থাকেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%B2%E0%A7%87%E0%A6%B8_%E0%A6%AA%E0%A7%81%E0%A6%AF%E0%A6%BC%E0%A7%8B%E0%A6%B2",
+   "title": "কার্লেস পুয়োল",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Carles Puyol 18abr2007.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Carles_Puyol_18abr2007.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 820,
+  "author": "Darz Mol",
+  "licence": "CC BY-SA 2.5 es",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.5/es/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Carles_Puyol_18abr2007.jpg",
+  "caption": "Carles Puyol , FC Barcelona 's player, during the match FC Barcelona-Getafe CF.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:FC Barcelona NASA Jsc2006e33425.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/FC_Barcelona_NASA_Jsc2006e33425.jpg/960px-FC_Barcelona_NASA_Jsc2006e33425.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "NASA",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Barcelona_NASA_Jsc2006e33425.jpg",
+   "caption": "JSC2006-E-33425 (8 August 2006) --- Members of the European champion soccer team, FC Barcelona, made a special call at 4:10 p.m. EDT, Tuesday, Aug. 8 to the International Space Station crew. During a visit to NASA's Johnson Space Center, Houston, the team stopped in the Station (Blue) Flight Control Room in Mission Control to make the call. The FC Barcelona team is scheduled to play an Aug. 9 exhibition game against Club America, one of Mexico's top club teams. Players, coaches and guests of the team visited mission control rooms used for the station and shuttle, and the historic control room used during Apollo missions and lunar landings. They also visited training facilities including full-scale mockups of the station and shuttle.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Carles Puyol - FC Barcelona.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Carles_Puyol_-_FC_Barcelona.jpg/960px-Carles_Puyol_-_FC_Barcelona.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 535,
+   "author": "Gerard Reyes",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carles_Puyol_-_FC_Barcelona.jpg",
+   "caption": "Carles Puyol",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Barcelona NASA Jsc2006e33427.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/FC_Barcelona_NASA_Jsc2006e33427.jpg/960px-FC_Barcelona_NASA_Jsc2006e33427.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "NASA",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Barcelona_NASA_Jsc2006e33427.jpg",
+   "caption": "JSC2006-E-33427 (8 August 2006) --- Members of the European champion soccer team, FC Barcelona, during a visit to NASA's Johnson Space Center, dropped by the Station (Blue) Flight Control Room in Mission Control to make a call to the Expedition 13 crew. They brought with them team jerseys for the crewmembers -- Pavel V. Vinogradov, Jeffrey N. Williams and Thomas Reiter of the European Space Agency. Astronaut Marcos Pontes, left, also received a personalized jersey from the visitors. The FC Barcelona team is scheduled to play an Aug. 9 exhibition game against Club America, one of Mexico's top club teams. Players, coaches and guests of the team visited mission control rooms used for the station and shuttle, and the historic control room used during Apollo missions and lunar landings. They also visited training facilities including full-scale mockups of the station and shuttle.",
+   "restrictions": []
+  },
+  {
+   "file": "File:FCBarcelona.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/FCBarcelona.JPG/960px-FCBarcelona.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 464,
+   "author": "Unknown author",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:FCBarcelona.JPG",
+   "caption": null,
+   "restrictions": []
+  },
+  {
+   "file": "File:Puyol Xavi Messi FC Barcelona Team of the Year 2011.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Puyol_Xavi_Messi_FC_Barcelona_Team_of_the_Year_2011.jpg/960px-Puyol_Xavi_Messi_FC_Barcelona_Team_of_the_Year_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 537,
+   "author": "Christopher Johnson from Tokyo, Japan",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Puyol_Xavi_Messi_FC_Barcelona_Team_of_the_Year_2011.jpg",
+   "caption": "Puyol, Xavi and Messi during the final match of the FIFA World Cup 2011 against Santos FC.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Barcelona Rangers CL0708 2Goal.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Barcelona_Rangers_CL0708_2Goal.jpg/960px-Barcelona_Rangers_CL0708_2Goal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 560,
+   "author": "Adrià García from Barcelona, Spain",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Barcelona_Rangers_CL0708_2Goal.jpg",
+   "caption": "Lionel Messi",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q17158",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Carles_Puyol",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2579365322,
+  "enwiki": 1391805799
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:26:04+00:00",
+ "media_checked": "2026-12-17"
+}

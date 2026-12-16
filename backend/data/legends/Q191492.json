@@ -1,0 +1,238 @@
+{
+ "qid": "Q191492",
+ "goat": false,
+ "name": "Bobby Moore",
+ "full_name": "Robert Frederick Chelsea Moore",
+ "nicknames": [],
+ "birth": {
+  "date": "1941-04-12",
+  "year": 1941,
+  "place": "Barking"
+ },
+ "death": {
+  "date": "1993-02-24",
+  "year": 1993,
+  "place": "London"
+ },
+ "citizenship": [
+  "United Kingdom"
+ ],
+ "height_cm": 177,
+ "positions": [
+  "defender",
+  "centre-back"
+ ],
+ "position_group": "Defender",
+ "nation": "England",
+ "nation_code": "gb-eng",
+ "continent": "Europe",
+ "career": {
+  "first": 1958,
+  "last": 1983,
+  "present": false
+ },
+ "decades": [
+  1950,
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q18747",
+   "name": "West Ham United F.C.",
+   "start": 1958,
+   "end": 1974,
+   "apps": 544,
+   "goals": 24,
+   "first_team": true
+  },
+  {
+   "qid": "Q18708",
+   "name": "Fulham F.C.",
+   "start": 1974,
+   "end": 1977,
+   "apps": 124,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q3526066",
+   "name": "San Antonio Thunder",
+   "start": 1976,
+   "end": 1976,
+   "apps": 24,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q956200",
+   "name": "Seattle Sounders",
+   "start": 1978,
+   "end": 1978,
+   "apps": 7,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q618520",
+   "name": "FC Midtjylland",
+   "start": 1978,
+   "end": 1978,
+   "apps": 9,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q632511",
+   "name": "Seattle Sounders FC",
+   "start": 1978,
+   "end": 1979,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47762",
+   "name": "England",
+   "start": 1962,
+   "end": 1973,
+   "apps": 108,
+   "goals": 2,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q2267946",
+   "name": "BBC Sports Personality of the Year Award",
+   "year": 1966,
+   "source": "https://www.wikidata.org/wiki/Q191492#P166"
+  },
+  {
+   "qid": "Q10762848",
+   "name": "Officer of the Order of the British Empire",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q191492#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Bobby_Moore#Honours",
+ "bio": {
+  "en": {
+   "text": "Robert Frederick Chelsea Moore was an English professional footballer. He captained West Ham United for more than ten years, and was the captain of the England national team that won the 1966 FIFA World Cup. He is widely regarded as one of the greatest defenders in the history of football, and was cited by Pelé as the greatest defender he had ever played against. Moore is considered one of the greatest players of all time.",
+   "url": "https://en.wikipedia.org/wiki/Bobby_Moore",
+   "title": "Bobby Moore",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Bobby moore elgrafico 1970.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Bobby_moore_elgrafico_1970.jpg/960px-Bobby_moore_elgrafico_1970.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 723,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Bobby_moore_elgrafico_1970.jpg",
+  "caption": "the English footballer",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:England germany entering pitch.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/England_germany_entering_pitch.jpg/960px-England_germany_entering_pitch.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 581,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:England_germany_entering_pitch.jpg",
+   "caption": "England (in red) and Germany entering to the Wembley field to play the WC final. Leading the English team, captain Bobby Moore.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Bobby Moore vs Josef Masopust 1963.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Bobby_Moore_vs_Josef_Masopust_1963.jpg/960px-Bobby_Moore_vs_Josef_Masopust_1963.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1024,
+   "author": "Bilsen, Joop van / Anefo",
+   "licence": "CC BY-SA 3.0 nl",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Bobby_Moore_vs_Josef_Masopust_1963.jpg",
+   "caption": "Bobby Moore vs Josef Masopust, 1963 England v Rest of the World football match",
+   "restrictions": []
+  },
+  {
+   "file": "File:Bobby Moore en 1966.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Bobby_Moore_en_1966.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1061,
+   "author": "Panini",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Bobby_Moore_en_1966.jpg",
+   "caption": "Bobby Moore en 1966",
+   "restrictions": []
+  },
+  {
+   "file": "File:Voetbal Engeland tegen Rest van de Wereld 2-1 Bobby Moore in duel met linkshalf, Bestanddeelnr 915-6620.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Voetbal_Engeland_tegen_Rest_van_de_Wereld_2-1_Bobby_Moore_in_duel_met_linkshalf%2C_Bestanddeelnr_915-6620.jpg/960px-Voetbal_Engeland_tegen_Rest_van_de_Wereld_2-1_Bobby_Moore_in_duel_met_linkshalf%2C_Bestanddeelnr_915-6620.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1032,
+   "author": "Joop van Bilsen for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Voetbal_Engeland_tegen_Rest_van_de_Wereld_2-1_Bobby_Moore_in_duel_met_linkshalf,_Bestanddeelnr_915-6620.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Voetbal Engeland tegen Rest van de Wereld 2-1. Bobby Moore in duel met linkshalf Masopust Datum : 23 oktober 1963 Locatie : Groot-Brittannië Trefwoorden : duels, sport, voetbal Persoonsnaam : Bobby Moore Fotograaf : Bilsen, Joop van / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.04 Bestanddeelnummer : 915-6620",
+   "restrictions": []
+  },
+  {
+   "file": "File:Pele farewell captains.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Pele_farewell_captains.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 490,
+   "author": "Ricardo Alfieri, Jr.",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Pele_farewell_captains.jpg",
+   "caption": "Fltr, Franz Beckenbauer, Carlos Alberto, Bellini, Mauro, Bobby Moore, the captains of World Cup champion squads.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Anefo 922-9422 Peter Bonetti, Bobby Moore, Amsterdam 05.11.1969.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Anefo_922-9422_Peter_Bonetti%2C_Bobby_Moore%2C_Amsterdam_05.11.1969.jpg/960px-Anefo_922-9422_Peter_Bonetti%2C_Bobby_Moore%2C_Amsterdam_05.11.1969.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Eric Koch for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Anefo_922-9422_Peter_Bonetti,_Bobby_Moore,_Amsterdam_05.11.1969.jpg",
+   "caption": "Peter Bonetti saves a football with opponents and teammates look on in a football match aganist the Netherlands on 5 November 1969",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q191492",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Bobby_Moore",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2573931137,
+  "enwiki": 1383890912
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:18:58+00:00",
+ "media_checked": "2026-12-17"
+}

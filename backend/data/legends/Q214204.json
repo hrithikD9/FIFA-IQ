@@ -1,0 +1,213 @@
+{
+ "qid": "Q214204",
+ "goat": false,
+ "name": "Eden Hazard",
+ "full_name": "Eden Michael Walter Lucien Hazard",
+ "nicknames": [],
+ "birth": {
+  "date": "1991-01-07",
+  "year": 1991,
+  "place": "La Louvière"
+ },
+ "death": null,
+ "citizenship": [
+  "Belgium"
+ ],
+ "height_cm": 175,
+ "positions": [
+  "winger"
+ ],
+ "position_group": "Forward",
+ "nation": "Belgium",
+ "nation_code": "be",
+ "continent": "Europe",
+ "career": {
+  "first": 2007,
+  "last": 2023,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q16591640",
+   "name": "Lille OSC II",
+   "start": 2007,
+   "end": 2008,
+   "apps": 13,
+   "goals": 1,
+   "first_team": false
+  },
+  {
+   "qid": "Q19516",
+   "name": "Lille OSC",
+   "start": 2007,
+   "end": 2012,
+   "apps": 147,
+   "goals": 36,
+   "first_team": true
+  },
+  {
+   "qid": "Q9616",
+   "name": "Chelsea F.C.",
+   "start": 2012,
+   "end": 2019,
+   "apps": 245,
+   "goals": 85,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2019,
+   "end": 2023,
+   "apps": 54,
+   "goals": 4,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q166776",
+   "name": "Belgium",
+   "start": 2008,
+   "end": 2022,
+   "apps": 126,
+   "goals": 33,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q621867",
+   "name": "PFA Players' Player of the Year",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q214204#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Eden_Hazard#Honours",
+ "bio": {
+  "en": {
+   "text": "Eden Michael Walter Lucien Hazard is a Belgian former professional footballer who played as a left winger or attacking midfielder. Over the span of his sixteen-year career, he played for Lille, Chelsea, and Real Madrid, and also captained the Belgium national team. Known for his dribbling, creativity, and vision, he is regarded as one of the best players of his generation and one of the greatest players in Premier League history.",
+   "url": "https://en.wikipedia.org/wiki/Eden_Hazard",
+   "title": "Eden Hazard",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "এদেন মাইকেল আজার হলেন একজন বেলজীয় পেশাদার ফুটবল খেলোয়াড়। তিনি বর্তমানে স্পেনের পেশাদার ফুটবল লিগের শীর্ষ স্তর লা লিগার ক্লাব রিয়াল মাদ্রিদ এবং বেলজিয়াম জাতীয় দলের হয়ে আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন। তিনি মূলত বাম পার্শ্বীয় আক্রমণভাগের খেলোয়াড় হিসেবে খেললেও মাঝেমধ্যে ডান পার্শ্বীয় আক্রমণভাগের খেলোয়াড় এবং আক্রমণাত্মক মধ্যমাঠের খেলোয়াড় হিসেবে খেলেন। আজারের সৃজনশীলতা, গতি এবং কৌশলগত সামর্থ্য সকলের কাছ থেকে প্রশংসা কুড়িয়েছে।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%8F%E0%A6%A6%E0%A7%87%E0%A6%A8_%E0%A6%86%E0%A6%9C%E0%A6%BE%E0%A6%B0",
+   "title": "এদেন আজার",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Eden Hazard at Baku before 2019 UEFA Europe League Final.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Eden_Hazard_at_Baku_before_2019_UEFA_Europe_League_Final.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 905,
+  "author": "Amir Hosseini",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Eden_Hazard_at_Baku_before_2019_UEFA_Europe_League_Final.jpg",
+  "caption": "Eden Hazard",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:West Ham United v Chelsea March 2015.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/West_Ham_United_v_Chelsea_March_2015.jpg/960px-West_Ham_United_v_Chelsea_March_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 597,
+   "author": "Egghead06",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:West_Ham_United_v_Chelsea_March_2015.jpg",
+   "caption": "Chelsea medic Eva Carneiro (with red bag) enters the pitch at the Boleyn Ground to attend the injured Chelsea player Kurt Zouma during a Premier League game against West Ham United.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chelsea FC 2012 Club World Cup Final starting XI.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Chelsea_FC_2012_Club_World_Cup_Final_starting_XI.jpg/960px-Chelsea_FC_2012_Club_World_Cup_Final_starting_XI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 561,
+   "author": "Tomofumi Kitano",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_FC_2012_Club_World_Cup_Final_starting_XI.jpg",
+   "caption": "Front, from left to right: Juan Mata, Victor Moses, Ashley Cole, Ramires, Eden Hazard Back: David Luiz, Branislav Ivanović, Petr Čech, Gary Cahill, Frank Lampard, Fernando Torres",
+   "restrictions": []
+  },
+  {
+   "file": "File:The Belgium national team line-up before the match against Brazil, 6 July 2018.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/The_Belgium_national_team_line-up_before_the_match_against_Brazil%2C_6_July_2018.jpg/960px-The_Belgium_national_team_line-up_before_the_match_against_Brazil%2C_6_July_2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 508,
+   "author": "Эдгар Брещанов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:The_Belgium_national_team_line-up_before_the_match_against_Brazil,_6_July_2018.jpg",
+   "caption": "The Belgium national team line-up before the match against Brazil, 6 July 2018.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Eden Hazard Belgium.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Eden_Hazard_Belgium.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1177,
+   "author": "Кирилл Венедиктов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Eden_Hazard_Belgium.jpg",
+   "caption": "Сборная Бельгии впервые в истории завоевала бронзу ЧМ",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chelsea Football Club, Stamford Bridge 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Chelsea_Football_Club%2C_Stamford_Bridge_02.jpg/960px-Chelsea_Football_Club%2C_Stamford_Bridge_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 379,
+   "author": "Ank kumar",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_Football_Club,_Stamford_Bridge_02.jpg",
+   "caption": "Chelsea Football Club, Stamford Bridge",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chelsea Football Club, Stamford Bridge 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Chelsea_Football_Club%2C_Stamford_Bridge_01.jpg/960px-Chelsea_Football_Club%2C_Stamford_Bridge_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 401,
+   "author": "Ank kumar",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_Football_Club,_Stamford_Bridge_01.jpg",
+   "caption": "Chelsea Football Club, Stamford Bridge",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q214204",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Eden_Hazard",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2579487106,
+  "enwiki": 1390052158
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:27:05+00:00",
+ "media_checked": "2026-12-17"
+}

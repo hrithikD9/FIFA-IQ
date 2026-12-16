@@ -1,0 +1,261 @@
+{
+ "qid": "Q318780",
+ "goat": false,
+ "name": "Younis Mahmoud",
+ "full_name": null,
+ "nicknames": [],
+ "birth": {
+  "date": "1983-03-02",
+  "year": 1983,
+  "place": "Dibis District"
+ },
+ "death": null,
+ "citizenship": [
+  "Iraq"
+ ],
+ "height_cm": 186,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Iraq",
+ "nation_code": "iq",
+ "continent": "Asia",
+ "career": {
+  "first": 1999,
+  "last": 2016,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q310830",
+   "name": "Talaba SC",
+   "start": 2001,
+   "end": 2004,
+   "apps": 33,
+   "goals": 26,
+   "first_team": true
+  },
+  {
+   "qid": "Q283767",
+   "name": "Al-Wahda S.C.C.",
+   "start": 2003,
+   "end": 2004,
+   "apps": 26,
+   "goals": 19,
+   "first_team": true
+  },
+  {
+   "qid": "Q283981",
+   "name": "Al-Khor Sports Club",
+   "start": 2004,
+   "end": 2006,
+   "apps": 49,
+   "goals": 38,
+   "first_team": true
+  },
+  {
+   "qid": "Q428211",
+   "name": "Al-Gharafa SC",
+   "start": 2006,
+   "end": 2011,
+   "apps": 95,
+   "goals": 72,
+   "first_team": true
+  },
+  {
+   "qid": "Q283760",
+   "name": "Al-Arabi SC",
+   "start": 2008,
+   "end": 2008,
+   "apps": 6,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q284281",
+   "name": "Al-Wakrah Sports Club",
+   "start": 2011,
+   "end": 2013,
+   "apps": 33,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q283545",
+   "name": "Al Sadd Sports Club",
+   "start": 2013,
+   "end": 2013,
+   "apps": 7,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q44441",
+   "name": "Al Ahli FC",
+   "start": 2013,
+   "end": 2013,
+   "apps": 6,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q1156579",
+   "name": "Erbil SC",
+   "start": 2015,
+   "end": 2015,
+   "apps": 0,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q310830",
+   "name": "Talaba SC",
+   "start": 2015,
+   "end": null,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q186243",
+   "name": "Iraq",
+   "start": 2002,
+   "end": null,
+   "apps": null,
+   "goals": null,
+   "senior": true
+  },
+  {
+   "qid": "Q6067905",
+   "name": "Iraq national under-20 football team",
+   "start": 2001,
+   "end": 2002,
+   "apps": 8,
+   "goals": 4,
+   "senior": false
+  },
+  {
+   "qid": "Q195932",
+   "name": "Iraq national under-23 football team",
+   "start": 2002,
+   "end": 2014,
+   "apps": 38,
+   "goals": 25,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Younis_Mahmoud#Honours",
+ "bio": {
+  "en": {
+   "text": "Younis Mahmoud Khalaf is an Iraqi former professional footballer who played as a forward for the Iraq national team and is currently the president of the Iraq Football Association. One of the country's greatest ever players, Mahmoud captained the team for ten consecutive years and became an icon of Asian football. He also played for a number of clubs in the Iraqi Premier League, the UAE Arabian Gulf League, the Qatar Stars League and the Saudi Pro League, and is the only foreign player to have won three top scorer awards in Qatar.",
+   "url": "https://en.wikipedia.org/wiki/Younis_Mahmoud",
+   "title": "Younis Mahmoud",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Younis Mahmoud 2011.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Younis_Mahmoud_2011.jpg/960px-Younis_Mahmoud_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 740,
+  "author": "Doha Stadium Plus Qatar",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Younis_Mahmoud_2011.jpg",
+  "caption": "Iraq's Younis Mahmoud exults after scoring a goal.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Younis Mahmoud.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Younis_Mahmoud.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 604,
+   "author": "Khalid Al-Muslmani",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Younis_Mahmoud.jpg",
+   "caption": "Younis Mahmoud",
+   "restrictions": []
+  },
+  {
+   "file": "File:Younis Mahmoud 2011 1.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Younis_Mahmoud_2011_1.jpg/960px-Younis_Mahmoud_2011_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 542,
+   "author": "Doha Stadium Plus Qatar",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Younis_Mahmoud_2011_1.jpg",
+   "caption": "Al Wakra's Iraqi player Younis Mahmoud argues with the referee during a Qatar Stars League match. Pic by AK Bijuraj http://www.dohastadiumplusqatar.com",
+   "restrictions": []
+  },
+  {
+   "file": "File:Younis Mahmoud 2012 2.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Younis_Mahmoud_2012_2.jpg/960px-Younis_Mahmoud_2012_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1172,
+   "author": "Doha Stadium Plus Qatar",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Younis_Mahmoud_2012_2.jpg",
+   "caption": "Iraq football team captain Younis Mahmoud during their 2014 FIFA World Cup qualifying match against Oman.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Younis Mahmoud 2012.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Younis_Mahmoud_2012.jpg/960px-Younis_Mahmoud_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 840,
+   "author": "Doha Stadium Plus Qatar",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Younis_Mahmoud_2012.jpg",
+   "caption": "Al Wakra's Iraqi professional Younis Mahmoud runs with the ball during a Qatar Stars League match. Picture by Vinod Divakaran http://www.dohastadiumplusqatar.com",
+   "restrictions": []
+  },
+  {
+   "file": "File:Younis Mahmoud 2011 2.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Younis_Mahmoud_2011_2.jpg/960px-Younis_Mahmoud_2011_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1100,
+   "author": "Doha Stadium Plus Qatar",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Younis_Mahmoud_2011_2.jpg",
+   "caption": "Al Wakra's Iraqi player Younis Mahmoud controls the ball during a Qatar Stars League match. Pic by AK Bijuraj http://www.dohastadiumplusqatar.com",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q318780",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Younis_Mahmoud",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2559796850,
+  "enwiki": 1391361372
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:24:32+00:00",
+ "media_checked": "2026-12-17"
+}

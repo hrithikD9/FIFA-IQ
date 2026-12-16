@@ -1,0 +1,282 @@
+{
+ "qid": "Q216312",
+ "goat": false,
+ "name": "José Luis Chilavert",
+ "full_name": "José Luis Félix Chilavert González",
+ "nicknames": [],
+ "birth": {
+  "date": "1965-07-27",
+  "year": 1965,
+  "place": "Luque"
+ },
+ "death": null,
+ "citizenship": [
+  "Paraguay"
+ ],
+ "height_cm": 188,
+ "positions": [
+  "goalkeeper"
+ ],
+ "position_group": "Goalkeeper",
+ "nation": "Paraguay",
+ "nation_code": "py",
+ "continent": "South America",
+ "career": {
+  "first": 1982,
+  "last": 2004,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q602515",
+   "name": "Sportivo Luqueño",
+   "start": 1982,
+   "end": 1984,
+   "apps": 70,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q605044",
+   "name": "Club Guaraní",
+   "start": 1982,
+   "end": 1984,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q605044",
+   "name": "Club Guaraní",
+   "start": 1984,
+   "end": 1984,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q605044",
+   "name": "Club Guaraní",
+   "start": 1984,
+   "end": 1985,
+   "apps": 19,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q218282",
+   "name": "San Lorenzo de Almagro",
+   "start": 1984,
+   "end": 1988,
+   "apps": 122,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q10308",
+   "name": "Real Zaragoza",
+   "start": 1988,
+   "end": 1991,
+   "apps": 90,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q215163",
+   "name": "Club Atlético Vélez Sarsfield",
+   "start": 1991,
+   "end": 2000,
+   "apps": 343,
+   "goals": 48,
+   "first_team": true
+  },
+  {
+   "qid": "Q215163",
+   "name": "Club Atlético Vélez Sarsfield",
+   "start": 1991,
+   "end": 2001,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q126334",
+   "name": "RC Strasbourg Alsace",
+   "start": 2000,
+   "end": 2002,
+   "apps": 52,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q16320",
+   "name": "Club Atlético Peñarol",
+   "start": 2002,
+   "end": 2003,
+   "apps": 14,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q16320",
+   "name": "Club Atlético Peñarol",
+   "start": 2003,
+   "end": 2003,
+   "apps": 15,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q215163",
+   "name": "Club Atlético Vélez Sarsfield",
+   "start": 2003,
+   "end": 2004,
+   "apps": 6,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q215163",
+   "name": "Club Atlético Vélez Sarsfield",
+   "start": 2004,
+   "end": 2005,
+   "apps": 6,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q172020",
+   "name": "Paraguay",
+   "start": 1989,
+   "end": 2003,
+   "apps": 74,
+   "goals": 8,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Jos%C3%A9_Luis_Chilavert#Honours",
+ "bio": {
+  "en": {
+   "text": "José Luis Félix Chilavert González is a Paraguayan former professional footballer who played as a goalkeeper for Sportivo Luqueño, Guaraní, San Lorenzo de Almagro, Real Zaragoza, Vélez Sarsfield, RC Strasbourg, Peñarol and the Paraguay national team.",
+   "url": "https://en.wikipedia.org/wiki/Jos%C3%A9_Luis_Chilavert",
+   "title": "José Luis Chilavert",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Chilavert sanlorenzo.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Chilavert_sanlorenzo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 690,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Chilavert_sanlorenzo.jpg",
+  "caption": "Goalkeeper José Luis Chilavert while playing for Argentine club San Lorenzo de Almagro",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:1986 San Lorenzo de Almagro 1-Rosario Central 1.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/1986_San_Lorenzo_de_Almagro_1-Rosario_Central_1.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 422,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1986_San_Lorenzo_de_Almagro_1-Rosario_Central_1.png",
+   "caption": "Partido del 13 de julio de 1986, San Lorenzo de Almagro 1-Rosario Central 1. Gol de Adelqui Cornaglia para Rosario Central; el arquero es Jośe Luis Chilavert.",
+   "restrictions": []
+  },
+  {
+   "file": "File:1986 Rosario Central 2-San Lorenzo de Almagro 1.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/1986_Rosario_Central_2-San_Lorenzo_de_Almagro_1.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 368,
+   "author": "Revista El Gráfico 3504",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1986_Rosario_Central_2-San_Lorenzo_de_Almagro_1.png",
+   "caption": "Partido del 23 de noviembre de 1986, Rosario Central 2-San Lorenzo de Almagro 1. Gol de Hugo Galloni (fuera de escena); al frente aparecen Edgardo Bauza (RC) y José Luis Chilavert (SL, camiseta amarilla).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Camisa do Club Atlético Vélez Sarsfield usada pelo goleiro Chilavert, 1996, Acervo do Museu do Futebol - Frente.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Camisa_do_Club_Atl%C3%A9tico_V%C3%A9lez_Sarsfield_usada_pelo_goleiro_Chilavert%2C_1996%2C_Acervo_do_Museu_do_Futebol_-_Frente.jpg/960px-Camisa_do_Club_Atl%C3%A9tico_V%C3%A9lez_Sarsfield_usada_pelo_goleiro_Chilavert%2C_1996%2C_Acervo_do_Museu_do_Futebol_-_Frente.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 915,
+   "author": "Ciete Silvério",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Camisa_do_Club_Atl%C3%A9tico_V%C3%A9lez_Sarsfield_usada_pelo_goleiro_Chilavert,_1996,_Acervo_do_Museu_do_Futebol_-_Frente.jpg",
+   "caption": null,
+   "restrictions": []
+  },
+  {
+   "file": "File:Camisa do Club Atlético Vélez Sarsfield usada pelo goleiro Chilavert, 1996, Acervo do Museu do Futebol - Verso.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Camisa_do_Club_Atl%C3%A9tico_V%C3%A9lez_Sarsfield_usada_pelo_goleiro_Chilavert%2C_1996%2C_Acervo_do_Museu_do_Futebol_-_Verso.jpg/960px-Camisa_do_Club_Atl%C3%A9tico_V%C3%A9lez_Sarsfield_usada_pelo_goleiro_Chilavert%2C_1996%2C_Acervo_do_Museu_do_Futebol_-_Verso.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 971,
+   "author": "Ciete Silvério",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Camisa_do_Club_Atl%C3%A9tico_V%C3%A9lez_Sarsfield_usada_pelo_goleiro_Chilavert,_1996,_Acervo_do_Museu_do_Futebol_-_Verso.jpg",
+   "caption": null,
+   "restrictions": []
+  },
+  {
+   "file": "File:Chilavert pateando tiro libre v banfield.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Chilavert_pateando_tiro_libre_v_banfield.jpg/960px-Chilavert_pateando_tiro_libre_v_banfield.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 408,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Chilavert_pateando_tiro_libre_v_banfield.jpg",
+   "caption": "Chilavert taking a free kick v Banfield",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chilavert 2014.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Chilavert_2014.jpg/960px-Chilavert_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1141,
+   "author": "Prensa TV Pública",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chilavert_2014.jpg",
+   "caption": "Paraguayan former footballer José Luis Chilavert during an interview for the Argentine TV show Línea de Tiempo with Matías Martin.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q216312",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jos%C3%A9_Luis_Chilavert",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2576201586,
+  "enwiki": 1385114710
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:16:58+00:00",
+ "media_checked": "2026-12-17"
+}

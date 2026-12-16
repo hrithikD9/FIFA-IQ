@@ -1,0 +1,180 @@
+{
+ "qid": "Q401433",
+ "goat": false,
+ "name": "Ahmed Radhi",
+ "full_name": "Ahmed Radhi Humaiesh Al-Salehi",
+ "nicknames": [],
+ "birth": {
+  "date": "1964-04-21",
+  "year": 1964,
+  "place": "Baghdad"
+ },
+ "death": {
+  "date": "2020-06-21",
+  "year": 2020,
+  "place": "al-Numan Hospital"
+ },
+ "citizenship": [
+  "Iraq"
+ ],
+ "height_cm": 186,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Iraq",
+ "nation_code": "iq",
+ "continent": "Asia",
+ "career": {
+  "first": 1981,
+  "last": 1999,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q284668",
+   "name": "Al-Zawra'a SC",
+   "start": 1981,
+   "end": 1984,
+   "apps": null,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q28220958",
+   "name": "Al-Rasheed SC",
+   "start": 1984,
+   "end": 1990,
+   "apps": null,
+   "goals": 43,
+   "first_team": true
+  },
+  {
+   "qid": "Q284668",
+   "name": "Al-Zawra'a SC",
+   "start": 1990,
+   "end": 1993,
+   "apps": null,
+   "goals": 78,
+   "first_team": true
+  },
+  {
+   "qid": "Q284281",
+   "name": "Al-Wakrah Sports Club",
+   "start": 1993,
+   "end": 1997,
+   "apps": null,
+   "goals": 18,
+   "first_team": true
+  },
+  {
+   "qid": "Q284668",
+   "name": "Al-Zawra'a SC",
+   "start": 1997,
+   "end": 1998,
+   "apps": null,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q283760",
+   "name": "Al-Arabi SC",
+   "start": 1998,
+   "end": 1998,
+   "apps": 0,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q3706871",
+   "name": "Dibba Al-Hisn Sports Club",
+   "start": 1998,
+   "end": 1998,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q284668",
+   "name": "Al-Zawra'a SC",
+   "start": 1998,
+   "end": 1999,
+   "apps": null,
+   "goals": 7,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q186243",
+   "name": "Iraq",
+   "start": 1982,
+   "end": 1997,
+   "apps": 121,
+   "goals": 62,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Ahmed_Radhi#Honours",
+ "bio": {
+  "en": {
+   "text": "Ahmed Radhi Humaiesh Al-Salehi was an Iraqi footballer who played as a striker. Nicknamed \"Al-Saher\" in his playing days and regarded as one of Iraq's and Asia's best players of all time, Radhi scored the first Iraqi goal at the FIFA World Cup in its 1986 edition, a low shot to the corner of the net against Belgium in a 2–1 defeat. He was voted the Asian Footballer of the Year in 1988.",
+   "url": "https://en.wikipedia.org/wiki/Ahmed_Radhi",
+   "title": "Ahmed Radhi",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:احمد راضي (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/%D8%A7%D8%AD%D9%85%D8%AF_%D8%B1%D8%A7%D8%B6%D9%8A_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 958,
+  "author": "Hiba Adnan Jawad",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D8%A7%D8%AD%D9%85%D8%AF_%D8%B1%D8%A7%D8%B6%D9%8A_(cropped).jpg",
+  "caption": "Kaptain Ahmed Radhy with one of youth tennis players in Baghdad university",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:احمد راضي.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/%D8%A7%D8%AD%D9%85%D8%AF_%D8%B1%D8%A7%D8%B6%D9%8A.jpg/960px-%D8%A7%D8%AD%D9%85%D8%AF_%D8%B1%D8%A7%D8%B6%D9%8A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 904,
+   "author": "Hiba Adnan Jawad",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D8%A7%D8%AD%D9%85%D8%AF_%D8%B1%D8%A7%D8%B6%D9%8A.jpg",
+   "caption": "Kaptain Ahmed Radhy with one of youth tennis players in Baghdad university",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q401433",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ahmed_Radhi",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2567182832,
+  "enwiki": 1387606752
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:24:37+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,1091 @@
+{
+  "_about": "FIFA-IQ Legends. Players are identified by Wikidata QID only; 'label' is for people reading this file. Everything else is imported by python -m scripts.legends_import. 'position_group' overrides the group mapped from Wikidata's first position where the English Wikipedia infobox gives a different role. Neymar and Kevin Keegan are set to Forward by hand.",
+  "goat": {
+    "qid": "Q615",
+    "label": "Lionel Messi",
+    "honours_checked": {
+      "against": "https://en.wikipedia.org/w/index.php?title=Lionel_Messi&oldid=1391741001#Honours",
+      "date": "2026-12-17",
+      "note": "Team honours only, as listed there. Not credited there, so not here: the 2005 Supercopa de España (not in the squad) and the 2025 MLS Eastern Conference title (not recognised by FIFA)."
+    },
+    "honours": [
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2004–05",
+        "source": "https://en.wikipedia.org/wiki/2004%E2%80%9305_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2005–06",
+        "source": "https://en.wikipedia.org/wiki/2005%E2%80%9306_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2008–09",
+        "source": "https://en.wikipedia.org/wiki/2008%E2%80%9309_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2009–10",
+        "source": "https://en.wikipedia.org/wiki/2009%E2%80%9310_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2010–11",
+        "source": "https://en.wikipedia.org/wiki/2010%E2%80%9311_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2012–13",
+        "source": "https://en.wikipedia.org/wiki/2012%E2%80%9313_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2014–15",
+        "source": "https://en.wikipedia.org/wiki/2014%E2%80%9315_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2015–16",
+        "source": "https://en.wikipedia.org/wiki/2015%E2%80%9316_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2017–18",
+        "source": "https://en.wikipedia.org/wiki/2017%E2%80%9318_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2018–19",
+        "source": "https://en.wikipedia.org/wiki/2018%E2%80%9319_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2008–09",
+        "source": "https://en.wikipedia.org/wiki/2008%E2%80%9309_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2011–12",
+        "source": "https://en.wikipedia.org/wiki/2011%E2%80%9312_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2014–15",
+        "source": "https://en.wikipedia.org/wiki/2014%E2%80%9315_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2015–16",
+        "source": "https://en.wikipedia.org/wiki/2015%E2%80%9316_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2016–17",
+        "source": "https://en.wikipedia.org/wiki/2016%E2%80%9317_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2017–18",
+        "source": "https://en.wikipedia.org/wiki/2017%E2%80%9318_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2020–21",
+        "source": "https://en.wikipedia.org/wiki/2020%E2%80%9321_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2006",
+        "source": "https://en.wikipedia.org/wiki/2006_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2009",
+        "source": "https://en.wikipedia.org/wiki/2009_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2010",
+        "source": "https://en.wikipedia.org/wiki/2010_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2011",
+        "source": "https://en.wikipedia.org/wiki/2011_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2013",
+        "source": "https://en.wikipedia.org/wiki/2013_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2016",
+        "source": "https://en.wikipedia.org/wiki/2016_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2018",
+        "source": "https://en.wikipedia.org/wiki/2018_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Champions League",
+        "season": "2005–06",
+        "source": "https://en.wikipedia.org/wiki/2005%E2%80%9306_UEFA_Champions_League",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Champions League",
+        "season": "2008–09",
+        "source": "https://en.wikipedia.org/wiki/2008%E2%80%9309_UEFA_Champions_League",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Champions League",
+        "season": "2010–11",
+        "source": "https://en.wikipedia.org/wiki/2010%E2%80%9311_UEFA_Champions_League",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Champions League",
+        "season": "2014–15",
+        "source": "https://en.wikipedia.org/wiki/2014%E2%80%9315_UEFA_Champions_League",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Super Cup",
+        "season": "2009",
+        "source": "https://en.wikipedia.org/wiki/2009_UEFA_Super_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Super Cup",
+        "season": "2011",
+        "source": "https://en.wikipedia.org/wiki/2011_UEFA_Super_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Super Cup",
+        "season": "2015",
+        "source": "https://en.wikipedia.org/wiki/2015_UEFA_Super_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "FIFA Club World Cup",
+        "season": "2009",
+        "source": "https://en.wikipedia.org/wiki/2009_FIFA_Club_World_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "FIFA Club World Cup",
+        "season": "2011",
+        "source": "https://en.wikipedia.org/wiki/2011_FIFA_Club_World_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "FIFA Club World Cup",
+        "season": "2015",
+        "source": "https://en.wikipedia.org/wiki/2015_FIFA_Club_World_Cup",
+        "curated": true
+      },
+      {
+        "team": "Paris Saint-Germain",
+        "competition": "Ligue 1",
+        "season": "2021–22",
+        "source": "https://en.wikipedia.org/wiki/2021%E2%80%9322_Ligue_1",
+        "curated": true
+      },
+      {
+        "team": "Paris Saint-Germain",
+        "competition": "Ligue 1",
+        "season": "2022–23",
+        "source": "https://en.wikipedia.org/wiki/2022%E2%80%9323_Ligue_1",
+        "curated": true
+      },
+      {
+        "team": "Paris Saint-Germain",
+        "competition": "Trophée des Champions",
+        "season": "2022",
+        "source": "https://en.wikipedia.org/wiki/2022_Troph%C3%A9e_des_Champions",
+        "curated": true
+      },
+      {
+        "team": "Inter Miami",
+        "competition": "MLS Cup",
+        "season": "2025",
+        "source": "https://en.wikipedia.org/wiki/MLS_Cup_2025",
+        "curated": true
+      },
+      {
+        "team": "Inter Miami",
+        "competition": "Supporters' Shield",
+        "season": "2024",
+        "source": "https://en.wikipedia.org/wiki/2024_Major_League_Soccer_season",
+        "curated": true
+      },
+      {
+        "team": "Inter Miami",
+        "competition": "Leagues Cup",
+        "season": "2023",
+        "source": "https://en.wikipedia.org/wiki/2023_Leagues_Cup",
+        "curated": true
+      },
+      {
+        "team": "Inter Miami",
+        "competition": "Campeones Cup",
+        "season": "2026",
+        "source": "https://en.wikipedia.org/wiki/2026_Campeones_Cup",
+        "curated": true
+      },
+      {
+        "team": "Argentina U20",
+        "competition": "FIFA World Youth Championship",
+        "season": "2005",
+        "source": "https://en.wikipedia.org/wiki/2005_FIFA_World_Youth_Championship",
+        "curated": true
+      },
+      {
+        "team": "Argentina U23",
+        "competition": "Olympic Games",
+        "season": "2008",
+        "source": "https://en.wikipedia.org/wiki/Football_at_the_2008_Summer_Olympics_%E2%80%93_Men%27s_tournament",
+        "curated": true
+      },
+      {
+        "team": "Argentina",
+        "competition": "FIFA World Cup",
+        "season": "2022",
+        "source": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup",
+        "curated": true
+      },
+      {
+        "team": "Argentina",
+        "competition": "Copa América",
+        "season": "2021",
+        "source": "https://en.wikipedia.org/wiki/2021_Copa_Am%C3%A9rica",
+        "curated": true
+      },
+      {
+        "team": "Argentina",
+        "competition": "Copa América",
+        "season": "2024",
+        "source": "https://en.wikipedia.org/wiki/2024_Copa_Am%C3%A9rica",
+        "curated": true
+      },
+      {
+        "team": "Argentina",
+        "competition": "Finalissima",
+        "season": "2022",
+        "source": "https://en.wikipedia.org/wiki/2022_Finalissima",
+        "curated": true
+      }
+    ]
+  },
+  "legends": [
+    {
+      "qid": "Q12897",
+      "label": "Pelé"
+    },
+    {
+      "qid": "Q17515",
+      "label": "Diego Maradona"
+    },
+    {
+      "qid": "Q180642",
+      "label": "Garrincha",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q47526",
+      "label": "Zico"
+    },
+    {
+      "qid": "Q529207",
+      "label": "Ronaldo"
+    },
+    {
+      "qid": "Q39444",
+      "label": "Ronaldinho",
+      "position_group": "Midfielder"
+    },
+    {
+      "qid": "Q483577",
+      "label": "Rivaldo"
+    },
+    {
+      "qid": "Q178649",
+      "label": "Romário"
+    },
+    {
+      "qid": "Q531814",
+      "label": "Kaká",
+      "position_group": "Midfielder"
+    },
+    {
+      "qid": "Q178683",
+      "label": "Cafu"
+    },
+    {
+      "qid": "Q429039",
+      "label": "Roberto Carlos"
+    },
+    {
+      "qid": "Q102331",
+      "label": "Sócrates"
+    },
+    {
+      "qid": "Q295262",
+      "label": "Carlos Alberto Torres"
+    },
+    {
+      "qid": "Q210102",
+      "label": "Jairzinho",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q220283",
+      "label": "Rivelino"
+    },
+    {
+      "qid": "Q312486",
+      "label": "Didi"
+    },
+    {
+      "qid": "Q83329",
+      "label": "Nílton Santos"
+    },
+    {
+      "qid": "Q164546",
+      "label": "Alfredo Di Stéfano"
+    },
+    {
+      "qid": "Q180649",
+      "label": "Mario Kempes"
+    },
+    {
+      "qid": "Q170376",
+      "label": "Gabriel Batistuta"
+    },
+    {
+      "qid": "Q15802",
+      "label": "Daniel Passarella"
+    },
+    {
+      "qid": "Q192965",
+      "label": "Juan Román Riquelme"
+    },
+    {
+      "qid": "Q52876",
+      "label": "Javier Zanetti",
+      "position_group": "Defender"
+    },
+    {
+      "qid": "Q220700",
+      "label": "Omar Sívori"
+    },
+    {
+      "qid": "Q210083",
+      "label": "Enzo Francescoli"
+    },
+    {
+      "qid": "Q471743",
+      "label": "Obdulio Varela"
+    },
+    {
+      "qid": "Q332064",
+      "label": "Juan Alberto Schiaffino"
+    },
+    {
+      "qid": "Q26517",
+      "label": "Luis Suárez"
+    },
+    {
+      "qid": "Q261534",
+      "label": "Diego Forlán"
+    },
+    {
+      "qid": "Q310981",
+      "label": "Elías Figueroa"
+    },
+    {
+      "qid": "Q192035",
+      "label": "Iván Zamorano"
+    },
+    {
+      "qid": "Q204089",
+      "label": "Carlos Valderrama"
+    },
+    {
+      "qid": "Q311403",
+      "label": "Teófilo Cubillas"
+    },
+    {
+      "qid": "Q918388",
+      "label": "Alberto Spencer"
+    },
+    {
+      "qid": "Q470395",
+      "label": "Arsenio Erico"
+    },
+    {
+      "qid": "Q216312",
+      "label": "José Luis Chilavert"
+    },
+    {
+      "qid": "Q11571",
+      "label": "Cristiano Ronaldo",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q17163",
+      "label": "Johan Cruyff",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q4457",
+      "label": "Franz Beckenbauer"
+    },
+    {
+      "qid": "Q43744",
+      "label": "Gerd Müller"
+    },
+    {
+      "qid": "Q4261",
+      "label": "Michel Platini"
+    },
+    {
+      "qid": "Q1835",
+      "label": "Zinedine Zidane"
+    },
+    {
+      "qid": "Q45901",
+      "label": "Thierry Henry"
+    },
+    {
+      "qid": "Q192749",
+      "label": "Just Fontaine"
+    },
+    {
+      "qid": "Q123118",
+      "label": "Raymond Kopa",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q170328",
+      "label": "Eric Cantona"
+    },
+    {
+      "qid": "Q483629",
+      "label": "Marco van Basten"
+    },
+    {
+      "qid": "Q173972",
+      "label": "Ruud Gullit"
+    },
+    {
+      "qid": "Q169098",
+      "label": "Frank Rijkaard"
+    },
+    {
+      "qid": "Q185389",
+      "label": "Dennis Bergkamp"
+    },
+    {
+      "qid": "Q233819",
+      "label": "Johan Neeskens"
+    },
+    {
+      "qid": "Q162043",
+      "label": "Eusébio"
+    },
+    {
+      "qid": "Q483145",
+      "label": "Luís Figo",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q482931",
+      "label": "Ferenc Puskás"
+    },
+    {
+      "qid": "Q295265",
+      "label": "Sándor Kocsis"
+    },
+    {
+      "qid": "Q167828",
+      "label": "Lev Yashin"
+    },
+    {
+      "qid": "Q186691",
+      "label": "Oleh Blokhin",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q41244",
+      "label": "Andriy Shevchenko"
+    },
+    {
+      "qid": "Q171583",
+      "label": "Bobby Charlton"
+    },
+    {
+      "qid": "Q191492",
+      "label": "Bobby Moore"
+    },
+    {
+      "qid": "Q164521",
+      "label": "George Best",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q187198",
+      "label": "Kenny Dalglish"
+    },
+    {
+      "qid": "Q216140",
+      "label": "Stanley Matthews",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q47778",
+      "label": "Gary Lineker"
+    },
+    {
+      "qid": "Q152832",
+      "label": "Kevin Keegan",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q459830",
+      "label": "Steven Gerrard"
+    },
+    {
+      "qid": "Q266613",
+      "label": "Wayne Rooney"
+    },
+    {
+      "qid": "Q483027",
+      "label": "Paolo Maldini"
+    },
+    {
+      "qid": "Q189984",
+      "label": "Franco Baresi"
+    },
+    {
+      "qid": "Q67964",
+      "label": "Roberto Baggio"
+    },
+    {
+      "qid": "Q180661",
+      "label": "Dino Zoff"
+    },
+    {
+      "qid": "Q68060",
+      "label": "Gianluigi Buffon"
+    },
+    {
+      "qid": "Q43926",
+      "label": "Andrea Pirlo"
+    },
+    {
+      "qid": "Q20110",
+      "label": "Francesco Totti"
+    },
+    {
+      "qid": "Q192131",
+      "label": "Giuseppe Meazza"
+    },
+    {
+      "qid": "Q102027",
+      "label": "Fabio Cannavaro"
+    },
+    {
+      "qid": "Q17500",
+      "label": "Xavi Hernández"
+    },
+    {
+      "qid": "Q43729",
+      "label": "Andrés Iniesta"
+    },
+    {
+      "qid": "Q11584",
+      "label": "Iker Casillas"
+    },
+    {
+      "qid": "Q11576",
+      "label": "Raúl"
+    },
+    {
+      "qid": "Q270367",
+      "label": "Luis Suárez"
+    },
+    {
+      "qid": "Q36386",
+      "label": "Lothar Matthäus"
+    },
+    {
+      "qid": "Q152871",
+      "label": "Karl-Heinz Rummenigge"
+    },
+    {
+      "qid": "Q43682",
+      "label": "Philipp Lahm"
+    },
+    {
+      "qid": "Q80471",
+      "label": "Miroslav Klose"
+    },
+    {
+      "qid": "Q131261",
+      "label": "Oliver Kahn"
+    },
+    {
+      "qid": "Q68039",
+      "label": "Zbigniew Boniek"
+    },
+    {
+      "qid": "Q187125",
+      "label": "Hristo Stoichkov"
+    },
+    {
+      "qid": "Q189892",
+      "label": "Gheorghe Hagi"
+    },
+    {
+      "qid": "Q189217",
+      "label": "Davor Šuker"
+    },
+    {
+      "qid": "Q46896",
+      "label": "Zlatan Ibrahimović"
+    },
+    {
+      "qid": "Q188720",
+      "label": "Michael Laudrup"
+    },
+    {
+      "qid": "Q182314",
+      "label": "Peter Schmeichel"
+    },
+    {
+      "qid": "Q171295",
+      "label": "Pavel Nedvěd"
+    },
+    {
+      "qid": "Q223158",
+      "label": "Josef Masopust"
+    },
+    {
+      "qid": "Q173139",
+      "label": "George Weah"
+    },
+    {
+      "qid": "Q1255625",
+      "label": "Samuel Eto'o"
+    },
+    {
+      "qid": "Q168540",
+      "label": "Roger Milla"
+    },
+    {
+      "qid": "Q48892",
+      "label": "Didier Drogba"
+    },
+    {
+      "qid": "Q184277",
+      "label": "Yaya Touré"
+    },
+    {
+      "qid": "Q336916",
+      "label": "Abedi Pele"
+    },
+    {
+      "qid": "Q969520",
+      "label": "Michael Essien"
+    },
+    {
+      "qid": "Q1354960",
+      "label": "Mohamed Salah",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q209942",
+      "label": "Sadio Mané"
+    },
+    {
+      "qid": "Q605817",
+      "label": "Jay-Jay Okocha"
+    },
+    {
+      "qid": "Q599675",
+      "label": "Nwankwo Kanu"
+    },
+    {
+      "qid": "Q320194",
+      "label": "Rashidi Yekini"
+    },
+    {
+      "qid": "Q431343",
+      "label": "Rabah Madjer"
+    },
+    {
+      "qid": "Q981909",
+      "label": "Mahmoud El Khatib"
+    },
+    {
+      "qid": "Q448937",
+      "label": "Hossam Hassan"
+    },
+    {
+      "qid": "Q1799274",
+      "label": "Mohamed Aboutrika"
+    },
+    {
+      "qid": "Q964530",
+      "label": "Salif Keïta"
+    },
+    {
+      "qid": "Q456158",
+      "label": "Kalusha Bwalya",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q1388413",
+      "label": "Laurent Pokou"
+    },
+    {
+      "qid": "Q166844",
+      "label": "Thomas N'Kono"
+    },
+    {
+      "qid": "Q346751",
+      "label": "Cha Bum-kun",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q50603",
+      "label": "Park Ji-Sung"
+    },
+    {
+      "qid": "Q313940",
+      "label": "Hong Myung-bo"
+    },
+    {
+      "qid": "Q439722",
+      "label": "Son Heung-min"
+    },
+    {
+      "qid": "Q128725",
+      "label": "Hidetoshi Nakata"
+    },
+    {
+      "qid": "Q331953",
+      "label": "Kazuyoshi Miura"
+    },
+    {
+      "qid": "Q380695",
+      "label": "Kunishige Kamamoto"
+    },
+    {
+      "qid": "Q191138",
+      "label": "Shunsuke Nakamura"
+    },
+    {
+      "qid": "Q159622",
+      "label": "Ali Daei"
+    },
+    {
+      "qid": "Q217384",
+      "label": "Ali Karimi"
+    },
+    {
+      "qid": "Q446181",
+      "label": "Majed Abdullah"
+    },
+    {
+      "qid": "Q299555",
+      "label": "Sami Al-Jaber"
+    },
+    {
+      "qid": "Q318780",
+      "label": "Younis Mahmoud"
+    },
+    {
+      "qid": "Q401433",
+      "label": "Ahmad Radhi"
+    },
+    {
+      "qid": "Q333448",
+      "label": "Bhaichung Bhutia"
+    },
+    {
+      "qid": "Q187238",
+      "label": "Tim Cahill"
+    },
+    {
+      "qid": "Q204429",
+      "label": "Harry Kewell",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q202237",
+      "label": "Landon Donovan",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q201860",
+      "label": "Clint Dempsey",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q200785",
+      "label": "Tim Howard"
+    },
+    {
+      "qid": "Q487155",
+      "label": "Hugo Sánchez"
+    },
+    {
+      "qid": "Q186330",
+      "label": "Rafael Márquez"
+    },
+    {
+      "qid": "Q207644",
+      "label": "Cuauhtémoc Blanco"
+    },
+    {
+      "qid": "Q313761",
+      "label": "Jorge Campos"
+    },
+    {
+      "qid": "Q211126",
+      "label": "Paulo Wanchope"
+    },
+    {
+      "qid": "Q192175",
+      "label": "Dwight Yorke"
+    },
+    {
+      "qid": "Q475730",
+      "label": "Carlos Ruiz"
+    },
+    {
+      "qid": "Q142794",
+      "label": "Neymar",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q483837",
+      "label": "Luka Modrić"
+    },
+    {
+      "qid": "Q131234",
+      "label": "Toni Kroos"
+    },
+    {
+      "qid": "Q483309",
+      "label": "Sergio Ramos"
+    },
+    {
+      "qid": "Q17158",
+      "label": "Carles Puyol"
+    },
+    {
+      "qid": "Q17507",
+      "label": "Gerard Piqué"
+    },
+    {
+      "qid": "Q49704",
+      "label": "Sergio Busquets"
+    },
+    {
+      "qid": "Q151269",
+      "label": "Robert Lewandowski"
+    },
+    {
+      "qid": "Q107365",
+      "label": "Manuel Neuer"
+    },
+    {
+      "qid": "Q43666",
+      "label": "Thomas Müller"
+    },
+    {
+      "qid": "Q1912",
+      "label": "Karim Benzema"
+    },
+    {
+      "qid": "Q21621995",
+      "label": "Kylian Mbappé"
+    },
+    {
+      "qid": "Q28967995",
+      "label": "Erling Haaland"
+    },
+    {
+      "qid": "Q969725",
+      "label": "Harry Kane"
+    },
+    {
+      "qid": "Q28973866",
+      "label": "Vinícius Júnior",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q357984",
+      "label": "Kevin De Bruyne"
+    },
+    {
+      "qid": "Q214204",
+      "label": "Eden Hazard"
+    },
+    {
+      "qid": "Q133903",
+      "label": "Virgil van Dijk"
+    },
+    {
+      "qid": "Q184586",
+      "label": "Gareth Bale",
+      "position_group": "Forward"
+    },
+    {
+      "qid": "Q455462",
+      "label": "Antoine Griezmann"
+    },
+    {
+      "qid": "Q41533",
+      "label": "Frank Lampard"
+    },
+    {
+      "qid": "Q45613",
+      "label": "Paul Scholes"
+    },
+    {
+      "qid": "Q10520",
+      "label": "David Beckham"
+    },
+    {
+      "qid": "Q46347",
+      "label": "Patrick Vieira"
+    },
+    {
+      "qid": "Q184362",
+      "label": "Claude Makelélé"
+    },
+    {
+      "qid": "Q624",
+      "label": "Alessandro Del Piero"
+    },
+    {
+      "qid": "Q483417",
+      "label": "Rio Ferdinand"
+    },
+    {
+      "qid": "Q163564",
+      "label": "Nemanja Vidić"
+    },
+    {
+      "qid": "Q42731",
+      "label": "Fernando Torres"
+    },
+    {
+      "qid": "Q208104",
+      "label": "Xabi Alonso"
+    },
+    {
+      "qid": "Q11948",
+      "label": "Michael Ballack"
+    },
+    {
+      "qid": "Q366156",
+      "label": "Arthur Friedenreich"
+    },
+    {
+      "qid": "Q315814",
+      "label": "José Leandro Andrade"
+    },
+    {
+      "qid": "Q312164",
+      "label": "José Nasazzi"
+    },
+    {
+      "qid": "Q296337",
+      "label": "Ricardo Zamora"
+    },
+    {
+      "qid": "Q312865",
+      "label": "Matthias Sindelar"
+    },
+    {
+      "qid": "Q352017",
+      "label": "Josef Bican"
+    },
+    {
+      "qid": "Q316323",
+      "label": "Dixie Dean"
+    },
+    {
+      "qid": "Q166035",
+      "label": "Nándor Hidegkuti"
+    }
+  ]
+}

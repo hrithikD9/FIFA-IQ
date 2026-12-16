@@ -1,0 +1,247 @@
+{
+ "qid": "Q152832",
+ "goat": false,
+ "name": "Kevin Keegan",
+ "full_name": "Joseph Kevin Keegan",
+ "nicknames": [],
+ "birth": {
+  "date": "1951-02-14",
+  "year": 1951,
+  "place": "Armthorpe"
+ },
+ "death": {
+  "date": "2026-07-20",
+  "year": 2026,
+  "place": "Liverpool"
+ },
+ "citizenship": [
+  "United Kingdom"
+ ],
+ "height_cm": 173,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "England",
+ "nation_code": "gb-eng",
+ "continent": "Europe",
+ "career": {
+  "first": 1968,
+  "last": 1985,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q19615",
+   "name": "Scunthorpe United F.C.",
+   "start": 1968,
+   "end": 1971,
+   "apps": 124,
+   "goals": 18,
+   "first_team": true
+  },
+  {
+   "qid": "Q1130849",
+   "name": "Liverpool F.C.",
+   "start": 1971,
+   "end": 1977,
+   "apps": 230,
+   "goals": 68,
+   "first_team": true
+  },
+  {
+   "qid": "Q51974",
+   "name": "Hamburger SV",
+   "start": 1977,
+   "end": 1980,
+   "apps": 90,
+   "goals": 32,
+   "first_team": true
+  },
+  {
+   "qid": "Q18732",
+   "name": "Southampton F.C.",
+   "start": 1980,
+   "end": 1982,
+   "apps": 68,
+   "goals": 37,
+   "first_team": true
+  },
+  {
+   "qid": "Q18716",
+   "name": "Newcastle United F.C.",
+   "start": 1982,
+   "end": 1984,
+   "apps": 78,
+   "goals": 48,
+   "first_team": true
+  },
+  {
+   "qid": "Q4923485",
+   "name": "Blacktown City FC",
+   "start": 1985,
+   "end": 1985,
+   "apps": 2,
+   "goals": 1,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47762",
+   "name": "England",
+   "start": 1972,
+   "end": 1982,
+   "apps": 63,
+   "goals": 21,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1978,
+   "source": "https://www.wikidata.org/wiki/Q152832#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1979,
+   "source": "https://www.wikidata.org/wiki/Q152832#P166"
+  },
+  {
+   "qid": "Q10762848",
+   "name": "Officer of the Order of the British Empire",
+   "year": 1982,
+   "source": "https://www.wikidata.org/wiki/Q152832#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Kevin_Keegan#Honours",
+ "bio": {
+  "en": {
+   "text": "Joseph Kevin Keegan was an English football player and manager who played as an attacking midfielder or forward. Nicknamed \"King Kev\" or \"Mighty Mouse\", Keegan was recognised for his dribbling ability, finishing and presence in the air, as much as he was for his distinctive appearance and charismatic personality. He is regarded as one of the greatest English players of all time and was a widely recognised figure of English football during the 1970s, winning consecutive Ballons d'Or in 1978 and 1979.",
+   "url": "https://en.wikipedia.org/wiki/Kevin_Keegan",
+   "title": "Kevin Keegan",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "জোসেফ কেভিন কিগান ওবিই হলেন একজন প্রাক্তন ইংরেজ পেশাদার ফুটবল খেলোয়াড় এবং ম্যানেজার। তিনি তার খেলোয়াড়ি জীবনের অধিকাংশ সময় ইংল্যান্ডের পেশাদার ফুটবল ক্লাব লিভারপুল এবং ইংল্যান্ড জাতীয় ফুটবল দলের হয়ে একজন আক্রমণভাগের খেলোয়াড় হিসেবে খেলেছেন। তিনি মূলত একজন কেন্দ্রীয় আক্রমণভাগের খেলোয়াড় হিসেবে খেললেও মাঝেমধ্যে আক্রমণাত্মক মধ্যমাঠের খেলোয়াড় অথবা ডান পার্শ্বীয় খেলোয়াড় হিসেবে খেলেছেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A7%87%E0%A6%AD%E0%A6%BF%E0%A6%A8_%E0%A6%95%E0%A6%BF%E0%A6%97%E0%A6%BE%E0%A6%A8",
+   "title": "কেভিন কিগান",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Kevin keegan panini card (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Kevin_keegan_panini_card_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 724,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Kevin_keegan_panini_card_(cropped).jpg",
+  "caption": "#125 card.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:FC Zürich against Liverpool - Kevin Keegan (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/FC_Z%C3%BCrich_against_Liverpool_-_Kevin_Keegan_%28cropped%29.jpg/960px-FC_Z%C3%BCrich_against_Liverpool_-_Kevin_Keegan_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1023,
+   "author": "ETH-Bibliothek Zürich, Bildarchiv / Fotograf: Comet Photo AG (Zürich) / Com_LC1432-000-012 / CC BY-SA 4.0",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Z%C3%BCrich_against_Liverpool_-_Kevin_Keegan_(cropped).jpg",
+   "caption": "Kevin Keegan",
+   "restrictions": []
+  },
+  {
+   "file": "File:Liverpool FC (Ank Kumar) 04.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Liverpool_FC_%28Ank_Kumar%29_04.jpg/960px-Liverpool_FC_%28Ank_Kumar%29_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1067,
+   "author": "Ank kumar",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Liverpool_FC_(Ank_Kumar)_04.jpg",
+   "caption": "Liverpool FC (Ank Kumar)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kevin Keegan England manager.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Kevin_Keegan_England_manager.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1072,
+   "author": "Titinu1985",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kevin_Keegan_England_manager.jpg",
+   "caption": "Louis Azzopardi together with former Newcastle Manager Kevin Keegan",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kevin keegan liverpool panini.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Kevin_keegan_liverpool_panini.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1175,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Kevin_keegan_liverpool_panini.jpg",
+   "caption": "Kevin Keegan in Liverpool jersey",
+   "restrictions": []
+  },
+  {
+   "file": "File:KevinkeganPaulGallagher.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/KevinkeganPaulGallagher.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 877,
+   "author": "Tyco99",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:KevinkeganPaulGallagher.jpg",
+   "caption": "The 2022 British International Freight Association Awards were held at The Brewery, London, on the 19th January 2023 and former Liverpool and England footballer Kevin Keegan OBE (left) – handed over the coveted BIFA 2022 Supply Chain Management Award to KIllick Martin & Co. Managing Director Paul Gallagher (right).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kevin Keegan 2.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Kevin_Keegan_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1108,
+   "author": "scartinho",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kevin_Keegan_2.jpg",
+   "caption": "English football (soccer) manager en:Kevin Keegan",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q152832",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kevin_Keegan",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2579167423,
+  "enwiki": 1389746586
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:19:25+00:00",
+ "media_checked": "2026-12-17"
+}

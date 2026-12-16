@@ -1,0 +1,280 @@
+{
+ "qid": "Q311403",
+ "goat": false,
+ "name": "Teófilo Cubillas",
+ "full_name": "Teófilo Juan Cubillas Arizaga",
+ "nicknames": [],
+ "birth": {
+  "date": "1949-03-08",
+  "year": 1949,
+  "place": "Lima"
+ },
+ "death": null,
+ "citizenship": [
+  "Peru"
+ ],
+ "height_cm": 173,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Peru",
+ "nation_code": "pe",
+ "continent": "South America",
+ "career": {
+  "first": 1966,
+  "last": 1989,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q572957",
+   "name": "Club Alianza Lima",
+   "start": 1966,
+   "end": 1972,
+   "apps": 175,
+   "goals": 117,
+   "first_team": true
+  },
+  {
+   "qid": "Q189671",
+   "name": "FC Basel",
+   "start": 1973,
+   "end": 1973,
+   "apps": 10,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q128446",
+   "name": "FC Porto",
+   "start": 1974,
+   "end": 1977,
+   "apps": 85,
+   "goals": 48,
+   "first_team": true
+  },
+  {
+   "qid": "Q572957",
+   "name": "Club Alianza Lima",
+   "start": 1977,
+   "end": 1978,
+   "apps": 47,
+   "goals": 35,
+   "first_team": true
+  },
+  {
+   "qid": "Q6502565",
+   "name": "Fort Lauderdale Strikers",
+   "start": 1979,
+   "end": 1983,
+   "apps": 139,
+   "goals": 65,
+   "first_team": true
+  },
+  {
+   "qid": "Q6502565",
+   "name": "Fort Lauderdale Strikers",
+   "start": 1983,
+   "end": 1983,
+   "apps": 9,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q572957",
+   "name": "Club Alianza Lima",
+   "start": 1984,
+   "end": 1984,
+   "apps": 4,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q5471479",
+   "name": "Fort Lauderdale Sun",
+   "start": 1984,
+   "end": null,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q572957",
+   "name": "Club Alianza Lima",
+   "start": 1987,
+   "end": 1988,
+   "apps": 13,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q2313851",
+   "name": "Fort Lauderdale Strikers",
+   "start": 1988,
+   "end": 1988,
+   "apps": 12,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q6502565",
+   "name": "Fort Lauderdale Strikers",
+   "start": 1988,
+   "end": 1988,
+   "apps": 12,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q587541",
+   "name": "Miami Freedom",
+   "start": 1989,
+   "end": 1989,
+   "apps": 8,
+   "goals": 1,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q212166",
+   "name": "Peru",
+   "start": 1968,
+   "end": 1982,
+   "apps": 81,
+   "goals": 26,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q5971782",
+   "name": "Laureles Deportivos",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q311403#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Te%C3%B3filo_Cubillas#Honours",
+ "bio": {
+  "en": {
+   "text": "Teófilo Juan Cubillas Arizaga is a Peruvian former footballer who played as an attacking midfielder. He is considered Peru's greatest ever player and one of the best in the history of South America. In an IFFHS poll he was selected as the best Peruvian player in history and was also included in the world's Top 50 of the 20th century. At the 1970 FIFA World Cup, Pelé acknowledged Cubillas, referring to him as his successor. Cubillas was renowned for his technique, shooting ability and free kick ability.",
+   "url": "https://en.wikipedia.org/wiki/Te%C3%B3filo_Cubillas",
+   "title": "Teófilo Cubillas",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Teofilo cubillas panini card (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Teofilo_cubillas_panini_card_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 798,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Teofilo_cubillas_panini_card_(cropped).jpg",
+  "caption": "Teófilo Cubillas on a Panini card, #244",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:1970 World Cup Peru Squad 2.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/1970_World_Cup_Peru_Squad_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 686,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1970_World_Cup_Peru_Squad_2.jpg",
+   "caption": "A photograph of the main squad players of the 1970 FIFA World Cup",
+   "restrictions": []
+  },
+  {
+   "file": "File:1970 World Cup Peru Squad.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/1970_World_Cup_Peru_Squad.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 581,
+   "author": "Unknown",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1970_World_Cup_Peru_Squad.jpg",
+   "caption": "Promotional image featuring the Peruvian squad for the 1970 World Cup",
+   "restrictions": []
+  },
+  {
+   "file": "File:Peru v Iran (1978 FIFA World Cup).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Peru_v_Iran_%281978_FIFA_World_Cup%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 457,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Peru_v_Iran_(1978_FIFA_World_Cup).jpg",
+   "caption": "A photograph of Teófilo Cubillas playing against Hossein Kazerani",
+   "restrictions": []
+  },
+  {
+   "file": "File:Alianza Lima 1970.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Alianza_Lima_1970.jpg/960px-Alianza_Lima_1970.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Alianza_Lima_1970.jpg",
+   "caption": "Some players of the 1970 Alianza Lima season. Standing from left to right: Luis \"Babalú\" Martínez, Víctor \"Pitín\" Zegarra, César Cueto, Teófilo Cubillas and Reynaldo Barquero.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Alianza Lima 1978.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Alianza_Lima_1978.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 566,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Alianza_Lima_1978.webp",
+   "caption": "The 1978 Squad of Club Alianza Lima",
+   "restrictions": []
+  },
+  {
+   "file": "File:Selección Peruana 1972.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Selecci%C3%B3n_Peruana_1972.jpg/960px-Selecci%C3%B3n_Peruana_1972.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 673,
+   "author": "Unknown auhtor",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Selecci%C3%B3n_Peruana_1972.jpg",
+   "caption": "A photograph of the Peru national football team in a friendly against Romania. From left to right, Standing: Alfredo Quesada, Manuel \"Chicho\" Uribe, José Velásquez, Antonio Trigueros, Héctor Chumpitaz and Rodulfo Manzo. Crouching: Juan José Muñante, Ramón Mifflin, Teófilo Cubillas, Percy Rojas and Héctor Bailetti.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q311403",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Te%C3%B3filo_Cubillas",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2521999484,
+  "enwiki": 1391468750
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:16:44+00:00",
+ "media_checked": "2026-12-17"
+}

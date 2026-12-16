@@ -9,6 +9,8 @@ import ResetPassword from './pages/ResetPassword'
 import UserDashboard from './pages/UserDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import LegacyTimelinePage from './pages/LegacyTimelinePage'
+import Legends from './pages/Legends'
+import LegendDetails from './pages/LegendDetails'
 import PersonalSettings from './pages/PersonalSettings'
 import AdminGuard from './components/AdminGuard'
 import UserGuard from './components/UserGuard'
@@ -37,6 +39,8 @@ function App() {
       <Route element={<SiteLayout />}>
         <Route path='/' element={<Home/>}/>
         <Route path='/history' element={<LegacyTimelinePage />}/>
+        <Route path='/legends' element={<Legends />}/>
+        <Route path='/legends/:legendId' element={<LegendDetails />}/>
         <Route path='*' element={<NotFound />}/>
       </Route>
       <Route path='/login' element={<Login/>}/>

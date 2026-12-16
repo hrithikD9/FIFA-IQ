@@ -1,0 +1,278 @@
+{
+ "qid": "Q217384",
+ "goat": false,
+ "name": "Ali Karimi",
+ "full_name": "Mohammad Ali Karimi Pashaki",
+ "nicknames": [],
+ "birth": {
+  "date": "1978-11-08",
+  "year": 1978,
+  "place": "Karaj"
+ },
+ "death": null,
+ "citizenship": [
+  "Iran"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Iran",
+ "nation_code": "ir",
+ "continent": "Asia",
+ "career": {
+  "first": 1996,
+  "last": 2014,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q5437483",
+   "name": "Fath Tehran F.C.",
+   "start": 1996,
+   "end": 1998,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q242260",
+   "name": "Persepolis F.C.",
+   "start": 1998,
+   "end": 2001,
+   "apps": 43,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q424943",
+   "name": "Shabab AlAhli Dubai Club",
+   "start": 2001,
+   "end": 2005,
+   "apps": 69,
+   "goals": 45,
+   "first_team": true
+  },
+  {
+   "qid": "Q15789",
+   "name": "FC Bayern Munich",
+   "start": 2003,
+   "end": 2005,
+   "apps": 33,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q1051203",
+   "name": "Qatar SC",
+   "start": 2007,
+   "end": 2008,
+   "apps": 27,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q812719",
+   "name": "Al-Sailiya Sports Club",
+   "start": 2008,
+   "end": 2009,
+   "apps": 0,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q242260",
+   "name": "Persepolis F.C.",
+   "start": 2008,
+   "end": 2009,
+   "apps": 21,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q1622208",
+   "name": "Steel Azin F.C.",
+   "start": 2009,
+   "end": 2011,
+   "apps": 40,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q32494",
+   "name": "Schalke 04",
+   "start": 2011,
+   "end": 2011,
+   "apps": 1,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q242260",
+   "name": "Persepolis F.C.",
+   "start": 2011,
+   "end": 2013,
+   "apps": 40,
+   "goals": 13,
+   "first_team": true
+  },
+  {
+   "qid": "Q32358",
+   "name": "Tractor F.C",
+   "start": 2013,
+   "end": 2014,
+   "apps": 26,
+   "goals": 5,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q184602",
+   "name": "Iran",
+   "start": 1998,
+   "end": 2012,
+   "apps": 127,
+   "goals": 38,
+   "senior": true
+  },
+  {
+   "qid": "Q3277524",
+   "name": "Iran national under-23 football team",
+   "start": 1998,
+   "end": 1998,
+   "apps": 9,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Ali_Karimi#Honours",
+ "bio": {
+  "en": {
+   "text": "Mohammad Ali Karimi Pashaki is an Iranian football coach and former professional player. During his professional football career, he has played as a playmaker in the Iran Pro League, UAE Pro League, Qatar Stars League and Bundesliga. Karimi has scored 38 goals in 127 matches for the Iran national team. In 2004, he was recognized as the best scorer of the AFC Asian Cup and received the Asian Footballer of the Year award in the same year. He announced his retirement at the end of the 2013–14 season and, on 11 April 2014, played the final game of his 18-year career.",
+   "url": "https://en.wikipedia.org/wiki/Ali_Karimi",
+   "title": "Ali Karimi",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "আলী কারিমি একজন ইরানি ফুটবল কোচ এবং অবসরপ্রাপ্ত খেলোয়াড়। তার পেশাদার ফুটবল ক্যারিয়ারের সময় তিনি ইরান প্রো লিগ, ইউএই প্রো লিগ, কাতার স্টারস লিগ এবং বুন্দেসলিগা- এর সাথে খেলেছেন। তিনি ইরান জাতীয় দলের হয়ে খেলেন। তিনি জাতীয় দলে ১২৭ ম্যাচে ৩৮টি গোল করেন। ২০০৪ সালে তিনি চতুর্থ ইরানি খেলোয়াড় হিসেবে বছরের সেরা এশিয়ান ফুটবলার হিসেবে নির্বাচিত হন। ২০১৩-১৪ মৌসুমের শেষে তিনি অবসরের ঘোষণা দেন এবং ১১ এপ্রিল ২০১৪ সালে তাঁর ১৮ বছরের ক্যারিয়ারের শেষ খেলাটি খেলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%86%E0%A6%B2%E0%A6%BF_%E0%A6%95%E0%A6%B0%E0%A6%BF%E0%A6%AE%E0%A6%BF",
+   "title": "আলি করিমি",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Ali karimi-sepidrood-1397-2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Ali_karimi-sepidrood-1397-2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 887,
+  "author": "محسن ابوالقاسم",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ali_karimi-sepidrood-1397-2.jpg",
+  "caption": "علی کریمی سرمربی سیپدرود رشت - اردیبهشت ۱۳۹۷",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Ali karimi Persepolis vs Foolad kh 2009.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Ali_karimi_Persepolis_vs_Foolad_kh_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 517,
+   "author": "مهدی زارع",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ali_karimi_Persepolis_vs_Foolad_kh_2009.jpg",
+   "caption": "خطای بازیکن فولاد خوزستان بر روی علی کریمی بازیکن پرسپولیس / پرسپولیس 1 - فولاد خوزستان 0 / هفته 22 مسابقات لیگ برتر فوتبال ایران / 2009",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ali karimi - Mehdi Rahmati - iran.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Ali_karimi_-_Mehdi_Rahmati_-_iran.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Farshad Abbasi",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ali_karimi_-_Mehdi_Rahmati_-_iran.jpg",
+   "caption": "دیدار تدارکاتی تیم های فوتبال ایران و ماداگاسکار / ایران ۱ - ماداگاسکار ۰ / تیر ۱۳۹۰",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ali karimi - world cup 2006.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Ali_karimi_-_world_cup_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 502,
+   "author": "مهدی زارع",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ali_karimi_-_world_cup_2006.jpg",
+   "caption": "مصاف علی کریمی و مارکز - ایران ۱ - مکزیک ۳ - جام جهانی ۲۰۰۶",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ali karimi-Januário.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Ali_karimi-Janu%C3%A1rio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 667,
+   "author": "رضا سعیدی پور",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ali_karimi-Janu%C3%A1rio.jpg",
+   "caption": "علی کریمی و فابیو جانواریو - دربی تهران - پرسپولیس ۰ - استقلال ۰ - ۳ شهریور ۱۳۹۱",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ali karimi - perspolis-naft- hazfi.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Ali_karimi_-_perspolis-naft-_hazfi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 527,
+   "author": "مجید عسگری پور",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ali_karimi_-_perspolis-naft-_hazfi.jpg",
+   "caption": "علی کریمی در بازی جام حذفی مقابل نفت تهران / پرسپولیس ۴ - نفت تهران ۱ / دی ۱۳۹۱",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ali Karimi 13930631201008556.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Ali_Karimi_13930631201008556.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1236,
+   "author": "Mohammad Hossein Velayati",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ali_Karimi_13930631201008556.jpg",
+   "caption": "حضور علی کریمی در تمرین تیم فوتبال پرسپولیس",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q217384",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ali_Karimi",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2573267898,
+  "enwiki": 1389585903
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:24:17+00:00",
+ "media_checked": "2026-12-17"
+}

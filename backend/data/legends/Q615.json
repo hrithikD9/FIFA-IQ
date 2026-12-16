@@ -1,0 +1,1680 @@
+{
+ "qid": "Q615",
+ "goat": true,
+ "name": "Lionel Messi",
+ "full_name": "Lionel Andrés Messi",
+ "nicknames": [],
+ "birth": {
+  "date": "1987-06-24",
+  "year": 1987,
+  "place": "Rosario"
+ },
+ "death": null,
+ "citizenship": [
+  "Argentina",
+  "Spain",
+  "Italy"
+ ],
+ "height_cm": 169,
+ "positions": [
+  "forward",
+  "midfielder"
+ ],
+ "position_group": "Forward",
+ "nation": "Argentina",
+ "nation_code": "ar",
+ "continent": "South America",
+ "career": {
+  "first": 2004,
+  "last": null,
+  "present": true
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q2346842",
+   "name": "FC Barcelona C",
+   "start": 2003,
+   "end": 2004,
+   "apps": 10,
+   "goals": 5,
+   "first_team": false
+  },
+  {
+   "qid": "Q10467",
+   "name": "FC Barcelona Atlètic",
+   "start": 2004,
+   "end": 2005,
+   "apps": 22,
+   "goals": 6,
+   "first_team": false
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 2004,
+   "end": 2021,
+   "apps": 520,
+   "goals": 474,
+   "first_team": true
+  },
+  {
+   "qid": "Q483020",
+   "name": "Paris Saint-Germain FC",
+   "start": 2021,
+   "end": 2023,
+   "apps": 58,
+   "goals": 22,
+   "first_team": true
+  },
+  {
+   "qid": "Q16844931",
+   "name": "Inter Miami CF",
+   "start": 2023,
+   "end": null,
+   "apps": 72,
+   "goals": 68,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q79800",
+   "name": "Argentina",
+   "start": 2005,
+   "end": 2026,
+   "apps": 208,
+   "goals": 126,
+   "senior": true
+  },
+  {
+   "qid": "Q1187790",
+   "name": "Argentina national under-20 football team",
+   "start": 2004,
+   "end": 2005,
+   "apps": 18,
+   "goals": 14,
+   "senior": false
+  },
+  {
+   "qid": "Q2462207",
+   "name": "Argentina national under-23 football team",
+   "start": 2008,
+   "end": 2008,
+   "apps": 5,
+   "goals": 2,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q3605303",
+   "name": "FIFA U-20 World Cup awards",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1588911",
+   "name": "Golden Boy",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1137250",
+   "name": "FIFPRO",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q554495",
+   "name": "Bravo Award",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1232365",
+   "name": "Don Balón Award",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1137250",
+   "name": "FIFPRO",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2473393",
+   "name": "Trofeo EFE",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1137250",
+   "name": "FIFPRO",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q6085147",
+   "name": "Premios Protagonistas",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1232365",
+   "name": "Don Balón Award",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q56063946",
+   "name": "El País King of European Soccer",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3820035",
+   "name": "Marca Leyenda",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1049896",
+   "name": "Onze d'Or",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1808491",
+   "name": "Trofeo Alfredo Di Stéfano",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2473393",
+   "name": "Trofeo EFE",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q373232",
+   "name": "UEFA Club Football Awards",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1187699",
+   "name": "UEFA Club Footballer of the Year",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3570019",
+   "name": "World Soccer Award",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1232365",
+   "name": "Don Balón Award",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q56063946",
+   "name": "El País King of European Soccer",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2291862",
+   "name": "FIFA Ballon d'Or",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701924",
+   "name": "IFFHS World Team",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701907",
+   "name": "IFFHS World's Best Player",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3304673",
+   "name": "IFFHS World's Best Playmaker",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109561661",
+   "name": "IFFHS World's Best Top Division Goal Scorer",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q28226317",
+   "name": "Trofeo Aldo Rovira",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1808491",
+   "name": "Trofeo Alfredo Di Stéfano",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2473393",
+   "name": "Trofeo EFE",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q5642011",
+   "name": "Trofeo Gol Televisión",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q56063946",
+   "name": "El País King of European Soccer",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2291862",
+   "name": "FIFA Ballon d'Or",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q104783694",
+   "name": "IFFHS World's Best International Goal Scorer",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1061233",
+   "name": "L'Équipe Champion of Champions",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1393300",
+   "name": "Olimpia Award",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1049896",
+   "name": "Onze d'Or",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q28226317",
+   "name": "Trofeo Aldo Rovira",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1808491",
+   "name": "Trofeo Alfredo Di Stéfano",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2473393",
+   "name": "Trofeo EFE",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q5642011",
+   "name": "Trofeo Gol Televisión",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q260117",
+   "name": "UEFA Men's Player of the Year Award",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3570019",
+   "name": "World Soccer Award",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q4896696",
+   "name": "Best International Athlete ESPY Award",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q56063946",
+   "name": "El País King of European Soccer",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2291862",
+   "name": "FIFA Ballon d'Or",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q104783694",
+   "name": "IFFHS World's Best International Goal Scorer",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109561661",
+   "name": "IFFHS World's Best Top Division Goal Scorer",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q55736282",
+   "name": "IFFHS World's Best Top Goal Scorer",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1049896",
+   "name": "Onze d'Or",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q48806555",
+   "name": "The Guardian 100 Best Footballers in the World",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2473393",
+   "name": "Trofeo EFE",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q5642011",
+   "name": "Trofeo Gol Televisión",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3570019",
+   "name": "World Soccer Award",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109561661",
+   "name": "IFFHS World's Best Top Division Goal Scorer",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q48806555",
+   "name": "The Guardian 100 Best Footballers in the World",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q28226317",
+   "name": "Trofeo Aldo Rovira",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q5642011",
+   "name": "Trofeo Gol Televisión",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q11919494",
+   "name": "Mastercard All-Star Team",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q5642011",
+   "name": "Trofeo Gol Televisión",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q17355204",
+   "name": "World Cup Golden Ball",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q4896696",
+   "name": "Best International Athlete ESPY Award",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2291862",
+   "name": "FIFA Ballon d'Or",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2023724",
+   "name": "Globe Soccer Awards",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3304673",
+   "name": "IFFHS World's Best Playmaker",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q48806555",
+   "name": "The Guardian 100 Best Footballers in the World",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q28226317",
+   "name": "Trofeo Aldo Rovira",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1808491",
+   "name": "Trofeo Alfredo Di Stéfano",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q5642011",
+   "name": "Trofeo Gol Televisión",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q373232",
+   "name": "UEFA Club Football Awards",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q260117",
+   "name": "UEFA Men's Player of the Year Award",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3570019",
+   "name": "World Soccer Award",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3304673",
+   "name": "IFFHS World's Best Playmaker",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q55736282",
+   "name": "IFFHS World's Best Top Goal Scorer",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q15474655",
+   "name": "La Liga Player of the Month",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q60760198",
+   "name": "Premi Barça Jugadors",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q373232",
+   "name": "UEFA Club Football Awards",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701924",
+   "name": "IFFHS World Team",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3304673",
+   "name": "IFFHS World's Best Playmaker",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109561661",
+   "name": "IFFHS World's Best Top Division Goal Scorer",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q15474655",
+   "name": "La Liga Player of the Month",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q48806555",
+   "name": "The Guardian 100 Best Footballers in the World",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q28226317",
+   "name": "Trofeo Aldo Rovira",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1808491",
+   "name": "Trofeo Alfredo Di Stéfano",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701924",
+   "name": "IFFHS World Team",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109561661",
+   "name": "IFFHS World's Best Top Division Goal Scorer",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q15474655",
+   "name": "La Liga Player of the Month",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1049896",
+   "name": "Onze d'Or",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q28226317",
+   "name": "Trofeo Aldo Rovira",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1808491",
+   "name": "Trofeo Alfredo Di Stéfano",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q4896696",
+   "name": "Best International Athlete ESPY Award",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701924",
+   "name": "IFFHS World Team",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3304673",
+   "name": "IFFHS World's Best Playmaker",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q15474655",
+   "name": "La Liga Player of the Month",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1139785",
+   "name": "Saint George's Cross",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q28156245",
+   "name": "The Best FIFA Men's Player",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q48806555",
+   "name": "The Guardian 100 Best Footballers in the World",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1808491",
+   "name": "Trofeo Alfredo Di Stéfano",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q373232",
+   "name": "UEFA Club Football Awards",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3570019",
+   "name": "World Soccer Award",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q101116082",
+   "name": "Ballon d'Or Dream Team",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3449063",
+   "name": "FIFA FIFPro World XI",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701924",
+   "name": "IFFHS World Team",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701907",
+   "name": "IFFHS World's Best Player",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q2436999",
+   "name": "LFP Awards",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q15474655",
+   "name": "La Liga Player of the Month",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1808301",
+   "name": "Laureus World Sports Award for Sportsman of the Year",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q373232",
+   "name": "UEFA Club Football Awards",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q56872155",
+   "name": "diamond Konex award",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q645468",
+   "name": "Footballer of the Year of Argentina",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701924",
+   "name": "IFFHS World Team",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701907",
+   "name": "IFFHS World's Best Player",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3304673",
+   "name": "IFFHS World's Best Playmaker",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q15474655",
+   "name": "La Liga Player of the Month",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q1393300",
+   "name": "Olimpia Award",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2023,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q17144",
+   "name": "Presidential Medal of Freedom",
+   "year": 2025,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q61792142",
+   "name": "Honorary Doctorate of University of Buenos Aires",
+   "year": 2026,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3320370",
+   "name": "Princess of Asturias Award for Sports",
+   "year": 2026,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q109701924",
+   "name": "IFFHS World Team",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  },
+  {
+   "qid": "Q3304673",
+   "name": "IFFHS World's Best Playmaker",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q615#P166"
+  }
+ ],
+ "honours": [
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2004–05",
+   "source": "https://en.wikipedia.org/wiki/2004%E2%80%9305_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2005–06",
+   "source": "https://en.wikipedia.org/wiki/2005%E2%80%9306_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2008–09",
+   "source": "https://en.wikipedia.org/wiki/2008%E2%80%9309_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2009–10",
+   "source": "https://en.wikipedia.org/wiki/2009%E2%80%9310_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2010–11",
+   "source": "https://en.wikipedia.org/wiki/2010%E2%80%9311_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2012–13",
+   "source": "https://en.wikipedia.org/wiki/2012%E2%80%9313_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2014–15",
+   "source": "https://en.wikipedia.org/wiki/2014%E2%80%9315_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2015–16",
+   "source": "https://en.wikipedia.org/wiki/2015%E2%80%9316_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2017–18",
+   "source": "https://en.wikipedia.org/wiki/2017%E2%80%9318_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "La Liga",
+   "season": "2018–19",
+   "source": "https://en.wikipedia.org/wiki/2018%E2%80%9319_La_Liga",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Copa del Rey",
+   "season": "2008–09",
+   "source": "https://en.wikipedia.org/wiki/2008%E2%80%9309_Copa_del_Rey",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Copa del Rey",
+   "season": "2011–12",
+   "source": "https://en.wikipedia.org/wiki/2011%E2%80%9312_Copa_del_Rey",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Copa del Rey",
+   "season": "2014–15",
+   "source": "https://en.wikipedia.org/wiki/2014%E2%80%9315_Copa_del_Rey",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Copa del Rey",
+   "season": "2015–16",
+   "source": "https://en.wikipedia.org/wiki/2015%E2%80%9316_Copa_del_Rey",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Copa del Rey",
+   "season": "2016–17",
+   "source": "https://en.wikipedia.org/wiki/2016%E2%80%9317_Copa_del_Rey",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Copa del Rey",
+   "season": "2017–18",
+   "source": "https://en.wikipedia.org/wiki/2017%E2%80%9318_Copa_del_Rey",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Copa del Rey",
+   "season": "2020–21",
+   "source": "https://en.wikipedia.org/wiki/2020%E2%80%9321_Copa_del_Rey",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Supercopa de España",
+   "season": "2006",
+   "source": "https://en.wikipedia.org/wiki/2006_Supercopa_de_Espa%C3%B1a",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Supercopa de España",
+   "season": "2009",
+   "source": "https://en.wikipedia.org/wiki/2009_Supercopa_de_Espa%C3%B1a",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Supercopa de España",
+   "season": "2010",
+   "source": "https://en.wikipedia.org/wiki/2010_Supercopa_de_Espa%C3%B1a",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Supercopa de España",
+   "season": "2011",
+   "source": "https://en.wikipedia.org/wiki/2011_Supercopa_de_Espa%C3%B1a",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Supercopa de España",
+   "season": "2013",
+   "source": "https://en.wikipedia.org/wiki/2013_Supercopa_de_Espa%C3%B1a",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Supercopa de España",
+   "season": "2016",
+   "source": "https://en.wikipedia.org/wiki/2016_Supercopa_de_Espa%C3%B1a",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "Supercopa de España",
+   "season": "2018",
+   "source": "https://en.wikipedia.org/wiki/2018_Supercopa_de_Espa%C3%B1a",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "UEFA Champions League",
+   "season": "2005–06",
+   "source": "https://en.wikipedia.org/wiki/2005%E2%80%9306_UEFA_Champions_League",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "UEFA Champions League",
+   "season": "2008–09",
+   "source": "https://en.wikipedia.org/wiki/2008%E2%80%9309_UEFA_Champions_League",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "UEFA Champions League",
+   "season": "2010–11",
+   "source": "https://en.wikipedia.org/wiki/2010%E2%80%9311_UEFA_Champions_League",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "UEFA Champions League",
+   "season": "2014–15",
+   "source": "https://en.wikipedia.org/wiki/2014%E2%80%9315_UEFA_Champions_League",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "UEFA Super Cup",
+   "season": "2009",
+   "source": "https://en.wikipedia.org/wiki/2009_UEFA_Super_Cup",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "UEFA Super Cup",
+   "season": "2011",
+   "source": "https://en.wikipedia.org/wiki/2011_UEFA_Super_Cup",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "UEFA Super Cup",
+   "season": "2015",
+   "source": "https://en.wikipedia.org/wiki/2015_UEFA_Super_Cup",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "FIFA Club World Cup",
+   "season": "2009",
+   "source": "https://en.wikipedia.org/wiki/2009_FIFA_Club_World_Cup",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "FIFA Club World Cup",
+   "season": "2011",
+   "source": "https://en.wikipedia.org/wiki/2011_FIFA_Club_World_Cup",
+   "curated": true
+  },
+  {
+   "team": "Barcelona",
+   "competition": "FIFA Club World Cup",
+   "season": "2015",
+   "source": "https://en.wikipedia.org/wiki/2015_FIFA_Club_World_Cup",
+   "curated": true
+  },
+  {
+   "team": "Paris Saint-Germain",
+   "competition": "Ligue 1",
+   "season": "2021–22",
+   "source": "https://en.wikipedia.org/wiki/2021%E2%80%9322_Ligue_1",
+   "curated": true
+  },
+  {
+   "team": "Paris Saint-Germain",
+   "competition": "Ligue 1",
+   "season": "2022–23",
+   "source": "https://en.wikipedia.org/wiki/2022%E2%80%9323_Ligue_1",
+   "curated": true
+  },
+  {
+   "team": "Paris Saint-Germain",
+   "competition": "Trophée des Champions",
+   "season": "2022",
+   "source": "https://en.wikipedia.org/wiki/2022_Troph%C3%A9e_des_Champions",
+   "curated": true
+  },
+  {
+   "team": "Inter Miami",
+   "competition": "MLS Cup",
+   "season": "2025",
+   "source": "https://en.wikipedia.org/wiki/MLS_Cup_2025",
+   "curated": true
+  },
+  {
+   "team": "Inter Miami",
+   "competition": "Supporters' Shield",
+   "season": "2024",
+   "source": "https://en.wikipedia.org/wiki/2024_Major_League_Soccer_season",
+   "curated": true
+  },
+  {
+   "team": "Inter Miami",
+   "competition": "Leagues Cup",
+   "season": "2023",
+   "source": "https://en.wikipedia.org/wiki/2023_Leagues_Cup",
+   "curated": true
+  },
+  {
+   "team": "Inter Miami",
+   "competition": "Campeones Cup",
+   "season": "2026",
+   "source": "https://en.wikipedia.org/wiki/2026_Campeones_Cup",
+   "curated": true
+  },
+  {
+   "team": "Argentina U20",
+   "competition": "FIFA World Youth Championship",
+   "season": "2005",
+   "source": "https://en.wikipedia.org/wiki/2005_FIFA_World_Youth_Championship",
+   "curated": true
+  },
+  {
+   "team": "Argentina U23",
+   "competition": "Olympic Games",
+   "season": "2008",
+   "source": "https://en.wikipedia.org/wiki/Football_at_the_2008_Summer_Olympics_%E2%80%93_Men%27s_tournament",
+   "curated": true
+  },
+  {
+   "team": "Argentina",
+   "competition": "FIFA World Cup",
+   "season": "2022",
+   "source": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup",
+   "curated": true
+  },
+  {
+   "team": "Argentina",
+   "competition": "Copa América",
+   "season": "2021",
+   "source": "https://en.wikipedia.org/wiki/2021_Copa_Am%C3%A9rica",
+   "curated": true
+  },
+  {
+   "team": "Argentina",
+   "competition": "Copa América",
+   "season": "2024",
+   "source": "https://en.wikipedia.org/wiki/2024_Copa_Am%C3%A9rica",
+   "curated": true
+  },
+  {
+   "team": "Argentina",
+   "competition": "Finalissima",
+   "season": "2022",
+   "source": "https://en.wikipedia.org/wiki/2022_Finalissima",
+   "curated": true
+  }
+ ],
+ "honours_url": "https://en.wikipedia.org/wiki/Lionel_Messi#Honours",
+ "bio": {
+  "en": {
+   "text": "Lionel Andrés \"Leo\" Messi is an Argentine professional footballer who plays as a forward for and captains the Major League Soccer club Inter Miami. Widely regarded as one of the greatest players in history, he played for the Argentina national team for 21 years. During his career, he has set numerous records for individual accolades won, including eight Ballons d'Or, six European Golden Shoes, and being named the world's best player by FIFA eight times. Messi was named the Laureus World Sportsman of the Year in 2020 and 2023, and was named the All Time Men's World Best Player by the IFFHS in 2025. He was among Time's 100 most influential people in the world in 2011, 2012, and 2023.",
+   "url": "https://en.wikipedia.org/wiki/Lionel_Messi",
+   "title": "Lionel Messi",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "লিওনেল আন্দ্রেস মেসি ; জন্ম: ২৪ জুন ১৯৮৭) একজন আর্জেন্টিনীয় পেশাদার ফুটবল খেলোয়াড়, যিনি বর্তমানে যুক্তরাষ্ট্রের মেজর লিগ সকার ক্লাব ইন্টার মায়ামির হয়ে আক্রমণভাগের খেলোয়াড় হিসেবে খেলছেন। ইতিহাসের অন্যতম সেরা খেলোয়াড় হিসেবে ব্যাপকভাবে পরিচিত মেসি তার পেশাদার ফুটবল ক্যারিয়ারজুড়ে অসংখ্য ব্যক্তিগত রেকর্ড ও পুরস্কার অর্জন করেছেন। এর মধ্যে রয়েছে আটটি ব্যালন ডি'অর, ছয়টি ইউরোপীয় গোল্ডেন বুট এবং ফিফা কর্তৃক আটবার শ্রেষ্ঠ খেলোয়াড় নির্বাচিত হওয়া। ২০২৫ সালে আইএফএফএইচএস তাকে সর্বকালের সর্বসেরা পুরুষ ফুটবলার হিসেবে স্বীকৃতি দেয়। ২৩ অক্টোবর ২০২৬ সালে স্পেনের উত্তরের আস্তুরিয়াস অঞ্চলের রাজধানী ওভিয়েদোতে আয়োজিত এক অনুষ্ঠানে এই তারকা খেলোয়াড়ের হাতে সবচেয়ে মর্যাদাপূর্ণ ক্রীড়া পুরস্কার ‘প্রিন্সেস অব আস্তুরিয়াস অ্যাওয়ার্ড ফর স্পোর্টস’ তুলে দেন স্পেনের সিংহাসনের উত্তরাধিকারী রাজকন্যা লিওনর। স্প্যানিশ ভাষাভাষী বিশ্বে অনন্য মর্যাদার কারণে এই পুরস্কারকে প্রায়ই 'স্প্যানিশ নোবেল' হিসেবে অভিহিত করা হয়।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B2%E0%A6%BF%E0%A6%93%E0%A6%A8%E0%A7%87%E0%A6%B2_%E0%A6%AE%E0%A7%87%E0%A6%B8%E0%A6%BF",
+   "title": "লিওনেল মেসি",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Leo Messi Argentina v Egypt 7 July 2026-1.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg/960px-Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 960,
+  "author": "Bryan Berlin",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg",
+  "caption": "Lionel Messi during Argentina v Egypt at the 2026 FIFA World Cup",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:Inter Miami vs. Real Salt Lake 13.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Inter_Miami_vs._Real_Salt_Lake_13.jpg/960px-Inter_Miami_vs._Real_Salt_Lake_13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1422,
+   "author": "TheSoccerBoy",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Inter_Miami_vs._Real_Salt_Lake_13.jpg",
+   "caption": "Scenes from Inter Miami CF’s season opener against Real Salt Lake at the Chase Stadium.",
+   "restrictions": []
+  },
+  {
+   "file": "File:ECUADOR VS ARGENTINA (37627106871).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/ECUADOR_VS_ARGENTINA_%2837627106871%29.jpg/960px-ECUADOR_VS_ARGENTINA_%2837627106871%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 523,
+   "author": "Agencia de Noticias ANDES",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:ECUADOR_VS_ARGENTINA_(37627106871).jpg",
+   "caption": "Quito, 10 oct (Andes).- Con tres tantos Argentina espantó los fantasmas de la eliminación, clasificó a su décima octava Copa del Mundo y venció 3-1 a un Ecuador que inició ganando el compromiso, disputado en el estadio Atahualpa de Quito, pero que no supo contener a uno de los mejores jugadores del mundo. ANDES/Micaela Ayala V.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cristiano Ronaldo and Lionel Messi - Portugal vs Argentina, 9th February 2011 (2).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Cristiano_Ronaldo_and_Lionel_Messi_-_Portugal_vs_Argentina%2C_9th_February_2011_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1463,
+   "author": "Fanny Schertzer",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_and_Lionel_Messi_-_Portugal_vs_Argentina,_9th_February_2011_(2).jpg",
+   "caption": "Portugal vs. Argentina, 9th February 2011",
+   "restrictions": []
+  },
+  {
+   "file": "File:Lionel Messi in a La Liga match at Camp Nou, Barcelona ( Ank Kumar, Infosys Limited) 11.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Lionel_Messi_in_a_La_Liga_match_at_Camp_Nou%2C_Barcelona_%28_Ank_Kumar%2C_Infosys_Limited%29_11.jpg/960px-Lionel_Messi_in_a_La_Liga_match_at_Camp_Nou%2C_Barcelona_%28_Ank_Kumar%2C_Infosys_Limited%29_11.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Ank Kumar",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Lionel_Messi_in_a_La_Liga_match_at_Camp_Nou,_Barcelona_(_Ank_Kumar,_Infosys_Limited)_11.jpg",
+   "caption": "Lionel Messi in a 2014/2015 La Liga football match (FC Barcelona[2] - Athletic Bilbao[0]) at Camp Nou, Barcelona. This match was played 2 days after the Catalan National Day(11 September). To mark the occasion, the home side(FC Barcelona) wore their away kit bearing the \"Senyera\"- the Catalan national flag, which incorporates the red and yellow colours of Catalonia.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Inter Miami vs. Real Salt Lake 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Inter_Miami_vs._Real_Salt_Lake_02.jpg/960px-Inter_Miami_vs._Real_Salt_Lake_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 450,
+   "author": "TheSoccerBoy",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Inter_Miami_vs._Real_Salt_Lake_02.jpg",
+   "caption": "Scenes from Inter Miami CF’s season opener against Real Salt Lake at the Chase Stadium.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Lionel Messi Argentina v Egypt 7 July 2026-312.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Lionel_Messi_Argentina_v_Egypt_7_July_2026-312.jpg/960px-Lionel_Messi_Argentina_v_Egypt_7_July_2026-312.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Lionel_Messi_Argentina_v_Egypt_7_July_2026-312.jpg",
+   "caption": "Lionel Messi during Argentina v Egypt at the 2026 FIFA World Cup",
+   "restrictions": [
+    "personality"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q615",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lionel_Messi",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "label": "Honours checked against Wikipedia",
+   "url": "https://en.wikipedia.org/w/index.php?title=Lionel_Messi&oldid=1391741001#Honours",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582304298,
+  "enwiki": 1391741001
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:13:59+00:00",
+ "media_checked": "2026-12-17"
+}

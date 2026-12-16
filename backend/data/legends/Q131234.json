@@ -1,0 +1,255 @@
+{
+ "qid": "Q131234",
+ "goat": false,
+ "name": "Toni Kroos",
+ "full_name": "Toni Kroos",
+ "nicknames": [],
+ "birth": {
+  "date": "1990-01-04",
+  "year": 1990,
+  "place": "Greifswald"
+ },
+ "death": null,
+ "citizenship": [
+  "Germany"
+ ],
+ "height_cm": 182,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Germany",
+ "nation_code": "de",
+ "continent": "Europe",
+ "career": {
+  "first": 2007,
+  "last": 2024,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q15789",
+   "name": "FC Bayern Munich",
+   "start": 2007,
+   "end": 2014,
+   "apps": 130,
+   "goals": 13,
+   "first_team": true
+  },
+  {
+   "qid": "Q104761",
+   "name": "Bayer 04 Leverkusen",
+   "start": 2009,
+   "end": 2010,
+   "apps": 43,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2014,
+   "end": 2024,
+   "apps": 306,
+   "goals": 22,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q43310",
+   "name": "Germany",
+   "start": 2010,
+   "end": 2024,
+   "apps": 114,
+   "goals": 17,
+   "senior": true
+  },
+  {
+   "qid": "Q314851",
+   "name": "Germany national under-21 football team",
+   "start": 2008,
+   "end": 2009,
+   "apps": 10,
+   "goals": 2,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q289529",
+   "name": "Fritz Walter Medal",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q131234#P166"
+  },
+  {
+   "qid": "Q315026",
+   "name": "Silbernes Lorbeerblatt",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q131234#P166"
+  },
+  {
+   "qid": "Q1535125",
+   "name": "Golden Hen",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q131234#P166"
+  },
+  {
+   "qid": "Q311830",
+   "name": "German Footballer of the Year",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q131234#P166"
+  },
+  {
+   "qid": "Q630018",
+   "name": "Bambi Award",
+   "year": 2024,
+   "source": "https://www.wikidata.org/wiki/Q131234#P166"
+  },
+  {
+   "qid": "Q311830",
+   "name": "German Footballer of the Year",
+   "year": 2024,
+   "source": "https://www.wikidata.org/wiki/Q131234#P166"
+  },
+  {
+   "qid": "Q474419",
+   "name": "Order of Merit of Mecklenburg-West Pomerania",
+   "year": 2024,
+   "source": "https://www.wikidata.org/wiki/Q131234#P166"
+  },
+  {
+   "qid": "Q10905380",
+   "name": "Cross of the Order of Merit of the Federal Republic of Germany",
+   "year": 2025,
+   "source": "https://www.wikidata.org/wiki/Q131234#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Toni_Kroos#Honours",
+ "bio": {
+  "en": {
+   "text": "Toni Kroos is a German former professional footballer who played as a midfielder. Regarded as one of the greatest midfielders of all time, he was known for his vision and pinpoint precision passing. Kroos played mainly as a central midfielder and occasionally as a defensive midfielder. Having won 34 trophies over his 17 year career, he is the third most decorated German footballer after Thomas Müller and Manuel Neuer (36).",
+   "url": "https://en.wikipedia.org/wiki/Toni_Kroos",
+   "title": "Toni Kroos",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "টনি ক্রুস হলেন একজন জার্মান পেশাদার ফুটবল খেলোয়াড়। তিনি বর্তমানে স্পেনের পেশাদার ফুটবল লিগের শীর্ষ স্তর লা লিগার ক্লাব রিয়াল মাদ্রিদের হয়ে মধ্যমাঠের খেলোয়াড় হিসেবে খেলেন। তিনি মূলত কেন্দ্রীয় মধ্যমাঠের খেলোয়াড় হিসেবে খেলেন। তিনি তার দৃষ্টি, সৃজনশীলতা, পাস প্রদান করা, ফ্রি-কিক এবং কর্নার নেওয়ার দক্ষতার জন্য খ্যাতি অর্জন করেছেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%9F%E0%A6%A8%E0%A6%BF_%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A7%81%E0%A6%B8",
+   "title": "টনি ক্রুস",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Toni Kroos Real Madrid 2021.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Toni_Kroos_Real_Madrid_2021.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 874,
+  "author": "https://www.youtube.com/@realmadrid",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Toni_Kroos_Real_Madrid_2021.jpg",
+  "caption": "Toni Kroos in 2021",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:FIFA WC-qualification 2014 - Austria vs. Germany 2012-09-11 - Toni Kroos.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-_Toni_Kroos.JPG/960px-FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-_Toni_Kroos.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 820,
+   "author": "Michael Kranewitter",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-_Toni_Kroos.JPG",
+   "caption": "Fußball-Weltmeisterschaft 2014/Qualifikation (UEFA), Gruppe C, 11. September 2012, Österreich gegen Deutschland im Wiener Ernst-Happel-Stadion.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Germany champions 2014 FIFA World Cup.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Germany_champions_2014_FIFA_World_Cup.jpg/960px-Germany_champions_2014_FIFA_World_Cup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 416,
+   "author": "Danilo Borges/Portal da Copa copa2014.gov.br Licença Creative Commons Atribuição 3.0 Brasil",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Germany_champions_2014_FIFA_World_Cup.jpg",
+   "caption": "Germany, winner of the 2014 FIFA World Cup .",
+   "restrictions": []
+  },
+  {
+   "file": "File:UEFA Euro 2012 qualifying - Austria vs Germany 2011-06-03 (20).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2820%29.jpg/960px-UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2820%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Steindy ( talk ) 20:15, 11 June 2011 (UTC)",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_(20).jpg",
+   "caption": "Qualifying for the UEFA Euro 2012 Austria (red shirt) vs. Germany (white Shirt) 1:2 (0:1) at 2011-06-03 in Vienna ( Ernst-Happel-Stadion ) — The photo shows (fron left to right): Martin Harnik ( VfB Stuttgart ), Toni Kroos ( FC Bayern München ), Julian Baumgartlinger ( FK Austria Wien ).",
+   "restrictions": []
+  },
+  {
+   "file": "File:UEFA Euro 2012 qualifying - Austria vs Germany 2011-06-03 (15).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2815%29.jpg/960px-UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2815%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Steindy ( talk ) 19:08, 11 June 2011 (UTC)",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_(15).jpg",
+   "caption": "Qualifying for the UEFA Euro 2012 Austria (red shirt) vs. Germany (white Shirt) 1:2 (0:1) at 2011-06-03 in Vienna ( Ernst-Happel-Stadion ) — The photo shows (fron left to right): Lukas Podolski ( 1. FC Köln ), Philipp Lahm ( FC Bayern München ), Mesut Özil ( Real Madrid ), Mario Gómez ( FC Bayern München ), Toni Kroos ( FC Bayern München ), Thomas Müller ( FC Bayern München ) are jubilant about the 0:1.",
+   "restrictions": []
+  },
+  {
+   "file": "File:UEFA Euro 2012 qualifying - Austria vs Germany 2011-06-03 (16).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2816%29.jpg/960px-UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2816%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Steindy ( talk ) 19:24, 11 June 2011 (UTC)",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_(16).jpg",
+   "caption": "Qualifying for the UEFA Euro 2012 Austria (red shirt) vs. Germany (white Shirt) 1:2 (0:1) at 2011-06-03 in Vienna ( Ernst-Happel-Stadion ) — The photo shows (fron left to right): Lukas Podolski ( 1. FC Köln ), Philipp Lahm ( FC Bayern München ), Mesut Özil ( Real Madrid ), Mario Gómez ( FC Bayern München ), Toni Kroos ( FC Bayern München ) are jubilant about the 0:1.",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC RB Salzburg v.Real Madrid (Testspiel, 7. August 2019) 46.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/FC_RB_Salzburg_v.Real_Madrid_%28Testspiel%2C_7._August_2019%29_46.jpg/960px-FC_RB_Salzburg_v.Real_Madrid_%28Testspiel%2C_7._August_2019%29_46.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1074,
+   "author": "Werner100359",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_RB_Salzburg_v.Real_Madrid_(Testspiel,_7._August_2019)_46.jpg",
+   "caption": "preseason match FC Salzburg",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q131234",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Toni_Kroos",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582422006,
+  "enwiki": 1388396542
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:25:54+00:00",
+ "media_checked": "2026-12-17"
+}

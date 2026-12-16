@@ -1,0 +1,282 @@
+{
+ "qid": "Q17507",
+ "goat": false,
+ "name": "Gerard Piqué",
+ "full_name": "Gerard Piqué Bernabeu",
+ "nicknames": [],
+ "birth": {
+  "date": "1987-02-02",
+  "year": 1987,
+  "place": "Barcelona"
+ },
+ "death": null,
+ "citizenship": [
+  "Spain"
+ ],
+ "height_cm": 194,
+ "positions": [
+  "defender"
+ ],
+ "position_group": "Defender",
+ "nation": "Spain",
+ "nation_code": "es",
+ "continent": "Europe",
+ "career": {
+  "first": 2004,
+  "last": 2022,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q18656",
+   "name": "Manchester United F.C.",
+   "start": 2004,
+   "end": 2008,
+   "apps": 12,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q10308",
+   "name": "Real Zaragoza",
+   "start": 2006,
+   "end": 2007,
+   "apps": 22,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 2008,
+   "end": 2022,
+   "apps": 397,
+   "goals": 29,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q42267",
+   "name": "Spain",
+   "start": 2009,
+   "end": 2018,
+   "apps": 102,
+   "goals": 5,
+   "senior": true
+  },
+  {
+   "qid": "Q3873503",
+   "name": "Spain national under-16 association football team",
+   "start": 2002,
+   "end": 2003,
+   "apps": 7,
+   "goals": 2,
+   "senior": false
+  },
+  {
+   "qid": "Q17228",
+   "name": "Catalonia",
+   "start": 2004,
+   "end": 2019,
+   "apps": 10,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q2310295",
+   "name": "Spain national under-17 association football team",
+   "start": 2004,
+   "end": 2004,
+   "apps": 8,
+   "goals": 3,
+   "senior": false
+  },
+  {
+   "qid": "Q2713491",
+   "name": "Spain national under-19 football team",
+   "start": 2006,
+   "end": 2006,
+   "apps": 8,
+   "goals": 3,
+   "senior": false
+  },
+  {
+   "qid": "Q1129595",
+   "name": "Spain national under-21 association football team",
+   "start": 2006,
+   "end": 2008,
+   "apps": 12,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q2356290",
+   "name": "Spain national under-20 football team",
+   "start": 2007,
+   "end": 2007,
+   "apps": 5,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q1232365",
+   "name": "Don Balón Award",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q17507#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q17507#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q17507#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q17507#P166"
+  },
+  {
+   "qid": "Q30860334",
+   "name": "Gold Medal of the Royal Order of Sports Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q17507#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Gerard_Piqu%C3%A9#Honours",
+ "bio": {
+  "en": {
+   "text": "Gerard Piqué Bernabeu is a Spanish former professional footballer who played as a centre-back. He is considered to be one of the greatest defenders of his generation and is one of the most decorated players with 37 trophies. In 2022, Piqué founded the Kings League sports league based in Spain and eventually across several countries and regions.",
+   "url": "https://en.wikipedia.org/wiki/Gerard_Piqu%C3%A9",
+   "title": "Gerard Piqué",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "হেরার্দ পিকে বের্নাবেউ একজন স্পেনীয় সাবেক ফুটবল খেলোয়াড় যিনি রক্ষণভাগে খেলতেন। তাকে তার প্রজন্মের সেরা ডিফেন্ডারদের একজন বলে মনে করা হয়।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B9%E0%A7%87%E0%A6%B0%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A6_%E0%A6%AA%E0%A6%BF%E0%A6%95%E0%A7%87",
+   "title": "হেরার্দ পিকে",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:GerardPique.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/GerardPique.jpg/960px-GerardPique.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 797,
+  "author": "Vinod Divakaran",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:GerardPique.jpg",
+  "caption": "Gerard Pique at an event at Doha Stadium, Qatar in February 2015",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:FC Barcelona vs CD Numancia 2009-01-24 (3233655125).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/FC_Barcelona_vs_CD_Numancia_2009-01-24_%283233655125%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1179,
+   "author": "Sebastian",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Barcelona_vs_CD_Numancia_2009-01-24_(3233655125).jpg",
+   "caption": "FC Barcelona - Numancia 4:1, Leo Messi",
+   "restrictions": []
+  },
+  {
+   "file": "File:Iran and Spain match at the FIFA World Cup (8).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Iran_and_Spain_match_at_the_FIFA_World_Cup_%288%29.jpg/960px-Iran_and_Spain_match_at_the_FIFA_World_Cup_%288%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 680,
+   "author": "Mahdi Zare/Fars News Agency",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Iran_and_Spain_match_at_the_FIFA_World_Cup_(8).jpg",
+   "caption": "Iran and Spain match at the FIFA World Cup 2018",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Barcelona celebra la Liga 2009-2010.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/FC_Barcelona_celebra_la_Liga_2009-2010.jpg/960px-FC_Barcelona_celebra_la_Liga_2009-2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 433,
+   "author": "Oemar",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Barcelona_celebra_la_Liga_2009-2010.jpg",
+   "caption": "Los jugadores y el cuerpo técnico del FC Barcelona celebran la obtención del titulo liguero de la temporada 2009-2010.",
+   "restrictions": []
+  },
+  {
+   "file": "File:2016-17 FC Barcelona at the Match of Champions.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/2016-17_FC_Barcelona_at_the_Match_of_Champions.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 330,
+   "author": "Save the Dream from Doha, Qatar",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2016-17_FC_Barcelona_at_the_Match_of_Champions.jpg",
+   "caption": "2016–17 FC Barcelona at the Match of Champions: Afghan boy Murtaza Ahmadi (left), who became a hit on the internet earlier this year with Lionel Messi jersey made from plastic bag, finally met his hero.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Spain and Portugal match at the FIFA World Cup 2010-06-29 5.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Spain_and_Portugal_match_at_the_FIFA_World_Cup_2010-06-29_5.jpg/960px-Spain_and_Portugal_match_at_the_FIFA_World_Cup_2010-06-29_5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 387,
+   "author": "Andrew Deacon from Cape Town",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Spain_and_Portugal_match_at_the_FIFA_World_Cup_2010-06-29_5.jpg",
+   "caption": "Of the many crosses by Spain, most were too high or wide for the strickers.",
+   "restrictions": []
+  },
+  {
+   "file": "File:BARCELONA s.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/BARCELONA_s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 529,
+   "author": "Xelilov Murad",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:BARCELONA_s.jpg",
+   "caption": "mən barcelona tərəfdaşıyam",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q17507",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gerard_Piqu%C3%A9",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2575764981,
+  "enwiki": 1389199269
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:26:10+00:00",
+ "media_checked": "2026-12-17"
+}

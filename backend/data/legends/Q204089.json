@@ -1,0 +1,331 @@
+{
+ "qid": "Q204089",
+ "goat": false,
+ "name": "Carlos Valderrama",
+ "full_name": "Carlos Alberto Valderrama Palacio",
+ "nicknames": [],
+ "birth": {
+  "date": "1961-09-02",
+  "year": 1961,
+  "place": "Santa Marta"
+ },
+ "death": null,
+ "citizenship": [
+  "Colombia"
+ ],
+ "height_cm": 177,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Colombia",
+ "nation_code": "co",
+ "continent": "South America",
+ "career": {
+  "first": 1980,
+  "last": 2002,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q391984",
+   "name": "Millonarios",
+   "start": 1981,
+   "end": 1984,
+   "apps": 94,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q391984",
+   "name": "Millonarios",
+   "start": 1984,
+   "end": 1984,
+   "apps": 33,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q663400",
+   "name": "Deportivo Cali",
+   "start": 1985,
+   "end": 1988,
+   "apps": 131,
+   "goals": 22,
+   "first_team": true
+  },
+  {
+   "qid": "Q19513",
+   "name": "Montpellier Hérault Sport Club",
+   "start": 1988,
+   "end": 1991,
+   "apps": 77,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q10319",
+   "name": "Real Valladolid",
+   "start": 1991,
+   "end": 1992,
+   "apps": 17,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q332527",
+   "name": "Deportivo Independiente Medellín",
+   "start": 1992,
+   "end": 1992,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q332527",
+   "name": "Deportivo Independiente Medellín",
+   "start": 1992,
+   "end": 1993,
+   "apps": 10,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q332524",
+   "name": "Junior de Barranquilla",
+   "start": 1993,
+   "end": 1995,
+   "apps": 82,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q421009",
+   "name": "Tampa Bay Mutiny",
+   "start": 1996,
+   "end": 1997,
+   "apps": 43,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q663400",
+   "name": "Deportivo Cali",
+   "start": 1996,
+   "end": 1997,
+   "apps": 19,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q862647",
+   "name": "Miami Fusion",
+   "start": 1998,
+   "end": 1998,
+   "apps": 22,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q862647",
+   "name": "Miami Fusion",
+   "start": 1998,
+   "end": 1999,
+   "apps": 22,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q421009",
+   "name": "Tampa Bay Mutiny",
+   "start": 1999,
+   "end": 2001,
+   "apps": 71,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q642408",
+   "name": "Colorado Rapids",
+   "start": 2001,
+   "end": 2002,
+   "apps": 39,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q642408",
+   "name": "Colorado Rapids",
+   "start": 2002,
+   "end": 2004,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q3324250",
+   "name": "Deportivo La Coruña Brasil Futebol Clube",
+   "start": null,
+   "end": null,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q212564",
+   "name": "Colombia",
+   "start": 1985,
+   "end": 1998,
+   "apps": 111,
+   "goals": 12,
+   "senior": true
+  },
+  {
+   "qid": "Q1641573",
+   "name": "Colombia national under-20 football team",
+   "start": 1980,
+   "end": 1981,
+   "apps": null,
+   "goals": null,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q19309327",
+   "name": "Deportista del Año",
+   "year": 1989,
+   "source": "https://www.wikidata.org/wiki/Q204089#P166"
+  },
+  {
+   "qid": "Q19309327",
+   "name": "Deportista del Año",
+   "year": 1993,
+   "source": "https://www.wikidata.org/wiki/Q204089#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Carlos_Valderrama#Honours",
+ "bio": {
+  "en": {
+   "text": "Carlos Alberto Valderrama Palacio, also known as \"El Pibe\", is a Colombian former professional footballer and commentator for Fútbol de Primera. An attacking midfielder, Valderrama is considered by many to be one of the greatest South American players in history and was named by Pelé in the FIFA 100 list of the world's greatest living players.",
+   "url": "https://en.wikipedia.org/wiki/Carlos_Valderrama",
+   "title": "Carlos Valderrama",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Pibe Valderrama 2022.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Pibe_Valderrama_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 981,
+  "author": "Maritza Ariza Periodista",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Pibe_Valderrama_2022.jpg",
+  "caption": "Carlos \"El Pibe\" Valderrama en lanzamiento para medios del programa El gran pastelero: Bake Off Colombia",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Deporte Colombiano wiki.png",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Deporte_Colombiano_wiki.png/960px-Deporte_Colombiano_wiki.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1422,
+   "author": "Rick Dikeman, Erik van Leeuwen, Sandro Halank, policia nacional de colombia, MissChatter on Flickr,El Gráfico, SweTennis, Ailura, filip bossuyt",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Deporte_Colombiano_wiki.png",
+   "caption": "Las mas grandes figuras exponentes del deporte colombiano en la historia",
+   "restrictions": []
+  },
+  {
+   "file": "File:Carlos Valderrama 2016.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Carlos_Valderrama_2016.jpg/960px-Carlos_Valderrama_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Biser Todorov",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carlos_Valderrama_2016.jpg",
+   "caption": "Former Soccer star Carlos Valderrama from Columbia - known for his precise passing, technical skills, and elegance on the ball, he is regarded as one of the best Colombian and South American footballers of all time, and by some as Colombia's greatest player ever., during the show of Hristo Stoichkov - \"50 years №8\", Sofia, Bulgaria. 20th May 2016.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Carlos Valderrama.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Carlos_Valderrama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1111,
+   "author": "Pascal Kirchmair",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carlos_Valderrama.jpg",
+   "caption": "Colombian soccer player",
+   "restrictions": []
+  },
+  {
+   "file": "File:Con el Pibe Valderrama.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Con_el_Pibe_Valderrama.JPG/960px-Con_el_Pibe_Valderrama.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Hmonzon",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Con_el_Pibe_Valderrama.JPG",
+   "caption": "Carlos Valderrama junto a Víctor Rivera en 2012.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Valderrama maradona saludo.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Valderrama_maradona_saludo.jpg/960px-Valderrama_maradona_saludo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 521,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Valderrama_maradona_saludo.jpg",
+   "caption": "Captains of Colombia and Argentina, Carlos Valderrama and Diego Maradona, shaking hands before the third-place match of Copa América.",
+   "restrictions": []
+  },
+  {
+   "file": "File:El pibe en zipaquira casco urbano.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/El_pibe_en_zipaquira_casco_urbano.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 957,
+   "author": "Samuel lizarazo",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:El_pibe_en_zipaquira_casco_urbano.jpg",
+   "caption": "This is a photo of a Colombian monument identified by the ID",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q204089",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Carlos_Valderrama",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2576776715,
+  "enwiki": 1389928154
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:16:40+00:00",
+ "media_checked": "2026-12-17"
+}

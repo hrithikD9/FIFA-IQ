@@ -1,0 +1,414 @@
+{
+ "qid": "Q10520",
+ "goat": false,
+ "name": "David Beckham",
+ "full_name": "David Robert Joseph Beckham",
+ "nicknames": [],
+ "birth": {
+  "date": "1975-05-02",
+  "year": 1975,
+  "place": "Whipps Cross University Hospital"
+ },
+ "death": null,
+ "citizenship": [
+  "United Kingdom"
+ ],
+ "height_cm": 183,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "England",
+ "nation_code": "gb-eng",
+ "continent": "Europe",
+ "career": {
+  "first": 1992,
+  "last": 2013,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q18656",
+   "name": "Manchester United F.C.",
+   "start": 1992,
+   "end": 2003,
+   "apps": 265,
+   "goals": 62,
+   "first_team": true
+  },
+  {
+   "qid": "Q19612",
+   "name": "Preston North End F.C.",
+   "start": 1994,
+   "end": 1995,
+   "apps": 5,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2003,
+   "end": 2007,
+   "apps": 116,
+   "goals": 13,
+   "first_team": true
+  },
+  {
+   "qid": "Q204357",
+   "name": "LA Galaxy",
+   "start": 2007,
+   "end": 2012,
+   "apps": 98,
+   "goals": 18,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 2009,
+   "end": 2009,
+   "apps": 18,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 2010,
+   "end": 2010,
+   "apps": 11,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q483020",
+   "name": "Paris Saint-Germain FC",
+   "start": 2013,
+   "end": 2013,
+   "apps": 11,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47762",
+   "name": "England",
+   "start": 1996,
+   "end": 2009,
+   "apps": 115,
+   "goals": 17,
+   "senior": true
+  },
+  {
+   "qid": "Q1049171",
+   "name": "England national under-18 association football team",
+   "start": 1992,
+   "end": 1993,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q204238",
+   "name": "England national under-21 association football team",
+   "start": 1994,
+   "end": 1996,
+   "apps": 9,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q890790",
+   "name": "Premier League Player of the Month",
+   "year": 1996,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q2044044",
+   "name": "PFA Team of the Year",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q2009646",
+   "name": "PFA Young Player of the Year",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q2986505",
+   "name": "Sir Matt Busby Player of the Year",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q2044044",
+   "name": "PFA Team of the Year",
+   "year": 1998,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q2044044",
+   "name": "PFA Team of the Year",
+   "year": 1999,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q373232",
+   "name": "UEFA Club Football Awards",
+   "year": 1999,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q1187699",
+   "name": "UEFA Club Footballer of the Year",
+   "year": 1999,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q2044044",
+   "name": "PFA Team of the Year",
+   "year": 2000,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q2267946",
+   "name": "BBC Sports Personality of the Year Award",
+   "year": 2001,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2001,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q10762848",
+   "name": "Officer of the Order of the British Empire",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q4167470",
+   "name": "The FA England Awards",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q4896730",
+   "name": "Best Male Soccer Player ESPY Award",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q485048",
+   "name": "FIFA 100",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q4896721",
+   "name": "Best MLS Player ESPY Award",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q1323117",
+   "name": "English Football Hall of Fame",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q4311712",
+   "name": "FWA Tribute Award",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q2911692",
+   "name": "BBC Sports Personality of the Year Lifetime Achievement Award",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q1700864",
+   "name": "MLS Best XI",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q195981",
+   "name": "MLS Comeback Player of the Year Award",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q4896721",
+   "name": "Best MLS Player ESPY Award",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q15910413",
+   "name": "UEFA President's Award",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q106634956",
+   "name": "Premier League Hall of Fame",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  },
+  {
+   "qid": "Q833163",
+   "name": "Knight Bachelor",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q10520#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/David_Beckham#Honours",
+ "bio": {
+  "en": {
+   "text": "Sir David Robert Joseph Beckham is an English former professional footballer, the president and co-owner of Inter Miami CF and co-owner of Salford City F.C.. Primarily a right midfielder and known for his range of passing, crossing ability and set-piece taking, Beckham is considered one of the best players of his generation and one of the greatest set-piece specialists of all time. He won 19 major trophies in his career, and is the only English player to have won a league title in four different countries: England, France, Spain, and the United States.",
+   "url": "https://en.wikipedia.org/wiki/David_Beckham",
+   "title": "David Beckham",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "স্যার ডেভিড রবার্ট যোসেফ বেকহ্যাম একজন সাবেক পেশাদার ইংরেজ ফুটবলার। তিনি মেজর লিগ সকারের দল লস এঞ্জেলস গ্যলাক্সির অধিনায়ক ছিলেন। এখন তিনি ইতালির সিরি এ লিগের ফুটবল ক্লাব এসি মিলানের কাহে ধারে আছেন। এছাড়া ইংল্যান্ড জাতীয় ফুটবল দলের সাবেক অধিনায়ক। তার বিশ্ব পরিচিতির অন্যতম কারণ তার জাদুকরি ফ্রি কিক এবং আলোচনার কেন্দ্রবিন্দু নিজস্ব জীবন। দীর্ঘ ২১ বছরের কর্মজীবন শেষে ২০১৩ সালে তিনি আনুষ্ঠানিকভাবে ফুটবল ক্যারিয়ার থেকে অবসর গ্রহণ করেন। তিনি মার্কিন গায়িকা ভিকটোরিয়া বেকহ্যামকে বিয়ে করেন এবং বর্তমানে বেভার্লি হিলস্‌, ক্যালিফোর্নিয়াতে বসবাস করেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%A1%E0%A7%87%E0%A6%AD%E0%A6%BF%E0%A6%A1_%E0%A6%AC%E0%A7%87%E0%A6%95%E0%A6%B9%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%AE",
+   "title": "ডেভিড বেকহ্যাম",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:David Beckham 2009.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/David_Beckham_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 916,
+  "author": "The Democratic Alliance",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:David_Beckham_2009.jpg",
+  "caption": "Cup final with David Beckham in 2009.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:David Beckham, Montreal Impact v LA Galaxy 01 May 2012.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/David_Beckham%2C_Montreal_Impact_v_LA_Galaxy_01_May_2012.jpg/960px-David_Beckham%2C_Montreal_Impact_v_LA_Galaxy_01_May_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 530,
+   "author": "Kunal Shah",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:David_Beckham,_Montreal_Impact_v_LA_Galaxy_01_May_2012.jpg",
+   "caption": "David Beckham waits to take a corner kick.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Beckham first goal LA Galaxy.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Beckham_first_goal_LA_Galaxy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 533,
+   "author": "Manutdglory at English Wikipedia",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Beckham_first_goal_LA_Galaxy.jpg",
+   "caption": "My own personal photo of David Beckham.",
+   "restrictions": []
+  },
+  {
+   "file": "File:1999 FA Cup Final Solano free kick.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/1999_FA_Cup_Final_Solano_free_kick.jpg/960px-1999_FA_Cup_Final_Solano_free_kick.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 530,
+   "author": "Michael Cairns",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:1999_FA_Cup_Final_Solano_free_kick.jpg",
+   "caption": "Newcastle United midfielder Nolberto Solano prepares to take a free kick on the edge of the Manchester United penalty area in the 1999 FA Cup Final at Wembley Stadium on 22 May 1999",
+   "restrictions": []
+  },
+  {
+   "file": "File:David Beckham 2012.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/David_Beckham_2012.jpg/960px-David_Beckham_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 684,
+   "author": "Kunal Shah",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:David_Beckham_2012.jpg",
+   "caption": "David Beckham waits to take a corner kick.",
+   "restrictions": []
+  },
+  {
+   "file": "File:David Beckham.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/David_Beckham.jpg/960px-David_Beckham.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "ger1axg",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:David_Beckham.jpg",
+   "caption": "David Beckham, England, own work (by ger1axg ).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Nigel Cumberland and David Beckham.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Nigel_Cumberland_and_David_Beckham.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 800,
+   "author": "PipMan12345",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Nigel_Cumberland_and_David_Beckham.jpg",
+   "caption": "Nigel Cumberland acting as a Spanish translator on behalf of the Hong Kong Football Association when Real Madrid visited Hong Kong in August 2003",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q10520",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/David_Beckham",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582165101,
+  "enwiki": 1390612623
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:27:36+00:00",
+ "media_checked": "2026-12-17"
+}

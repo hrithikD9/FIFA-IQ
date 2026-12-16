@@ -1,0 +1,259 @@
+{
+ "qid": "Q43666",
+ "goat": false,
+ "name": "Thomas Müller",
+ "full_name": "Thomas Müller",
+ "nicknames": [],
+ "birth": {
+  "date": "1989-09-13",
+  "year": 1989,
+  "place": "Weilheim in Oberbayern"
+ },
+ "death": null,
+ "citizenship": [
+  "Germany"
+ ],
+ "height_cm": 185,
+ "positions": [
+  "forward",
+  "attacking midfielder"
+ ],
+ "position_group": "Forward",
+ "nation": "Germany",
+ "nation_code": "de",
+ "continent": "Europe",
+ "career": {
+  "first": 2008,
+  "last": null,
+  "present": true
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q994701",
+   "name": "FC Bayern Munich II",
+   "start": 2008,
+   "end": 2009,
+   "apps": 35,
+   "goals": 16,
+   "first_team": false
+  },
+  {
+   "qid": "Q15789",
+   "name": "FC Bayern Munich",
+   "start": 2008,
+   "end": 2025,
+   "apps": 503,
+   "goals": 150,
+   "first_team": true
+  },
+  {
+   "qid": "Q196107",
+   "name": "Vancouver Whitecaps FC",
+   "start": 2025,
+   "end": null,
+   "apps": 0,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q43310",
+   "name": "Germany",
+   "start": 2010,
+   "end": 2024,
+   "apps": 131,
+   "goals": 45,
+   "senior": true
+  },
+  {
+   "qid": "Q1202759",
+   "name": "Germany national under-16 football team",
+   "start": 2004,
+   "end": 2005,
+   "apps": 6,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q324854",
+   "name": "Germany national under-19 football team",
+   "start": 2007,
+   "end": 2007,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q316497",
+   "name": "Germany national under-20 football team",
+   "start": 2008,
+   "end": 2008,
+   "apps": 1,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q314851",
+   "name": "Germany national under-21 football team",
+   "start": 2009,
+   "end": 2009,
+   "apps": 6,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q43666#P166"
+  },
+  {
+   "qid": "Q812373",
+   "name": "Bayerischer Sportpreis",
+   "year": 2022,
+   "source": "https://www.wikidata.org/wiki/Q43666#P166"
+  },
+  {
+   "qid": "Q672787",
+   "name": "Bavarian Order of Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q43666#P166"
+  },
+  {
+   "qid": "Q315026",
+   "name": "Silbernes Lorbeerblatt",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q43666#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Thomas_M%C3%BCller#Honours",
+ "bio": {
+  "en": {
+   "text": "Thomas Müller is a German professional footballer who plays as a forward or attacking midfielder for Major League Soccer club Vancouver Whitecaps. He is widely regarded as one of the greatest players of his generation. Nicknamed \"der Raumdeuter\", Müller has been praised for his positioning, finishing, work-rate, and consistency in both scoring and creating goals. He is both the all-time German top goalscorer and assist provider in the UEFA Champions League.",
+   "url": "https://en.wikipedia.org/wiki/Thomas_M%C3%BCller",
+   "title": "Thomas Müller",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "থমাস মুলার হলেন জার্মানির জাতীয় ফুটবল দলের একজন খেলোয়াড়। তিনি একজন স্ট্রাইকার। ফিফার জরিপে ২০১০ এর আসরে সবচেয়ে উদীয়মান তরুণ খেলোয়াড় হলো জার্মানির মিডফিল্ডার থমাস মুলার। একাটি জরিপের মাধ্যমে এ তরুণ খেলোয়াড়কে নির্বাচন করে ফিফা। ২০০৮ সালে ইউরো সেরা মুলার এ আসরে চারটি গোল করে ফেবারিটের তালিকায় চলে আসেন। ২০ বছর বয়সের এ তরুণের এটাই প্রথম বিশ্বকাপ আসর। মেস্কিকো ও ঘানায় লিগ পর্যায়ে সেরা খেলার জন্য ২০১০ এর ফিফা বিশ্বকাপে স্থান করে নেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%A5%E0%A6%AE%E0%A6%BE%E0%A6%B8_%E0%A6%AE%E0%A7%81%E0%A6%B2%E0%A6%BE%E0%A6%B0",
+   "title": "থমাস মুলার",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Thomas Müller 2022 (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Thomas_M%C3%BCller_2022_%28cropped%29.jpg/960px-Thomas_M%C3%BCller_2022_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 899,
+  "author": "Werner100359",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Thomas_M%C3%BCller_2022_(cropped).jpg",
+  "caption": "Achtelfinalhinspiel Uefa Championsleague 2021-22",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:FIFA WC-qualification 2014 - Austria vs. Germany 2012-09-11 - Thomas Müller 01.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-_Thomas_M%C3%BCller_01.JPG/960px-FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-_Thomas_M%C3%BCller_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 880,
+   "author": "Michael Kranewitter",
+   "licence": "CC BY 3.0 at",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/at/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-_Thomas_M%C3%BCller_01.JPG",
+   "caption": "Fußball-Weltmeisterschaft 2014/Qualifikation (UEFA), Gruppe C, 11. September 2012, Österreich gegen Deutschland im Wiener Ernst-Happel-Stadion.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Germany champions 2014 FIFA World Cup.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Germany_champions_2014_FIFA_World_Cup.jpg/960px-Germany_champions_2014_FIFA_World_Cup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 416,
+   "author": "Danilo Borges/Portal da Copa copa2014.gov.br Licença Creative Commons Atribuição 3.0 Brasil",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Germany_champions_2014_FIFA_World_Cup.jpg",
+   "caption": "Germany, winner of the 2014 FIFA World Cup .",
+   "restrictions": []
+  },
+  {
+   "file": "File:FIFA WC-qualification 2014 - Austria vs. Germany 2012-09-11 - Thomas Müller 01 edit.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-_Thomas_M%C3%BCller_01_edit.JPG/960px-FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-_Thomas_M%C3%BCller_01_edit.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 955,
+   "author": "Michael Kranewitter",
+   "licence": "CC BY 3.0 at",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/at/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-_Thomas_M%C3%BCller_01_edit.JPG",
+   "caption": "Thomas Müller at the 2014 FIFA qualification round, Austria vs. Germany",
+   "restrictions": []
+  },
+  {
+   "file": "File:Thomas Mueller Niklas Suele Training 2019-04-10 FC Bayern Muenchen-1.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Thomas_Mueller_Niklas_Suele_Training_2019-04-10_FC_Bayern_Muenchen-1.jpg/960px-Thomas_Mueller_Niklas_Suele_Training_2019-04-10_FC_Bayern_Muenchen-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 989,
+   "author": "Rufus46",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Thomas_Mueller_Niklas_Suele_Training_2019-04-10_FC_Bayern_Muenchen-1.jpg",
+   "caption": "Thomas Müller und Niklas Süle, am 10. April 2019 beim Training auf dem Gelände des FC Bayern München",
+   "restrictions": []
+  },
+  {
+   "file": "File:UEFA Euro 2012 qualifying - Austria vs Germany 2011-06-03 (15).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2815%29.jpg/960px-UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2815%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Steindy ( talk ) 19:08, 11 June 2011 (UTC)",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_(15).jpg",
+   "caption": "Qualifying for the UEFA Euro 2012 Austria (red shirt) vs. Germany (white Shirt) 1:2 (0:1) at 2011-06-03 in Vienna ( Ernst-Happel-Stadion ) — The photo shows (fron left to right): Lukas Podolski ( 1. FC Köln ), Philipp Lahm ( FC Bayern München ), Mesut Özil ( Real Madrid ), Mario Gómez ( FC Bayern München ), Toni Kroos ( FC Bayern München ), Thomas Müller ( FC Bayern München ) are jubilant about the 0:1.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Thomas Mueller Training 2019-04-10 FC Bayern Muenchen-1.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Thomas_Mueller_Training_2019-04-10_FC_Bayern_Muenchen-1.jpg/960px-Thomas_Mueller_Training_2019-04-10_FC_Bayern_Muenchen-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 961,
+   "author": "Rufus46",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Thomas_Mueller_Training_2019-04-10_FC_Bayern_Muenchen-1.jpg",
+   "caption": "Thomas Müller, am 10. April 2019 beim Training auf dem Gelände des FC Bayern München",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q43666",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Thomas_M%C3%BCller",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582483149,
+  "enwiki": 1391706898
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:26:30+00:00",
+ "media_checked": "2026-12-17"
+}

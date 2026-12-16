@@ -1,0 +1,262 @@
+{
+ "qid": "Q429039",
+ "goat": false,
+ "name": "Roberto Carlos",
+ "full_name": "Roberto Carlos da Silva Rocha",
+ "nicknames": [],
+ "birth": {
+  "date": "1973-04-10",
+  "year": 1973,
+  "place": "Garça"
+ },
+ "death": null,
+ "citizenship": [
+  "Brazil"
+ ],
+ "height_cm": 168,
+ "positions": [
+  "full-back"
+ ],
+ "position_group": "Defender",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 1991,
+  "last": 2016,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q19353",
+   "name": "FC Anzhi Makhachkala",
+   "start": 1,
+   "end": 2012,
+   "apps": 25,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q2329137",
+   "name": "União São João E.C.",
+   "start": 1991,
+   "end": 1993,
+   "apps": 0,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q270995",
+   "name": "Clube Atlético Mineiro",
+   "start": 1992,
+   "end": 1992,
+   "apps": 3,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q80964",
+   "name": "Sociedade Esportiva Palmeiras",
+   "start": 1993,
+   "end": 1995,
+   "apps": 44,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q631",
+   "name": "Inter Milan",
+   "start": 1995,
+   "end": 1996,
+   "apps": 30,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 1996,
+   "end": 2007,
+   "apps": 370,
+   "goals": 47,
+   "first_team": true
+  },
+  {
+   "qid": "Q6601875",
+   "name": "Fenerbahçe Istanbul",
+   "start": 2007,
+   "end": 2009,
+   "apps": 65,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q35933",
+   "name": "S.C. Corinthians Paulista",
+   "start": 2010,
+   "end": 2011,
+   "apps": 35,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q16838244",
+   "name": "Odisha FC",
+   "start": 2015,
+   "end": 2016,
+   "apps": 4,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 1992,
+   "end": 2006,
+   "apps": 125,
+   "goals": 10,
+   "senior": true
+  },
+  {
+   "qid": "Q2308235",
+   "name": "Brazil national under-20 football team",
+   "start": 1991,
+   "end": 1991,
+   "apps": null,
+   "goals": null,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Roberto_Carlos#Honours",
+ "bio": {
+  "en": {
+   "text": "Roberto Carlos da Silva Rocha, often recognized as Roberto Carlos and sometimes RC3, is a Brazilian former professional footballer. He has been described as the \"most offensive-minded left-back in the history of the game\", and one of the greatest full-backs in history. In 1997, he was runner-up in the FIFA World Player of the Year and in 2002, was runner-up for the Ballon d'Or. He is primarily known for his long career at Real Madrid and constant presence on the Brazilian national team.",
+   "url": "https://en.wikipedia.org/wiki/Roberto_Carlos",
+   "title": "Roberto Carlos",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "রোবের্তো কার্লোস, পুরো নাম রোবের্তো কার্লোস দা সিলভা, একজন ব্রাজিলীয় ফুটবলার। বর্তমানে রিয়াল মাদ্রিদের হয়ে খেলেন। তিনি একজন পটু উইংব্যাক হিসেবে পরিচিত।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B0%E0%A7%8B%E0%A6%AC%E0%A7%87%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A7%8B_%E0%A6%95%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%B2%E0%A7%8B%E0%A6%B8",
+   "title": "রোবের্তো কার্লোস",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:LS3 1288 (53332367864) (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/LS3_1288_%2853332367864%29_%28cropped%29.jpg/960px-LS3_1288_%2853332367864%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 853,
+  "author": "Web Summit",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:LS3_1288_(53332367864)_(cropped).jpg",
+  "caption": "14 November 2023; Roberto Carlos, Former Professional Footballer, Brazil, speaks at a press conference during day one of Web Summit 2023 at the Altice Arena in Lisbon, Portugal. Photo by Lukas Schulze/Web Summit via Sportsfile",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Juventus vs Real Madrid 2002-08-16.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Juventus_vs_Real_Madrid_2002-08-16.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1107,
+   "author": "Raffa589990",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_vs_Real_Madrid_2002-08-16.png",
+   "caption": "Line-ups for UEFA Champions League 2002 between Juventus and Real Madrid at Johan Cruijff ArenA, 16 August 2002",
+   "restrictions": []
+  },
+  {
+   "file": "File:Roberto Carlos Corinthians.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Roberto_Carlos_Corinthians.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "50brian",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Roberto_Carlos_Corinthians.jpg",
+   "caption": "Presentation from left, Roberto Carlos, the Corinthians",
+   "restrictions": []
+  },
+  {
+   "file": "File:World Stars Football team vs Iranian Stars football team in a charity match in Tehran.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/World_Stars_Football_team_vs_Iranian_Stars_football_team_in_a_charity_match_in_Tehran.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 533,
+   "author": "Siamak Ebrahimi",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:World_Stars_Football_team_vs_Iranian_Stars_football_team_in_a_charity_match_in_Tehran.jpg",
+   "caption": "Iranian Stars football team was defeated against World Stars 3-0 in a charity match held at the Azadi Stadium in Tehran. The World Stars team took the matxh to raise funds for people who are suffering from multiple sclerosis (MS). World Stars team captained by Michel Salgado included Luis Figo, Roberto Carlos, Fabio Cannavaro, Guti, Fernando Hierro, Fernando Couto, Vitor Baia, Marcel Desailly, Gaizka Mendieta, Edgar Davids, Jari Litmanen, and Pauleta. Iranian team included legendary goalkeeper Ahmad Reza Abedzadeh, Karim Bagheri, Ali Karimi, Hamid Estili, Khodad Azizi, Mehdi Hasheminasab, Farhad Majidi, Javad Zarincheh, Yahya Golmohammadi, Javad Nekounam and Alireza Vahedi Nikbakht.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Manuela Carmena - “¡Bienvenida la orejona! 05.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Manuela_Carmena_-_%E2%80%9C%C2%A1Bienvenida_la_orejona%21_05.jpg/960px-Manuela_Carmena_-_%E2%80%9C%C2%A1Bienvenida_la_orejona%21_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Diario de Madrid",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manuela_Carmena_-_%E2%80%9C%C2%A1Bienvenida_la_orejona!_05.jpg",
+   "caption": "Dos figuras míticas de dos equipos también míticos, Roberto Carlos y Paulo Futre, (Real Madrid y Atlético de Madrid, respectivamente) como embajadores de la Unión de Asociaciones Europeas de Fútbol (UEFA), han entregado a Madrid, en la persona de su alcaldesa Manuela Carmena, la Copa de la Champions League, cuya final se celebra el próximo 1 de junio en el Wanda Metropolitano, entre dos equipos ingleses: el Tottenham Hotspurs y el Liverpool. “¡Qué feliz se siente Madrid de ser la sede de este acontecimiento deportivo. Lo vamos a disfrutar aquí, en ese maravilloso estadio del Wanda Metropolitano”, ha señalado Carmena tras recoger el trofeo.",
+   "restrictions": []
+  },
+  {
+   "file": "File:25th Laureus World Sports Awards - Red Carpet - Roberto Carlos - 240422 192822.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Roberto_Carlos_-_240422_192822.jpg/960px-25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Roberto_Carlos_-_240422_192822.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Barcex",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Roberto_Carlos_-_240422_192822.jpg",
+   "caption": "Roberto Carlos, the legendary Brazilian footballer, known for his powerful free kicks and defensive prowess, is accompanied by his daughter at the 25th Laureus World Sports Awards held in Madrid.",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Roberto Carlos Sivasspor.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Roberto_Carlos_Sivasspor.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1460,
+   "author": "Ultraslansi",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Roberto_Carlos_Sivasspor.JPG",
+   "caption": "Carlos with Sivasspor against G.S.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q429039",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Roberto_Carlos",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2579732432,
+  "enwiki": 1388213673
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:14:55+00:00",
+ "media_checked": "2026-12-17"
+}

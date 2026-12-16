@@ -1,0 +1,169 @@
+{
+ "qid": "Q918388",
+ "goat": false,
+ "name": "Alberto Spencer",
+ "full_name": "Alberto Pedro Spencer Herrera",
+ "nicknames": [],
+ "birth": {
+  "date": "1937-12-06",
+  "year": 1937,
+  "place": "Ancón"
+ },
+ "death": {
+  "date": "2006-11-03",
+  "year": 2006,
+  "place": "Cleveland"
+ },
+ "citizenship": [
+  "Ecuador"
+ ],
+ "height_cm": null,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Ecuador",
+ "nation_code": "ec",
+ "continent": "South America",
+ "career": {
+  "first": 1955,
+  "last": 1972,
+  "present": false
+ },
+ "decades": [
+  1950,
+  1960,
+  1970
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q2146549",
+   "name": "Club Deportivo Everest",
+   "start": 1953,
+   "end": 1959,
+   "apps": 90,
+   "goals": 101,
+   "first_team": true
+  },
+  {
+   "qid": "Q16320",
+   "name": "Club Atlético Peñarol",
+   "start": 1960,
+   "end": 1970,
+   "apps": 166,
+   "goals": 113,
+   "first_team": true
+  },
+  {
+   "qid": "Q248782",
+   "name": "Barcelona S.C.",
+   "start": 1971,
+   "end": 1972,
+   "apps": 20,
+   "goals": 13,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q987584",
+   "name": "Ecuador",
+   "start": 1959,
+   "end": 1972,
+   "apps": 11,
+   "goals": 4,
+   "senior": true
+  },
+  {
+   "qid": "Q134916",
+   "name": "Uruguay",
+   "start": null,
+   "end": 1967,
+   "apps": 6,
+   "goals": 2,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Alberto_Spencer#Achievements",
+ "bio": {
+  "en": {
+   "text": "Alberto Pedro Spencer Herrera was an Ecuadorian and Uruguayan footballer who played as a forward, and is widely regarded as one of the best Ecuadorian men's footballers of all time. He is probably best known for his still-standing record for scoring the most goals in the Copa Libertadores, the premier club tournament in South America. He was elected the 20th best South American footballer of the 20th century in a poll by the IFFHS in 2004. He was known as \"Cabeza Mágica\".",
+   "url": "https://en.wikipedia.org/wiki/Alberto_Spencer",
+   "title": "Alberto Spencer",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Spencer el grafico.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Spencer_el_grafico.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 1042,
+  "author": "Eduardo Forte",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Spencer_el_grafico.jpg",
+  "caption": "Ecuadorian footballer Alberto Spencer.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Peñarol - campeon de america 1961.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Pe%C3%B1arol_-_campeon_de_america_1961.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 439,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Pe%C3%B1arol_-_campeon_de_america_1961.jpg",
+   "caption": "Peñarol campeón de Copa Libertadores en 1961. de izquierda a derecha, parados: Walter Aguerre, Luis Maidana, Néstor Gonçalves, William Martínez, Dante Cocito (kinesiólogo), Núber Cano, Edgardo González, Luis Gutiérrez; agachados: Luis Cubilla, Alberto Spencer, Ángel Cabrera, José Sasía, Ernesto Ledesma.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Aspencer1966.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Aspencer1966.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1105,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Aspencer1966.jpg",
+   "caption": "Alberto Spencer en 1966",
+   "restrictions": []
+  },
+  {
+   "file": "File:Pele y Spencer.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Pele_y_Spencer.PNG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 696,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Pele_y_Spencer.PNG",
+   "caption": "Pelé and Alberto Spencer posing together before Santos and Peñarol dispute the 2nd leg of the 1962 Copa Libertadores finals",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q918388",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Alberto_Spencer",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2516536546,
+  "enwiki": 1381382460
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:16:48+00:00",
+ "media_checked": "2026-12-17"
+}

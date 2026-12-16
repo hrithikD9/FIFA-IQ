@@ -11,6 +11,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Ask the match**: on a finished match's scorecard, ask a short question in English or Bangla. The answer is built only from that match's data (score, goals, cards, substitutions, line-ups, venue, referee, head-to-head, table positions and the model's pre-match probabilities), with the facts it used shown under it. Questions the data can't answer (possession, shots, xG) are marked "Not in this match's data". Answers are cached, so a repeated question costs no AI quota.
 - **Ask about the club**: on a club's page, ask about its history (legends, all-time top scorers, honours, memorable matches, coaches, founding, stadium) in English or Bangla. Answers (80 words at most) come only from the club's English Wikipedia article, show the sections used and the article's date, and always link to the article. Numbers that aren't in the article are never shown. Clubs only for now.
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
+- **Legends**: Lionel Messi as the GOAT and a Hall of Fame of 181 other male legends, searchable and filterable by decade, nation and position, each with a detail page. Built offline by `backend/scripts/legends_import.py` from Wikidata (CC0), Wikipedia (CC BY-SA 4.0) and freely licensed Wikimedia Commons photos; the app never calls them per request. Every text and photo is credited; see [`backend/data/legends/ATTRIBUTION.md`](backend/data/legends/ATTRIBUTION.md).
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health.
 
@@ -54,6 +55,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 12. `backend/supabase_profiles.sql`: documents the existing `profiles` table and adds bio, public leaderboard name and visibility (only the backend writes it; `profiles.role` is never used for permissions)
 13. `backend/supabase_ai_answers.sql`: the `ai_answers` cache for "Ask the match" (backend only; the browser can't read or write it)
 14. `backend/supabase_club_ai.sql`: "Ask about the club": verified Wikipedia page per club (`club_wiki_pages`) and the answer cache (`club_ai_answers`), both backend only
+15. `backend/supabase_legends.sql`: the Legends page (`legends`, `legend_clubs`, `legend_national_teams`, `legend_awards`, `legend_media`, `legend_sources`): everyone can read, only the service role writes. Then fill them from the committed files with `cd backend && venv/bin/python -m scripts.legends_seed` (or `--sql legends.sql` to get SQL for psql). To refresh the data itself, run `venv/bin/python -m scripts.legends_import` first (offline job, about 20 minutes; it skips players whose Wikidata item and Wikipedia article haven't changed).
 
 ### 3. Backend
 
@@ -193,7 +195,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts and the demo seed functions. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions and the legends tables (filters, search, pagination, read-only access), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh

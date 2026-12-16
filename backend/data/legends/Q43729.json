@@ -1,0 +1,278 @@
+{
+ "qid": "Q43729",
+ "goat": false,
+ "name": "Andrés Iniesta",
+ "full_name": "Andrés Iniesta Luján",
+ "nicknames": [],
+ "birth": {
+  "date": "1984-05-11",
+  "year": 1984,
+  "place": "Fuentealbilla"
+ },
+ "death": null,
+ "citizenship": [
+  "Spain"
+ ],
+ "height_cm": 171,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Spain",
+ "nation_code": "es",
+ "continent": "Europe",
+ "career": {
+  "first": 2002,
+  "last": 2024,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q10467",
+   "name": "FC Barcelona Atlètic",
+   "start": 2001,
+   "end": 2003,
+   "apps": 54,
+   "goals": 5,
+   "first_team": false
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 2002,
+   "end": 2018,
+   "apps": 442,
+   "goals": 35,
+   "first_team": true
+  },
+  {
+   "qid": "Q844271",
+   "name": "Vissel Kobe",
+   "start": 2018,
+   "end": 2023,
+   "apps": 114,
+   "goals": 21,
+   "first_team": true
+  },
+  {
+   "qid": "Q1191998",
+   "name": "Emirates Club",
+   "start": 2023,
+   "end": 2024,
+   "apps": 20,
+   "goals": 5,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q42267",
+   "name": "Spain",
+   "start": 2006,
+   "end": 2018,
+   "apps": 131,
+   "goals": 13,
+   "senior": true
+  },
+  {
+   "qid": "Q6124177",
+   "name": "Spain national under-15 association football team",
+   "start": 2000,
+   "end": 2000,
+   "apps": 2,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q3873503",
+   "name": "Spain national under-16 association football team",
+   "start": 2000,
+   "end": 2001,
+   "apps": 7,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q2310295",
+   "name": "Spain national under-17 association football team",
+   "start": 2001,
+   "end": 2001,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q2713491",
+   "name": "Spain national under-19 football team",
+   "start": 2001,
+   "end": 2002,
+   "apps": 7,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q2356290",
+   "name": "Spain national under-20 football team",
+   "start": 2003,
+   "end": 2003,
+   "apps": 7,
+   "goals": 3,
+   "senior": false
+  },
+  {
+   "qid": "Q1129595",
+   "name": "Spain national under-21 association football team",
+   "start": 2003,
+   "end": 2006,
+   "apps": 18,
+   "goals": 6,
+   "senior": false
+  },
+  {
+   "qid": "Q17228",
+   "name": "Catalonia",
+   "start": 2004,
+   "end": 2004,
+   "apps": 1,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q30860334",
+   "name": "Gold Medal of the Royal Order of Sports Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q43729#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Andr%C3%A9s_Iniesta#Honours",
+ "bio": {
+  "en": {
+   "text": "Andrés Iniesta Luján is a Spanish professional football manager and former player who is currently the manager of UAE First Division League club Gulf United. Widely regarded as one of the greatest midfielders of all time, he was lauded for his balance, ball control and agility in close spaces, combined with his skill, composure, and flair on the ball. In addition, he is also one of a select number of players who have amassed over 1,000 career appearances.",
+   "url": "https://en.wikipedia.org/wiki/Andr%C3%A9s_Iniesta",
+   "title": "Andrés Iniesta",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "আন্দ্রেস ইনিয়েস্তা লুহান একজন স্পেনীয় ফুটবলার, যিনি সেন্ট্রাল মিডফিল্ডার হিসেবে সংযুক্ত আরব আমিরাতের ক্লাব এমিরেটস এর হয়ে খেলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%86%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A7%8D%E0%A6%B0%E0%A7%87%E0%A6%B8_%E0%A6%87%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A6%BE",
+   "title": "আন্দ্রেস ইনিয়েস্তা",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Andrés Iniesta Argentina v Spain 19 July 2026-034 (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Andr%C3%A9s_Iniesta_Argentina_v_Spain_19_July_2026-034_%28cropped%29.jpg/960px-Andr%C3%A9s_Iniesta_Argentina_v_Spain_19_July_2026-034_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 811,
+  "author": "Bryan Berlin",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Andr%C3%A9s_Iniesta_Argentina_v_Spain_19_July_2026-034_(cropped).jpg",
+  "caption": "Andrés Iniesta during Argentina vs Spain at the 2026 FIFA World Cup Final",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:FC Barcelona vs CD Numancia 2009-01-24 (3233655125).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/FC_Barcelona_vs_CD_Numancia_2009-01-24_%283233655125%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1179,
+   "author": "Sebastian",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Barcelona_vs_CD_Numancia_2009-01-24_(3233655125).jpg",
+   "caption": "FC Barcelona - Numancia 4:1, Leo Messi",
+   "restrictions": []
+  },
+  {
+   "file": "File:Spain - Chile - 10-09-2013 - Geneva - Gary Medel and Andres Iniesta.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Spain_-_Chile_-_10-09-2013_-_Geneva_-_Gary_Medel_and_Andres_Iniesta.jpg/960px-Spain_-_Chile_-_10-09-2013_-_Geneva_-_Gary_Medel_and_Andres_Iniesta.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 530,
+   "author": "Clément Bucco-Lechat",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Spain_-_Chile_-_10-09-2013_-_Geneva_-_Gary_Medel_and_Andres_Iniesta.jpg",
+   "caption": "Spain - Chile - 10-09-2013 - Geneva - Gary Medel and Andres Iniesta",
+   "restrictions": []
+  },
+  {
+   "file": "File:Spain - Chile - 10-09-2013 - Geneva - Andres Iniesta 4.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Spain_-_Chile_-_10-09-2013_-_Geneva_-_Andres_Iniesta_4.jpg/960px-Spain_-_Chile_-_10-09-2013_-_Geneva_-_Andres_Iniesta_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1208,
+   "author": "Clément Bucco-Lechat",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Spain_-_Chile_-_10-09-2013_-_Geneva_-_Andres_Iniesta_4.jpg",
+   "caption": "Spain - Chile - 10-09-2013 - Geneva - Andres Iniesta",
+   "restrictions": []
+  },
+  {
+   "file": "File:Spain - Chile - 10-09-2013 - Geneva - Gary Medel and Andres Iniesta 2.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Spain_-_Chile_-_10-09-2013_-_Geneva_-_Gary_Medel_and_Andres_Iniesta_2.jpg/960px-Spain_-_Chile_-_10-09-2013_-_Geneva_-_Gary_Medel_and_Andres_Iniesta_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 530,
+   "author": "Clément Bucco-Lechat",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Spain_-_Chile_-_10-09-2013_-_Geneva_-_Gary_Medel_and_Andres_Iniesta_2.jpg",
+   "caption": "Spain - Chile - 10-09-2013 - Geneva - Gary Medel and Andres Iniesta",
+   "restrictions": []
+  },
+  {
+   "file": "File:BARCELONA s.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/BARCELONA_s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 529,
+   "author": "Xelilov Murad",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:BARCELONA_s.jpg",
+   "caption": "mən barcelona tərəfdaşıyam",
+   "restrictions": []
+  },
+  {
+   "file": "File:Spain - Chile - 10-09-2013 - Geneva - Eduardo Vargas and Andres Iniesta.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Spain_-_Chile_-_10-09-2013_-_Geneva_-_Eduardo_Vargas_and_Andres_Iniesta.jpg/960px-Spain_-_Chile_-_10-09-2013_-_Geneva_-_Eduardo_Vargas_and_Andres_Iniesta.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 530,
+   "author": "Clément Bucco-Lechat",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Spain_-_Chile_-_10-09-2013_-_Geneva_-_Eduardo_Vargas_and_Andres_Iniesta.jpg",
+   "caption": "Spain - Chile - 10-09-2013 - Geneva - Eduardo Vargas and Andres Iniesta",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q43729",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Andr%C3%A9s_Iniesta",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2583344462,
+  "enwiki": 1388952407
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:20:31+00:00",
+ "media_checked": "2026-12-17"
+}

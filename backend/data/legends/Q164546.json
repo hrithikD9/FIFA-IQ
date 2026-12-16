@@ -1,0 +1,315 @@
+{
+ "qid": "Q164546",
+ "goat": false,
+ "name": "Alfredo Di Stéfano",
+ "full_name": "Alfredo Stéfano Di Stéfano Laulhé",
+ "nicknames": [],
+ "birth": {
+  "date": "1926-07-04",
+  "year": 1926,
+  "place": "Buenos Aires"
+ },
+ "death": {
+  "date": "2014-07-07",
+  "year": 2014,
+  "place": "Madrid"
+ },
+ "citizenship": [
+  "Argentina",
+  "Spain",
+  "Colombia"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Spain",
+ "nation_code": "es",
+ "continent": "Europe",
+ "career": {
+  "first": 1945,
+  "last": 1966,
+  "present": false
+ },
+ "decades": [
+  1940,
+  1950,
+  1960
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q15799",
+   "name": "Club Atlético River Plate",
+   "start": 1945,
+   "end": 1946,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q327172",
+   "name": "Club Atlético Huracán",
+   "start": 1946,
+   "end": 1946,
+   "apps": 25,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q15799",
+   "name": "Club Atlético River Plate",
+   "start": 1946,
+   "end": 1949,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q391984",
+   "name": "Millonarios",
+   "start": 1949,
+   "end": 1953,
+   "apps": 102,
+   "goals": 90,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 1953,
+   "end": 1964,
+   "apps": 282,
+   "goals": 216,
+   "first_team": true
+  },
+  {
+   "qid": "Q8780",
+   "name": "RCD Espanyol de Barcelona",
+   "start": 1964,
+   "end": 1966,
+   "apps": 47,
+   "goals": 11,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q79800",
+   "name": "Argentina",
+   "start": 1947,
+   "end": 1947,
+   "apps": 6,
+   "goals": 6,
+   "senior": true
+  },
+  {
+   "qid": "Q212564",
+   "name": "Colombia",
+   "start": 1949,
+   "end": 1952,
+   "apps": 4,
+   "goals": 0,
+   "senior": true
+  },
+  {
+   "qid": "Q42267",
+   "name": "Spain",
+   "start": 1957,
+   "end": 1961,
+   "apps": 31,
+   "goals": 23,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1954,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1956,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1957,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1957,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1958,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1959,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1959,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q5770886",
+   "name": "Illustrious Citizen of Buenos Aires",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q15910413",
+   "name": "UEFA President's Award",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q30278709",
+   "name": "Knight Grand Cross of the Order of Sports Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q164546#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Alfredo_Di_St%C3%A9fano#Honours",
+ "bio": {
+  "en": {
+   "text": "Alfredo Stéfano Di Stéfano Laulhé was an Argentine and Spanish professional footballer and manager who played as a forward. Nicknamed \"Saeta Rubia\", he played in all five of Madrid's European Cup victories during the 1950s and 1960s. He played international football for Argentina and Colombia before becoming a naturalised citizen of Spain and playing for its national team. He is widely regarded as one of the greatest footballers of all time and the greatest Real Madrid player ever. He is currently the only player to win the Super Ballon d'Or.",
+   "url": "https://en.wikipedia.org/wiki/Alfredo_Di_St%C3%A9fano",
+   "title": "Alfredo Di Stéfano",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "আলফ্রেদো দি স্তেফানো একজন প্রাক্তন আর্জেন্টিনীয়-স্পেনীয় ফুটবলার এবং কোচ। তাকে সর্বকালের অন্যতম সেরা ফুটবলার গণ্য করা হয়। তবে আর্জেন্টিনীয় হলেও তার মূল পরিচিতি স্পেনের ক্লাব রিয়াল মাদ্রিদের খেলোয়াড় হিসেবে।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%86%E0%A6%B2%E0%A6%AB%E0%A7%8D%E0%A6%B0%E0%A7%87%E0%A6%A6%E0%A7%8B_%E0%A6%A6%E0%A6%BF_%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A7%87%E0%A6%AB%E0%A6%BE%E0%A6%A8%E0%A7%8B",
+   "title": "আলফ্রেদো দি স্তেফানো",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Di stefano argentina (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Di_stefano_argentina_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 834,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Di_stefano_argentina_(cropped).jpg",
+  "caption": "Alfredo Di Stéfano with the Argentina national team.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Gimnasia lp v river 1948.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Gimnasia_lp_v_river_1948.jpg/960px-Gimnasia_lp_v_river_1948.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 563,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Gimnasia_lp_v_river_1948.jpg",
+   "caption": "A match between Argentine football teams River Plate and Gimnasia y Esgrima LP (dark jerseys). In foreground, Alfredo Di Stéfano; behind (left), José Manuel Moreno.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Alfredo Di Stéfano with Spain Team in Rome, 1959.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Alfredo_Di_St%C3%A9fano_with_Spain_Team_in_Rome%2C_1959.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1181,
+   "author": "Cordon Press",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Alfredo_Di_St%C3%A9fano_with_Spain_Team_in_Rome,_1959.jpg",
+   "caption": "Rome (Italy), Olympic Stadium, February 28, 1959. Argentine-born footballer Alfredo Di Stéfano, Spanish naturalized, leave the pitch during the friendly game between Italy and Spain (1-1).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Amsterdam tegen Real Madrid 1-4 in het Olympisch Stadion te Amsterdam, Bestanddeelnr 910-4817.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Amsterdam_tegen_Real_Madrid_1-4_in_het_Olympisch_Stadion_te_Amsterdam%2C_Bestanddeelnr_910-4817.jpg/960px-Amsterdam_tegen_Real_Madrid_1-4_in_het_Olympisch_Stadion_te_Amsterdam%2C_Bestanddeelnr_910-4817.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 657,
+   "author": "Wim van Rossem for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Amsterdam_tegen_Real_Madrid_1-4_in_het_Olympisch_Stadion_te_Amsterdam,_Bestanddeelnr_910-4817.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Amsterdam tegen Real Madrid 1-4 in het Olympisch Stadion te Amsterdam Datum : 30 juni 1959 Fotograaf : Rossem, Wim van / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.04 Bestanddeelnummer : 910-4817",
+   "restrictions": []
+  },
+  {
+   "file": "File:Di Stéfano Huracán.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Di_St%C3%A9fano_Hurac%C3%A1n.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1050,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Di_St%C3%A9fano_Hurac%C3%A1n.jpg",
+   "caption": "Di Stéfano en Huracán",
+   "restrictions": []
+  },
+  {
+   "file": "File:Di stefano argentina.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Di_stefano_argentina.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1174,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Di_stefano_argentina.jpg",
+   "caption": "Alfredo Di Stéfano with the Argentina national team.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Amsterdam tegen Real Madrid 1-4 in het Olympisch Stadion te Amsterdam, vlnr, Gento, Leo Horn , Di Stefano en Wilkes; Bestanddeelnr 910-4823.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Amsterdam_tegen_Real_Madrid_1-4_in_het_Olympisch_Stadion_te_Amsterdam%2C_vlnr%2C_Gento%2C_Leo_Horn_%2C_Di_Stefano_en_Wilkes%3B_Bestanddeelnr_910-4823.jpg/960px-Amsterdam_tegen_Real_Madrid_1-4_in_het_Olympisch_Stadion_te_Amsterdam%2C_vlnr%2C_Gento%2C_Leo_Horn_%2C_Di_Stefano_en_Wilkes%3B_Bestanddeelnr_910-4823.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 609,
+   "author": "Wim van Rossem for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Amsterdam_tegen_Real_Madrid_1-4_in_het_Olympisch_Stadion_te_Amsterdam,_vlnr,_Gento,_Leo_Horn_,_Di_Stefano_en_Wilkes;_Bestanddeelnr_910-4823.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Amsterdam tegen Real Madrid 1-4 in het Olympisch Stadion te Amsterdam, v.l.n.r. Gento, Leo Horn , Di Stefano en Wilkes Datum : 30 juni 1959 Fotograaf : Rossem, Wim van / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.04 Bestanddeelnummer : 910-4823",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q164546",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Alfredo_Di_St%C3%A9fano",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582559756,
+  "enwiki": 1390453299
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:15:31+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,197 @@
+{
+ "qid": "Q312164",
+ "goat": false,
+ "name": "José Nasazzi",
+ "full_name": "José Nasazzi Yarza",
+ "nicknames": [],
+ "birth": {
+  "date": "1901-05-24",
+  "year": 1901,
+  "place": "Montevideo"
+ },
+ "death": {
+  "date": "1968-06-17",
+  "year": 1968,
+  "place": "Montevideo"
+ },
+ "citizenship": [
+  "Uruguay"
+ ],
+ "height_cm": 182,
+ "positions": [
+  "centre-back",
+  "full-back"
+ ],
+ "position_group": "Defender",
+ "nation": "Uruguay",
+ "nation_code": "uy",
+ "continent": "South America",
+ "career": {
+  "first": 1918,
+  "last": 1937,
+  "present": false
+ },
+ "decades": [
+  1910,
+  1920,
+  1930
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q645684",
+   "name": "C.A. Bella Vista",
+   "start": 1922,
+   "end": 1932,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q499616",
+   "name": "Club Nacional de Football",
+   "start": 1925,
+   "end": 1925,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q499616",
+   "name": "Club Nacional de Football",
+   "start": 1933,
+   "end": 1937,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q134916",
+   "name": "Uruguay",
+   "start": 1923,
+   "end": 1937,
+   "apps": 41,
+   "goals": 0,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Jos%C3%A9_Nasazzi#Honours",
+ "bio": {
+  "en": {
+   "text": "José Nasazzi Yarza was a Uruguayan footballer who played as a right-back or centre-back. He captained his country when they won the inaugural FIFA World Cup in 1930.",
+   "url": "https://en.wikipedia.org/wiki/Jos%C3%A9_Nasazzi",
+   "title": "José Nasazzi",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:JoseNasazzi1926.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/JoseNasazzi1926.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 768,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:JoseNasazzi1926.JPG",
+  "caption": "Former football player José Nasazzi, posing with the Uruguay national team at them 1926 South American championship.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Uruguay en el Sudamericano 1923, Estadio, 1945-01-12 (87).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Uruguay_en_el_Sudamericano_1923%2C_Estadio%2C_1945-01-12_%2887%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 586,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Uruguay_en_el_Sudamericano_1923,_Estadio,_1945-01-12_(87).jpg",
+   "caption": "Uruguay en 1923. Nasazzi, Andrade, Casella, Vidal, Uriarte, Ghierra ; Pérez, Scarone, Petrone, Cea, Somma.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Final football Argentina vs Uruguay Olympics 1928.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Final_football_Argentina_vs_Uruguay_Olympics_1928.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 542,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Final_football_Argentina_vs_Uruguay_Olympics_1928.jpg",
+   "caption": "Captains José Nasazzi (Uruguay) and Luis Monti (Argentina), referee J. Mutters (the Netherlands) and linesmen before the final of the final of the Olympic football tournament in 1928.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Argentina uruguay nasazzi aguanta.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Argentina_uruguay_nasazzi_aguanta.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 941,
+   "author": "Alberto Palazzo (a) Garabito",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Argentina_uruguay_nasazzi_aguanta.jpg",
+   "caption": "José Nasazzi covering goalkeeper Andrés Mazali before Roberto Cherro reaches the ball.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Uruguay en el Mundial 1930, Los Sports, 1930-08-08 (387).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Uruguay_en_el_Mundial_1930%2C_Los_Sports%2C_1930-08-08_%28387%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 517,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Uruguay_en_el_Mundial_1930,_Los_Sports,_1930-08-08_(387).jpg",
+   "caption": "Selección de Uruguay en 1930. Arriba: Álvaro Gestido, José Nasazzi, Enrique Ballestrero, Ernesto Mascheroni, José Leandro Andrade y Lorenzo Fernández. Abajo: Pablo Dorado, Héctor Scarone, Héctor Castro, José Pedro Cea e Victoriano Santos Iriarte.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Uruguay en el Sudamericano 1926, Los Sports, 1926-11-05 (191) 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Uruguay_en_el_Sudamericano_1926%2C_Los_Sports%2C_1926-11-05_%28191%29_02.jpg/960px-Uruguay_en_el_Sudamericano_1926%2C_Los_Sports%2C_1926-11-05_%28191%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 552,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Uruguay_en_el_Sudamericano_1926,_Los_Sports,_1926-11-05_(191)_02.jpg",
+   "caption": "Uruguay national football line-up of 1926. Back row, l. to r.: Scarone, Fígoli (coach), Fernández, Andrade, Urdinarán, Batignani, Vanzzino; Front row, l. to r.: Nasazzi, Recoba, Borjas, Castro, Saldombide.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Uruguay1928 olympic.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Uruguay1928_olympic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 562,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Uruguay1928_olympic.jpg",
+   "caption": "The Uruguay national football team that won the Olympic tournament in 1928. Fltr (standing): Píriz, Arremón, Arispe, Gestido, Mazali, Andrade; (bended): Nassazi, Scarone, Borjas, Cea, Figueroa.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q312164",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jos%C3%A9_Nasazzi",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2572066932,
+  "enwiki": 1381397427
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:28:35+00:00",
+ "media_checked": "2026-12-17"
+}

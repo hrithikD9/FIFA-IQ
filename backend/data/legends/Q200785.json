@@ -1,0 +1,270 @@
+{
+ "qid": "Q200785",
+ "goat": false,
+ "name": "Tim Howard",
+ "full_name": "Timothy Matthew Howard",
+ "nicknames": [],
+ "birth": {
+  "date": "1979-03-06",
+  "year": 1979,
+  "place": "North Brunswick"
+ },
+ "death": null,
+ "citizenship": [
+  "United States",
+  "Hungary"
+ ],
+ "height_cm": 191,
+ "positions": [
+  "goalkeeper"
+ ],
+ "position_group": "Goalkeeper",
+ "nation": "United States",
+ "nation_code": "us",
+ "continent": "North America",
+ "career": {
+  "first": 1997,
+  "last": 2020,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q14884144",
+   "name": "North Jersey Imperials",
+   "start": 1997,
+   "end": 1997,
+   "apps": 16,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q946483",
+   "name": "Generation Adidas",
+   "start": 1998,
+   "end": 1998,
+   "apps": 1,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q204220",
+   "name": "Red Bull New York",
+   "start": 1998,
+   "end": 2003,
+   "apps": 88,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q18656",
+   "name": "Manchester United F.C.",
+   "start": 2003,
+   "end": 2007,
+   "apps": 45,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q5794",
+   "name": "Everton F.C.",
+   "start": 2006,
+   "end": 2007,
+   "apps": 25,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q5794",
+   "name": "Everton F.C.",
+   "start": 2007,
+   "end": 2016,
+   "apps": 329,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q642408",
+   "name": "Colorado Rapids",
+   "start": 2016,
+   "end": 2019,
+   "apps": 100,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q58236450",
+   "name": "Memphis 901 FC",
+   "start": 2020,
+   "end": 2020,
+   "apps": 6,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q164134",
+   "name": "United States",
+   "start": 2002,
+   "end": 2017,
+   "apps": 121,
+   "goals": 0,
+   "senior": true
+  },
+  {
+   "qid": "Q287804",
+   "name": "United States men's national under-20 association football team",
+   "start": 1999,
+   "end": 1999,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q3590572",
+   "name": "United States men's national under-23 association football team",
+   "start": 1999,
+   "end": 1999,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q783180",
+   "name": "MLS Goalkeeper of the Year Award",
+   "year": 2001,
+   "source": "https://www.wikidata.org/wiki/Q200785#P166"
+  },
+  {
+   "qid": "Q14705795",
+   "name": "New Jersey Hall of Fame",
+   "year": 2024,
+   "source": "https://www.wikidata.org/wiki/Q200785#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Tim_Howard#Honors",
+ "bio": {
+  "en": {
+   "text": "Timothy Matthew Howard is an American former professional soccer player who played as a goalkeeper. Nicknamed the \"Secretary of Defense\", Howard is regarded as one of the greatest American players of all time, and as one of the greatest goalkeepers from the CONCACAF region.",
+   "url": "https://en.wikipedia.org/wiki/Tim_Howard",
+   "title": "Tim Howard",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Tim Howard 2023.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Tim_Howard_2023.jpg/960px-Tim_Howard_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 813,
+  "author": "UKinUSA",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tim_Howard_2023.jpg",
+  "caption": "In concurrence with the 2023 EPL Summer Series in the States, NJ Gov. Murphy celebrates the opening of a new mini-pitch at an elementary school in Kearny, NJ.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Vancouver v Colorado (19) (36608259643).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Vancouver_v_Colorado_%2819%29_%2836608259643%29.jpg/960px-Vancouver_v_Colorado_%2819%29_%2836608259643%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Daniel from Cros, United Kingdom",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vancouver_v_Colorado_(19)_(36608259643).jpg",
+   "caption": "Vancouver v Colorado (19)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Tim Howard Portland Timbers vs Colorado Rapids 2016-10-16 (30080607450).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Tim_Howard_Portland_Timbers_vs_Colorado_Rapids_2016-10-16_%2830080607450%29.jpg/960px-Tim_Howard_Portland_Timbers_vs_Colorado_Rapids_2016-10-16_%2830080607450%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Ray Terrill",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tim_Howard_Portland_Timbers_vs_Colorado_Rapids_2016-10-16_(30080607450).jpg",
+   "caption": "N42A0527.jpg",
+   "restrictions": []
+  },
+  {
+   "file": "File:Tim Howard Vitas Portland Timbers vs Colorado Rapids 2016-10-16 (30291548431).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Tim_Howard_Vitas_Portland_Timbers_vs_Colorado_Rapids_2016-10-16_%2830291548431%29.jpg/960px-Tim_Howard_Vitas_Portland_Timbers_vs_Colorado_Rapids_2016-10-16_%2830291548431%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Ray Terrill",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tim_Howard_Vitas_Portland_Timbers_vs_Colorado_Rapids_2016-10-16_(30291548431).jpg",
+   "caption": "N42A0536.jpg",
+   "restrictions": []
+  },
+  {
+   "file": "File:Tim Howard Portland Timbers vs Colorado Rapids 2016-10-16 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Tim_Howard_Portland_Timbers_vs_Colorado_Rapids_2016-10-16_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1198,
+   "author": "Ray Terrill",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tim_Howard_Portland_Timbers_vs_Colorado_Rapids_2016-10-16_(cropped).jpg",
+   "caption": "Tim Howard",
+   "restrictions": []
+  },
+  {
+   "file": "File:Tim Howard Portland Timbers vs Colorado Rapids 2016-10-16.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Tim_Howard_Portland_Timbers_vs_Colorado_Rapids_2016-10-16.jpg/960px-Tim_Howard_Portland_Timbers_vs_Colorado_Rapids_2016-10-16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1092,
+   "author": "Ray Terrill",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tim_Howard_Portland_Timbers_vs_Colorado_Rapids_2016-10-16.jpg",
+   "caption": "Tim Howard",
+   "restrictions": []
+  },
+  {
+   "file": "File:Vancouver v Colorado (22) (37420050275).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Vancouver_v_Colorado_%2822%29_%2837420050275%29.jpg/960px-Vancouver_v_Colorado_%2822%29_%2837420050275%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Daniel from Cros, United Kingdom",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vancouver_v_Colorado_(22)_(37420050275).jpg",
+   "caption": "Vancouver v Colorado (22)",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q200785",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tim_Howard",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2575765879,
+  "enwiki": 1389079105
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:25:06+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -36,7 +36,7 @@ jobs:
       - run: npm run test:backend
 
   database:
-    # Migrations and the SQL tests (kick-off lock, standings, admin counts, demo seed)
+    # Migrations and the SQL tests (kick-off lock, standings, admin counts, demo seed, legends)
     # on a throwaway Postgres with a stand-in for Supabase's auth schema.
     runs-on: ubuntu-latest
     services:

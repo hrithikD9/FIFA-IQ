@@ -1,0 +1,198 @@
+{
+ "qid": "Q431343",
+ "goat": false,
+ "name": "Rabah Madjer",
+ "full_name": "Rabah Mustapha Madjer",
+ "nicknames": [],
+ "birth": {
+  "date": "1958-12-15",
+  "year": 1958,
+  "place": "Algiers"
+ },
+ "death": null,
+ "citizenship": [
+  "Algeria"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Algeria",
+ "nation_code": "dz",
+ "continent": "Africa",
+ "career": {
+  "first": 1978,
+  "last": 1992,
+  "present": false
+ },
+ "decades": [
+  1970,
+  1980,
+  1990
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q660003",
+   "name": "NA Hussein Dey",
+   "start": 1974,
+   "end": 1982,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q660003",
+   "name": "NA Hussein Dey",
+   "start": 1975,
+   "end": 1983,
+   "apps": 94,
+   "goals": 58,
+   "first_team": true
+  },
+  {
+   "qid": "Q982889",
+   "name": "Racing Club de France Football",
+   "start": 1982,
+   "end": 1985,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q822021",
+   "name": "Tours FC",
+   "start": 1984,
+   "end": 1985,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q822021",
+   "name": "Tours FC",
+   "start": 1985,
+   "end": 1985,
+   "apps": 7,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q128446",
+   "name": "FC Porto",
+   "start": 1985,
+   "end": 1991,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q10333",
+   "name": "Valencia CF",
+   "start": 1988,
+   "end": 1988,
+   "apps": 14,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q10333",
+   "name": "Valencia CF",
+   "start": 1988,
+   "end": 1989,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1051203",
+   "name": "Qatar SC",
+   "start": 1991,
+   "end": 1992,
+   "apps": 9,
+   "goals": 6,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q181903",
+   "name": "Algeria",
+   "start": 1978,
+   "end": 1992,
+   "apps": 87,
+   "goals": 28,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Rabah_Madjer#Honours",
+ "bio": {
+  "en": {
+   "text": "Rabah Mustapha Madjer is an Algerian former professional footballer who played as a striker.",
+   "url": "https://en.wikipedia.org/wiki/Rabah_Madjer",
+   "title": "Rabah Madjer",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:FC Porto (in verband met wedstrijd om Super Cup tegen Ajax) speler Madjer (l) e, Bestanddeelnr 934-1340 (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/FC_Porto_%28in_verband_met_wedstrijd_om_Super_Cup_tegen_Ajax%29_speler_Madjer_%28l%29_e%2C_Bestanddeelnr_934-1340_%28cropped%29.jpg/960px-FC_Porto_%28in_verband_met_wedstrijd_om_Super_Cup_tegen_Ajax%29_speler_Madjer_%28l%29_e%2C_Bestanddeelnr_934-1340_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 861,
+  "author": "Bart Molendijk / Anefo",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:FC_Porto_(in_verband_met_wedstrijd_om_Super_Cup_tegen_Ajax)_speler_Madjer_(l)_e,_Bestanddeelnr_934-1340_(cropped).jpg",
+  "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : FC Porto (in verband met wedstrijd om Super Cup tegen Ajax); speler Madjer (l) en trainer Ivic in het hotel Datum : 23 november 1987 Trefwoorden : spelers, sport, trainers, voetbal Persoonsnaam : Fc Porto, Ivic Instellingsnaam : AJAX Fotograaf : Molendijk, Bart / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 934-1340",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:FC Porto (in verband met wedstrijd om Super Cup tegen Ajax) speler Madjer (l) e, Bestanddeelnr 934-1340.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/FC_Porto_%28in_verband_met_wedstrijd_om_Super_Cup_tegen_Ajax%29_speler_Madjer_%28l%29_e%2C_Bestanddeelnr_934-1340.jpg/960px-FC_Porto_%28in_verband_met_wedstrijd_om_Super_Cup_tegen_Ajax%29_speler_Madjer_%28l%29_e%2C_Bestanddeelnr_934-1340.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 538,
+   "author": "Bart Molendijk / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Porto_(in_verband_met_wedstrijd_om_Super_Cup_tegen_Ajax)_speler_Madjer_(l)_e,_Bestanddeelnr_934-1340.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : FC Porto (in verband met wedstrijd om Super Cup tegen Ajax); speler Madjer (l) en trainer Ivic in het hotel Datum : 23 november 1987 Trefwoorden : spelers, sport, trainers, voetbal Persoonsnaam : Fc Porto, Ivic Instellingsnaam : AJAX Fotograaf : Molendijk, Bart / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 934-1340",
+   "restrictions": []
+  },
+  {
+   "file": "File:Madjer, rabah 1986.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Madjer%2C_rabah_1986.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1182,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Madjer,_rabah_1986.jpg",
+   "caption": "Madjer, rabah 1986",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q431343",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rabah_Madjer",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2548099729,
+  "enwiki": 1382810645
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:22:57+00:00",
+ "media_checked": "2026-12-17"
+}

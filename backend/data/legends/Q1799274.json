@@ -1,0 +1,201 @@
+{
+ "qid": "Q1799274",
+ "goat": false,
+ "name": "Mohamed Aboutrika",
+ "full_name": "Mohamed Aboutrika",
+ "nicknames": [],
+ "birth": {
+  "date": "1978-11-07",
+  "year": 1978,
+  "place": "Nahya"
+ },
+ "death": null,
+ "citizenship": [
+  "Egypt"
+ ],
+ "height_cm": 183,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Egypt",
+ "nation_code": "eg",
+ "continent": "Africa",
+ "career": {
+  "first": 1997,
+  "last": 2013,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q223566",
+   "name": "Al Ahly SC",
+   "start": 2004,
+   "end": 2014,
+   "apps": 163,
+   "goals": 78,
+   "first_team": true
+  },
+  {
+   "qid": "Q1344302",
+   "name": "Baniyas SC",
+   "start": 2013,
+   "end": 2013,
+   "apps": 14,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q3049474",
+   "name": "Tersana SC",
+   "start": null,
+   "end": 2001,
+   "apps": 34,
+   "goals": 27,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q28089",
+   "name": "Egypt",
+   "start": 2001,
+   "end": 2013,
+   "apps": 100,
+   "goals": 38,
+   "senior": true
+  },
+  {
+   "qid": "Q1723220",
+   "name": "Egypt Olympic football team",
+   "start": 2012,
+   "end": 2012,
+   "apps": 4,
+   "goals": 2,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": null,
+ "bio": {
+  "en": {
+   "text": "Mohamed Mohamed Mohamed Aboutrika, known as Mohamed Aboutrika, is an Egyptian retired professional footballer who played as an attacking midfielder and a forward. He was voted first place in the African Footballer of the Year award in 2008, and was one of five nominees for the 2006 award, and one of the ten nominated for the 2013 award. He is widely regarded as one of the greatest African and Arab players of all time.",
+   "url": "https://en.wikipedia.org/wiki/Mohamed_Aboutrika",
+   "title": "Mohamed Aboutrika",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Aboutrika2011.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Aboutrika2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 888,
+  "author": "mustapha_ennaimi",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Aboutrika2011.jpg",
+  "caption": "Mohamed Aboutrika 2011",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:WAC vs Al Ahly (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/WAC_vs_Al_Ahly_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1333,
+   "author": "mustapha_ennaimi",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:WAC_vs_Al_Ahly_(cropped).jpg",
+   "caption": "Match Wydad vs Al Ahly",
+   "restrictions": []
+  },
+  {
+   "file": "File:Wydad Casablanca vs Al Ahly, CAF Champions League, September 11 2011-3 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Wydad_Casablanca_vs_Al_Ahly%2C_CAF_Champions_League%2C_September_11_2011-3_%28cropped%29.jpg/960px-Wydad_Casablanca_vs_Al_Ahly%2C_CAF_Champions_League%2C_September_11_2011-3_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 398,
+   "author": "mustapha_ennaimi",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Wydad_Casablanca_vs_Al_Ahly,_CAF_Champions_League,_September_11_2011-3_(cropped).jpg",
+   "caption": "Match WAC vs Al Ahly",
+   "restrictions": []
+  },
+  {
+   "file": "File:WAC vs Al Ahly.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/WAC_vs_Al_Ahly.jpg/960px-WAC_vs_Al_Ahly.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "mustapha_ennaimi",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:WAC_vs_Al_Ahly.jpg",
+   "caption": "Match Wydad vs Al Ahly",
+   "restrictions": []
+  },
+  {
+   "file": "File:Wydad Casablanca vs Al Ahly, CAF Champions League, September 11 2011-3.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Wydad_Casablanca_vs_Al_Ahly%2C_CAF_Champions_League%2C_September_11_2011-3.jpg/960px-Wydad_Casablanca_vs_Al_Ahly%2C_CAF_Champions_League%2C_September_11_2011-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "mustapha_ennaimi",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Wydad_Casablanca_vs_Al_Ahly,_CAF_Champions_League,_September_11_2011-3.jpg",
+   "caption": "Match WAC vs Al Ahly",
+   "restrictions": []
+  },
+  {
+   "file": "File:Al Ahly 2011.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Al_Ahly_2011.jpg/960px-Al_Ahly_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "mustapha_ennaimi",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Al_Ahly_2011.jpg",
+   "caption": "Al ahly team",
+   "restrictions": []
+  },
+  {
+   "file": "File:Rencontre entre le Wydad et Al Ahly-21.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Rencontre_entre_le_Wydad_et_Al_Ahly-21.jpg/960px-Rencontre_entre_le_Wydad_et_Al_Ahly-21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 532,
+   "author": "mustapha_ennaimi",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rencontre_entre_le_Wydad_et_Al_Ahly-21.jpg",
+   "caption": "Joueurs du Wydad et d'Al Ahly récitant la Fatiha",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q1799274",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mohamed_Aboutrika",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2581959393,
+  "enwiki": 1390376308
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:23:11+00:00",
+ "media_checked": "2026-12-17"
+}

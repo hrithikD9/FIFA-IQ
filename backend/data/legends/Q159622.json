@@ -1,0 +1,264 @@
+{
+ "qid": "Q159622",
+ "goat": false,
+ "name": "Ali Daei",
+ "full_name": "Ali Daei",
+ "nicknames": [],
+ "birth": {
+  "date": "1969-03-21",
+  "year": 1969,
+  "place": "Ardabil"
+ },
+ "death": null,
+ "citizenship": [
+  "Pahlavi Iran"
+ ],
+ "height_cm": 192,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Iran",
+ "nation_code": "ir",
+ "continent": "Asia",
+ "career": {
+  "first": 1987,
+  "last": 2007,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q4855990",
+   "name": "Bank Tejarat F.C.",
+   "start": 1990,
+   "end": 1994,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q242260",
+   "name": "Persepolis F.C.",
+   "start": 1994,
+   "end": 1996,
+   "apps": 38,
+   "goals": 28,
+   "first_team": true
+  },
+  {
+   "qid": "Q283545",
+   "name": "Al Sadd Sports Club",
+   "start": 1996,
+   "end": 1997,
+   "apps": 16,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q105844",
+   "name": "Arminia Bielefeld",
+   "start": 1997,
+   "end": 1998,
+   "apps": 25,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q15789",
+   "name": "FC Bayern Munich",
+   "start": 1998,
+   "end": 1999,
+   "apps": 23,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q102720",
+   "name": "Hertha BSC",
+   "start": 1999,
+   "end": 2002,
+   "apps": 59,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q513493",
+   "name": "Al Shabab Al Arabi Club",
+   "start": 2002,
+   "end": 2003,
+   "apps": 25,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q242260",
+   "name": "Persepolis F.C.",
+   "start": 2003,
+   "end": 2004,
+   "apps": 28,
+   "goals": 16,
+   "first_team": true
+  },
+  {
+   "qid": "Q613931",
+   "name": "Saba Qom F.C.",
+   "start": 2004,
+   "end": 2006,
+   "apps": 51,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q782983",
+   "name": "Saipa F.C.",
+   "start": 2006,
+   "end": 2007,
+   "apps": 26,
+   "goals": 10,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q184602",
+   "name": "Iran",
+   "start": 1993,
+   "end": 2006,
+   "apps": 149,
+   "goals": 109,
+   "senior": true
+  },
+  {
+   "qid": "Q3277524",
+   "name": "Iran national under-23 football team",
+   "start": 2002,
+   "end": 2002,
+   "apps": 3,
+   "goals": 3,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Ali_Daei#Honours",
+ "bio": {
+  "en": {
+   "text": "Ali Daei is an Iranian former professional footballer and manager who played as a striker. He was the captain of the Iranian national team between 2000 and 2006 and played in the Bundesliga for Arminia Bielefeld, Bayern Munich and Hertha Berlin. He is regarded as the greatest Iranian footballer of all time as well as one of the greatest footballers from Asia. Daei was the all-time Asian men's top goal scorer in international football (108).",
+   "url": "https://en.wikipedia.org/wiki/Ali_Daei",
+   "title": "Ali Daei",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:علی دایی.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/%D8%B9%D9%84%DB%8C_%D8%AF%D8%A7%DB%8C%DB%8C.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 1147,
+  "author": "Enthekhabat-e Azad",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:%D8%B9%D9%84%DB%8C_%D8%AF%D8%A7%DB%8C%DB%8C.jpg",
+  "caption": "علی دایی",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:2006 FIFA World Cup Qualifier Second Round, Iran 7–0 Laos (14).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/2006_FIFA_World_Cup_Qualifier_Second_Round%2C_Iran_7%E2%80%930_Laos_%2814%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Sajjad Safari",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2006_FIFA_World_Cup_Qualifier_Second_Round,_Iran_7%E2%80%930_Laos_(14).jpg",
+   "caption": "تصاویر خبرگزاری مهر از بازی ایران و لائوس در انتخابی جام جهانی ۲۰۰۶",
+   "restrictions": []
+  },
+  {
+   "file": "File:2006 FIFA World Cup Qualifier Second Round, Iran 7–0 Laos (06).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/2006_FIFA_World_Cup_Qualifier_Second_Round%2C_Iran_7%E2%80%930_Laos_%2806%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Mahdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2006_FIFA_World_Cup_Qualifier_Second_Round,_Iran_7%E2%80%930_Laos_(06).jpg",
+   "caption": "تصاویر خبرگزاری مهر از بازی ایران و لائوس در انتخابی جام جهانی ۲۰۰۶",
+   "restrictions": []
+  },
+  {
+   "file": "File:2007 AFC Asian Cup qualification, Iran 4-0 Chinese Taipei (03).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/2007_AFC_Asian_Cup_qualification%2C_Iran_4-0_Chinese_Taipei_%2803%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1230,
+   "author": "Mahdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2007_AFC_Asian_Cup_qualification,_Iran_4-0_Chinese_Taipei_(03).jpg",
+   "caption": "بازی تیم ملی فوتبال ایران با تایوان، ۳ اسفند ۱۳۸۴",
+   "restrictions": []
+  },
+  {
+   "file": "File:2006 FIFA World Cup Qualifier Third Round, Iran 1–0 North Korea (18).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/2006_FIFA_World_Cup_Qualifier_Third_Round%2C_Iran_1%E2%80%930_North_Korea_%2818%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Mehdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2006_FIFA_World_Cup_Qualifier_Third_Round,_Iran_1%E2%80%930_North_Korea_(18).jpg",
+   "caption": "عکس خبرگزاری مهر از بازی تیم ملی فوتبال ایران و کره شمالی در چارچوب بازی‌های انتخابی جام جهانی ۲۰۰۶. ورزشگاه آزادی تهران، جمعه، ۱۳ خرداد ۱۳۸۴",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ali Daei - Gostaresh vs. Saba Qom.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Ali_Daei_-_Gostaresh_vs._Saba_Qom.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1203,
+   "author": "Masoud Fardi Anvar",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ali_Daei_-_Gostaresh_vs._Saba_Qom.jpg",
+   "caption": "Ali Daei coaching Saba in match against Gostaresh",
+   "restrictions": []
+  },
+  {
+   "file": "File:2005 Hazfi Cup Final, Aboomoslem 1-1 Saba Battery (19).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/2005_Hazfi_Cup_Final%2C_Aboomoslem_1-1_Saba_Battery_%2819%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Mahdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2005_Hazfi_Cup_Final,_Aboomoslem_1-1_Saba_Battery_(19).jpg",
+   "caption": "بازی نهایی جام حذفی فوتبال ایران میان صباباتری و ابومسلم، ورزشگاه شهید درخشان، ۲۱ تیر ۱۳۸۴",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q159622",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ali_Daei",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2576984812,
+  "enwiki": 1391425931
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:24:13+00:00",
+ "media_checked": "2026-12-17"
+}

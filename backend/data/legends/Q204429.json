@@ -1,0 +1,246 @@
+{
+ "qid": "Q204429",
+ "goat": false,
+ "name": "Harry Kewell",
+ "full_name": "Harry Kewell",
+ "nicknames": [],
+ "birth": {
+  "date": "1978-09-22",
+  "year": 1978,
+  "place": "Sydney"
+ },
+ "death": null,
+ "citizenship": [
+  "Australia"
+ ],
+ "height_cm": 180,
+ "positions": [
+  "midfielder",
+  "forward",
+  "wing half"
+ ],
+ "position_group": "Forward",
+ "nation": "Australia",
+ "nation_code": "au",
+ "continent": "Oceania",
+ "career": {
+  "first": 1996,
+  "last": 2014,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1128631",
+   "name": "Leeds United F.C.",
+   "start": 1996,
+   "end": 2003,
+   "apps": 181,
+   "goals": 45,
+   "first_team": true
+  },
+  {
+   "qid": "Q1130849",
+   "name": "Liverpool F.C.",
+   "start": 2003,
+   "end": 2008,
+   "apps": 93,
+   "goals": 12,
+   "first_team": true
+  },
+  {
+   "qid": "Q495299",
+   "name": "Galatasaray S.K.",
+   "start": 2008,
+   "end": 2011,
+   "apps": 63,
+   "goals": 22,
+   "first_team": true
+  },
+  {
+   "qid": "Q316789",
+   "name": "Melbourne Victory FC",
+   "start": 2011,
+   "end": 2012,
+   "apps": 25,
+   "goals": 8,
+   "first_team": true
+  },
+  {
+   "qid": "Q428211",
+   "name": "Al-Gharafa SC",
+   "start": 2013,
+   "end": 2013,
+   "apps": 3,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q748725",
+   "name": "Melbourne City FC",
+   "start": 2013,
+   "end": 2014,
+   "apps": 16,
+   "goals": 2,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q268208",
+   "name": "Australia",
+   "start": 1996,
+   "end": 2012,
+   "apps": 56,
+   "goals": 17,
+   "senior": true
+  },
+  {
+   "qid": "Q3589754",
+   "name": "Australia national under-17 association football team",
+   "start": 1994,
+   "end": 1995,
+   "apps": 10,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q3873546",
+   "name": "Australia men's national under-20 soccer team",
+   "start": 1997,
+   "end": 1997,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q141982419",
+   "name": "Athlete Member of the Sport Australia Hall of Fame",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q204429#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Harry_Kewell#Honours",
+ "bio": {
+  "en": {
+   "text": "Harry Kewell is an Australian football manager and former professional player who is currently the head coach of V.League 1 club Hanoi FC.",
+   "url": "https://en.wikipedia.org/wiki/Harry_Kewell",
+   "title": "Harry Kewell",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:HarryKewell.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/HarryKewell.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 755,
+  "author": "Kevin Airs",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:HarryKewell.jpg",
+  "caption": "Media conference",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Galatasaray-Harry Kewell.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Galatasaray-Harry_Kewell.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "Qwl",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Galatasaray-Harry_Kewell.JPG",
+   "caption": "Galatasaray-Tobol European Cup 23.07.2009",
+   "restrictions": []
+  },
+  {
+   "file": "File:Harry Kewell Melbounre Victory introduction.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Harry_Kewell_Melbounre_Victory_introduction.jpg/960px-Harry_Kewell_Melbounre_Victory_introduction.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Liam Getreu",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Harry_Kewell_Melbounre_Victory_introduction.jpg",
+   "caption": "Harry Kewell is introduced as a new signing for the Melbourne Victory.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Galatasaray-Harry Kewell2.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Galatasaray-Harry_Kewell2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "Qwl",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Galatasaray-Harry_Kewell2.JPG",
+   "caption": "Galatasaray-Tobol European Cup 23.07.2009",
+   "restrictions": []
+  },
+  {
+   "file": "File:BeIN Sports sunucu ve eski futbolcular (Fenerbahçe-Galatasaray derbi maç öncesi - 2021-22 Süper Lig Sezonu).png",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/BeIN_Sports_sunucu_ve_eski_futbolcular_%28Fenerbah%C3%A7e-Galatasaray_derbi_ma%C3%A7_%C3%B6ncesi_-_2021-22_S%C3%BCper_Lig_Sezonu%29.png/960px-BeIN_Sports_sunucu_ve_eski_futbolcular_%28Fenerbah%C3%A7e-Galatasaray_derbi_ma%C3%A7_%C3%B6ncesi_-_2021-22_S%C3%BCper_Lig_Sezonu%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 450,
+   "author": "beIN SPORTS Türkiye",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:BeIN_Sports_sunucu_ve_eski_futbolcular_(Fenerbah%C3%A7e-Galatasaray_derbi_ma%C3%A7_%C3%B6ncesi_-_2021-22_S%C3%BCper_Lig_Sezonu).png",
+   "caption": "BeIN-Sports-sunucu, Harry Kewell (sol) ve Diego Lugano (sâg) – Fenerbahçe-Galatasaray derbi maç öncesi — 2021-22 Süper Lig Sezonu: „Süper derbi, beIN SPORTS'ta böyle yaşandı! #GSvFB“ beIN-Sports-Videosu, Kasım 2021.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Galatasaray kit-Kewell.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Galatasaray_kit-Kewell.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 545,
+   "author": "Dsmurat",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Galatasaray_kit-Kewell.png",
+   "caption": "Harry Kewell'ın Galatasaray'da giyeceği formanın sırt numarası",
+   "restrictions": []
+  },
+  {
+   "file": "File:GalatasaraySKFootballTeam.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/GalatasaraySKFootballTeam.JPG/960px-GalatasaraySKFootballTeam.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Qwl",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:GalatasaraySKFootballTeam.JPG",
+   "caption": "GalatasaraySK Football Team. Before Galatasaray-Fenerbahçe match. List of players: Harry Kewell (Jersey Number #19), Sabri Sarıoğlu(#55), Emre Aşık (#21), Ümit Karan (#99), Barış Özbek (#8), Morgan De Sanctis (#26), Milan Baroš (#15), Arda Turan (#66), Ayhan Akman (#18), Mehmet Topal (#14) and Hakan Balta (#22)",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q204429",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Harry_Kewell",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582981379,
+  "enwiki": 1391122077
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:24:54+00:00",
+ "media_checked": "2026-12-17"
+}

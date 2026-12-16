@@ -1,0 +1,257 @@
+{
+ "qid": "Q313940",
+ "goat": false,
+ "name": "Hong Myung-bo",
+ "full_name": null,
+ "nicknames": [],
+ "birth": {
+  "date": "1969-02-12",
+  "year": 1969,
+  "place": "Seoul"
+ },
+ "death": null,
+ "citizenship": [
+  "South Korea"
+ ],
+ "height_cm": 181,
+ "positions": [
+  "centre-back",
+  "sweeper",
+  "defender",
+  "full-back"
+ ],
+ "position_group": "Defender",
+ "nation": "South Korea",
+ "nation_code": "kr",
+ "continent": "Asia",
+ "career": {
+  "first": 1991,
+  "last": 2004,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q5295834",
+   "name": "Dongbuk High School FC",
+   "start": 1984,
+   "end": 1986,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q484536",
+   "name": "Gimcheon Sangmu FC",
+   "start": 1991,
+   "end": 1991,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q104099625",
+   "name": "Gimcheon Sangmu FC",
+   "start": 1991,
+   "end": 1992,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q169985",
+   "name": "FC Pohang Steelers",
+   "start": 1992,
+   "end": 1997,
+   "apps": 110,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q692856",
+   "name": "Shonan Bellmare",
+   "start": 1997,
+   "end": 1998,
+   "apps": 42,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q844931",
+   "name": "Kashiwa Reysol",
+   "start": 1999,
+   "end": 2001,
+   "apps": 72,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q169985",
+   "name": "FC Pohang Steelers",
+   "start": 2002,
+   "end": 2002,
+   "apps": 19,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q204357",
+   "name": "LA Galaxy",
+   "start": 2003,
+   "end": 2004,
+   "apps": 38,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q543842",
+   "name": "South Korea",
+   "start": 1990,
+   "end": 2002,
+   "apps": 136,
+   "goals": 10,
+   "senior": true
+  },
+  {
+   "qid": "Q16173724",
+   "name": "South Korea national football B team",
+   "start": 1991,
+   "end": 1991,
+   "apps": null,
+   "goals": null,
+   "senior": false
+  },
+  {
+   "qid": "Q488454",
+   "name": "South Korea national under-23 football team",
+   "start": 2000,
+   "end": 2000,
+   "apps": 1,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Hong_Myung-bo#Honours",
+ "bio": {
+  "en": {
+   "text": "Hong Myung-bo is a former South Korean football manager and former footballer who played as a sweeper. He was most recently the head coach of the South Korea national football team.",
+   "url": "https://en.wikipedia.org/wiki/Hong_Myung-bo",
+   "title": "Hong Myung-bo",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Hong Myung-Bo.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Hong_Myung-Bo.jpg/960px-Hong_Myung-Bo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 1007,
+  "author": "Republic of Korea",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hong_Myung-Bo.jpg",
+  "caption": "Hong Myung-bo .",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:2013.09.06 Korea Rep. vs Haiti (52).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/2013.09.06_Korea_Rep._vs_Haiti_%2852%29.jpg/960px-2013.09.06_Korea_Rep._vs_Haiti_%2852%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 532,
+   "author": "Manri Cheon",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2013.09.06_Korea_Rep._vs_Haiti_(52).jpg",
+   "caption": "Korea Rep. vs Haiti.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Korea Special Olympics HongMyungbo 01 (8345500968).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Korea_Special_Olympics_HongMyungbo_01_%288345500968%29.jpg/960px-Korea_Special_Olympics_HongMyungbo_01_%288345500968%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 479,
+   "author": "Korea.net / Korean Culture and Information Service (Jeon Han)",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Korea_Special_Olympics_HongMyungbo_01_(8345500968).jpg",
+   "caption": "Hong Myung Bo is named an honorary ambassador for The Special Olympics World Winter Games PyeongChang 2013 Hong Myung Bo(Left) and Chairwoman of The Special Olympics World Winter Games Organizing Committee PyeongChang 2013 Na Kyung Won National Museum of Korean Contemporary History, Gwanghwamun, Seoul 2013.01.04. Ministry of Culture, Sports and Tourism Korean Culture and Information Service Korea.net Jeon Han 2013 평창동계스페셜올림픽 세계대회 홍보대사 위촉식 홍명보(洪明甫) 전 런던올림픽 축구 국가대표 감독 홍보대사 위촉 위촉패를 전달하는 나경원 2013 평창 동계 스페셜올림픽 세계대회 조직위원회 위원장 대한민국역사박물관, 광화문 문화체육관광부 해외문화홍보원 코리아넷 전한",
+   "restrictions": []
+  },
+  {
+   "file": "File:Korea Special Olympics HongMyungbo 02 (8344443749).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Korea_Special_Olympics_HongMyungbo_02_%288344443749%29.jpg/960px-Korea_Special_Olympics_HongMyungbo_02_%288344443749%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 469,
+   "author": "Korea.net / Korean Culture and Information Service (Jeon Han)",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Korea_Special_Olympics_HongMyungbo_02_(8344443749).jpg",
+   "caption": "Hong Myung Bo is named an honorary ambassador for The Special Olympics World Winter Games PyeongChang 2013 Hong Myung Bo(Left) and Chairwoman of The Special Olympics World Winter Games Organizing Committee PyeongChang 2013 Na Kyung Won National Museum of Korean Contemporary History, Gwanghwamun, Seoul 2013.01.04. Ministry of Culture, Sports and Tourism Korean Culture and Information Service Korea.net Jeon Han 2013 평창동계스페셜올림픽 세계대회 홍보대사 위촉식 홍명보(洪明甫) 전 런던올림픽 축구 국가대표 감독 홍보대사 위촉 위촉패를 전달하는 나경원 2013 평창 동계 스페셜올림픽 세계대회 조직위원회 위원장 대한민국역사박물관, 광화문 문화체육관광부 해외문화홍보원 코리아넷 전한",
+   "restrictions": []
+  },
+  {
+   "file": "File:Korea Special Olympics HongMyungbo 03.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Korea_Special_Olympics_HongMyungbo_03.jpg/960px-Korea_Special_Olympics_HongMyungbo_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 463,
+   "author": "Republic of Korea",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Korea_Special_Olympics_HongMyungbo_03.jpg",
+   "caption": null,
+   "restrictions": []
+  },
+  {
+   "file": "File:Korea Special Olympics HongMyungbo 04 (8345501310).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Korea_Special_Olympics_HongMyungbo_04_%288345501310%29.jpg/960px-Korea_Special_Olympics_HongMyungbo_04_%288345501310%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 442,
+   "author": "Korea.net / Korean Culture and Information Service (Jeon Han)",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Korea_Special_Olympics_HongMyungbo_04_(8345501310).jpg",
+   "caption": "Hong Myung Bo is named an honorary ambassador for The Special Olympics World Winter Games PyeongChang 2013 Hong Myung Bo(Center) and Chairwoman of The Special Olympics World Winter Games Organizing Committee PyeongChang 2013 Na Kyung Won(Right) National Museum of Korean Contemporary History, Gwanghwamun, Seoul 2013.01.04. Ministry of Culture, Sports and Tourism Korean Culture and Information Service Korea.net Jeon Han 2013 평창동계스페셜올림픽 세계대회 홍보대사 위촉식 홍명보(洪明甫) 전 런던올림픽 축구 국가대표 감독 홍보대사 위촉 위촉패를 전달하는 나경원 2013 평창 동계 스페셜올림픽 세계대회 조직위원회 위원장 대한민국역사박물관, 광화문 문화체육관광부 해외문화홍보원 코리아넷 전한",
+   "restrictions": []
+  },
+  {
+   "file": "File:Korea Special Olympics HongMyungbo 05 (8344444181).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Korea_Special_Olympics_HongMyungbo_05_%288344444181%29.jpg/960px-Korea_Special_Olympics_HongMyungbo_05_%288344444181%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 438,
+   "author": "Korea.net / Korean Culture and Information Service (Jeon Han)",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Korea_Special_Olympics_HongMyungbo_05_(8344444181).jpg",
+   "caption": "Hong Myung Bo is named an honorary ambassador for The Special Olympics World Winter Games PyeongChang 2013 Hong Myung Bo(Left) and Chairwoman of The Special Olympics World Winter Games Organizing Committee PyeongChang 2013 Na Kyung Won(2nd from Right) National Museum of Korean Contemporary History, Gwanghwamun, Seoul 2013.01.04. Ministry of Culture, Sports and Tourism Korean Culture and Information Service Korea.net Jeon Han 2013 평창동계스페셜올림픽 세계대회 홍보대사 위촉식 홍명보(洪明甫) 전 런던올림픽 축구 국가대표 감독 홍보대사 위촉 대회 마스코트를 들고 기념촬영을 하는 홍명보 전 감독. 왼쪽에서 부터 홍명보 감독, 김호진 선수, 나경원 2013 평창 동계 스페셜올림픽 세계대회 조직위원회 위원장, 서포터즈 김예슬 대한민국역사박물관, 광화문 문화체육관광부 해외문화홍보원 코리아넷 전한",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q313940",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hong_Myung-bo",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2576166313,
+  "enwiki": 1389597532
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:23:44+00:00",
+ "media_checked": "2026-12-17"
+}

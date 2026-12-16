@@ -1,0 +1,129 @@
+{
+ "qid": "Q312865",
+ "goat": false,
+ "name": "Matthias Sindelar",
+ "full_name": "Matthias Sindelar",
+ "nicknames": [],
+ "birth": {
+  "date": "1903-02-10",
+  "year": 1903,
+  "place": "Kozlov"
+ },
+ "death": {
+  "date": "1939-01-23",
+  "year": 1939,
+  "place": "Vienna"
+ },
+ "citizenship": [
+  "Austria"
+ ],
+ "height_cm": 175,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Austria",
+ "nation_code": "at",
+ "continent": "Europe",
+ "career": {
+  "first": 1921,
+  "last": 1939,
+  "present": false
+ },
+ "decades": [
+  1920,
+  1930
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q131209",
+   "name": "FK Austria Wien",
+   "start": 1924,
+   "end": 1939,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q163534",
+   "name": "Austria",
+   "start": 1926,
+   "end": 1937,
+   "apps": null,
+   "goals": 26,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Matthias_Sindelar#Honours",
+ "bio": {
+  "en": {
+   "text": "Matthias Sindelar was an Austrian professional footballer. Regarded as one of the greatest Austrian players of all time, Sindelar notably played for Austria Vienna and the national side.",
+   "url": "https://en.wikipedia.org/wiki/Matthias_Sindelar",
+   "title": "Matthias Sindelar",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Sindelar-aut.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Sindelar-aut.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 981,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Sindelar-aut.jpg",
+  "caption": "Matthias Sindelar",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Ehrengrab Matthias Sindelar.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Ehrengrab_Matthias_Sindelar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 825,
+   "author": "Invisigoth67",
+   "licence": "CC BY-SA 2.5",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Ehrengrab_Matthias_Sindelar.jpg",
+   "caption": "Wiener Zentralfriedhof, Ehrengrab von Matthias Sindelar",
+   "restrictions": []
+  },
+  {
+   "file": "File:Sindelar Kozlov.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Sindelar_Kozlov.jpg/960px-Sindelar_Kozlov.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 618,
+   "author": "Jirr",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sindelar_Kozlov.jpg",
+   "caption": "Pamětní deska Matěje Šindeláře na fotbalových šatnách v Kozlově",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q312865",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Matthias_Sindelar",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2577780830,
+  "enwiki": 1390963614
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:28:43+00:00",
+ "media_checked": "2026-12-17"
+}

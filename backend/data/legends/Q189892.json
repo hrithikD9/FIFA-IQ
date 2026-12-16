@@ -1,0 +1,241 @@
+{
+ "qid": "Q189892",
+ "goat": false,
+ "name": "Gheorghe Hagi",
+ "full_name": "Gheorghe Hagi",
+ "nicknames": [],
+ "birth": {
+  "date": "1965-02-05",
+  "year": 1965,
+  "place": "Săcele"
+ },
+ "death": null,
+ "citizenship": [
+  "Romania"
+ ],
+ "height_cm": 174,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Romania",
+ "nation_code": "ro",
+ "continent": "Europe",
+ "career": {
+  "first": 1982,
+  "last": 2001,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q368104",
+   "name": "SSC Farul Constanța",
+   "start": 1982,
+   "end": 1983,
+   "apps": 68,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q842134",
+   "name": "FC Sportul Studențesc București",
+   "start": 1983,
+   "end": 1987,
+   "apps": 108,
+   "goals": 58,
+   "first_team": true
+  },
+  {
+   "qid": "Q179658",
+   "name": "FCSB",
+   "start": 1987,
+   "end": 1990,
+   "apps": 97,
+   "goals": 76,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 1990,
+   "end": 1992,
+   "apps": 64,
+   "goals": 16,
+   "first_team": true
+  },
+  {
+   "qid": "Q6651",
+   "name": "Brescia Calcio",
+   "start": 1992,
+   "end": 1994,
+   "apps": 61,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 1994,
+   "end": 1996,
+   "apps": 36,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q495299",
+   "name": "Galatasaray S.K.",
+   "start": 1996,
+   "end": 2001,
+   "apps": 132,
+   "goals": 59,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q168397",
+   "name": "Romania",
+   "start": 1983,
+   "end": 2000,
+   "apps": 125,
+   "goals": 35,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q950604",
+   "name": "Order of the Star of Romania",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q189892#P166"
+  },
+  {
+   "qid": "Q26706836",
+   "name": "Sport Merit Order",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q189892#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Gheorghe_Hagi#Honours",
+ "bio": {
+  "en": {
+   "text": "Gheorghe Hagi is a Romanian football manager and former player, who is currently the head coach of the Romania national team. Deployed as an attacking midfielder, Hagi was considered one of the best players in the world during the 1980s and 1990s. Fans of Turkish club Galatasaray, with whom Hagi ended his career, called him Comandante, while he was known as Regele to Romanian supporters. Nicknamed \"The Maradona of the Carpathians\", he was a creative advanced playmaker renowned for his dribbling, technique, vision, passing and shooting.",
+   "url": "https://en.wikipedia.org/wiki/Gheorghe_Hagi",
+   "title": "Gheorghe Hagi",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Lansarea candidaturii Gabrielei Szabo pentru Camera Deputatilor, Voluntari - 04.05 (48) (14270956179) (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Lansarea_candidaturii_Gabrielei_Szabo_pentru_Camera_Deputatilor%2C_Voluntari_-_04.05_%2848%29_%2814270956179%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 812,
+  "author": "Partidul Social Democrat from Romania",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Lansarea_candidaturii_Gabrielei_Szabo_pentru_Camera_Deputatilor,_Voluntari_-_04.05_(48)_(14270956179)_(cropped).jpg",
+  "caption": "Lansarea candidaturii Gabrielei Szabo pentru Camera Deputatilor, Voluntari - 04.05 (48)",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Generația de Aur vs Barcelona Legends (0-2) 2018 Sports Festival - meciul amintirilor. (52810805765).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852810805765%29.jpg/960px-Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852810805765%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Nuță Lucian from Cluj-Napoca, Romania",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_(0-2)_2018_Sports_Festival_-_meciul_amintirilor._(52810805765).jpg",
+   "caption": "Generația de Aur vs Barcelona Legends (0-2) 2018 | Sports Festival - meciul amintirilor.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Generația de Aur vs Barcelona Legends (0-2) 2018 Sports Festival - meciul amintirilor. (52810805490).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852810805490%29.jpg/960px-Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852810805490%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Nuță Lucian from Cluj-Napoca, Romania",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_(0-2)_2018_Sports_Festival_-_meciul_amintirilor._(52810805490).jpg",
+   "caption": "Generația de Aur vs Barcelona Legends (0-2) 2018 | Sports Festival - meciul amintirilor.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Generația de Aur vs Barcelona Legends (0-2) 2018 Sports Festival - meciul amintirilor. (52809838742).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852809838742%29.jpg/960px-Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852809838742%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Nuță Lucian from Cluj-Napoca, Romania",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_(0-2)_2018_Sports_Festival_-_meciul_amintirilor._(52809838742).jpg",
+   "caption": "Generația de Aur vs Barcelona Legends (0-2) 2018 | Sports Festival - meciul amintirilor.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Generația de Aur vs Barcelona Legends (0-2) 2018 Sports Festival - meciul amintirilor. (52810400376).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852810400376%29.jpg/960px-Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852810400376%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Nuță Lucian from Cluj-Napoca, Romania",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_(0-2)_2018_Sports_Festival_-_meciul_amintirilor._(52810400376).jpg",
+   "caption": "Generația de Aur vs Barcelona Legends (0-2) 2018 | Sports Festival - meciul amintirilor.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Generația de Aur vs Barcelona Legends (0-2) 2018 Sports Festival - meciul amintirilor. (52810597554).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852810597554%29.jpg/960px-Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852810597554%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Nuță Lucian from Cluj-Napoca, Romania",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_(0-2)_2018_Sports_Festival_-_meciul_amintirilor._(52810597554).jpg",
+   "caption": "Generația de Aur vs Barcelona Legends (0-2) 2018 | Sports Festival - meciul amintirilor.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Generația de Aur vs Barcelona Legends (0-2) 2018 Sports Festival - meciul amintirilor. (52809832307).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852809832307%29.jpg/960px-Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_%280-2%29_2018_Sports_Festival_-_meciul_amintirilor._%2852809832307%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Nuță Lucian from Cluj-Napoca, Romania",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Genera%C8%9Bia_de_Aur_vs_Barcelona_Legends_(0-2)_2018_Sports_Festival_-_meciul_amintirilor._(52809832307).jpg",
+   "caption": "Generația de Aur vs Barcelona Legends (0-2) 2018 | Sports Festival - meciul amintirilor.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q189892",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gheorghe_Hagi",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2576767037,
+  "enwiki": 1386312722
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:21:26+00:00",
+ "media_checked": "2026-12-17"
+}

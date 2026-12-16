@@ -1,0 +1,251 @@
+{
+ "qid": "Q233819",
+ "goat": false,
+ "name": "Johan Neeskens",
+ "full_name": "Johannes Jacobus Neeskens",
+ "nicknames": [],
+ "birth": {
+  "date": "1951-09-15",
+  "year": 1951,
+  "place": "Heemstede"
+ },
+ "death": {
+  "date": "2024-10-06",
+  "year": 2024,
+  "place": "Algiers"
+ },
+ "citizenship": [
+  "Kingdom of the Netherlands"
+ ],
+ "height_cm": 173,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Netherlands",
+ "nation_code": "nl",
+ "continent": "Europe",
+ "career": {
+  "first": 1968,
+  "last": 1991,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980,
+  1990
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q2039916",
+   "name": "RCH",
+   "start": 1968,
+   "end": 1970,
+   "apps": 68,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q81888",
+   "name": "AFC Ajax",
+   "start": 1970,
+   "end": 1974,
+   "apps": 124,
+   "goals": 33,
+   "first_team": true
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 1974,
+   "end": 1979,
+   "apps": 140,
+   "goals": 35,
+   "first_team": true
+  },
+  {
+   "qid": "Q646135",
+   "name": "New York Cosmos",
+   "start": 1979,
+   "end": 1984,
+   "apps": 94,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q24711",
+   "name": "FC Groningen",
+   "start": 1984,
+   "end": 1985,
+   "apps": 7,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q5471479",
+   "name": "Fort Lauderdale Sun",
+   "start": 1985,
+   "end": 1985,
+   "apps": 1,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q6364704",
+   "name": "Kansas City Comets",
+   "start": 1985,
+   "end": 1986,
+   "apps": 23,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q6502565",
+   "name": "Fort Lauderdale Strikers",
+   "start": 1986,
+   "end": 1987,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q530463",
+   "name": "Zug 94",
+   "start": 1990,
+   "end": 1991,
+   "apps": 1,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47050",
+   "name": "Netherlands",
+   "start": 1970,
+   "end": 1981,
+   "apps": 49,
+   "goals": 17,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Johan_Neeskens#Honours",
+ "bio": {
+  "en": {
+   "text": "Johannes Jacobus Neeskens was a Dutch football manager and player. A midfielder, he was an important member of the Netherlands national team that finished as runners-up in the 1974 and 1978 FIFA World Cups and is considered one of the greatest midfielders of all time. In 2004, he was named one of the 125 Greatest Living Footballers at a FIFA Awards Ceremony, while in 2017 he was included in the FourFourTwo list of the 100 all-time greatest players, at the 64th position.",
+   "url": "https://en.wikipedia.org/wiki/Johan_Neeskens",
+   "title": "Johan Neeskens",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Johan Neeskens 1974.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Johan_Neeskens_1974.jpg/960px-Johan_Neeskens_1974.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 853,
+  "author": "Mieremet, Rob / Anefo",
+  "licence": "CC BY-SA 3.0 nl",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Johan_Neeskens_1974.jpg",
+  "caption": "Johan Neeskens",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Haarlem tegen Ajax 0-4, Neeskens scoort tweede doelpunt, Bestanddeelnr 926-1553.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Haarlem_tegen_Ajax_0-4%2C_Neeskens_scoort_tweede_doelpunt%2C_Bestanddeelnr_926-1553.jpg/960px-Haarlem_tegen_Ajax_0-4%2C_Neeskens_scoort_tweede_doelpunt%2C_Bestanddeelnr_926-1553.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 530,
+   "author": "Hans Peters for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Haarlem_tegen_Ajax_0-4,_Neeskens_scoort_tweede_doelpunt,_Bestanddeelnr_926-1553.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Haarlem tegen Ajax 0-4, Neeskens scoort tweede doelpunt Datum : 14 januari 1973 Trefwoorden : sport, voetbal Fotograaf : Peters, Hans / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 926-1553",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ajax tegen Sparta 4-2 (Ajax kampioen), Ajax met bloemen na wedstrijd, Bestanddeelnr 926-3915.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Ajax_tegen_Sparta_4-2_%28Ajax_kampioen%29%2C_Ajax_met_bloemen_na_wedstrijd%2C_Bestanddeelnr_926-3915.jpg/960px-Ajax_tegen_Sparta_4-2_%28Ajax_kampioen%29%2C_Ajax_met_bloemen_na_wedstrijd%2C_Bestanddeelnr_926-3915.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 529,
+   "author": "Hans Peters for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Ajax_tegen_Sparta_4-2_(Ajax_kampioen),_Ajax_met_bloemen_na_wedstrijd,_Bestanddeelnr_926-3915.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Ajax tegen Sparta 4-2 (Ajax kampioen), Ajax met bloemen na wedstrijd Annotatie : 2e van links Bobby Haarms, dan vlnr. Gerry Mühren, Neeskens, Jaap van Praag, [Sjaak Swart], Schilcher, Krol, Hulshoff, Suurbier, ? , Blankenburg, Kovacs, Cruijff. Gehurkt vlnr. Rep, Haan, Keizer, Arnold Mühren, Stuy, ? Datum : 6 mei 1973 Locatie : Amsterdam Trefwoorden : BLOEMEN, kampioenen, sport, voetbal Instellingsnaam : AJAX, Sparta Fotograaf : Peters, Hans / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 926-3915",
+   "restrictions": []
+  },
+  {
+   "file": "File:Neeskens scoort het derde doelpunt van Ajax, Bestanddeelnr 924-5032.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Neeskens_scoort_het_derde_doelpunt_van_Ajax%2C_Bestanddeelnr_924-5032.jpg/960px-Neeskens_scoort_het_derde_doelpunt_van_Ajax%2C_Bestanddeelnr_924-5032.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 526,
+   "author": "Fotograaf Onbekend / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Neeskens_scoort_het_derde_doelpunt_van_Ajax,_Bestanddeelnr_924-5032.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : Voetbalwedstrijd halve finale Europa Cup 1, Ajax - Atletico Madrid: 3-0 Beschrijving : Neeskens scoort het derde doelpunt van Ajax Annotatie : Randnummer negatiefstrook: 26: Derde doelpunt van Neeskens Datum : 28 april 1971 Locatie : Amsterdam, Noord-Holland Trefwoorden : doelpunten, keepers, spelers, sport, voetbal Persoonsnaam : Neeskens, Johan Fotograaf : Fotograaf Onbekend / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 924-5032",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ajax tegen Go Ahead 5-1 Johan Neeskens maakt 2-0, Bestanddeelnr 924-2482.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Ajax_tegen_Go_Ahead_5-1_Johan_Neeskens_maakt_2-0%2C_Bestanddeelnr_924-2482.jpg/960px-Ajax_tegen_Go_Ahead_5-1_Johan_Neeskens_maakt_2-0%2C_Bestanddeelnr_924-2482.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 526,
+   "author": "Hans Peters for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Ajax_tegen_Go_Ahead_5-1_Johan_Neeskens_maakt_2-0,_Bestanddeelnr_924-2482.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Ajax tegen Go Ahead 5-1; Johan Neeskens maakt 2-0 Datum : 7 februari 1971 Trefwoorden : sport, voetbal Persoonsnaam : Neeskens, Johan Instellingsnaam : Go Ahead Fotograaf : Peters, Hans / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 924-2482",
+   "restrictions": []
+  },
+  {
+   "file": "File:Go Ahead Eagles tegen Ajax 3-2, Neeskens scoort 1-0, Bestanddeelnr 925-4990.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Go_Ahead_Eagles_tegen_Ajax_3-2%2C_Neeskens_scoort_1-0%2C_Bestanddeelnr_925-4990.jpg/960px-Go_Ahead_Eagles_tegen_Ajax_3-2%2C_Neeskens_scoort_1-0%2C_Bestanddeelnr_925-4990.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 528,
+   "author": "Rob Croes / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Go_Ahead_Eagles_tegen_Ajax_3-2,_Neeskens_scoort_1-0,_Bestanddeelnr_925-4990.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Go Ahead Eagles tegen Ajax 3-2, Neeskens scoort 1-0 Datum : 1 april 1972 Trefwoorden : sport, voetbal Instellingsnaam : Go Ahead Eagles Fotograaf : Croes, Rob C. / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 925-4990",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ajax tegen Groningen 3-0, Johan Neeskens (midden) in actie met achter hem Piet …, Bestanddeelnr 925-9037.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Ajax_tegen_Groningen_3-0%2C_Johan_Neeskens_%28midden%29_in_actie_met_achter_hem_Piet_%E2%80%A6%2C_Bestanddeelnr_925-9037.jpg/960px-Ajax_tegen_Groningen_3-0%2C_Johan_Neeskens_%28midden%29_in_actie_met_achter_hem_Piet_%E2%80%A6%2C_Bestanddeelnr_925-9037.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 528,
+   "author": "Joost Evers / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Ajax_tegen_Groningen_3-0,_Johan_Neeskens_(midden)_in_actie_met_achter_hem_Piet_%E2%80%A6,_Bestanddeelnr_925-9037.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Ajax tegen Groningen 3-0, Johan Neeskens (midden) in actie met achter hem Piet Fransen (Groningen) Datum : 24 september 1972 Locatie : Amsterdam, Noord-Holland Trefwoorden : sport, voetbal Persoonsnaam : Fransen, Piet, Neeskens, Johan Fotograaf : Evers, Joost / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 925-9037",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q233819",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Johan_Neeskens",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582162367,
+  "enwiki": 1386740727
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:18:14+00:00",
+ "media_checked": "2026-12-17"
+}

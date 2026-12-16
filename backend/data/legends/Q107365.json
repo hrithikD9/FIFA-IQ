@@ -1,0 +1,314 @@
+{
+ "qid": "Q107365",
+ "goat": false,
+ "name": "Manuel Neuer",
+ "full_name": "Manuel Peter Neuer",
+ "nicknames": [
+  "Manu"
+ ],
+ "birth": {
+  "date": "1986-03-27",
+  "year": 1986,
+  "place": "Gelsenkirchen"
+ },
+ "death": null,
+ "citizenship": [
+  "Germany"
+ ],
+ "height_cm": 193,
+ "positions": [
+  "goalkeeper"
+ ],
+ "position_group": "Goalkeeper",
+ "nation": "Germany",
+ "nation_code": "de",
+ "continent": "Europe",
+ "career": {
+  "first": 2005,
+  "last": null,
+  "present": true
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q3736767",
+   "name": "FC Schalke 04 II",
+   "start": 2004,
+   "end": 2008,
+   "apps": 26,
+   "goals": 0,
+   "first_team": false
+  },
+  {
+   "qid": "Q32494",
+   "name": "Schalke 04",
+   "start": 2006,
+   "end": 2011,
+   "apps": 156,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q15789",
+   "name": "FC Bayern Munich",
+   "start": 2011,
+   "end": null,
+   "apps": 393,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q43310",
+   "name": "Germany",
+   "start": 2009,
+   "end": 2026,
+   "apps": 128,
+   "goals": 0,
+   "senior": true
+  },
+  {
+   "qid": "Q2016992",
+   "name": "Germany national under-18 football team",
+   "start": 2004,
+   "end": 2004,
+   "apps": 1,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q324854",
+   "name": "Germany national under-19 football team",
+   "start": 2004,
+   "end": 2005,
+   "apps": 11,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q316497",
+   "name": "Germany national under-20 football team",
+   "start": 2005,
+   "end": 2006,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q314851",
+   "name": "Germany national under-21 football team",
+   "start": 2006,
+   "end": 2009,
+   "apps": 20,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q289529",
+   "name": "Fritz Walter Medal",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q315026",
+   "name": "Silbernes Lorbeerblatt",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q311830",
+   "name": "German Footballer of the Year",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q311830",
+   "name": "German Footballer of the Year",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q17351855",
+   "name": "Golden Glove Award",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q318770",
+   "name": "Order of Merit of North Rhine-Westphalia",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q1059906",
+   "name": "IFFHS World's Best Goalkeeper",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  },
+  {
+   "qid": "Q672787",
+   "name": "Bavarian Order of Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q107365#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Manuel_Neuer#Honours",
+ "bio": {
+  "en": {
+   "text": "Manuel Peter Neuer is a German professional footballer who plays as a goalkeeper for and captains the Bundesliga club Bayern Munich. He is widely regarded as a revolutionary \"sweeper-keeper\" because of his ability to confront opposing players outside his penalty area. He was named the best goalkeeper of the decade from 2011 to 2020 by IFFHS.",
+   "url": "https://en.wikipedia.org/wiki/Manuel_Neuer",
+   "title": "Manuel Neuer",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "মানুয়েল পিটার নয়ার হলেন একজন জার্মান পেশাদার ফুটবল খেলোয়াড়। তিনি বর্তমানে জার্মানির পেশাদার ফুটবল লিগের শীর্ষ স্তর বুন্দেসলিগার ক্লাব বায়ার্ন মিউনিখ এবং জার্মানি জাতীয় দলের হয়ে গোলরক্ষক হিসেবে খেলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A7%81%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%B2_%E0%A6%A8%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B0",
+   "title": "মানুয়েল নয়ার",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Manuel Neuer Ecuador v Germany 25 June 2026-148.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Manuel_Neuer_Ecuador_v_Germany_25_June_2026-148.jpg/960px-Manuel_Neuer_Ecuador_v_Germany_25_June_2026-148.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 960,
+  "author": "Bryan Berlin",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Manuel_Neuer_Ecuador_v_Germany_25_June_2026-148.jpg",
+  "caption": "Manuel Neuer during Ecuador v Germany on 25 June 2026 at the 2026 FIFA World Cup",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:20180602 FIFA Friendly Match Austria vs. Germany Manuel Neuer 850 0723.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/20180602_FIFA_Friendly_Match_Austria_vs._Germany_Manuel_Neuer_850_0723.jpg/960px-20180602_FIFA_Friendly_Match_Austria_vs._Germany_Manuel_Neuer_850_0723.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Granada",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:20180602_FIFA_Friendly_Match_Austria_vs._Germany_Manuel_Neuer_850_0723.jpg",
+   "caption": "FIFA Friendly Match Austria vs. Germay 2018/06/02 in Klagenfurt/Woerthersee. Picture shows Manuel Neuer (GER).",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Manuel Neuer Ecuador v Germany 25 June 2026-075.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Manuel_Neuer_Ecuador_v_Germany_25_June_2026-075.jpg/960px-Manuel_Neuer_Ecuador_v_Germany_25_June_2026-075.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manuel_Neuer_Ecuador_v_Germany_25_June_2026-075.jpg",
+   "caption": "Manuel Neuer during Ecuador v Germany on 25 June 2026 at the 2026 FIFA World Cup",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:FIFA WC-qualification 2014 - Austria vs. Germany 2012-09-11 -Manuel Neuer 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-Manuel_Neuer_02.jpg/960px-FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-Manuel_Neuer_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1115,
+   "author": "Michael Kranewitter",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_WC-qualification_2014_-_Austria_vs._Germany_2012-09-11_-Manuel_Neuer_02.jpg",
+   "caption": "Fußball-Weltmeisterschaft 2014/Qualifikation (UEFA), Gruppe C, 11. September 2012, Österreich gegen Deutschland im Wiener Ernst-Happel-Stadion.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Manuel Neuer Training 2017-03 FC Bayern Muenchen-2 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Manuel_Neuer_Training_2017-03_FC_Bayern_Muenchen-2_%28cropped%29.jpg/960px-Manuel_Neuer_Training_2017-03_FC_Bayern_Muenchen-2_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1142,
+   "author": "Rufus46",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manuel_Neuer_Training_2017-03_FC_Bayern_Muenchen-2_(cropped).jpg",
+   "caption": "Manuel Neuer am 14. März 2017 beim Training auf dem Gelände des FC Bayern München",
+   "restrictions": []
+  },
+  {
+   "file": "File:Manuel Neuer Training 2017-03 FC Bayern Muenchen-1.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Manuel_Neuer_Training_2017-03_FC_Bayern_Muenchen-1.jpg/960px-Manuel_Neuer_Training_2017-03_FC_Bayern_Muenchen-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 715,
+   "author": "Rufus46",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manuel_Neuer_Training_2017-03_FC_Bayern_Muenchen-1.jpg",
+   "caption": "Manuel Neuer am 14. März 2017 beim Training auf dem Gelände des FC Bayern München",
+   "restrictions": []
+  },
+  {
+   "file": "File:Manuel Neuer Training 2017-03 FC Bayern Muenchen-3.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Manuel_Neuer_Training_2017-03_FC_Bayern_Muenchen-3.jpg/960px-Manuel_Neuer_Training_2017-03_FC_Bayern_Muenchen-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 559,
+   "author": "Rufus46",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manuel_Neuer_Training_2017-03_FC_Bayern_Muenchen-3.jpg",
+   "caption": "Manuel Neuer am 14. März 2017 beim Training auf dem Gelände des FC Bayern München",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q107365",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Manuel_Neuer",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582097857,
+  "enwiki": 1390792625
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:26:24+00:00",
+ "media_checked": "2026-12-17"
+}

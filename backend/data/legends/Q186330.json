@@ -1,0 +1,246 @@
+{
+ "qid": "Q186330",
+ "goat": false,
+ "name": "Rafael Márquez",
+ "full_name": "Rafael Márquez Álvarez",
+ "nicknames": [],
+ "birth": {
+  "date": "1979-02-13",
+  "year": 1979,
+  "place": "Zamora de Hidalgo"
+ },
+ "death": null,
+ "citizenship": [
+  "Mexico"
+ ],
+ "height_cm": 182,
+ "positions": [
+  "centre-back"
+ ],
+ "position_group": "Defender",
+ "nation": "Mexico",
+ "nation_code": "mx",
+ "continent": "North America",
+ "career": {
+  "first": 1996,
+  "last": 2018,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1023532",
+   "name": "Atlas F.C.",
+   "start": 1992,
+   "end": 1996,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1023532",
+   "name": "Atlas F.C.",
+   "start": 1996,
+   "end": 1999,
+   "apps": 77,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q180305",
+   "name": "AS Monaco FC",
+   "start": 1999,
+   "end": 2003,
+   "apps": 87,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 2003,
+   "end": 2010,
+   "apps": 163,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q204220",
+   "name": "Red Bull New York",
+   "start": 2010,
+   "end": 2012,
+   "apps": 44,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q633223",
+   "name": "Club León",
+   "start": 2013,
+   "end": 2014,
+   "apps": 50,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q8639",
+   "name": "Hellas Verona FC",
+   "start": 2014,
+   "end": 2016,
+   "apps": 35,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q1023532",
+   "name": "Atlas F.C.",
+   "start": 2016,
+   "end": 2018,
+   "apps": 58,
+   "goals": 1,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q164089",
+   "name": "Mexico",
+   "start": 1997,
+   "end": 2018,
+   "apps": 146,
+   "goals": 19,
+   "senior": true
+  },
+  {
+   "qid": "Q164334",
+   "name": "Mexico national under-20 football team",
+   "start": 1999,
+   "end": 1999,
+   "apps": 4,
+   "goals": 2,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Rafael_M%C3%A1rquez#Honours",
+ "bio": {
+  "en": {
+   "text": "Rafael Márquez Álvarez is a Mexican football manager and former footballer who played as a defender. He is the head coach of the Mexico national team. Nicknamed El Káiser, he is regarded as the greatest defender in Mexico's history and one of the best Mexican players of all time.",
+   "url": "https://en.wikipedia.org/wiki/Rafael_M%C3%A1rquez",
+   "title": "Rafael Márquez",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Mex-Kor (51).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Mex-Kor_%2851%29.jpg/960px-Mex-Kor_%2851%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 651,
+  "author": "Светлана Бекетова",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Mex-Kor_(51).jpg",
+  "caption": "Rafael Márquez",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:FIFA World Cup 2006, Iran 1-3 Mexico (28).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/FIFA_World_Cup_2006%2C_Iran_1-3_Mexico_%2828%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Mahdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_2006,_Iran_1-3_Mexico_(28).jpg",
+   "caption": "تصاویر خبرگزاری مهر از بازی ایران و مکزیک در جام جهانی ۲۰۰۶",
+   "restrictions": []
+  },
+  {
+   "file": "File:FIFA World Cup 2006, Iran 1-3 Mexico (01).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/FIFA_World_Cup_2006%2C_Iran_1-3_Mexico_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1230,
+   "author": "Mahdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_2006,_Iran_1-3_Mexico_(01).jpg",
+   "caption": "تصاویر خبرگزاری مهر از بازی ایران و مکزیک در جام جهانی ۲۰۰۶",
+   "restrictions": []
+  },
+  {
+   "file": "File:FIFA World Cup 2006, Iran 1-3 Mexico (03).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/FIFA_World_Cup_2006%2C_Iran_1-3_Mexico_%2803%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Mahdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_2006,_Iran_1-3_Mexico_(03).jpg",
+   "caption": "تصاویر خبرگزاری مهر از بازی ایران و مکزیک در جام جهانی ۲۰۰۶",
+   "restrictions": []
+  },
+  {
+   "file": "File:FIFA World Cup 2006, Iran 1-3 Mexico (10).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/FIFA_World_Cup_2006%2C_Iran_1-3_Mexico_%2810%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Mahdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_2006,_Iran_1-3_Mexico_(10).jpg",
+   "caption": "تصاویر خبرگزاری مهر از بازی ایران و مکزیک در جام جهانی ۲۰۰۶",
+   "restrictions": []
+  },
+  {
+   "file": "File:FIFA World Cup 2006, Iran 1-3 Mexico (18).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/FIFA_World_Cup_2006%2C_Iran_1-3_Mexico_%2818%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Mahdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_2006,_Iran_1-3_Mexico_(18).jpg",
+   "caption": "تصاویر خبرگزاری مهر از بازی ایران و مکزیک در جام جهانی ۲۰۰۶",
+   "restrictions": []
+  },
+  {
+   "file": "File:FIFA World Cup 2006, Iran 1-3 Mexico (06).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/FIFA_World_Cup_2006%2C_Iran_1-3_Mexico_%2806%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Mahdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_2006,_Iran_1-3_Mexico_(06).jpg",
+   "caption": "تصاویر خبرگزاری مهر از بازی ایران و مکزیک در جام جهانی ۲۰۰۶",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q186330",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rafael_M%C3%A1rquez",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2568842546,
+  "enwiki": 1389087424
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:25:15+00:00",
+ "media_checked": "2026-12-17"
+}

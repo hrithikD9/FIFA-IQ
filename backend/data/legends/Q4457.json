@@ -1,0 +1,373 @@
+{
+ "qid": "Q4457",
+ "goat": false,
+ "name": "Franz Beckenbauer",
+ "full_name": "Franz Anton Beckenbauer",
+ "nicknames": [],
+ "birth": {
+  "date": "1945-09-11",
+  "year": 1945,
+  "place": "Munich"
+ },
+ "death": {
+  "date": "2024-01-07",
+  "year": 2024,
+  "place": "Salzburg"
+ },
+ "citizenship": [
+  "West Germany",
+  "Germany"
+ ],
+ "height_cm": 181,
+ "positions": [
+  "defender",
+  "sweeper"
+ ],
+ "position_group": "Defender",
+ "nation": "Germany",
+ "nation_code": "de",
+ "continent": "Europe",
+ "career": {
+  "first": 1964,
+  "last": 1983,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q15789",
+   "name": "FC Bayern Munich",
+   "start": 1965,
+   "end": 1977,
+   "apps": 439,
+   "goals": 64,
+   "first_team": true
+  },
+  {
+   "qid": "Q646135",
+   "name": "New York Cosmos",
+   "start": 1977,
+   "end": 1980,
+   "apps": 80,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q51974",
+   "name": "Hamburger SV",
+   "start": 1980,
+   "end": 1982,
+   "apps": 28,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q646135",
+   "name": "New York Cosmos",
+   "start": 1983,
+   "end": 1983,
+   "apps": 25,
+   "goals": 2,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q43310",
+   "name": "Germany",
+   "start": 1965,
+   "end": 1977,
+   "apps": 103,
+   "goals": 14,
+   "senior": true
+  },
+  {
+   "qid": "Q2016992",
+   "name": "Germany national under-18 football team",
+   "start": 1964,
+   "end": 1964,
+   "apps": 3,
+   "goals": 3,
+   "senior": false
+  },
+  {
+   "qid": "Q822990",
+   "name": "Germany national football B team",
+   "start": 1965,
+   "end": 1965,
+   "apps": 2,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q311830",
+   "name": "German Footballer of the Year",
+   "year": 1966,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q311830",
+   "name": "German Footballer of the Year",
+   "year": 1968,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q487719",
+   "name": "Bravo Otto",
+   "year": 1974,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q311830",
+   "name": "German Footballer of the Year",
+   "year": 1974,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q10905380",
+   "name": "Cross of the Order of Merit of the Federal Republic of Germany",
+   "year": 1976,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q311830",
+   "name": "German Footballer of the Year",
+   "year": 1976,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q812373",
+   "name": "Bayerischer Sportpreis",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q110530811",
+   "name": "BigBrotherAwards",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q10905276",
+   "name": "Commander's Cross of the Order of Merit of the Federal Republic of Germany",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q19278070",
+   "name": "Cross of Merit First Class of the Lower Saxony Order of Merit",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q318770",
+   "name": "Order of Merit of North Rhine-Westphalia",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q812306",
+   "name": "Bayerische Verfassungsmedaille",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q15910413",
+   "name": "UEFA President's Award",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q59157446",
+   "name": "German Football Hall of Fame",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q141414859",
+   "name": "Askania Lifetime Achievement Award",
+   "year": 2023,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q672787",
+   "name": "Bavarian Order of Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q16735648",
+   "name": "Bayerische Verfassungsmedaille in Gold",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q1571341",
+   "name": "Germany's Sports Hall of Fame",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q1432320",
+   "name": "Golden Honorary Ring of the City of Munich",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q315026",
+   "name": "Silbernes Lorbeerblatt",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q821717",
+   "name": "Steiger Award",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  },
+  {
+   "qid": "Q1535113",
+   "name": "honorary golden medal of the state capital Munich",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q4457#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Franz_Beckenbauer#Honours",
+ "bio": {
+  "en": {
+   "text": "Franz Anton Beckenbauer was a German professional football player, manager, and official. Nicknamed der Kaiser, he is widely regarded as one of the greatest and most influential players of all time. Beckenbauer was a versatile player who started out as a midfielder, but made his name as a centre-back. He is often credited as having invented the role of the modern sweeper.",
+   "url": "https://en.wikipedia.org/wiki/Franz_Beckenbauer",
+   "title": "Franz Beckenbauer",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "ফ্রান্ৎ‌স আন্টন বেকেনবাউয়ার একজন জার্মান ফুটবল ম্যানেজার এবং প্রাক্তন খেলোয়াড়। সুরুচিসম্মত ধরন, নেতৃত্ব এবং নামের প্রথম অংশে ফ্রান্ৎ‌স থাকায় তাকে Der Kaiser (\"সম্রাট\") নামেও ডাকা হয়। তাকে জার্মানির সর্বকালের শ্রেষ্ঠ এবং ফুটবলের ইতিহাসের অন্যতম শ্রেষ্ঠ ও সুশোভিত ফুটবলার মনে করা হয়। বেকেনবাউয়ার একজন বহুমুখী খেলোয়াড়, যিনি মিডফিল্ডার হিসেবে শুরু করলেও খ্যাতি ছড়িয়েছেন ডিফেন্ডার হিসেবে। তাকে আধুনিক সুইপার বা লিবেরোর মূল ভূমিকার উদ্ভাবক হিসেবে গণ্য করা হয়।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%AB%E0%A7%8D%E0%A6%B0%E0%A6%BE%E0%A6%A8%E0%A7%8D%E0%A7%8E%E2%80%8C%E0%A6%B8_%E0%A6%AC%E0%A7%87%E0%A6%95%E0%A7%87%E0%A6%A8%E0%A6%AC%E0%A6%BE%E0%A6%89%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B0",
+   "title": "ফ্রান্ৎ‌স বেকেনবাউয়ার",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Franz Beckenbauer (1975).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Franz_Beckenbauer_%281975%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 875,
+  "author": "Panini Group",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Franz_Beckenbauer_(1975).jpg",
+  "caption": "Franz Beckenbauer (1975), 'Calciatori 1975 - 1976', Panini figurina n°619.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Bam earthquake charity football match 2004, Iran 0–2 Germany (36).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Bam_earthquake_charity_football_match_2004%2C_Iran_0%E2%80%932_Germany_%2836%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1231,
+   "author": "Mehdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bam_earthquake_charity_football_match_2004,_Iran_0%E2%80%932_Germany_(36).jpg",
+   "caption": "تصاویر خبرگزاری مهر از بازی دوستانه ایران و آلمان برای کمک به بازماندگان زلزله بم در ورزشگاه آزادی تهران",
+   "restrictions": []
+  },
+  {
+   "file": "File:14-01-10-tbh-013.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/14-01-10-tbh-013.jpg/960px-14-01-10-tbh-013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1045,
+   "author": "Ralf Roletschek",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:14-01-10-tbh-013.jpg",
+   "caption": "Franz Beckenbauer, german footballer",
+   "restrictions": []
+  },
+  {
+   "file": "File:Franz Beckenbauer, Heidi Beckenbauer - 2019102190254 2019-04-12 Radio Regenbogen Award 2019 - Sven - 1D X MK II - 0371 - AK8I9540.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Franz_Beckenbauer%2C_Heidi_Beckenbauer_-_2019102190254_2019-04-12_Radio_Regenbogen_Award_2019_-_Sven_-_1D_X_MK_II_-_0371_-_AK8I9540.jpg/960px-Franz_Beckenbauer%2C_Heidi_Beckenbauer_-_2019102190254_2019-04-12_Radio_Regenbogen_Award_2019_-_Sven_-_1D_X_MK_II_-_0371_-_AK8I9540.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Sven Mandel",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Franz_Beckenbauer,_Heidi_Beckenbauer_-_2019102190254_2019-04-12_Radio_Regenbogen_Award_2019_-_Sven_-_1D_X_MK_II_-_0371_-_AK8I9540.jpg",
+   "caption": "Franz Beckenbauer, Heidi Beckenbauer during Radio Regenbogen Award 2019 at Europapark, Rust, Baden-Württemberg, Germany on 2019-04-12, Photo: Sven Mandel",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Beckenbauer.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Beckenbauer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 776,
+   "author": "Елена Рыбакова",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Beckenbauer.jpg",
+   "caption": "Franz Beckenbauer",
+   "restrictions": []
+  },
+  {
+   "file": "File:Franz Beckenbauer, Heidi Beckenbauer - 2019102190252 2019-04-12 Radio Regenbogen Award 2019 - Sven - 1D X MK II - 0366 - AK8I9535.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Franz_Beckenbauer%2C_Heidi_Beckenbauer_-_2019102190252_2019-04-12_Radio_Regenbogen_Award_2019_-_Sven_-_1D_X_MK_II_-_0366_-_AK8I9535.jpg/960px-Franz_Beckenbauer%2C_Heidi_Beckenbauer_-_2019102190252_2019-04-12_Radio_Regenbogen_Award_2019_-_Sven_-_1D_X_MK_II_-_0366_-_AK8I9535.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Sven Mandel",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Franz_Beckenbauer,_Heidi_Beckenbauer_-_2019102190252_2019-04-12_Radio_Regenbogen_Award_2019_-_Sven_-_1D_X_MK_II_-_0366_-_AK8I9535.jpg",
+   "caption": "Franz Beckenbauer, Heidi Beckenbauer during Radio Regenbogen Award 2019 at Europapark, Rust, Baden-Württemberg, Germany on 2019-04-12, Photo: Sven Mandel",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Franz Beckenbauer Bambi-Verleihung (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Franz_Beckenbauer_Bambi-Verleihung_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1098,
+   "author": "Wolfgang Kluge",
+   "licence": "CC BY-SA 3.0 de",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Franz_Beckenbauer_Bambi-Verleihung_(cropped).jpg",
+   "caption": "For documentary purposes the German Federal Archive often retained the original image captions , which may be erroneous, biased, obsolete or politically extreme . Factual corrections and alternative descriptions are encouraged separately from the original description. Additionally errors can be reported at this page to inform the Bundesarchiv. Alemannisch | العربية | Boarisch | беларуская | беларуская (тарашкевіца)‎ | català | čeština | Deutsch | English | Esperanto | español | suomi | français | हिन्दी | hrvatski | magyar | italiano | 한국어 | македонски | Plattdüütsch | polski | português | română | русский | sicilianu | slovenčina | slovenščina | svenska | українська | 中文 | 中文（简体）‎ | 中文（繁體）‎ | +/− Original historic description : Leipzig, Bambi-Verleihung, Franz Beckenbauer BER-23/27.11.90/Leipzig: Bambi-Preisverleihung / Vor zahlreich vertretener Prominenz aus Politik, Kultur und Medien sowie aus Wirtschaft, Sport, Showbusiness und Gesellschaft fand im Opernhaus am Augustus-Platz die Surda-Medienpreisverleihung statt. Fußballstar Franz Beckenbauer wurde mit dem Sport-Bambi-Preis für seine Intuition und Perfektion geehrt, mit der er als Teamchef die deutsche Nationalmannschaft 1990 zum WM-Titel geführt hatte. Abgebildete Personen: * Beckenbauer, Franz : Fußballnationalspieler, Bundesrepublik Deutschland ( GND 118508067 )",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q4457",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Franz_Beckenbauer",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2580501370,
+  "enwiki": 1390180729
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:17:13+00:00",
+ "media_checked": "2026-12-17"
+}

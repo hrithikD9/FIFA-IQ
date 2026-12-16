@@ -1,0 +1,211 @@
+{
+ "qid": "Q320194",
+ "goat": false,
+ "name": "Rashidi Yekini",
+ "full_name": null,
+ "nicknames": [],
+ "birth": {
+  "date": "1963-10-23",
+  "year": 1963,
+  "place": "Kaduna"
+ },
+ "death": {
+  "date": "2012-05-04",
+  "year": 2012,
+  "place": "Ibadan"
+ },
+ "citizenship": [
+  "Nigeria"
+ ],
+ "height_cm": 190,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Nigeria",
+ "nation_code": "ng",
+ "continent": "Africa",
+ "career": {
+  "first": 1981,
+  "last": 2005,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1512943",
+   "name": "Shooting Stars SC",
+   "start": 1982,
+   "end": 1984,
+   "apps": 53,
+   "goals": 45,
+   "first_team": true
+  },
+  {
+   "qid": "Q2821639",
+   "name": "Abiola Babes",
+   "start": 1984,
+   "end": 1987,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q383943",
+   "name": "Africa Sports d'Abidjan",
+   "start": 1987,
+   "end": 1990,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q208585",
+   "name": "Vitória F.C.",
+   "start": 1990,
+   "end": 1994,
+   "apps": 114,
+   "goals": 90,
+   "first_team": true
+  },
+  {
+   "qid": "Q19628",
+   "name": "Olympiacos F.C.",
+   "start": 1994,
+   "end": 1995,
+   "apps": 4,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q12278",
+   "name": "Sporting de Gijón",
+   "start": 1995,
+   "end": 1996,
+   "apps": 14,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q208585",
+   "name": "Vitória F.C.",
+   "start": 1997,
+   "end": 1997,
+   "apps": 14,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q206692",
+   "name": "FC Zürich",
+   "start": 1997,
+   "end": 1998,
+   "apps": 28,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q1102961",
+   "name": "CA Bizertine",
+   "start": 1998,
+   "end": 1999,
+   "apps": 28,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q2636005",
+   "name": "Al-Shabab Football Club",
+   "start": 1999,
+   "end": 1999,
+   "apps": 28,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q383943",
+   "name": "Africa Sports d'Abidjan",
+   "start": 1999,
+   "end": 2002,
+   "apps": 28,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q1294346",
+   "name": "Bridge F.C.",
+   "start": 2002,
+   "end": 2003,
+   "apps": 28,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q2053237",
+   "name": "Gateway United F.C.",
+   "start": 2005,
+   "end": 2005,
+   "apps": 26,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q1102961",
+   "name": "CA Bizertine",
+   "start": null,
+   "end": null,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q181930",
+   "name": "Nigeria",
+   "start": 1984,
+   "end": 1998,
+   "apps": 58,
+   "goals": 37,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Rashidi_Yekini#Honors",
+ "bio": {
+  "en": {
+   "text": "Rashidi Yekini was a Nigerian professional footballer who played as a forward. Yekini is widely regarded as one of the greatest Nigerian footballers of all time and one of the greatest players from the continent of Africa. Powerful, fast, and clinical in front of goal. His emotional World Cup celebration became one of the most iconic moments in Nigerian sports history. He was known by his Nigerian team mates and fans as \"The Goals Father\", he scored more than 480 goals in over 670 games in his career.",
+   "url": "https://en.wikipedia.org/wiki/Rashidi_Yekini",
+   "title": "Rashidi Yekini",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": null,
+ "photos": [],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q320194",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rashidi_Yekini",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2577719459,
+  "enwiki": 1391475227
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:22:55+00:00",
+ "media_checked": "2026-12-17"
+}

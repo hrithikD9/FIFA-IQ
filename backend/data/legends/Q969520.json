@@ -1,0 +1,255 @@
+{
+ "qid": "Q969520",
+ "goat": false,
+ "name": "Michael Essien",
+ "full_name": "Michael Essien",
+ "nicknames": [],
+ "birth": {
+  "date": "1982-12-03",
+  "year": 1982,
+  "place": "Accra"
+ },
+ "death": null,
+ "citizenship": [
+  "Ghana"
+ ],
+ "height_cm": 177,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Ghana",
+ "nation_code": "gh",
+ "continent": "Africa",
+ "career": {
+  "first": 2000,
+  "last": 2020,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q208399",
+   "name": "SC Bastia",
+   "start": 2000,
+   "end": 2003,
+   "apps": 66,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q704",
+   "name": "Olympique Lyonnais",
+   "start": 2003,
+   "end": 2005,
+   "apps": 71,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q9616",
+   "name": "Chelsea F.C.",
+   "start": 2005,
+   "end": 2014,
+   "apps": 168,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2012,
+   "end": 2013,
+   "apps": 21,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 2014,
+   "end": 2015,
+   "apps": 20,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q4122219",
+   "name": "Panathinaikos F.C.",
+   "start": 2015,
+   "end": 2016,
+   "apps": 16,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q1630834",
+   "name": "Persib Bandung",
+   "start": 2017,
+   "end": 2018,
+   "apps": 29,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q30309373",
+   "name": "Səbail FK",
+   "start": 2019,
+   "end": 2020,
+   "apps": 14,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q172014",
+   "name": "Ghana",
+   "start": 2002,
+   "end": 2014,
+   "apps": 59,
+   "goals": 9,
+   "senior": true
+  },
+  {
+   "qid": "Q3590665",
+   "name": "Ghana national under-17 football team",
+   "start": 1998,
+   "end": 1999,
+   "apps": 5,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q3590668",
+   "name": "Ghana national under-20 football team",
+   "start": 2001,
+   "end": 2002,
+   "apps": 7,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Michael_Essien#Honours",
+ "bio": {
+  "en": {
+   "text": "Michael Essien is a Ghanaian football coach and former player who is currently an assistant coach at Danish Superliga club Nordsjælland.",
+   "url": "https://en.wikipedia.org/wiki/Michael_Essien",
+   "title": "Michael Essien",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Chelsea Legends 1 Inter Forever 4 (28453496098) (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Chelsea_Legends_1_Inter_Forever_4_%2828453496098%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 938,
+  "author": "@cfcunofficial (Chelsea Debs) London from London, UK",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Chelsea_Legends_1_Inter_Forever_4_(28453496098)_(cropped).jpg",
+  "caption": "18.5.18",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Real Madrid v Sevilla February 10, 2013 B 10.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Real_Madrid_v_Sevilla_February_10%2C_2013_B_10.JPG/960px-Real_Madrid_v_Sevilla_February_10%2C_2013_B_10.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "LauraHale",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Real_Madrid_v_Sevilla_February_10,_2013_B_10.JPG",
+   "caption": "Real Madrid v Sevilla 10 February 2013 in a La Liga game at Real Madrid's home grounds.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Arsenal vs Chelsea.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Arsenal_vs_Chelsea.jpg/960px-Arsenal_vs_Chelsea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Wonker",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Arsenal_vs_Chelsea.jpg",
+   "caption": "Arsenal & chelsea prepare for a corner.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chelsea starters vs Arsenal 2012.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Chelsea_starters_vs_Arsenal_2012.jpg/960px-Chelsea_starters_vs_Arsenal_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Ronnie Macdonald",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_starters_vs_Arsenal_2012.jpg",
+   "caption": "From left to right, Salomon Kalou, Florent Malouda, José Bosingwa, Michael Essien, Fernando Torres, Ryan Bertrand, Gary Cahill, John Terry and Oriol Romeu.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Arsenal v Chelsea Line Up 2 (7100428505).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Arsenal_v_Chelsea_Line_Up_2_%287100428505%29.jpg/960px-Arsenal_v_Chelsea_Line_Up_2_%287100428505%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Ronnie Macdonald from Chelmsford, United Kingdom",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Arsenal_v_Chelsea_Line_Up_2_(7100428505).jpg",
+   "caption": "Arsenal v Chelsea Line Up 2",
+   "restrictions": []
+  },
+  {
+   "file": "File:Arsenal v Chelsea Line Up 1 (7100423505).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Arsenal_v_Chelsea_Line_Up_1_%287100423505%29.jpg/960px-Arsenal_v_Chelsea_Line_Up_1_%287100423505%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Ronnie Macdonald from Chelmsford, United Kingdom",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Arsenal_v_Chelsea_Line_Up_1_(7100423505).jpg",
+   "caption": "Arsenal v Chelsea Line Up 1",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chelsea Legends 1 Inter Forever 4 (27457041667).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Chelsea_Legends_1_Inter_Forever_4_%2827457041667%29.jpg/960px-Chelsea_Legends_1_Inter_Forever_4_%2827457041667%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "@cfcunofficial (Chelsea Debs) London from London, UK",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_Legends_1_Inter_Forever_4_(27457041667).jpg",
+   "caption": "18.5.18",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q969520",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Michael_Essien",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2562384121,
+  "enwiki": 1391565920
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:22:31+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,250 @@
+{
+ "qid": "Q964530",
+ "goat": false,
+ "name": "Salif Keïta",
+ "full_name": "Salif Keita Traoré",
+ "nicknames": [],
+ "birth": {
+  "date": "1946-12-06",
+  "year": 1946,
+  "place": "Bamako"
+ },
+ "death": {
+  "date": "2023-09-02",
+  "year": 2023,
+  "place": "Bamako"
+ },
+ "citizenship": [
+  "Mali"
+ ],
+ "height_cm": 176,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Mali",
+ "nation_code": "ml",
+ "continent": "Africa",
+ "career": {
+  "first": 1963,
+  "last": 1980,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q2789149",
+   "name": "AS Real Bamako",
+   "start": 1964,
+   "end": 1965,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1786860",
+   "name": "Stade Malien",
+   "start": 1965,
+   "end": 1966,
+   "apps": 24,
+   "goals": 12,
+   "first_team": true
+  },
+  {
+   "qid": "Q2789149",
+   "name": "AS Real Bamako",
+   "start": 1966,
+   "end": 1967,
+   "apps": 26,
+   "goals": 15,
+   "first_team": true
+  },
+  {
+   "qid": "Q19521",
+   "name": "AS Saint-Étienne",
+   "start": 1967,
+   "end": 1972,
+   "apps": 149,
+   "goals": 125,
+   "first_team": true
+  },
+  {
+   "qid": "Q132885",
+   "name": "Olympique de Marseille",
+   "start": 1972,
+   "end": 1973,
+   "apps": 18,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q10333",
+   "name": "Valencia CF",
+   "start": 1973,
+   "end": 1976,
+   "apps": 74,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q75729",
+   "name": "Sporting CP",
+   "start": 1976,
+   "end": 1979,
+   "apps": 63,
+   "goals": 32,
+   "first_team": true
+  },
+  {
+   "qid": "Q2365092",
+   "name": "New England Tea Men",
+   "start": 1979,
+   "end": 1980,
+   "apps": 39,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q1132352",
+   "name": "Jacksonville Tea Men",
+   "start": 1979,
+   "end": 1980,
+   "apps": 39,
+   "goals": 17,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q211733",
+   "name": "Mali",
+   "start": 1963,
+   "end": 1972,
+   "apps": 28,
+   "goals": 13,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Salif_Ke%C3%AFta_%28Malian_footballer%29#Honours",
+ "bio": {
+  "en": {
+   "text": "Salif Keïta Traoré, known as Keita, was a Malian footballer who played as a striker. He was also the first person to receive the African Footballer of the Year award in 1970. He was nicknamed the 'Black Panther'.",
+   "url": "https://en.wikipedia.org/wiki/Salif_Ke%C3%AFta_(Malian_footballer)",
+   "title": "Salif Keïta (Malian footballer)",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Salif Keita.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Salif_Keita.jpg/960px-Salif_Keita.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 852,
+  "author": "Francesc Fort",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Salif_Keita.jpg",
+  "caption": "Mural a Mestalla",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Het elftal van St. Étienne, Bestanddeelnr 921-5880.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Het_elftal_van_St._%C3%89tienne%2C_Bestanddeelnr_921-5880.jpg/960px-Het_elftal_van_St._%C3%89tienne%2C_Bestanddeelnr_921-5880.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 521,
+   "author": "Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Het_elftal_van_St._%C3%89tienne,_Bestanddeelnr_921-5880.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : Feijenoord - St. Etienne (Frankrijk) Beschrijving : Het elftal van St. Etienne Datum : 11 augustus 1968 Locatie : Rotterdam, Zuid-Holland Trefwoorden : elftallen, groepsportretten, voetbal Fotograaf : Fotograaf Onbekend / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 921-5880",
+   "restrictions": []
+  },
+  {
+   "file": "File:Salif Keita i Alegria - Itmustbelove86.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Salif_Keita_i_Alegria_-_Itmustbelove86.jpg/960px-Salif_Keita_i_Alegria_-_Itmustbelove86.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 601,
+   "author": "Francesc Fort",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Salif_Keita_i_Alegria_-_Itmustbelove86.jpg",
+   "caption": "Homenatge de l'afició del València",
+   "restrictions": []
+  },
+  {
+   "file": "File:Salif Keita en 1971.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Salif_Keita_en_1971.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1310,
+   "author": "Panini",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Salif_Keita_en_1971.jpg",
+   "caption": "Salif Keita en 1971, 'Ageducatifs Football 1971 - 1972', Panini figurina n°255",
+   "restrictions": []
+  },
+  {
+   "file": "File:Salif Keita a Mestalla - Itmustbelove86.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Salif_Keita_a_Mestalla_-_Itmustbelove86.jpg/960px-Salif_Keita_a_Mestalla_-_Itmustbelove86.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 601,
+   "author": "Francesc Fort",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Salif_Keita_a_Mestalla_-_Itmustbelove86.jpg",
+   "caption": "Homenatge de l'afició del València",
+   "restrictions": []
+  },
+  {
+   "file": "File:Salif Keita - Itmustbelove86.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Salif_Keita_-_Itmustbelove86.jpg/960px-Salif_Keita_-_Itmustbelove86.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 601,
+   "author": "Francesc Fort",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Salif_Keita_-_Itmustbelove86.jpg",
+   "caption": "Homenatge de l'afició del València",
+   "restrictions": []
+  },
+  {
+   "file": "File:Salif Keita - Alegria - Itmustbelove86.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Salif_Keita_-_Alegria_-_Itmustbelove86.jpg/960px-Salif_Keita_-_Alegria_-_Itmustbelove86.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 601,
+   "author": "Francesc Fort",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Salif_Keita_-_Alegria_-_Itmustbelove86.jpg",
+   "caption": "Homenatge de l'afició del València",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q964530",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Salif_Ke%C3%AFta_%28Malian_footballer%29",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2574600130,
+  "enwiki": 1382014578
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:23:16+00:00",
+ "media_checked": "2026-12-17"
+}

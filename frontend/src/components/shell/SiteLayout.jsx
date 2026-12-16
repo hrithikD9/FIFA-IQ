@@ -17,7 +17,7 @@ export const PublicLayout = () => (
 )
 
 /**
- * Layout for pages anyone can open (homepage, football history): signed-in
+ * Layout for pages anyone can open (homepage, football history, legends): signed-in
  * users get the same sidebar shell as the rest of the app, visitors get the
  * public navbar.
  */

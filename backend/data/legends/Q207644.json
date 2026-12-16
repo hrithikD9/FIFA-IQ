@@ -1,0 +1,273 @@
+{
+ "qid": "Q207644",
+ "goat": false,
+ "name": "Cuauhtémoc Blanco",
+ "full_name": null,
+ "nicknames": [],
+ "birth": {
+  "date": "1973-01-17",
+  "year": 1973,
+  "place": "Mexico City"
+ },
+ "death": null,
+ "citizenship": [
+  "Mexico"
+ ],
+ "height_cm": 177,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Mexico",
+ "nation_code": "mx",
+ "continent": "North America",
+ "career": {
+  "first": 1992,
+  "last": 2016,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q459090",
+   "name": "Club América",
+   "start": 1992,
+   "end": 2007,
+   "apps": 333,
+   "goals": 135,
+   "first_team": true
+  },
+  {
+   "qid": "Q1280895",
+   "name": "Club Necaxa",
+   "start": 1997,
+   "end": 1998,
+   "apps": 28,
+   "goals": 13,
+   "first_team": true
+  },
+  {
+   "qid": "Q10319",
+   "name": "Real Valladolid",
+   "start": 2000,
+   "end": 2002,
+   "apps": 23,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q1023235",
+   "name": "Tiburones Rojos de Veracruz",
+   "start": 2004,
+   "end": 2004,
+   "apps": 13,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q308683",
+   "name": "Chicago Fire FC",
+   "start": 2007,
+   "end": 2009,
+   "apps": 95,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q745246",
+   "name": "Santos Laguna",
+   "start": 2008,
+   "end": 2008,
+   "apps": 4,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q1023235",
+   "name": "Tiburones Rojos de Veracruz",
+   "start": 2010,
+   "end": 2010,
+   "apps": 14,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q1023193",
+   "name": "Atlético Irapuato",
+   "start": 2010,
+   "end": 2011,
+   "apps": 49,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q1243720",
+   "name": "Dorados de Sinaloa",
+   "start": 2012,
+   "end": 2013,
+   "apps": 40,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q1570132",
+   "name": "Lobos de la BUAP",
+   "start": 2013,
+   "end": 2014,
+   "apps": 22,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q646596",
+   "name": "Puebla F.C.",
+   "start": 2014,
+   "end": 2015,
+   "apps": 19,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q459090",
+   "name": "Club América",
+   "start": 2016,
+   "end": 2016,
+   "apps": 1,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q164089",
+   "name": "Mexico",
+   "start": 1995,
+   "end": 2014,
+   "apps": 120,
+   "goals": 39,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Cuauht%C3%A9moc_Blanco#Honours",
+ "bio": {
+  "en": {
+   "text": "Cuauhtémoc Blanco Bravo is a Mexican politician and former professional footballer serving as a member of the Chamber of Deputies.",
+   "url": "https://en.wikipedia.org/wiki/Cuauht%C3%A9moc_Blanco",
+   "title": "Cuauhtémoc Blanco",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Cuauhtémoc Blanco MORELOS (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Cuauht%C3%A9moc_Blanco_MORELOS_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 853,
+  "author": "Sebastian Gom",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Cuauht%C3%A9moc_Blanco_MORELOS_(cropped).jpg",
+  "caption": "Cuauhtémoc Blanco",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Xolos vs dorados-13.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Xolos_vs_dorados-13.jpg/960px-Xolos_vs_dorados-13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 468,
+   "author": "Hefebreo",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Xolos_vs_dorados-13.jpg",
+   "caption": "xolos vs dorados",
+   "restrictions": []
+  },
+  {
+   "file": "File:Blanco Veracruz.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Blanco_Veracruz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 865,
+   "author": "Xolos_de_Caliente_y_Tiburones_del_Veracruz.jpg : vivodefutbol derivative work: TFCforever ( talk )",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Blanco_Veracruz.jpg",
+   "caption": "Crop of Cuauhtemoc Blanco with Veracruz.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Xolos de Caliente y Tiburones del Veracruz.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Xolos_de_Caliente_y_Tiburones_del_Veracruz.jpg/960px-Xolos_de_Caliente_y_Tiburones_del_Veracruz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 488,
+   "author": "vivodefutbol",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Xolos_de_Caliente_y_Tiburones_del_Veracruz.jpg",
+   "caption": "Fotos de accion del partido disputado entre xolos de caliente y tiburones del veracruz disputado en el estadio caliente de tijuana, mas info.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cuauhtémoc Blanco Chicago Cinco de Mayo 2009.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Cuauht%C3%A9moc_Blanco_Chicago_Cinco_de_Mayo_2009.jpg/960px-Cuauht%C3%A9moc_Blanco_Chicago_Cinco_de_Mayo_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Uncredited US Army Reserve staff",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Cuauht%C3%A9moc_Blanco_Chicago_Cinco_de_Mayo_2009.jpg",
+   "caption": "Sergeant Oscar Gutierrez and his brother, Specialist Marco Gutierrez, both USAR Soldiers, pose with Major League Soccer \"Chicago Fire\" player, Cuauhtémoc Blanco, after they marched together in the 26th Annual Cinco De Mayo Parade in downtown Chicago. The parade, hosted by the Casa Puebla Chamber of Commerce, attracted several thousand attendees, despite the outbreak of the H1-M1 Flu that almost cancelled the event.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cuauhtémoc Blanco-Dorados.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Cuauht%C3%A9moc_Blanco-Dorados.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1328,
+   "author": "Hefebreo",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cuauht%C3%A9moc_Blanco-Dorados.jpg",
+   "caption": "Mexican player Cuauhtémoc Blanco",
+   "restrictions": []
+  },
+  {
+   "file": "File:Entrega de la Autopista Siglo XXI.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Entrega_de_la_Autopista_Siglo_XXI.jpg/960px-Entrega_de_la_Autopista_Siglo_XXI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 601,
+   "author": "Presidencia de la República Mexicana",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Entrega_de_la_Autopista_Siglo_XXI.jpg",
+   "caption": "El presidente de México, Enrique Peña Nieto (derecha), y el gobernador de Morelos, Cuauhtemoc Blanco (izquierda), en la entrega de la Autopista Siglo XXI.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q207644",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cuauht%C3%A9moc_Blanco",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582258123,
+  "enwiki": 1390970079
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:25:19+00:00",
+ "media_checked": "2026-12-17"
+}

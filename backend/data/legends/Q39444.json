@@ -1,0 +1,327 @@
+{
+ "qid": "Q39444",
+ "goat": false,
+ "name": "Ronaldinho",
+ "full_name": "Ronaldo de Assis Moreira",
+ "nicknames": [],
+ "birth": {
+  "date": "1980-03-21",
+  "year": 1980,
+  "place": "Porto Alegre"
+ },
+ "death": null,
+ "citizenship": [
+  "Brazil",
+  "Spain"
+ ],
+ "height_cm": 182,
+ "positions": [
+  "winger",
+  "attacking midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 1998,
+  "last": 2015,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [
+  {
+   "club": "Ravenna",
+   "start": 2026,
+   "end": null,
+   "source": "https://en.wikipedia.org/wiki/Ronaldinho"
+  }
+ ],
+ "clubs": [
+  {
+   "qid": "Q221695",
+   "name": "Grêmio FBPA",
+   "start": 1998,
+   "end": 2001,
+   "apps": 89,
+   "goals": 47,
+   "first_team": true
+  },
+  {
+   "qid": "Q483020",
+   "name": "Paris Saint-Germain FC",
+   "start": 2001,
+   "end": 2003,
+   "apps": 55,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 2003,
+   "end": 2008,
+   "apps": 145,
+   "goals": 70,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 2008,
+   "end": 2010,
+   "apps": 76,
+   "goals": 20,
+   "first_team": true
+  },
+  {
+   "qid": "Q17479",
+   "name": "Clube de Regatas do Flamengo",
+   "start": 2011,
+   "end": 2012,
+   "apps": 56,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q270995",
+   "name": "Clube Atlético Mineiro",
+   "start": 2012,
+   "end": 2014,
+   "apps": 58,
+   "goals": 20,
+   "first_team": true
+  },
+  {
+   "qid": "Q606210",
+   "name": "Querétaro F.C.",
+   "start": 2014,
+   "end": 2015,
+   "apps": 25,
+   "goals": 8,
+   "first_team": true
+  },
+  {
+   "qid": "Q80987",
+   "name": "Fluminense F.C.",
+   "start": 2015,
+   "end": 2015,
+   "apps": 7,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q1349814",
+   "name": "S.C. Ravenna Sport",
+   "start": 2026,
+   "end": null,
+   "apps": 0,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 1999,
+   "end": 2013,
+   "apps": 97,
+   "goals": 33,
+   "senior": true
+  },
+  {
+   "qid": "Q2402747",
+   "name": "Brazil national under-17 football team",
+   "start": 1997,
+   "end": 1997,
+   "apps": 6,
+   "goals": 2,
+   "senior": false
+  },
+  {
+   "qid": "Q2308235",
+   "name": "Brazil national under-20 football team",
+   "start": 1999,
+   "end": 1999,
+   "apps": 5,
+   "goals": 3,
+   "senior": false
+  },
+  {
+   "qid": "Q899189",
+   "name": "Brazil national under-23 football team",
+   "start": 2000,
+   "end": 2008,
+   "apps": 17,
+   "goals": 2,
+   "senior": false
+  },
+  {
+   "qid": "Q4958687",
+   "name": "Brazil national under-15 football team",
+   "start": null,
+   "end": null,
+   "apps": 5,
+   "goals": 8,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q39444#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q39444#P166"
+  },
+  {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q39444#P166"
+  },
+  {
+   "qid": "Q769839",
+   "name": "Prêmio Machado de Assis",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q39444#P166"
+  },
+  {
+   "qid": "Q259724",
+   "name": "South American Footballer of the Year",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q39444#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Ronaldinho#Honours",
+ "bio": {
+  "en": {
+   "text": "Ronaldo de Assis Moreira, commonly known as Ronaldinho Gaúcho or simply Ronaldinho, is a Brazilian professional footballer who plays as an attacking midfielder or left winger for Serie C club Ravenna. Widely regarded as one of the greatest players of all time, he is the only player in history to have won a FIFA World Cup, a Copa América, a FIFA Confederations Cup, a UEFA Champions League, a Copa Libertadores and a Ballon d'Or in his career. Nicknamed \"O Bruxo\", Ronaldinho was renowned for his dribbling abilities, free-kick accuracy, his use of tricks, feints, and passing, as well as his ability to score and create goals.",
+   "url": "https://en.wikipedia.org/wiki/Ronaldinho",
+   "title": "Ronaldinho",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "রোনালদিনহো (Ronaldinho) হলেন ব্রাজিলের বিখ্যাত ফুটবল খেলোয়াড়। ইদানীং কালের সবচেয়ে আকর্ষণীয় ফুটবলার হিসেবে তিনি স্বীকৃত। তিনি স্পেনের বার্সেলোনা ক্লাবে খেলতেন। রোনালদিনহো সর্বকালের সর্বশ্রেষ্ঠ খেলোয়াড়দের একজন হিসেবে ব্যাপকভাবে বিবেচিত, তিনি দুটি ফিফা বর্ষসেরা খেলোয়াড় পুরস্কার এবং একটি ব্যালন ডি’অর জিতেছেন। তিনিই একমাত্র খেলোয়াড় যিনি একটি বিশ্বকাপ, একটি কোপা আমেরিকা, একটি কনফেডারেশন্স কাপ, একটি চ্যাম্পিয়নস লিগ, একটি কোপা লিবের্তাদোরেস এবং একটি ব্যালন ডি’অর জিতেছেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B0%E0%A7%8B%E0%A6%A8%E0%A6%BE%E0%A6%B2%E0%A6%A6%E0%A6%BF%E0%A6%A8%E0%A6%B9%E0%A7%8B",
+   "title": "রোনালদিনহো",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Ronaldinho in 2019.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Ronaldinho_in_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 854,
+  "author": "Marcos Corrêa/PR",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ronaldinho_in_2019.jpg",
+  "caption": "(Brasília - DF, 17/06/2019) Encontro com Gilson Machado, Presidente do Instituto Brasileiro do Turismo; e Ronaldinho Gaúcho, ex-jogador de futebol.Foto: Marcos Corrêa/PR",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Ronaldinho-Atlético-MG vs Atlético-GO.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Ronaldinho-Atl%C3%A9tico-MG_vs_Atl%C3%A9tico-GO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 563,
+   "author": "Higor Douglas",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ronaldinho-Atl%C3%A9tico-MG_vs_Atl%C3%A9tico-GO.jpg",
+   "caption": "Ronaldinho vs Atlético-GO",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Barcelona NASA Jsc2006e33425.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/FC_Barcelona_NASA_Jsc2006e33425.jpg/960px-FC_Barcelona_NASA_Jsc2006e33425.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "NASA",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Barcelona_NASA_Jsc2006e33425.jpg",
+   "caption": "JSC2006-E-33425 (8 August 2006) --- Members of the European champion soccer team, FC Barcelona, made a special call at 4:10 p.m. EDT, Tuesday, Aug. 8 to the International Space Station crew. During a visit to NASA's Johnson Space Center, Houston, the team stopped in the Station (Blue) Flight Control Room in Mission Control to make the call. The FC Barcelona team is scheduled to play an Aug. 9 exhibition game against Club America, one of Mexico's top club teams. Players, coaches and guests of the team visited mission control rooms used for the station and shuttle, and the historic control room used during Apollo missions and lunar landings. They also visited training facilities including full-scale mockups of the station and shuttle.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ronaldinho - Barcelona Sporting Club (24600096821).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Ronaldinho_-_Barcelona_Sporting_Club_%2824600096821%29.jpg/960px-Ronaldinho_-_Barcelona_Sporting_Club_%2824600096821%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 451,
+   "author": "César Muñoz/Andes",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ronaldinho_-_Barcelona_Sporting_Club_(24600096821).jpg",
+   "caption": "Guayaquil, viernes 29 de enero del 2016 (Andes).-Durante la presentación de la camiseta oficial para la temporada 2016, el crack brasileño Ronaldinho Gaúcho compartió unos minutos con la prensa y habló sobre su participación en la noche amarilla.Foto:Andes/César Muñoz",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ronaldinho - Barcelona Sporting Club (24600744951).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Ronaldinho_-_Barcelona_Sporting_Club_%2824600744951%29.jpg/960px-Ronaldinho_-_Barcelona_Sporting_Club_%2824600744951%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 453,
+   "author": "César Muñoz/Andes",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ronaldinho_-_Barcelona_Sporting_Club_(24600744951).jpg",
+   "caption": "Guayaquil, viernes 29 de enero del 2016 (Andes).-Durante la presentación de la camiseta oficial para la temporada 2016, el crack brasileño Ronaldinho Gaúcho compartió unos minutos con la prensa y habló sobre su participación en la noche amarilla. En la foto lo acompaña el presidente de Barcelona, José francisco CevallosFoto:Andes/César",
+   "restrictions": []
+  },
+  {
+   "file": "File:Alessandro Nesta Chicago Fire-AC Milan 2010.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Alessandro_Nesta_Chicago_Fire-AC_Milan_2010.jpg/960px-Alessandro_Nesta_Chicago_Fire-AC_Milan_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "goatling",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Alessandro_Nesta_Chicago_Fire-AC_Milan_2010.jpg",
+   "caption": "Alessandro Nesta before Chicago Fire-AC Milan, 30 May 2010",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ronaldinho corner brazil.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Ronaldinho_corner_brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 597,
+   "author": "whistlebettyboop",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ronaldinho_corner_brazil.jpg",
+   "caption": "Ronaldinho takes a corner kick during the World Cup in Germany",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q39444",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ronaldinho",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2572685575,
+  "enwiki": 1391353169
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:14:29+00:00",
+ "media_checked": "2026-12-17"
+}

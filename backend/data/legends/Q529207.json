@@ -1,0 +1,360 @@
+{
+ "qid": "Q529207",
+ "goat": false,
+ "name": "Ronaldo",
+ "full_name": "Ronaldo Luís Nazário de Lima",
+ "nicknames": [
+  "O fenômeno",
+  "R9"
+ ],
+ "birth": {
+  "date": "1976-09-22",
+  "year": 1976,
+  "place": "Itaguaí"
+ },
+ "death": null,
+ "citizenship": [
+  "Brazil"
+ ],
+ "height_cm": 183,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 1993,
+  "last": 2011,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q188277",
+   "name": "Cruzeiro E.C.",
+   "start": 1993,
+   "end": 1994,
+   "apps": 14,
+   "goals": 12,
+   "first_team": true
+  },
+  {
+   "qid": "Q11938",
+   "name": "PSV Eindhoven",
+   "start": 1994,
+   "end": 1996,
+   "apps": 46,
+   "goals": 42,
+   "first_team": true
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 1996,
+   "end": 1997,
+   "apps": 37,
+   "goals": 34,
+   "first_team": true
+  },
+  {
+   "qid": "Q631",
+   "name": "Inter Milan",
+   "start": 1997,
+   "end": 2002,
+   "apps": 68,
+   "goals": 49,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2002,
+   "end": 2007,
+   "apps": 177,
+   "goals": 104,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 2007,
+   "end": 2008,
+   "apps": 20,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q35933",
+   "name": "S.C. Corinthians Paulista",
+   "start": 2009,
+   "end": 2011,
+   "apps": 69,
+   "goals": 35,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 1994,
+   "end": 2011,
+   "apps": 98,
+   "goals": 62,
+   "senior": true
+  },
+  {
+   "qid": "Q2402747",
+   "name": "Brazil national under-17 football team",
+   "start": 1993,
+   "end": 1993,
+   "apps": 7,
+   "goals": 5,
+   "senior": false
+  },
+  {
+   "qid": "Q899189",
+   "name": "Brazil national under-23 football team",
+   "start": 1996,
+   "end": 1996,
+   "apps": 8,
+   "goals": 6,
+   "senior": false
+  },
+  {
+   "qid": "Q899189",
+   "name": "Brazil national under-23 football team",
+   "start": 1996,
+   "end": 1996,
+   "apps": 6,
+   "goals": 5,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 1996,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q554495",
+   "name": "Bravo Award",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q554495",
+   "name": "Bravo Award",
+   "year": 1998,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q1187699",
+   "name": "UEFA Club Footballer of the Year",
+   "year": 1998,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q17355204",
+   "name": "World Cup Golden Ball",
+   "year": 1998,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q3494048",
+   "name": "BBC World Sport Star of the Year",
+   "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q83710",
+   "name": "Golden Foot",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q1847685",
+   "name": "Italian Football Hall of Fame",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q101116082",
+   "name": "Ballon d'Or Dream Team",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Ronaldo_%28Brazilian_footballer%29#Honours",
+ "bio": {
+  "en": {
+   "text": "Ronaldo Luís Nazário de Lima, mononymously known as Ronaldo, is a Brazilian former professional footballer who played as a striker. He is the former owner and president of Segunda División club Real Valladolid. Nicknamed O Fenômeno and R9, he is widely regarded as one of the greatest players of all time. As a multi-functional striker who brought a new dimension to the position, Ronaldo has been an influence for the following generation of strikers. His individual accolades include being named FIFA World Player of the Year three times and winning two Ballon d'Or awards.",
+   "url": "https://en.wikipedia.org/wiki/Ronaldo_(Brazilian_footballer)",
+   "title": "Ronaldo (Brazilian footballer)",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "রোনালদো ব্রাজিলের ফুটবল তারকা। তিনি একজন খ্যাতিমান স্ট্রাইকার। তার পুরো নাম - রোনাল্দো লুইস নাজারিও ডি লিমা। তিনি বড়ো রোনাল্ডো নামে পরিচিত। ব্রাজিলীয় ফুটবলার হিসেবে করিন্থিয়াসের পক্ষ হয়ে ২০১১ সালে খেলে অবসর গ্রহণ করেন। ‘’৯০-এর দশক থেকে শুরু করে ২০০০-এর দশকের প্রথমার্ধে বিশ্বের অন্যতম দক্ষ গোলদাতা হিসেবে বিবেচিত হয়েছেন। তিনি মাত্র ২১ বৎসর বয়সে ১৯৯৭ সালে ইউরোপিয়ান ফুটবলার হিসেবে ফিফা বালোঁ দ’অর এবং ২৬ বৎসর বয়সে ২০০২ সালে পুনরায় এই খেতাব অর্জন করেন। উপরন্তু, তিনি দু’জন ব্যক্তির মধ্যে একজন হিসেবে ফিফা’র বর্ষসেরা খেলোয়াড় হিসেবে তিনবার মনোনিত হন । ২০০৭ সালে রোনাল্দো ফরাসী ফুটবলে সর্বকালের সেরা একাদশের একজন হিসেবে স্থান পান এবং পেলে’র উত্তরসূরী হিসেবে ফিফা’র ১০০জন সেরা খেলোয়াড়ের একজন হিসেবে মনোনিত হন। ২০১০ সালে তিনি গোল.কম-এর অনলাইন ভোটের ৪৩.৬৩% ভোট পেয়ে ’প্লেয়ার অব দ্য ডিকেড’সহ সেন্টার ফরোয়ার্ডের ‘টিম অব দ্য ডিকেড’ সম্মাননা পান। ফেব্রুয়ারি ২৩, ২০১০ তারিখে রোনাল্ডো ঘোষণা করেন যে দু’বছর চু্ক্তির বর্ধিতাংশ হিসেবে করিন্থিয়াসের খেলোয়াড় হিসেবে ২০১১ মৌসুমে ফুটবল জগৎ থেকে অবসর নিবেন। তিনি বিশ্বব্যাপী ফুটবল বোদ্ধা ও সমর্থকদের কাছে সর্বকালের সেরা খেলোয়াড় হিসেবে চিহ্নিত।\nরোনাল্ডো ব্রাজিলের পক্ষে ৯৭টি আন্তর্জাতিক খেলায় অংশগ্রহণ করে ৬২টি গোল করেন। তিনি ১৯৯৪ ও ২০০২ সালের বিশ্বকাপ ফুটবল জয়ী দলের সদস্য ছিলেন। ২০০৬ সালের ফিফা বিশ্বকাপ ফুটবলে রোনাল্ডো ১৫তম গোল করে জার্মানির গার্ড মুলারের ১৪ গোলের রেকর্ড ভঙ্গ করে বিশ্বকাপ ফুটবলের ইতিহাসে সর্বোচ্চ গোলদাতা হন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B0%E0%A7%8B%E0%A6%A8%E0%A6%BE%E0%A6%B2%E0%A6%A6%E0%A7%8B",
+   "title": "রোনালদো",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:051119SMcC0014.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/051119SMcC0014.jpg/960px-051119SMcC0014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 885,
+  "author": "Web Summit",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:051119SMcC0014.jpg",
+  "caption": "5 November 2019; Ronaldo, Chairman, Real Valladolid on SportsTrade during the opening day of Web Summit 2019 at the Altice Arena in Lisbon, Portugal. Photo by Stephen McCarthy/Web Summit via Sportsfile",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Botas de fútbol de Ronaldo A742732-Editar20241123.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Botas_de_f%C3%BAtbol_de_Ronaldo_A742732-Editar20241123.jpg/960px-Botas_de_f%C3%BAtbol_de_Ronaldo_A742732-Editar20241123.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1220,
+   "author": "Rjcastillo",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Botas_de_f%C3%BAtbol_de_Ronaldo_A742732-Editar20241123.jpg",
+   "caption": "Ronaldo soccer boots.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Madeira-Funchal-harbour-Pestana CR7 Hotel-Cristiano Ronaldo Museu-02ASD.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-02ASD.jpg/960px-Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-02ASD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 586,
+   "author": "Asurnipal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-02ASD.jpg",
+   "caption": "Ronaldo Museum (CR7 Museum) in Funchal, Madeira, Protugal",
+   "restrictions": []
+  },
+  {
+   "file": "File:Madeira-Funchal-harbour-Pestana CR7 Hotel-Cristiano Ronaldo Museu-03ASD.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-03ASD.jpg/960px-Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-03ASD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Asurnipal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-03ASD.jpg",
+   "caption": "Ronaldo Museum (CR7 Museum) in Funchal, Madeira, Protugal",
+   "restrictions": []
+  },
+  {
+   "file": "File:Madeira-Funchal-harbour-Pestana CR7 Hotel-Cristiano Ronaldo Museu-12ASD.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-12ASD.jpg/960px-Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-12ASD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Asurnipal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-12ASD.jpg",
+   "caption": "Ronaldo Museum (CR7 Museum) in Funchal, Madeira, Protugal",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ronaldo.jpeg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Ronaldo.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 928,
+   "author": "Antônio Cruz/ABr (cropped by User:Abu_badali )",
+   "licence": "CC BY 3.0 br",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Ronaldo.jpeg",
+   "caption": "O futebolista brasileiro Ronaldo Nazário .",
+   "restrictions": []
+  },
+  {
+   "file": "File:Madeira-Funchal-harbour-Pestana CR7 Hotel-Cristiano Ronaldo Museu-01ASD.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-01ASD.jpg/960px-Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-01ASD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Asurnipal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Madeira-Funchal-harbour-Pestana_CR7_Hotel-Cristiano_Ronaldo_Museu-01ASD.jpg",
+   "caption": "Ronaldo Museum (CR7 Museum) in Funchal, Madeira, Protugal",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q529207",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ronaldo_%28Brazilian_footballer%29",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582237730,
+  "enwiki": 1389013323
+ },
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:14:23+00:00",
+ "media_checked": "2026-12-17"
+}

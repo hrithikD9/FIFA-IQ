@@ -11,7 +11,7 @@ const linkClass = ({ isActive }) =>
         isActive ? 'text-fi-strong' : 'text-fi-muted hover:text-fi-text'
     }`
 
-/** Public site header (homepage, football history). The app pages use the sidebar shell. */
+/** Public site header (homepage, football history, legends). The app pages use the sidebar shell. */
 const Navbar = () => {
     const navigate = useNavigate()
     const { isAuthenticated, user, logout } = useAuth()
@@ -43,6 +43,7 @@ const Navbar = () => {
     const links = [
         { to: '/', label: 'Home', end: true },
         { to: '/history', label: 'Football history' },
+        { to: '/legends', label: 'Legends' },
         ...(isAuthenticated
             ? [
                   { to: '/fixtures', label: 'Fixtures' },
