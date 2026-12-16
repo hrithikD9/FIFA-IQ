@@ -57,7 +57,7 @@ const CompareModal = ({ open, onClose, suggestions }) => {
                             <X className="size-5" aria-hidden="true" />
                         </button>
                     </header>
-                    <div className="overflow-y-auto px-5 py-5 sm:px-6">
+                    <div className="overflow-y-auto overscroll-contain px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6">
                         <PlayerCompare suggestions={suggestions} />
                     </div>
                 </div>

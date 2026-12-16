@@ -13,7 +13,7 @@ const UserGuard = ({ children }) => {
 
     if (loading) {
         return (
-            <div className="grid min-h-screen place-items-center bg-fi-bg dark:bg-[#0b0e14]">
+            <div className="grid min-h-dvh place-items-center bg-fi-bg dark:bg-[#0b0e14]">
                 <div className="flex flex-col items-center gap-4">
                     <svg className="size-10 animate-spin text-fi-accent dark:text-[#ADC6FF]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <circle className="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />

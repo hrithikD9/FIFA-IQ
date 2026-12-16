@@ -100,6 +100,9 @@ html.light [data-club-theme] {
 }
 
 body {
+    /* Landscape phones: keep content clear of the notch (0 elsewhere). */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
     background-color: var(--fi-body-bg);
     color: var(--color-fi-strong);
 }
@@ -113,6 +116,40 @@ body {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+/* Touch screens (phones, tablets): every control gets a tap area of at least 44×44px, an
+   invisible ::after centred on it, so nothing looks different. In the base layer, so a
+   positioning utility on the control (absolute, fixed, sticky) still wins over `relative`.
+   Mouse screens are unchanged. */
+@layer base {
+    @media (pointer: coarse) {
+        :where(a[href], button, summary, label[for], [role='button'], [role='tab'], [role='switch']) {
+            position: relative;
+        }
+        :where(a[href], button, summary, label[for], [role='button'], [role='tab'], [role='switch'])::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: max(100%, 44px);
+            height: max(100%, 44px);
+            transform: translate(-50%, -50%);
+        }
+        input[type='range'] {
+            min-height: 44px;
+        }
+    }
+}
+
+/* Touch screens: form fields use at least 16px text, so iOS doesn't zoom in on focus.
+   Unlayered, so it beats text-sm on the fields. */
+@media (pointer: coarse) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+    select,
+    textarea {
+        font-size: max(16px, 1em);
     }
 }
 
