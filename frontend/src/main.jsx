@@ -5,6 +5,9 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './components/ToastContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
+import { installTruncateTitles } from './utils/truncateTitles.js'
+
+installTruncateTitles()
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>

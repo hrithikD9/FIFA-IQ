@@ -23,13 +23,13 @@ const ProbabilitySplit = ({ home, draw, away, homeLabel = 'Home', awayLabel = 'A
             </div>
             {!compact && (
                 <div className="flex justify-between gap-2 text-xs text-fi-muted">
-                    <span className="truncate">
+                    <span className="truncate" title={`${h}% ${homeLabel}`}>
                         <span className="font-semibold text-fi-text">{h}%</span> {homeLabel}
                     </span>
                     <span>
                         <span className="font-semibold text-fi-text">{d}%</span> Draw
                     </span>
-                    <span className="truncate text-right">
+                    <span className="truncate text-right" title={`${a}% ${awayLabel}`}>
                         <span className="font-semibold text-fi-text">{a}%</span> {awayLabel}
                     </span>
                 </div>
