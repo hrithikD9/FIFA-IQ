@@ -39,9 +39,13 @@ export const resolveTheme = (preference, matchMedia = globalThis.matchMedia) => 
     return systemQuery(matchMedia)?.matches ? 'light' : 'dark'
 }
 
+/** The browser and phone status bar colour for each theme (the page background). */
+export const BAR_COLOURS = { light: '#F4F6FB', dark: '#0B0D14' }
+
 export const applyTheme = (theme, root = globalThis.document?.documentElement) => {
     if (!root) return
     root.classList.remove('light', 'dark')
     root.classList.add(theme)
     root.style.colorScheme = theme
+    root.ownerDocument?.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOURS[theme])
 }
