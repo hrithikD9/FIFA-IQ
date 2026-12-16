@@ -2,7 +2,343 @@
   "_about": "FIFA-IQ Legends. Players are identified by Wikidata QID only; 'label' is for people reading this file. Everything else is imported by python -m scripts.legends_import. 'position_group' overrides the group mapped from Wikidata's first position where the English Wikipedia infobox gives a different role. Neymar and Kevin Keegan are set to Forward by hand.",
   "goat": {
     "qid": "Q615",
-    "label": "Lionel Messi"
+    "label": "Lionel Messi",
+    "honours_checked": {
+      "against": "https://en.wikipedia.org/w/index.php?title=Lionel_Messi&oldid=1391741001#Honours",
+      "date": "2026-12-17",
+      "note": "Team honours only, as listed there. Not credited there, so not here: the 2005 Supercopa de España (not in the squad) and the 2025 MLS Eastern Conference title (not recognised by FIFA)."
+    },
+    "honours": [
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2004–05",
+        "source": "https://en.wikipedia.org/wiki/2004%E2%80%9305_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2005–06",
+        "source": "https://en.wikipedia.org/wiki/2005%E2%80%9306_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2008–09",
+        "source": "https://en.wikipedia.org/wiki/2008%E2%80%9309_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2009–10",
+        "source": "https://en.wikipedia.org/wiki/2009%E2%80%9310_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2010–11",
+        "source": "https://en.wikipedia.org/wiki/2010%E2%80%9311_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2012–13",
+        "source": "https://en.wikipedia.org/wiki/2012%E2%80%9313_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2014–15",
+        "source": "https://en.wikipedia.org/wiki/2014%E2%80%9315_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2015–16",
+        "source": "https://en.wikipedia.org/wiki/2015%E2%80%9316_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2017–18",
+        "source": "https://en.wikipedia.org/wiki/2017%E2%80%9318_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "La Liga",
+        "season": "2018–19",
+        "source": "https://en.wikipedia.org/wiki/2018%E2%80%9319_La_Liga",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2008–09",
+        "source": "https://en.wikipedia.org/wiki/2008%E2%80%9309_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2011–12",
+        "source": "https://en.wikipedia.org/wiki/2011%E2%80%9312_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2014–15",
+        "source": "https://en.wikipedia.org/wiki/2014%E2%80%9315_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2015–16",
+        "source": "https://en.wikipedia.org/wiki/2015%E2%80%9316_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2016–17",
+        "source": "https://en.wikipedia.org/wiki/2016%E2%80%9317_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2017–18",
+        "source": "https://en.wikipedia.org/wiki/2017%E2%80%9318_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Copa del Rey",
+        "season": "2020–21",
+        "source": "https://en.wikipedia.org/wiki/2020%E2%80%9321_Copa_del_Rey",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2006",
+        "source": "https://en.wikipedia.org/wiki/2006_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2009",
+        "source": "https://en.wikipedia.org/wiki/2009_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2010",
+        "source": "https://en.wikipedia.org/wiki/2010_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2011",
+        "source": "https://en.wikipedia.org/wiki/2011_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2013",
+        "source": "https://en.wikipedia.org/wiki/2013_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2016",
+        "source": "https://en.wikipedia.org/wiki/2016_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "Supercopa de España",
+        "season": "2018",
+        "source": "https://en.wikipedia.org/wiki/2018_Supercopa_de_Espa%C3%B1a",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Champions League",
+        "season": "2005–06",
+        "source": "https://en.wikipedia.org/wiki/2005%E2%80%9306_UEFA_Champions_League",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Champions League",
+        "season": "2008–09",
+        "source": "https://en.wikipedia.org/wiki/2008%E2%80%9309_UEFA_Champions_League",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Champions League",
+        "season": "2010–11",
+        "source": "https://en.wikipedia.org/wiki/2010%E2%80%9311_UEFA_Champions_League",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Champions League",
+        "season": "2014–15",
+        "source": "https://en.wikipedia.org/wiki/2014%E2%80%9315_UEFA_Champions_League",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Super Cup",
+        "season": "2009",
+        "source": "https://en.wikipedia.org/wiki/2009_UEFA_Super_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Super Cup",
+        "season": "2011",
+        "source": "https://en.wikipedia.org/wiki/2011_UEFA_Super_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "UEFA Super Cup",
+        "season": "2015",
+        "source": "https://en.wikipedia.org/wiki/2015_UEFA_Super_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "FIFA Club World Cup",
+        "season": "2009",
+        "source": "https://en.wikipedia.org/wiki/2009_FIFA_Club_World_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "FIFA Club World Cup",
+        "season": "2011",
+        "source": "https://en.wikipedia.org/wiki/2011_FIFA_Club_World_Cup",
+        "curated": true
+      },
+      {
+        "team": "Barcelona",
+        "competition": "FIFA Club World Cup",
+        "season": "2015",
+        "source": "https://en.wikipedia.org/wiki/2015_FIFA_Club_World_Cup",
+        "curated": true
+      },
+      {
+        "team": "Paris Saint-Germain",
+        "competition": "Ligue 1",
+        "season": "2021–22",
+        "source": "https://en.wikipedia.org/wiki/2021%E2%80%9322_Ligue_1",
+        "curated": true
+      },
+      {
+        "team": "Paris Saint-Germain",
+        "competition": "Ligue 1",
+        "season": "2022–23",
+        "source": "https://en.wikipedia.org/wiki/2022%E2%80%9323_Ligue_1",
+        "curated": true
+      },
+      {
+        "team": "Paris Saint-Germain",
+        "competition": "Trophée des Champions",
+        "season": "2022",
+        "source": "https://en.wikipedia.org/wiki/2022_Troph%C3%A9e_des_Champions",
+        "curated": true
+      },
+      {
+        "team": "Inter Miami",
+        "competition": "MLS Cup",
+        "season": "2025",
+        "source": "https://en.wikipedia.org/wiki/MLS_Cup_2025",
+        "curated": true
+      },
+      {
+        "team": "Inter Miami",
+        "competition": "Supporters' Shield",
+        "season": "2024",
+        "source": "https://en.wikipedia.org/wiki/2024_Major_League_Soccer_season",
+        "curated": true
+      },
+      {
+        "team": "Inter Miami",
+        "competition": "Leagues Cup",
+        "season": "2023",
+        "source": "https://en.wikipedia.org/wiki/2023_Leagues_Cup",
+        "curated": true
+      },
+      {
+        "team": "Inter Miami",
+        "competition": "Campeones Cup",
+        "season": "2026",
+        "source": "https://en.wikipedia.org/wiki/2026_Campeones_Cup",
+        "curated": true
+      },
+      {
+        "team": "Argentina U20",
+        "competition": "FIFA World Youth Championship",
+        "season": "2005",
+        "source": "https://en.wikipedia.org/wiki/2005_FIFA_World_Youth_Championship",
+        "curated": true
+      },
+      {
+        "team": "Argentina U23",
+        "competition": "Olympic Games",
+        "season": "2008",
+        "source": "https://en.wikipedia.org/wiki/Football_at_the_2008_Summer_Olympics_%E2%80%93_Men%27s_tournament",
+        "curated": true
+      },
+      {
+        "team": "Argentina",
+        "competition": "FIFA World Cup",
+        "season": "2022",
+        "source": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup",
+        "curated": true
+      },
+      {
+        "team": "Argentina",
+        "competition": "Copa América",
+        "season": "2021",
+        "source": "https://en.wikipedia.org/wiki/2021_Copa_Am%C3%A9rica",
+        "curated": true
+      },
+      {
+        "team": "Argentina",
+        "competition": "Copa América",
+        "season": "2024",
+        "source": "https://en.wikipedia.org/wiki/2024_Copa_Am%C3%A9rica",
+        "curated": true
+      },
+      {
+        "team": "Argentina",
+        "competition": "Finalissima",
+        "season": "2022",
+        "source": "https://en.wikipedia.org/wiki/2022_Finalissima",
+        "curated": true
+      }
+    ]
   },
   "legends": [
     {
