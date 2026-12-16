@@ -138,7 +138,7 @@ const WhatIfPanel = ({ base, dataFrom, dataUpTo }) => {
                                 min={dataFrom ?? undefined}
                                 max={dataUpTo ?? undefined}
                                 onChange={(e) => set('formDate')(e.target.value)}
-                                className="min-h-11 rounded-xl border border-fi-border bg-fi-inset px-3 text-sm text-fi-strong [color-scheme:dark]"
+                                className="min-h-11 rounded-xl border border-fi-border bg-fi-inset px-3 text-sm text-fi-strong"
                             />
                         )}
                     </div>
