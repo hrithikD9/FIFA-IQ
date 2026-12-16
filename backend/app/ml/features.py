@@ -18,6 +18,7 @@ from __future__ import annotations
 import bisect
 import csv
 import math
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -98,7 +99,7 @@ def goal_multiplier(margin: int) -> float:
     return (11 + margin) / 8
 
 
-@dataclass
+@dataclass(slots=True)
 class Match:
     day: date
     home: str
@@ -131,11 +132,12 @@ def load_matches(path: str | Path) -> list[Match]:
             matches.append(
                 Match(
                     day=date.fromisoformat(row["date"]),
-                    home=row["home_team"],
-                    away=row["away_team"],
+                    # Interned: ~330 teams and ~200 tournaments over ~50k rows share one copy each.
+                    home=sys.intern(row["home_team"]),
+                    away=sys.intern(row["away_team"]),
                     home_goals=int(row["home_score"]),
                     away_goals=int(row["away_score"]),
-                    tournament=row["tournament"],
+                    tournament=sys.intern(row["tournament"]),
                     neutral=row["neutral"].upper() == "TRUE",
                 )
             )
@@ -143,7 +145,7 @@ def load_matches(path: str | Path) -> list[Match]:
     return matches
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class TeamSnapshot:
     """A team's state after a given match (i.e. before its next one)."""
 
@@ -153,10 +155,10 @@ class TeamSnapshot:
     gf10: float
     ga10: float
     ppg5: float
-    recent_days: tuple[date, ...]  # match dates, newest last (for experience)
 
 
-EMPTY = TeamSnapshot(date.min, ELO_START, 1.0, 1.0, 1.0, 1.0, ())
+EMPTY = TeamSnapshot(date.min, ELO_START, 1.0, 1.0, 1.0, 1.0)
+EXPERIENCE_WINDOW = 80  # experience counts at most a team's last 80 matches
 
 
 class FeatureEngine:
@@ -171,8 +173,7 @@ class FeatureEngine:
     # -- construction -------------------------------------------------------
     def _build(self) -> None:
         elo: dict[str, float] = defaultdict(lambda: ELO_START)
-        results: dict[str, list[tuple[int, int, int]]] = defaultdict(list)  # (points, gf, ga)
-        days: dict[str, list[date]] = defaultdict(list)
+        results: dict[str, list[tuple[int, int, int]]] = defaultdict(list)  # (points, gf, ga), last FORM_LONG only
 
         for m in self.matches:
             eh, ea = elo[m.home], elo[m.away]
@@ -186,14 +187,13 @@ class FeatureEngine:
             results[m.home].append((pts_home, m.home_goals, m.away_goals))
             results[m.away].append((3 - pts_home if m.outcome != 1 else 1, m.away_goals, m.home_goals))
             for team in (m.home, m.away):
-                days[team].append(m.day)
-                self._append(team, m.day, elo[team], results[team], days[team])
+                if len(results[team]) > FORM_LONG:
+                    del results[team][0]
+                self._append(team, m.day, elo[team], results[team])
             self._pairs[self._pair_key(m.home, m.away)].append(m)
 
-    def _append(self, team: str, day: date, elo: float, res: list[tuple[int, int, int]], days: list[date]) -> None:
+    def _append(self, team: str, day: date, elo: float, res: list[tuple[int, int, int]]) -> None:
         long, short = res[-FORM_LONG:], res[-FORM_SHORT:]
-        horizon = day - timedelta(days=365 * EXPERIENCE_YEARS)
-        recent = tuple(d for d in days[-80:] if d > horizon)
         snap = TeamSnapshot(
             day=day,
             elo=elo,
@@ -201,7 +201,6 @@ class FeatureEngine:
             gf10=sum(r[1] for r in long) / len(long),
             ga10=sum(r[2] for r in long) / len(long),
             ppg5=sum(r[0] for r in short) / len(short),
-            recent_days=recent,
         )
         self._timeline[team].append(snap)
         self._timeline_days[team].append(day)
@@ -228,6 +227,18 @@ class FeatureEngine:
     def knows(self, team: str) -> bool:
         return team in self._timeline
 
+    def experience(self, team: str, as_of: date) -> int:
+        """Matches in the EXPERIENCE_YEARS before `as_of`, among the team's last
+        EXPERIENCE_WINDOW matches before it. Counted from the match dates, so no
+        per-match copy of them is kept."""
+        days = self._timeline_days.get(team)
+        if not days:
+            return 0
+        end = bisect.bisect_left(days, as_of)  # matches strictly before as_of
+        horizon = as_of - timedelta(days=365 * EXPERIENCE_YEARS)
+        start = max(end - EXPERIENCE_WINDOW, bisect.bisect_right(days, horizon, 0, end))
+        return max(0, end - start)
+
     def state(self, team: str, as_of: date) -> TeamSnapshot:
         """Team state from matches strictly before `as_of`."""
         days = self._timeline_days.get(team)
@@ -252,9 +263,7 @@ class FeatureEngine:
     def features(self, home: str, away: str, neutral: bool, kind: str, as_of: date) -> list[float]:
         h, a = self.state(home, as_of), self.state(away, as_of)
         meetings, balance, draw_rate = self.head_to_head(home, away, as_of)
-        horizon = as_of - timedelta(days=365 * EXPERIENCE_YEARS)
-        exp_h = sum(1 for d in h.recent_days if d > horizon)
-        exp_a = sum(1 for d in a.recent_days if d > horizon)
+        exp_h, exp_a = self.experience(home, as_of), self.experience(away, as_of)
         return [
             h.elo,
             a.elo,

@@ -222,9 +222,11 @@ def refresh_data(text: str) -> DeepLearningPredictor:
     as they were. Callers already holding the old predictor keep using it unchanged.
     """
     global _instance
-    rows = list(csv.reader(io.StringIO(text)))
-    if not rows or rows[0] != EXPECTED_HEADER or len(rows) < MIN_ROWS:
-        raise ValueError(f"unexpected results dataset (header {rows[0] if rows else None}, {len(rows)} rows)")
+    reader = csv.reader(io.StringIO(text))
+    header = next(reader, None)
+    rows = (header is not None) + sum(1 for _ in reader)  # counted, not kept: the file is ~50k rows
+    if header != EXPECTED_HEADER or rows < MIN_ROWS:
+        raise ValueError(f"unexpected results dataset (header {header}, {rows} rows)")
     tmp = DATA.with_name(DATA.name + ".tmp")
     tmp.write_text(text, encoding="utf-8")
     try:
