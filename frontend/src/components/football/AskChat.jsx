@@ -17,8 +17,8 @@ const LANGS = [
 
 // Why a question failed, from the backend's `code`. Retrying can't help when the server's AI isn't set up or is refused.
 const FAILURES = {
-    not_configured: { title: 'AI not set up', retry: false },
-    refused: { title: 'AI provider refused the request', retry: false },
+    not_configured: { title: 'AI unavailable', retry: false },
+    refused: { title: 'AI unavailable', retry: false },
     quota: { title: 'Free AI quota used up', retry: true },
     timeout: { title: 'The AI took too long', retry: true },
     bad_output: { title: 'No reliable answer', retry: true },

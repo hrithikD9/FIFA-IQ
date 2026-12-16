@@ -390,7 +390,7 @@ def what_if_prediction(request: WhatIfRequest, current_user: dict[str, Any] = De
     if not hasattr(predictor, "engine"):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="What-if scenarios need the deep-learning model, which isn't loaded on this server.",
+            detail="What-if scenarios aren't available right now.",
         )
     from app.ml.what_if import Overrides, WhatIfError, what_if
 

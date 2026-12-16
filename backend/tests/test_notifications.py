@@ -323,10 +323,11 @@ def test_test_notification(db):
     assert client.get("/api/v1/notifications/").json()["unread"] == 1
 
 
-def test_missing_tables_give_setup_hint(db):
+def test_missing_tables_give_a_friendly_message(db):
     db.fail = 'relation "public.notifications" does not exist'
     resp = client_for().get("/api/v1/notifications/")
-    assert resp.status_code == 503 and "supabase_notifications.sql" in resp.json()["detail"]
+    assert resp.status_code == 503
+    assert resp.json()["detail"] == "Notifications aren't available right now. Please try again in a moment."
 
 
 # -- job status for the admin dashboard ---------------------------------------------

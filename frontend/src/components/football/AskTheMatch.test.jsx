@@ -102,8 +102,8 @@ describe('Ask the match', () => {
     const apiError = (status, code, message) => Object.assign(new Error(message), { status, body: { detail: message, code } })
 
     it.each([
-        ['not_configured', 503, 'AI not set up', false],
-        ['refused', 503, 'AI provider refused the request', false],
+        ['not_configured', 503, 'AI unavailable', false],
+        ['refused', 503, 'AI unavailable', false],
         ['quota', 503, 'Free AI quota used up', true],
         ['timeout', 504, 'The AI took too long', true],
     ])('names the failure (%s) and offers a retry only when it can help', async (code, status, title, retry) => {

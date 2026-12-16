@@ -419,8 +419,8 @@ def test_long_answers_are_cut_to_ninety_words(setup):
         (FakeAI({"answer": 5, "answerable": True}), 502, "bad_output", "couldn't produce a reliable answer"),
         (FakeAI(error=AIQuota()), 503, "quota", "free quota"),
         (FakeAI(error=AITimeout()), 504, "timeout", "too long"),
-        (FakeAI(error=AINotConfigured("gemini: GEMINI_API_KEY is not set on the server")), 503, "not_configured", "isn't set up"),
-        (FakeAI(error=AIRefused("gemini gemini-2.5-flash: HTTP 404 NOT_FOUND: gone")), 503, "refused", "refused the request"),
+        (FakeAI(error=AINotConfigured("gemini: GEMINI_API_KEY is not set on the server")), 503, "not_configured", "isn't available right now"),
+        (FakeAI(error=AIRefused("gemini gemini-2.5-flash: HTTP 404 NOT_FOUND: gone")), 503, "refused", "isn't available right now"),
         (FakeAI(error=AIUnavailable("gemini gemini-2.5-flash: HTTP 500 INTERNAL: oops")), 503, "unavailable", "unavailable right now"),
     ],
 )

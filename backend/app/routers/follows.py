@@ -80,7 +80,7 @@ def _db_error(exc: Exception) -> HTTPException:
     logger.error("Follows error: %s", exc, exc_info=True)
     return HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="Following isn't available right now. If this is a new setup, run backend/supabase_follows.sql.",
+        detail="Following isn't available right now. Please try again in a moment.",
     )
 
 

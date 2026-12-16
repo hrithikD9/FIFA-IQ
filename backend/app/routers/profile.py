@@ -15,7 +15,7 @@ from app.services import league, profiles
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-_UNAVAILABLE = "Profiles are unavailable right now. If this is a new setup, run backend/supabase_profiles.sql."
+_UNAVAILABLE = "Profiles aren't available right now. Please try again in a moment."
 
 
 class ProfileUpdate(BaseModel):
