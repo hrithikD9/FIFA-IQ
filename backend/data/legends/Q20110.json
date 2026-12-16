@@ -2,7 +2,7 @@
  "qid": "Q20110",
  "goat": false,
  "name": "Francesco Totti",
- "full_name": "Francesco Totti",
+ "full_name": null,
  "nicknames": [
   "il Capitano"
  ],
@@ -291,7 +291,7 @@
   "wikidata": 2582120794,
   "enwiki": 1391804857
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:26:17+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:55:33+00:00",
  "media_checked": "2026-12-17"
 }

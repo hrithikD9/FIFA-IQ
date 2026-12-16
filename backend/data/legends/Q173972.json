@@ -2,7 +2,7 @@
  "qid": "Q173972",
  "goat": false,
  "name": "Ruud Gullit",
- "full_name": "Ruud Dil Gullit",
+ "full_name": "Ruud Gullit",
  "nicknames": [
   "De Zwarte Tulp"
  ],
@@ -219,18 +219,6 @@
    "restrictions": []
   },
   {
-   "file": "File:GullitCruijffFeyenoord1983.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/GullitCruijffFeyenoord1983.jpg/960px-GullitCruijffFeyenoord1983.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 529,
-   "author": "Marcel Antonisse (ANEFO)",
-   "licence": "CC0",
-   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-   "source": "https://commons.wikimedia.org/wiki/File:GullitCruijffFeyenoord1983.jpg",
-   "caption": "Training Feyenoord; Ruud Gullit (l) en Johan Cruijff Datum 31 oktober 1983",
-   "restrictions": []
-  },
-  {
    "file": "File:HFC Haarlem kampioen eerste divisie, champagne in de kleedkamer nadat de promotie naar de eredivisie in de wedstrijd tegen FC Amsterdam een feit werd, links trainer van Doorneveld. NL-HlmNHA 5400466694.JPG",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/HFC_Haarlem_kampioen_eerste_divisie%2C_champagne_in_de_kleedkamer_nadat_de_promotie_naar_de_eredivisie_in_de_wedstrijd_tegen_FC_Amsterdam_een_feit_werd%2C_links_trainer_van_Doorneveld._NL-HlmNHA_5400466694.JPG/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -240,6 +228,18 @@
    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
    "source": "https://commons.wikimedia.org/wiki/File:HFC_Haarlem_kampioen_eerste_divisie,_champagne_in_de_kleedkamer_nadat_de_promotie_naar_de_eredivisie_in_de_wedstrijd_tegen_FC_Amsterdam_een_feit_werd,_links_trainer_van_Doorneveld._NL-HlmNHA_5400466694.JPG",
    "caption": "Collectie Collectie Fotoburo de Boer Inventarisnummer NL-HlmNHA_5400466694 NL-HlmNHA_1478_20715k Beschrijving HFC Haarlem kampioen eerste divisie, champagne in de kleedkamer nadat de promotie naar de eredivisie in de wedstrijd tegen FC Amsterdam een feit werd, links trainer van Doorneveld. Fotonummer NL-HlmNHA_5400466694 Documenttype Historieprenten, tekeningen en foto's Vervaardiger Boer, Cees de (1918-1985) Soort vervaardiger Fotograaf Annotaties HD.180581 Personen Doorneveld, H. v. Land Nederland Provincie Noord-Holland Gemeente Haarlem Plaats Haarlem Straat Jan Gijzenkade Begindatum 05-1981 Einddatum 05-1981 Datering gebeurtenis 17-05-1981 Techniek Foto Trefwoorden Sport en recreatie, Voetbalclubs, voetbalverenigingen, voetbalwedstrijden Plaatsing gb61",
+   "restrictions": []
+  },
+  {
+   "file": "File:GullitCruijffFeyenoord1983.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/GullitCruijffFeyenoord1983.jpg/960px-GullitCruijffFeyenoord1983.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 529,
+   "author": "Marcel Antonisse (ANEFO)",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:GullitCruijffFeyenoord1983.jpg",
+   "caption": "Training Feyenoord; Ruud Gullit (l) en Johan Cruijff Datum 31 oktober 1983",
    "restrictions": []
   },
   {
@@ -295,7 +295,7 @@
   "wikidata": 2576546795,
   "enwiki": 1391119939
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:24:05+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:53:22+00:00",
  "media_checked": "2026-12-17"
 }

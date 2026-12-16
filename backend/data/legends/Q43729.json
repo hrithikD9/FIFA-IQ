@@ -2,7 +2,7 @@
  "qid": "Q43729",
  "goat": false,
  "name": "Andrés Iniesta",
- "full_name": "Iniesta Andres Suarez",
+ "full_name": "Andrés Iniesta Luján",
  "nicknames": [],
  "birth": {
   "date": "1984-05-11",
@@ -272,7 +272,7 @@
   "wikidata": 2583344462,
   "enwiki": 1388952407
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:26:37+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:55:54+00:00",
  "media_checked": "2026-12-17"
 }

@@ -2,7 +2,7 @@
  "qid": "Q191138",
  "goat": false,
  "name": "Shunsuke Nakamura",
- "full_name": "Shunsuke Nakamura",
+ "full_name": null,
  "nicknames": [],
  "birth": {
   "date": "1978-06-24",
@@ -241,7 +241,7 @@
   "wikidata": 2573206535,
   "enwiki": 1386962086
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:30:29+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:59:33+00:00",
  "media_checked": "2026-12-17"
 }

@@ -2,7 +2,7 @@
  "qid": "Q152871",
  "goat": false,
  "name": "Karl-Heinz Rummenigge",
- "full_name": "Karl-Heinz Rummenigge",
+ "full_name": null,
  "nicknames": [],
  "birth": {
   "date": "1955-09-25",
@@ -308,7 +308,7 @@
   "wikidata": 2581006688,
   "enwiki": 1390193833
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:27:03+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:56:19+00:00",
  "media_checked": "2026-12-17"
 }

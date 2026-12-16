@@ -2,7 +2,7 @@
  "qid": "Q28967995",
  "goat": false,
  "name": "Erling Haaland",
- "full_name": "Erling Braut Håland",
+ "full_name": "Erling Braut Haaland",
  "nicknames": [],
  "birth": {
   "date": "2000-07-21",
@@ -307,7 +307,7 @@
   "wikidata": 2576840752,
   "enwiki": 1391291223
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:33:12+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T21:02:09+00:00",
  "media_checked": "2026-12-17"
 }

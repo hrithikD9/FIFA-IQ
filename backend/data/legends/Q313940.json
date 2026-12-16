@@ -2,7 +2,7 @@
  "qid": "Q313940",
  "goat": false,
  "name": "Hong Myung-bo",
- "full_name": "Hong Myung-bo",
+ "full_name": null,
  "nicknames": [],
  "birth": {
   "date": "1969-02-12",
@@ -251,7 +251,7 @@
   "wikidata": 2576166313,
   "enwiki": 1389597532
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:29:53+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:59:08+00:00",
  "media_checked": "2026-12-17"
 }

@@ -1,8 +1,8 @@
 {
  "qid": "Q50603",
  "goat": false,
- "name": "Park Ji-Sung",
- "full_name": "Park Ji-Sung",
+ "name": "Park Ji-sung",
+ "full_name": "Park Ji-sung",
  "nicknames": [],
  "birth": {
   "date": "1981-02-25",
@@ -226,7 +226,7 @@
   "wikidata": 2582491827,
   "enwiki": 1387064079
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:29:48+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:59:03+00:00",
  "media_checked": "2026-12-17"
 }

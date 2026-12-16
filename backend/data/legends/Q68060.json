@@ -246,18 +246,6 @@
    "restrictions": []
   },
   {
-   "file": "File:Juventus vs Malmoe, 2014, Gianluigi Buffon - CROP (1).jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Juventus_vs_Malmoe%2C_2014%2C_Gianluigi_Buffon_-_CROP_%281%29.jpg/960px-Juventus_vs_Malmoe%2C_2014%2C_Gianluigi_Buffon_-_CROP_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 531,
-   "author": "Original: Leandro Ceruti from Rosta, Italia / Derivative work: Danyele",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Juventus_vs_Malmoe,_2014,_Gianluigi_Buffon_-_CROP_(1).jpg",
-   "caption": "Turin, Juventus Stadium, September 16, 2014. Gianluigi Buffon playing for Juventus FC versus Malmoe FF in the 2014-15 UEFA Champions League group stages.",
-   "restrictions": []
-  },
-  {
    "file": "File:Italy vs France - FIFA World Cup 2006 final - Gianluigi Buffon.jpg",
    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Italy_vs_France_-_FIFA_World_Cup_2006_final_-_Gianluigi_Buffon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
    "width": 800,
@@ -267,6 +255,18 @@
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
    "source": "https://commons.wikimedia.org/wiki/File:Italy_vs_France_-_FIFA_World_Cup_2006_final_-_Gianluigi_Buffon.jpg",
    "caption": "Italy vs France, FIFA World Cup 2006 final, italian goalkeeper Gianluigi Buffon.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juventus vs Malmoe, 2014, Gianluigi Buffon - CROP (1).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Juventus_vs_Malmoe%2C_2014%2C_Gianluigi_Buffon_-_CROP_%281%29.jpg/960px-Juventus_vs_Malmoe%2C_2014%2C_Gianluigi_Buffon_-_CROP_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Original: Leandro Ceruti from Rosta, Italia / Derivative work: Danyele",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_vs_Malmoe,_2014,_Gianluigi_Buffon_-_CROP_(1).jpg",
+   "caption": "Turin, Juventus Stadium, September 16, 2014. Gianluigi Buffon playing for Juventus FC versus Malmoe FF in the 2014-15 UEFA Champions League group stages.",
    "restrictions": []
   },
   {
@@ -310,7 +310,7 @@
   "wikidata": 2575402763,
   "enwiki": 1391012469
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:26:07+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:55:24+00:00",
  "media_checked": "2026-12-17"
 }

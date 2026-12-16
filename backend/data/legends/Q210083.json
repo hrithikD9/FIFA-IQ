@@ -2,7 +2,7 @@
  "qid": "Q210083",
  "goat": false,
  "name": "Enzo Francescoli",
- "full_name": "Enzo Francescoli",
+ "full_name": "Enzo Francescoli Uriarte",
  "nicknames": [],
  "birth": {
   "date": "1961-11-12",
@@ -231,7 +231,7 @@
   "wikidata": 2582168003,
   "enwiki": 1391538489
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:22:14+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:51:29+00:00",
  "media_checked": "2026-12-17"
 }

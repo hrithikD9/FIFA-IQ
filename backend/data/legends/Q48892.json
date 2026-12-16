@@ -272,18 +272,6 @@
    ]
   },
   {
-   "file": "File:Chelsea 6 Maribor 0 Champions League (14979393643).jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Chelsea_6_Maribor_0_Champions_League_%2814979393643%29.jpg/960px-Chelsea_6_Maribor_0_Champions_League_%2814979393643%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 800,
-   "author": "CFC Unofficial (Debs)",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_6_Maribor_0_Champions_League_(14979393643).jpg",
-   "caption": "Chelsea 6 Maribor 0 Champions League",
-   "restrictions": []
-  },
-  {
    "file": "File:Newcastle United FC vs Chelsea FC, 28 November 2010 (2).jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Newcastle_United_FC_vs_Chelsea_FC%2C_28_November_2010_%282%29.jpg/960px-Newcastle_United_FC_vs_Chelsea_FC%2C_28_November_2010_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -293,6 +281,18 @@
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
    "source": "https://commons.wikimedia.org/wiki/File:Newcastle_United_FC_vs_Chelsea_FC,_28_November_2010_(2).jpg",
    "caption": "After the corner kick, the players watch the ball go away from the goal mouth",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chelsea 6 Maribor 0 Champions League (14979393643).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Chelsea_6_Maribor_0_Champions_League_%2814979393643%29.jpg/960px-Chelsea_6_Maribor_0_Champions_League_%2814979393643%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 800,
+   "author": "CFC Unofficial (Debs)",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_6_Maribor_0_Champions_League_(14979393643).jpg",
+   "caption": "Chelsea 6 Maribor 0 Champions League",
    "restrictions": []
   },
   {
@@ -320,15 +320,15 @@
    "restrictions": []
   },
   {
-   "file": "File:Arsenal vs Chelsea.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Arsenal_vs_Chelsea.jpg/960px-Arsenal_vs_Chelsea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file": "File:Players confront referee Michael Jones - Chelsea vs Bolton Wanderers.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Players_confront_referee_Michael_Jones_-_Chelsea_vs_Bolton_Wanderers.jpg/960px-Players_confront_referee_Michael_Jones_-_Chelsea_vs_Bolton_Wanderers.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
-   "height": 600,
-   "author": "Wonker",
+   "height": 533,
+   "author": "Andrea Sartorati",
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Arsenal_vs_Chelsea.jpg",
-   "caption": "Arsenal & chelsea prepare for a corner.",
+   "source": "https://commons.wikimedia.org/wiki/File:Players_confront_referee_Michael_Jones_-_Chelsea_vs_Bolton_Wanderers.jpg",
+   "caption": "From left to right - Didier Drogba, Florent Malouda and John Terry of Chelsea, Paul Robinson of Bolton",
    "restrictions": []
   }
  ],
@@ -348,7 +348,7 @@
   "wikidata": 2582431296,
   "enwiki": 1390387671
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:28:22+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:57:38+00:00",
  "media_checked": "2026-12-17"
 }

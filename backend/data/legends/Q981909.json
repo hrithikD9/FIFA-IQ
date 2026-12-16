@@ -2,7 +2,7 @@
  "qid": "Q981909",
  "goat": false,
  "name": "Mahmoud El Khatib",
- "full_name": "Mahmoud El Khatib",
+ "full_name": null,
  "nicknames": [],
  "birth": {
   "date": "1954-10-30",
@@ -155,7 +155,7 @@
   "wikidata": 2572690101,
   "enwiki": 1391823474
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:29:11+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:58:26+00:00",
  "media_checked": "2026-12-17"
 }

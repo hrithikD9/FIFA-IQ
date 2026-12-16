@@ -2,7 +2,7 @@
  "qid": "Q189217",
  "goat": false,
  "name": "Davor Šuker",
- "full_name": "Davor Šuker",
+ "full_name": null,
  "nicknames": [],
  "birth": {
   "date": "1968-01-01",
@@ -255,7 +255,7 @@
   "wikidata": 2577823591,
   "enwiki": 1390273268
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:27:37+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:56:53+00:00",
  "media_checked": "2026-12-17"
 }

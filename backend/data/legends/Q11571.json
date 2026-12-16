@@ -510,6 +510,18 @@
    "restrictions": []
   },
   {
+   "file": "File:Real Madrid vs. Atlético Madrid 28 September 2013 a (cropped2).JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Real_Madrid_vs._Atl%C3%A9tico_Madrid_28_September_2013_a_%28cropped2%29.JPG/960px-Real_Madrid_vs._Atl%C3%A9tico_Madrid_28_September_2013_a_%28cropped2%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1317,
+   "author": "LauraHale",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Real_Madrid_vs._Atl%C3%A9tico_Madrid_28_September_2013_a_(cropped2).JPG",
+   "caption": "Picture from 28 Septemeber game between Real Madrid and Atlético Madrid.",
+   "restrictions": []
+  },
+  {
    "file": "File:Manchester United v Atlético de Madrid, 15 March 2022 (32).jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Manchester_United_v_Atl%C3%A9tico_de_Madrid%2C_15_March_2022_%2832%29.jpg/960px-Manchester_United_v_Atl%C3%A9tico_de_Madrid%2C_15_March_2022_%2832%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -546,20 +558,6 @@
    "restrictions": []
   },
   {
-   "file": "File:Cristiano Ronaldo Croatia v Portugal 2 July 2026-075.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075.jpg/960px-Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 1200,
-   "author": "Bryan Berlin",
-   "licence": "CC BY-SA 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075.jpg",
-   "caption": "Cristiano Ronaldo during Croatia v Portugal on 2 July 2026 at the 2026 FIFA World Cup",
-   "restrictions": [
-    "personality"
-   ]
-  },
-  {
    "file": "File:Manchester United v West Ham United, 22 January 2022 (02).jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Manchester_United_v_West_Ham_United%2C_22_January_2022_%2802%29.jpg/960px-Manchester_United_v_West_Ham_United%2C_22_January_2022_%2802%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -586,9 +584,9 @@
  ],
  "revisions": {
   "wikidata": 2582166012,
-  "enwiki": 1391912895
+  "enwiki": 1391933400
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:23:09+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:52:25+00:00",
  "media_checked": "2026-12-17"
 }

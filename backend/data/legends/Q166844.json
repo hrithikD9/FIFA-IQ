@@ -2,7 +2,7 @@
  "qid": "Q166844",
  "goat": false,
  "name": "Thomas N'Kono",
- "full_name": "Thomas N'Kono",
+ "full_name": null,
  "nicknames": [],
  "birth": {
   "date": "1955-07-20",
@@ -183,7 +183,7 @@
   "wikidata": 2567031513,
   "enwiki": 1388703462
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:29:38+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:58:53+00:00",
  "media_checked": "2026-12-17"
 }

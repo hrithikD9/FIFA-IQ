@@ -209,18 +209,6 @@
    "restrictions": []
   },
   {
-   "file": "File:UEFA Euro 2012 qualifying - Austria vs Germany 2011-06-03 (15).jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2815%29.jpg/960px-UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2815%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 533,
-   "author": "Steindy ( talk ) 19:08, 11 June 2011 (UTC)",
-   "licence": "CC BY-SA 3.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_(15).jpg",
-   "caption": "Qualifying for the UEFA Euro 2012 Austria (red shirt) vs. Germany (white Shirt) 1:2 (0:1) at 2011-06-03 in Vienna ( Ernst-Happel-Stadion ) — The photo shows (fron left to right): Lukas Podolski ( 1. FC Köln ), Philipp Lahm ( FC Bayern München ), Mesut Özil ( Real Madrid ), Mario Gómez ( FC Bayern München ), Toni Kroos ( FC Bayern München ), Thomas Müller ( FC Bayern München ) are jubilant about the 0:1.",
-   "restrictions": []
-  },
-  {
    "file": "File:UEFA Euro 2012 qualifying - Austria vs Germany 2011-06-03 (16).jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2816%29.jpg/960px-UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2816%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -230,6 +218,18 @@
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
    "source": "https://commons.wikimedia.org/wiki/File:UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_(16).jpg",
    "caption": "Qualifying for the UEFA Euro 2012 Austria (red shirt) vs. Germany (white Shirt) 1:2 (0:1) at 2011-06-03 in Vienna ( Ernst-Happel-Stadion ) — The photo shows (fron left to right): Lukas Podolski ( 1. FC Köln ), Philipp Lahm ( FC Bayern München ), Mesut Özil ( Real Madrid ), Mario Gómez ( FC Bayern München ), Toni Kroos ( FC Bayern München ) are jubilant about the 0:1.",
+   "restrictions": []
+  },
+  {
+   "file": "File:UEFA Euro 2012 qualifying - Austria vs Germany 2011-06-03 (15).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2815%29.jpg/960px-UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_%2815%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Steindy ( talk ) 19:08, 11 June 2011 (UTC)",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:UEFA_Euro_2012_qualifying_-_Austria_vs_Germany_2011-06-03_(15).jpg",
+   "caption": "Qualifying for the UEFA Euro 2012 Austria (red shirt) vs. Germany (white Shirt) 1:2 (0:1) at 2011-06-03 in Vienna ( Ernst-Happel-Stadion ) — The photo shows (fron left to right): Lukas Podolski ( 1. FC Köln ), Philipp Lahm ( FC Bayern München ), Mesut Özil ( Real Madrid ), Mario Gómez ( FC Bayern München ), Toni Kroos ( FC Bayern München ), Thomas Müller ( FC Bayern München ) are jubilant about the 0:1.",
    "restrictions": []
   },
   {
@@ -261,7 +261,7 @@
   "wikidata": 2582422006,
   "enwiki": 1388396542
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:32:21+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T21:01:18+00:00",
  "media_checked": "2026-12-17"
 }

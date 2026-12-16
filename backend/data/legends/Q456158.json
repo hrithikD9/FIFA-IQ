@@ -2,7 +2,7 @@
  "qid": "Q456158",
  "goat": false,
  "name": "Kalusha Bwalya",
- "full_name": "Kalusha Bwalya",
+ "full_name": null,
  "nicknames": [],
  "birth": {
   "date": "1963-08-16",
@@ -177,7 +177,7 @@
   "wikidata": 2578954308,
   "enwiki": 1381397822
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:29:30+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:58:45+00:00",
  "media_checked": "2026-12-17"
 }

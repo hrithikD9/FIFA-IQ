@@ -172,6 +172,20 @@
  },
  "photos": [
   {
+   "file": "File:Kylian Mbappe Aurelien Tchouameni France v Sweden 6.30.26-221.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Kylian_Mbappe_Aurelien_Tchouameni_France_v_Sweden_6.30.26-221.jpg/960px-Kylian_Mbappe_Aurelien_Tchouameni_France_v_Sweden_6.30.26-221.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kylian_Mbappe_Aurelien_Tchouameni_France_v_Sweden_6.30.26-221.jpg",
+   "caption": "Kylian Mbappe Aurelien Tchouameni during France v Sweden at the 2026 FIFA World Cup",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
    "file": "File:2019-07-17 SG Dynamo Dresden vs. Paris Saint-Germain by Sandro Halank–186.jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/2019-07-17_SG_Dynamo_Dresden_vs._Paris_Saint-Germain_by_Sandro_Halank%E2%80%93186.jpg/960px-2019-07-17_SG_Dynamo_Dresden_vs._Paris_Saint-Germain_by_Sandro_Halank%E2%80%93186.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -210,20 +224,6 @@
    "source": "https://commons.wikimedia.org/wiki/File:2018_World_Cup_Semi-Final_Match_-_France,_Belgium_32_Tasnim.jpg",
    "caption": "Translation of original description: With France's victory over Belgium, the face of the first finalist of the 21st World Cup was revealed, and the team was one step closer to winning its second World Cup title.",
    "restrictions": []
-  },
-  {
-   "file": "File:Kylian Mbappe Aurelien Tchouameni France v Sweden 6.30.26-221.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Kylian_Mbappe_Aurelien_Tchouameni_France_v_Sweden_6.30.26-221.jpg/960px-Kylian_Mbappe_Aurelien_Tchouameni_France_v_Sweden_6.30.26-221.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 533,
-   "author": "Bryan Berlin",
-   "licence": "CC BY-SA 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Kylian_Mbappe_Aurelien_Tchouameni_France_v_Sweden_6.30.26-221.jpg",
-   "caption": "Kylian Mbappe Aurelien Tchouameni during France v Sweden at the 2026 FIFA World Cup",
-   "restrictions": [
-    "personality"
-   ]
   },
   {
    "file": "File:2019-07-17 SG Dynamo Dresden vs. Paris Saint-Germain by Sandro Halank–184.jpg",
@@ -270,7 +270,7 @@
   "wikidata": 2582130597,
   "enwiki": 1391704894
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:33:07+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T21:02:03+00:00",
  "media_checked": "2026-12-17"
 }

@@ -2,7 +2,7 @@
  "qid": "Q320194",
  "goat": false,
  "name": "Rashidi Yekini",
- "full_name": "Rashidi Yekini",
+ "full_name": null,
  "nicknames": [],
  "birth": {
   "date": "1963-10-23",
@@ -205,7 +205,7 @@
   "wikidata": 2577719459,
   "enwiki": 1391475227
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:29:01+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:58:17+00:00",
  "media_checked": "2026-12-17"
 }

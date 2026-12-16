@@ -2,7 +2,7 @@
  "qid": "Q49704",
  "goat": false,
  "name": "Sergio Busquets",
- "full_name": "Sergio Busquets",
+ "full_name": "Sergio Busquets Burgos",
  "nicknames": [],
  "birth": {
   "date": "1988-07-16",
@@ -261,7 +261,7 @@
   "wikidata": 2582564638,
   "enwiki": 1382546765
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:32:41+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T21:01:38+00:00",
  "media_checked": "2026-12-17"
 }

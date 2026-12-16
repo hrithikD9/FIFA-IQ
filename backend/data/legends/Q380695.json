@@ -2,7 +2,7 @@
  "qid": "Q380695",
  "goat": false,
  "name": "Kunishige Kamamoto",
- "full_name": "Kunishige Kamamoto",
+ "full_name": null,
  "nicknames": [],
  "birth": {
   "date": "1944-04-15",
@@ -143,7 +143,7 @@
   "wikidata": 2580766823,
   "enwiki": 1391845844
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:30:24+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:59:28+00:00",
  "media_checked": "2026-12-17"
 }

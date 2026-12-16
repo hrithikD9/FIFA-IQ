@@ -177,18 +177,6 @@
  },
  "photos": [
   {
-   "file": "File:Mario Kempes Argentina vs. Holanda.JPG",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Mario_Kempes_Argentina_vs._Holanda.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "width": 800,
-   "height": 899,
-   "author": "El Gráfico",
-   "licence": "Public domain",
-   "licence_url": null,
-   "source": "https://commons.wikimedia.org/wiki/File:Mario_Kempes_Argentina_vs._Holanda.JPG",
-   "caption": "Kempes festejando uno de los goles en la final de la Copa Mundial 1978.",
-   "restrictions": []
-  },
-  {
    "file": "File:Mario Kempes Argentina v Spain 19 July 2026-036.jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Mario_Kempes_Argentina_v_Spain_19_July_2026-036.jpg/960px-Mario_Kempes_Argentina_v_Spain_19_July_2026-036.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -201,6 +189,18 @@
    "restrictions": [
     "personality"
    ]
+  },
+  {
+   "file": "File:Mario Kempes Argentina vs. Holanda.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Mario_Kempes_Argentina_vs._Holanda.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 899,
+   "author": "El Gráfico",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Mario_Kempes_Argentina_vs._Holanda.JPG",
+   "caption": "Kempes festejando uno de los goles en la final de la Copa Mundial 1978.",
+   "restrictions": []
   },
   {
    "file": "File:1974 Copa Libertadores Rosario Central 2-Colo Colo 0.png",
@@ -267,7 +267,7 @@
   "wikidata": 2558176757,
   "enwiki": 1390523584
  },
- "import_version": 2,
- "imported_at": "2026-12-16T20:21:43+00:00",
+ "import_version": 4,
+ "imported_at": "2026-12-16T20:51:00+00:00",
  "media_checked": "2026-12-17"
 }
