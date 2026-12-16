@@ -7,6 +7,9 @@ Answers are kept in a small in-memory cache of their own (an hour; at most 300 a
 
 from __future__ import annotations
 
+import logging
+import re
+import unicodedata
 from typing import Any
 
 from starlette.concurrency import run_in_threadpool
@@ -15,10 +18,11 @@ from app.core.demo import demo_mode
 from app.database import supabase
 from app.services.api_cache import ApiCache, ttl_seconds
 
+logger = logging.getLogger(__name__)
+
 TTL = ttl_seconds(hours=1)
 NOT_FOUND_TTL = ttl_seconds(minutes=5)
 PAGE_SIZE = 12
-POSITIONS = ("Goalkeeper", "Defender", "Midfielder", "Forward")
 
 
 class LegendsCache(ApiCache):
@@ -85,3 +89,27 @@ async def legend_detail(qid: str) -> dict[str, Any] | None:
         return sourced(data) if data else None
 
     return await _cached(f"legends:detail:{qid}", fetch, lambda payload: TTL if payload else NOT_FOUND_TTL)
+
+
+# -- club crests: from the football-data clubs we already cache (top five leagues) ------------
+GENERIC_WORDS = {"fc", "cf", "afc", "cfc", "club", "de", "futbol", "football", "calcio"}
+CLUB_ALIASES = {"inter milan": "internazionale milano", "bayern munich": "bayern munchen"}  # Wikidata -> football-data
+
+
+def club_key(name: str | None) -> str:
+    """Accents, punctuation and generic words dropped: Real Madrid Club de Fútbol and Real Madrid CF give "real madrid"."""
+    text = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
+    words = [w for w in re.sub(r"[^a-z0-9 ]+", " ", text.replace(".", "")).split() if w not in GENERIC_WORDS]
+    key = " ".join(words)
+    return CLUB_ALIASES.get(key, key)
+
+
+async def with_crests(record: dict[str, Any], catalog: Any) -> dict[str, Any]:
+    """Each club with its crest when football-data has it (else none: the page shows a generic
+    crest with the club's name). `catalog` is FootballService.onboarding_catalog, cached a day."""
+    try:
+        crests = {club_key(c["name"]): c["logo_url"] for c in await catalog() if c.get("logo_url") and c.get("league") != "International"}
+    except Exception as exc:  # no crests is fine; the page must still load
+        logger.info("Club crests unavailable: %s", type(exc).__name__)
+        crests = {}
+    return {**record, "clubs": [{**c, "crest": crests.get(club_key(c.get("name")))} for c in record.get("clubs") or []]}

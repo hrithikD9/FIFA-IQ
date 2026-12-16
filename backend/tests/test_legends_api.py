@@ -23,6 +23,8 @@ MESSI = {
     ],
     "awards": [{"name": "Ballon d'Or", "year": 2009, "source": "https://www.wikidata.org/wiki/Q615#P166"}, {"name": "Rumour", "year": 2030, "source": ""}],
     "comebacks": [],
+    "clubs": [{"name": "FC Barcelona C", "first_team": False}, {"name": "FC Barcelona", "first_team": True},
+              {"name": "Paris Saint-Germain FC", "first_team": True}, {"name": "Inter Miami CF", "first_team": True}],
     "bio": {"en": {"text": "Argentine footballer.", "url": "https://en.wikipedia.org/wiki/Lionel_Messi"}, "bn": {"text": "লিওনেল মেসি", "url": None}},
     "portrait": {"url": "https://upload.wikimedia.org/m.jpg", **CREDIT},
     "photos": [{"url": "https://upload.wikimedia.org/a.jpg", **CREDIT}, {"url": "https://upload.wikimedia.org/b.jpg", **CREDIT, "author": None}],
@@ -51,9 +53,24 @@ def db(monkeypatch):
     fake.functions["legends_page"] = record("legends_page", page_of)
     fake.functions["legend_detail"] = record("legend_detail", lambda p: MESSI if p["p_qid"] == "Q615" else None)
     monkeypatch.setattr(legends, "supabase", fake)
+    fake.catalog = [
+        {"name": "FC Barcelona", "league": "Primera Division", "logo_url": "https://crests.football-data.org/81.svg"},
+        {"name": "Real Madrid CF", "league": "Primera Division", "logo_url": "https://crests.football-data.org/86.png"},
+        {"name": "FC Internazionale Milano", "league": "Serie A", "logo_url": "https://crests.football-data.org/108.png"},
+        {"name": "Argentina", "league": "International", "logo_url": None, "flag_url": "https://crests.football-data.org/762.png"},
+    ]
+
+    class Catalog:
+        async def onboarding_catalog(self):
+            if fake.catalog is None:
+                raise RuntimeError("football-data down")
+            return fake.catalog
+
+    app.dependency_overrides[get_football_service] = lambda: Catalog()
     legends.cache.clear_memory()
     yield fake
     legends.cache.clear_memory()
+    app.dependency_overrides.clear()
 
 
 def test_list_passes_filters_search_and_page_to_the_database(db):
@@ -104,6 +121,30 @@ def test_answers_are_cached(db):
 def test_detail(db):
     r = TestClient(app).get("/api/v1/legends/Q615")
     assert r.status_code == 200 and r.json()["full_name"] == "Lionel Andrés Messi"
+
+
+def test_club_crests_from_football_data_where_it_has_them(db):
+    clubs = TestClient(app).get("/api/v1/legends/Q615").json()["clubs"]
+    assert [(c["name"], c["crest"]) for c in clubs] == [
+        ("FC Barcelona C", None), ("FC Barcelona", "https://crests.football-data.org/81.svg"), ("Paris Saint-Germain FC", None), ("Inter Miami CF", None)]  # fmt: skip
+    db.catalog = None
+    legends.cache.clear_memory()
+    r = TestClient(app).get("/api/v1/legends/Q615")
+    assert r.status_code == 200 and all(c["crest"] is None for c in r.json()["clubs"])  # no crests, page still loads
+
+
+@pytest.mark.parametrize(
+    "wikidata, football_data",
+    [("Real Madrid Club de Fútbol", "Real Madrid CF"), ("Manchester United F.C.", "Manchester United FC"), ("Inter Milan", "FC Internazionale Milano"),
+     ("FC Bayern Munich", "FC Bayern München"), ("Atlético Madrid", "Club Atlético de Madrid"), ("AC Milan", "AC Milan")],
+)  # fmt: skip
+def test_club_names_match_across_sources(wikidata, football_data):
+    assert legends.club_key(wikidata) == legends.club_key(football_data)
+
+
+@pytest.mark.parametrize("a, b", [("Barcelona SC", "FC Barcelona"), ("Racing Club", "Racing Club de Lens"), ("Inter Miami CF", "FC Internazionale Milano")])
+def test_different_clubs_do_not_match(a, b):
+    assert legends.club_key(a) != legends.club_key(b)
 
 
 def test_honours_never_shown_without_a_source(db):

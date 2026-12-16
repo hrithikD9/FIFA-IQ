@@ -48,14 +48,14 @@ declare
     n integer;
     refused boolean;
 begin
-    -- Everyone but the GOAT, in list order, 12 a page.
+    -- Unfiltered: everyone but the GOAT (he has his own card), in list order, 12 a page.
     r := public.legends_page();
     if (r->>'total')::int <> 3 or r->'items'->0->>'name' <> 'Pelé' or (r->>'page_size')::int <> 12 then
         raise exception 'TEST FAILED: default page %', r using errcode = 'TF001';
     end if;
     if r->'items' @> '[{"id": "Q615"}]' then raise exception 'TEST FAILED: the GOAT listed in the Hall of Fame' using errcode = 'TF001'; end if;
     if r->'items'->0->'portrait' <> 'null'::jsonb then raise exception 'TEST FAILED: portrait invented for Pelé' using errcode = 'TF001'; end if;
-    if r->'filters'->'decades' <> '[1950, 1960, 1970, 1980, 1990, 2000, 2010]'::jsonb then
+    if r->'filters'->'decades' <> '[1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020]'::jsonb then
         raise exception 'TEST FAILED: decades filter values %', r->'filters'->'decades' using errcode = 'TF001';
     end if;
     if r->'filters'->'continents' <> '["Europe", "South America"]'::jsonb then
@@ -66,17 +66,21 @@ begin
     r := public.legends_page(p_era => 1970);
     if (r->>'total')::int <> 2 then raise exception 'TEST FAILED: era 1970 gave %', r->>'total' using errcode = 'TF001'; end if;
     r := public.legends_page(p_era => 2020);
-    if (r->>'total')::int <> 0 then raise exception 'TEST FAILED: era 2020 should only match the GOAT' using errcode = 'TF001'; end if;
+    if (r->>'total')::int <> 1 or r->'items'->0->>'id' <> 'Q615' or not (r->'items'->0->>'goat')::boolean then
+        raise exception 'TEST FAILED: a filter includes the GOAT when he matches: %', r using errcode = 'TF001';
+    end if;
 
     -- Nation by code or name, continent, position.
-    if (public.legends_page(p_nation => 'ar')->>'total')::int <> 1 then raise exception 'TEST FAILED: nation code' using errcode = 'TF001'; end if;
+    if (public.legends_page(p_nation => 'ar')->>'total')::int <> 2 then raise exception 'TEST FAILED: nation code' using errcode = 'TF001'; end if;
     if (public.legends_page(p_nation => 'brazil')->>'total')::int <> 1 then raise exception 'TEST FAILED: nation name' using errcode = 'TF001'; end if;
     if (public.legends_page(p_continent => 'Europe')->>'total')::int <> 1 then raise exception 'TEST FAILED: continent' using errcode = 'TF001'; end if;
     if (public.legends_page(p_position => 'Midfielder')->>'total')::int <> 2 then raise exception 'TEST FAILED: position' using errcode = 'TF001'; end if;
     if (public.legends_page(p_position => 'Midfielder', p_nation => 'fr')->>'total')::int <> 1 then raise exception 'TEST FAILED: filters combine' using errcode = 'TF001'; end if;
 
     -- Club: by id or part of a first-team club's name; youth sides don't count.
-    if (public.legends_page(p_club => 'Q7156')->>'total')::int <> 1 then raise exception 'TEST FAILED: club id' using errcode = 'TF001'; end if;
+    if (public.legends_page(p_club => 'Q7156')->>'total')::int <> 2 then raise exception 'TEST FAILED: club id' using errcode = 'TF001'; end if;
+    r := public.legends_page(p_q => 'messi');
+    if (r->>'total')::int <> 1 or r->'items'->0->>'id' <> 'Q615' then raise exception 'TEST FAILED: searching finds the GOAT' using errcode = 'TF001'; end if;
     if (public.legends_page(p_club => 'napoli')->>'total')::int <> 1 then raise exception 'TEST FAILED: club name' using errcode = 'TF001'; end if;
     if (public.legends_page(p_club => 'Barcelona Youth')->>'total')::int <> 0 then raise exception 'TEST FAILED: youth side matched' using errcode = 'TF001'; end if;
 
@@ -89,6 +93,9 @@ begin
     if (public.legends_page(p_q => '100%')->>'total')::int <> 0 then raise exception 'TEST FAILED: search by a youth club' using errcode = 'TF001'; end if;
     if (public.legends_page(p_q => '%')->>'total')::int <> 0 then raise exception 'TEST FAILED: %% is a wildcard' using errcode = 'TF001'; end if;
     if (public.legends_page(p_q => '  ')->>'total')::int <> 3 then raise exception 'TEST FAILED: blank search' using errcode = 'TF001'; end if;
+    if (public.legends_page(p_nation => '', p_continent => '', p_position => '', p_club => ' ')->>'total')::int <> 3 then
+        raise exception 'TEST FAILED: empty filters are no filters' using errcode = 'TF001';
+    end if;
 
     -- Pagination.
     r := public.legends_page(p_page => 2, p_page_size => 2);

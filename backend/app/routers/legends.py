@@ -9,9 +9,10 @@ import logging
 import re
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.services import legends
+from app.services.football import FootballService, get_football_service
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -40,7 +41,7 @@ async def list_legends(
 
 
 @router.get("/{legend_id}")
-async def get_legend(legend_id: str) -> dict[str, Any]:
+async def get_legend(legend_id: str, svc: FootballService = Depends(get_football_service)) -> dict[str, Any]:
     if not QID.match(legend_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Legend not found")
     try:
@@ -50,4 +51,4 @@ async def get_legend(legend_id: str) -> dict[str, Any]:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, _UNAVAILABLE) from None
     if record is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Legend not found")
-    return record
+    return await legends.with_crests(record, svc.onboarding_catalog)

@@ -152,8 +152,9 @@ begin
 end;
 $$;
 
--- One page of the Hall of Fame (12 a page by default; the GOAT has his own card, so is not
--- listed), with the filter values that exist. era: a decade (1970 = any first-team season in
+-- One page of the Hall of Fame (12 a page by default), with the filter values that exist. The
+-- GOAT has his own card above the list, so the unfiltered list leaves him out; a search or
+-- filter includes him when he matches. era: a decade (1970 = any first-team season in
 -- the 1970s); nation: name or code; club: Wikidata id or part of a first-team club's name;
 -- q: part of the name, full name, nickname, nation or a first-team club, accents ignored.
 create or replace function public.legends_page(
@@ -177,7 +178,7 @@ as $$
     ),
     hits as (
         select l.* from public.legends l, args a
-        where not l.is_goat
+        where (not l.is_goat or p_era is not null or coalesce(nullif(p_nation, ''), nullif(p_continent, ''), nullif(p_position, ''), a.club, a.q) is not null)
           and (p_era is null or l.decades @> array[p_era])
           and (nullif(p_nation, '') is null or lower(l.nation) = lower(p_nation) or l.nation_code = lower(p_nation))
           and (nullif(p_continent, '') is null or lower(l.continent) = lower(p_continent))
@@ -193,14 +194,14 @@ as $$
         order by h.sort_order, h.qid
         limit (select size from args) offset ((select page from args) - 1) * (select size from args)
     ),
-    everyone as (select * from public.legends where not is_goat)
+    everyone as (select * from public.legends)
     select jsonb_build_object(
         'page', (select page from args),
         'page_size', (select size from args),
         'total', (select count(*) from hits),
         'items', coalesce((
             select jsonb_agg(jsonb_build_object(
-                'id', p.qid, 'name', p.name, 'nation', p.nation, 'nation_code', p.nation_code,
+                'id', p.qid, 'goat', p.is_goat, 'name', p.name, 'nation', p.nation, 'nation_code', p.nation_code,
                 'continent', p.continent, 'position_group', p.position_group,
                 'career', jsonb_build_object('first', p.career_first, 'last', p.career_last, 'present', p.career_present),
                 'portrait', (select jsonb_build_object('url', m.url, 'width', m.width, 'height', m.height, 'author', m.author,
