@@ -28,6 +28,11 @@ export default defineConfig([
     },
   },
   {
+    // Build config (vite.config.js, pwa.config.js) runs in Node.
+    files: ['*.config.js'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['**/src/**/*.{js,jsx}'],
     plugins: {
       import: importPlugin,
@@ -41,7 +46,8 @@ export default defineConfig([
       },
     },
     rules: {
-      'import/no-unresolved': 'error',
+      // virtual:pwa-register/* is provided by vite-plugin-pwa at build time
+      'import/no-unresolved': ['error', { ignore: ['^virtual:'] }],
     },
   },
 ])

@@ -103,6 +103,33 @@ describe('AppShell sidebar', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
         expect(drawerOpen()).toBe(true)
     })
+
+    it('small screens: Tab and Shift+Tab stay inside the open drawer, and closing it returns focus to the menu button', async () => {
+        setDesktop(false)
+        renderAt('/fixtures')
+        await act(async () => {})
+        const menu = screen.getByRole('button', { name: 'Open menu' })
+        fireEvent.click(menu)
+        const items = [...drawer().querySelectorAll('a[href], button:not([disabled])')]
+        const first = items[0]
+        const last = items[items.length - 1]
+
+        last.focus()
+        fireEvent.keyDown(document, { key: 'Tab' })
+        expect(document.activeElement).toBe(first)
+
+        fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+        expect(document.activeElement).toBe(last)
+
+        // Focus somehow outside (e.g. the page behind): Tab brings it back in.
+        menu.focus()
+        fireEvent.keyDown(document, { key: 'Tab' })
+        expect(drawer().contains(document.activeElement)).toBe(true)
+
+        fireEvent.keyDown(document, { key: 'Escape' })
+        expect(drawerOpen()).toBe(false)
+        expect(document.activeElement).toBe(menu)
+    })
 })
 
 describe('AppShell demo badge', () => {

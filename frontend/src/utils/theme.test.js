@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { THEME_KEY, applyTheme, readPreference, resolveTheme, savePreference } from './theme'
+import { BAR_COLOURS, THEME_KEY, applyTheme, readPreference, resolveTheme, savePreference } from './theme'
 // Vite's ?raw suffix: the file is real, the resolver just doesn't know the suffix.
 // eslint-disable-next-line import/no-unresolved
 import html from '../../index.html?raw'
@@ -52,6 +52,17 @@ describe('theme preference', () => {
         expect([...document.documentElement.classList]).toEqual(['dark'])
         expect(document.documentElement.style.colorScheme).toBe('dark')
     })
+
+    it('sets the phone status bar to the page background', () => {
+        const bar = document.createElement('meta')
+        bar.name = 'theme-color'
+        document.head.append(bar)
+        applyTheme('light')
+        expect(bar.content).toBe(BAR_COLOURS.light)
+        applyTheme('dark')
+        expect(bar.content).toBe(BAR_COLOURS.dark)
+        bar.remove()
+    })
 })
 
 describe('the no-flash script in index.html', () => {
@@ -82,6 +93,12 @@ describe('the no-flash script in index.html', () => {
         expect(run({ saved: 'purple' })).toEqual(['dark'])
         expect(run({ storage: blocked })).toEqual(['dark'])
         expect(document.documentElement.style.colorScheme).toBe('dark')
+    })
+
+    it('sets the status bar colour the same way as utils/theme.js', () => {
+        expect(script).toContain(`'${BAR_COLOURS.light}'`)
+        expect(script).toContain(`'${BAR_COLOURS.dark}'`)
+        expect(head.indexOf('name="theme-color"')).toBeLessThan(head.indexOf(script)) // the meta exists when it runs
     })
 
     it('agrees with utils/theme.js for every case', () => {

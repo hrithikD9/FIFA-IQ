@@ -4,6 +4,7 @@ import { ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, UserRound, X }
 import { useAuth } from '../context/useAuth'
 import { PlayerAvatar } from './football/ui'
 import ThemeToggle from './shell/ThemeToggle'
+import InstallApp from './pwa/InstallApp'
 
 const linkClass = ({ isActive }) =>
     `inline-flex min-h-10 items-center rounded-lg px-3 text-[15px] font-medium transition-colors ${
@@ -51,7 +52,7 @@ const Navbar = () => {
     ]
 
     return (
-        <header className="sticky top-0 z-40 border-b border-fi-border bg-fi-bg/90 font-body backdrop-blur">
+        <header className="sticky top-0 z-40 border-b border-fi-border bg-fi-bg/90 pt-[env(safe-area-inset-top)] font-body backdrop-blur">
             <nav className="mx-auto flex h-[72px] max-w-[1400px] items-center gap-6 px-4 sm:px-6 lg:px-10" aria-label="Main">
                 <Link to="/" className="font-display text-2xl font-bold tracking-tight text-fi-accent-light">
                     FIFA-IQ
@@ -158,6 +159,9 @@ const Navbar = () => {
                             </NavLink>
                         </li>
                     ))}
+                    <li className="mt-2 empty:hidden">
+                        <InstallApp />
+                    </li>
                 </ul>
             )}
         </header>

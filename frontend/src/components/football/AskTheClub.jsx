@@ -48,9 +48,9 @@ const Answer = ({ lang, res }) => (
 )
 
 const Footer = ({ article }) => (
-    <span className="inline-flex flex-wrap items-center gap-1.5">
-        <BookOpen className="size-3.5 text-fi-win" aria-hidden="true" />
-        <span>
+    <span className="inline-flex items-center gap-1.5">
+        <BookOpen className="size-3.5 shrink-0 text-fi-win" aria-hidden="true" />
+        <span className="min-w-0">
             Answers from{' '}
             <a href={article.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-fi-link hover:text-fi-accent-light">
                 Wikipedia

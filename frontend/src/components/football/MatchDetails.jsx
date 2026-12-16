@@ -102,11 +102,11 @@ const EventText = ({ e, side }) => {
             <div className={`flex min-w-0 flex-col ${align}`}>
                 <span className="flex max-w-full items-center gap-1 text-sm font-medium text-fi-strong">
                     <ArrowUp className="size-3.5 shrink-0 text-fi-win" aria-label="On" />
-                    <span className="truncate">{e.player_in ?? 'Unknown'}</span>
+                    <span className="max-sm:break-words sm:truncate">{e.player_in ?? 'Unknown'}</span>
                 </span>
                 <span className="flex max-w-full items-center gap-1 text-xs text-fi-muted">
                     <ArrowDown className="size-3.5 shrink-0 text-fi-loss" aria-label="Off" />
-                    <span className="truncate">{e.player ?? 'Unknown'}</span>
+                    <span className="max-sm:break-words sm:truncate">{e.player ?? 'Unknown'}</span>
                 </span>
             </div>
         )
@@ -117,16 +117,16 @@ const EventText = ({ e, side }) => {
             : KIND_TEXT[e.type] ?? e.label
     return (
         <div className={`flex min-w-0 flex-col ${align}`}>
-            <span className={`max-w-full truncate text-sm font-medium ${e.type === 'missed_penalty' ? 'text-fi-muted' : 'text-fi-strong'}`}>
+            <span className={`max-w-full text-sm font-medium max-sm:break-words sm:truncate ${e.type === 'missed_penalty' ? 'text-fi-muted' : 'text-fi-strong'}`}>
                 {e.player ?? e.label}
             </span>
-            {secondary && <span className="max-w-full truncate text-xs text-fi-muted">{secondary}</span>}
+            {secondary && <span className="max-w-full text-xs text-fi-muted max-sm:break-words sm:truncate">{secondary}</span>}
         </div>
     )
 }
 
 const Divider = ({ children }) => (
-    <li className="flex items-center gap-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted" role="separator">
+    <li className="flex items-center gap-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">
         <span className="h-px flex-1 bg-fi-border" />
         {children}
         <span className="h-px flex-1 bg-fi-border" />
@@ -169,7 +169,7 @@ export const MatchTimeline = ({ events, match }) => {
                 <EventIcon type={e.type} />
                 <EventText e={e} side={e.side} />
                 {running[i] && (
-                    <span className="shrink-0 rounded-md bg-fi-win/10 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-fi-win">
+                    <span className="shrink-0 rounded-md bg-fi-win/10 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-fi-win max-sm:hidden">
                         {running[i]}
                     </span>
                 )}
@@ -181,8 +181,14 @@ export const MatchTimeline = ({ events, match }) => {
                 className="grid grid-cols-[minmax(0,1fr)_3.25rem_minmax(0,1fr)] items-center gap-2 rounded-lg py-1.5 hover:bg-fi-strong/[0.02]"
             >
                 <div className="flex min-w-0 justify-end">{e.side === 'home' && content}</div>
-                <span className="justify-self-center rounded-full border border-fi-border bg-fi-inset px-2 py-0.5 text-xs font-semibold tabular-nums text-fi-text">
-                    {minuteText(e.minute)}
+                <span className="flex flex-col items-center gap-1 justify-self-center">
+                    <span className="rounded-full border border-fi-border bg-fi-inset px-2 py-0.5 text-xs font-semibold tabular-nums text-fi-text">
+                        {minuteText(e.minute)}
+                    </span>
+                    {/* Phones: the running score sits under the minute, leaving the sides room for names. */}
+                    {running[i] && (
+                        <span className="rounded-md bg-fi-win/10 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-fi-win sm:hidden">{running[i]}</span>
+                    )}
                 </span>
                 <div className="flex min-w-0 justify-start">{e.side === 'away' && content}</div>
             </li>,

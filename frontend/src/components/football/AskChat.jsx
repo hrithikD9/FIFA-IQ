@@ -87,7 +87,7 @@ export const AnswerText = ({ res }) => {
         <p className="text-sm leading-relaxed text-fi-text">
             {segments.map((s, i) =>
                 s.highlight ? (
-                    <mark key={i} className="rounded bg-fi-highlight-fill/15 px-1 font-medium text-fi-highlight">
+                    <mark key={i} className="rounded bg-fi-highlight-fill/15 px-1 font-medium text-fi-highlight box-decoration-clone">
                         {s.text}
                     </mark>
                 ) : (
@@ -199,7 +199,7 @@ const AskChat = ({ title, subtitle, icon, suggestions, ask, renderAnswer, inputL
                     role="log"
                     aria-live="polite"
                     aria-label="Answers"
-                    className="relative flex max-h-[28rem] flex-col gap-3 overflow-y-auto pr-1"
+                    className="relative flex max-h-[28rem] flex-col gap-3 overflow-y-auto overscroll-contain pr-1 max-lg:max-h-[min(28rem,50dvh)]"
                 >
                     {messages.map((m) =>
                         m.role === 'user' ? (

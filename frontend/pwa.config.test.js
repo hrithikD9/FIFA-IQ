@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest'
+import { pwaOptions } from './pwa.config.js'
+
+const { manifest, workbox, devOptions } = pwaOptions({})
+const cachedBy = (href) =>
+    workbox.runtimeCaching.filter(({ urlPattern }) => urlPattern({ url: new URL(href), request: { headers: new Headers() } }))
+
+describe('the installable app', () => {
+    it('has the manifest an install needs', () => {
+        expect(manifest).toMatchObject({ name: 'FIFA-IQ', start_url: '/', display: 'standalone', theme_color: '#0B0D14', background_color: '#0B0D14' })
+        expect(manifest.icons.map((i) => `${i.sizes} ${i.purpose ?? 'any'}`)).toEqual(
+            expect.arrayContaining(['192x192 any', '512x512 any', '512x512 maskable']),
+        )
+    })
+
+    it('precaches only the app shell', () => {
+        expect(workbox.globPatterns).toEqual(['**/*.{js,css,html,svg,png,ico}'])
+    })
+
+    it('never caches auth, the API, AI answers or other sites; only Google Fonts', () => {
+        for (const href of [
+            'https://abcd.supabase.co/auth/v1/token?grant_type=refresh_token',
+            'https://abcd.supabase.co/rest/v1/profiles',
+            'https://abcd.supabase.co/storage/v1/object/public/avatars/a.png',
+            'https://api.fifa-iq.example/api/v1/notifications',
+            'https://api.fifa-iq.example/api/v1/matches/1/ask',
+            'https://api.fifa-iq.example/api/v1/fixtures',
+            'http://localhost:8000/api/v1/predictions',
+            'https://accounts.google.com/o/oauth2/v2/auth',
+            'https://flagcdn.com/w40/br.png',
+        ]) {
+            expect(cachedBy(href), href).toEqual([])
+        }
+        expect(cachedBy('https://fonts.googleapis.com/css2?family=Inter')).toHaveLength(1)
+        expect(cachedBy('https://fonts.gstatic.com/s/inter/v1/a.woff2')).toHaveLength(1)
+    })
+
+    it('never answers an API path with the cached page', () => {
+        expect(workbox.navigateFallbackDenylist.some((re) => re.test('/api/v1/me'))).toBe(true)
+    })
+
+    it('registers no service worker in `npm run dev` unless asked to', () => {
+        expect(devOptions.enabled).toBe(false)
+        expect(pwaOptions({ VITE_PWA_DEV: 'true' }).devOptions.enabled).toBe(true)
+    })
+})

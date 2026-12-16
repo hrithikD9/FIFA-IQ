@@ -55,9 +55,9 @@ const BrandPanel = () => {
 
 /** Split layout shared by sign-in, sign-up and password pages. */
 const AuthLayout = ({ title, subtitle, children, footer, wide = false }) => (
-    <div className="grid min-h-screen grid-cols-1 bg-fi-bg font-body text-fi-text lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className="grid min-h-dvh grid-cols-1 bg-fi-bg font-body text-fi-text lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <BrandPanel />
-        <main className="flex min-w-0 flex-col px-4 py-6 sm:px-8">
+        <main className="flex min-w-0 flex-col px-4 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8">
             <Link to="/" className="font-display text-2xl font-bold text-fi-accent-light lg:hidden">
                 FIFA-IQ
             </Link>

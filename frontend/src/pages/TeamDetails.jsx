@@ -192,7 +192,7 @@ const NextMatch = ({ match, teamId }) => {
     return (
         <Card className="flex flex-col gap-4 p-5">
             <div className="flex items-center justify-between gap-2">
-                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-accent">
+                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-accent-light">
                     <span className="size-1.5 rounded-full bg-current" aria-hidden="true" /> Next match
                 </p>
                 <span className="truncate text-xs text-fi-muted">{match.competition?.name}</span>

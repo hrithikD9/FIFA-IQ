@@ -140,7 +140,7 @@ export const Segmented = ({ options, value, onChange, label, className = '' }) =
     <div
         role="radiogroup"
         aria-label={label}
-        className={`no-scrollbar inline-flex max-w-full overflow-x-auto rounded-xl border border-fi-border bg-fi-surface p-1 ${className}`}
+        className={`no-scrollbar inline-flex max-w-full flex-wrap overflow-x-auto rounded-xl border border-fi-border bg-fi-surface p-1 sm:flex-nowrap ${className}`}
     >
         {options.map((opt) => {
             const active = opt.value === value

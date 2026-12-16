@@ -125,7 +125,8 @@ describe('Scorecard', () => {
         const timeline = screen.getByRole('list', { name: 'Match events in time order' })
         expect(within(timeline).getByText(/Half-time · 0–1/)).toBeTruthy()
         expect(within(timeline).getByText('Assist: Pedri')).toBeTruthy()
-        expect(within(timeline).getByText('2–1')).toBeTruthy() // running score after the winner
+        // running score: one copy beside the scorer, one under the minute on phones (CSS shows one)
+        expect(within(timeline).getAllByText('2–1')).toHaveLength(2) // running score after the winner
         expect(within(timeline).getByText('Yellow card')).toBeTruthy()
 
         expect(screen.getByText('4-3-3')).toBeTruthy()

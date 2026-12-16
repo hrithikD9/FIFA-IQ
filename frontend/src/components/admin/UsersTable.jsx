@@ -83,8 +83,8 @@ const UsersTable = ({ users }) => {
                                             <div className="flex items-center gap-3">
                                                 <PlayerAvatar name={u.full_name || u.email} photoUrl={u.avatar_url} size="xs" />
                                                 <div className="min-w-0">
-                                                    <p className="truncate font-semibold text-fi-strong">{u.full_name || '—'}</p>
-                                                    <p className="truncate text-xs text-fi-muted">{u.email}</p>
+                                                    <p className="truncate font-semibold text-fi-strong" title={u.full_name || undefined}>{u.full_name || '—'}</p>
+                                                    <p className="truncate text-xs text-fi-muted" title={u.email}>{u.email}</p>
                                                 </div>
                                             </div>
                                         </th>

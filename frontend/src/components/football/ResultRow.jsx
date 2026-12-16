@@ -34,20 +34,20 @@ const ResultRow = ({
     return (
         <Link
             to={`/results/${match.id}`}
-            className="group flex min-h-16 items-center gap-3 rounded-xl border border-fi-border/70 bg-fi-inset px-3 py-2.5 transition-colors hover:border-fi-accent/40 sm:px-4"
+            className="group flex min-h-16 items-center gap-2 rounded-xl border border-fi-border/70 bg-fi-inset px-3 py-2.5 transition-colors hover:border-fi-accent/40 sm:gap-3 sm:px-4"
         >
             <span
-                className={`grid shrink-0 place-items-center whitespace-nowrap text-xs font-bold ${compact ? 'min-w-6' : 'min-w-9'} ${result ? RESULT_TONES[result] : 'text-fi-muted'}`}
+                className={`grid shrink-0 place-items-center whitespace-nowrap text-xs font-bold ${compact ? 'min-w-6' : 'min-w-6 sm:min-w-9'} ${result ? RESULT_TONES[result] : 'text-fi-muted'}`}
                 title={result ? undefined : STATUS_LABELS[status]}
             >
                 {result ?? (finished ? 'FT' : formatKickoff(match.utc_date))}
             </span>
 
             <div
-                className={`grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center ${compact ? 'gap-1.5' : 'gap-2 sm:min-w-64 sm:gap-3'}`}
+                className={`grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center ${compact ? 'gap-1.5' : 'gap-1.5 sm:min-w-64 sm:gap-3'}`}
             >
                 <span className={`flex min-w-0 items-center justify-end ${compact ? 'gap-1.5' : 'gap-2'}`}>
-                    <span className={`${compact ? 'shrink-0' : 'truncate'} text-sm font-semibold ${winner && winner !== 'home' ? 'text-fi-muted' : 'text-fi-strong'}`}>
+                    <span className={`${compact ? 'shrink-0' : 'max-sm:shrink-0 sm:truncate'} text-sm font-semibold ${winner && winner !== 'home' ? 'text-fi-muted' : 'text-fi-strong'}`}>
                         <span className={compact ? '' : 'sm:hidden'}>{teamCode(home)}</span>
                         {!compact && <span className="max-sm:hidden">{home?.short_name ?? 'TBD'}</span>}
                     </span>
@@ -58,7 +58,7 @@ const ResultRow = ({
                 </span>
                 <span className={`flex min-w-0 items-center ${compact ? 'gap-1.5' : 'gap-2'}`}>
                     {compact ? <CrestBadge team={away} size="xs" /> : <CrestBadge team={away} size="sm" className="max-sm:size-6" />}
-                    <span className={`${compact ? 'shrink-0' : 'truncate'} text-sm font-semibold ${winner && winner !== 'away' ? 'text-fi-muted' : 'text-fi-strong'}`}>
+                    <span className={`${compact ? 'shrink-0' : 'max-sm:shrink-0 sm:truncate'} text-sm font-semibold ${winner && winner !== 'away' ? 'text-fi-muted' : 'text-fi-strong'}`}>
                         <span className={compact ? '' : 'sm:hidden'}>{teamCode(away)}</span>
                         {!compact && <span className="max-sm:hidden">{away?.short_name ?? 'TBD'}</span>}
                     </span>

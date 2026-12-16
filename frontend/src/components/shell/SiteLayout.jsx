@@ -7,7 +7,7 @@ import AppShell from './AppShell'
 
 /** Top navbar and footer for visitors who are not signed in. */
 export const PublicLayout = () => (
-    <div className="min-h-screen bg-fi-bg font-body text-fi-text">
+    <div className="min-h-dvh bg-fi-bg font-body text-fi-text">
         <Navbar />
         <main className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6 sm:py-12 lg:px-10">
             <Outlet />
@@ -24,7 +24,7 @@ export const PublicLayout = () => (
 const SiteLayout = () => {
     const { isAuthenticated, loading } = useAuth()
     // Avoid flashing the public navbar while the saved session is read.
-    if (loading) return <div className="min-h-screen bg-fi-bg" />
+    if (loading) return <div className="min-h-dvh bg-fi-bg" />
     return isAuthenticated ? <AppShell /> : <PublicLayout />
 }
 

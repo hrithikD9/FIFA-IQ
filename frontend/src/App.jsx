@@ -26,6 +26,7 @@ import LiveScores from './pages/LiveScores'
 import MatchPrediction from './pages/MatchPrediction'
 import League from './pages/League'
 import Notifications from './pages/Notifications'
+import NotFound from './pages/NotFound'
 
 function App() {
 
@@ -36,6 +37,7 @@ function App() {
       <Route element={<SiteLayout />}>
         <Route path='/' element={<Home/>}/>
         <Route path='/history' element={<LegacyTimelinePage />}/>
+        <Route path='*' element={<NotFound />}/>
       </Route>
       <Route path='/login' element={<Login/>}/>
       <Route path='/forgot-password' element={<ForgotPassword/>}/>

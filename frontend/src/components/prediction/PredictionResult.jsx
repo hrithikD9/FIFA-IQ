@@ -78,7 +78,7 @@ const OutcomeTile = ({ outcome, label, shortLabel, value, percent, likely, delay
                     </Pill>
                 )}
             </div>
-            <AnimatedPercent percent={percent} className={`relative font-display text-4xl font-bold tabular-nums sm:text-5xl ${tone.text}`} />
+            <AnimatedPercent percent={percent} className={`relative font-display text-[clamp(1.5rem,8vw,2.25rem)] font-bold tabular-nums sm:text-5xl ${tone.text}`} />
             <div className="relative h-1.5 overflow-hidden rounded-full bg-fi-strong/[0.06]" aria-hidden="true">
                 <GrowBar value={value} className={tone.bar} />
             </div>

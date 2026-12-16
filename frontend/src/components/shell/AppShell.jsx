@@ -10,6 +10,7 @@ import { useDemoMode } from '../../hooks/useDemoMode'
 import { useAuth } from '../../context/useAuth'
 import { fetchLiveMatches } from '../../services/footballApi'
 import ThemeToggle from './ThemeToggle'
+import InstallApp from '../pwa/InstallApp'
 
 const NAV = [
     { to: '/', label: 'Home', end: true },
@@ -130,6 +131,8 @@ const SidebarContent = ({ liveCount, isAdmin, user, onNavigate }) => (
             </Link>
         )}
 
+        <InstallApp className="mt-6" />
+
         <div className="mt-6 rounded-2xl border border-fi-border bg-fi-surface p-4">
             <p className="flex items-center gap-2 text-sm font-semibold text-fi-strong">
                 <Database className="size-4 text-fi-accent" aria-hidden="true" /> Data source
@@ -148,7 +151,23 @@ const Drawer = ({ open, onClose, children }) => {
 
     useEffect(() => {
         if (!open) return undefined
-        const onKey = (e) => e.key === 'Escape' && onClose()
+        const onKey = (e) => {
+            if (e.key === 'Escape') return onClose()
+            // Keep Tab and Shift+Tab inside the open drawer.
+            if (e.key !== 'Tab' || !panelRef.current) return undefined
+            const items = [...panelRef.current.querySelectorAll('a[href], button:not([disabled])')]
+            const first = items[0]
+            const last = items[items.length - 1]
+            const inside = panelRef.current.contains(document.activeElement)
+            if (e.shiftKey && (!inside || document.activeElement === first || document.activeElement === panelRef.current)) {
+                e.preventDefault()
+                last?.focus()
+            } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
+                e.preventDefault()
+                first?.focus()
+            }
+            return undefined
+        }
         document.addEventListener('keydown', onKey)
         const overflow = document.body.style.overflow
         document.body.style.overflow = 'hidden'
@@ -179,7 +198,7 @@ const Drawer = ({ open, onClose, children }) => {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu"
-                className={`absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-fi-border bg-fi-bg px-4 py-5 shadow-[24px_0_60px_-20px_rgba(0,0,0,0.7)] outline-none transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none ${
+                className={`absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-fi-border bg-fi-bg pr-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.25rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] shadow-[24px_0_60px_-20px_rgba(0,0,0,0.7)] outline-none transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none ${
                     open ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
@@ -187,7 +206,7 @@ const Drawer = ({ open, onClose, children }) => {
                     type="button"
                     onClick={onClose}
                     aria-label="Close menu"
-                    className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-fi-muted hover:bg-fi-strong/[0.05] hover:text-fi-strong"
+                    className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-3 grid size-9 place-items-center rounded-lg text-fi-muted hover:bg-fi-strong/[0.05] hover:text-fi-strong"
                 >
                     <X className="size-5" aria-hidden="true" />
                 </button>
@@ -243,8 +262,8 @@ const AppShell = () => {
     return (
         <FollowsProvider>
         <NotificationsProvider>
-        <div className="min-h-screen bg-fi-bg font-body text-fi-text [color-scheme:dark]">
-            <header className="sticky top-0 z-40 flex h-[77px] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 backdrop-blur sm:px-8">
+        <div className="min-h-dvh bg-fi-bg font-body text-fi-text">
+            <header className="sticky top-0 z-40 flex h-[calc(77px+env(safe-area-inset-top))] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-8">
                 <div className="flex items-center gap-3">
                     <button
                         ref={menuButton}
@@ -278,12 +297,12 @@ const AppShell = () => {
                 {showDocked && (
                     <aside
                         id="app-sidebar"
-                        className="sticky top-[77px] h-[calc(100vh-77px)] w-60 shrink-0 overflow-y-auto border-r border-fi-border px-4 py-6 [scrollbar-color:#232838_transparent] [scrollbar-width:thin]"
+                        className="sticky top-[calc(77px+env(safe-area-inset-top))] h-[calc(100dvh-77px-env(safe-area-inset-top))] w-60 shrink-0 overflow-y-auto border-r border-fi-border px-4 py-6 [scrollbar-color:#232838_transparent] [scrollbar-width:thin]"
                     >
                         <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} user={user} />
                     </aside>
                 )}
-                <main className="min-w-0 flex-1 px-4 py-6 sm:px-8">
+                <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8">
                     <div className={`mx-auto ${showDocked ? 'max-w-[1180px]' : 'max-w-[1400px]'}`}>
                         <Outlet />
                     </div>

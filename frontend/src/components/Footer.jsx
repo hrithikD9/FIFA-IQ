@@ -10,7 +10,7 @@ const SOURCES = [
 ]
 
 const Footer = () => (
-    <footer className="border-t border-fi-border bg-fi-bg font-body">
+    <footer className="border-t border-fi-border bg-fi-bg pb-[env(safe-area-inset-bottom)] font-body">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row lg:px-10 md:justify-between">
             <div className="flex flex-col gap-2">
                 <Link to="/" className="font-display text-2xl font-bold text-fi-accent-light">
