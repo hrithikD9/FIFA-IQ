@@ -31,6 +31,9 @@ describe('the installable app', () => {
         ]) {
             expect(cachedBy(href), href).toEqual([])
         }
+        // A profile photo as the page loads it: the newest version always comes from Supabase.
+        const photo = { url: new URL('https://abcd.supabase.co/storage/v1/object/public/avatars/u1/avatar.webp?v=2'), request: { mode: 'no-cors', destination: 'image' }, sameOrigin: false }
+        expect(workbox.runtimeCaching.filter(({ urlPattern }) => urlPattern(photo))).toEqual([])
         expect(cachedBy('https://fonts.googleapis.com/css2?family=Inter')).toHaveLength(1)
         expect(cachedBy('https://fonts.gstatic.com/s/inter/v1/a.woff2')).toHaveLength(1)
     })
