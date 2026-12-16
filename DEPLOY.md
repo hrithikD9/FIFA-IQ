@@ -1,0 +1,99 @@
+# Deploying FIFA-IQ
+
+Backend on **Render** (free web service), frontend on **Vercel** (free). The database and sign-in stay on Supabase. Before you start, apply the SQL files in README order to your Supabase project.
+
+## 1. Backend on Render
+
+New → **Web Service**, connect the GitHub repo, then:
+
+| Setting | Value |
+|---|---|
+| Root Directory | `backend` |
+| Runtime | Python 3 |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Health Check Path | `/health` |
+| Instance Type | Free |
+
+Keep it to **one worker**: don't add `--workers`, and don't set `WEB_CONCURRENCY` above 1. Background jobs and rate limits are per process.
+
+### Environment variables (Render → Environment)
+
+🔒 = secret: paste it only into Render, never into the repo or the frontend.
+
+| Name | Needed | Notes |
+|---|---|---|
+| `PYTHON_VERSION` | yes | `3.14.10` (matches CI; Render needs the full version) |
+| `SUPABASE_URL` | yes | `https://<project>.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` 🔒 | yes | Server only. `SUPABASE_KEY` is the older name for it. |
+| `FOOTBALL_DATA_API_KEY` 🔒 | yes | football-data.org |
+| `ALLOWED_ORIGINS` | yes | Your Vercel URL, e.g. `https://fifa-iq.vercel.app` (comma-separated; no trailing slash). Unset = `http://localhost:5173,http://localhost:3000`. `CORS_ORIGINS` (older name) is still read. |
+| `AI_PROVIDER` | for Ask | `gemini` (default) or `anthropic` |
+| `GEMINI_API_KEY` 🔒 | for Ask | Google AI Studio |
+| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` | optional | Defaults in README |
+| `ANTHROPIC_API_KEY` 🔒, `ANTHROPIC_MODEL` | optional | Only with `AI_PROVIDER=anthropic` |
+| `HIGHLIGHTLY_API_KEY` 🔒 | optional | Goal scorers, cards, line-ups |
+| `HIGHLIGHTLY_DAILY_RESERVE` | optional | Default 5 |
+| `THESPORTSDB_API_KEY` 🔒 | optional | Default: the public free key |
+| `FEATURED_TEAM_ID` | optional | Default 81 (FC Barcelona) |
+| `PREDICTION_MODEL` | optional | Default `dl` (dl-1.0); `baseline` to switch off the DL model |
+| `FOOTBALL_DATA_RATE_LIMIT` | optional | Default 9 a minute |
+| `FOOTBALL_WARMUP`, `FOOTBALL_WARMUP_INTERVAL_SECONDS`, `FOOTBALL_WARMUP_SPACING_SECONDS` | optional | Cache warm-up (on by default) |
+| `NOTIFIER`, `NOTIFIER_INTERVAL_SECONDS`, `NOTIFIER_SPACING_SECONDS`, `NOTIFIER_START_DELAY_SECONDS`, `NOTIFIER_INTL_URL` | optional | Notifications job (on by default) |
+| `DEMO_MODE`, `DEMO_SUPABASE_URL`, `DEMO_SUPABASE_SERVICE_ROLE_KEY` 🔒 | no | Frozen demo snapshot only. Leave unset in production. |
+
+`PORT` is set by Render. The model weights (`app/ml/artifacts/`) and the dataset (`app/ml/data/results.csv`) are in the repo and load from paths relative to the code.
+
+Check it: `https://<service>.onrender.com/health` returns `{"status":"ok"}`.
+
+## 2. Frontend on Vercel
+
+New Project → import the repo → **Root Directory `frontend`**. Build settings come from `frontend/vercel.json`: Vite, `npm run build`, output `dist`. That file also:
+
+- sends every app route (e.g. `/teams/81`) to `index.html`, so refreshing any page works;
+- serves `index.html`, `sw.js`, the manifest and icons with `Cache-Control: no-cache`, so a new deploy is picked up (the app then shows "New version available");
+- caches the hashed files in `/assets/` for a year (`immutable`).
+
+### Environment variables (Vercel → Settings → Environment Variables)
+
+| Name | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | `https://<project>.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | Supabase **anon / publishable** key. This is public by design; never the service role key. |
+| `VITE_API_BASE_URL` | `https://<service>.onrender.com/api/v1` |
+| `VITE_HOME_CAROUSEL_STYLE` | optional: `slide` for the old carousel |
+
+`VITE_` values are built into the public JavaScript, so none of them may be a secret. The frontend never uses the Gemini, Anthropic, football-data or service role keys.
+
+## 3. Supabase sign-in settings
+
+Authentication → URL Configuration:
+
+- **Site URL**: your Vercel URL.
+- **Redirect URLs**: add `https://<your-vercel-domain>/**`. The app sends people back to `/welcome` (Google), `/login` (email confirmation) and `/reset-password`.
+
+Google sign-in needs no change in Google Cloud: its redirect URI is Supabase's callback, not Vercel. Vercel preview deployments have their own URLs. Add them to Redirect URLs (and `ALLOWED_ORIGINS`) only if you want sign-in to work on previews.
+
+## 4. Order
+
+1. Deploy the backend and check `/health`.
+2. Deploy the frontend with `VITE_API_BASE_URL` pointing at it.
+3. Put the Vercel URL into the backend's `ALLOWED_ORIGINS` (Render redeploys) and into the Supabase URL configuration.
+
+## 5. Render free: the server sleeps
+
+A free service stops after **15 minutes without incoming requests**. The next request wakes it, which takes about a minute. Visitors then see a slow first load; the app's own requests wait for it. While it sleeps, nothing runs:
+
+| What | While asleep | After waking |
+|---|---|---|
+| Cache warm-up | Stops | Starts 5 s after wake. Data cached in Supabase (`api_cache`) survives, so pages still load; the first requests after a long sleep may wait on the 10-a-minute football API limit. |
+| Notifications (reminders, kick-off, results, postponements, table changes, scorers) | None sent | Starts 60 s after wake, then every 5 min. It only looks at yesterday to tomorrow, so events older than yesterday are never sent. Already-sent ones aren't repeated (dedupe key in the database). |
+| Grading of saved predictions | n/a | Done when someone opens their predictions, so nothing is lost. The "your prediction was graded" notification is missed for matches older than yesterday. |
+| Prediction league grading | n/a | The notifier grades on wake; opening the league also grades late matches. Scores stay correct. |
+| League: the model's own picks | Not recorded | Recorded when the notifier runs or someone opens the league. A match that kicks off while the server sleeps gets no model pick (the kick-off lock refuses it). |
+| Club Elo (league model) | Kept in memory, lost on sleep | Rebuilt by the notifier about a minute after wake (from cached seasons). |
+| Daily international results download (model data + national-team results) | Doesn't run | Its "last run" time is stored in Supabase, but the downloaded CSV is saved on Render's disk, which is reset on every restart and redeploy. After a wake the model serves the committed dataset until the next daily download, up to 24 h later. |
+| Rate limits (football API, Wikipedia, 20 AI answers per user per hour) | n/a | In memory: they restart from zero on every wake. |
+| Admin dashboard job status | Shows the last run before the sleep | Updated by the next run |
+
+To keep it awake, an uptime monitor (e.g. UptimeRobot) can ping `/health` every 10 minutes. Running all month uses about 744 of the 750 free instance hours, so that only works for one free service.

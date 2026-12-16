@@ -66,7 +66,7 @@ FOOTBALL_DATA_API_KEY=<football-data.org key>
 # Optional
 HIGHLIGHTLY_API_KEY=<highlightly.net key>       # goal scorers, cards, substitutions and lineups on scorecards
 HIGHLIGHTLY_DAILY_RESERVE=5                     # stop calling Highlightly when this many daily requests are left
-CORS_ORIGINS=http://localhost:5173              # comma-separated allowed origins
+ALLOWED_ORIGINS=http://localhost:5173           # comma-separated allowed origins (see DEPLOY.md)
 FOOTBALL_WARMUP=1                               # background cache warm-up (0 to disable)
 NOTIFIER=1                                      # background notifications for followers (0 to disable)
 NOTIFIER_INTERVAL_SECONDS=300                   # how often the notifier runs

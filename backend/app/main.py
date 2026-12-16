@@ -22,14 +22,14 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 logger = logging.getLogger(__name__)
 
 
-def _get_cors_origins() -> list[str]:
-    """Build the allowed-origins list from the CORS_ORIGINS env var.
+def _get_cors_origins(env: dict[str, str] | os._Environ[str] = os.environ) -> list[str]:
+    """Build the allowed-origins list from the ALLOWED_ORIGINS env var.
 
-    Accepts a comma-separated string (e.g. "https://app.example.com,http://localhost:5173").
-    Falls back to common local development origins when the variable is unset so
-    the backend works out of the box while staying configurable for production.
+    Accepts a comma-separated string (e.g. "https://fifa-iq.vercel.app,http://localhost:5173").
+    CORS_ORIGINS, the older name, is still read when ALLOWED_ORIGINS is unset. With neither
+    set, the local development origins are allowed so the backend works out of the box.
     """
-    raw = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000")
+    raw = env.get("ALLOWED_ORIGINS") or env.get("CORS_ORIGINS") or "http://localhost:5173,http://localhost:3000"
     origins = [origin.strip() for origin in raw.split(",") if origin.strip()]
     return origins or ["http://localhost:5173"]
 
@@ -92,6 +92,13 @@ app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["
 app.include_router(league.router, prefix="/api/v1/league", tags=["League"])
 app.include_router(profile.router, prefix="/api/v1/profile", tags=["Profile"])
 app.include_router(ask.router, prefix="/api/v1/ask", tags=["Ask the match"])
+
+
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["Status"])
+def health() -> dict[str, str]:
+    """Liveness check for the host (Render) and uptime monitors: answers at once, without
+    calling the database or any external API."""
+    return {"status": "ok"}
 
 
 @app.get("/", tags=["Legacy (deprecated)"], deprecated=True)
