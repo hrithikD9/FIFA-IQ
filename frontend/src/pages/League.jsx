@@ -87,9 +87,9 @@ const League = () => {
                     subtitle={board.data ? `Season since ${board.data.season_start} · ranked by points per graded pick` : null}
                 />
                 {demo && <p className="text-sm text-fi-momentum">Leaderboard includes sample demo players.</p>}
-                {me.data && <HeadToHead duel={me.data.head_to_head} />}
+                {me.data?.head_to_head && <HeadToHead duel={me.data.head_to_head} />}
                 {board.error ? (
-                    <ErrorState error={board.error} onRetry={board.reload} />
+                    <ErrorState title="Couldn't load the league" error={board.error} onRetry={board.reload} />
                 ) : board.loading && !board.data ? (
                     <Skeleton className="h-60" />
                 ) : (
@@ -103,7 +103,7 @@ const League = () => {
                     subtitle={me.data ? `${me.data.last_round.start} to ${me.data.last_round.end}` : null}
                 />
                 {me.error ? (
-                    <ErrorState error={me.error} onRetry={me.reload} />
+                    <ErrorState title="Couldn't load the league" error={me.error} onRetry={me.reload} />
                 ) : me.loading && !me.data ? (
                     <Skeleton className="h-40" />
                 ) : (

@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import League from './League'
 
 const status = vi.hoisted(() => ({ demo: false }))
+const api = vi.hoisted(() => ({}))
 vi.mock('../services/publicApi', () => ({ fetchStatus: vi.fn(async () => status) }))
-vi.mock('../services/leagueApi', () => ({
+vi.mock('../services/leagueApi', () => (Object.assign(api, {
     fetchLeagueFixtures: vi.fn(async () => ({ fixtures: [], meta: {} })),
     fetchLeaderboard: vi.fn(async () => ({ season_start: '2026-08-01', min_graded: 10, ranked: [], unranked: [] })),
     fetchLeagueMe: vi.fn(async () => ({
@@ -16,7 +17,7 @@ vi.mock('../services/leagueApi', () => ({
         last_round: { start: '2026-11-30', end: '2026-12-06', matches: [] },
     })),
     saveLeaguePick: vi.fn(),
-}))
+})))
 
 const renderLeague = () =>
     render(
@@ -42,5 +43,23 @@ describe('League page', () => {
         renderLeague()
         expect(await screen.findByText('Leaderboard includes sample demo players.')).toBeTruthy()
         status.demo = false
+    })
+
+    it('shows a friendly error for the last round without hiding the leaderboard', async () => {
+        const error = Object.assign(new Error("The prediction league isn't available right now. Please try again in a moment."), { status: 503 })
+        api.fetchLeagueMe.mockRejectedValueOnce(error)
+        renderLeague()
+        const lastRound = screen.getByRole('region', { name: 'Last round' })
+        expect(await within(lastRound).findByText("Couldn't load the league")).toBeTruthy()
+        expect(within(lastRound).getByText(/isn't available right now/)).toBeTruthy()
+        expect(within(lastRound).queryByText(/football data/)).toBeNull()
+        expect(await screen.findByText('No picks yet')).toBeTruthy()
+    })
+
+    it('still shows the last round when you vs the model is unavailable', async () => {
+        api.fetchLeagueMe.mockResolvedValueOnce({ head_to_head: null, last_round: { start: '2026-12-07', end: '2026-12-13', matches: [] } })
+        renderLeague()
+        expect(await screen.findByText('No finished round yet')).toBeTruthy()
+        expect(screen.queryByText(/You vs the model/)).toBeNull()
     })
 })

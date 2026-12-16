@@ -94,6 +94,17 @@ describe('Leaderboard', () => {
         expect(screen.getByText(/after 10 graded picks/)).toBeTruthy()
     })
 
+    it('names every column for screen readers, with short labels on phones', () => {
+        render(<Leaderboard ranked={[entry('Ana', 1.2)]} />)
+        const table = screen.getByRole('table', { name: 'Ranked players' })
+        const names = within(table).getAllByRole('columnheader').map((h) => h.textContent)
+        expect(names).toEqual(['##', 'PlayerPlayer', 'Per pickPoints per pick', 'PtsPoints', 'RoundThis round', 'PicksPicks'])
+        for (const name of ['Points per pick', 'Points', 'This round', 'Picks']) {
+            expect(within(table).getByRole('columnheader', { name })).toBeTruthy()
+        }
+        expect(within(table).getByTitle('This round').textContent).toBe('Round')
+    })
+
     it('invites the first pick when empty', () => {
         render(<Leaderboard ranked={[]} unranked={[]} />)
         expect(screen.getByText('No picks yet')).toBeTruthy()
@@ -131,6 +142,12 @@ describe('LastRoundTable', () => {
             />,
         )
         const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell').map((c) => c.textContent)
-        expect(cells).toEqual(['FC Barcelona vs Sevilla FC', '2–1', 'Home 2–13 pts', 'Home 1–01 pts'])
+        // The result is in its own column from `sm`, and under the match on phones.
+        expect(cells).toEqual(['FC Barcelona vs Sevilla FC2–1', '2–1', 'Home 2–13 pts', 'Home 1–01 pts'])
+    })
+
+    it('says when no round has finished yet', () => {
+        render(<LastRoundTable round={{ start: '2026-12-07', end: '2026-12-13', matches: [] }} />)
+        expect(screen.getByText('No finished round yet')).toBeTruthy()
     })
 })
