@@ -35,6 +35,7 @@ from typing import Any, Iterable
 from starlette.concurrency import run_in_threadpool
 
 from app.core.demo import demo_mode
+from app.core.memory import release
 from app.database import supabase
 from app.routers.history import world_cup_summary
 from app.services import jobs
@@ -555,6 +556,7 @@ async def notifier_loop(svc: FootballService) -> None:
         except Exception as exc:  # never let the background task die (e.g. tables not created yet)
             logger.warning("Notifier run failed: %s", exc)
             state, detail = "failed", f"Run crashed ({type(exc).__name__})"
+        release()
         await run_in_threadpool(jobs.record, jobs.NOTIFIER, state, detail)
         await asyncio.sleep(interval)
 

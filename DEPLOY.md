@@ -40,11 +40,14 @@ Keep it to **one worker**: don't add `--workers`, and don't set `WEB_CONCURRENCY
 | `FOOTBALL_DATA_RATE_LIMIT` | optional | Default 9 a minute |
 | `FOOTBALL_WARMUP`, `FOOTBALL_WARMUP_INTERVAL_SECONDS`, `FOOTBALL_WARMUP_SPACING_SECONDS` | optional | Cache warm-up (on by default) |
 | `NOTIFIER`, `NOTIFIER_INTERVAL_SECONDS`, `NOTIFIER_SPACING_SECONDS`, `NOTIFIER_START_DELAY_SECONDS`, `NOTIFIER_INTL_URL` | optional | Notifications job (on by default) |
+| `MEMORY_LOG_INTERVAL_SECONDS` | optional | Default 600: logs `Memory: rss … MB` every 10 minutes; 0 turns it off |
 | `DEMO_MODE`, `DEMO_SUPABASE_URL`, `DEMO_SUPABASE_SERVICE_ROLE_KEY` 🔒 | no | Frozen demo snapshot only. Leave unset in production. |
 
 `PORT` is set by Render. The model weights (`app/ml/artifacts/`) and the dataset (`app/ml/data/results.csv`) are in the repo and load from paths relative to the code.
 
 Check it: `https://<service>.onrender.com/health` returns `{"status":"ok"}`.
+
+Memory: the free instance restarts the service above 512 MB. Watch it in the Render logs (`Memory: rss … MB, peak … MB` every 10 minutes), or signed in as an admin at `GET /health/memory`, which returns `rss` and `peak` in MB and the API payloads held in memory (`cache_entries`, `cache_mb`).
 
 ## 2. Frontend on Vercel
 

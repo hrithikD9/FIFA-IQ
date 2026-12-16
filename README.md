@@ -70,6 +70,7 @@ ALLOWED_ORIGINS=http://localhost:5173           # comma-separated allowed origin
 FOOTBALL_WARMUP=1                               # background cache warm-up (0 to disable)
 NOTIFIER=1                                      # background notifications for followers (0 to disable)
 NOTIFIER_INTERVAL_SECONDS=300                   # how often the notifier runs
+MEMORY_LOG_INTERVAL_SECONDS=600                 # log the process memory (RSS) this often; 0 to disable
 AI_PROVIDER=gemini                              # "Ask the match": gemini (default) or anthropic
 GEMINI_API_KEY=<Google AI Studio key>           # server only
 ```
