@@ -286,3 +286,26 @@ def test_football_infobox_embedded_in_another():
 }}
 }}"""
     assert [(s["club"], s["start"], s["end"]) for s in li.senior_spells(text)] == [("Vasco da Gama", 1985, 1988), ("America-RJ", 2009, 2009)]
+
+
+@pytest.mark.parametrize(
+    "title, name",
+    [("Xavi (footballer, born 1980)", "Xavi"), ("Luis Suárez (Uruguayan footballer)", "Luis Suárez"),
+     ("Claude Makélélé", "Claude Makélélé"), ("Park Ji-sung", "Park Ji-sung"), (None, "Test Player")],
+)  # fmt: skip
+def test_display_name_is_the_article_title_without_disambiguation(title, name):
+    assert li.display_name(title, ENTITY) == name
+
+
+def test_full_name_comes_from_the_infobox_then_wikidata():
+    figo = """{{Infobox football biography
+| full_name = Luís Filipe Madeira Caeiro Figo<ref>{{cite web |url=https://example.org |title=Squad lists}}</ref>
+| birth_date = {{birth date and age|1972|11|4|df=y}} | position = [[Winger (association football)|Winger]]
+}}"""
+    assert li.infobox_full_name(figo) == "Luís Filipe Madeira Caeiro Figo"
+    assert li.infobox_full_name("{{Infobox football biography\n| fullname = '''Andrés Iniesta''' [[Luján]]\n}}") == "Andrés Iniesta Luján"
+    assert li.infobox_full_name(INFOBOX) is None
+    assert build()["full_name"] == "Test Andrés Player"  # no infobox full name: Wikidata's birth name
+    no_name = {**ENTITY, "claims": {k: v for k, v in ENTITY["claims"].items() if k != "P1477"}}
+    record = li.build_player({"qid": "Q1"}, no_name, REFS, {"revid": 9, "text": INFOBOX}, "Test Player", None, date(2026, 12, 17), False)
+    assert record["full_name"] is None  # "Not available", not the short name

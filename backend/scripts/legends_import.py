@@ -38,7 +38,7 @@ from app.services.providers import WIKIPEDIA_USER_AGENT
 
 logger = logging.getLogger("legends_import")
 
-IMPORT_VERSION = 2  # bump when the output format or the rules change: every player is redone
+IMPORT_VERSION = 4  # bump when the output format or the rules change: every player is redone
 DATA = Path(__file__).resolve().parent.parent / "data"
 LIST_FILE, OUT_DIR = DATA / "legends.json", DATA / "legends"
 WIKIDATA, COMMONS = "https://www.wikidata.org/w/api.php", "https://commons.wikimedia.org/w/api.php"
@@ -166,6 +166,15 @@ def career(spells: list[dict[str, Any]], this_year: int) -> dict[str, Any]:
     }
 
 
+def infobox_full_name(wikitext: str) -> str | None:
+    """The infobox's full_name, without links, refs and templates."""
+    m = re.search(r"\|\s*full_?name\s*=([^|\n]*)", mask_pipes(wikitext))
+    if not m:
+        return None
+    raw = WIKI_LINK.sub(r"\1", unwrap(m.group(1).replace("\0", "|")))
+    return plain(re.sub(r"\{\{[^{}]*\}\}|<br\s*/?>|'''", " ", raw))
+
+
 def infobox_position(wikitext: str) -> str | None:
     m = re.search(r"^\s*\|\s*position\s*=(.+)$", wikitext, re.M)
     if not m:
@@ -284,6 +293,12 @@ def qualifier_amount(claim: dict[str, Any], prop: str) -> int | None:
 def label(entity: dict[str, Any] | None, fallback: str | None = None) -> str | None:
     labels = (entity or {}).get("labels", {})
     return (labels.get("en") or labels.get("mul") or {}).get("value") or fallback
+
+
+def display_name(enwiki_title: str | None, entity: dict[str, Any] | None) -> str | None:
+    """The English Wikipedia title without its disambiguation ("Xavi (footballer, born 1980)" → "Xavi");
+    Wikidata's label only when there is no article."""
+    return re.sub(r"\s*\([^()]*\)$", "", enwiki_title) if enwiki_title else label(entity)
 
 
 def height_cm(entity: dict[str, Any]) -> int | None:
@@ -486,8 +501,8 @@ def build_player(entry: dict[str, Any], entity: dict[str, Any], refs: dict[str, 
     record: dict[str, Any] = {
         "qid": qid,
         "goat": goat,
-        "name": label(entity, title),
-        "full_name": (monolingual(entity, "P1477") or [None])[0] or label(entity, title),
+        "name": display_name(title, entity),
+        "full_name": infobox_full_name(wikitext) or (monolingual(entity, "P1477") or [None])[0],
         "nicknames": monolingual(entity, "P1449"),
         "birth": {"date": born, "year": born_year, "place": label(refs.get((claim_ids(entity, "P19") or [""])[0]))},
         "death": {"date": died, "year": died_year, "place": label(refs.get((claim_ids(entity, "P20") or [""])[0]))} if died_year else None,
