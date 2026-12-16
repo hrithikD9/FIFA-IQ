@@ -140,6 +140,36 @@ describe('profile photo persistence', () => {
         view.unmount()
     })
 
+    it('shows the uploaded photo for a GitHub account, and initials after removing it', async () => {
+        // The shape Supabase gives a GitHub sign-in. GitHub's own photo is not used (only
+        // Google's is trusted as a fallback), so without an upload the initials show.
+        signIn({
+            id: 'u1',
+            email: 'fan@users.noreply.github.com',
+            user_metadata: { full_name: 'Leo Fan', user_name: 'leofan', avatar_url: 'https://avatars.githubusercontent.com/u/123?v=4' },
+            app_metadata: { provider: 'github', providers: ['github'] },
+        })
+        let view = mount()
+        await waitFor(() => expect(shown()).toBe('initials'))
+
+        await saveNewPhoto(photo(1))
+        expect(shown()).toBe(photo(1))
+        focusTab()
+        view = await reload(view)
+        expect(shown()).toBe(photo(1))
+
+        await saveNewPhoto(photo(2, 'png'))
+        view = await reload(view)
+        expect(shown()).toBe(photo(2, 'png'))
+
+        await saveNewPhoto(null)
+        expect(shown()).toBe('initials')
+        focusTab()
+        view = await reload(view)
+        expect(shown()).toBe('initials')
+        view.unmount()
+    })
+
     it('picks up a photo changed on another device when the app loads', async () => {
         const view = mount()
         await waitFor(() => expect(shown()).toBe('initials'))
