@@ -58,7 +58,7 @@ const NotificationBell = () => {
                 <div
                     role="dialog"
                     aria-label="Notifications"
-                    className="absolute top-14 right-0 z-40 w-[min(400px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-fi-border bg-fi-surface shadow-2xl shadow-black/50"
+                    className="fixed inset-x-4 top-[calc(5rem+env(safe-area-inset-top))] z-40 overflow-hidden sm:absolute sm:inset-x-auto sm:top-14 sm:right-0 sm:w-[min(400px,calc(100vw-2rem))] rounded-2xl border border-fi-border bg-fi-surface shadow-2xl shadow-black/50"
                 >
                     <div className="flex items-center justify-between gap-3 border-b border-fi-border px-4 py-3">
                         <p className="font-display text-base font-semibold text-fi-strong">
@@ -71,7 +71,7 @@ const NotificationBell = () => {
                         )}
                     </div>
 
-                    <div className="max-h-[420px] overflow-y-auto p-1.5 [scrollbar-width:thin]">
+                    <div className="max-h-[min(420px,calc(100dvh-13rem))] overflow-y-auto p-1.5 [scrollbar-width:thin]">
                         {status === 'error' && <p className="px-3 py-6 text-center text-sm text-fi-muted">Couldn’t load notifications.</p>}
                         {status === 'loading' && <p className="px-3 py-6 text-center text-sm text-fi-muted">Loading…</p>}
                         {status === 'ready' && items.length === 0 && (
