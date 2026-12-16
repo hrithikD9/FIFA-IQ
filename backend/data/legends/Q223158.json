@@ -1,0 +1,228 @@
+{
+ "qid": "Q223158",
+ "goat": false,
+ "name": "Josef Masopust",
+ "full_name": "Josef Masopust",
+ "nicknames": [],
+ "birth": {
+  "date": "1931-02-09",
+  "year": 1931,
+  "place": "Most"
+ },
+ "death": {
+  "date": "2015-06-29",
+  "year": 2015,
+  "place": "Prague"
+ },
+ "citizenship": [
+  "Czechoslovakia",
+  "Czech Republic"
+ ],
+ "height_cm": 177,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Czechoslovakia",
+ "nation_code": "cs",
+ "continent": "Europe",
+ "career": {
+  "first": 1950,
+  "last": 1970,
+  "present": false
+ },
+ "decades": [
+  1950,
+  1960,
+  1970
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q738886",
+   "name": "FK Teplice",
+   "start": 1950,
+   "end": 1952,
+   "apps": 54,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q1199965",
+   "name": "Dukla Prague",
+   "start": 1952,
+   "end": 1968,
+   "apps": 386,
+   "goals": 79,
+   "first_team": true
+  },
+  {
+   "qid": "Q3191556",
+   "name": "K.V.V. Crossing Elewijt",
+   "start": 1968,
+   "end": 1970,
+   "apps": 43,
+   "goals": 9,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q182072",
+   "name": "Czechoslovakia",
+   "start": 1954,
+   "end": 1966,
+   "apps": 63,
+   "goals": 10,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q51955205",
+   "name": "City of Brno Award",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q223158#P166"
+  },
+  {
+   "qid": "Q15910413",
+   "name": "UEFA President's Award",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q223158#P166"
+  },
+  {
+   "qid": "Q11722780",
+   "name": "South Moravian Region Award",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q223158#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q223158#P166"
+  },
+  {
+   "qid": "Q1141859",
+   "name": "Czech Medal of Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q223158#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Josef_Masopust#Honours",
+ "bio": {
+  "en": {
+   "text": "Josef Masopust was a Czech football player and coach. He played as midfielder and was a key player for Czechoslovakia, helping them reach the 1962 FIFA World Cup Final. He was capped 63 times, scoring ten goals for his national team.",
+   "url": "https://en.wikipedia.org/wiki/Josef_Masopust",
+   "title": "Josef Masopust",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Josef Masopust (2011).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Josef_Masopust_%282011%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 1148,
+  "author": "David Sedlecký",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Josef_Masopust_(2011).jpg",
+  "caption": "Josef Masopust, Czech football player",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Wereldelftal. Masopust, Bestanddeelnr 915-6600.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Wereldelftal._Masopust%2C_Bestanddeelnr_915-6600.jpg/960px-Wereldelftal._Masopust%2C_Bestanddeelnr_915-6600.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1029,
+   "author": "Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Wereldelftal._Masopust,_Bestanddeelnr_915-6600.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Portretten van Tsjechoslowaakse voetballers. 1e rij vlnr. J. Masopust, A. Scherer, J. Tichy. 2e rij vlnr. V. Schrojf [Schroif], J. Kadabra, J. Jelinek Datum : 22 oktober 1963 Fotograaf : Doka / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.04 Bestanddeelnummer : 915-6600",
+   "restrictions": []
+  },
+  {
+   "file": "File:M Pelta Juliska 2015.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/M_Pelta_Juliska_2015.JPG/960px-M_Pelta_Juliska_2015.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 710,
+   "author": "David Sedlecký",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:M_Pelta_Juliska_2015.JPG",
+   "caption": "Miroslav Pelta (left), Chairman of the Football Association of the Czech Rep.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Exhibiční utkání s internacionály Dukly Praha.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Exhibi%C4%8Dn%C3%AD_utk%C3%A1n%C3%AD_s_internacion%C3%A1ly_Dukly_Praha.jpg/960px-Exhibi%C4%8Dn%C3%AD_utk%C3%A1n%C3%AD_s_internacion%C3%A1ly_Dukly_Praha.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 456,
+   "author": "TJ Spartak Budišov n. B.",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Exhibi%C4%8Dn%C3%AD_utk%C3%A1n%C3%AD_s_internacion%C3%A1ly_Dukly_Praha.jpg",
+   "caption": "Exhibition match with Dukla Prague internationals",
+   "restrictions": []
+  },
+  {
+   "file": "File:Josef Masopust rozloučení 5.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Josef_Masopust_rozlou%C4%8Den%C3%AD_5.JPG/960px-Josef_Masopust_rozlou%C4%8Den%C3%AD_5.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 428,
+   "author": "David Sedlecký",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Josef_Masopust_rozlou%C4%8Den%C3%AD_5.JPG",
+   "caption": "The last farewell to the legendary Czech football player Josef Masopust at Dukla Praha stadium at Juliska in Prague 6.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Josef Masopust rozloučení 4.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Josef_Masopust_rozlou%C4%8Den%C3%AD_4.JPG/960px-Josef_Masopust_rozlou%C4%8Den%C3%AD_4.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 590,
+   "author": "David Sedlecký",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Josef_Masopust_rozlou%C4%8Den%C3%AD_4.JPG",
+   "caption": "The last farewell to the legendary Czech football player Josef Masopust at Dukla Praha stadium at Juliska in Prague 6.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Josef Masopust rozloučení 3.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Josef_Masopust_rozlou%C4%8Den%C3%AD_3.JPG/960px-Josef_Masopust_rozlou%C4%8Den%C3%AD_3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 728,
+   "author": "David Sedlecký",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Josef_Masopust_rozlou%C4%8Den%C3%AD_3.JPG",
+   "caption": "The last farewell to the legendary Czech football player Josef Masopust at Dukla Praha stadium at Juliska in Prague 6.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q223158",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Josef_Masopust",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2577433866,
+  "enwiki": 1390505905
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:28:02+00:00",
+ "media_checked": "2026-12-17"
+}

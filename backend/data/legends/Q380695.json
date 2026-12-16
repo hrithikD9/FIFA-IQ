@@ -1,0 +1,149 @@
+{
+ "qid": "Q380695",
+ "goat": false,
+ "name": "Kunishige Kamamoto",
+ "full_name": "Kunishige Kamamoto",
+ "nicknames": [],
+ "birth": {
+  "date": "1944-04-15",
+  "year": 1944,
+  "place": "Ukyō Ward"
+ },
+ "death": {
+  "date": "2025-08-10",
+  "year": 2025,
+  "place": "Osaka Prefecture"
+ },
+ "citizenship": [
+  "Japan"
+ ],
+ "height_cm": 179,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Japan",
+ "nation_code": "jp",
+ "continent": "Asia",
+ "career": {
+  "first": 1967,
+  "last": 1984,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q855809",
+   "name": "Cerezo Osaka",
+   "start": 1967,
+   "end": 1984,
+   "apps": 251,
+   "goals": 202,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q170566",
+   "name": "Japan",
+   "start": 1964,
+   "end": 1977,
+   "apps": 61,
+   "goals": 55,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q55339173",
+   "name": "Knight Commander of the Order of the Rising Sun",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q380695#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Kunishige_Kamamoto#Honours",
+ "bio": {
+  "en": {
+   "text": "Kunishige Kamamoto  was a Japanese football player, manager, and politician. He won the bronze medal with the Japan national team at the 1968 Summer Olympics in Mexico City, finishing as the tournament's top scorer with seven goals, and is the all-time leading goalscorer for Japan.",
+   "url": "https://en.wikipedia.org/wiki/Kunishige_Kamamoto",
+   "title": "Kunishige Kamamoto",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Kunishige Kamamoto IMG 3322 20140110.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Kunishige_Kamamoto_IMG_3322_20140110.JPG/960px-Kunishige_Kamamoto_IMG_3322_20140110.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 853,
+  "author": "Ogiyoshisan",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kunishige_Kamamoto_IMG_3322_20140110.JPG",
+  "caption": "Kunishige Kamamoto in Hattori Tenjin-gu, Toyonaka, Osaka.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Corea del Sur vs Japón 1974.png",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Corea_del_Sur_vs_Jap%C3%B3n_1974.png/960px-Corea_del_Sur_vs_Jap%C3%B3n_1974.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 627,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Corea_del_Sur_vs_Jap%C3%B3n_1974.png",
+   "caption": "A friendly match between South Korea and Japan on 28 September 1974.",
+   "restrictions": []
+  },
+  {
+   "file": "File:17kamamoto.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/17kamamoto.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1093,
+   "author": "Cabinet Public Relations Office of the Cabinet Secretariat",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:17kamamoto.jpg",
+   "caption": "Kunishige Kamamoto , Parliamentary Vice-Minister of Labour .",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kunishige Kamamoto IMG 3322 20140110 (cropped).JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Kunishige_Kamamoto_IMG_3322_20140110_%28cropped%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1052,
+   "author": "Ogiyoshisan",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kunishige_Kamamoto_IMG_3322_20140110_(cropped).JPG",
+   "caption": "Kunishige Kamamoto in Hattori Tenjin-gu, Toyonaka, Osaka.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q380695",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kunishige_Kamamoto",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2580766823,
+  "enwiki": 1391845844
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:30:24+00:00",
+ "media_checked": "2026-12-17"
+}

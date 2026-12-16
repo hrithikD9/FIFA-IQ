@@ -1,0 +1,249 @@
+{
+ "qid": "Q184586",
+ "goat": false,
+ "name": "Gareth Bale",
+ "full_name": "Gareth Frank Bale",
+ "nicknames": [],
+ "birth": {
+  "date": "1989-07-16",
+  "year": 1989,
+  "place": "Cardiff"
+ },
+ "death": null,
+ "citizenship": [
+  "United Kingdom"
+ ],
+ "height_cm": 185,
+ "positions": [
+  "wing half"
+ ],
+ "position_group": "Forward",
+ "nation": "Wales",
+ "nation_code": "gb-wls",
+ "continent": "Europe",
+ "career": {
+  "first": 2006,
+  "last": 2023,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q18732",
+   "name": "Southampton F.C.",
+   "start": 2006,
+   "end": 2007,
+   "apps": 40,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q18741",
+   "name": "Tottenham Hotspur F.C.",
+   "start": 2007,
+   "end": 2013,
+   "apps": 146,
+   "goals": 42,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2013,
+   "end": 2022,
+   "apps": 176,
+   "goals": 81,
+   "first_team": true
+  },
+  {
+   "qid": "Q18741",
+   "name": "Tottenham Hotspur F.C.",
+   "start": 2020,
+   "end": 2021,
+   "apps": 20,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q18380286",
+   "name": "Los Angeles FC",
+   "start": 2022,
+   "end": 2022,
+   "apps": 12,
+   "goals": 2,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q180857",
+   "name": "Wales",
+   "start": 2006,
+   "end": 2022,
+   "apps": 111,
+   "goals": 41,
+   "senior": true
+  },
+  {
+   "qid": "Q3590809",
+   "name": "Wales national under-17 football team",
+   "start": 2005,
+   "end": 2006,
+   "apps": 7,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q3590810",
+   "name": "Wales national under-19 football team",
+   "start": 2005,
+   "end": 2005,
+   "apps": 1,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q946297",
+   "name": "Wales national under-21 football team",
+   "start": 2006,
+   "end": 2008,
+   "apps": 4,
+   "goals": 2,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q12201526",
+   "name": "Member of the Order of the British Empire",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q184586#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Gareth_Bale#Honours",
+ "bio": {
+  "en": {
+   "text": "Gareth Frank Bale is a Welsh former professional footballer who played as a right winger, most notably for Tottenham Hotspur, Real Madrid, and the Wales national team. A five-time UEFA Champions League winner, he is widely regarded as one of the best players of his generation and the greatest Welsh player of all time. Bale was appointed Member of the Order of the British Empire (MBE) in the 2022 Birthday Honours for his contributions to association football and various charities.",
+   "url": "https://en.wikipedia.org/wiki/Gareth_Bale",
+   "title": "Gareth Bale",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "গ্যারেথ ফ্রাঙ্ক বেল হলেন একজন ওয়েলশ পেশাদার ফুটবল খেলোয়াড়। তিনি মার্কিন যুক্তরাষ্ট্রের পেশাদার ফুটবলের শীর্ষ স্তর মেজর লিগ সকারের ক্লাব লস অ্যাঞ্জেলেস এবং ওয়েলস জাতীয় দলের হয়ে আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন। তিনি মূলত ডান পার্শ্বীয় আক্রমণভাগের খেলোয়াড় হিসেবে খেললেও মাঝেমধ্যে কেন্দ্রীয় আক্রমণভাগের খেলোয়াড় অথবা বাম পার্শ্বীয় আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%97%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%B0%E0%A7%87%E0%A6%A5_%E0%A6%AC%E0%A7%87%E0%A6%B2",
+   "title": "গ্যারেথ বেল",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Gareth Bale 2015 (1).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Gareth_Bale_2015_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 670,
+  "author": "Дмитрий Журавель",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Gareth_Bale_2015_(1).jpg",
+  "caption": "Gareth Bale",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Al Jazira Club v Real Madrid CF, 13 December 2017 - 02.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Al_Jazira_Club_v_Real_Madrid_CF%2C_13_December_2017_-_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 557,
+   "author": "Hadi Abyar",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Al_Jazira_Club_v_Real_Madrid_CF,_13_December_2017_-_02.jpg",
+   "caption": "Azione di gioco durante la gara tra Al Jazira e Real Madrid valida per la FIFA World Club Cup 2017",
+   "restrictions": []
+  },
+  {
+   "file": "File:David Alaba of Austria vs Gareth Bale of Wales.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/David_Alaba_of_Austria_vs_Gareth_Bale_of_Wales.jpg/960px-David_Alaba_of_Austria_vs_Gareth_Bale_of_Wales.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 982,
+   "author": "Steindy ( talk ) 14:40, 10 November 2016 (UTC)",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:David_Alaba_of_Austria_vs_Gareth_Bale_of_Wales.jpg",
+   "caption": "2018 FIFA World Cup qualification – UEFA Group D) – Austria (red shirts) vs. Wales (white shirts) 2-2 (1-2) – 2016-10-06 in Vienna , Ernst-Happel-Stadion – The photo shows David Alaba (left) and Gareth Bale (right).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Gareth Bale playing for Wales vs Austria 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Gareth_Bale_playing_for_Wales_vs_Austria_01.jpg/960px-Gareth_Bale_playing_for_Wales_vs_Austria_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Steindy ( talk ) 12:31, 25 October 2016 (UTC)",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gareth_Bale_playing_for_Wales_vs_Austria_01.jpg",
+   "caption": "2018 FIFA World Cup qualification – UEFA Group D) – Austria (red shirts) vs. Wales (black shirts) 2-2 (1-2) – 2016-10-06 in Vienna , Ernst-Happel-Stadion – The photo shows Gareth Bale.",
+   "restrictions": []
+  },
+  {
+   "file": "File:2022 FIFA World Cup United States 1–1 Wales - (32) (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/2022_FIFA_World_Cup_United_States_1%E2%80%931_Wales_-_%2832%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1123,
+   "author": "حسین ظهروند",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2022_FIFA_World_Cup_United_States_1%E2%80%931_Wales_-_(32)_(cropped).jpg",
+   "caption": "در آخرین بازی از شب دوم جام جهانی ۲۰۲۲ قطر، شب گذشته (دوشنبه) از ساعت ۲۲:۳۰ به وقت تهران در ورزشگاه الریان، از گروه B تیم‌های ملی آمریکا و ولز برابر یکدیگر صف‌آرایی کردند که این بازی در نهایت با تساوی یک - یک به پایان رسید. تیموتی وه‌آ در دقیقه ۳۶ برای آمریکا و گرت بیل در دقیقه ۸۲ از روی نقطه پنالتی برای ولز گلزنی کردند.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Real Madrid vs Atlético Madrid - 28 September 2013 - Arda Turan and Gareth Bale.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Real_Madrid_vs_Atl%C3%A9tico_Madrid_-_28_September_2013_-_Arda_Turan_and_Gareth_Bale.JPG/960px-Real_Madrid_vs_Atl%C3%A9tico_Madrid_-_28_September_2013_-_Arda_Turan_and_Gareth_Bale.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Photo by LauraHale Cropped and retouched by Danyele",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Real_Madrid_vs_Atl%C3%A9tico_Madrid_-_28_September_2013_-_Arda_Turan_and_Gareth_Bale.JPG",
+   "caption": "Real Madrid vs Atlético Madrid, 28 September 2013, Arda Turan and Gareth Bale.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Gareth Bale - Wales - 2015 (2).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Gareth_Bale_-_Wales_-_2015_%282%29.jpg/960px-Gareth_Bale_-_Wales_-_2015_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 930,
+   "author": "Photo by Jon Candy from Cardiff, Wales Cropped and retouched by Danyele",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gareth_Bale_-_Wales_-_2015_(2).jpg",
+   "caption": "Gareth Bale playing for Wales in 2015.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q184586",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gareth_Bale",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2570446867,
+  "enwiki": 1389192210
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:33:43+00:00",
+ "media_checked": "2026-12-17"
+}

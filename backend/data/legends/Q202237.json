@@ -1,0 +1,293 @@
+{
+ "qid": "Q202237",
+ "goat": false,
+ "name": "Landon Donovan",
+ "full_name": "Landon Timothy Donovan",
+ "nicknames": [
+  "Captain America"
+ ],
+ "birth": {
+  "date": "1982-03-04",
+  "year": 1982,
+  "place": "Ontario, California"
+ },
+ "death": null,
+ "citizenship": [
+  "United States"
+ ],
+ "height_cm": 173,
+ "positions": [
+  "wing half",
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "United States",
+ "nation_code": "us",
+ "continent": "North America",
+ "career": {
+  "first": 2000,
+  "last": 2019,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1641120",
+   "name": "IMG Soccer Academy",
+   "start": 1998,
+   "end": 1999,
+   "apps": null,
+   "goals": null,
+   "first_team": false
+  },
+  {
+   "qid": "Q16536906",
+   "name": "Bayer 04 Leverkusen II",
+   "start": 1999,
+   "end": 2000,
+   "apps": 28,
+   "goals": 9,
+   "first_team": false
+  },
+  {
+   "qid": "Q104761",
+   "name": "Bayer 04 Leverkusen",
+   "start": 2000,
+   "end": 2005,
+   "apps": 7,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q575370",
+   "name": "San Jose Earthquakes",
+   "start": 2001,
+   "end": 2004,
+   "apps": 87,
+   "goals": 32,
+   "first_team": true
+  },
+  {
+   "qid": "Q204357",
+   "name": "LA Galaxy",
+   "start": 2005,
+   "end": 2014,
+   "apps": 247,
+   "goals": 112,
+   "first_team": true
+  },
+  {
+   "qid": "Q15789",
+   "name": "FC Bayern Munich",
+   "start": 2009,
+   "end": 2009,
+   "apps": 6,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q5794",
+   "name": "Everton F.C.",
+   "start": 2010,
+   "end": 2010,
+   "apps": 10,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q5794",
+   "name": "Everton F.C.",
+   "start": 2012,
+   "end": 2012,
+   "apps": 7,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q204357",
+   "name": "LA Galaxy",
+   "start": 2016,
+   "end": 2016,
+   "apps": 6,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q633223",
+   "name": "Club León",
+   "start": 2018,
+   "end": 2018,
+   "apps": 6,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q164134",
+   "name": "United States",
+   "start": 2000,
+   "end": 2014,
+   "apps": 157,
+   "goals": 57,
+   "senior": true
+  },
+  {
+   "qid": "Q3590570",
+   "name": "United States men's national under-17 association football team",
+   "start": 1998,
+   "end": 1999,
+   "apps": 41,
+   "goals": 35,
+   "senior": false
+  },
+  {
+   "qid": "Q3590572",
+   "name": "United States men's national under-23 association football team",
+   "start": 2000,
+   "end": 2004,
+   "apps": 15,
+   "goals": 9,
+   "senior": false
+  },
+  {
+   "qid": "Q287804",
+   "name": "United States men's national under-20 association football team",
+   "start": 2001,
+   "end": 2001,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q287804",
+   "name": "United States men's national under-20 association football team",
+   "start": 2001,
+   "end": 2002,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Landon_Donovan#Honors",
+ "bio": {
+  "en": {
+   "text": "Landon Timothy Donovan is an American former professional soccer player and coach who played as a winger or forward. He most recently was the interim head coach of San Diego Wave FC of the National Women's Soccer League (NWSL). Widely regarded as one of the greatest American players in history and as the greatest U.S. men's national team player of all time, Donovan was the all-time top assist provider in international football (58) until 2023 and is tied with Clint Dempsey for the most international goals scored by a male U.S. player (57). Donovan won a record six MLS Cups and is the league's all-time assists leader with 136. The Major League Soccer MVP Award has been renamed the Landon Donovan MVP Award in his honor.",
+   "url": "https://en.wikipedia.org/wiki/Landon_Donovan",
+   "title": "Landon Donovan",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:WikiLando (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/WikiLando_%28cropped%29.jpg/960px-WikiLando_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 870,
+  "author": "Regular Daddy",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:WikiLando_(cropped).jpg",
+  "caption": "Landon Donovan plays a competitve match for Los Angeles Galaxy, 03OCT2010",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Landon Donovan header vs Seattle Sounders 1.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Landon_Donovan_header_vs_Seattle_Sounders_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "Paul Bailey from los angeles, usa",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Landon_Donovan_header_vs_Seattle_Sounders_1.jpg",
+   "caption": "Olympus digital camera",
+   "restrictions": []
+  },
+  {
+   "file": "File:Landon Donovan Everton vs Arsenal 2010.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Landon_Donovan_Everton_vs_Arsenal_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1600,
+   "author": "Wonker",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Landon_Donovan_Everton_vs_Arsenal_2010.jpg",
+   "caption": "en:Landon Donovan of en:Everton F.C. shaking hands before his Premier League debut against en:Arsenal F.C. at en:Emirates Stadium , January 2010.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Sounders vs Galaxy 2011.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Sounders_vs_Galaxy_2011.jpg/960px-Sounders_vs_Galaxy_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Noelle Noble",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sounders_vs_Galaxy_2011.jpg",
+   "caption": "Alvaro Fernandez and Osvaldo Alonso of the Seattle Sounders, Landon Donovan of the Los Angeles Galaxy.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Landon Donovan header vs Seattle Sounders 2.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Landon_Donovan_header_vs_Seattle_Sounders_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "Paul Bailey from los angeles, usa",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Landon_Donovan_header_vs_Seattle_Sounders_2.jpg",
+   "caption": "Olympus digital camera",
+   "restrictions": []
+  },
+  {
+   "file": "File:U.S. soccer icon Landon Donovan makes his T-Mobile -HRDerby pick - Corey Seager. (28411133166).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/U.S._soccer_icon_Landon_Donovan_makes_his_T-Mobile_-HRDerby_pick_-_Corey_Seager._%2828411133166%29.jpg/960px-U.S._soccer_icon_Landon_Donovan_makes_his_T-Mobile_-HRDerby_pick_-_Corey_Seager._%2828411133166%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 567,
+   "author": "Arturo Pardavila III from Hoboken, NJ, USA",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:U.S._soccer_icon_Landon_Donovan_makes_his_T-Mobile_-HRDerby_pick_-_Corey_Seager._(28411133166).jpg",
+   "caption": "U.S. soccer icon Landon Donovan makes his T-Mobile #HRDerby pick - Corey Seager.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Galaxy at Earthquakes 2010-08-21 42.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Galaxy_at_Earthquakes_2010-08-21_42.JPG/960px-Galaxy_at_Earthquakes_2010-08-21_42.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 599,
+   "author": "BrokenSphere",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Galaxy_at_Earthquakes_2010-08-21_42.JPG",
+   "caption": "A match between the Los Angeles Galaxy and the San Jose Earthquakes at Buck Shaw Stadium in Santa Clara. The Earthquakes won 1-0.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q202237",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Landon_Donovan",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2562669046,
+  "enwiki": 1391782973
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:31:25+00:00",
+ "media_checked": "2026-12-17"
+}

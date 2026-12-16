@@ -1,0 +1,204 @@
+{
+ "qid": "Q470395",
+ "goat": false,
+ "name": "Arsenio Erico",
+ "full_name": "Arsenio Erico",
+ "nicknames": [],
+ "birth": {
+  "date": "1915-03-30",
+  "year": 1915,
+  "place": "Asunción"
+ },
+ "death": {
+  "date": "1977-07-23",
+  "year": 1977,
+  "place": "Buenos Aires"
+ },
+ "citizenship": [
+  "Paraguay"
+ ],
+ "height_cm": null,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Paraguay",
+ "nation_code": "py",
+ "continent": "South America",
+ "career": {
+  "first": 1930,
+  "last": 1949,
+  "present": false
+ },
+ "decades": [
+  1930,
+  1940
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q603101",
+   "name": "Club Nacional",
+   "start": 1930,
+   "end": 1933,
+   "apps": 14,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q214978",
+   "name": "Club Atlético Independiente",
+   "start": 1933,
+   "end": 1946,
+   "apps": 325,
+   "goals": 295,
+   "first_team": true
+  },
+  {
+   "qid": "Q327172",
+   "name": "Club Atlético Huracán",
+   "start": 1946,
+   "end": 1947,
+   "apps": 7,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q603101",
+   "name": "Club Nacional",
+   "start": 1947,
+   "end": 1949,
+   "apps": 26,
+   "goals": 21,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q172020",
+   "name": "Paraguay",
+   "start": 1933,
+   "end": 1934,
+   "apps": 56,
+   "goals": 26,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": null,
+ "bio": {
+  "en": {
+   "text": "Arsenio Pastor Erico Martínez was a Paraguayan football striker. According to some researchers, Erico is ranked first among the all-time highest goalscorers in the Argentine Primera División with 293 goals. Nevertheless, in 2025 some historians rectified that statistic, placing Ángel Labruna first with 295 goals.",
+   "url": "https://en.wikipedia.org/wiki/Arsenio_Erico",
+   "title": "Arsenio Erico",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Arsenio Erico 1934.jpeg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Arsenio_Erico_1934.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 1006,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Arsenio_Erico_1934.jpeg",
+  "caption": "Paraguayan striker Arsenio Erico while playing for CA Independiente.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Erico en independiente.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Erico_en_independiente.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1104,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Erico_en_independiente.jpg",
+   "caption": "Arsenio Erico with Independiente",
+   "restrictions": []
+  },
+  {
+   "file": "File:Sastre y Erico (Independiente) - El Gráfico 1150.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Sastre_y_Erico_%28Independiente%29_-_El_Gr%C3%A1fico_1150.jpg/960px-Sastre_y_Erico_%28Independiente%29_-_El_Gr%C3%A1fico_1150.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1083,
+   "author": "El Gráfico",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Sastre_y_Erico_(Independiente)_-_El_Gr%C3%A1fico_1150.jpg",
+   "caption": "El Grafico del 25 de Julio de 1941. Edicion 1150",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cavadini (San Lorenzo) y Erico (Independiente) - El Gráfico 789.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Cavadini_%28San_Lorenzo%29_y_Erico_%28Independiente%29_-_El_Gr%C3%A1fico_789.jpg/960px-Cavadini_%28San_Lorenzo%29_y_Erico_%28Independiente%29_-_El_Gr%C3%A1fico_789.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1070,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Cavadini_(San_Lorenzo)_y_Erico_(Independiente)_-_El_Gr%C3%A1fico_789.jpg",
+   "caption": "Rubén Cavadini (San Lorenzo) and Arsenio Erico (Independiente), Argentine football fowards. Photomontage.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Salomón (Racing) y Erico (Independiente). - El Gráfico 1163.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Salom%C3%B3n_%28Racing%29_y_Erico_%28Independiente%29._-_El_Gr%C3%A1fico_1163.jpg/960px-Salom%C3%B3n_%28Racing%29_y_Erico_%28Independiente%29._-_El_Gr%C3%A1fico_1163.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1093,
+   "author": "El Gráfico",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Salom%C3%B3n_(Racing)_y_Erico_(Independiente)._-_El_Gr%C3%A1fico_1163.jpg",
+   "caption": "El Grafico del 24 de Octubre de 1941. Edicion 1163",
+   "restrictions": []
+  },
+  {
+   "file": "File:Arsenio Erico Independiente.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Arsenio_Erico_Independiente.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1227,
+   "author": "El Gráfico",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Arsenio_Erico_Independiente.jpg",
+   "caption": "El máximo goleador de Independiente, el paraguayo Arsenio Erico.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Arsenio Erico (Independiente) - El Gráfico 1188.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Arsenio_Erico_%28Independiente%29_-_El_Gr%C3%A1fico_1188.jpg/960px-Arsenio_Erico_%28Independiente%29_-_El_Gr%C3%A1fico_1188.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1100,
+   "author": "El Gráfico",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Arsenio_Erico_(Independiente)_-_El_Gr%C3%A1fico_1188.jpg",
+   "caption": "El Grafico del 17 de Abril de 1942. Edicion 1188",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q470395",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Arsenio_Erico",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2566872052,
+  "enwiki": 1381388726
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:23:00+00:00",
+ "media_checked": "2026-12-17"
+}

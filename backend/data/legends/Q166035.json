@@ -1,0 +1,250 @@
+{
+ "qid": "Q166035",
+ "goat": false,
+ "name": "Nándor Hidegkuti",
+ "full_name": "Nándor Hidegkuti",
+ "nicknames": [],
+ "birth": {
+  "date": "1922-03-03",
+  "year": 1922,
+  "place": "Budapest"
+ },
+ "death": {
+  "date": "2002-02-14",
+  "year": 2002,
+  "place": "Budapest"
+ },
+ "citizenship": [
+  "Hungary"
+ ],
+ "height_cm": 176,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Hungary",
+ "nation_code": "hu",
+ "continent": "Europe",
+ "career": {
+  "first": 1942,
+  "last": 1958,
+  "present": false
+ },
+ "decades": [
+  1940,
+  1950
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q4939439",
+   "name": "Elektromos FC",
+   "start": 1942,
+   "end": 1945,
+   "apps": 53,
+   "goals": 27,
+   "first_team": true
+  },
+  {
+   "qid": "Q20639196",
+   "name": "Herminamezei AC",
+   "start": 1945,
+   "end": 1946,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q208406",
+   "name": "MTK Budapest FC",
+   "start": 1947,
+   "end": 1949,
+   "apps": 110,
+   "goals": 73,
+   "first_team": true
+  },
+  {
+   "qid": "Q208406",
+   "name": "MTK Budapest FC",
+   "start": 1949,
+   "end": 1950,
+   "apps": 30,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q208406",
+   "name": "MTK Budapest FC",
+   "start": 1950,
+   "end": 1952,
+   "apps": 51,
+   "goals": 49,
+   "first_team": true
+  },
+  {
+   "qid": "Q208406",
+   "name": "MTK Budapest FC",
+   "start": 1952,
+   "end": 1956,
+   "apps": 92,
+   "goals": 65,
+   "first_team": true
+  },
+  {
+   "qid": "Q208406",
+   "name": "MTK Budapest FC",
+   "start": 1956,
+   "end": 1958,
+   "apps": 31,
+   "goals": 16,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q170561",
+   "name": "Hungary",
+   "start": 1945,
+   "end": 1958,
+   "apps": 69,
+   "goals": 39,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q66829101",
+   "name": "honorary citizen of Óbuda-Békásmegyer",
+   "year": 1994,
+   "source": "https://www.wikidata.org/wiki/Q166035#P166"
+  },
+  {
+   "qid": "Q62083224",
+   "name": "honorary citizen of Győr",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q166035#P166"
+  },
+  {
+   "qid": "Q56479277",
+   "name": "honorary citizen of Budapest",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q166035#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/N%C3%A1ndor_Hidegkuti#Honours",
+ "bio": {
+  "en": {
+   "text": "Nándor Hidegkuti was a Hungarian football player and manager. He played as a forward or attacking midfielder and spent the majority of his playing career at MTK Hungária FC. During the 1950s he was also a key member of the Hungary national team known as the Golden Team. Other members of the team included Ferenc Puskás, Zoltán Czibor, Sándor Kocsis and József Bozsik. In 1953, playing as a deep-lying centre-forward, a position which has retroactively been compared to the modern false 9 role, he scored a hat-trick for Hungary when they beat England 6–3 at Wembley Stadium. Playing from deep, Hidegkuti was able to distribute the ball to the other attackers and cause considerable confusion to defences. This was an innovation at the time and revolutionised the way the game was played.",
+   "url": "https://en.wikipedia.org/wiki/N%C3%A1ndor_Hidegkuti",
+   "title": "Nándor Hidegkuti",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Nandor Hidegkuti.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Nandor_Hidegkuti.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 959,
+  "author": "Nationaal Archief, Den Haag, Rijksfotoarchief: Fotocollectie Algemeen Nederlands Fotopersbureau (ANEFO), 1945-1989 - negatiefstroken zwart/wit, nummer toegang 2.24.01.05, bestanddeelnummer 917-4570",
+  "licence": "CC BY-SA 3.0 nl",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Nandor_Hidegkuti.jpg",
+  "caption": "De Hongaarse coach Nandor Hidegkuti op de tribune bij de wedstrijd DWS - Fortuna '54",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:1952 Summer olympics, olympic stadium. The Hungarian national team after the final (Hungary - Yugoslavia 2-0).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/1952_Summer_olympics%2C_olympic_stadium._The_Hungarian_national_team_after_the_final_%28Hungary_-_Yugoslavia_2-0%29.jpg/960px-1952_Summer_olympics%2C_olympic_stadium._The_Hungarian_national_team_after_the_final_%28Hungary_-_Yugoslavia_2-0%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 572,
+   "author": "FOTO:Fortepan — ID 134743 : Adományozó/Donor: Kovács József.",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:1952_Summer_olympics,_olympic_stadium._The_Hungarian_national_team_after_the_final_(Hungary_-_Yugoslavia_2-0).jpg",
+   "caption": "1952 Summer olympics, olympic stadium. The Hungarian national team after the final (Hungary - Yugoslavia 2:0). Lantos, Bozsik, Czibor, Palotás, Lóránt, Zakariás, Grosics, Kocsis, Hidegkúti, Puskás, Buzánszky.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Spring Cup - Budapest 1957 (3).JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Spring_Cup_-_Budapest_1957_%283%29.JPG/960px-Spring_Cup_-_Budapest_1957_%283%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Derzsi Elekes Andor",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Spring_Cup_-_Budapest_1957_(3).JPG",
+   "caption": "Live on the 11th of November, 2012. Marble with copper football, plakett with the emblem of the Magyar Testnevelők Köre (MTK) football club. During the 1956 freedom fight the tournament was delayed. Later on, spring 1957 the so called spring cup was held. MTK won the second prise after Újpest. This piece belong to Csopotiné Dr. Rácz Lili, chief accountant of the Club at the time ©© Published under Creative Commons in the Metapolisz DVD line. All of the photos and vids in the Metapolisz DVD line are under Creative Commons and can be used even for commercial – for profit – purposes. Recommended Citation Derzsi Elekes Andor: Metapolisz DVD line http://nektar.oszk.hu/en/manifestation/2623913 Tags: football Magyar Testnevelők Köre MTK 1957 Budapest Magyarország Metapolisz Tavaszi Bajnokság - Budapest 1957 A felvétel 2012. november 11 -én készült. Márvány alap (9,6 cm x 14,8 cm x 2,2 cm), réz futball labdával (átmérő 5,3 cm), fém plakett jelvénnyel (felirat: BUDAPEST 1957 és 1988 MTK). A szabadságharc alatt félbeszakadt 1956 –os idényt követően, az 1957-es szezonban már újra MTK néven szerepelt a sportklub. (Magyar Testgyakorlók Köre volt a klub neve 1888 és 1926 között). Visszatért a kispadra Bukovi Márton edző is. Ebben a \"tavaszi\" bajnokságban második helyen végeztek a kék-fehérek, a góllovőlista második helyezettje Hidegkuti Nándor. A klub legendás labdarúgója az edzőségre készült és Bukovi segítőjeként dolgozta végig a szezont. Az emléklap Csopotiné Dr. Rácz Lilinek, a Klub főkönyvelőjének tulajdona volt ©© Megjelent Creative Commons alatt a Metapolisz sorozatban. A Metapolisz sorozat valamennyi képe és filmje Creative Commons alatti valamint kereskedelmi - for profit - célra is felhasználható. Ajánlott hivatkozás: Derzsi Elekes Andor: Metapolisz DVD line http://nektar.oszk.hu/en/manifestation/2623913Források : http://www.magyarfutball.hu/hu/bajnoki-vegeredmeny/63 Cimkék: 1957-es magyar labdarúgó-bajnokság (első osztály) Csopotiné Dr. Rácz Lili főkönyvelő",
+   "restrictions": []
+  },
+  {
+   "file": "File:1954 Hungary 7–1 England, (association football friendly) Golden Team.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/1954_Hungary_7%E2%80%931_England%2C_%28association_football_friendly%29_Golden_Team.jpg/960px-1954_Hungary_7%E2%80%931_England%2C_%28association_football_friendly%29_Golden_Team.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 518,
+   "author": "FORTEPAN",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:1954_Hungary_7%E2%80%931_England,_(association_football_friendly)_Golden_Team.jpg",
+   "caption": "Hungary and their Golden Team defeated England 7-1, their heaviest ever defeat",
+   "restrictions": []
+  },
+  {
+   "file": "File:MTK BUDAPEST 1946.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/MTK_BUDAPEST_1946.jpg/960px-MTK_BUDAPEST_1946.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 502,
+   "author": "Footballander",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:MTK_BUDAPEST_1946.jpg",
+   "caption": "Foto scattata nel 1946 in Palestina prima della partita tra MTK e Hapoel vinta dagli ungheresi per 4-0, 2 goal di Szekely e 2 di Hidegkuti",
+   "restrictions": []
+  },
+  {
+   "file": "File:Stadio Olimpico, May 17, 1953, Italy - Hungary 0-3.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Stadio_Olimpico%2C_May_17%2C_1953%2C_Italy_-_Hungary_0-3.jpg/960px-Stadio_Olimpico%2C_May_17%2C_1953%2C_Italy_-_Hungary_0-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 583,
+   "author": "FOTO:Fortepan — ID 134740 : Adományozó/Donor: Kovács József.",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Stadio_Olimpico,_May_17,_1953,_Italy_-_Hungary_0-3.jpg",
+   "caption": "The Hungarian team: Kocsis, Budai, Zakariás, Lantos, Buzánszky, Bozsik, Czibor, Hidegkuti, Lóránt, Grosics, Puskás. The referee standing next to Puskás is William Ling, who led the World Cup final a year later.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Nándor Hidegkuti, Estadio, 1954-07-24 (584).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/N%C3%A1ndor_Hidegkuti%2C_Estadio%2C_1954-07-24_%28584%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1255,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:N%C3%A1ndor_Hidegkuti,_Estadio,_1954-07-24_(584).jpg",
+   "caption": "Nándor Hidegkuti.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q166035",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/N%C3%A1ndor_Hidegkuti",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2562223318,
+  "enwiki": 1389266231
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:35:22+00:00",
+ "media_checked": "2026-12-17"
+}

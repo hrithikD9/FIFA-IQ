@@ -1,0 +1,246 @@
+{
+ "qid": "Q184277",
+ "goat": false,
+ "name": "Yaya Touré",
+ "full_name": "Gnégnéri Yaya Touré",
+ "nicknames": [],
+ "birth": {
+  "date": "1983-05-13",
+  "year": 1983,
+  "place": "Bouaké"
+ },
+ "death": null,
+ "citizenship": [
+  "Ivory Coast"
+ ],
+ "height_cm": 189,
+ "positions": [
+  "midfielder",
+  "centre-back"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Ivory Coast",
+ "nation_code": "ci",
+ "continent": "Africa",
+ "career": {
+  "first": 2001,
+  "last": 2019,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q852266",
+   "name": "ASEC Mimosas",
+   "start": 2000,
+   "end": 2001,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q849139",
+   "name": "K.S.K. Beveren",
+   "start": 2001,
+   "end": 2003,
+   "apps": 70,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q388972",
+   "name": "FC Metalurh Donetsk",
+   "start": 2003,
+   "end": 2005,
+   "apps": 33,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q19628",
+   "name": "Olympiacos F.C.",
+   "start": 2005,
+   "end": 2006,
+   "apps": 20,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q180305",
+   "name": "AS Monaco FC",
+   "start": 2006,
+   "end": 2007,
+   "apps": 27,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 2007,
+   "end": 2010,
+   "apps": 74,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q50602",
+   "name": "Manchester City F.C.",
+   "start": 2010,
+   "end": 2018,
+   "apps": 230,
+   "goals": 59,
+   "first_team": true
+  },
+  {
+   "qid": "Q19628",
+   "name": "Olympiacos F.C.",
+   "start": 2018,
+   "end": 2018,
+   "apps": 2,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q3866968",
+   "name": "Qingdao F.C.",
+   "start": 2019,
+   "end": 2019,
+   "apps": 14,
+   "goals": 2,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q175145",
+   "name": "Ivory Coast",
+   "start": 2004,
+   "end": 2015,
+   "apps": 102,
+   "goals": 19,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Yaya_Tour%C3%A9#Honours",
+ "bio": {
+  "en": {
+   "text": "Gnégnéri Yaya Touré is an Ivorian professional football coach and former player who is the head coach of Slovak First Football League club Slovan Bratislava.",
+   "url": "https://en.wikipedia.org/wiki/Yaya_Tour%C3%A9",
+   "title": "Yaya Touré",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Yaya Touré (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Yaya_Tour%C3%A9_%28cropped%29.jpg/960px-Yaya_Tour%C3%A9_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 844,
+  "author": "Puma",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Yaya_Tour%C3%A9_(cropped).jpg",
+  "caption": "Yaya Touré",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:FC Barcelona vs CD Numancia 2009-01-24 (3233655125).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/FC_Barcelona_vs_CD_Numancia_2009-01-24_%283233655125%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1179,
+   "author": "Sebastian",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Barcelona_vs_CD_Numancia_2009-01-24_(3233655125).jpg",
+   "caption": "FC Barcelona - Numancia 4:1, Leo Messi",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Barcelona celebra la Liga 2009-2010.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/FC_Barcelona_celebra_la_Liga_2009-2010.jpg/960px-FC_Barcelona_celebra_la_Liga_2009-2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 433,
+   "author": "Oemar",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Barcelona_celebra_la_Liga_2009-2010.jpg",
+   "caption": "Los jugadores y el cuerpo técnico del FC Barcelona celebran la obtención del titulo liguero de la temporada 2009-2010.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Manchester City v Real Madrid 21 November 2012.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Manchester_City_v_Real_Madrid_21_November_2012.jpg/960px-Manchester_City_v_Real_Madrid_21_November_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 574,
+   "author": "John Urquhart",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manchester_City_v_Real_Madrid_21_November_2012.jpg",
+   "caption": "Players of Manchester City FC before match against Real Madrid in Champions League group stage in season 2012/13.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Balon disputado FC Barcelona - Real Valladolid.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Balon_disputado_FC_Barcelona_-_Real_Valladolid.jpg/960px-Balon_disputado_FC_Barcelona_-_Real_Valladolid.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 536,
+   "author": "Oemar",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Balon_disputado_FC_Barcelona_-_Real_Valladolid.jpg",
+   "caption": "Touré Yaya disputa una pelota con un jugador del Real Valladolid.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ivory Coast players 2013-01-10 001.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Ivory_Coast_players_2013-01-10_001.jpg/960px-Ivory_Coast_players_2013-01-10_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 532,
+   "author": "Naim Chidiac",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ivory_Coast_players_2013-01-10_001.jpg",
+   "caption": "Ivory Coast national football team players', at the 2013 Africa Cup of Nations. Left right: Yaya Touré, Kolo Touré, Didier Drogba, Gervinho and Solaman Kalu.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Touré Yaya FC Barcelona.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Tour%C3%A9_Yaya_FC_Barcelona.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1162,
+   "author": "No machine-readable author provided. XiscoNL assumed (based on copyright claims).",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Tour%C3%A9_Yaya_FC_Barcelona.JPG",
+   "caption": "Detail of Image:FC Barcelona 2007 cropped.jpg , which was uploaded by User:Chantrybee on 29 September 2007. Formació inicial UD Levante – FC Barcelona 29/9/2007, Yaya Touré",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q184277",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Yaya_Tour%C3%A9",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582438911,
+  "enwiki": 1391338512
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:28:28+00:00",
+ "media_checked": "2026-12-17"
+}

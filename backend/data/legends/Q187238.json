@@ -1,0 +1,279 @@
+{
+ "qid": "Q187238",
+ "goat": false,
+ "name": "Tim Cahill",
+ "full_name": "Timothy Filiga Cahill",
+ "nicknames": [],
+ "birth": {
+  "date": "1979-12-06",
+  "year": 1979,
+  "place": "Sydney"
+ },
+ "death": null,
+ "citizenship": [
+  "Australia",
+  "Samoa"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Australia",
+ "nation_code": "au",
+ "continent": "Oceania",
+ "career": {
+  "first": 1997,
+  "last": 2019,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q582423",
+   "name": "Sydney United FC",
+   "start": 1996,
+   "end": 1997,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q19487",
+   "name": "Millwall F.C.",
+   "start": 1998,
+   "end": 2004,
+   "apps": 217,
+   "goals": 52,
+   "first_team": true
+  },
+  {
+   "qid": "Q5794",
+   "name": "Everton F.C.",
+   "start": 2004,
+   "end": 2012,
+   "apps": 226,
+   "goals": 56,
+   "first_team": true
+  },
+  {
+   "qid": "Q204220",
+   "name": "Red Bull New York",
+   "start": 2012,
+   "end": 2015,
+   "apps": 62,
+   "goals": 14,
+   "first_team": true
+  },
+  {
+   "qid": "Q725367",
+   "name": "Shanghai Shenhua F.C.",
+   "start": 2015,
+   "end": 2016,
+   "apps": 28,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q79380",
+   "name": "Zhejiang Professional F.C.",
+   "start": 2016,
+   "end": 2016,
+   "apps": 17,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q748725",
+   "name": "Melbourne City FC",
+   "start": 2016,
+   "end": 2017,
+   "apps": 27,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q19487",
+   "name": "Millwall F.C.",
+   "start": 2018,
+   "end": 2018,
+   "apps": 10,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q30644987",
+   "name": "Jamshedpur FC",
+   "start": 2018,
+   "end": 2019,
+   "apps": 12,
+   "goals": 2,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q477079",
+   "name": "Samoa",
+   "start": 1994,
+   "end": 1994,
+   "apps": 2,
+   "goals": 0,
+   "senior": true
+  },
+  {
+   "qid": "Q268208",
+   "name": "Australia",
+   "start": 2004,
+   "end": 2018,
+   "apps": 108,
+   "goals": 50,
+   "senior": true
+  },
+  {
+   "qid": "Q3589775",
+   "name": "Australia national under-23 soccer team",
+   "start": 2004,
+   "end": 2004,
+   "apps": 4,
+   "goals": 3,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q9684829",
+   "name": "Officer of the Order of Australia",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q187238#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Tim_Cahill#Honours",
+ "bio": {
+  "en": {
+   "text": "Timothy Filiga Cahill is an Australian former professional football player who played as an attacking midfielder but also played as a striker on many occasions. A box-to-box midfielder, Cahill became recognised for \"his aggressive and powerful approach and his ability to head the ball in the penalty area\". Cahill has scored 50 goals in 108 caps between 2004 and 2018 and is the all time top goalscorer for the Australian men's national team. He is regarded as one of the greatest Australian soccer players of all time. He currently works as a pundit for BBC Sport and Sky Sports.",
+   "url": "https://en.wikipedia.org/wiki/Tim_Cahill",
+   "title": "Tim Cahill",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "টিমোথি জোয়েল টিম কেহিল সিডনিতে জন্মগ্রহণকারী একজন অস্ট্রেলীয় আন্তর্জাতিক ফুটবল খেলোয়াড়। বর্তমানে তিনি ইংল্যান্ডের পেশাদার ফুটবল ক্লাব এভার্টনের হয়ে খেলছেন। ২০০৬ সালের ফিফা বিশ্বকাপে একজন অস্ট্রেলীয় হয়ে প্রথম গোল করার সুবাদে তিনি বিশ্বব্যপী পরিচিতি পান। একই সাথে তিনি এশিয়ান কাপে প্রথম অস্ট্রেলীয় গোলের মালিক। তার ছোট ভাই ক্রিস কেহিল সামোয়ান জাতীয় ফুটবল দলের অধিনায়ক।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%9F%E0%A6%BF%E0%A6%AE_%E0%A6%95%E0%A7%87%E0%A6%B9%E0%A6%BF%E0%A6%B2",
+   "title": "টিম কেহিল",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Tim Cahill, New York Red Bulls vs CD FAS 2014.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Tim_Cahill%2C_New_York_Red_Bulls_vs_CD_FAS_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 969,
+  "author": "billtnj",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tim_Cahill,_New_York_Red_Bulls_vs_CD_FAS_2014.jpg",
+  "caption": "New York Red Bulls vs CD FAS at Red Bull Arena on 08/26/2014.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:New York Red Bulls vs CD FAS (15078128680).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/New_York_Red_Bulls_vs_CD_FAS_%2815078128680%29.jpg/960px-New_York_Red_Bulls_vs_CD_FAS_%2815078128680%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 714,
+   "author": "billtnj",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:New_York_Red_Bulls_vs_CD_FAS_(15078128680).jpg",
+   "caption": "New York Red Bulls vs CD FAS at Red Bull Arena on 08/26/2014.",
+   "restrictions": []
+  },
+  {
+   "file": "File:New York Red Bulls vs CD FAS (15078275028).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/New_York_Red_Bulls_vs_CD_FAS_%2815078275028%29.jpg/960px-New_York_Red_Bulls_vs_CD_FAS_%2815078275028%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 521,
+   "author": "billtnj",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:New_York_Red_Bulls_vs_CD_FAS_(15078275028).jpg",
+   "caption": "New York Red Bulls vs CD FAS at Red Bull Arena on 08/26/2014.",
+   "restrictions": []
+  },
+  {
+   "file": "File:New York Red Bulls vs CD FAS (15261740421).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/New_York_Red_Bulls_vs_CD_FAS_%2815261740421%29.jpg/960px-New_York_Red_Bulls_vs_CD_FAS_%2815261740421%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 439,
+   "author": "billtnj",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:New_York_Red_Bulls_vs_CD_FAS_(15261740421).jpg",
+   "caption": "New York Red Bulls vs CD FAS at Red Bull Arena on 08/26/2014.",
+   "restrictions": []
+  },
+  {
+   "file": "File:20180601 FIFA Friendly Match Czech Republic vs. Australia Timothy Cahill 850 0195.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/20180601_FIFA_Friendly_Match_Czech_Republic_vs._Australia_Timothy_Cahill_850_0195.jpg/960px-20180601_FIFA_Friendly_Match_Czech_Republic_vs._Australia_Timothy_Cahill_850_0195.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Granada",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:20180601_FIFA_Friendly_Match_Czech_Republic_vs._Australia_Timothy_Cahill_850_0195.jpg",
+   "caption": "FIFA Friendly Match Czech Republic vs.Australia 2018/03/27. Picture shows Timothy Cahill (AUS).",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:New York Red Bulls vs CD FAS (15264450902).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/New_York_Red_Bulls_vs_CD_FAS_%2815264450902%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 803,
+   "author": "billtnj",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:New_York_Red_Bulls_vs_CD_FAS_(15264450902).jpg",
+   "caption": "New York Red Bulls vs CD FAS at Red Bull Arena on 08/26/2014.",
+   "restrictions": []
+  },
+  {
+   "file": "File:New York Red Bulls vs CD FAS (15264451332).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/New_York_Red_Bulls_vs_CD_FAS_%2815264451332%29.jpg/960px-New_York_Red_Bulls_vs_CD_FAS_%2815264451332%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1130,
+   "author": "billtnj",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:New_York_Red_Bulls_vs_CD_FAS_(15264451332).jpg",
+   "caption": "New York Red Bulls vs CD FAS at Red Bull Arena on 08/26/2014.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q187238",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tim_Cahill",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2575726461,
+  "enwiki": 1390827257
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:31:15+00:00",
+ "media_checked": "2026-12-17"
+}

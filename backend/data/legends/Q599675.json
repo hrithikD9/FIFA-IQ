@@ -1,0 +1,286 @@
+{
+ "qid": "Q599675",
+ "goat": false,
+ "name": "Nwankwo Kanu",
+ "full_name": "Nwankwo Christian Kanu",
+ "nicknames": [],
+ "birth": {
+  "date": "1976-08-01",
+  "year": 1976,
+  "place": "Owerri"
+ },
+ "death": null,
+ "citizenship": [
+  "Nigeria"
+ ],
+ "height_cm": 197,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Nigeria",
+ "nation_code": "ng",
+ "continent": "Africa",
+ "career": {
+  "first": 1992,
+  "last": 2012,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1463828",
+   "name": "Heartland F.C.",
+   "start": 1992,
+   "end": 1993,
+   "apps": 25,
+   "goals": 15,
+   "first_team": true
+  },
+  {
+   "qid": "Q81888",
+   "name": "AFC Ajax",
+   "start": 1993,
+   "end": 1996,
+   "apps": 54,
+   "goals": 25,
+   "first_team": true
+  },
+  {
+   "qid": "Q631",
+   "name": "Inter Milan",
+   "start": 1996,
+   "end": 1999,
+   "apps": 12,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q9617",
+   "name": "Arsenal F.C.",
+   "start": 1999,
+   "end": 2004,
+   "apps": 119,
+   "goals": 30,
+   "first_team": true
+  },
+  {
+   "qid": "Q18744",
+   "name": "West Bromwich Albion F.C.",
+   "start": 2004,
+   "end": 2006,
+   "apps": 58,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q19604",
+   "name": "Portsmouth F.C.",
+   "start": 2006,
+   "end": 2012,
+   "apps": 141,
+   "goals": 20,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q181930",
+   "name": "Nigeria",
+   "start": 1994,
+   "end": 2011,
+   "apps": 87,
+   "goals": 12,
+   "senior": true
+  },
+  {
+   "qid": "Q3590737",
+   "name": "Nigeria national under-17 association football team",
+   "start": 1993,
+   "end": 1993,
+   "apps": 6,
+   "goals": 5,
+   "senior": false
+  },
+  {
+   "qid": "Q2069554",
+   "name": "Nigeria national under-23 football team",
+   "start": 1996,
+   "end": 1996,
+   "apps": 6,
+   "goals": 3,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q406039",
+   "name": "gold medal",
+   "year": 1993,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q406039",
+   "name": "gold medal",
+   "year": 1995,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q3320743",
+   "name": "title of honor",
+   "year": 1996,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q3320743",
+   "name": "title of honor",
+   "year": 1999,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q406039",
+   "name": "gold medal",
+   "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q406039",
+   "name": "gold medal",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q406039",
+   "name": "gold medal",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q406039",
+   "name": "gold medal",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q3320743",
+   "name": "title of honor",
+   "year": 2023,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q69095040",
+   "name": "Officer of the Order of the Niger, Civil Division",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q406039",
+   "name": "gold medal",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  },
+  {
+   "qid": "Q3320743",
+   "name": "title of honor",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q599675#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Nwankwo_Kanu#Honours",
+ "bio": {
+  "en": {
+   "text": "Nwankwo Christian Kanu is a Nigerian former professional footballer who played as a forward. A member of the Arsenal 'Invincibles', Kanu is widely regarded as one of the greatest Arsenal players in history and one of the greatest African footballers of all time.",
+   "url": "https://en.wikipedia.org/wiki/Nwankwo_Kanu",
+   "title": "Nwankwo Kanu",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:1 nwankwo kanu 2017 (edited).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/1_nwankwo_kanu_2017_%28edited%29.jpg/960px-1_nwankwo_kanu_2017_%28edited%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 776,
+  "author": "Original: Chensiyuan / Derivative work: Danyele",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:1_nwankwo_kanu_2017_(edited).jpg",
+  "caption": "Singapore, National Stadium, November 11, 2017. Retired Nigerian footballer Nwankwo Kanu in a friendly match with Arsenal Masters.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Portsmouth kickoff vs AC Milan.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Portsmouth_kickoff_vs_AC_Milan.jpg/960px-Portsmouth_kickoff_vs_AC_Milan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Ben Hardinge",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Portsmouth_kickoff_vs_AC_Milan.jpg",
+   "caption": "kaboul, Kanu, Little, Crouch, Johnson",
+   "restrictions": []
+  },
+  {
+   "file": "File:1 nwankwo kanu 2017.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/1_nwankwo_kanu_2017.jpg/960px-1_nwankwo_kanu_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Chensiyuan",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:1_nwankwo_kanu_2017.jpg",
+   "caption": "Singapore, National Stadium, November 11, 2017. Retired Nigerian footballer Nwankwo Kanu (center) in a friendly match with Arsenal Masters.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kanu.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Kanu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1109,
+   "author": "Russ London -- ( [1] )",
+   "licence": "CC BY-SA 2.5",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Kanu.jpg",
+   "caption": "Nwankwo Kanu playing for Portsmouth at Fulham, 31 March 2007. The image was taken with a Canon EOS 400D, with a Sigma 70-300mm lens",
+   "restrictions": []
+  },
+  {
+   "file": "File:1 nwankwo kanu 2017 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/1_nwankwo_kanu_2017_%28cropped%29.jpg/960px-1_nwankwo_kanu_2017_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1214,
+   "author": "Original: Chensiyuan / Derivative work: Danyele",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:1_nwankwo_kanu_2017_(cropped).jpg",
+   "caption": "Singapore, National Stadium, November 11, 2017. Retired Nigerian footballer Nwankwo Kanu in a friendly match with Arsenal Masters.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q599675",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Nwankwo_Kanu",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2575915584,
+  "enwiki": 1391562433
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:28:56+00:00",
+ "media_checked": "2026-12-17"
+}

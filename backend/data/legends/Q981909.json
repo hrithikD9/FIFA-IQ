@@ -1,0 +1,161 @@
+{
+ "qid": "Q981909",
+ "goat": false,
+ "name": "Mahmoud El Khatib",
+ "full_name": "Mahmoud El Khatib",
+ "nicknames": [],
+ "birth": {
+  "date": "1954-10-30",
+  "year": 1954,
+  "place": "Dakahlia Governorate"
+ },
+ "death": null,
+ "citizenship": [
+  "Egypt"
+ ],
+ "height_cm": 184,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Egypt",
+ "nation_code": "eg",
+ "continent": "Africa",
+ "career": {
+  "first": 1972,
+  "last": 1988,
+  "present": false
+ },
+ "decades": [
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q223566",
+   "name": "Al Ahly SC",
+   "start": 1972,
+   "end": 1988,
+   "apps": 199,
+   "goals": 108,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q28089",
+   "name": "Egypt",
+   "start": 1974,
+   "end": 1986,
+   "apps": 54,
+   "goals": 24,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": null,
+ "bio": {
+  "en": {
+   "text": "Mahmoud Ibrahim Ibrahim El Khatib, popularly nicknamed Bibo, is an Egyptian retired footballer and current President of Al Ahly. He is considered as one of the best forwards in the history of African football.",
+   "url": "https://en.wikipedia.org/wiki/Mahmoud_El_Khatib",
+   "title": "Mahmoud El Khatib",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Mahmoud El-Khatib (1977).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Mahmoud_El-Khatib_%281977%29.jpg/960px-Mahmoud_El-Khatib_%281977%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 827,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Mahmoud_El-Khatib_(1977).jpg",
+  "caption": "Egyptian footballer Mahmoud El-Khatib (1977)",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:الكابتن محمود الخطيب.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/%D8%A7%D9%84%D9%83%D8%A7%D8%A8%D8%AA%D9%86_%D9%85%D8%AD%D9%85%D9%88%D8%AF_%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "Al AHLY TV",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D9%83%D8%A7%D8%A8%D8%AA%D9%86_%D9%85%D8%AD%D9%85%D9%88%D8%AF_%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8.jpg",
+   "caption": "كلمة الكابتن محمود الخطيب رئيس النادى فى افتتاحية قناة الأهلي",
+   "restrictions": []
+  },
+  {
+   "file": "File:محمود الخطيب ودرع الدوري .jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/%D9%85%D8%AD%D9%85%D9%88%D8%AF_%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8_%D9%88%D8%AF%D8%B1%D8%B9_%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "The original uploader was أشرف فارس at Arabic Wikipedia .",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AD%D9%85%D9%88%D8%AF_%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8_%D9%88%D8%AF%D8%B1%D8%B9_%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A_.jpg",
+   "caption": "محمود الخطيب الفائزُ بجائزةِ أفضلِ لاعبٍ إفريقيٍّ عام 1983.",
+   "restrictions": []
+  },
+  {
+   "file": "File:محمود الخطيب.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/%D9%85%D8%AD%D9%85%D9%88%D8%AF_%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1234,
+   "author": "Muhammad Abul-Futooh",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AD%D9%85%D9%88%D8%AF_%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8.jpg",
+   "caption": "محمود الخطيب",
+   "restrictions": []
+  },
+  {
+   "file": "File:F Gaafar - M Khatib (1979).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/F_Gaafar_-_M_Khatib_%281979%29.jpg/960px-F_Gaafar_-_M_Khatib_%281979%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 628,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:F_Gaafar_-_M_Khatib_(1979).jpg",
+   "caption": "Farouk Gaafar and Mahmoud El Khatib (1979)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Hidegkuti and El Khatib.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Hidegkuti_and_El_Khatib.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Hidegkuti_and_El_Khatib.png",
+   "caption": "Nándor Hidegkuti and Mahmoud El Khatib",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q981909",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mahmoud_El_Khatib",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2572690101,
+  "enwiki": 1391823474
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:29:11+00:00",
+ "media_checked": "2026-12-17"
+}

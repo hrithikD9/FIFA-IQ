@@ -1,0 +1,594 @@
+{
+ "qid": "Q11571",
+ "goat": false,
+ "name": "Cristiano Ronaldo",
+ "full_name": "Cristiano Ronaldo dos Santos Aveiro",
+ "nicknames": [
+  "CR7",
+  "El Bicho",
+  "El Comandante"
+ ],
+ "birth": {
+  "date": "1985-02-05",
+  "year": 1985,
+  "place": "Funchal"
+ },
+ "death": null,
+ "citizenship": [
+  "Portugal"
+ ],
+ "height_cm": 185,
+ "positions": [
+  "wing half",
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Portugal",
+ "nation_code": "pt",
+ "continent": "Europe",
+ "career": {
+  "first": 2002,
+  "last": null,
+  "present": true
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q3434146",
+   "name": "CF Andorinha",
+   "start": 1992,
+   "end": 1995,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q216459",
+   "name": "C.D. Nacional",
+   "start": 1995,
+   "end": 1997,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q7579547",
+   "name": "Sporting C.P. Youth and Academy",
+   "start": 1997,
+   "end": 2002,
+   "apps": null,
+   "goals": null,
+   "first_team": false
+  },
+  {
+   "qid": "Q75729",
+   "name": "Sporting CP",
+   "start": 2002,
+   "end": 2003,
+   "apps": 25,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q18656",
+   "name": "Manchester United F.C.",
+   "start": 2003,
+   "end": 2009,
+   "apps": 196,
+   "goals": 84,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2009,
+   "end": 2018,
+   "apps": 292,
+   "goals": 311,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 2018,
+   "end": 2021,
+   "apps": 98,
+   "goals": 81,
+   "first_team": true
+  },
+  {
+   "qid": "Q18656",
+   "name": "Manchester United F.C.",
+   "start": 2021,
+   "end": 2022,
+   "apps": 40,
+   "goals": 19,
+   "first_team": true
+  },
+  {
+   "qid": "Q482764",
+   "name": "Al-Nassr",
+   "start": 2023,
+   "end": null,
+   "apps": 117,
+   "goals": 110,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q267245",
+   "name": "Portugal",
+   "start": 2003,
+   "end": 2026,
+   "apps": 234,
+   "goals": 146,
+   "senior": true
+  },
+  {
+   "qid": "Q3590754",
+   "name": "Portugal national under-17 football team",
+   "start": 2001,
+   "end": 2002,
+   "apps": 7,
+   "goals": 5,
+   "senior": false
+  },
+  {
+   "qid": "Q21079208",
+   "name": "Portugal national under-15 football team",
+   "start": 2001,
+   "end": 2001,
+   "apps": 9,
+   "goals": 7,
+   "senior": false
+  },
+  {
+   "qid": "Q1630430",
+   "name": "Portugal national under-21 football team",
+   "start": 2002,
+   "end": 2003,
+   "apps": 10,
+   "goals": 3,
+   "senior": false
+  },
+  {
+   "qid": "Q1772776",
+   "name": "Portugal national under-20 football team",
+   "start": 2003,
+   "end": 2003,
+   "apps": 5,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q3590758",
+   "name": "Portugal Olympic football team",
+   "start": 2004,
+   "end": 2004,
+   "apps": 3,
+   "goals": 2,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q554495",
+   "name": "Bravo Award",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q2044044",
+   "name": "PFA Team of the Year",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1750244",
+   "name": "FWA Footballer of the Year",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q10726649",
+   "name": "Footballer of the Year in England",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q621867",
+   "name": "PFA Players' Player of the Year",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q2044044",
+   "name": "PFA Team of the Year",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q2009646",
+   "name": "PFA Young Player of the Year",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q890790",
+   "name": "Premier League Player of the Month",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1188692",
+   "name": "Premier League Player of the Season",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q2986505",
+   "name": "Sir Matt Busby Player of the Year",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1750244",
+   "name": "FWA Footballer of the Year",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q10726649",
+   "name": "Footballer of the Year in England",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q621867",
+   "name": "PFA Players' Player of the Year",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q2044044",
+   "name": "PFA Team of the Year",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q794775",
+   "name": "Premier League Golden Boot",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1188692",
+   "name": "Premier League Player of the Season",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q2986505",
+   "name": "Sir Matt Busby Player of the Year",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1187699",
+   "name": "UEFA Club Footballer of the Year",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1049896",
+   "name": "Onze d'Or",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q2044044",
+   "name": "PFA Team of the Year",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q890790",
+   "name": "Premier League Player of the Month",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q616031",
+   "name": "FIFA Puskás Award",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q9062232",
+   "name": "Prémio Arco-íris",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1808491",
+   "name": "Trofeo Alfredo Di Stéfano",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q1146578",
+   "name": "UEFA Team of the Year",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q2291862",
+   "name": "FIFA Ballon d'Or",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q15474655",
+   "name": "La Liga Player of the Month",
+   "year": 2013,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q4896696",
+   "name": "Best International Athlete ESPY Award",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q2291862",
+   "name": "FIFA Ballon d'Or",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q260117",
+   "name": "UEFA Men's Player of the Year Award",
+   "year": 2014,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q260117",
+   "name": "UEFA Men's Player of the Year Award",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q260117",
+   "name": "UEFA Men's Player of the Year Award",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q20888805",
+   "name": "Commander of the Order of Merit of Portugal",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q20859673",
+   "name": "Grand Officer of the Order of Prince Henry",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q66504206",
+   "name": "Medal of Merit of the Order of the Immaculate Conception of Vila Viçosa",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  },
+  {
+   "qid": "Q20860117",
+   "name": "Officer of the Order of Prince Henry",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q11571#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo#Honours",
+ "bio": {
+  "en": {
+   "text": "Cristiano Ronaldo dos Santos Aveiro is a Portuguese professional footballer who plays as a forward for and captains the Saudi Pro League club Al-Nassr. Nicknamed CR7, he played for the Portugal national team for 23 years, and was the captain for 19 years. He is widely regarded as one of the greatest footballers in history and the greatest Portuguese football player of all time. He has won numerous individual accolades throughout his career, including five Ballons d'Or, a record three UEFA Men's Player of the Year Awards, and four European Golden Shoes. He was named the world's best player five times by FIFA.",
+   "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+   "title": "Cristiano Ronaldo",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "ক্রিস্তিয়ানো রোনালদো দোস সান্তোস আভেইরো হলেন একজন পর্তুগিজ পেশাদার ফুটবলার। তিনি বর্তমানে সৌদি আরবের পেশাদার ফুটবল লিগের শীর্ষ স্তর সৌদি পেশাদার লিগের ক্লাব আল নাসর এবং পর্তুগাল জাতীয় দলের হয়ে আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%BF%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%A8%E0%A7%8B_%E0%A6%B0%E0%A7%8B%E0%A6%A8%E0%A6%BE%E0%A6%B2%E0%A6%A6%E0%A7%8B",
+   "title": "ক্রিস্তিয়ানো রোনালদো",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Cristiano Ronaldo Croatia v Portugal 2 July 2026-075 (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_%28cropped%29.jpg/960px-Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 959,
+  "author": "Bryan Berlin",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg",
+  "caption": "Cristiano Ronaldo during Croatia v Portugal on 2 July 2026 at the 2026 FIFA World Cup",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:Portugal v Uruguay WC 2022.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Portugal_v_Uruguay_WC_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 531,
+   "author": "Hossein Zohrevand",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Portugal_v_Uruguay_WC_2022.jpg",
+   "caption": "Portugal and Uruguay competing in the World Cup 2022.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Manchester United v Atlético de Madrid, 15 March 2022 (32).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Manchester_United_v_Atl%C3%A9tico_de_Madrid%2C_15_March_2022_%2832%29.jpg/960px-Manchester_United_v_Atl%C3%A9tico_de_Madrid%2C_15_March_2022_%2832%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 698,
+   "author": "Ardfern",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_v_Atl%C3%A9tico_de_Madrid,_15_March_2022_(32).jpg",
+   "caption": "Manchester United v Atlético de Madrid (0-1), UEFA Champions League, Old Trafford, Metropolitan Borough of Trafford, Greater Manchester, England, 15 March 2022",
+   "restrictions": []
+  },
+  {
+   "file": "File:Zambrotta vs Real Madrid.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Zambrotta_vs_Real_Madrid.jpg/960px-Zambrotta_vs_Real_Madrid.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 538,
+   "author": "Jan S0L0",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Zambrotta_vs_Real_Madrid.jpg",
+   "caption": "Gianluca Zambrotta during Real Madrid CF-AC Milan, 2010–11 UEFA Champions League",
+   "restrictions": []
+  },
+  {
+   "file": "File:Manchester United v Wolverhampton Wanderers, 3 January 2022 (10).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Manchester_United_v_Wolverhampton_Wanderers%2C_3_January_2022_%2810%29.jpg/960px-Manchester_United_v_Wolverhampton_Wanderers%2C_3_January_2022_%2810%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 793,
+   "author": "Ardfern",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_v_Wolverhampton_Wanderers,_3_January_2022_(10).jpg",
+   "caption": "Manchester United v Wolverhampton Wanderers (0-1), Premier League, Old Trafford, Metropolitan Borough of Trafford, Greater Manchester, England, 3 January 2022",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cristiano Ronaldo Croatia v Portugal 2 July 2026-075.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075.jpg/960px-Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075.jpg",
+   "caption": "Cristiano Ronaldo during Croatia v Portugal on 2 July 2026 at the 2026 FIFA World Cup",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Manchester United v West Ham United, 22 January 2022 (02).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Manchester_United_v_West_Ham_United%2C_22_January_2022_%2802%29.jpg/960px-Manchester_United_v_West_Ham_United%2C_22_January_2022_%2802%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 722,
+   "author": "Ardfern",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_v_West_Ham_United,_22_January_2022_(02).jpg",
+   "caption": "Manchester United v West Ham United (1-0), Premier League, Old Trafford, Metropolitan Borough of Trafford, Greater Manchester, England, 22 January 2022",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q11571",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582166012,
+  "enwiki": 1391912895
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:23:09+00:00",
+ "media_checked": "2026-12-17"
+}

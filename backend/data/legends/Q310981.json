@@ -1,0 +1,245 @@
+{
+ "qid": "Q310981",
+ "goat": false,
+ "name": "Elías Figueroa",
+ "full_name": "Elías Figueroa",
+ "nicknames": [],
+ "birth": {
+  "date": "1946-10-25",
+  "year": 1946,
+  "place": "Valparaíso"
+ },
+ "death": null,
+ "citizenship": [
+  "Chile"
+ ],
+ "height_cm": 183,
+ "positions": [
+  "defender",
+  "centre-back"
+ ],
+ "position_group": "Defender",
+ "nation": "Chile",
+ "nation_code": "cl",
+ "continent": "South America",
+ "career": {
+  "first": 1964,
+  "last": 1982,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q719383",
+   "name": "Unión La Calera",
+   "start": 1964,
+   "end": 1964,
+   "apps": 30,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q719338",
+   "name": "Santiago Wanderers",
+   "start": 1964,
+   "end": 1966,
+   "apps": 54,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q16320",
+   "name": "Club Atlético Peñarol",
+   "start": 1967,
+   "end": 1972,
+   "apps": 214,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q80845",
+   "name": "S.C. Internacional",
+   "start": 1972,
+   "end": 1976,
+   "apps": 336,
+   "goals": 26,
+   "first_team": true
+  },
+  {
+   "qid": "Q719719",
+   "name": "C.D. Palestino",
+   "start": 1977,
+   "end": 1980,
+   "apps": 118,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q6502565",
+   "name": "Fort Lauderdale Strikers",
+   "start": 1981,
+   "end": 1981,
+   "apps": 22,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q207373",
+   "name": "Club Social y Deportivo Colo-Colo",
+   "start": 1981,
+   "end": 1982,
+   "apps": 17,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q207373",
+   "name": "Club Social y Deportivo Colo-Colo",
+   "start": 1982,
+   "end": 1982,
+   "apps": 17,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q172025",
+   "name": "Chile",
+   "start": 1966,
+   "end": 1982,
+   "apps": 47,
+   "goals": 2,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q6084920",
+   "name": "Chilean Sportsman of the Year",
+   "year": 1981,
+   "source": "https://www.wikidata.org/wiki/Q310981#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/El%C3%ADas_Figueroa#Honours",
+ "bio": {
+  "en": {
+   "text": "Elías Ricardo Figueroa Brander is a Chilean former footballer who played for several clubs during his career, notably his hometown club Santiago Wanderers, Brazilian club Internacional and Uruguayan club Peñarol. He also represented Chile 47 times, appearing in three FIFA World Cups, in 1966, 1974, and 1982. He is widely regarded as the greatest Chilean football player of all time and as one of the greatest defenders in football history.",
+   "url": "https://en.wikipedia.org/wiki/El%C3%ADas_Figueroa",
+   "title": "Elías Figueroa",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Elías Figueroa.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/El%C3%ADas_Figueroa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 939,
+  "author": "Marco Nuñez from Santiago, Chile",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:El%C3%ADas_Figueroa.jpg",
+  "caption": "El gran Elías Figueroa",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Austria v Chile 1982 FIFA WC - Diario Región 09.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Austria_v_Chile_1982_FIFA_WC_-_Diario_Regi%C3%B3n_09.jpg/960px-Austria_v_Chile_1982_FIFA_WC_-_Diario_Regi%C3%B3n_09.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 603,
+   "author": "Diario Región (Oviedo)",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Austria_v_Chile_1982_FIFA_WC_-_Diario_Regi%C3%B3n_09.jpg",
+   "caption": "Match between Chile and Austria from the archives of Diario Región (Oviedo)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Selección Chilena 1972 (2).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Selecci%C3%B3n_Chilena_1972_%282%29.jpg/960px-Selecci%C3%B3n_Chilena_1972_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 512,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Selecci%C3%B3n_Chilena_1972_(2).jpg",
+   "caption": "A photograph of the Chile national football team for the Brazil Independence Cup. From right to left, Standing: Rogelio Farías, Juan Machuca, Antonio Arias, Raúl Angulo, Carlos Reinoso, and Leopoldo Vallejos. Crouching: Carlos Caszely, Francisco Valdés, Sergio Ahumada, Leonardo Véliz, and Elías Figueroa",
+   "restrictions": []
+  },
+  {
+   "file": "File:Internacional Campeão Brasileiro 1975.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Internacional_Campe%C3%A3o_Brasileiro_1975.jpg/960px-Internacional_Campe%C3%A3o_Brasileiro_1975.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 522,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Internacional_Campe%C3%A3o_Brasileiro_1975.jpg",
+   "caption": "Internacional's brazilian champion squad of 1975.",
+   "restrictions": []
+  },
+  {
+   "file": "File:02-05-2011 Plan de infraestructura para el fútbol nacional chileno.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/02-05-2011_Plan_de_infraestructura_para_el_f%C3%BAtbol_nacional_chileno.jpg/960px-02-05-2011_Plan_de_infraestructura_para_el_f%C3%BAtbol_nacional_chileno.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 538,
+   "author": "tu Foto con el Presidente",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:02-05-2011_Plan_de_infraestructura_para_el_f%C3%BAtbol_nacional_chileno.jpg",
+   "caption": "02-05-2011 Plan de infraestructura para el fútbol nacional chileno.",
+   "restrictions": []
+  },
+  {
+   "file": "File:08-28 XIII Seminario de Dirigentes Sociales de Pichilemu (54020694817).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/08-28_XIII_Seminario_de_Dirigentes_Sociales_de_Pichilemu_%2854020694817%29.jpg/960px-08-28_XIII_Seminario_de_Dirigentes_Sociales_de_Pichilemu_%2854020694817%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1000,
+   "author": "Diego Grez al CORE por Cardenal Caro 2024",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:08-28_XIII_Seminario_de_Dirigentes_Sociales_de_Pichilemu_(54020694817).jpg",
+   "caption": "Diego Grez-Cañete's political campaign for regional councillor of O'Higgins",
+   "restrictions": []
+  },
+  {
+   "file": "File:08-28 XIII Seminario de Dirigentes Sociales de Pichilemu (54020694822).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/08-28_XIII_Seminario_de_Dirigentes_Sociales_de_Pichilemu_%2854020694822%29.jpg/960px-08-28_XIII_Seminario_de_Dirigentes_Sociales_de_Pichilemu_%2854020694822%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1000,
+   "author": "Diego Grez al CORE por Cardenal Caro 2024",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:08-28_XIII_Seminario_de_Dirigentes_Sociales_de_Pichilemu_(54020694822).jpg",
+   "caption": "Diego Grez-Cañete's political campaign for regional councillor of O'Higgins",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q310981",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/El%C3%ADas_Figueroa",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2581095002,
+  "enwiki": 1390422058
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:22:37+00:00",
+ "media_checked": "2026-12-17"
+}

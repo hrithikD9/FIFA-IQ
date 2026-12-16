@@ -1,0 +1,258 @@
+{
+ "qid": "Q41533",
+ "goat": false,
+ "name": "Frank Lampard",
+ "full_name": "Frank James Lampard",
+ "nicknames": [],
+ "birth": {
+  "date": "1978-06-20",
+  "year": 1978,
+  "place": "Romford"
+ },
+ "death": null,
+ "citizenship": [
+  "United Kingdom"
+ ],
+ "height_cm": 184,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "England",
+ "nation_code": "gb-eng",
+ "continent": "Europe",
+ "career": {
+  "first": 1995,
+  "last": 2016,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q18659",
+   "name": "Swansea City A.F.C.",
+   "start": 1995,
+   "end": 1996,
+   "apps": 9,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q18747",
+   "name": "West Ham United F.C.",
+   "start": 1995,
+   "end": 2001,
+   "apps": 148,
+   "goals": 24,
+   "first_team": true
+  },
+  {
+   "qid": "Q9616",
+   "name": "Chelsea F.C.",
+   "start": 2001,
+   "end": 2014,
+   "apps": 429,
+   "goals": 147,
+   "first_team": true
+  },
+  {
+   "qid": "Q50602",
+   "name": "Manchester City F.C.",
+   "start": 2014,
+   "end": 2015,
+   "apps": 32,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q13361030",
+   "name": "New York City FC",
+   "start": 2015,
+   "end": 2016,
+   "apps": 29,
+   "goals": 15,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47762",
+   "name": "England",
+   "start": 1999,
+   "end": 2014,
+   "apps": 106,
+   "goals": 29,
+   "senior": true
+  },
+  {
+   "qid": "Q204238",
+   "name": "England national under-21 association football team",
+   "start": 1997,
+   "end": 2000,
+   "apps": 19,
+   "goals": 9,
+   "senior": false
+  },
+  {
+   "qid": "Q1110944",
+   "name": "England national association football B team",
+   "start": 1998,
+   "end": 1998,
+   "apps": 1,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q1750244",
+   "name": "FWA Footballer of the Year",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q41533#P166"
+  },
+  {
+   "qid": "Q1188692",
+   "name": "Premier League Player of the Season",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q41533#P166"
+  },
+  {
+   "qid": "Q106634956",
+   "name": "Premier League Hall of Fame",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q41533#P166"
+  },
+  {
+   "qid": "Q10762848",
+   "name": "Officer of the Order of the British Empire",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q41533#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Frank_Lampard#Honours",
+ "bio": {
+  "en": {
+   "text": "Frank James Lampard is an English football manager and former midfielder who is the head coach of Premier League club Coventry City. Widely regarded as one of the greatest midfielders of all time and one of Chelsea's and the Premier League's greatest ever players, Lampard holds the record of the most Premier League goals (177) by a midfielder in its history. He is also one of the few footballers to have made over 1,000 competitive appearances.",
+   "url": "https://en.wikipedia.org/wiki/Frank_Lampard",
+   "title": "Frank Lampard",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "ফ্রাঙ্ক জেমস ল্যাম্পার্ড ওবিই হলেন একজন পেশাদার ফুটবল ম্যানেজার এবং সাবেক ইংরেজ ফুটবল খেলোয়াড়। তিনি সর্বশেষ ইংল্যান্ডের পেশাদার ফুটবল লিগের শীর্ষ স্তর প্রিমিয়ার লিগের ক্লাব এভারটনের ম্যানেজারের দায়িত্ব পালন করেছেন। তিনি তার খেলোয়াড়ি জীবনের অধিকাংশ সময় ইংল্যান্ডের পেশাদার ফুটবল ক্লাব চেলসি এবং ইংল্যান্ড জাতীয় ফুটবল দলের হয়ে একজন মধ্যমাঠের খেলোয়াড় হিসেবে খেলেছেন। তিনি মূলত একজন কেন্দ্রীয় মধ্যমাঠের খেলোয়াড় হিসেবে খেললেও মাঝেমধ্যে আক্রমণাত্মক মধ্যমাঠের খেলোয়াড় হিসেবে খেলেছেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%AB%E0%A7%8D%E0%A6%B0%E0%A6%BE%E0%A6%99%E0%A7%8D%E0%A6%95_%E0%A6%B2%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%AE%E0%A7%8D%E0%A6%AA%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A1",
+   "title": "ফ্রাঙ্ক ল্যাম্পার্ড",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Frank Lampard 2019.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Frank_Lampard_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 918,
+  "author": "Mehdi Bolourian",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Frank_Lampard_2019.jpg",
+  "caption": "Frank Lampard",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Chelsea FC 2012 Club World Cup Final starting XI.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Chelsea_FC_2012_Club_World_Cup_Final_starting_XI.jpg/960px-Chelsea_FC_2012_Club_World_Cup_Final_starting_XI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 561,
+   "author": "Tomofumi Kitano",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_FC_2012_Club_World_Cup_Final_starting_XI.jpg",
+   "caption": "Front, from left to right: Juan Mata, Victor Moses, Ashley Cole, Ramires, Eden Hazard Back: David Luiz, Branislav Ivanović, Petr Čech, Gary Cahill, Frank Lampard, Fernando Torres",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chelsea 4 Everton 0.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Chelsea_4_Everton_0.jpg/960px-Chelsea_4_Everton_0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1000,
+   "author": "@cfcunofficial (Chelsea Debs) London",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_4_Everton_0.jpg",
+   "caption": "8.3.20",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chelsea Football Club, Stamford Bridge 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Chelsea_Football_Club%2C_Stamford_Bridge_01.jpg/960px-Chelsea_Football_Club%2C_Stamford_Bridge_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 401,
+   "author": "Ank kumar",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_Football_Club,_Stamford_Bridge_01.jpg",
+   "caption": "Chelsea Football Club, Stamford Bridge",
+   "restrictions": []
+  },
+  {
+   "file": "File:Frank Lampard 2017.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Frank_Lampard_2017.jpg/960px-Frank_Lampard_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1008,
+   "author": "@cfcunofficial (Chelsea Debs) London",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Frank_Lampard_2017.jpg",
+   "caption": "Chelsea 3:1 Swansea",
+   "restrictions": []
+  },
+  {
+   "file": "File:Frank Lampard 2009.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Frank_Lampard_2009.jpg/960px-Frank_Lampard_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1156,
+   "author": "Marc W",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Frank_Lampard_2009.jpg",
+   "caption": "Frank Lampard playing for Chelsea in a friendly match against Seattle Sounders in 2009.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Frank Lampard 21-02-15.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Frank_Lampard_21-02-15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1795,
+   "author": "Espandero",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Frank_Lampard_21-02-15.jpg",
+   "caption": "Frank Lampard avec Manchester City le 21 février 2015",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q41533",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Frank_Lampard",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2583587765,
+  "enwiki": 1391609888
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:33:53+00:00",
+ "media_checked": "2026-12-17"
+}

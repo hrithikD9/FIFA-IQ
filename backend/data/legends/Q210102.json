@@ -1,0 +1,305 @@
+{
+ "qid": "Q210102",
+ "goat": false,
+ "name": "Jairzinho",
+ "full_name": "Jairzinho",
+ "nicknames": [],
+ "birth": {
+  "date": "1944-12-25",
+  "year": 1944,
+  "place": "Rio de Janeiro"
+ },
+ "death": null,
+ "citizenship": [
+  "Brazil"
+ ],
+ "height_cm": 173,
+ "positions": [
+  "wing half"
+ ],
+ "position_group": "Forward",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 1962,
+  "last": 1983,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q80958",
+   "name": "Botafogo F.R.",
+   "start": 1959,
+   "end": 1974,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q80958",
+   "name": "Botafogo F.R.",
+   "start": 1962,
+   "end": 1974,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q132885",
+   "name": "Olympique de Marseille",
+   "start": 1974,
+   "end": 1975,
+   "apps": 18,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q247731",
+   "name": "Kaizer Chiefs F.C.",
+   "start": 1975,
+   "end": 1975,
+   "apps": 3,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q188277",
+   "name": "Cruzeiro E.C.",
+   "start": 1975,
+   "end": 1977,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1458264",
+   "name": "Portuguesa FC",
+   "start": 1977,
+   "end": 1977,
+   "apps": 10,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q204675",
+   "name": "Associação Portuguesa de Desportos",
+   "start": 1977,
+   "end": 1977,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1458264",
+   "name": "Portuguesa FC",
+   "start": 1977,
+   "end": 1978,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q2627402",
+   "name": "Esporte Clube Noroeste",
+   "start": 1978,
+   "end": 1979,
+   "apps": 2,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q3334769",
+   "name": "Nacional Fast Clube",
+   "start": 1979,
+   "end": 1979,
+   "apps": 19,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q3334769",
+   "name": "Nacional Fast Clube",
+   "start": 1979,
+   "end": 1980,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q127921",
+   "name": "C.D. Jorge Wilstermann",
+   "start": 1980,
+   "end": 1981,
+   "apps": 19,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q80958",
+   "name": "Botafogo F.R.",
+   "start": 1981,
+   "end": 1982,
+   "apps": 2,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q2760357",
+   "name": "Club 9 de Octubre",
+   "start": 1982,
+   "end": 1982,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q2760357",
+   "name": "Club 9 de Octubre",
+   "start": 1982,
+   "end": 1983,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 1963,
+   "end": 1982,
+   "apps": null,
+   "goals": null,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Jairzinho#Honours",
+ "bio": {
+  "en": {
+   "text": "Jair Ventura Filho, better known as Jairzinho, is a Brazilian former professional footballer. A quick, skillful, and powerful right winger known for his finishing ability and eye for goal, he was a key member and leading scorer of the Brazil national team that won the 1970 FIFA World Cup.",
+   "url": "https://en.wikipedia.org/wiki/Jairzinho",
+   "title": "Jairzinho",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "জায়েরজিনিয়ো (Jairzinho) প্রখ্যাত ব্রাজিলীয় ফুটবলার। ১৯৭০ সালের বিশ্বকাপ বিজয়ী ব্রাজিল দলের অত্যন্ত গুরুত্বপূর্ণ সদস্য। উক্ত বিশ্বকাপে ব্রাজিলের প্রথম খেলা থেকে শুরু করে ফাইনাল খেলা পর্যন্ত প্রতিটি ম্যাচে তিনি গোল করেন, যেটি একটি বিশ্বকাপ রেকর্ড।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%9C%E0%A6%BE%E0%A6%87%E0%A6%B0%E0%A6%9C%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%8B",
+   "title": "জাইরজিনিয়ো",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Jairzinho 1970s.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Jairzinho_1970s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 924,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Jairzinho_1970s.jpg",
+  "caption": "A photograph of Jairzinho playing for Brazil in the 1974 FIFA World Cup",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:WK 74, training Brazilie Rivelino (l) en Jairzinko (r) tijdens training, Bestanddeelnr 927-2952.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/WK_74%2C_training_Brazilie_Rivelino_%28l%29_en_Jairzinko_%28r%29_tijdens_training%2C_Bestanddeelnr_927-2952.jpg/960px-WK_74%2C_training_Brazilie_Rivelino_%28l%29_en_Jairzinko_%28r%29_tijdens_training%2C_Bestanddeelnr_927-2952.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Rob Mieremet / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:WK_74,_training_Brazilie_Rivelino_(l)_en_Jairzinko_(r)_tijdens_training,_Bestanddeelnr_927-2952.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : WK 74, training Brazilie; Rivelino (l) en Jairzinko (r) tijdens training Datum : 1 juli 1974 Trefwoorden : sport, trainingen, voetbal, wereldkampioenschappen Fotograaf : Mieremet, Rob / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 927-2952",
+   "restrictions": []
+  },
+  {
+   "file": "File:Jairzinho Botafogo 1973.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Jairzinho_Botafogo_1973.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1239,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Jairzinho_Botafogo_1973.jpg",
+   "caption": "A photograph of Jairzinho playing for Botafogo in 1973",
+   "restrictions": []
+  },
+  {
+   "file": "File:Brazil 1970.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Brazil_1970.JPG/960px-Brazil_1970.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 746,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Brazil_1970.JPG",
+   "caption": "Brazilian team before the match against Peru at the 1970 World Cup (Brazil won 4-2). From left to right, (stading): Carlos Alberto Torres, Brito, Piazza, Félix, Clodoaldo, Marco Antônio; (seated): Jairzinho, Gérson, Tostão, Pelé and Rivelino.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Jairzinho World Cup 22-6-74.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Jairzinho_World_Cup_22-6-74.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1184,
+   "author": "Unknown author",
+   "licence": "CC BY-SA 3.0 de",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Jairzinho_World_Cup_22-6-74.png",
+   "caption": "Der brasilianische Nationalspieler Jairzinho bei der WM 1974 im Spiel gegen Zaire.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Jairzinho o Furacão da Copa.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Jairzinho_o_Furac%C3%A3o_da_Copa.JPG/960px-Jairzinho_o_Furac%C3%A3o_da_Copa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1067,
+   "author": "Junius",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Jairzinho_o_Furac%C3%A3o_da_Copa.JPG",
+   "caption": "Jairzinho, o Furacão da Copa.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Jairzinho Furacão1.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Jairzinho_Furac%C3%A3o1.JPG/960px-Jairzinho_Furac%C3%A3o1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1067,
+   "author": "Junius",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Jairzinho_Furac%C3%A3o1.JPG",
+   "caption": "Jair Ventura Filho, o Jairzinho Furacão, em 2010.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q210102",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jairzinho",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2557944981,
+  "enwiki": 1391088570
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:21:18+00:00",
+ "media_checked": "2026-12-17"
+}

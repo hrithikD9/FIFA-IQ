@@ -1,0 +1,275 @@
+{
+ "qid": "Q531814",
+ "goat": false,
+ "name": "Kaká",
+ "full_name": "Ricardo Izecson dos Santos Leite",
+ "nicknames": [],
+ "birth": {
+  "date": "1982-04-23",
+  "year": 1982,
+  "place": "Gama"
+ },
+ "death": null,
+ "citizenship": [
+  "Brazil",
+  "Italy"
+ ],
+ "height_cm": 186,
+ "positions": [
+  "winger"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 2000,
+  "last": 2017,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q17479",
+   "name": "Clube de Regatas do Flamengo",
+   "start": 1999,
+   "end": 2003,
+   "apps": 59,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 2003,
+   "end": 2009,
+   "apps": 193,
+   "goals": 70,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2009,
+   "end": 2013,
+   "apps": 85,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 2013,
+   "end": 2014,
+   "apps": 30,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q38568",
+   "name": "São Paulo FC",
+   "start": 2014,
+   "end": 2014,
+   "apps": 19,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q15214308",
+   "name": "Orlando City SC",
+   "start": 2014,
+   "end": 2017,
+   "apps": 75,
+   "goals": 24,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 2002,
+   "end": 2016,
+   "apps": 92,
+   "goals": 29,
+   "senior": true
+  },
+  {
+   "qid": "Q2308235",
+   "name": "Brazil national under-20 football team",
+   "start": 2000,
+   "end": 2001,
+   "apps": 5,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q2308235",
+   "name": "Brazil national under-20 football team",
+   "start": 2001,
+   "end": 2001,
+   "apps": 5,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q930810",
+   "name": "Serie A Footballer of the Year",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q531814#P166"
+  },
+  {
+   "qid": "Q1630660",
+   "name": "Serie A Foreign Footballer of the Year",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q531814#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q531814#P166"
+  },
+  {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q531814#P166"
+  },
+  {
+   "qid": "Q339772",
+   "name": "Samba Gold",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q531814#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Kak%C3%A1#Honours",
+ "bio": {
+  "en": {
+   "text": "Ricardo Izecson dos Santos Leite, commonly known as Kaká or Ricardo Kaká, is a Brazilian former professional footballer who played as an attacking midfielder. Kaká was known for his explosive pace, dribbling, passing, and goalscoring, and is considered one of the greatest players of all time. With success for both club and country, he is one of the eleven players to win the FIFA World Cup, the UEFA Champions League, and the Ballon d'Or.",
+   "url": "https://en.wikipedia.org/wiki/Kak%C3%A1",
+   "title": "Kaká",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "রিকার্দু ইজেকসোঁ দুসাঁন্তুস লেইচি ) যিনি কাকা নামেই সমধিক পরিচিত, হলেন ব্রাজিলীয় ফুটবল দলের মধ্যমাঠের খেলোয়াড় এবং বর্তমানে তিনি অরলান্ডো সিটি সকার ক্লাবে খেলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A6%BE%E0%A6%95%E0%A6%BE_(%E0%A6%AB%E0%A7%81%E0%A6%9F%E0%A6%AC%E0%A6%B2%E0%A6%BE%E0%A6%B0)",
+   "title": "কাকা (ফুটবলার)",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Ricardo Izecson dos Santos Leite (Kaká) 01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Ricardo_Izecson_dos_Santos_Leite_%28Kak%C3%A1%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 854,
+  "author": "José Cruz/ABr (cropped by tales.ebner )",
+  "licence": "CC BY 3.0 br",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Ricardo_Izecson_dos_Santos_Leite_(Kak%C3%A1)_01.jpg",
+  "caption": "Ricardo Izecson dos Santos Leite, better known as Kaká, is a Brazilian football player.",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:Kaká vs Real Sociedad 2011-02-06.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Kak%C3%A1_vs_Real_Sociedad_2011-02-06.jpg/960px-Kak%C3%A1_vs_Real_Sociedad_2011-02-06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 537,
+   "author": "Jan S0L0",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kak%C3%A1_vs_Real_Sociedad_2011-02-06.jpg",
+   "caption": "Kaká after scoring a goal against Real Sociedad",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kaká after Brazil national team training at Randburg High School 2010-06-06.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Kak%C3%A1_after_Brazil_national_team_training_at_Randburg_High_School_2010-06-06.jpg/960px-Kak%C3%A1_after_Brazil_national_team_training_at_Randburg_High_School_2010-06-06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 546,
+   "author": "Marcello Casal Jr/ABr",
+   "licence": "CC BY 3.0 br",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Kak%C3%A1_after_Brazil_national_team_training_at_Randburg_High_School_2010-06-06.jpg",
+   "caption": "Joanesburgo (África do Sul) - O jogador Kaká deixa o campo de treino na Randburg High School.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Brazil & Chile match at World Cup 2010-06-28 5.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Brazil_%26_Chile_match_at_World_Cup_2010-06-28_5.jpg/960px-Brazil_%26_Chile_match_at_World_Cup_2010-06-28_5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 546,
+   "author": "Marcello Casal Jr/ABr",
+   "licence": "CC BY 3.0 br",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Brazil_%26_Chile_match_at_World_Cup_2010-06-28_5.jpg",
+   "caption": "Joanesburgo - Kaká, um dos destaques da seleção brasileira na vitória sobre o Chile.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Real Madrid vs Real Sociedad feb 2011 - Kaká pasa a Cristiano Ronaldo.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Real_Madrid_vs_Real_Sociedad_feb_2011_-_Kak%C3%A1_pasa_a_Cristiano_Ronaldo.jpg/960px-Real_Madrid_vs_Real_Sociedad_feb_2011_-_Kak%C3%A1_pasa_a_Cristiano_Ronaldo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 532,
+   "author": "Jan S0L0",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Real_Madrid_vs_Real_Sociedad_feb_2011_-_Kak%C3%A1_pasa_a_Cristiano_Ronaldo.jpg",
+   "caption": "Real Madrid CF vs Real Sociedad, 6 February 2011. Kaká passing the ball to Cristiano Ronaldo",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kaka of Real Madrid, August 29, 2009.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Kaka_of_Real_Madrid%2C_August_29%2C_2009.jpg/960px-Kaka_of_Real_Madrid%2C_August_29%2C_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "https://www.flickr.com/people/gowestphoto/",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kaka_of_Real_Madrid,_August_29,_2009.jpg",
+   "caption": "Football : Kaka of Real Madrid celebrates during the La Liga match between Real Madrid and Deportivo La Coruna at the Santiago Bernabeu stadium on August 29, 2009 in Madrid, Spain. (Photo by Tsutomu Takasu)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Brazil national football team at the Palácio da Alvorada 2010-05-26 6.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Brazil_national_football_team_at_the_Pal%C3%A1cio_da_Alvorada_2010-05-26_6.jpg/960px-Brazil_national_football_team_at_the_Pal%C3%A1cio_da_Alvorada_2010-05-26_6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 546,
+   "author": "Fabio Rodrigues Pozzebom/ABr",
+   "licence": "CC BY 3.0 br",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Brazil_national_football_team_at_the_Pal%C3%A1cio_da_Alvorada_2010-05-26_6.jpg",
+   "caption": "Brasília - Presidente Lula e a primeira-dama Marisa Letícia recebem a Seleção Brasileira de Futebol no Palácio da Alvorada.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q531814",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kak%C3%A1",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582635147,
+  "enwiki": 1389379863
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:20:52+00:00",
+ "media_checked": "2026-12-17"
+}

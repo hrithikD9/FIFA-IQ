@@ -1,0 +1,257 @@
+{
+ "qid": "Q171295",
+ "goat": false,
+ "name": "Pavel Nedvěd",
+ "full_name": "Pavel Nedvěd",
+ "nicknames": [],
+ "birth": {
+  "date": "1972-08-30",
+  "year": 1972,
+  "place": "Cheb"
+ },
+ "death": null,
+ "citizenship": [
+  "Czech Republic"
+ ],
+ "height_cm": 177,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Czechia",
+ "nation_code": "cz",
+ "continent": "Europe",
+ "career": {
+  "first": 1990,
+  "last": 2009,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1199965",
+   "name": "Dukla Prague",
+   "start": 1989,
+   "end": 1992,
+   "apps": 19,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q206838",
+   "name": "FC Viktoria Plzeň",
+   "start": 1990,
+   "end": 1991,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1199965",
+   "name": "Dukla Prague",
+   "start": 1991,
+   "end": 1992,
+   "apps": 19,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q2757426",
+   "name": "FK Dukla Prague",
+   "start": 1991,
+   "end": 1992,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q193481",
+   "name": "AC Sparta Prague",
+   "start": 1992,
+   "end": 1995,
+   "apps": 97,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q2609",
+   "name": "SS Lazio",
+   "start": 1995,
+   "end": 1999,
+   "apps": 138,
+   "goals": 33,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 1999,
+   "end": 2009,
+   "apps": 247,
+   "goals": 51,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q483868",
+   "name": "Czechia",
+   "start": 1994,
+   "end": 2006,
+   "apps": 91,
+   "goals": 18,
+   "senior": true
+  },
+  {
+   "qid": "Q908115",
+   "name": "Czechoslovakia national under-21 football team",
+   "start": 1992,
+   "end": 1993,
+   "apps": 7,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q171295#P166"
+  },
+  {
+   "qid": "Q83710",
+   "name": "Golden Foot",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q171295#P166"
+  },
+  {
+   "qid": "Q1141859",
+   "name": "Czech Medal of Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q171295#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Pavel_Nedv%C4%9Bd#Honours",
+ "bio": {
+  "en": {
+   "text": "Pavel Nedvěd is a Czech former professional footballer who played as a midfielder. He is widely regarded as one of the greatest Czech players of all time.",
+   "url": "https://en.wikipedia.org/wiki/Pavel_Nedv%C4%9Bd",
+   "title": "Pavel Nedvěd",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Pavel Nedvěd.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Pavel_Nedv%C4%9Bd.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 925,
+  "author": "Pavel Lebeda",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Pavel_Nedv%C4%9Bd.jpg",
+  "caption": "Footballer Pavel Nedvěd playing for the Czech Republic against Ghana at the 2006 FIFA World Cup",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:JUVENTUS Loung2.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/JUVENTUS_Loung2.jpg/960px-JUVENTUS_Loung2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Nekotasu",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:JUVENTUS_Loung2.jpg",
+   "caption": "JUVENTUS Loungにおいて展示された選手のユニフォーム",
+   "restrictions": []
+  },
+  {
+   "file": "File:Closeup Czech Republic versus Ghana at 2006 World Cup.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Closeup_Czech_Republic_versus_Ghana_at_2006_World_Cup.jpg/960px-Closeup_Czech_Republic_versus_Ghana_at_2006_World_Cup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Koky",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Closeup_Czech_Republic_versus_Ghana_at_2006_World_Cup.jpg",
+   "caption": "Czech Republic versus Ghana at the 2006 World Cup. Czech team (in red) from left: Tomáš Rosický (jersey # 10), Pavel Nedvěd (11), Jaroslav Plašil (20), Tomáš Galásek (4), Marek Jankulovski (6), Karel Poborský (8). Ghana team (in white) from left: unknown, Otto Addo (20), Sulley Muntari (11), Stephen Appiah (10), Matthew Amoah (14)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Football against poverty 2014 - Pavel Nedved (2).JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Football_against_poverty_2014_-_Pavel_Nedved_%282%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1182,
+   "author": "Christophe95",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Football_against_poverty_2014_-_Pavel_Nedved_(2).JPG",
+   "caption": "Football against poverty 2014 - Pavel Nedved",
+   "restrictions": []
+  },
+  {
+   "file": "File:Football against poverty 2014 - Pavel Nedved.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Football_against_poverty_2014_-_Pavel_Nedved.jpg/960px-Football_against_poverty_2014_-_Pavel_Nedved.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Ludovic Péron",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Football_against_poverty_2014_-_Pavel_Nedved.jpg",
+   "caption": "Football against poverty 2014 - Pavel Nedved",
+   "restrictions": []
+  },
+  {
+   "file": "File:Otisk nohy Pavla Nedvěda v Monaku.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Otisk_nohy_Pavla_Nedv%C4%9Bda_v_Monaku.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1123,
+   "author": "BrckoGOS",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Otisk_nohy_Pavla_Nedv%C4%9Bda_v_Monaku.jpg",
+   "caption": "Imprints of Pavel Nedvěd's feet on display in Monaco",
+   "restrictions": []
+  },
+  {
+   "file": "File:Petr Salava a Pavel Nedvěd.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Petr_Salava_a_Pavel_Nedv%C4%9Bd.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 600,
+   "author": "Petr Salava",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Petr_Salava_a_Pavel_Nedv%C4%9Bd.jpg",
+   "caption": "Na jevišti po přímém TV přenosu",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q171295",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Pavel_Nedv%C4%9Bd",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2580178635,
+  "enwiki": 1391552237
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:27:58+00:00",
+ "media_checked": "2026-12-17"
+}

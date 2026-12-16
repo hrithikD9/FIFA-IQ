@@ -1,0 +1,245 @@
+{
+ "qid": "Q123118",
+ "goat": false,
+ "name": "Raymond Kopa",
+ "full_name": "Raymond Kopaszewski",
+ "nicknames": [],
+ "birth": {
+  "date": "1931-10-13",
+  "year": 1931,
+  "place": "Nœux-les-Mines"
+ },
+ "death": {
+  "date": "2017-03-03",
+  "year": 2017,
+  "place": "Angers"
+ },
+ "citizenship": [
+  "France",
+  "Poland"
+ ],
+ "height_cm": 168,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Forward",
+ "nation": "France",
+ "nation_code": "fr",
+ "continent": "Europe",
+ "career": {
+  "first": 1949,
+  "last": 1967,
+  "present": false
+ },
+ "decades": [
+  1940,
+  1950,
+  1960
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q845137",
+   "name": "Angers SCO",
+   "start": 1949,
+   "end": 1951,
+   "apps": 60,
+   "goals": 15,
+   "first_team": true
+  },
+  {
+   "qid": "Q208228",
+   "name": "Stade de Reims",
+   "start": 1951,
+   "end": 1956,
+   "apps": 158,
+   "goals": 48,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 1956,
+   "end": 1959,
+   "apps": 79,
+   "goals": 24,
+   "first_team": true
+  },
+  {
+   "qid": "Q208228",
+   "name": "Stade de Reims",
+   "start": 1959,
+   "end": 1967,
+   "apps": 244,
+   "goals": 36,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47774",
+   "name": "France",
+   "start": 1952,
+   "end": 1962,
+   "apps": 45,
+   "goals": 18,
+   "senior": true
+  },
+  {
+   "qid": "Q1277549",
+   "name": "France national under-21 association football team",
+   "start": 1952,
+   "end": 1952,
+   "apps": 1,
+   "goals": 2,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1958,
+   "source": "https://www.wikidata.org/wiki/Q123118#P166"
+  },
+  {
+   "qid": "Q1061233",
+   "name": "L'Équipe Champion of Champions",
+   "year": 1958,
+   "source": "https://www.wikidata.org/wiki/Q123118#P166"
+  },
+  {
+   "qid": "Q10855195",
+   "name": "Officer of the Legion of Honour",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q123118#P166"
+  },
+  {
+   "qid": "Q15910413",
+   "name": "UEFA President's Award",
+   "year": 2010,
+   "source": "https://www.wikidata.org/wiki/Q123118#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Raymond_Kopa#Honours",
+ "bio": {
+  "en": {
+   "text": "Raymond Kopa was a French professional footballer who played as a forward and attacking midfielder. Known for his dribbling, playmaking, and prolific goalscoring, he was considered one of the greatest players of all-time, and an integral part of the France national team during the 1950s.",
+   "url": "https://en.wikipedia.org/wiki/Raymond_Kopa",
+   "title": "Raymond Kopa",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "রেমোঁ কোপা একজন ফরাসি ফুটবলার ছিলেন, যিনি স্পেনীয় ক্লাব রিয়াল মাদ্রিদ, ফরাসি ক্লাব রেঁস এবং ফ্রান্স ফুটবল দলের হয়ে একজন আক্রমণাত্মক মধ্যমাঠের খেলোয়াড় হিসেবে খেলেছেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B0%E0%A7%87%E0%A6%AE%E0%A7%8B%E0%A6%81_%E0%A6%95%E0%A7%8B%E0%A6%AA%E0%A6%BE",
+   "title": "রেমোঁ কোপা",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Raymond Kopa, Estadio, 1962-03-01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Raymond_Kopa%2C_Estadio%2C_1962-03-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 953,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Raymond_Kopa,_Estadio,_1962-03-01.jpg",
+  "caption": "Raymond Kopa y Mario Ortiz.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Reims in Rotterdam, het elftal van Reims, Bestanddeelnr 914-9171.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Reims_in_Rotterdam%2C_het_elftal_van_Reims%2C_Bestanddeelnr_914-9171.jpg/960px-Reims_in_Rotterdam%2C_het_elftal_van_Reims%2C_Bestanddeelnr_914-9171.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 521,
+   "author": "Eric Koch for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Reims_in_Rotterdam,_het_elftal_van_Reims,_Bestanddeelnr_914-9171.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Reims in Rotterdam, het elftal van Reims Datum : 12 maart 1963 Locatie : Reims, Rotterdam Trefwoorden : elftallen Fotograaf : Koch, Eric / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 914-9171",
+   "restrictions": []
+  },
+  {
+   "file": "File:Ballon reims 077.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Ballon_reims_077.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 290,
+   "author": "No machine-readable author provided. Wikialialou assumed (based on copyright claims).",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Ballon_reims_077.jpg",
+   "caption": "Photo de l'équipe Tous au Stade avec les invités d'honneurs à Reims Management School le 4 avril 2006. debout de gauche à droite: Jean-Claude Blanchard, le président Jean-Pierre Caillot, Lucien Muller, Dominique Colonna, Michel Hidalgo, Raymond Kopa, Just Fontaine, Claude Prosdocimi et Armand Penverne.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kopa, Franse vortballer.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Kopa%2C_Franse_vortballer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1067,
+   "author": "Jack de Nijs for Anefo / 1945-1989, 2.24.01.05, item number 910-9312",
+   "licence": "CC BY-SA 3.0 nl",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Kopa,_Franse_vortballer.jpg",
+   "caption": "Raymond Kopa , Franse voetballer.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Raymond Kopa 1963.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Raymond_Kopa_1963.jpg/960px-Raymond_Kopa_1963.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1213,
+   "author": "Eric Koch for Anefo Nationaal Archief, Den Haag, Rijksfotoarchief: Fotocollectie Algemeen Nederlands Fotopersbureau (ANEFO), 1945-1989 - negatiefstroken zwart/wit, nummer toegang 2.24.01.05, bestanddeelnummer 914-8008",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Raymond_Kopa_1963.jpg",
+   "caption": "Raymond Kopa in Parijs na de wedstrijd tussen Stade Reims en Feyenoord op 6 februari 1963.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Michel Crauste Raymond Kopa obsèques Jean Prat Lourdes travail de www.lourdes-infos.com Gérard Merriot.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Michel_Crauste_Raymond_Kopa_obs%C3%A8ques_Jean_Prat_Lourdes_travail_de_www.lourdes-infos.com_G%C3%A9rard_Merriot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 691,
+   "author": "Gérard Merriot - www.lourdes-infos.com",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Michel_Crauste_Raymond_Kopa_obs%C3%A8ques_Jean_Prat_Lourdes_travail_de_www.lourdes-infos.com_G%C3%A9rard_Merriot.jpg",
+   "caption": "Michel Crauste accueille Raymond Kopa (de dos) lors des obsèques de Jean Prat à Lourdes .",
+   "restrictions": []
+  },
+  {
+   "file": "File:Kopa, Franse vortballer, Bestanddeelnr 910-9312.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Kopa%2C_Franse_vortballer%2C_Bestanddeelnr_910-9312.jpg/960px-Kopa%2C_Franse_vortballer%2C_Bestanddeelnr_910-9312.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1037,
+   "author": "Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Kopa,_Franse_vortballer,_Bestanddeelnr_910-9312.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Kopa, Franse vortballer Datum : 10 januari 1960 Trefwoorden : sport, voetballers Persoonsnaam : Kopa Fotograaf : Fotograaf Onbekend / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Glasnegatief Nummer archiefinventaris : bekijk toegang 2.24.01.09 Bestanddeelnummer : 910-9312",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q123118",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Raymond_Kopa",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2569196092,
+  "enwiki": 1384184435
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:23:49+00:00",
+ "media_checked": "2026-12-17"
+}

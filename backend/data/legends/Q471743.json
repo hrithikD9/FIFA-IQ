@@ -1,0 +1,187 @@
+{
+ "qid": "Q471743",
+ "goat": false,
+ "name": "Obdulio Varela",
+ "full_name": "Obdulio Jacinto Muiños Varela",
+ "nicknames": [],
+ "birth": {
+  "date": "1917-09-20",
+  "year": 1917,
+  "place": "Montevideo"
+ },
+ "death": {
+  "date": "1996-08-02",
+  "year": 1996,
+  "place": "Montevideo"
+ },
+ "citizenship": [
+  "Uruguay"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Uruguay",
+ "nation_code": "uy",
+ "continent": "South America",
+ "career": {
+  "first": 1936,
+  "last": 1955,
+  "present": false
+ },
+ "decades": [
+  1930,
+  1940,
+  1950
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q872702",
+   "name": "Montevideo Wanderers Fútbol Club",
+   "start": 1938,
+   "end": 1943,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q16320",
+   "name": "Club Atlético Peñarol",
+   "start": 1943,
+   "end": 1955,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q134916",
+   "name": "Uruguay",
+   "start": 1939,
+   "end": 1954,
+   "apps": 45,
+   "goals": 9,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Obdulio_Varela#Honors",
+ "bio": {
+  "en": {
+   "text": "Obdulio Jacinto Muiños Varela was a Uruguayan football player. He was the captain of the Uruguay national team that won the 1950 World Cup after beating Brazil in the decisive final round match popularly known as the Maracanazo. He was nicknamed \"El Negro Jefe\" because of his dark skin and the influence he had on the pitch, especially during the unlikely victory over Brazil. He was of African, Spanish and Greek ancestry. Commonly regarded as one of the greatest classic holding midfielders, Varela was adept in defence and was renowned for his tenacity and leadership. He is regarded as one of the greatest captains in football history, and \"he remains one of the biggest sporting heroes in Uruguay\".",
+   "url": "https://en.wikipedia.org/wiki/Obdulio_Varela",
+   "title": "Obdulio Varela",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Obdulio varela uruguay.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Obdulio_varela_uruguay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 612,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Obdulio_varela_uruguay.jpg",
+  "caption": "Obdulio Varela playing for the Uruguay national team.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Obdulio varela en uruguay.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Obdulio_varela_en_uruguay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1160,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Obdulio_varela_en_uruguay.jpg",
+   "caption": "Obdulio Varela",
+   "restrictions": []
+  },
+  {
+   "file": "File:Obdulio Varela, Estadio, 1950-07-15 (374).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Obdulio_Varela%2C_Estadio%2C_1950-07-15_%28374%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1140,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Obdulio_Varela,_Estadio,_1950-07-15_(374).jpg",
+   "caption": "Obdulio Varela.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Salomón, Vianna y Varela, Estadio, 1946-02-09 (143).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Salom%C3%B3n%2C_Vianna_y_Varela%2C_Estadio%2C_1946-02-09_%28143%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 768,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Salom%C3%B3n,_Vianna_y_Varela,_Estadio,_1946-02-09_(143).jpg",
+   "caption": "José Salomón, Mário Vianna y Obdulio Varela.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Varela, Nasazzi y Jiménez, Estadio, 1945-02-02 (90).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Varela%2C_Nasazzi_y_Jim%C3%A9nez%2C_Estadio%2C_1945-02-02_%2890%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 487,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Varela,_Nasazzi_y_Jim%C3%A9nez,_Estadio,_1945-02-02_(90).jpg",
+   "caption": "Obdulio Varela, José Nasazzi y José María Jiménez.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Obdulio Varela.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Obdulio_Varela.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1602,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Obdulio_Varela.JPG",
+   "caption": "Obdulio Jacinto Varela.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Obdulio varela posando.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Obdulio_varela_posando.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1202,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Obdulio_varela_posando.jpg",
+   "caption": "Obdulio Varela with Uruguay",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q471743",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Obdulio_Varela",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2573436646,
+  "enwiki": 1383081274
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:22:17+00:00",
+ "media_checked": "2026-12-17"
+}

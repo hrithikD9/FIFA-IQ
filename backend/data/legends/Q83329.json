@@ -1,0 +1,178 @@
+{
+ "qid": "Q83329",
+ "goat": false,
+ "name": "Nílton Santos",
+ "full_name": "Nílton dos Reis Santos",
+ "nicknames": [],
+ "birth": {
+  "date": "1925-05-16",
+  "year": 1925,
+  "place": "Rio de Janeiro"
+ },
+ "death": {
+  "date": "2013-11-27",
+  "year": 2013,
+  "place": "Rio de Janeiro"
+ },
+ "citizenship": [
+  "Brazil"
+ ],
+ "height_cm": 180,
+ "positions": [
+  "defender"
+ ],
+ "position_group": "Defender",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 1948,
+  "last": 1964,
+  "present": false
+ },
+ "decades": [
+  1940,
+  1950,
+  1960
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q80958",
+   "name": "Botafogo F.R.",
+   "start": 1948,
+   "end": 1964,
+   "apps": 723,
+   "goals": 11,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 1949,
+   "end": 1962,
+   "apps": 75,
+   "goals": 3,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/N%C3%ADlton_Santos#Honours",
+ "bio": {
+  "en": {
+   "text": "Nílton dos Santos was a Brazilian footballer who played primarily as a left-back. At international level, he was a member of the Brazil teams that won the 1958 and 1962 FIFA World Cups.",
+   "url": "https://en.wikipedia.org/wiki/N%C3%ADlton_Santos",
+   "title": "Nílton Santos",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Nilton Santos - 2004.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Nilton_Santos_-_2004.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 853,
+  "author": "Rose Brasil",
+  "licence": "CC BY 3.0 br",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Nilton_Santos_-_2004.jpg",
+  "caption": "Nilton Santos 2004, on the occasion of a meeting with the President of Brazil, Lula.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Sede do Botafogo, Montagem do Time do século XX.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Sede_do_Botafogo%2C_Montagem_do_Time_do_s%C3%A9culo_XX.jpg/960px-Sede_do_Botafogo%2C_Montagem_do_Time_do_s%C3%A9culo_XX.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Jonas de Carvalho",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sede_do_Botafogo,_Montagem_do_Time_do_s%C3%A9culo_XX.jpg",
+   "caption": "General Severiano, Sede do Botafogo, Montagem do Time do século XX",
+   "restrictions": []
+  },
+  {
+   "file": "File:Nilton Santos e Didi na Copa de 1962.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Nilton_Santos_e_Didi_na_Copa_de_1962.jpg/960px-Nilton_Santos_e_Didi_na_Copa_de_1962.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 613,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Nilton_Santos_e_Didi_na_Copa_de_1962.jpg",
+   "caption": "Nilton Santos e Didi na Copa de 1962",
+   "restrictions": []
+  },
+  {
+   "file": "File:Garrincha na copa de 1962.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Garrincha_na_copa_de_1962.jpg/960px-Garrincha_na_copa_de_1962.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 624,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Garrincha_na_copa_de_1962.jpg",
+   "caption": "Garrincha na copa de 1962",
+   "restrictions": []
+  },
+  {
+   "file": "File:Brasil national football team before unofficial match against Malmö FF in 1960.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Brasil_national_football_team_before_unofficial_match_against_Malm%C3%B6_FF_in_1960.jpg/960px-Brasil_national_football_team_before_unofficial_match_against_Malm%C3%B6_FF_in_1960.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 560,
+   "author": "Swedish magazine Rekord, edition of 1960",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Brasil_national_football_team_before_unofficial_match_against_Malm%C3%B6_FF_in_1960.jpg",
+   "caption": "Djalma Santos, Bellini, Zito, Nilton Santos, Victor Ratautas, Gylmar; massagista Mário Américo, Garrincha, Chinesinho, Pelé, Quarentinha e Pepe",
+   "restrictions": []
+  },
+  {
+   "file": "File:Santos, Castilho y Pinheiro, Estadio, 1952-04-26 (467).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Santos%2C_Castilho_y_Pinheiro%2C_Estadio%2C_1952-04-26_%28467%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 605,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Santos,_Castilho_y_Pinheiro,_Estadio,_1952-04-26_(467).jpg",
+   "caption": "Nílton Santos, Carlos José Castilho y Pinheiro.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Álvarez, Williams y Santos, Estadio, 1955-09-24 (645).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/%C3%81lvarez%2C_Williams_y_Santos%2C_Estadio%2C_1955-09-24_%28645%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 758,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:%C3%81lvarez,_Williams_y_Santos,_Estadio,_1955-09-24_(645).jpg",
+   "caption": "Manuel Álvarez, Charles Williams y Nilton Santos.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q83329",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/N%C3%ADlton_Santos",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2574877970,
+  "enwiki": 1391892922
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:21:33+00:00",
+ "media_checked": "2026-12-17"
+}

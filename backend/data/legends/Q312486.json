@@ -1,0 +1,273 @@
+{
+ "qid": "Q312486",
+ "goat": false,
+ "name": "Didi",
+ "full_name": "Didi",
+ "nicknames": [],
+ "birth": {
+  "date": "1928-10-08",
+  "year": 1928,
+  "place": "Campos dos Goytacazes"
+ },
+ "death": {
+  "date": "2001-05-12",
+  "year": 2001,
+  "place": "Rio de Janeiro"
+ },
+ "citizenship": [
+  "Brazil"
+ ],
+ "height_cm": 174,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 1947,
+  "last": 1966,
+  "present": false
+ },
+ "decades": [
+  1940,
+  1950,
+  1960
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q2387441",
+   "name": "Americano Futebol Clube",
+   "start": 1946,
+   "end": 1946,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q5136478",
+   "name": "Clube Atlético Lençoense/Bariri",
+   "start": 1946,
+   "end": 1948,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1581586",
+   "name": "Madureira Esporte Clube",
+   "start": 1948,
+   "end": 1949,
+   "apps": 32,
+   "goals": 8,
+   "first_team": true
+  },
+  {
+   "qid": "Q80987",
+   "name": "Fluminense F.C.",
+   "start": 1949,
+   "end": 1956,
+   "apps": 150,
+   "goals": 51,
+   "first_team": true
+  },
+  {
+   "qid": "Q80958",
+   "name": "Botafogo F.R.",
+   "start": 1957,
+   "end": 1959,
+   "apps": 64,
+   "goals": 40,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 1959,
+   "end": 1960,
+   "apps": 19,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q80958",
+   "name": "Botafogo F.R.",
+   "start": 1960,
+   "end": 1962,
+   "apps": 44,
+   "goals": 19,
+   "first_team": true
+  },
+  {
+   "qid": "Q604581",
+   "name": "Club Sporting Cristal",
+   "start": 1963,
+   "end": 1963,
+   "apps": null,
+   "goals": 32,
+   "first_team": true
+  },
+  {
+   "qid": "Q80958",
+   "name": "Botafogo F.R.",
+   "start": 1964,
+   "end": 1965,
+   "apps": 11,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q1023235",
+   "name": "Tiburones Rojos de Veracruz",
+   "start": 1965,
+   "end": 1966,
+   "apps": 29,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q38568",
+   "name": "São Paulo FC",
+   "start": 1966,
+   "end": 1966,
+   "apps": 4,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 1952,
+   "end": 1962,
+   "apps": 68,
+   "goals": 20,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Didi_%28footballer%2C_born_1928%29#Honours",
+ "bio": {
+  "en": {
+   "text": "Waldyr Pereira, also known as Didi, was a Brazilian footballer who played as a midfielder or as a forward. He played in three FIFA World Cups, winning the latter two.",
+   "url": "https://en.wikipedia.org/wiki/Didi_(footballer%2C_born_1928)",
+   "title": "Didi (footballer, born 1928)",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "ডিডি পুরো নাম ভালদির পেরেরা একজন ব্রাজিলীয় ফুটবলার। ব্রাজিল জাতীয় দলের মিডফিল্ডার হিসেবে তিনি ৩টি বিশ্বকাপে অংশ নিয়েছেন, এর শেষ দুটিতে ব্রাজিল চ্যাম্পিয়ন হয়।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%A1%E0%A6%BF%E0%A6%A1%E0%A6%BF",
+   "title": "ডিডি",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Waldir Pereira 1958.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Waldir_Pereira_1958.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 841,
+  "author": "Emilio Ronchini (Mondadori Publishers)",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Waldir_Pereira_1958.jpg",
+  "caption": "Didi (Waldir Pereira) in Milan",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:General Severiano, Sede social do Botafogo 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/General_Severiano%2C_Sede_social_do_Botafogo_02.jpg/960px-General_Severiano%2C_Sede_social_do_Botafogo_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Jonas de Carvalho",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:General_Severiano,_Sede_social_do_Botafogo_02.jpg",
+   "caption": "Sede do BOTAFOGO em General Severiano",
+   "restrictions": []
+  },
+  {
+   "file": "File:Jogadores da categoria dente de leite do Botafogo campeões em 1968. Arquivo Nacional. Fundo Correio da Manhã.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Jogadores_da_categoria_dente_de_leite_do_Botafogo_campe%C3%B5es_em_1968._Arquivo_Nacional._Fundo_Correio_da_Manh%C3%A3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1053,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Jogadores_da_categoria_dente_de_leite_do_Botafogo_campe%C3%B5es_em_1968._Arquivo_Nacional._Fundo_Correio_da_Manh%C3%A3.jpg",
+   "caption": "Jogadores da categoria dente de leite do Botafogo campeões em 1968. Arquivo Nacional. Fundo Correio da Manhã.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Botafogo x Portuguesa-RJ em General Severiano.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Botafogo_x_Portuguesa-RJ_em_General_Severiano.jpg/960px-Botafogo_x_Portuguesa-RJ_em_General_Severiano.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 475,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Botafogo_x_Portuguesa-RJ_em_General_Severiano.jpg",
+   "caption": "Botafogo x Portuguesa-RJ em General Severiano",
+   "restrictions": []
+  },
+  {
+   "file": "File:Gerson no Botafogo em 1964.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Gerson_no_Botafogo_em_1964.jpg/960px-Gerson_no_Botafogo_em_1964.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 800,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Gerson_no_Botafogo_em_1964.jpg",
+   "caption": "Gerson no Botafogo em 1964",
+   "restrictions": []
+  },
+  {
+   "file": "File:General Severiano, Sede social do Botafogo 04.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/General_Severiano%2C_Sede_social_do_Botafogo_04.jpg/960px-General_Severiano%2C_Sede_social_do_Botafogo_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Jonas de Carvalho",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:General_Severiano,_Sede_social_do_Botafogo_04.jpg",
+   "caption": "Sede do BOTAFOGO em General Severiano",
+   "restrictions": []
+  },
+  {
+   "file": "File:João Saldanha é carregado em festa no Maracanã após o título carioca de 1957 do Botafogo.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Jo%C3%A3o_Saldanha_%C3%A9_carregado_em_festa_no_Maracan%C3%A3_ap%C3%B3s_o_t%C3%ADtulo_carioca_de_1957_do_Botafogo.jpg/960px-Jo%C3%A3o_Saldanha_%C3%A9_carregado_em_festa_no_Maracan%C3%A3_ap%C3%B3s_o_t%C3%ADtulo_carioca_de_1957_do_Botafogo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 537,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Jo%C3%A3o_Saldanha_%C3%A9_carregado_em_festa_no_Maracan%C3%A3_ap%C3%B3s_o_t%C3%ADtulo_carioca_de_1957_do_Botafogo.jpg",
+   "caption": "João Saldanha é carregado em festa no Maracanã após o título carioca de 1957, Botafogo 6x2 Fluminense",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q312486",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Didi_%28footballer%2C_born_1928%29",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2574965292,
+  "enwiki": 1391435601
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:21:28+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,231 @@
+{
+ "qid": "Q201860",
+ "goat": false,
+ "name": "Clint Dempsey",
+ "full_name": "Clint Dempsey",
+ "nicknames": [
+  "Deuce"
+ ],
+ "birth": {
+  "date": "1983-03-09",
+  "year": 1983,
+  "place": "Nacogdoches"
+ },
+ "death": null,
+ "citizenship": [
+  "United States"
+ ],
+ "height_cm": 185,
+ "positions": [
+  "wing half",
+  "forward",
+  "midfielder"
+ ],
+ "position_group": "Forward",
+ "nation": "United States",
+ "nation_code": "us",
+ "continent": "North America",
+ "career": {
+  "first": 2004,
+  "last": 2018,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q309095",
+   "name": "New England Revolution",
+   "start": 2004,
+   "end": 2006,
+   "apps": 71,
+   "goals": 25,
+   "first_team": true
+  },
+  {
+   "qid": "Q18708",
+   "name": "Fulham F.C.",
+   "start": 2007,
+   "end": 2012,
+   "apps": 189,
+   "goals": 50,
+   "first_team": true
+  },
+  {
+   "qid": "Q18741",
+   "name": "Tottenham Hotspur F.C.",
+   "start": 2012,
+   "end": 2013,
+   "apps": 29,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q632511",
+   "name": "Seattle Sounders FC",
+   "start": 2013,
+   "end": 2018,
+   "apps": 115,
+   "goals": 47,
+   "first_team": true
+  },
+  {
+   "qid": "Q18708",
+   "name": "Fulham F.C.",
+   "start": 2014,
+   "end": 2014,
+   "apps": 5,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q28873508",
+   "name": "Furman Paladins men's soccer",
+   "start": null,
+   "end": null,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q164134",
+   "name": "United States",
+   "start": 2004,
+   "end": 2017,
+   "apps": 141,
+   "goals": 57,
+   "senior": true
+  },
+  {
+   "qid": "Q287804",
+   "name": "United States men's national under-20 association football team",
+   "start": 2002,
+   "end": 2003,
+   "apps": 13,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Clint_Dempsey#Honors",
+ "bio": {
+  "en": {
+   "text": "Clinton Drew Dempsey is an American former professional soccer player who is a sports analyst on the television program Soccer on CBS Sports. He played as a forward and midfielder for Premier League clubs Fulham and Tottenham Hotspur and in Major League Soccer for clubs New England Revolution and Seattle Sounders FC. Widely considered as one of the greatest American players of all time, he was one of his country's most important trailblazers in Europe, and is tied with Landon Donovan for the record of most international goals scored by an American player (57).",
+   "url": "https://en.wikipedia.org/wiki/Clint_Dempsey",
+   "title": "Clint Dempsey",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Clint Dempsey (26347615912) (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Clint_Dempsey_%2826347615912%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 848,
+  "author": "Victor Araiza from Houston, TX, United States of America",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Clint_Dempsey_(26347615912)_(cropped).jpg",
+  "caption": "Clint Dempsey and DaMarcus Beasley",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Clint Dempsey with Tottenham teammates USA vs Belgium 1.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Clint_Dempsey_with_Tottenham_teammates_USA_vs_Belgium_1.jpg/960px-Clint_Dempsey_with_Tottenham_teammates_USA_vs_Belgium_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 819,
+   "author": "Erik Drost",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Clint_Dempsey_with_Tottenham_teammates_USA_vs_Belgium_1.jpg",
+   "caption": "FirstEnergy Stadium Home of the Cleveland Browns",
+   "restrictions": []
+  },
+  {
+   "file": "File:Clint Dempsey and Bryan Ruiz Fulham v Norwich, March 2012.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Clint_Dempsey_and_Bryan_Ruiz_Fulham_v_Norwich%2C_March_2012.jpg/960px-Clint_Dempsey_and_Bryan_Ruiz_Fulham_v_Norwich%2C_March_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 470,
+   "author": "Nick",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Clint_Dempsey_and_Bryan_Ruiz_Fulham_v_Norwich,_March_2012.jpg",
+   "caption": "Clint Dempsey (left) stretches while Bryan Ruiz (center) stands at the center circle. Steve Morison to the right.",
+   "restrictions": []
+  },
+  {
+   "file": "File:LA Galaxy vs Seattle Sounders 112314-066 (15680383498).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/LA_Galaxy_vs_Seattle_Sounders_112314-066_%2815680383498%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 606,
+   "author": "Paul Bailey from los angeles, usa",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:LA_Galaxy_vs_Seattle_Sounders_112314-066_(15680383498).jpg",
+   "caption": "Olympus digital camera",
+   "restrictions": []
+  },
+  {
+   "file": "File:Clint Dempsey with Tottenham teammates USA vs Belgium 2.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Clint_Dempsey_with_Tottenham_teammates_USA_vs_Belgium_2.jpg/960px-Clint_Dempsey_with_Tottenham_teammates_USA_vs_Belgium_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1060,
+   "author": "Erik Drost",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Clint_Dempsey_with_Tottenham_teammates_USA_vs_Belgium_2.jpg",
+   "caption": "FirstEnergy Stadium Home of the Cleveland Browns",
+   "restrictions": []
+  },
+  {
+   "file": "File:Clint Dempsey New England Revolution MLS Cup 2006.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Clint_Dempsey_New_England_Revolution_MLS_Cup_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1202,
+   "author": "Jarrett Campbell",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Clint_Dempsey_New_England_Revolution_MLS_Cup_2006.jpg",
+   "caption": "Clint Dempseyt at MLS Cup 2006. The Houston Dynamo defeated the New England Revolution 4-3 on penalties after the two teams drew 1-1 at the end of extra time. 11/12/2006 Pizza Hut Park, Frisco, Texas.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Clint Dempsey free kick vs Tottenham December 2009.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Clint_Dempsey_free_kick_vs_Tottenham_December_2009.jpg/960px-Clint_Dempsey_free_kick_vs_Tottenham_December_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 565,
+   "author": "Nick",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Clint_Dempsey_free_kick_vs_Tottenham_December_2009.jpg",
+   "caption": "en:Clint Dempsey of the en:Fulham F.C. strikes a free kick vs en:Tottenham Hotspur F.C. .",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q201860",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Clint_Dempsey",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2557846289,
+  "enwiki": 1389069588
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:31:29+00:00",
+ "media_checked": "2026-12-17"
+}

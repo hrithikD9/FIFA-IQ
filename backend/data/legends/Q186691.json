@@ -1,0 +1,270 @@
+{
+ "qid": "Q186691",
+ "goat": false,
+ "name": "Oleh Blokhin",
+ "full_name": "Oleh Blokhin",
+ "nicknames": [],
+ "birth": {
+  "date": "1952-11-05",
+  "year": 1952,
+  "place": "Kyiv"
+ },
+ "death": null,
+ "citizenship": [
+  "Soviet Union",
+  "Ukraine"
+ ],
+ "height_cm": 180,
+ "positions": [
+  "wing half"
+ ],
+ "position_group": "Forward",
+ "nation": "Soviet Union",
+ "nation_code": "su",
+ "continent": "Europe",
+ "career": {
+  "first": 1969,
+  "last": 1990,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980,
+  1990
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q179075",
+   "name": "FC Dynamo Kyiv",
+   "start": 1962,
+   "end": 1969,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q179075",
+   "name": "FC Dynamo Kyiv",
+   "start": 1969,
+   "end": 1988,
+   "apps": 432,
+   "goals": 211,
+   "first_team": true
+  },
+  {
+   "qid": "Q699732",
+   "name": "SK Vorwärts Steyr",
+   "start": 1988,
+   "end": 1989,
+   "apps": 41,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q367788",
+   "name": "Aris Limassol F.C.",
+   "start": 1989,
+   "end": 1990,
+   "apps": 22,
+   "goals": 5,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q189275",
+   "name": "Soviet Union",
+   "start": 1972,
+   "end": 1988,
+   "apps": 112,
+   "goals": 42,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1975,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q9387384",
+   "name": "Honoured Master of Sports of the USSR",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q592296",
+   "name": "Master of Sport of the USSR, International Class",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q108265858",
+   "name": "National legend of Ukraine",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q29017356",
+   "name": "Order of Merit (Ukraine), 2nd class",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q29017281",
+   "name": "Order of Merit (Ukraine), 3rd class",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q29017353",
+   "name": "Order of Merit, 1st class",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q41796613",
+   "name": "Order of Prince Yaroslav the Wise, 2nd class",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q47452385",
+   "name": "Order of Prince Yaroslav the Wise, 3rd class",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q47452387",
+   "name": "Order of Prince Yaroslav the Wise, 4th class",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  },
+  {
+   "qid": "Q47452388",
+   "name": "Order of Prince Yaroslav the Wise, 5th class",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q186691#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Oleg_Blokhin#Honours",
+ "bio": {
+  "en": {
+   "text": "Oleh Volodymyrovych Blokhin or Oleg Vladimirovich Blokhin, is a Ukrainian former football player and manager. Regarded as one of the greatest footballers of his generation, Blokhin was a standout striker for Dynamo Kyiv and the Soviet Union.",
+   "url": "https://en.wikipedia.org/wiki/Oleg_Blokhin",
+   "title": "Oleg Blokhin",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Oleg Blokhin2013.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Oleg_Blokhin2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 969,
+  "author": "Илья Хохлов",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Oleg_Blokhin2013.jpg",
+  "caption": "Олег Блохін на посаді головного тренера Динамо (Київ)",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Возложение цветов к памятнику Лобановского и пресс-конференция участников гала-матча. 29 мая 2016 года — 687542.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/%D0%92%D0%BE%D0%B7%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5_%D1%86%D0%B2%D0%B5%D1%82%D0%BE%D0%B2_%D0%BA_%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA%D1%83_%D0%9B%D0%BE%D0%B1%D0%B0%D0%BD%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B8_%D0%BF%D1%80%D0%B5%D1%81%D1%81-%D0%BA%D0%BE%D0%BD%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%86%D0%B8%D1%8F_%D1%83%D1%87%D0%B0%D1%81%D1%82%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2_%D0%B3%D0%B0%D0%BB%D0%B0-%D0%BC%D0%B0%D1%82%D1%87%D0%B0._29_%D0%BC%D0%B0%D1%8F_2016_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_687542.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Dynamomania.com",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%BE%D0%B7%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5_%D1%86%D0%B2%D0%B5%D1%82%D0%BE%D0%B2_%D0%BA_%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA%D1%83_%D0%9B%D0%BE%D0%B1%D0%B0%D0%BD%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B8_%D0%BF%D1%80%D0%B5%D1%81%D1%81-%D0%BA%D0%BE%D0%BD%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%86%D0%B8%D1%8F_%D1%83%D1%87%D0%B0%D1%81%D1%82%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2_%D0%B3%D0%B0%D0%BB%D0%B0-%D0%BC%D0%B0%D1%82%D1%87%D0%B0._29_%D0%BC%D0%B0%D1%8F_2016_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_687542.jpg",
+   "caption": "Возложение цветов к памятнику Лобановского и пресс-конференция участников гала-матча. 29 мая 2016 года",
+   "restrictions": []
+  },
+  {
+   "file": "File:Открытая тренировка сборной Украины перед матчем со Швецией. 7 июня 2012 года — 246010.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B0%D1%8F_%D1%82%D1%80%D0%B5%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0_%D1%81%D0%B1%D0%BE%D1%80%D0%BD%D0%BE%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D1%8B_%D0%BF%D0%B5%D1%80%D0%B5%D0%B4_%D0%BC%D0%B0%D1%82%D1%87%D0%B5%D0%BC_%D1%81%D0%BE_%D0%A8%D0%B2%D0%B5%D1%86%D0%B8%D0%B5%D0%B9._7_%D0%B8%D1%8E%D0%BD%D1%8F_2012_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_246010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 533,
+   "author": "Dynamomania.com",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B0%D1%8F_%D1%82%D1%80%D0%B5%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0_%D1%81%D0%B1%D0%BE%D1%80%D0%BD%D0%BE%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D1%8B_%D0%BF%D0%B5%D1%80%D0%B5%D0%B4_%D0%BC%D0%B0%D1%82%D1%87%D0%B5%D0%BC_%D1%81%D0%BE_%D0%A8%D0%B2%D0%B5%D1%86%D0%B8%D0%B5%D0%B9._7_%D0%B8%D1%8E%D0%BD%D1%8F_2012_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_246010.jpg",
+   "caption": "Открытая тренировка сборной Украины перед матчем со Швецией. 7 июня 2012 года",
+   "restrictions": []
+  },
+  {
+   "file": "File:Открытая тренировка «Динамо». 5 ноября 2012 года — 283263.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B0%D1%8F_%D1%82%D1%80%D0%B5%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB._5_%D0%BD%D0%BE%D1%8F%D0%B1%D1%80%D1%8F_2012_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_283263.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1067,
+   "author": "Dynamomania.com",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B0%D1%8F_%D1%82%D1%80%D0%B5%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB._5_%D0%BD%D0%BE%D1%8F%D0%B1%D1%80%D1%8F_2012_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_283263.jpg",
+   "caption": "Открытая тренировка «Динамо». 5 ноября 2012 года",
+   "restrictions": []
+  },
+  {
+   "file": "File:Матч «Динамо» - «Днепр» 2-0. 27 апреля 2013 года — 322671.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%94%D0%BD%D0%B5%D0%BF%D1%80%C2%BB_2-0._27_%D0%B0%D0%BF%D1%80%D0%B5%D0%BB%D1%8F_2013_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_322671.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 533,
+   "author": "Dynamomania.com",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%94%D0%BD%D0%B5%D0%BF%D1%80%C2%BB_2-0._27_%D0%B0%D0%BF%D1%80%D0%B5%D0%BB%D1%8F_2013_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_322671.jpg",
+   "caption": "Матч «Динамо» - «Днепр» 2-0. 27 апреля 2013 года",
+   "restrictions": []
+  },
+  {
+   "file": "File:Oleg Blokhin.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Oleg_Blokhin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1048,
+   "author": "Zureks",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Oleg_Blokhin.jpg",
+   "caption": "Oleg Blokhin, Ukrainian football coach",
+   "restrictions": []
+  },
+  {
+   "file": "File:Матч «Динамо» - «Шахтёр» 1-2. 7 апреля 2013 года — 317639.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%A8%D0%B0%D1%85%D1%82%D1%91%D1%80%C2%BB_1-2._7_%D0%B0%D0%BF%D1%80%D0%B5%D0%BB%D1%8F_2013_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_317639.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 533,
+   "author": "Dynamomania.com",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%A8%D0%B0%D1%85%D1%82%D1%91%D1%80%C2%BB_1-2._7_%D0%B0%D0%BF%D1%80%D0%B5%D0%BB%D1%8F_2013_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_317639.jpg",
+   "caption": "Матч «Динамо» - «Шахтёр» 1-2. 7 апреля 2013 года",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q186691",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Oleg_Blokhin",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2558199959,
+  "enwiki": 1391141332
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:24:51+00:00",
+ "media_checked": "2026-12-17"
+}

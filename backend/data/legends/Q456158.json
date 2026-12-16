@@ -1,0 +1,183 @@
+{
+ "qid": "Q456158",
+ "goat": false,
+ "name": "Kalusha Bwalya",
+ "full_name": "Kalusha Bwalya",
+ "nicknames": [],
+ "birth": {
+  "date": "1963-08-16",
+  "year": 1963,
+  "place": "Mufulira"
+ },
+ "death": null,
+ "citizenship": [
+  "Zambia"
+ ],
+ "height_cm": 180,
+ "positions": [
+  "wing half"
+ ],
+ "position_group": "Forward",
+ "nation": "Zambia",
+ "nation_code": "zm",
+ "continent": "Africa",
+ "career": {
+  "first": 1979,
+  "last": 2000,
+  "present": false
+ },
+ "decades": [
+  1970,
+  1980,
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q3327459",
+   "name": "Mufulira Wanderers F.C.",
+   "start": 1980,
+   "end": 1985,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q364698",
+   "name": "Cercle Brugge K.S.V.",
+   "start": 1985,
+   "end": 1989,
+   "apps": 95,
+   "goals": 30,
+   "first_team": true
+  },
+  {
+   "qid": "Q11938",
+   "name": "PSV Eindhoven",
+   "start": 1989,
+   "end": 1994,
+   "apps": 101,
+   "goals": 25,
+   "first_team": true
+  },
+  {
+   "qid": "Q459090",
+   "name": "Club América",
+   "start": 1994,
+   "end": 1997,
+   "apps": 88,
+   "goals": 21,
+   "first_team": true
+  },
+  {
+   "qid": "Q1280895",
+   "name": "Club Necaxa",
+   "start": 1997,
+   "end": 1997,
+   "apps": 17,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q283767",
+   "name": "Al-Wahda S.C.C.",
+   "start": 1998,
+   "end": 1998,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q633223",
+   "name": "Club León",
+   "start": 1998,
+   "end": 1998,
+   "apps": 13,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q1023235",
+   "name": "Tiburones Rojos de Veracruz",
+   "start": 1999,
+   "end": 1999,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1023193",
+   "name": "Atlético Irapuato",
+   "start": 1999,
+   "end": 1999,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1500900",
+   "name": "Correcaminos UAT",
+   "start": 2000,
+   "end": 2000,
+   "apps": 13,
+   "goals": 5,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q206350",
+   "name": "Zambia",
+   "start": 1983,
+   "end": 2004,
+   "apps": 87,
+   "goals": 39,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Kalusha_Bwalya#Honours",
+ "bio": {
+  "en": {
+   "text": "Kalusha Bwalya is a Zambian former professional footballer. He is third on the list of all-time top goalscorers behind Godfrey Chitalu and Alex Chola. Kalusha was named African Footballer of the Year in 1988 by the magazine France Football and was nominated for the 1996 FIFA World Player of the Year where he was voted the 12th-best player in the world, the first to be nominated after playing the entire year for a non-European club.",
+   "url": "https://en.wikipedia.org/wiki/Kalusha_Bwalya",
+   "title": "Kalusha Bwalya",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Great kalu statue.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Great_kalu_statue.jpg/960px-Great_kalu_statue.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 800,
+  "author": "Nkanduchabala",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Great_kalu_statue.jpg",
+  "caption": "Statue of fomer zambian national footballer and hero kalusha bwalya who is the remaining survivor of the zambian national team who perished in gabon",
+  "restrictions": []
+ },
+ "photos": [],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q456158",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kalusha_Bwalya",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2578954308,
+  "enwiki": 1381397822
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:29:30+00:00",
+ "media_checked": "2026-12-17"
+}

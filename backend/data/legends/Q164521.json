@@ -1,0 +1,367 @@
+{
+ "qid": "Q164521",
+ "goat": false,
+ "name": "George Best",
+ "full_name": "George Best",
+ "nicknames": [],
+ "birth": {
+  "date": "1946-05-22",
+  "year": 1946,
+  "place": "Belfast"
+ },
+ "death": {
+  "date": "2005-11-25",
+  "year": 2005,
+  "place": "London"
+ },
+ "citizenship": [
+  "United Kingdom"
+ ],
+ "height_cm": 176,
+ "positions": [
+  "wing half"
+ ],
+ "position_group": "Forward",
+ "nation": "Northern Ireland",
+ "nation_code": "gb-nir",
+ "continent": "Europe",
+ "career": {
+  "first": 1963,
+  "last": 1984,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q18656",
+   "name": "Manchester United F.C.",
+   "start": 1963,
+   "end": 1974,
+   "apps": 361,
+   "goals": 137,
+   "first_team": true
+  },
+  {
+   "qid": "Q5315710",
+   "name": "Dunstable Town F.C.",
+   "start": 1974,
+   "end": 1974,
+   "apps": 0,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q4160534",
+   "name": "Jewish Guild",
+   "start": 1974,
+   "end": 1974,
+   "apps": 5,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q18526",
+   "name": "Stockport County F.C.",
+   "start": 1975,
+   "end": 1975,
+   "apps": 3,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q2254157",
+   "name": "Cork Celtic F.C.",
+   "start": 1975,
+   "end": 1976,
+   "apps": 3,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q1156317",
+   "name": "Los Angeles Aztecs",
+   "start": 1976,
+   "end": 1976,
+   "apps": 23,
+   "goals": 15,
+   "first_team": true
+  },
+  {
+   "qid": "Q18708",
+   "name": "Fulham F.C.",
+   "start": 1976,
+   "end": 1977,
+   "apps": 42,
+   "goals": 8,
+   "first_team": true
+  },
+  {
+   "qid": "Q1156317",
+   "name": "Los Angeles Aztecs",
+   "start": 1977,
+   "end": 1978,
+   "apps": 32,
+   "goals": 12,
+   "first_team": true
+  },
+  {
+   "qid": "Q6502565",
+   "name": "Fort Lauderdale Strikers",
+   "start": 1978,
+   "end": 1979,
+   "apps": 28,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q6502565",
+   "name": "Fort Lauderdale Strikers",
+   "start": 1979,
+   "end": 1979,
+   "apps": 33,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q192597",
+   "name": "Hibernian F.C.",
+   "start": 1979,
+   "end": 1980,
+   "apps": 17,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q1095113",
+   "name": "San Jose Earthquakes",
+   "start": 1979,
+   "end": 1980,
+   "apps": 86,
+   "goals": 34,
+   "first_team": true
+  },
+  {
+   "qid": "Q1095113",
+   "name": "San Jose Earthquakes",
+   "start": 1980,
+   "end": 1981,
+   "apps": 56,
+   "goals": 21,
+   "first_team": true
+  },
+  {
+   "qid": "Q575370",
+   "name": "San Jose Earthquakes",
+   "start": 1980,
+   "end": 1982,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q2049635",
+   "name": "Hong Kong Rangers FC",
+   "start": 1982,
+   "end": 1982,
+   "apps": 1,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q2164267",
+   "name": "Sea Bee",
+   "start": 1982,
+   "end": 1982,
+   "apps": 2,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q18524",
+   "name": "Nuneaton Town F.C.",
+   "start": 1983,
+   "end": 1983,
+   "apps": 3,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q19568",
+   "name": "AFC Bournemouth",
+   "start": 1983,
+   "end": 1983,
+   "apps": 5,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q4245563",
+   "name": "Queensland Lions FC",
+   "start": 1983,
+   "end": 1983,
+   "apps": 4,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q3997037",
+   "name": "Tobermore United F.C.",
+   "start": 1984,
+   "end": 1984,
+   "apps": 4,
+   "goals": 6,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q190978",
+   "name": "Northern Ireland",
+   "start": 1964,
+   "end": 1977,
+   "apps": 37,
+   "goals": 9,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q1323117",
+   "name": "English Football Hall of Fame",
+   "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q164521#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q164521#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/George_Best#Honours",
+ "bio": {
+  "en": {
+   "text": "George Best was a Northern Irish professional footballer who played as a right winger, spending most of his club career at Manchester United. A skillful dribbler, he is considered one of the greatest players of all time, along with being considered one of the most talented to play. He was named European Footballer of the Year in 1968 and came fifth in the FIFA Player of the Century vote. Best received plaudits for his playing style, which combined pace, skill, balance, feints, the ability to get past defenders and goalscoring. In 1999 he was on the six-man shortlist for the BBC's Sports Personality of the Century. He was an inaugural inductee into the English Football Hall of Fame in 2002.",
+   "url": "https://en.wikipedia.org/wiki/George_Best",
+   "title": "George Best",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "জর্জ বেস্ট একজন উত্তর আয়ারল্যান্ডীয় ফুটবলার যিনি ম্যানচেস্টার ইউনাইটেড দলের খেলোয়াড় হিসেবে বেশি পরিচিত। একজন অত্যন্ত নিপুণ ড্রিবলার, খেলার ইতিহাসের অন্যতম সেরা খেলোয়াড় হিসেবে গণ্য করা হয়। তিনি ম্যানচেস্টার ইউনাইটেড এর হয়ে ইউরোপীয়ান কাপ জিতেছেন এবং ঐ বছর ফুটবলার অফ দ্যা ইয়ার পুরস্কারে পুরস্কৃত হয়েছিলেন। তিনি যখন সুস্থ থাকাকালীন তিনি সবসময় উত্তর আয়ারল্যান্ডের হয়ে খেলেছেন কিন্তু তিনি কখনই বিশ্বকাপের তাদের নেতৃত্ব দেননি।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%9C%E0%A6%B0%E0%A7%8D%E0%A6%9C_%E0%A6%AC%E0%A7%87%E0%A6%B8%E0%A7%8D%E0%A6%9F",
+   "title": "জর্জ বেস্ট",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:George Best (1976).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/George_Best_%281976%29.jpg/960px-George_Best_%281976%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 807,
+  "author": "Hans Peters for Anefo",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:George_Best_(1976).jpg",
+  "caption": "George Best",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Manchester United old trafford Ank Kumar 04.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Manchester_United_old_trafford_Ank_Kumar_04.jpg/960px-Manchester_United_old_trafford_Ank_Kumar_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1067,
+   "author": "Ank Kumar",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_old_trafford_Ank_Kumar_04.jpg",
+   "caption": "Manchester United old trafford Ank Kumar",
+   "restrictions": []
+  },
+  {
+   "file": "File:George Best, Los Angeles Aztecs 1979 media guide page 53.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/George_Best%2C_Los_Angeles_Aztecs_1979_media_guide_page_53.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1280,
+   "author": "Los Angeles Aztecs",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:George_Best,_Los_Angeles_Aztecs_1979_media_guide_page_53.png",
+   "caption": "Scanned from the 1979 media guide of the Los Angeles Aztecs, a team in the North American Soccer League (NASL)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Los Angeles Aztecs 1979 media guide page 53.png",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Los_Angeles_Aztecs_1979_media_guide_page_53.png/960px-Los_Angeles_Aztecs_1979_media_guide_page_53.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1790,
+   "author": "Los Angeles Aztecs",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Los_Angeles_Aztecs_1979_media_guide_page_53.png",
+   "caption": "Scanned from the 1979 media guide of the Los Angeles Aztecs, a team in the North American Soccer League (NASL)",
+   "restrictions": []
+  },
+  {
+   "file": "File:George Best vs New York Cosmos, 1976.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/George_Best_vs_New_York_Cosmos%2C_1976.jpg/960px-George_Best_vs_New_York_Cosmos%2C_1976.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 623,
+   "author": "Robert Lachman, Los Angeles Times",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:George_Best_vs_New_York_Cosmos,_1976.jpg",
+   "caption": "George Best (right) of the Los Angeles Aztecs challenges for the ball against New York Cosmos defender Charlie Mitchell (center) and the goalkeeper (unidentified, but probably Bob Rigby)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Aankomst Noordierse elftal op Zestienhoven George Best bij de douane, Bestanddeelnr 928-8252.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Aankomst_Noordierse_elftal_op_Zestienhoven_George_Best_bij_de_douane%2C_Bestanddeelnr_928-8252.jpg/960px-Aankomst_Noordierse_elftal_op_Zestienhoven_George_Best_bij_de_douane%2C_Bestanddeelnr_928-8252.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 529,
+   "author": "Bert Verhoeff for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Aankomst_Noordierse_elftal_op_Zestienhoven_George_Best_bij_de_douane,_Bestanddeelnr_928-8252.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Aankomst Noordierse elftal op Zestienhoven; George Best bij de douane Datum : 12 oktober 1976 Trefwoorden : DOUANE, elftallen, sport, voetbal Persoonsnaam : George Best Fotograaf : Verhoeff, Bert / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 928-8252",
+   "restrictions": []
+  },
+  {
+   "file": "File:Nederland tegen Noord Ierland George Best , kop, Bestanddeelnr 928-8290.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Nederland_tegen_Noord_Ierland_George_Best_%2C_kop%2C_Bestanddeelnr_928-8290.jpg/960px-Nederland_tegen_Noord_Ierland_George_Best_%2C_kop%2C_Bestanddeelnr_928-8290.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1209,
+   "author": "Hans Peters for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Nederland_tegen_Noord_Ierland_George_Best_,_kop,_Bestanddeelnr_928-8290.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Nederland tegen Noord Ierland ; George Best , kop Datum : 13 oktober 1976 Locatie : Nederland, Noord-Ierland Trefwoorden : sport, voetbal Persoonsnaam : George Best Instellingsnaam : Nederland Fotograaf : Peters, Hans / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 928-8290",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q164521",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/George_Best",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2571622737,
+  "enwiki": 1391588745
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:25:09+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,272 @@
+{
+ "qid": "Q17500",
+ "goat": false,
+ "name": "Xavi Hernández",
+ "full_name": "Xavier Hernández Creus",
+ "nicknames": [
+  "Xavi"
+ ],
+ "birth": {
+  "date": "1980-01-25",
+  "year": 1980,
+  "place": "Terrassa"
+ },
+ "death": null,
+ "citizenship": [
+  "Spain"
+ ],
+ "height_cm": 170,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Spain",
+ "nation_code": "es",
+ "continent": "Europe",
+ "career": {
+  "first": 1998,
+  "last": 2019,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q10467",
+   "name": "FC Barcelona Atlètic",
+   "start": 1997,
+   "end": 2000,
+   "apps": 61,
+   "goals": 3,
+   "first_team": false
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 1998,
+   "end": 2015,
+   "apps": 505,
+   "goals": 58,
+   "first_team": true
+  },
+  {
+   "qid": "Q283545",
+   "name": "Al Sadd Sports Club",
+   "start": 2015,
+   "end": 2019,
+   "apps": 82,
+   "goals": 21,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q42267",
+   "name": "Spain",
+   "start": 2000,
+   "end": 2014,
+   "apps": 133,
+   "goals": 13,
+   "senior": true
+  },
+  {
+   "qid": "Q3589784",
+   "name": "Spain national under-18 football team",
+   "start": 1997,
+   "end": 1998,
+   "apps": 10,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q2310295",
+   "name": "Spain national under-17 association football team",
+   "start": 1997,
+   "end": 1997,
+   "apps": 10,
+   "goals": 2,
+   "senior": false
+  },
+  {
+   "qid": "Q17228",
+   "name": "Catalonia",
+   "start": 1998,
+   "end": 2014,
+   "apps": 12,
+   "goals": 2,
+   "senior": false
+  },
+  {
+   "qid": "Q1129595",
+   "name": "Spain national under-21 association football team",
+   "start": 1998,
+   "end": 2001,
+   "apps": 25,
+   "goals": 7,
+   "senior": false
+  },
+  {
+   "qid": "Q2356290",
+   "name": "Spain national under-20 football team",
+   "start": 1999,
+   "end": 1999,
+   "apps": 6,
+   "goals": 2,
+   "senior": false
+  },
+  {
+   "qid": "Q2637337",
+   "name": "Spain national under-23 football team",
+   "start": 2000,
+   "end": 2000,
+   "apps": 6,
+   "goals": 2,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q3320370",
+   "name": "Princess of Asturias Award for Sports",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q17500#P166"
+  },
+  {
+   "qid": "Q30860334",
+   "name": "Gold Medal of the Royal Order of Sports Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q17500#P166"
+  },
+  {
+   "qid": "Q30278709",
+   "name": "Knight Grand Cross of the Order of Sports Merit",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q17500#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Xavi_%28footballer%2C_born_1980%29#Honours",
+ "bio": {
+  "en": {
+   "text": "Xavier Hernández Creus, commonly known as Xavi Hernández or simply Xavi, is a Spanish professional football manager and former player from Catalonia who is currently head coach of the Netherlands national team. Widely regarded as one of the greatest midfielders of all time, he was renowned for his exceptional passing and vision. Xavi is the all-time Spanish top assist provider in the UEFA Champions League with 30 assists. He spent most of his playing career at Barcelona and is one of the few players to make over 1,000 professional career appearances.",
+   "url": "https://en.wikipedia.org/wiki/Xavi_(footballer%2C_born_1980)",
+   "title": "Xavi (footballer, born 1980)",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "শাবিয়ে এর্নান্দেস ই ক্রেউস একজন স্পেনীয় পেশাদার ম্যানেজার এবং সাবেক ফুটবলার যিনি মাঝমাঠের খেলোয়াড় হিসেবে কাতারের ক্লাব আল সাদে খেলছেন। তিনি তাঁর ডাকনাম \"শাবি\" নামেও পরিচিত।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B6%E0%A6%BE%E0%A6%AC%E0%A6%BF_%E0%A6%8F%E0%A6%B0%E0%A7%8D%E0%A6%A8%E0%A6%BE%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A7%87%E0%A6%B8",
+   "title": "শাবি এর্নান্দেস",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Xavi 13981129001173637176666027076571.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Xavi_13981129001173637176666027076571.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 764,
+  "author": "Mehdi Zare",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Xavi_13981129001173637176666027076571.jpg",
+  "caption": "Xavi Hernandez",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Esteghlal vs. Sadd, 7th February 2017 03.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Esteghlal_vs._Sadd%2C_7th_February_2017_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 490,
+   "author": "Mohammad Hasanzadeh",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Esteghlal_vs._Sadd,_7th_February_2017_03.jpg",
+   "caption": "دیدار تیم های فوتبال استقلال و السد قطر",
+   "restrictions": []
+  },
+  {
+   "file": "File:Esteghlal vs. Sadd, 7th February 2017 02.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Esteghlal_vs._Sadd%2C_7th_February_2017_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 493,
+   "author": "Mohammad Hasanzadeh",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Esteghlal_vs._Sadd,_7th_February_2017_02.jpg",
+   "caption": "دیدار تیم های فوتبال استقلال و السد قطر",
+   "restrictions": []
+  },
+  {
+   "file": "File:Xavier Hernández and Omid Ebrahimi- Esteghlal vs. Sadd, 7th February 2017.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Xavier_Hern%C3%A1ndez_and_Omid_Ebrahimi-_Esteghlal_vs._Sadd%2C_7th_February_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 493,
+   "author": "Mohammad Hasanzadeh",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Xavier_Hern%C3%A1ndez_and_Omid_Ebrahimi-_Esteghlal_vs._Sadd,_7th_February_2017.jpg",
+   "caption": "دیدار تیم های فوتبال استقلال و السد قطر",
+   "restrictions": []
+  },
+  {
+   "file": "File:Xavi in Persepolis FC and Al sadd Match.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Xavi_in_Persepolis_FC_and_Al_sadd_Match.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 571,
+   "author": "Meghdad Madadi/Tasnim News Agency",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Xavi_in_Persepolis_FC_and_Al_sadd_Match.jpg",
+   "caption": "Xavi in Persepolis FC and Al sadd Match (Azadi-Tehran)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Persepolis v Al Sadd SC 4.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Persepolis_v_Al_Sadd_SC_4.jpg/960px-Persepolis_v_Al_Sadd_SC_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 619,
+   "author": "Mahdi Zare/Fars News Agency",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Persepolis_v_Al_Sadd_SC_4.jpg",
+   "caption": "دیدار برگشت تیم‌های پرسپولیس و السد در لیگ قهرمانان آسیا ۲۰۱۸",
+   "restrictions": []
+  },
+  {
+   "file": "File:Xavier Hernández and Omid Noorafkan and Robson- Esteghlal vs. Sadd, 7th February 2017.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Xavier_Hern%C3%A1ndez_and_Omid_Noorafkan_and_Robson-_Esteghlal_vs._Sadd%2C_7th_February_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 491,
+   "author": "Mohammad Hasanzadeh",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Xavier_Hern%C3%A1ndez_and_Omid_Noorafkan_and_Robson-_Esteghlal_vs._Sadd,_7th_February_2017.jpg",
+   "caption": "دیدار تیم های فوتبال استقلال و السد قطر",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q17500",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Xavi_%28footballer%2C_born_1980%29",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2575570880,
+  "enwiki": 1390427775
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:26:32+00:00",
+ "media_checked": "2026-12-17"
+}

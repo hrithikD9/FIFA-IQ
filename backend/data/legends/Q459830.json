@@ -1,0 +1,222 @@
+{
+ "qid": "Q459830",
+ "goat": false,
+ "name": "Steven Gerrard",
+ "full_name": "Steven George Gerrard",
+ "nicknames": [],
+ "birth": {
+  "date": "1980-05-30",
+  "year": 1980,
+  "place": "Whiston"
+ },
+ "death": null,
+ "citizenship": [
+  "United Kingdom"
+ ],
+ "height_cm": 185,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "England",
+ "nation_code": "gb-eng",
+ "continent": "Europe",
+ "career": {
+  "first": 1998,
+  "last": 2016,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1130849",
+   "name": "Liverpool F.C.",
+   "start": 1998,
+   "end": 2015,
+   "apps": 504,
+   "goals": 120,
+   "first_team": true
+  },
+  {
+   "qid": "Q204357",
+   "name": "LA Galaxy",
+   "start": 2015,
+   "end": 2016,
+   "apps": 34,
+   "goals": 5,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47762",
+   "name": "England",
+   "start": 2000,
+   "end": 2014,
+   "apps": 114,
+   "goals": 21,
+   "senior": true
+  },
+  {
+   "qid": "Q204238",
+   "name": "England national under-21 association football team",
+   "start": 1999,
+   "end": 2000,
+   "apps": 4,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q621867",
+   "name": "PFA Players' Player of the Year",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q459830#P166"
+  },
+  {
+   "qid": "Q1750244",
+   "name": "FWA Footballer of the Year",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q459830#P166"
+  },
+  {
+   "qid": "Q106634956",
+   "name": "Premier League Hall of Fame",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q459830#P166"
+  },
+  {
+   "qid": "Q12201526",
+   "name": "Member of the Order of the British Empire",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q459830#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Steven_Gerrard#Honours",
+ "bio": {
+  "en": {
+   "text": "Steven George Gerrard is an English professional football manager and a former player who most recently managed Saudi Pro League club Al Ettifaq. Widely regarded as one of the greatest midfielders of all time and one of Liverpool's greatest ever players, Gerrard spent the majority of his playing career as a central and attacking midfielder for Liverpool and the England national team, captaining both.",
+   "url": "https://en.wikipedia.org/wiki/Steven_Gerrard",
+   "title": "Steven Gerrard",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "স্টিভেন জর্জ জেরার্ড এমবিই একজন ইংরেজ ফুটবল ম্যানেজার এবং প্রাক্তন খেলোয়াড়, যিনি সম্প্রতি প্রিমিয়ার লিগ ক্লাব অ্যাস্টন ভিলা ম্যানেজারের দায়িত্ব পালন করেছেন। স্টিভেন জেরার্ড তার প্রজন্মের অন্যতম সেরা খেলোয়াড়। জেরার্ড তার ক্যারিয়ারের বেশিরভাগ সময় কাটিয়েছেন লিভারপুলে এবং ইংল্যান্ড জাতীয় দলের একজন কেন্দ্রীয় মধ্যমাঠের খেলোয়াড় হিসেবে। মধ্যমাঠের খেলোয়াড় হলেও দলের প্রয়োজনে আক্রমণভাগ এমনকি রক্ষনভাগেও খেলে থাকেন। তিনি ক্লাব এবং জাতীয় দলের অধিনায়ক ছিলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B8%E0%A7%8D%E0%A6%9F%E0%A6%BF%E0%A6%AD%E0%A7%87%E0%A6%A8_%E0%A6%9C%E0%A7%87%E0%A6%B0%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A1",
+   "title": "স্টিভেন জেরার্ড",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Steven Gerrard 2018.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Steven_Gerrard_2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 962,
+  "author": "Эдгар Брещанов",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Steven_Gerrard_2018.jpg",
+  "caption": "Gerrard at press conference in 2018",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Liverpool FC team v FC Gomel.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Liverpool_FC_team_v_FC_Gomel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 531,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Liverpool_FC_team_v_FC_Gomel.jpg",
+   "caption": "Standing: Stewart Downing, Fabio Borini, Martin Skrtel, Brad Jones, Jose Enrique, Jordan Henderson Sitting: Joe Cole, Glen Johnson, Jamie Carragher, Jay Spearing, Steven Gerrard",
+   "restrictions": []
+  },
+  {
+   "file": "File:Chelsea 1 lLiverpool 0 (2-1 agg) Capital One Cup semi final 2nd leg On our way to Wembley! (16390783925).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Chelsea_1_lLiverpool_0_%282-1_agg%29_Capital_One_Cup_semi_final_2nd_leg_On_our_way_to_Wembley%21_%2816390783925%29.jpg/960px-Chelsea_1_lLiverpool_0_%282-1_agg%29_Capital_One_Cup_semi_final_2nd_leg_On_our_way_to_Wembley%21_%2816390783925%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 800,
+   "author": "CFCUnofficial (Chelsea Debs)",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelsea_1_lLiverpool_0_(2-1_agg)_Capital_One_Cup_semi_final_2nd_leg_On_our_way_to_Wembley!_(16390783925).jpg",
+   "caption": "Chelsea 1 lLiverpool 0 (2-1 agg) Capital One Cup semi final 2nd leg On our way to Wembley!",
+   "restrictions": []
+  },
+  {
+   "file": "File:Alessandro Diamanti Euro 2012 vs England 01.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Alessandro_Diamanti_Euro_2012_vs_England_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 529,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Alessandro_Diamanti_Euro_2012_vs_England_01.jpg",
+   "caption": "Alessandro Diamanti shot at Euro 2012 match against England",
+   "restrictions": []
+  },
+  {
+   "file": "File:Steven Gerrard and Daniele De Rossi England-Italy Euro 2012 01.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Steven_Gerrard_and_Daniele_De_Rossi_England-Italy_Euro_2012_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 809,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Steven_Gerrard_and_Daniele_De_Rossi_England-Italy_Euro_2012_01.jpg",
+   "caption": "Steven Gerrard and Daniele De Rossi at Euro 2012 match England-Italy",
+   "restrictions": []
+  },
+  {
+   "file": "File:Steven Gerrard and Daniele De Rossi England-Italy Euro 2012 02.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Steven_Gerrard_and_Daniele_De_Rossi_England-Italy_Euro_2012_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 561,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Steven_Gerrard_and_Daniele_De_Rossi_England-Italy_Euro_2012_02.jpg",
+   "caption": "Steven Gerrard and Daniele De Rossi at Euro 2012 match England-Italy",
+   "restrictions": []
+  },
+  {
+   "file": "File:Cole Diamanti and Gerrard England-Italy Euro 2012.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Cole_Diamanti_and_Gerrard_England-Italy_Euro_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 530,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cole_Diamanti_and_Gerrard_England-Italy_Euro_2012.jpg",
+   "caption": "Ashley Cole, Alessandro Diamanti and Steven Gerrard at Euro 2012 match England-Italy",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q459830",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Steven_Gerrard",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2583587469,
+  "enwiki": 1391338056
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:25:36+00:00",
+ "media_checked": "2026-12-17"
+}

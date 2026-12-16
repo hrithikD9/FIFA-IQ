@@ -1,0 +1,278 @@
+{
+ "qid": "Q1912",
+ "goat": false,
+ "name": "Karim Benzema",
+ "full_name": "Karim Mostafa Benzema",
+ "nicknames": [
+  "KB9"
+ ],
+ "birth": {
+  "date": "1987-12-19",
+  "year": 1987,
+  "place": "Lyon"
+ },
+ "death": null,
+ "citizenship": [
+  "France"
+ ],
+ "height_cm": 185,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "France",
+ "nation_code": "fr",
+ "continent": "Europe",
+ "career": {
+  "first": 2004,
+  "last": 2026,
+  "present": false
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q3924852",
+   "name": "Olympique Lyonnais Reserves and Academy",
+   "start": 2004,
+   "end": 2006,
+   "apps": 20,
+   "goals": 15,
+   "first_team": false
+  },
+  {
+   "qid": "Q704",
+   "name": "Olympique Lyonnais",
+   "start": 2004,
+   "end": 2009,
+   "apps": 112,
+   "goals": 43,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2009,
+   "end": 2023,
+   "apps": 439,
+   "goals": 238,
+   "first_team": true
+  },
+  {
+   "qid": "Q309480",
+   "name": "Al Ittihad FC",
+   "start": 2023,
+   "end": 2026,
+   "apps": 64,
+   "goals": 38,
+   "first_team": true
+  },
+  {
+   "qid": "Q73965",
+   "name": "Al Hilal SFC",
+   "start": 2026,
+   "end": 2026,
+   "apps": 12,
+   "goals": 10,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47774",
+   "name": "France",
+   "start": 2007,
+   "end": 2022,
+   "apps": 97,
+   "goals": 37,
+   "senior": true
+  },
+  {
+   "qid": "Q1450568",
+   "name": "France national under-17 association football team",
+   "start": 2004,
+   "end": 2004,
+   "apps": 4,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q1450557",
+   "name": "France national under-18 association football team",
+   "start": 2004,
+   "end": 2005,
+   "apps": 17,
+   "goals": 14,
+   "senior": false
+  },
+  {
+   "qid": "Q2701714",
+   "name": "France national under-19 association football team",
+   "start": 2005,
+   "end": 2006,
+   "apps": 9,
+   "goals": 5,
+   "senior": false
+  },
+  {
+   "qid": "Q1277549",
+   "name": "France national under-21 association football team",
+   "start": 2006,
+   "end": 2006,
+   "apps": 5,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2022,
+   "source": "https://www.wikidata.org/wiki/Q1912#P166"
+  },
+  {
+   "qid": "Q554495",
+   "name": "Bravo Award",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q1912#P166"
+  },
+  {
+   "qid": "Q1225180",
+   "name": "French Player of the Year",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q1912#P166"
+  },
+  {
+   "qid": "Q1315609",
+   "name": "Trophées UNFP du football",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q1912#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Karim_Benzema#Honours",
+ "bio": {
+  "en": {
+   "text": "Karim Mostafa Benzema is a French professional footballer who plays as a striker. He is a free agent. Regarded as one of the greatest strikers of all time, Benzema is known for his creativity, technical skills, vision and versatility on the field. He won 25 trophies with Real Madrid, including four La Liga titles, three Copa del Rey titles, and five UEFA Champions League titles. He has scored over 500 career goals for club and country, and is Real Madrid's second-highest goalscorer and its third-highest assist provider. In the Champions League, Benzema is both the all-time French top goalscorer and assist provider.",
+   "url": "https://en.wikipedia.org/wiki/Karim_Benzema",
+   "title": "Karim Benzema",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "করিম মোস্তফা বেনজেমা হলেন একজন ফরাসি পেশাদার ফুটবল খেলোয়াড়। তিনি বর্তমানে সৌদি আরবের পেশাদার ফুটবল লিগের শীর্ষ স্তর সৌদি পেশাদার লিগের ক্লাব আল ইত্তিহাদের হয়ে আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন। তিনি মূলত কেন্দ্রীয় আক্রমণভাগের খেলোয়াড় হিসেবে খেললেও মাঝেমধ্যে ডান পার্শ্বীয় আক্রমণভাগের খেলোয়াড় এবং বাম পার্শ্বীয় আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন। তিনি ক্রিস্তিয়ানো রোনালদোর পর রিয়াল মাদ্রিদের সর্বকালের দ্বিতীয় সর্বোচ্চ গোলদাতা।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A6%B0%E0%A6%BF%E0%A6%AE_%E0%A6%AC%E0%A7%87%E0%A6%A8%E0%A6%9C%E0%A7%87%E0%A6%AE%E0%A6%BE",
+   "title": "করিম বেনজেমা",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Karim Benzema during an interview in 2021 (2) (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Karim_Benzema_during_an_interview_in_2021_%282%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 778,
+  "author": "Real Madrid YouTube channel",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Karim_Benzema_during_an_interview_in_2021_(2)_(cropped).jpg",
+  "caption": "Karim Benzema during an interview in 2021",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Karim Benzema wearing Real Madrid home kit 2021-2022.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Karim_Benzema_wearing_Real_Madrid_home_kit_2021-2022.jpg/960px-Karim_Benzema_wearing_Real_Madrid_home_kit_2021-2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 983,
+   "author": "Real Madrid",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Karim_Benzema_wearing_Real_Madrid_home_kit_2021-2022.jpg",
+   "caption": "Karim Benzema wearing Real Madrid home kit 21/22",
+   "restrictions": []
+  },
+  {
+   "file": "File:Karim Benzema wearing Real Madrid home kit 2021-2022 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Karim_Benzema_wearing_Real_Madrid_home_kit_2021-2022_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1029,
+   "author": "Real Madrid",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Karim_Benzema_wearing_Real_Madrid_home_kit_2021-2022_(cropped).jpg",
+   "caption": "Karim Benzema wearing Real Madrid home kit 21/22",
+   "restrictions": []
+  },
+  {
+   "file": "File:Benzema Real.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Benzema_Real.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1202,
+   "author": "Alejandro Ramos",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Benzema_Real.jpg",
+   "caption": "Champions League Real Madrid 3 - O.Marsella 0 30/09/09 Karim Benzema",
+   "restrictions": []
+  },
+  {
+   "file": "File:Final SuperCopa ESP 2011 (6055761701).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Final_SuperCopa_ESP_2011_%286055761701%29.jpg/960px-Final_SuperCopa_ESP_2011_%286055761701%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 678,
+   "author": "Xavier Rondón Medina",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Final_SuperCopa_ESP_2011_(6055761701).jpg",
+   "caption": "Partit del FC Barcelona contra el Real Madrid CF (3-2), de la Supercopa d'Espanya, 17 d'agost 2011",
+   "restrictions": []
+  },
+  {
+   "file": "File:Karim Benzema Euro 2012 vs Sweden 01.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Karim_Benzema_Euro_2012_vs_Sweden_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1201,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Karim_Benzema_Euro_2012_vs_Sweden_01.jpg",
+   "caption": "Karim Benzema at the Euro 2012 match against Sweden",
+   "restrictions": []
+  },
+  {
+   "file": "File:Karim Benzema - Ofrenda de la Liga y la Champions-56-L.Millán (52109788795) (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Karim_Benzema_-_Ofrenda_de_la_Liga_y_la_Champions-56-L.Mill%C3%A1n_%2852109788795%29_%28cropped%29.jpg/960px-Karim_Benzema_-_Ofrenda_de_la_Liga_y_la_Champions-56-L.Mill%C3%A1n_%2852109788795%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1067,
+   "author": "Fotografías Archimadrid.es",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Karim_Benzema_-_Ofrenda_de_la_Liga_y_la_Champions-56-L.Mill%C3%A1n_(52109788795)_(cropped).jpg",
+   "caption": "Real Madrid offers the Champions League and the League trophies to the Virgin of Almudena.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q1912",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Karim_Benzema",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582168015,
+  "enwiki": 1391360459
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:33:02+00:00",
+ "media_checked": "2026-12-17"
+}

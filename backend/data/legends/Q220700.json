@@ -1,0 +1,211 @@
+{
+ "qid": "Q220700",
+ "goat": false,
+ "name": "Omar Sívori",
+ "full_name": "Omar Sívori",
+ "nicknames": [],
+ "birth": {
+  "date": "1935-10-02",
+  "year": 1935,
+  "place": "San Nicolás de los Arroyos"
+ },
+ "death": {
+  "date": "2005-02-17",
+  "year": 2005,
+  "place": "San Nicolás de los Arroyos"
+ },
+ "citizenship": [
+  "Argentina"
+ ],
+ "height_cm": 163,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Argentina",
+ "nation_code": "ar",
+ "continent": "South America",
+ "career": {
+  "first": 1954,
+  "last": 1969,
+  "present": false
+ },
+ "decades": [
+  1950,
+  1960
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q15799",
+   "name": "Club Atlético River Plate",
+   "start": 1954,
+   "end": 1957,
+   "apps": 63,
+   "goals": 29,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 1957,
+   "end": 1965,
+   "apps": 215,
+   "goals": 135,
+   "first_team": true
+  },
+  {
+   "qid": "Q2641",
+   "name": "SSC Napoli",
+   "start": 1965,
+   "end": 1969,
+   "apps": 63,
+   "goals": 12,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q79800",
+   "name": "Argentina",
+   "start": 1956,
+   "end": 1957,
+   "apps": 19,
+   "goals": 9,
+   "senior": true
+  },
+  {
+   "qid": "Q676899",
+   "name": "Italy",
+   "start": 1961,
+   "end": 1962,
+   "apps": 9,
+   "goals": 8,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1961,
+   "source": "https://www.wikidata.org/wiki/Q220700#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Omar_S%C3%ADvori#Honours",
+ "bio": {
+  "en": {
+   "text": "Enrique Omar Sívori was an Argentine-Italian football player and manager who played as a forward. At club level, he is known for his successful time with Italian side Juventus during the late 1950s and early 1960s, where he won three Serie A titles among other trophies; he also played for River Plate in Argentina and Napoli in Italy.",
+   "url": "https://en.wikipedia.org/wiki/Omar_S%C3%ADvori",
+   "title": "Omar Sívori",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Omar sivori argentina.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Omar_sivori_argentina.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 828,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Omar_sivori_argentina.jpg",
+  "caption": "Sívori with Argentina national team.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Italy v Israel (Turin, 1961) - Sívori's goal.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Italy_v_Israel_%28Turin%2C_1961%29_-_S%C3%ADvori%27s_goal.jpg/960px-Italy_v_Israel_%28Turin%2C_1961%29_-_S%C3%ADvori%27s_goal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 485,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Italy_v_Israel_(Turin,_1961)_-_S%C3%ADvori%27s_goal.jpg",
+   "caption": "Turin (Italy), Communal Stadium, November 4, 1961. Italy – Israel 6-0, retour match of 1962 FIFA World Cup qualification, UEFA Group 7, Final round: Italian oriundo Enrique Omar Sívori scoring one of his four goals in the match.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Charles, Sívori and Boniperti in training for Juventus (June 1957).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Charles%2C_S%C3%ADvori_and_Boniperti_in_training_for_Juventus_%28June_1957%29.jpg/960px-Charles%2C_S%C3%ADvori_and_Boniperti_in_training_for_Juventus_%28June_1957%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 500,
+   "author": "LaPresse",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Charles,_S%C3%ADvori_and_Boniperti_in_training_for_Juventus_(June_1957).jpg",
+   "caption": "Turin (Italy), Communal Stadium, June 14, 1957. From left to right: the first training session together for the two new signings of Juventus FC for the 1957–58 season, John Charles and Omar Sívori, with teammate and captain Giampiero Boniperti.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Omar Sívori in training with Juventus FC at Campo Combi.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Omar_S%C3%ADvori_in_training_with_Juventus_FC_at_Campo_Combi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 922,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Omar_S%C3%ADvori_in_training_with_Juventus_FC_at_Campo_Combi.jpg",
+   "caption": "Torino (Italia) Il calciatore italo-argentino Omar Sívori alla Juventus FC, in una pausa di allenamento al Campo Combi.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juventus FC - 1964 - Training Session (Herrera-Sívori).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Juventus_FC_-_1964_-_Training_Session_%28Herrera-S%C3%ADvori%29.jpg/960px-Juventus_FC_-_1964_-_Training_Session_%28Herrera-S%C3%ADvori%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 746,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_FC_-_1964_-_Training_Session_(Herrera-S%C3%ADvori).jpg",
+   "caption": "Villar Perosa, estate 1964. La Juventus della stagione 1964-65 in allenamento durante il precampionato; si riconoscono il tecnico Heriberto Herrera (a sinistra) e il capitano Omar Sívori (a destra).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Charles, Sívori and Boniperti in training for Juventus (1957).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Charles%2C_S%C3%ADvori_and_Boniperti_in_training_for_Juventus_%281957%29.jpg/960px-Charles%2C_S%C3%ADvori_and_Boniperti_in_training_for_Juventus_%281957%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 584,
+   "author": "LaPresse",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Charles,_S%C3%ADvori_and_Boniperti_in_training_for_Juventus_(1957).jpg",
+   "caption": "Turin (Italy), Communal Stadium, June 14, 1957. From left to right: the first training session together for the two new signings of Juventus FC for the 1957–58 season, John Charles and Omar Sívori, with teammate and captain Giampiero Boniperti.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Italy v Israel (Turin, 1961).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Italy_v_Israel_%28Turin%2C_1961%29.jpg/960px-Italy_v_Israel_%28Turin%2C_1961%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 585,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Italy_v_Israel_(Turin,_1961).jpg",
+   "caption": "Stadio Comunale, Turin, Italy v Israel 6-0 (1962 FIFA World Cup European qualifier). Italy line-up, stading: L. Buffon, C. Maldini, E. Robotti, B. Bolchi, G. Trapattoni; crouched: B. Mora, A. Angelillo, J. Altafini, O. Sívori, M. Corso, G. Losi.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q220700",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Omar_S%C3%ADvori",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2553769368,
+  "enwiki": 1390949609
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:22:10+00:00",
+ "media_checked": "2026-12-17"
+}

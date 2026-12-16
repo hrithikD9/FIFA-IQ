@@ -1,0 +1,291 @@
+{
+ "qid": "Q43926",
+ "goat": false,
+ "name": "Andrea Pirlo",
+ "full_name": "Andrea Pirlo",
+ "nicknames": [],
+ "birth": {
+  "date": "1979-05-19",
+  "year": 1979,
+  "place": "Brescia"
+ },
+ "death": null,
+ "citizenship": [
+  "Italy"
+ ],
+ "height_cm": 177,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Italy",
+ "nation_code": "it",
+ "continent": "Europe",
+ "career": {
+  "first": 1995,
+  "last": 2017,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q6651",
+   "name": "Brescia Calcio",
+   "start": 1995,
+   "end": 1998,
+   "apps": 47,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q631",
+   "name": "Inter Milan",
+   "start": 1998,
+   "end": 2001,
+   "apps": 22,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q8476",
+   "name": "AS Reggina 1914",
+   "start": 1999,
+   "end": 2000,
+   "apps": 28,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q6651",
+   "name": "Brescia Calcio",
+   "start": 2001,
+   "end": 2001,
+   "apps": 10,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 2001,
+   "end": 2011,
+   "apps": 284,
+   "goals": 32,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 2011,
+   "end": 2015,
+   "apps": 119,
+   "goals": 16,
+   "first_team": true
+  },
+  {
+   "qid": "Q13361030",
+   "name": "New York City FC",
+   "start": 2015,
+   "end": 2017,
+   "apps": 60,
+   "goals": 1,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q676899",
+   "name": "Italy",
+   "start": 2002,
+   "end": 2015,
+   "apps": 116,
+   "goals": 13,
+   "senior": true
+  },
+  {
+   "qid": "Q14753120",
+   "name": "Italy national under-15 football team",
+   "start": 1994,
+   "end": 1994,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q3873502",
+   "name": "Italy national under-16 football team",
+   "start": 1995,
+   "end": 1995,
+   "apps": 6,
+   "goals": 2,
+   "senior": false
+  },
+  {
+   "qid": "Q2331232",
+   "name": "Italy national under-17 football team",
+   "start": 1995,
+   "end": 1995,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q3873513",
+   "name": "Italy national under-18 football team",
+   "start": 1995,
+   "end": 1997,
+   "apps": 18,
+   "goals": 7,
+   "senior": false
+  },
+  {
+   "qid": "Q922698",
+   "name": "Italy national under-21 football team",
+   "start": 1998,
+   "end": 2002,
+   "apps": 37,
+   "goals": 15,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q14539720",
+   "name": "Knight of the Order of Merit of the Italian Republic",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q43926#P166"
+  },
+  {
+   "qid": "Q14539726",
+   "name": "Officer of the Order of Merit of the Italian Republic",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q43926#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Andrea_Pirlo#Honours",
+ "bio": {
+  "en": {
+   "text": "Andrea Pirlo is an Italian football manager and former player who is currently the head coach of UAE Pro League club United. Widely considered one of the greatest midfielders of all time, Pirlo was known for his vision, technique, creativity, passing, and free kick ability. He is the all-time Italian top assist provider in the UEFA Champions League (15).",
+   "url": "https://en.wikipedia.org/wiki/Andrea_Pirlo",
+   "title": "Andrea Pirlo",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "আন্দ্রেয়া পিরলো, একজন ইতালীয় পেশাদার ফুটবলার যিনি সিরি এ-এর ক্লাব জুভেন্টাস এবং ইতালীয় জাতীয় দলের হয়ে খেলেন। তিনি জুভেন্টাস এবং ইতালি উভয় দলের হয়েই মূলত ডিপ-লায়িং প্লেমেকার হিসেবে খেলেন এবং তাকে তার অবস্থানের খেলোয়াড়দের আদর্শ হিসেবে গণ্য করা হয়। খেলার কৌশল, বল নিয়ন্ত্রণ, ড্রিবলিং, অবিশ্বাস্য দৃষ্টি, সৃজনশীলতা এবং নির্ভুল পাসিং দক্ষতার জন্য তিনি সুপরিচিত। এছাড়া তিনি একজন সেট-পিস বিশেষজ্ঞ এবং দূর থেকে শুটিং ও পাসিং-এ দারুণভাবে দক্ষ। তার সতীর্থ ইতালীয় খেলোয়াড়রা তার লম্বা পাস এবং দ্রুত গোল করার সুযোগ তৈরি করে দেয়ার জন্য তার নাম দিয়েছেন “এল’আর্কিতেত্তো” । এছাড়া জুভেন্টাসের সমর্থকরা তাকে ইল প্রফেসর নামেও ডেকে থাকে।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%86%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A7%8D%E0%A6%B0%E0%A7%87%E0%A6%AF%E0%A6%BC%E0%A6%BE_%E0%A6%AA%E0%A6%BF%E0%A6%B0%E0%A6%B2%E0%A7%8B",
+   "title": "আন্দ্রেয়া পিরলো",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:20150616 - Portugal - Italie - Genève - Andrea Pirlo (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/20150616_-_Portugal_-_Italie_-_Gen%C3%A8ve_-_Andrea_Pirlo_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 959,
+  "author": "Clément Bucco-Lechat",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:20150616_-_Portugal_-_Italie_-_Gen%C3%A8ve_-_Andrea_Pirlo_(cropped).jpg",
+  "caption": "2015 Juventus - Andrea Pirlo",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Italy vs Belgium - Andrea Pirlo.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Italy_vs_Belgium_-_Andrea_Pirlo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1361,
+   "author": "Angelo.romano",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Italy_vs_Belgium_-_Andrea_Pirlo.jpg",
+   "caption": "Player photo, made during the friendly football match Italy vs Belgium, played May 30, 2008 in Florence (Italy)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Andrea Pirlo Juventus.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Andrea_Pirlo_Juventus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1047,
+   "author": "Валерий Дудуш",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Andrea_Pirlo_Juventus.jpg",
+   "caption": "Andrea Pirlo players of Juventus FC",
+   "restrictions": []
+  },
+  {
+   "file": "File:Andrea Pirlo Euro 2012 vs England 04.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Andrea_Pirlo_Euro_2012_vs_England_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1206,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Andrea_Pirlo_Euro_2012_vs_England_04.jpg",
+   "caption": "Andrea Pirlo at Euro 2012 match against England",
+   "restrictions": []
+  },
+  {
+   "file": "File:Andrea Pirlo and Xavi Euro 2012 final.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Andrea_Pirlo_and_Xavi_Euro_2012_final.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 530,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Andrea_Pirlo_and_Xavi_Euro_2012_final.jpg",
+   "caption": "Andrea Pirlo and Xavi Hernández at Euro 2012 final Spain-Italy",
+   "restrictions": []
+  },
+  {
+   "file": "File:APirlo.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/APirlo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1139,
+   "author": "Рыбакова Елена",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:APirlo.jpg",
+   "caption": "Andrea Pirlo",
+   "restrictions": []
+  },
+  {
+   "file": "File:Palermo FC - UC Sampdoria, 17 May 2024 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Palermo_FC_-_UC_Sampdoria%2C_17_May_2024_02.jpg/960px-Palermo_FC_-_UC_Sampdoria%2C_17_May_2024_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 620,
+   "author": "SonoGrazy",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Palermo_FC_-_UC_Sampdoria,_17_May_2024_02.jpg",
+   "caption": "Palermo-Samp",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q43926",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Andrea_Pirlo",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2583428544,
+  "enwiki": 1391406659
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:26:13+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,234 @@
+{
+ "qid": "Q209942",
+ "goat": false,
+ "name": "Sadio Mané",
+ "full_name": "Sadio Mané",
+ "nicknames": [],
+ "birth": {
+  "date": "1992-04-10",
+  "year": 1992,
+  "place": "Bambali"
+ },
+ "death": null,
+ "citizenship": [],
+ "height_cm": 174,
+ "positions": [
+  "winger"
+ ],
+ "position_group": "Forward",
+ "nation": "Senegal",
+ "nation_code": "sn",
+ "continent": "Africa",
+ "career": {
+  "first": 2011,
+  "last": null,
+  "present": true
+ },
+ "decades": [
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q221525",
+   "name": "FC Metz",
+   "start": 2010,
+   "end": 2012,
+   "apps": 22,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q994811",
+   "name": "FC Red Bull Salzburg",
+   "start": 2012,
+   "end": 2014,
+   "apps": 63,
+   "goals": 31,
+   "first_team": true
+  },
+  {
+   "qid": "Q18732",
+   "name": "Southampton F.C.",
+   "start": 2014,
+   "end": 2016,
+   "apps": 67,
+   "goals": 21,
+   "first_team": true
+  },
+  {
+   "qid": "Q1130849",
+   "name": "Liverpool F.C.",
+   "start": 2016,
+   "end": 2022,
+   "apps": 196,
+   "goals": 90,
+   "first_team": true
+  },
+  {
+   "qid": "Q15789",
+   "name": "FC Bayern Munich",
+   "start": 2022,
+   "end": 2023,
+   "apps": 25,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q482764",
+   "name": "Al-Nassr",
+   "start": 2023,
+   "end": null,
+   "apps": 89,
+   "goals": 37,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q207441",
+   "name": "Senegal",
+   "start": 2012,
+   "end": null,
+   "apps": 130,
+   "goals": 55,
+   "senior": true
+  },
+  {
+   "qid": "Q3132749",
+   "name": "Senegal national under-23 football team",
+   "start": 2012,
+   "end": 2012,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Sadio_Man%C3%A9#Honours",
+ "bio": {
+  "en": {
+   "text": "Sadio Mané is a Senegalese professional footballer who plays as a left winger for Saudi Pro League club Al-Nassr and the Senegal national team. He is widely regarded as one of the greatest African players of all time.",
+   "url": "https://en.wikipedia.org/wiki/Sadio_Man%C3%A9",
+   "title": "Sadio Mané",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "সাদিও মানে হলেন একজন সেনেগালীয় পেশাদার ফুটবল খেলোয়াড়। তিনি বর্তমানে সৌদি আরবের পেশাদার ফুটবল লিগের ক্লাব আল নাসর এফসি এবং সেনেগাল জাতীয় দলের হয়ে একজন আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন। তিনি মূলত একজন বাম পার্শ্বীয় খেলোয়াড় হিসেবে খেললেও মাঝেমধ্যে কেন্দ্রীয় আক্রমণভাগের খেলোয়াড় এবং ডান পার্শ্বীয় খেলোয়াড় হিসেবে খেলে থাকেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B8%E0%A6%BE%E0%A6%A6%E0%A6%BF%E0%A6%93_%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A7%87",
+   "title": "সাদিও মানে",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Sadio Mane France v Senegal 16 June 2026-450.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Sadio_Mane_France_v_Senegal_16_June_2026-450.jpg/960px-Sadio_Mane_France_v_Senegal_16_June_2026-450.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 960,
+  "author": "Bryan Berlin",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sadio_Mane_France_v_Senegal_16_June_2026-450.jpg",
+  "caption": "Sadio Mane during France v Senegal on 16 June 2026 at the 2026 FIFA World Cup at NY/NJ Stadium in East Rutherford, NJ",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:Sadio Mane Dayot Upamecano France v Senegal 16 June 2026-432.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Sadio_Mane_Dayot_Upamecano_France_v_Senegal_16_June_2026-432.jpg/960px-Sadio_Mane_Dayot_Upamecano_France_v_Senegal_16_June_2026-432.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sadio_Mane_Dayot_Upamecano_France_v_Senegal_16_June_2026-432.jpg",
+   "caption": "Sadio Mane Dayot Upamecano during France v Senegal on 16 June 2026 at the 2026 FIFA World Cup at NY/NJ Stadium in East Rutherford, NJ",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Esteghlal F.C. v Al Nassr FC, 3 March 2025 Mehr 62.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Esteghlal_F.C._v_Al_Nassr_FC%2C_3_March_2025_Mehr_62.jpg/960px-Esteghlal_F.C._v_Al_Nassr_FC%2C_3_March_2025_Mehr_62.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Fatemeh Amuzad/Ali Haddadi Asl",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Esteghlal_F.C._v_Al_Nassr_FC,_3_March_2025_Mehr_62.jpg",
+   "caption": "The football teams of Esteghlal Tehran and Al-Nassr of Saudi Arabia faced each other in the round of 18 of the AFC Elite League competitions today, Monday, March 4, 2025, at Azadi Stadium, which ended in a goalless draw.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Testspiel RB Salzburg vs. Bern München 14.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Testspiel_RB_Salzburg_vs._Bern_M%C3%BCnchen_14.JPG/960px-Testspiel_RB_Salzburg_vs._Bern_M%C3%BCnchen_14.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 532,
+   "author": "Werner100359",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Testspiel_RB_Salzburg_vs._Bern_M%C3%BCnchen_14.JPG",
+   "caption": "friendly match",
+   "restrictions": []
+  },
+  {
+   "file": "File:Bundesliga FC Red Bull Salzburg vs FC Wacker Innsbruck 25.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Bundesliga_FC_Red_Bull_Salzburg_vs_FC_Wacker_Innsbruck_25.JPG/960px-Bundesliga_FC_Red_Bull_Salzburg_vs_FC_Wacker_Innsbruck_25.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 363,
+   "author": "Werner100359",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bundesliga_FC_Red_Bull_Salzburg_vs_FC_Wacker_Innsbruck_25.JPG",
+   "caption": "Austrian Bundesliga league match",
+   "restrictions": []
+  },
+  {
+   "file": "File:Bundesliga Red Bull Salzburg vs. Wacker Innsbruck 21.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Bundesliga_Red_Bull_Salzburg_vs._Wacker_Innsbruck_21.JPG/960px-Bundesliga_Red_Bull_Salzburg_vs._Wacker_Innsbruck_21.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 532,
+   "author": "Werner100359",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bundesliga_Red_Bull_Salzburg_vs._Wacker_Innsbruck_21.JPG",
+   "caption": "Austrian Bundesliga league match",
+   "restrictions": []
+  },
+  {
+   "file": "File:FK Austria Wien vs. FC Red Bull Salzburg 20131006 (34).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/FK_Austria_Wien_vs._FC_Red_Bull_Salzburg_20131006_%2834%29.jpg/960px-FK_Austria_Wien_vs._FC_Red_Bull_Salzburg_20131006_%2834%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 800,
+   "author": "Steindy ( talk ) 18:27, 7 October 2013 (UTC)",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FK_Austria_Wien_vs._FC_Red_Bull_Salzburg_20131006_(34).jpg",
+   "caption": "Meisterschaftsspiel der österreichischen Bundesliga : FK Austria Wien gegen FC Red Bull Salzburg (0:0) am 6. Oktober 2013 in Wiener Generali Arena . - Das Foto zeigt Sadio Mané (FC Red Bull Salzburg).",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q209942",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Sadio_Man%C3%A9",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582415440,
+  "enwiki": 1391913371
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:28:46+00:00",
+ "media_checked": "2026-12-17"
+}

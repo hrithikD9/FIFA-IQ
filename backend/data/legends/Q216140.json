@@ -1,0 +1,241 @@
+{
+ "qid": "Q216140",
+ "goat": false,
+ "name": "Stanley Matthews",
+ "full_name": "Stanley Matthews",
+ "nicknames": [],
+ "birth": {
+  "date": "1915-02-01",
+  "year": 1915,
+  "place": "Hanley"
+ },
+ "death": {
+  "date": "2000-02-23",
+  "year": 2000,
+  "place": "Newcastle-under-Lyme"
+ },
+ "citizenship": [
+  "United Kingdom"
+ ],
+ "height_cm": 174,
+ "positions": [
+  "wing half",
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "England",
+ "nation_code": "gb-eng",
+ "continent": "Europe",
+ "career": {
+  "first": 1932,
+  "last": 1965,
+  "present": false
+ },
+ "decades": [
+  1930,
+  1940,
+  1950,
+  1960
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q18736",
+   "name": "Stoke City F.C.",
+   "start": 1932,
+   "end": 1947,
+   "apps": 259,
+   "goals": 51,
+   "first_team": true
+  },
+  {
+   "qid": "Q16852137",
+   "name": "The Football League XI",
+   "start": 1934,
+   "end": 1956,
+   "apps": 13,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q19449",
+   "name": "Blackpool F.C.",
+   "start": 1947,
+   "end": 1961,
+   "apps": 379,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q18736",
+   "name": "Stoke City F.C.",
+   "start": 1961,
+   "end": 1965,
+   "apps": 59,
+   "goals": 3,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47762",
+   "name": "England",
+   "start": 1934,
+   "end": 1957,
+   "apps": 54,
+   "goals": 11,
+   "senior": true
+  },
+  {
+   "qid": "Q918214",
+   "name": "United Kingdom",
+   "start": 1947,
+   "end": 1955,
+   "apps": 2,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q216140#P166"
+  },
+  {
+   "qid": "Q12201477",
+   "name": "Commander of the Order of the British Empire",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q216140#P166"
+  },
+  {
+   "qid": "Q833163",
+   "name": "Knight Bachelor",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q216140#P166"
+  },
+  {
+   "qid": "Q18128982",
+   "name": "Ontario Sports Hall of Fame",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q216140#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Stanley_Matthews#Honours",
+ "bio": {
+  "en": {
+   "text": "Sir Stanley Matthews was an English footballer who played as an outside right. Often regarded as one of the greatest English players, he is the only player to have been knighted while still playing football, as well as being the first winner of both the European Footballer of the Year and the Football Writers' Association Footballer of the Year awards. His nicknames included \"The Wizard of Dribble\" and \"The Magician\".",
+   "url": "https://en.wikipedia.org/wiki/Stanley_Matthews",
+   "title": "Stanley Matthews",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Stanley Matthews 1962 (crop).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Stanley_Matthews_1962_%28crop%29.jpg/960px-Stanley_Matthews_1962_%28crop%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 823,
+  "author": "Harry Pot for Anefo ]] NL-HaNA / neg. stroken, 1945-1989",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Stanley_Matthews_1962_(crop).jpg",
+  "caption": "Stanley Matthews in 1962",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Voetbal Sparta tegen Blackpool met Stanley Matthews, Bestanddeelnr 908-8707.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Voetbal_Sparta_tegen_Blackpool_met_Stanley_Matthews%2C_Bestanddeelnr_908-8707.jpg/960px-Voetbal_Sparta_tegen_Blackpool_met_Stanley_Matthews%2C_Bestanddeelnr_908-8707.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 659,
+   "author": "Herbert Behrens / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Voetbal_Sparta_tegen_Blackpool_met_Stanley_Matthews,_Bestanddeelnr_908-8707.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Voetbal Sparta tegen Blackpool met Stanley Matthews Datum : 15 augustus 1957 Locatie : Rotterdam Trefwoorden : sport, voetbal Persoonsnaam : Matthews, Stanley Fotograaf : Behrens, Herbert / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.04 Bestanddeelnummer : 908-8707",
+   "restrictions": []
+  },
+  {
+   "file": "File:The Stanley Matthews Cross, Stoke Minster - geograph.org.uk - 4935527.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/The_Stanley_Matthews_Cross%2C_Stoke_Minster_-_geograph.org.uk_-_4935527.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1067,
+   "author": "Basher Eyre",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:The_Stanley_Matthews_Cross,_Stoke_Minster_-_geograph.org.uk_-_4935527.jpg",
+   "caption": "The Stanley Matthews Cross, Stoke Minster",
+   "restrictions": []
+  },
+  {
+   "file": "File:Zarra y Matthews, Estadio, 1950-07-22 (375).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Zarra_y_Matthews%2C_Estadio%2C_1950-07-22_%28375%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1026,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Zarra_y_Matthews,_Estadio,_1950-07-22_(375).jpg",
+   "caption": "Telmo Zarra y Stanley Matthews.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Stanley Matthews 1962.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Stanley_Matthews_1962.jpg/960px-Stanley_Matthews_1962.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 528,
+   "author": "Harry Pot for Anefo / neg. stroken, 1945-1989, 2.24.01.05, item number 913-7278",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Stanley_Matthews_1962.jpg",
+   "caption": "Match de football célébrant le cinquantenaire du DWV, DWV - Volewijckers au stade olympique d'Amsterdam. fr:Stanley Matthews , invité pour l'occasion, pose avec l'équipe et le maillot de DWV. Photographie par .mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Harry Pot (1929–1996) Description Dutch photographer, cinematographer and photographer Date of birth/death 16 October 1929 16 March 1996 Work period 1958 –1985 Work location Amsterdam , Bentveld Authority file : Q27877051 VIAF : 284191334 ISNI : 000000039050874X GND : 1424142814 RKD : 64479 Koninklijke : 073478326 creator QS:P170,Q27877051 Anefo .",
+   "restrictions": []
+  },
+  {
+   "file": "File:StanleyMatthewsRotterdam1957.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/StanleyMatthewsRotterdam1957.jpg/960px-StanleyMatthewsRotterdam1957.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 661,
+   "author": "Herbert Behrens (ANEFO)",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:StanleyMatthewsRotterdam1957.jpg",
+   "caption": "Aankomst Stanley Matthews op Zestienhoven. Geeft handtekeningen Datum 13 augustus 1957",
+   "restrictions": []
+  },
+  {
+   "file": "File:Sir Stanley Matthews Port Vale Manager.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Sir_Stanley_Matthews_Port_Vale_Manager.jpg/960px-Sir_Stanley_Matthews_Port_Vale_Manager.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 506,
+   "author": "Antoleepalmer",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sir_Stanley_Matthews_Port_Vale_Manager.jpg",
+   "caption": "Stanley Matthews with some of the young players at Port Vale. Brian Wharburton, Paul Bannister, John James, John Bostock and Stan Turner. At one stage the oldest player in the forward line was just 18 - the youngest ever forward line-up in league football.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q216140",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Stanley_Matthews",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2558243828,
+  "enwiki": 1391022025
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:25:20+00:00",
+ "media_checked": "2026-12-17"
+}

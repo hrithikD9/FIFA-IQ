@@ -1,0 +1,277 @@
+{
+ "qid": "Q624",
+ "goat": false,
+ "name": "Alessandro Del Piero",
+ "full_name": "Alessandro Del Piero",
+ "nicknames": [],
+ "birth": {
+  "date": "1974-11-09",
+  "year": 1974,
+  "place": "Conegliano"
+ },
+ "death": null,
+ "citizenship": [
+  "Italy"
+ ],
+ "height_cm": 173,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Italy",
+ "nation_code": "it",
+ "continent": "Europe",
+ "career": {
+  "first": 1991,
+  "last": 2014,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q8428",
+   "name": "Calcio Padova",
+   "start": 1991,
+   "end": 1993,
+   "apps": 14,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 1993,
+   "end": 2012,
+   "apps": 513,
+   "goals": 208,
+   "first_team": true
+  },
+  {
+   "qid": "Q330143",
+   "name": "Sydney FC",
+   "start": 2012,
+   "end": 2014,
+   "apps": 48,
+   "goals": 24,
+   "first_team": true
+  },
+  {
+   "qid": "Q16838244",
+   "name": "Odisha FC",
+   "start": 2014,
+   "end": 2014,
+   "apps": 10,
+   "goals": 1,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q676899",
+   "name": "Italy",
+   "start": 1995,
+   "end": 2008,
+   "apps": 91,
+   "goals": 27,
+   "senior": true
+  },
+  {
+   "qid": "Q2331232",
+   "name": "Italy national under-17 football team",
+   "start": 1991,
+   "end": 1991,
+   "apps": 3,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q3873513",
+   "name": "Italy national under-18 football team",
+   "start": 1992,
+   "end": 1993,
+   "apps": 14,
+   "goals": 12,
+   "senior": false
+  },
+  {
+   "qid": "Q922698",
+   "name": "Italy national under-21 football team",
+   "start": 1993,
+   "end": 1996,
+   "apps": 12,
+   "goals": 3,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q554495",
+   "name": "Bravo Award",
+   "year": 1996,
+   "source": "https://www.wikidata.org/wiki/Q624#P166"
+  },
+  {
+   "qid": "Q13493765",
+   "name": "Italian Footballer of the Year",
+   "year": 1998,
+   "source": "https://www.wikidata.org/wiki/Q624#P166"
+  },
+  {
+   "qid": "Q14539720",
+   "name": "Knight of the Order of Merit of the Italian Republic",
+   "year": 2000,
+   "source": "https://www.wikidata.org/wiki/Q624#P166"
+  },
+  {
+   "qid": "Q124956424",
+   "name": "bronze medal for athletic prowess",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q624#P166"
+  },
+  {
+   "qid": "Q3682699",
+   "name": "Gold Collar for Sports Merit",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q624#P166"
+  },
+  {
+   "qid": "Q14539726",
+   "name": "Officer of the Order of Merit of the Italian Republic",
+   "year": 2006,
+   "source": "https://www.wikidata.org/wiki/Q624#P166"
+  },
+  {
+   "qid": "Q83710",
+   "name": "Golden Foot",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q624#P166"
+  },
+  {
+   "qid": "Q1847685",
+   "name": "Italian Football Hall of Fame",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q624#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Alessandro_Del_Piero#Honours",
+ "bio": {
+  "en": {
+   "text": "Alessandro Del Piero is an Italian former professional footballer who mainly played as a second striker, although he was capable of playing in several offensive positions. Since 2015, he has worked as a pundit for Sky Sport Italia. A technically gifted and creative supporting forward who was also a free-kick specialist, he is regarded as one of the greatest players of all time and one of the greatest players in Juventus's history. He is currently the second highest all-time Italian top-scorer in all competitions, with 346 goals, behind only Silvio Piola, with 390 goals. In his career Del Piero scored 462 goals.",
+   "url": "https://en.wikipedia.org/wiki/Alessandro_Del_Piero",
+   "title": "Alessandro Del Piero",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Alessandro Del Piero, New York NY 2015.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Alessandro_Del_Piero%2C_New_York_NY_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 960,
+  "author": "Retouched by Blackcat",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Alessandro_Del_Piero,_New_York_NY_2015.jpg",
+  "caption": "Alessandro Del Piero at Save the Dream in Times Square event on 3 November in New York City.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Juventus FC - Champions League 1995-96 - Alessandro Del Piero e Paulo Sousa.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Juventus_FC_-_Champions_League_1995-96_-_Alessandro_Del_Piero_e_Paulo_Sousa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1185,
+   "author": "LaPresse",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_FC_-_Champions_League_1995-96_-_Alessandro_Del_Piero_e_Paulo_Sousa.jpg",
+   "caption": "Roma, stadio Olimpico, 22 maggio 1996. I calciatori Alessandro Del Piero (in primo piano) e Paulo Sousa (in secondo piano) festeggiano il successo della Juventus nella UEFA Champions League 1995-1996 al termine della vittoriosa finale contro l'Ajax (1-1 d.t.s., 4-2 d.c.r.). Nell'occasione i giocatori juventini indossano la seconda divisa dell'epoca del club bianconero, blu con dettagli gialli.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juventus v Chievo, 5 April 2009 - Alessandro Del Piero (1).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Juventus_v_Chievo%2C_5_April_2009_-_Alessandro_Del_Piero_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1203,
+   "author": "Carlo \"Granchius\" Bonini",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_v_Chievo,_5_April_2009_-_Alessandro_Del_Piero_(1).jpg",
+   "caption": "Turin (Italy), Olympic Stadium, April 5, 2009. Juventus F.C. — A.C. ChievoVerona 3-3, Matchday 30 of Italian League 2008–09 Serie A: Juventus' forward Alessandro \"Alex\" Del Piero in action.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juventus v Chievo, 5 April 2009 - Alessandro Del Piero (2).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Juventus_v_Chievo%2C_5_April_2009_-_Alessandro_Del_Piero_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1218,
+   "author": "Carlo \"Granchius\" Bonini",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_v_Chievo,_5_April_2009_-_Alessandro_Del_Piero_(2).jpg",
+   "caption": "Turin (Italy), Olympic Stadium, April 5, 2009. Juventus F.C. — A.C. ChievoVerona 3-3, Matchday 30 of Italian League 2008–09 Serie A: Juventus' forward Alessandro \"Alex\" Del Piero in action.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juventus v Chievo, 5 April 2009 - Alessandro Del Piero (3).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Juventus_v_Chievo%2C_5_April_2009_-_Alessandro_Del_Piero_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1179,
+   "author": "Carlo \"Granchius\" Bonini",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_v_Chievo,_5_April_2009_-_Alessandro_Del_Piero_(3).jpg",
+   "caption": "Turin (Italy), Olympic Stadium, April 5, 2009. Juventus F.C. — A.C. ChievoVerona 3-3, Matchday 30 of Italian League 2008–09 Serie A: Juventus' forward Alessandro \"Alex\" Del Piero attemps a free kick.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Serie A 1999-09-25 Lecce x Juventus - Savino x Del Piero.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Serie_A_1999-09-25_Lecce_x_Juventus_-_Savino_x_Del_Piero.jpg/960px-Serie_A_1999-09-25_Lecce_x_Juventus_-_Savino_x_Del_Piero.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Gennarinorossiesposito1972",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Serie_A_1999-09-25_Lecce_x_Juventus_-_Savino_x_Del_Piero.jpg",
+   "caption": "Lecce (Italy), \"Via del Mare\" Stadium, September 25, 1999. US Lecce – Juventus FC 2-0, Matchday 4 of 1999–2000 Serie A: Lecce's defender Alberto Savino (centre) versus Juventus' forward Alessandro Del Piero (right).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Juventus - 2010 - Giorgio Chiellini, Alex Manninger and Alex Del Piero.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Juventus_-_2010_-_Giorgio_Chiellini%2C_Alex_Manninger_and_Alex_Del_Piero.jpg/960px-Juventus_-_2010_-_Giorgio_Chiellini%2C_Alex_Manninger_and_Alex_Del_Piero.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 534,
+   "author": "Roger Gorączniak",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juventus_-_2010_-_Giorgio_Chiellini,_Alex_Manninger_and_Alex_Del_Piero.jpg",
+   "caption": "Del Piero Chiellini e Manninger",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q624",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Alessandro_Del_Piero",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2576766785,
+  "enwiki": 1387985399
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:34:20+00:00",
+ "media_checked": "2026-12-17"
+}

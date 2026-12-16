@@ -1,0 +1,238 @@
+{
+ "qid": "Q180661",
+ "goat": false,
+ "name": "Dino Zoff",
+ "full_name": "Dino Zoff",
+ "nicknames": [],
+ "birth": {
+  "date": "1942-02-28",
+  "year": 1942,
+  "place": "Mariano del Friuli"
+ },
+ "death": null,
+ "citizenship": [
+  "Italy"
+ ],
+ "height_cm": 182,
+ "positions": [
+  "goalkeeper"
+ ],
+ "position_group": "Goalkeeper",
+ "nation": "Italy",
+ "nation_code": "it",
+ "continent": "Europe",
+ "career": {
+  "first": 1961,
+  "last": 1983,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q2798",
+   "name": "Udinese Calcio",
+   "start": 1961,
+   "end": 1963,
+   "apps": 38,
+   "goals": -54,
+   "first_team": true
+  },
+  {
+   "qid": "Q430993",
+   "name": "Mantova 1911",
+   "start": 1963,
+   "end": 1967,
+   "apps": 131,
+   "goals": -111,
+   "first_team": true
+  },
+  {
+   "qid": "Q2641",
+   "name": "SSC Napoli",
+   "start": 1967,
+   "end": 1972,
+   "apps": 143,
+   "goals": -110,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 1972,
+   "end": 1983,
+   "apps": 330,
+   "goals": -226,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q676899",
+   "name": "Italy",
+   "start": 1968,
+   "end": 1983,
+   "apps": 112,
+   "goals": -84,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q124956423",
+   "name": "silver medal for athletic prowess",
+   "year": 1968,
+   "source": "https://www.wikidata.org/wiki/Q180661#P166"
+  },
+  {
+   "qid": "Q14539729",
+   "name": "Commander of the Order of Merit of the Italian Republic",
+   "year": 1982,
+   "source": "https://www.wikidata.org/wiki/Q180661#P166"
+  },
+  {
+   "qid": "Q124956422",
+   "name": "gold medal for athletic prowess",
+   "year": 1982,
+   "source": "https://www.wikidata.org/wiki/Q180661#P166"
+  },
+  {
+   "qid": "Q14539884",
+   "name": "Grand Officer of the Order of Merit of the Italian Republic",
+   "year": 2000,
+   "source": "https://www.wikidata.org/wiki/Q180661#P166"
+  },
+  {
+   "qid": "Q44726364",
+   "name": "Q44726364",
+   "year": 2012,
+   "source": "https://www.wikidata.org/wiki/Q180661#P166"
+  },
+  {
+   "qid": "Q3682699",
+   "name": "Gold Collar for Sports Merit",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q180661#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Dino_Zoff#Honours",
+ "bio": {
+  "en": {
+   "text": "Dino Zoff is an Italian former professional footballer who played as a goalkeeper. Regarded as one of the greatest goalkeepers of all time, he is the oldest ever winner of the World Cup, which he lifted as captain of the Italy national team in the 1982 tournament, at the age of 40 years, 4 months and 13 days. He also won the award for best goalkeeper of the tournament and was elected to the team of the tournament for his performances, keeping two clean-sheets, an honour he also received after winning the 1968 European Championship on home soil. Zoff is the only Italian player to have won both the World Cup and the European Championship. He also achieved great club success with Juventus, winning six Serie A titles, two Coppa Italia titles, and a UEFA Cup, also reaching two European Champions' Cup finals in the 1972–73 and 1982–83 seasons, as well as finishing second in the 1973 Intercontinental Cup final.",
+   "url": "https://en.wikipedia.org/wiki/Dino_Zoff",
+   "title": "Dino Zoff",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Dino Zoff - 1972 - Juventus FC (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Dino_Zoff_-_1972_-_Juventus_FC_%28cropped%29.jpg/960px-Dino_Zoff_-_1972_-_Juventus_FC_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 686,
+  "author": "Original: Unknown author Unknown author / Derivative work: Heiko Gerber",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Dino_Zoff_-_1972_-_Juventus_FC_(cropped).jpg",
+  "caption": "Italian goalkeeper Dino Zoff with Juventus FC in the 1972–73 preseason.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Dino Zoff in training with Juventus FC, c. 1973.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Dino_Zoff_in_training_with_Juventus_FC%2C_c._1973.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 852,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Dino_Zoff_in_training_with_Juventus_FC,_c._1973.jpg",
+   "caption": "Turin (Italy), Combi Groung, circa January 1973. Italian goalkeeper Dino Zoff in training with Juventus FC.",
+   "restrictions": []
+  },
+  {
+   "file": "File:1966–67 Serie A - AC Mantova v Inter Milan - Mario Corso and Dino Zoff.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/1966%E2%80%9367_Serie_A_-_AC_Mantova_v_Inter_Milan_-_Mario_Corso_and_Dino_Zoff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 620,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1966%E2%80%9367_Serie_A_-_AC_Mantova_v_Inter_Milan_-_Mario_Corso_and_Dino_Zoff.jpg",
+   "caption": "Mantua (Italy), \"Danilo Martelli\" Stadium, June 1, 1967. AC Mantova – Inter Milan 1-0, Matchday 34 of Italian League 1966–67 Serie A: Inter Milan's midfielder Mario Corso (left) is anticipated by Mantova's goalkeeper Dino Zoff (bottom).",
+   "restrictions": []
+  },
+  {
+   "file": "File:1974 FIFA World Cup - Italy Team - Dino Zoff.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/1974_FIFA_World_Cup_-_Italy_Team_-_Dino_Zoff.jpg/960px-1974_FIFA_World_Cup_-_Italy_Team_-_Dino_Zoff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1018,
+   "author": "Mondadori Collection / Getty Images",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1974_FIFA_World_Cup_-_Italy_Team_-_Dino_Zoff.jpg",
+   "caption": "Italy, end of June 1974. The goalkeeper Dino Zoff and the rest of the Italian national football team arrive back in Italy after their early elimination at the 1st round from the 1974 FIFA World Cup in West Germany.",
+   "restrictions": []
+  },
+  {
+   "file": "File:1969–70 Serie A - Juventus v SSC Napoli - Anastasi and Zoff.webp",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/1969%E2%80%9370_Serie_A_-_Juventus_v_SSC_Napoli_-_Anastasi_and_Zoff.webp/960px-1969%E2%80%9370_Serie_A_-_Juventus_v_SSC_Napoli_-_Anastasi_and_Zoff.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 450,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1969%E2%80%9370_Serie_A_-_Juventus_v_SSC_Napoli_-_Anastasi_and_Zoff.webp",
+   "caption": "Turin (Italy), Communal Stadium, March 8, 1970. Juventus FC – SSC Napoli 0-0, Matchday 23 of Italian League 1969–70 Serie A: in foreground, Juventus' forward Pietro Anastasi (centre) and Napoli's goalkeeper Dino Zoff (right).",
+   "restrictions": []
+  },
+  {
+   "file": "File:1961-62 Serie A, Juventus v Udinese.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/1961-62_Serie_A%2C_Juventus_v_Udinese.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 594,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1961-62_Serie_A,_Juventus_v_Udinese.jpg",
+   "caption": "Turin (Italy), Communal Stadium, April 8, 1962. Juventus FC – AC Udinese 2-3, Matchday 33 of Italian League 1961–62 Serie A. The then Udinese goalkeeper Dino Zoff is wearing the white jersey of Juventus's goalkeeper because of a kit clash: Udinese couldn't use their 1st black and white kit and their on-field players had to wear black jerseys, which led Zoff (usually in black kit himself) to seek for a different jersey in order to distinguish from his 10 teammmates. Juventus's goalkeeper Vavassori thus lent Zoff one of his jerseys, from which was unstitched the Scudetto before the two teams took the pitch. Ironically, ten years later Zoff would legitimately wear that jersey after being signed by Juventus in 1972.",
+   "restrictions": []
+  },
+  {
+   "file": "File:1972–73 Juventus.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/1972%E2%80%9373_Juventus.jpg/960px-1972%E2%80%9373_Juventus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 468,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1972%E2%80%9373_Juventus.jpg",
+   "caption": "Bologne (Italy), Communal Stadium, September 24, 1972. The line-up of Juventus FC took to the pitch prior the away victory versus Bologna FC (0-2), Matchday 1 of 1972–73 Serie A. From left to right, standing: Sandro Salvadore (captain), Francesco Morini, Dino Zoff, Antonello Cuccureddu, Luciano Spinosi; crouched: Fabio Capello, Franco Causio, Pietro Anastasi, Roberto Bettega, Gian Pietro Marchetti, Giuseppe Furino.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q180661",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Dino_Zoff",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2581975965,
+  "enwiki": 1389215428
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:26:03+00:00",
+ "media_checked": "2026-12-17"
+}

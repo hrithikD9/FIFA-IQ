@@ -1,0 +1,144 @@
+{
+ "qid": "Q299555",
+ "goat": false,
+ "name": "Sami Al-Jaber",
+ "full_name": "Sami Al-Jaber",
+ "nicknames": [],
+ "birth": {
+  "date": "1972-12-11",
+  "year": 1972,
+  "place": "Riyadh"
+ },
+ "death": null,
+ "citizenship": [
+  "Saudi Arabia"
+ ],
+ "height_cm": 176,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Saudi Arabia",
+ "nation_code": "sa",
+ "continent": "Asia",
+ "career": {
+  "first": 1989,
+  "last": 2007,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q73965",
+   "name": "Al Hilal SFC",
+   "start": 1990,
+   "end": 2007,
+   "apps": 305,
+   "goals": 180,
+   "first_team": true
+  },
+  {
+   "qid": "Q19500",
+   "name": "Wolverhampton Wanderers F.C.",
+   "start": 2000,
+   "end": 2000,
+   "apps": 4,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q812720",
+   "name": "Al Ain FC",
+   "start": 2000,
+   "end": 2001,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q189723",
+   "name": "Saudi Arabia",
+   "start": 1992,
+   "end": 2006,
+   "apps": 156,
+   "goals": 24,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Sami_Al-Jaber#Honours",
+ "bio": {
+  "en": {
+   "text": "Sami Abdullah Mohammed Al-Jaber is a Saudi Arabian football manager and former professional player who played as a striker. He spent the entirety of his career with Al-Hilal, apart from a five-month loan to English club Wolverhampton Wanderers.",
+   "url": "https://en.wikipedia.org/wiki/Sami_Al-Jaber",
+   "title": "Sami Al-Jaber",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Sami09.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Sami09.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 702,
+  "author": "Al riyadah",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sami09.JPG",
+  "caption": "The Saudi football coach Sami Aljaber",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Sami Al-Jaber - سامي الجابر.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Sami_Al-Jaber_-_%D8%B3%D8%A7%D9%85%D9%8A_%D8%A7%D9%84%D8%AC%D8%A7%D8%A8%D8%B1.jpg/960px-Sami_Al-Jaber_-_%D8%B3%D8%A7%D9%85%D9%8A_%D8%A7%D9%84%D8%AC%D8%A7%D8%A8%D8%B1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 540,
+   "author": "Rami ™",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sami_Al-Jaber_-_%D8%B3%D8%A7%D9%85%D9%8A_%D8%A7%D9%84%D8%AC%D8%A7%D8%A8%D8%B1.jpg",
+   "caption": "Sami Abdullah Al-Jaber (Arabic: سامي الجابر‎; born 11 December 1972) is a retired football striker from Saudi Arabia well known as playing the majority of his career with Al-Hilal. He is his country's record international goalscorer and has appeared in four different World Cup Finals, and scored three goals in 1994 and 1998, and against Tunisia in 2006.",
+   "restrictions": []
+  },
+  {
+   "file": "File:RamosNeneSamiAlJaber.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/RamosNeneSamiAlJaber.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 577,
+   "author": "Alhosniomani20 at English Wikipedia",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:RamosNeneSamiAlJaber.jpg",
+   "caption": "Manuel José Alves Ramos in a talk with Saudi Legend Sami Al-Jaber. 24 May 2015 Al-Seeb Stadium, Seeb, Oman Photographer email id - alhosniomani20@gmail.com",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q299555",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Sami_Al-Jaber",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2553929938,
+  "enwiki": 1384616741
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:30:52+00:00",
+ "media_checked": "2026-12-17"
+}

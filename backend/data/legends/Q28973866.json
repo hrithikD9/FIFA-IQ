@@ -1,0 +1,237 @@
+{
+ "qid": "Q28973866",
+ "goat": false,
+ "name": "Vinícius Júnior",
+ "full_name": "Vinícius José Paixão de Oliveira Júnior",
+ "nicknames": [],
+ "birth": {
+  "date": "2000-07-12",
+  "year": 2000,
+  "place": "São Gonçalo"
+ },
+ "death": null,
+ "citizenship": [
+  "Brazil",
+  "Spain"
+ ],
+ "height_cm": 176,
+ "positions": [
+  "wing half",
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 2017,
+  "last": null,
+  "present": true
+ },
+ "decades": [
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q17479",
+   "name": "Clube de Regatas do Flamengo",
+   "start": 2017,
+   "end": 2018,
+   "apps": 50,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q12217",
+   "name": "Real Madrid Castilla",
+   "start": 2018,
+   "end": 2018,
+   "apps": 5,
+   "goals": 4,
+   "first_team": false
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 2018,
+   "end": null,
+   "apps": 250,
+   "goals": 78,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 2019,
+   "end": null,
+   "apps": 57,
+   "goals": 14,
+   "senior": true
+  },
+  {
+   "qid": "Q4958687",
+   "name": "Brazil national under-15 football team",
+   "start": 2015,
+   "end": 2016,
+   "apps": 10,
+   "goals": 7,
+   "senior": false
+  },
+  {
+   "qid": "Q2402747",
+   "name": "Brazil national under-17 football team",
+   "start": 2016,
+   "end": 2017,
+   "apps": 19,
+   "goals": 17,
+   "senior": false
+  },
+  {
+   "qid": "Q2308235",
+   "name": "Brazil national under-20 football team",
+   "start": 2018,
+   "end": 2019,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior#Honours",
+ "bio": {
+  "en": {
+   "text": "Vinícius José Paixão de Oliveira Júnior, known mononymously as Vinícius, is a Brazilian professional footballer who primarily plays as a left winger for La Liga club Real Madrid and the Brazil national team.",
+   "url": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior",
+   "title": "Vinícius Júnior",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "ভিনিসিউস জোসে পাইশাও দে ওলিভেইরা জুনিয়র হলেন একজন ব্রাজিলীয় পেশাদার ফুটবল খেলোয়াড়। তিনি বর্তমানে স্পেনের পেশাদার ফুটবল লিগের শীর্ষ স্তর লা লিগার ক্লাব রিয়াল মাদ্রিদ এবং ব্রাজিল জাতীয় দলের হয়ে আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন। তিনি মূলত বাম পার্শ্বীয় আক্রমণভাগের খেলোয়াড় হিসেবে খেললেও মাঝেমধ্যে ডান পার্শ্বীয় আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%AD%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%B8%E0%A6%BF%E0%A6%89%E0%A6%B8_%E0%A6%9C%E0%A7%81%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0",
+   "title": "ভিনিসিউস জুনিয়র",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Vinícius Júnior Brazil V Morocco 13 June 2026-207 (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_%28cropped%29.jpg/960px-Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 960,
+  "author": "Bryan Berlin",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_(cropped).jpg",
+  "caption": "Vinícius Júnior during Brazil v Morocco on 13 June 2026 at the 2026 FIFA World Cup at NY/NJ Stadium in East Rutherford, NJ",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:Brahim Diaz Vinicius Junior Brazil V Morocco 13 June 2026-128.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Brahim_Diaz_Vinicius_Junior_Brazil_V_Morocco_13_June_2026-128.jpg/960px-Brahim_Diaz_Vinicius_Junior_Brazil_V_Morocco_13_June_2026-128.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Brahim_Diaz_Vinicius_Junior_Brazil_V_Morocco_13_June_2026-128.jpg",
+   "caption": "Brahim Diaz Vinicius Junior during Brazil v Morocco on 13 June 2026 at the 2026 FIFA World Cup at NY/NJ Stadium in East Rutherford, NJ",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Brazil vs Serbia WC2022 Vinicius Jr and serbian players.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Brazil_vs_Serbia_WC2022_Vinicius_Jr_and_serbian_players.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 532,
+   "author": "Hossein Zohrevand",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Brazil_vs_Serbia_WC2022_Vinicius_Jr_and_serbian_players.jpg",
+   "caption": "Vinicius Junior and serbian players",
+   "restrictions": []
+  },
+  {
+   "file": "File:Vinicius Junior Brazil V Morocco 13 June 2026-94 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Vinicius_Junior_Brazil_V_Morocco_13_June_2026-94_%28cropped%29.jpg/960px-Vinicius_Junior_Brazil_V_Morocco_13_June_2026-94_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1150,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vinicius_Junior_Brazil_V_Morocco_13_June_2026-94_(cropped).jpg",
+   "caption": "Vinicius Junior during Brazil v Morocco on 13 June 2026 at the 2026 FIFA World Cup at NY/NJ Stadium in East Rutherford, NJ",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Vinicius Junior Brazil V Morocco 13 June 2026-94.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Vinicius_Junior_Brazil_V_Morocco_13_June_2026-94.jpg/960px-Vinicius_Junior_Brazil_V_Morocco_13_June_2026-94.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vinicius_Junior_Brazil_V_Morocco_13_June_2026-94.jpg",
+   "caption": "Vinicius Junior during Brazil v Morocco on 13 June 2026 at the 2026 FIFA World Cup at NY/NJ Stadium in East Rutherford, NJ",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Vinicius Junior Achraf Hakimi Brazil V Morocco 13 June 2026-119.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Vinicius_Junior_Achraf_Hakimi_Brazil_V_Morocco_13_June_2026-119.jpg/960px-Vinicius_Junior_Achraf_Hakimi_Brazil_V_Morocco_13_June_2026-119.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vinicius_Junior_Achraf_Hakimi_Brazil_V_Morocco_13_June_2026-119.jpg",
+   "caption": "Vinicius Junior Achraf Hakimi during Brazil v Morocco on 13 June 2026 at the 2026 FIFA World Cup at NY/NJ Stadium in East Rutherford, NJ",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Vinícius Júnior Brazil V Morocco 13 June 2026-207.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207.jpg/960px-Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Bryan Berlin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207.jpg",
+   "caption": "Vinícius Júnior during Brazil v Morocco on 13 June 2026 at the 2026 FIFA World Cup at NY/NJ Stadium in East Rutherford, NJ",
+   "restrictions": [
+    "personality"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q28973866",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2579037962,
+  "enwiki": 1391361225
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:33:22+00:00",
+ "media_checked": "2026-12-17"
+}

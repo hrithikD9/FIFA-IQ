@@ -1,0 +1,214 @@
+{
+ "qid": "Q352017",
+ "goat": false,
+ "name": "Josef Bican",
+ "full_name": "Josef Bican",
+ "nicknames": [],
+ "birth": {
+  "date": "1913-09-25",
+  "year": 1913,
+  "place": "Vienna"
+ },
+ "death": {
+  "date": "2001-12-12",
+  "year": 2001,
+  "place": "Prague"
+ },
+ "citizenship": [
+  "Austria",
+  "Czechoslovakia",
+  "Cisleithania"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Austria",
+ "nation_code": "at",
+ "continent": "Europe",
+ "career": {
+  "first": 1931,
+  "last": 1957,
+  "present": false
+ },
+ "decades": [
+  1930,
+  1940,
+  1950
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q131215",
+   "name": "SK Rapid Wien",
+   "start": 1931,
+   "end": 1935,
+   "apps": 62,
+   "goals": 78,
+   "first_team": true
+  },
+  {
+   "qid": "Q698702",
+   "name": "Admira Wacker",
+   "start": 1935,
+   "end": 1937,
+   "apps": 26,
+   "goals": 18,
+   "first_team": true
+  },
+  {
+   "qid": "Q194393",
+   "name": "SK Slavia Prague",
+   "start": 1937,
+   "end": 1948,
+   "apps": 221,
+   "goals": 427,
+   "first_team": true
+  },
+  {
+   "qid": "Q1387864",
+   "name": "MFK Vítkovice",
+   "start": 1949,
+   "end": 1951,
+   "apps": 58,
+   "goals": 74,
+   "first_team": true
+  },
+  {
+   "qid": "Q581423",
+   "name": "FC Hradec Králové",
+   "start": 1952,
+   "end": 1953,
+   "apps": 26,
+   "goals": 53,
+   "first_team": true
+  },
+  {
+   "qid": "Q194393",
+   "name": "SK Slavia Prague",
+   "start": 1953,
+   "end": 1955,
+   "apps": 29,
+   "goals": 22,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q163534",
+   "name": "Austria",
+   "start": 1933,
+   "end": 1936,
+   "apps": 19,
+   "goals": 14,
+   "senior": true
+  },
+  {
+   "qid": "Q182072",
+   "name": "Czechoslovakia",
+   "start": 1938,
+   "end": 1949,
+   "apps": 14,
+   "goals": 12,
+   "senior": true
+  },
+  {
+   "qid": "Q483868",
+   "name": "Czechia",
+   "start": 1939,
+   "end": 1939,
+   "apps": 2,
+   "goals": 6,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q60130697",
+   "name": "honorary citizen of Prague",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q352017#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Josef_Bican#Honours",
+ "bio": {
+  "en": {
+   "text": "Josef \"Pepi\" Bican was an Austrian and Czech professional footballer who played as a striker. He is regarded as one of the greatest goalscorers in the history of the sport. He is considered by RSSSF as the third-most prolific goalscorer in history after Erwin Helmchen and Cristiano Ronaldo, with over 950 goals scored in 624 official matches. He scored 591 goals in 301 official games for Slavia Prague across his 11-year playing career at the club.",
+   "url": "https://en.wikipedia.org/wiki/Josef_Bican",
+   "title": "Josef Bican",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Josef Bican 1940.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Josef_Bican_1940.jpg/960px-Josef_Bican_1940.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 1008,
+  "author": "Unknown author Unknown author , re-photo by David Sedlecký",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Josef_Bican_1940.jpg",
+  "caption": "Josef Bican, Czech-Austrian football player",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:1947 SK Slavia Prague Champions.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/1947_SK_Slavia_Prague_Champions.jpg/960px-1947_SK_Slavia_Prague_Champions.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 550,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:1947_SK_Slavia_Prague_Champions.jpg",
+   "caption": "1947 SK Slavia Prague Champions",
+   "restrictions": []
+  },
+  {
+   "file": "File:Bican 1938.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Bican_1938.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1397,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Bican_1938.jpg",
+   "caption": "Czech footballer Josef Bican in August 1938",
+   "restrictions": []
+  },
+  {
+   "file": "File:Bican pepi slavin4976.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Bican_pepi_slavin4976.jpg/960px-Bican_pepi_slavin4976.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1047,
+   "author": "Krokodyl",
+   "licence": "CC BY 2.5",
+   "licence_url": "https://creativecommons.org/licenses/by/2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Bican_pepi_slavin4976.jpg",
+   "caption": "Tombstone of Josef \"Pepi\" Bican, famous Czech footballer at Prague's Vyšehrad cemetery; sculptor Stanislav Hanzík",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q352017",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Josef_Bican",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582419365,
+  "enwiki": 1391492949
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:35:12+00:00",
+ "media_checked": "2026-12-17"
+}

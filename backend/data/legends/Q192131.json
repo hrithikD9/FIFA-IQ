@@ -1,0 +1,224 @@
+{
+ "qid": "Q192131",
+ "goat": false,
+ "name": "Giuseppe Meazza",
+ "full_name": "Giuseppe Meazza",
+ "nicknames": [],
+ "birth": {
+  "date": "1910-08-23",
+  "year": 1910,
+  "place": "Milan"
+ },
+ "death": {
+  "date": "1979-08-21",
+  "year": 1979,
+  "place": "Rapallo"
+ },
+ "citizenship": [
+  "Italy",
+  "Italy"
+ ],
+ "height_cm": 170,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Italy",
+ "nation_code": "it",
+ "continent": "Europe",
+ "career": {
+  "first": 1927,
+  "last": 1947,
+  "present": false
+ },
+ "decades": [
+  1920,
+  1930,
+  1940
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q631",
+   "name": "Inter Milan",
+   "start": 1927,
+   "end": 1940,
+   "apps": 348,
+   "goals": 241,
+   "first_team": true
+  },
+  {
+   "qid": "Q1543",
+   "name": "AC Milan",
+   "start": 1940,
+   "end": 1942,
+   "apps": 37,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q1422",
+   "name": "Juventus FC",
+   "start": 1942,
+   "end": 1943,
+   "apps": 27,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q8633",
+   "name": "Varese Calcio",
+   "start": 1944,
+   "end": 1944,
+   "apps": 20,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q1886",
+   "name": "Atalanta BC",
+   "start": 1945,
+   "end": 1946,
+   "apps": 14,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q631",
+   "name": "Inter Milan",
+   "start": 1946,
+   "end": 1947,
+   "apps": 17,
+   "goals": 2,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q676899",
+   "name": "Italy",
+   "start": 1930,
+   "end": 1939,
+   "apps": 53,
+   "goals": 33,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Giuseppe_Meazza#Honours",
+ "bio": {
+  "en": {
+   "text": "Giuseppe Meazza was an Italian football manager and player. Throughout his career, he played mainly for Inter Milan in the 1930s, scoring 284 goals in 408 games for the club, and winning three Serie A titles, as well as the Coppa Italia; he later also played for two seasons for local rivals Milan, as well as Turin rivals Juventus for one season, in addition to his spells with Varese and Atalanta. At the international level, he led Italy to win two consecutive World Cups: in 1934 on home soil, and in 1938 as captain, being named to the All-star Team. He is widely regarded as one of the best players of the 20th century, and one of the greatest Italian strikers in the history of the sport.",
+   "url": "https://en.wikipedia.org/wiki/Giuseppe_Meazza",
+   "title": "Giuseppe Meazza",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Giuseppe Meazza 1935.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Giuseppe_Meazza_1935.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 946,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Giuseppe_Meazza_1935.jpg",
+  "caption": "Giuseppe Meazza con la maglia dell'Inter",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Calcio Italia vs Cecoslovacchia WC 1934.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Calcio_Italia_vs_Cecoslovacchia_WC_1934.jpg/960px-Calcio_Italia_vs_Cecoslovacchia_WC_1934.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "STAFF/AFP/Getty Images",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Calcio_Italia_vs_Cecoslovacchia_WC_1934.jpg",
+   "caption": "Italian national soccer team players pose for a group picture, 27 May 1934 in Rome, before their World Cup round of 16 match against United States. Italy won the match beating USA 7-1. (From 2nd L : Luis Monti, Mario Pizziolo, Angelo Schiavio, Raimundo Orsi, Giovanni Ferrari, Virginio Rosetta, Giuseppe Meazza - with flag -, Giampiero Combi, Anfilogino Guarisi, Luigi Allemandi, Luigi Bertolini)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Inter 1931-32.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Inter_1931-32.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 553,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Inter_1931-32.jpg",
+   "caption": "Una formazione dell'Ambrosiana Inter nel campionato 1931-1932",
+   "restrictions": []
+  },
+  {
+   "file": "File:Inter 1937-38.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Inter_1937-38.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 444,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Inter_1937-38.jpg",
+   "caption": "Rosa dell'Ambrosiana Inter 1937-1938",
+   "restrictions": []
+  },
+  {
+   "file": "File:Associazione Sportiva Ambrosiana-Inter 1933-34.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Associazione_Sportiva_Ambrosiana-Inter_1933-34.jpg/960px-Associazione_Sportiva_Ambrosiana-Inter_1933-34.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 297,
+   "author": "Guerin Sportivo Photo Archive / Lamberto Bertozzi Collection",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Associazione_Sportiva_Ambrosiana-Inter_1933-34.jpg",
+   "caption": "Una formazione dell'Ambrosiana-Inter nella stagione 1933-34. Da sinistra: (?), P. Agosteo, A. Pitto, G. Viani, C. Ceresoli, P. Serantoni, G. Meazza, A. Demaría, V. F. Levratto, A. Castellazzi, L. Allemandi.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Inter Milan (ca. 1930s).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Inter_Milan_%28ca._1930s%29.jpg/960px-Inter_Milan_%28ca._1930s%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 434,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Inter_Milan_(ca._1930s).jpg",
+   "caption": "Italian football club Inter Milan goes down on the pitch, ca. 1930s; from left to right, goalkeeper Carlo Ceresoli (first) and forward Giuseppe Meazza (third).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Inter 1936-37.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Inter_1936-37.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 504,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Inter_1936-37.jpg",
+   "caption": "Rosa dell'Ambrosiana Inter 1936-1937",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q192131",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Giuseppe_Meazza",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2557897539,
+  "enwiki": 1390270823
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:26:23+00:00",
+ "media_checked": "2026-12-17"
+}

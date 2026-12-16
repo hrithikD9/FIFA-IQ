@@ -1,0 +1,314 @@
+{
+ "qid": "Q152871",
+ "goat": false,
+ "name": "Karl-Heinz Rummenigge",
+ "full_name": "Karl-Heinz Rummenigge",
+ "nicknames": [],
+ "birth": {
+  "date": "1955-09-25",
+  "year": 1955,
+  "place": "Lippstadt"
+ },
+ "death": null,
+ "citizenship": [
+  "Germany"
+ ],
+ "height_cm": 182,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Germany",
+ "nation_code": "de",
+ "continent": "Europe",
+ "career": {
+  "first": 1974,
+  "last": 1989,
+  "present": false
+ },
+ "decades": [
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q15789",
+   "name": "FC Bayern Munich",
+   "start": 1974,
+   "end": 1984,
+   "apps": 310,
+   "goals": 162,
+   "first_team": true
+  },
+  {
+   "qid": "Q631",
+   "name": "Inter Milan",
+   "start": 1984,
+   "end": 1987,
+   "apps": 64,
+   "goals": 24,
+   "first_team": true
+  },
+  {
+   "qid": "Q219235",
+   "name": "Servette FC",
+   "start": 1987,
+   "end": 1989,
+   "apps": 50,
+   "goals": 34,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q43310",
+   "name": "Germany",
+   "start": 1976,
+   "end": 1986,
+   "apps": 95,
+   "goals": 45,
+   "senior": true
+  },
+  {
+   "qid": "Q822990",
+   "name": "Germany national football B team",
+   "start": 1975,
+   "end": 1975,
+   "apps": 1,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1980,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q487719",
+   "name": "Bravo Otto",
+   "year": 1980,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q311830",
+   "name": "German Footballer of the Year",
+   "year": 1980,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q1049896",
+   "name": "Onze d'Or",
+   "year": 1980,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1981,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q487719",
+   "name": "Bravo Otto",
+   "year": 1981,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q1049896",
+   "name": "Onze d'Or",
+   "year": 1981,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q487719",
+   "name": "Bravo Otto",
+   "year": 1982,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q487719",
+   "name": "Bravo Otto",
+   "year": 1983,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q487719",
+   "name": "Bravo Otto",
+   "year": 1984,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q1432320",
+   "name": "Golden Honorary Ring of the City of Munich",
+   "year": 1984,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q10905380",
+   "name": "Cross of the Order of Merit of the Federal Republic of Germany",
+   "year": 1989,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q2069058",
+   "name": "Swiss Footballer of the Year",
+   "year": 1989,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q485048",
+   "name": "FIFA 100",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q672787",
+   "name": "Bavarian Order of Merit",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q812373",
+   "name": "Bayerischer Sportpreis",
+   "year": 2025,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  },
+  {
+   "qid": "Q2443660",
+   "name": "Goal of the Month",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q152871#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Karl-Heinz_Rummenigge#Honours",
+ "bio": {
+  "en": {
+   "text": "Karl-Heinz \"Kalle\" Rummenigge is a German football executive and former professional footballer. Widely regarded as one of the greatest footballers of all time, he also served as the Chairman of Executive Board of FC Bayern München AG, a daughter company of German Bundesliga team Bayern Munich.",
+   "url": "https://en.wikipedia.org/wiki/Karl-Heinz_Rummenigge",
+   "title": "Karl-Heinz Rummenigge",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "কার্ল-হাইন্ৎস \"কালে\" রুমেনিগে একজন অবসরপ্রাপ্ত জার্মান পেশাদার ফুটবল খেলোয়াড়। তিনি ১৯৭৪ সালে লিপষ্টাট নামক জার্মান ফুটবল ক্লাব থেকে বায়ার্ন মিউনিখ ক্লাবে যোগ দেন। তিনি বায়ার্নের সদস্য হিসেবে একটি আন্তঃমহাদেশীয় শিরোপা (১৯৭৬), দুইটি উয়েফা চ্যাম্পিয়নস লিগ শিরোপা, দুইটি লিগ শিরোপা এবং দুইটি ঘরোয়া শিরোপা জয়লাভ করেন। জার্মান বুন্ডেসলিগা নামক ক্লাব ফুটবল প্রতিযোগিতাতে তিনি ৩১০টি খেলায় ১৬২টি গোল প্রদান করেন। ১৯৮৪ সালে ইতালির ইন্টার মিলান ক্লাবে যোগ দেন। জার্মানির জাতীয় ফুটবল দলের সদস্য হিসেবে তিনি ১৯৮০ সালের ইউরোপীয় ফুটবল প্রতিযোগিতার শিরোপা জয় করেন এবং ১৯৮২ ও ১৯৮৬ সালের ফিফা ফুটবল বিশ্বকাপ প্রতিযোগিতা দুইটিতেই রানার-আপ জার্মান জাতীয় দলের সদস্য ছিলেন। তিনি ১৯৮০ ও ১৯৮১ সালে দুইবার বালোঁ দর অর্থাৎ বর্ষসেরা ইউরোপীয় ফুটবল খেলোয়াড়ের খেতাব অর্জন করেছিলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%B2-%E0%A6%B9%E0%A6%BE%E0%A6%87%E0%A6%A8%E0%A7%8D%E0%A7%8E%E0%A6%B8_%E0%A6%B0%E0%A7%81%E0%A6%AE%E0%A7%87%E0%A6%A8%E0%A6%BF%E0%A6%97%E0%A7%87",
+   "title": "কার্ল-হাইন্ৎস রুমেনিগে",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:2015-02-06 Rummenigge 0400.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/2015-02-06_Rummenigge_0400.JPG/960px-2015-02-06_Rummenigge_0400.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 961,
+  "author": "Michael Lucan",
+  "licence": "CC BY-SA 3.0 de",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:2015-02-06_Rummenigge_0400.JPG",
+  "caption": "Karl-Heinz Rummenigge, CEO of FC Bayern Muenchen, at Allianz Arena (FC Bayern Erlebniswelt) on February 6, 2015 in Munich, Germany",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:Afscheidswedstrijd Johan Cruijff , Ajax tegen Bayern Munchen 0-8 Cruijff tijden, Bestanddeelnr 929-9827.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Afscheidswedstrijd_Johan_Cruijff_%2C_Ajax_tegen_Bayern_Munchen_0-8_Cruijff_tijden%2C_Bestanddeelnr_929-9827.jpg/960px-Afscheidswedstrijd_Johan_Cruijff_%2C_Ajax_tegen_Bayern_Munchen_0-8_Cruijff_tijden%2C_Bestanddeelnr_929-9827.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 524,
+   "author": "Koen Suyk / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Afscheidswedstrijd_Johan_Cruijff_,_Ajax_tegen_Bayern_Munchen_0-8_Cruijff_tijden,_Bestanddeelnr_929-9827.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Afscheidswedstrijd Johan Cruijff , Ajax tegen Bayern Munchen 0-8; Cruijff tijdens wedstrijd Datum : 7 november 1978 Trefwoorden : afscheid, sport, voetbal Persoonsnaam : Bayern Munchen, Cruijff, Johan Fotograaf : Suyk, Koen / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 929-9827",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Inter 1985-86 - Karl-Heinz Rummenigge e Franco Selvaggi.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/FC_Inter_1985-86_-_Karl-Heinz_Rummenigge_e_Franco_Selvaggi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 685,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Inter_1985-86_-_Karl-Heinz_Rummenigge_e_Franco_Selvaggi.jpg",
+   "caption": "Il calciatore tedesco Karl-Heinz Rummenigge (a sinistra) e l'italiano Franco Selvaggi (a destra) in allenamento all'Inter nella stagione 1985-1986",
+   "restrictions": []
+  },
+  {
+   "file": "File:Karl-Heinz Rummenigge 2640.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Karl-Heinz_Rummenigge_2640.jpg/960px-Karl-Heinz_Rummenigge_2640.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 939,
+   "author": "Harald Bischoff",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Karl-Heinz_Rummenigge_2640.jpg",
+   "caption": "Karl-Heinz Rummenigge bei der \"Triple-Feier\" im Münchner Rathaus 2013",
+   "restrictions": []
+  },
+  {
+   "file": "File:Rummenige2008-05.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Rummenige2008-05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1175,
+   "author": "Michael Lucan",
+   "licence": "CC BY-SA 3.0 de",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Rummenige2008-05.jpg",
+   "caption": "Karl-Heinz \"Kalle\" Rummenigge, ehemaliger deutscher Fußballspieler, seit 2002 Vorstandsvorsitzender der FC Bayern München AG.",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Karl-Heinz Rummenigge 2008.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Karl-Heinz_Rummenigge_2008.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1175,
+   "author": "Michael Lucan",
+   "licence": "CC BY-SA 3.0 de",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Karl-Heinz_Rummenigge_2008.jpg",
+   "caption": "Karl-Heinz \"Kalle\" Rummenigge, ehemaliger deutscher Fußballspieler, seit 2002 Vorstandsvorsitzender der FC Bayern München AG.",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
+   "file": "File:Karl-Heinz Rummenigge.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Karl-Heinz_Rummenigge.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1067,
+   "author": "Nationaal Archief, Den Haag, Rijksfotoarchief: Fotocollectie Algemeen Nederlands Fotopersbureau (ANEFO), 1945-1989 - negatiefstroken zwart/wit, nummer toegang 2.24.01.01, bestanddeelnummer 932-2130",
+   "licence": "CC BY-SA 3.0 nl",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Karl-Heinz_Rummenigge.jpg",
+   "caption": "Karl-Heinz Rummenigge",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q152871",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Karl-Heinz_Rummenigge",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2581006688,
+  "enwiki": 1390193833
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:27:03+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,260 @@
+{
+ "qid": "Q455462",
+ "goat": false,
+ "name": "Antoine Griezmann",
+ "full_name": "Antoine Griezmann",
+ "nicknames": [
+  "Grizou"
+ ],
+ "birth": {
+  "date": "1991-03-21",
+  "year": 1991,
+  "place": "Mâcon"
+ },
+ "death": null,
+ "citizenship": [
+  "France"
+ ],
+ "height_cm": 176,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "France",
+ "nation_code": "fr",
+ "continent": "Europe",
+ "career": {
+  "first": 2009,
+  "last": null,
+  "present": true
+ },
+ "decades": [
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q10315",
+   "name": "Real Sociedad",
+   "start": 2009,
+   "end": 2014,
+   "apps": 180,
+   "goals": 46,
+   "first_team": true
+  },
+  {
+   "qid": "Q8701",
+   "name": "Atlético Madrid",
+   "start": 2014,
+   "end": 2019,
+   "apps": 180,
+   "goals": 94,
+   "first_team": true
+  },
+  {
+   "qid": "Q7156",
+   "name": "FC Barcelona",
+   "start": 2019,
+   "end": 2022,
+   "apps": 74,
+   "goals": 22,
+   "first_team": true
+  },
+  {
+   "qid": "Q8701",
+   "name": "Atlético Madrid",
+   "start": 2021,
+   "end": 2022,
+   "apps": 34,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q8701",
+   "name": "Atlético Madrid",
+   "start": 2022,
+   "end": 2026,
+   "apps": 135,
+   "goals": 44,
+   "first_team": true
+  },
+  {
+   "qid": "Q15214308",
+   "name": "Orlando City SC",
+   "start": 2026,
+   "end": null,
+   "apps": 1,
+   "goals": 1,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47774",
+   "name": "France",
+   "start": 2014,
+   "end": 2024,
+   "apps": 137,
+   "goals": 44,
+   "senior": true
+  },
+  {
+   "qid": "Q2701714",
+   "name": "France national under-19 association football team",
+   "start": 2010,
+   "end": 2010,
+   "apps": 7,
+   "goals": 3,
+   "senior": false
+  },
+  {
+   "qid": "Q1277549",
+   "name": "France national under-21 association football team",
+   "start": 2010,
+   "end": 2012,
+   "apps": 11,
+   "goals": 3,
+   "senior": false
+  },
+  {
+   "qid": "Q1344163",
+   "name": "France national under-20 association football team",
+   "start": 2011,
+   "end": 2011,
+   "apps": 8,
+   "goals": 1,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q10855271",
+   "name": "Knight of the Legion of Honour",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q455462#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Antoine_Griezmann#Honours",
+ "bio": {
+  "en": {
+   "text": "Antoine Griezmann is a French professional footballer who plays as a forward or attacking midfielder for Major League Soccer club Orlando City. Considered to be one of the best players of his generation, he is primarily known for his versatility, game intelligence, attacking output, and off-ball attributes.",
+   "url": "https://en.wikipedia.org/wiki/Antoine_Griezmann",
+   "title": "Antoine Griezmann",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "অঁতোয়ান গ্রিয়েজমান একজন ফরাসি পেশাদার ফুটবলার, যিনি স্পেনীয় শীর্ষ স্তরের লিগ লা লিগার ক্লাব আতলেতিকো মাদ্রিদ এবং ফ্রান্স জাতীয় দলের হয়ে একজন আক্রমণভাগের খেলোয়াড় হিসেবে খেলেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%85%E0%A6%81%E0%A6%A4%E0%A7%8B%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%A8_%E0%A6%97%E0%A7%8D%E0%A6%B0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%9C%E0%A6%AE%E0%A6%BE%E0%A6%A8",
+   "title": "অঁতোয়ান গ্রিয়েজমান",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Antoine Griezmann (51100409504) (cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Antoine_Griezmann_%2851100409504%29_%28cropped%29.jpg/960px-Antoine_Griezmann_%2851100409504%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 854,
+  "author": "Biser Todorov ( User:Biso ) from Sofia, Bulgaria",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Antoine_Griezmann_(51100409504)_(cropped).jpg",
+  "caption": "Antoine Griezmann (born 21 March 1991) is a French professional footballer who plays as a forward for Spanish club Barcelona and the France national team.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:France champion of the Football World Cup Russia 2018.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/France_champion_of_the_Football_World_Cup_Russia_2018.jpg/960px-France_champion_of_the_Football_World_Cup_Russia_2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 494,
+   "author": "Russian Presidential Press and Information Office",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:France_champion_of_the_Football_World_Cup_Russia_2018.jpg",
+   "caption": "French team, winner of the Football World Cup 2018 in Russia.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Antoine Griezmann - Orlando City v Real Salt Lake, August 22, 2026.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Antoine_Griezmann_-_Orlando_City_v_Real_Salt_Lake%2C_August_22%2C_2026.jpg/960px-Antoine_Griezmann_-_Orlando_City_v_Real_Salt_Lake%2C_August_22%2C_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1080,
+   "author": "Keiteay",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Antoine_Griezmann_-_Orlando_City_v_Real_Salt_Lake,_August_22,_2026.jpg",
+   "caption": "Antoine Griezmann of Orlando City during the Major League Soccer match against Real Salt Lake (August 22, 2026)",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Salzburg vs. Atletico Madrid (2025-01-29 UEFA Championsleague) 55.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/FC_Salzburg_vs._Atletico_Madrid_%282025-01-29_UEFA_Championsleague%29_55.jpg/960px-FC_Salzburg_vs._Atletico_Madrid_%282025-01-29_UEFA_Championsleague%29_55.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 678,
+   "author": "Werner100359",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Salzburg_vs._Atletico_Madrid_(2025-01-29_UEFA_Championsleague)_55.jpg",
+   "caption": "UEFA Championsleague 8. Runde 1-4",
+   "restrictions": []
+  },
+  {
+   "file": "File:France champion of the Football World Cup Russia 2018 (Mabppé, Griezmann, Nabil Fekir, Olivier Giroud)).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/France_champion_of_the_Football_World_Cup_Russia_2018_%28Mabpp%C3%A9%2C_Griezmann%2C_Nabil_Fekir%2C_Olivier_Giroud%29%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1113,
+   "author": "Russian Presidential Press and Information Office",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:France_champion_of_the_Football_World_Cup_Russia_2018_(Mabpp%C3%A9,_Griezmann,_Nabil_Fekir,_Olivier_Giroud)).jpg",
+   "caption": "French team, winner of the Football World Cup 2018 in Russia.",
+   "restrictions": []
+  },
+  {
+   "file": "File:France champion of the Football World Cup Russia 2018 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/France_champion_of_the_Football_World_Cup_Russia_2018_%28cropped%29.jpg/960px-France_champion_of_the_Football_World_Cup_Russia_2018_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Russian Presidential Press and Information Office",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:France_champion_of_the_Football_World_Cup_Russia_2018_(cropped).jpg",
+   "caption": "French team, winner of the Football World Cup 2018 in Russia.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Utiliza el Metro para acudir al nuevo estadio del Atlético de Madrid - 36250882374.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Utiliza_el_Metro_para_acudir_al_nuevo_estadio_del_Atl%C3%A9tico_de_Madrid_-_36250882374.jpg/960px-Utiliza_el_Metro_para_acudir_al_nuevo_estadio_del_Atl%C3%A9tico_de_Madrid_-_36250882374.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 525,
+   "author": "cristina cifuentes",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Utiliza_el_Metro_para_acudir_al_nuevo_estadio_del_Atl%C3%A9tico_de_Madrid_-_36250882374.jpg",
+   "caption": "La estación de Estadio Metropolitano está preparada para facilitar el desplazamiento a las miles de personas que asistirán el próximo día 16 al partido inaugural del nuevo feudo rojiblanco. Una estación en la que los seguidores del Atlético de Madrid se encontrarán como en su casa y podrán observar cómo la historia de Metro está ligada a la de los estadios de su equipo, admirar los diferentes escudos que ha lucido el Atlético de Madrid y disfrutar con la iluminación de los colores rojiblancos. ¡Aúpa Atleti!",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q455462",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Antoine_Griezmann",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582417394,
+  "enwiki": 1391571160
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:33:48+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,189 @@
+{
+ "qid": "Q166844",
+ "goat": false,
+ "name": "Thomas N'Kono",
+ "full_name": "Thomas N'Kono",
+ "nicknames": [],
+ "birth": {
+  "date": "1955-07-20",
+  "year": 1955,
+  "place": "Dizangué"
+ },
+ "death": null,
+ "citizenship": [
+  "Cameroon"
+ ],
+ "height_cm": 183,
+ "positions": [
+  "goalkeeper"
+ ],
+ "position_group": "Goalkeeper",
+ "nation": "Cameroon",
+ "nation_code": "cm",
+ "continent": "Africa",
+ "career": {
+  "first": 1974,
+  "last": 1997,
+  "present": false
+ },
+ "decades": [
+  1970,
+  1980,
+  1990
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q107907827",
+   "name": "Q107907827",
+   "start": 1971,
+   "end": 1972,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q527947",
+   "name": "Canon Yaoundé",
+   "start": 1974,
+   "end": 1975,
+   "apps": 3,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q1324370",
+   "name": "Tonnerre Yaoundé",
+   "start": 1975,
+   "end": 1976,
+   "apps": 17,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q527947",
+   "name": "Canon Yaoundé",
+   "start": 1976,
+   "end": 1982,
+   "apps": 102,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q8780",
+   "name": "RCD Espanyol de Barcelona",
+   "start": 1982,
+   "end": 1991,
+   "apps": 241,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q12260",
+   "name": "Centre d'Esports Sabadell Futbol Club",
+   "start": 1991,
+   "end": 1993,
+   "apps": 70,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q856225",
+   "name": "CE L'Hospitalet",
+   "start": 1994,
+   "end": 1994,
+   "apps": 0,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q128024",
+   "name": "Club Bolívar",
+   "start": 1994,
+   "end": 1997,
+   "apps": 92,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q175309",
+   "name": "Cameroon",
+   "start": 1976,
+   "end": 1994,
+   "apps": 112,
+   "goals": 0,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Thomas_N%27Kono#Honours",
+ "bio": {
+  "en": {
+   "text": "Thomas \"Tommy\" N'Kono is a Cameroonian former professional footballer. One of the greatest goalkeepers from the continent of Africa, he was mainly associated with Espanyol, whom he represented for almost a decade playing more than 300 official matches.",
+   "url": "https://en.wikipedia.org/wiki/Thomas_N'Kono",
+   "title": "Thomas N'Kono",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:TNkono.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/TNkono.JPG/960px-TNkono.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 796,
+  "author": "Elemaki",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:TNkono.JPG",
+  "caption": "Thomas Nkono, en su faceta de entrenador de porteros del RCD Español en una imagen tomada antes del partido de inauguración del Estadio de Cornella-El Prat disputado entre el RCD y el Liverpool FC",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Nkono 001 2.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Nkono_001_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 908,
+   "author": "Fketchemen",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Nkono_001_2.jpg",
+   "caption": "Thomas Nkono lors de la CAN 2008",
+   "restrictions": []
+  },
+  {
+   "file": "File:Thomas nkono 1982.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Thomas_nkono_1982.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1850,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Thomas_nkono_1982.jpg",
+   "caption": "N'Kono during the World Cup in 1982",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q166844",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Thomas_N%27Kono",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2567031513,
+  "enwiki": 1388703462
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:29:38+00:00",
+ "media_checked": "2026-12-17"
+}

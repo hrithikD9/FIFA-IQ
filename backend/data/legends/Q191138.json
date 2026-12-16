@@ -1,0 +1,247 @@
+{
+ "qid": "Q191138",
+ "goat": false,
+ "name": "Shunsuke Nakamura",
+ "full_name": "Shunsuke Nakamura",
+ "nicknames": [],
+ "birth": {
+  "date": "1978-06-24",
+  "year": 1978,
+  "place": "Yokohama"
+ },
+ "death": null,
+ "citizenship": [
+  "Japan"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Japan",
+ "nation_code": "jp",
+ "continent": "Asia",
+ "career": {
+  "first": 1997,
+  "last": 2022,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q854932",
+   "name": "Yokohama F. Marinos",
+   "start": 1997,
+   "end": 2002,
+   "apps": 148,
+   "goals": 33,
+   "first_team": true
+  },
+  {
+   "qid": "Q8476",
+   "name": "AS Reggina 1914",
+   "start": 2002,
+   "end": 2005,
+   "apps": 81,
+   "goals": 16,
+   "first_team": true
+  },
+  {
+   "qid": "Q19593",
+   "name": "Celtic F.C.",
+   "start": 2005,
+   "end": 2009,
+   "apps": 128,
+   "goals": 29,
+   "first_team": true
+  },
+  {
+   "qid": "Q8780",
+   "name": "RCD Espanyol de Barcelona",
+   "start": 2009,
+   "end": 2010,
+   "apps": 12,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q854932",
+   "name": "Yokohama F. Marinos",
+   "start": 2010,
+   "end": 2016,
+   "apps": 190,
+   "goals": 35,
+   "first_team": true
+  },
+  {
+   "qid": "Q855401",
+   "name": "Júbilo Iwata",
+   "start": 2017,
+   "end": 2019,
+   "apps": 48,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q1062259",
+   "name": "Yokohama FC",
+   "start": 2019,
+   "end": 2022,
+   "apps": 38,
+   "goals": 1,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q170566",
+   "name": "Japan",
+   "start": 2000,
+   "end": 2010,
+   "apps": 98,
+   "goals": 24,
+   "senior": true
+  },
+  {
+   "qid": "Q3658577",
+   "name": "Japan national under-20 association football team",
+   "start": 1997,
+   "end": 1997,
+   "apps": 5,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q1683280",
+   "name": "Japan national under-23 football team",
+   "start": 2000,
+   "end": 2000,
+   "apps": 4,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Shunsuke_Nakamura#Honours",
+ "bio": {
+  "en": {
+   "text": "Shunsuke Nakamura  is a Japanese former professional footballer. He is currently working as an assistant coach of the Japan national football team. He is the only person to have been named J.League Most Valuable Player more than once, receiving the award in 2000 and 2013. Renowned as one of Japan's greatest ever footballers, Nakamura was known for his free-kicks; Steve Perryman once remarked that Nakamura \"could open a tin of beans with his left foot\".",
+   "url": "https://en.wikipedia.org/wiki/Shunsuke_Nakamura",
+   "title": "Shunsuke Nakamura",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Shunsuke2 20080622 (cropped).png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Shunsuke2_20080622_%28cropped%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 960,
+  "author": "Neier",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Shunsuke2_20080622_(cropped).png",
+  "caption": "Shunsuke Nakamura, after Japan's world cup qualifier against Bahrain on June 22, 2008",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:2006 FIFA World Cup Qualifier Third Round, Iran 2–1 Japan (05).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/2006_FIFA_World_Cup_Qualifier_Third_Round%2C_Iran_2%E2%80%931_Japan_%2805%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 520,
+   "author": "Mehdi Zare",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2006_FIFA_World_Cup_Qualifier_Third_Round,_Iran_2%E2%80%931_Japan_(05).jpg",
+   "caption": "عکس خبرگزاری مهر از بازی تیم ملی فوتبال ایران و ژاپن در چارچوب بازی‌های انتخابی جام جهانی ۲۰۰۶. ورزشگاه آزادی تهران، جمعه، ۵ فروردین ۱۳۸۴",
+   "restrictions": []
+  },
+  {
+   "file": "File:Japan national team anthem vs Paraguay.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Japan_national_team_anthem_vs_Paraguay.jpg/960px-Japan_national_team_anthem_vs_Paraguay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 404,
+   "author": "Kennosuke Yamaguchi",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Japan_national_team_anthem_vs_Paraguay.jpg",
+   "caption": "Japan NT at Saitama Stadium",
+   "restrictions": []
+  },
+  {
+   "file": "File:Shunsuke Nakamura Japan.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Shunsuke_Nakamura_Japan.jpg/960px-Shunsuke_Nakamura_Japan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Tsutomu Takasu",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Shunsuke_Nakamura_Japan.jpg",
+   "caption": "SEPTEMBER 9, 2009 - Football : Shunsuke Nakamura of Japan in action during the international friendly match between Japan and Ghana at Galgenwaard Stadium on September 9, 2009 in Utrecht, Netherlands. (Photo by Tsutomu Takasu)",
+   "restrictions": []
+  },
+  {
+   "file": "File:Shunsuke Nakamura Espanyol.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Shunsuke_Nakamura_Espanyol.jpg/960px-Shunsuke_Nakamura_Espanyol.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Tsutomu Takasu",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Shunsuke_Nakamura_Espanyol.jpg",
+   "caption": "AUGUST 30, 2009 - Football : Shunsuke Nakamura of Japan makes a debut as La Liga match between Athletic Club and RCD Espanyol at the San Mames on August 30, 2009 in Bilbao, Spain. (Photo by Tsutomu Takasu)",
+   "restrictions": []
+  },
+  {
+   "file": "File:HK HKG VS JPN 2001WCQR ShunsukeNakamura.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/HK_HKG_VS_JPN_2001WCQR_ShunsukeNakamura.JPG/960px-HK_HKG_VS_JPN_2001WCQR_ShunsukeNakamura.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Chong Fat",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:HK_HKG_VS_JPN_2001WCQR_ShunsukeNakamura.JPG",
+   "caption": "​中村俊輔",
+   "restrictions": []
+  },
+  {
+   "file": "File:Uz vs Jap 2009-Free kick (before).JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Uz_vs_Jap_2009-Free_kick_%28before%29.JPG/960px-Uz_vs_Jap_2009-Free_kick_%28before%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "TwoWings",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Uz_vs_Jap_2009-Free_kick_(before).JPG",
+   "caption": "Free kick during qualification match for the 2010 Soccer World Cup (Asian zone) : Uzbekistan 0-1 Japan , at Pakhtakor Stadium, in Tashkent (Uzbekistan). Uzbekistan is in blue, Japan in white.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q191138",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Shunsuke_Nakamura",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2573206535,
+  "enwiki": 1386962086
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:30:29+00:00",
+ "media_checked": "2026-12-17"
+}

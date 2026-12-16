@@ -1,0 +1,187 @@
+{
+ "qid": "Q1388413",
+ "goat": false,
+ "name": "Laurent Pokou",
+ "full_name": "Laurent Pokou",
+ "nicknames": [],
+ "birth": {
+  "date": "1947-10-08",
+  "year": 1947,
+  "place": "Treichville"
+ },
+ "death": {
+  "date": "2016-11-13",
+  "year": 2016,
+  "place": "Cocody"
+ },
+ "citizenship": [
+  "Ivory Coast"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Ivory Coast",
+ "nation_code": "ci",
+ "continent": "Africa",
+ "career": {
+  "first": 1966,
+  "last": 1983,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q852266",
+   "name": "ASEC Mimosas",
+   "start": 1966,
+   "end": 1973,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q19509",
+   "name": "Stade Rennais F.C.",
+   "start": 1974,
+   "end": 1977,
+   "apps": 63,
+   "goals": 44,
+   "first_team": true
+  },
+  {
+   "qid": "Q19523",
+   "name": "A.S. Nancy-Lorraine",
+   "start": 1977,
+   "end": 1978,
+   "apps": 19,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q19509",
+   "name": "Stade Rennais F.C.",
+   "start": 1978,
+   "end": 1979,
+   "apps": 12,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q852266",
+   "name": "ASEC Mimosas",
+   "start": 1979,
+   "end": 1982,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q3432281",
+   "name": "Rio Sport d'Anyama",
+   "start": 1982,
+   "end": 1983,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q175145",
+   "name": "Ivory Coast",
+   "start": 1967,
+   "end": 1980,
+   "apps": 70,
+   "goals": null,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": null,
+ "bio": {
+  "en": {
+   "text": "Laurent N'Dri Pokou was an Ivorian footballer who played as a striker. He notably played for French club Stade Rennais F.C.",
+   "url": "https://en.wikipedia.org/wiki/Laurent_Pokou",
+   "title": "Laurent Pokou",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Laurent Pokou2.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Laurent_Pokou2.jpg/960px-Laurent_Pokou2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 640,
+  "height": 774,
+  "author": "sro_flickr",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Laurent_Pokou2.jpg",
+  "caption": "Laurent Pokou",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Laurent Pokou.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Laurent_Pokou.jpg/960px-Laurent_Pokou.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 818,
+   "author": "sro_flickr",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Laurent_Pokou.jpg",
+   "caption": "Laurent Pokou",
+   "restrictions": []
+  },
+  {
+   "file": "File:Pokou cdf.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Pokou_cdf.jpg/960px-Pokou_cdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "sro_flickr",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Pokou_cdf.jpg",
+   "caption": "Laurent Pokou en visite au centre de formation du Stade rennais",
+   "restrictions": []
+  },
+  {
+   "file": "File:2016.11.19 - Hommage Laurent Pokou.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/2016.11.19_-_Hommage_Laurent_Pokou.jpg/960px-2016.11.19_-_Hommage_Laurent_Pokou.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 450,
+   "author": "S. Plaine",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2016.11.19_-_Hommage_Laurent_Pokou.jpg",
+   "caption": "Hommage rendu par le public du Roazhon Park à Laurent Pokou , après la mort de ce dernier six jours auparavant, avant une rencontre entre le Stade rennais et le SCO Angers le 19 novembre 2016.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q1388413",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Laurent_Pokou",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2552253279,
+  "enwiki": 1391515611
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:29:33+00:00",
+ "media_checked": "2026-12-17"
+}

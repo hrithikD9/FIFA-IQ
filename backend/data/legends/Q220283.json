@@ -1,0 +1,197 @@
+{
+ "qid": "Q220283",
+ "goat": false,
+ "name": "Rivelino",
+ "full_name": "Rivelino",
+ "nicknames": [],
+ "birth": {
+  "date": "1946-01-01",
+  "year": 1946,
+  "place": "São Paulo"
+ },
+ "death": null,
+ "citizenship": [
+  "Brazil"
+ ],
+ "height_cm": 169,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 1965,
+  "last": 1981,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q35933",
+   "name": "S.C. Corinthians Paulista",
+   "start": 1965,
+   "end": 1974,
+   "apps": 471,
+   "goals": 141,
+   "first_team": true
+  },
+  {
+   "qid": "Q80987",
+   "name": "Fluminense F.C.",
+   "start": 1974,
+   "end": 1978,
+   "apps": 158,
+   "goals": 53,
+   "first_team": true
+  },
+  {
+   "qid": "Q73965",
+   "name": "Al Hilal SFC",
+   "start": 1979,
+   "end": 1981,
+   "apps": 57,
+   "goals": 23,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 1965,
+   "end": 1978,
+   "apps": 92,
+   "goals": 26,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Rivellino#Honours",
+ "bio": {
+  "en": {
+   "text": "Roberto Rivellino, known mononymously as Rivellino, is a Brazilian football pundit and former player who was one of the key members of Brazil's 1970 FIFA World Cup-winning team.",
+   "url": "https://en.wikipedia.org/wiki/Rivellino",
+   "title": "Rivellino",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "রবার্তো রিভেলিনো একজন প্রাক্তন ব্রাজিলীয় ফুটবলার। তিনি ক্লাব ফুটবলে কোরিন্থিয়ান্স ও ফ্লুমিনেন্স-এর হয়ে খেলেছেন। ব্রাজিলের হয়ে তিনি ৩টি বিশ্বকাপে অংশ নিয়েছেন। ৭০'এর বিশ্বকাপে ব্রাজিল শিরোপা জেতে। এতে তিনি ৩টি গোল করেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%B0%E0%A6%BF%E0%A6%AD%E0%A7%87%E0%A6%B2%E0%A6%BF%E0%A6%A8%E0%A7%8B",
+   "title": "রিভেলিনো",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Rivelino brasil figurita.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Rivelino_brasil_figurita.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 961,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Rivelino_brasil_figurita.jpg",
+  "caption": "Roberto Rivelino card",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:WK 74, training Brazilie nr 10 Valdoniro Vaz Franco , Rivelino en Jairzinko (v, Bestanddeelnr 927-2953.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/WK_74%2C_training_Brazilie_nr_10_Valdoniro_Vaz_Franco_%2C_Rivelino_en_Jairzinko_%28v%2C_Bestanddeelnr_927-2953.jpg/960px-WK_74%2C_training_Brazilie_nr_10_Valdoniro_Vaz_Franco_%2C_Rivelino_en_Jairzinko_%28v%2C_Bestanddeelnr_927-2953.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 532,
+   "author": "Rob Mieremet / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:WK_74,_training_Brazilie_nr_10_Valdoniro_Vaz_Franco_,_Rivelino_en_Jairzinko_(v,_Bestanddeelnr_927-2953.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : WK 74, training Brazilie; nr. 10 Valdoniro Vaz Franco , Rivelino en Jairzinko (v.l.n.r.), nr. 12 Rivelino, Piazza en Jarzinko Datum : 1 juli 1974 Trefwoorden : sport, trainingen, voetbal, wereldkampioenschappen Fotograaf : Mieremet, Rob / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 927-2953",
+   "restrictions": []
+  },
+  {
+   "file": "File:WK 74, training Brazilie nr 24 Rivelino (links), kop, Bestanddeelnr 927-2954.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/WK_74%2C_training_Brazilie_nr_24_Rivelino_%28links%29%2C_kop%2C_Bestanddeelnr_927-2954.jpg/960px-WK_74%2C_training_Brazilie_nr_24_Rivelino_%28links%29%2C_kop%2C_Bestanddeelnr_927-2954.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Rob Mieremet / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:WK_74,_training_Brazilie_nr_24_Rivelino_(links),_kop,_Bestanddeelnr_927-2954.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : WK 74, training Brazilie; nr. 24 Rivelino (links), kop Datum : 1 juli 1974 Trefwoorden : sport, trainingen, voetbal, wereldkampioenschappen Fotograaf : Mieremet, Rob / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 927-2954",
+   "restrictions": []
+  },
+  {
+   "file": "File:WK 74, training Brazilie Roberto Rivelino in actie, Bestanddeelnr 927-2950.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/WK_74%2C_training_Brazilie_Roberto_Rivelino_in_actie%2C_Bestanddeelnr_927-2950.jpg/960px-WK_74%2C_training_Brazilie_Roberto_Rivelino_in_actie%2C_Bestanddeelnr_927-2950.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Rob Mieremet for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:WK_74,_training_Brazilie_Roberto_Rivelino_in_actie,_Bestanddeelnr_927-2950.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : WK 74, training Brazilie; Roberto Rivelino in actie Datum : 1 juli 1974 Trefwoorden : sport, trainingen, voetbal, wereldkampioenschappen Fotograaf : Mieremet, Rob / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 927-2950",
+   "restrictions": []
+  },
+  {
+   "file": "File:WK 74 Nederland tegen Brazilie 2-0, Pereira maakt uitdagende gebaren naar publie, Bestanddeelnr 927-3021.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/WK_74_Nederland_tegen_Brazilie_2-0%2C_Pereira_maakt_uitdagende_gebaren_naar_publie%2C_Bestanddeelnr_927-3021.jpg/960px-WK_74_Nederland_tegen_Brazilie_2-0%2C_Pereira_maakt_uitdagende_gebaren_naar_publie%2C_Bestanddeelnr_927-3021.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Bert Verhoeff / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:WK_74_Nederland_tegen_Brazilie_2-0,_Pereira_maakt_uitdagende_gebaren_naar_publie,_Bestanddeelnr_927-3021.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : WK 74 Nederland tegen Brazilie 2-0, Pereira maakt uitdagende gebaren naar publiek, na uit het veld gestuurd te zijn, rechts Rivelino Datum : 3 juli 1974 Locatie : Dortmund Trefwoorden : sport, voetbal Persoonsnaam : Pereira Luis, Rivelino Instellingsnaam : Nederlands Elftal Fotograaf : Verhoeff, Bert / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 927-3021",
+   "restrictions": []
+  },
+  {
+   "file": "File:WK 74 Nederland tegen Brazilie 2-0, gele kaart voor Marinho (3), Bestanddeelnr 927-3034.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/WK_74_Nederland_tegen_Brazilie_2-0%2C_gele_kaart_voor_Marinho_%283%29%2C_Bestanddeelnr_927-3034.jpg/960px-WK_74_Nederland_tegen_Brazilie_2-0%2C_gele_kaart_voor_Marinho_%283%29%2C_Bestanddeelnr_927-3034.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 531,
+   "author": "Bert Verhoeff / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:WK_74_Nederland_tegen_Brazilie_2-0,_gele_kaart_voor_Marinho_(3),_Bestanddeelnr_927-3034.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : WK 74 Nederland tegen Brazilie 2-0, gele kaart voor Marinho (3) Datum : 3 juli 1974 Locatie : Dortmund Trefwoorden : sport, voetbal Persoonsnaam : Marinho, Mario Fotograaf : Verhoeff, Bert / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 927-3034",
+   "restrictions": []
+  },
+  {
+   "file": "File:Bundesarchiv Bild 183-N0716-0305, Fußball-WM, VR Polen - Brasilien 1-0.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Bundesarchiv_Bild_183-N0716-0305%2C_Fu%C3%9Fball-WM%2C_VR_Polen_-_Brasilien_1-0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 582,
+   "author": "Rainer Mittelstädt",
+   "licence": "CC BY-SA 3.0 de",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-N0716-0305,_Fu%C3%9Fball-WM,_VR_Polen_-_Brasilien_1-0.jpg",
+   "caption": "For documentary purposes the German Federal Archive often retained the original image captions , which may be erroneous, biased, obsolete or politically extreme . ADN-ZB-Mittelstädt-16.7.74-wen-München: X. Fußball-Weltmeisterschaft- Spiel um den dritten Platz Brasilien gegen VR Polen 0:1 am 6.7.74. Die Mannschaft Brasiliens vor Spielbeginn.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q220283",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rivellino",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2554327596,
+  "enwiki": 1381998519
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:21:23+00:00",
+ "media_checked": "2026-12-17"
+}

@@ -1,0 +1,232 @@
+{
+ "qid": "Q133903",
+ "goat": false,
+ "name": "Virgil van Dijk",
+ "full_name": "Virgil van Dijk",
+ "nicknames": [],
+ "birth": {
+  "date": "1991-07-08",
+  "year": 1991,
+  "place": "Breda"
+ },
+ "death": null,
+ "citizenship": [
+  "Kingdom of the Netherlands"
+ ],
+ "height_cm": 195,
+ "positions": [
+  "defender"
+ ],
+ "position_group": "Defender",
+ "nation": "Netherlands",
+ "nation_code": "nl",
+ "continent": "Europe",
+ "career": {
+  "first": 2011,
+  "last": null,
+  "present": true
+ },
+ "decades": [
+  2010,
+  2020
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q24711",
+   "name": "FC Groningen",
+   "start": 2011,
+   "end": 2013,
+   "apps": 62,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q19593",
+   "name": "Celtic F.C.",
+   "start": 2013,
+   "end": 2015,
+   "apps": 76,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q18732",
+   "name": "Southampton F.C.",
+   "start": 2015,
+   "end": 2018,
+   "apps": 67,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q1130849",
+   "name": "Liverpool F.C.",
+   "start": 2018,
+   "end": null,
+   "apps": 278,
+   "goals": 27,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47050",
+   "name": "Netherlands",
+   "start": 2015,
+   "end": null,
+   "apps": 100,
+   "goals": 14,
+   "senior": true
+  },
+  {
+   "qid": "Q514714",
+   "name": "Netherlands national under-19 football team",
+   "start": 2011,
+   "end": 2011,
+   "apps": 1,
+   "goals": 0,
+   "senior": false
+  },
+  {
+   "qid": "Q1811026",
+   "name": "Netherlands national under-21 football team",
+   "start": 2011,
+   "end": 2013,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q260117",
+   "name": "UEFA Men's Player of the Year Award",
+   "year": 2019,
+   "source": "https://www.wikidata.org/wiki/Q133903#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Virgil_van_Dijk#Honours",
+ "bio": {
+  "en": {
+   "text": "Virgil van Dijk is a Dutch professional footballer who plays as a centre-back for and captains both Premier League club Liverpool and the Netherlands national team. Widely regarded as one of the best defenders of his generation and one of the greatest defenders in Premier League history, he is known for his strength, leadership, speed and aerial ability.",
+   "url": "https://en.wikipedia.org/wiki/Virgil_van_Dijk",
+   "title": "Virgil van Dijk",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "ভার্জিল ভ্যান ডাইক হলেন একজন ওলন্দাজ পেশাদার ফুটবলার। তিনি প্রিমিয়ার লিগের ক্লাব লিভারপুল ও নেদারল্যান্ডস জাতীয় দলের রক্ষণভাগের খেলোয়াড় ও অধিনায়ক হিসেবে খেলে থাকেন। বিশ্বের অন্যতম সেরা রক্ষণভাগের খেলোয়াড় হিসেবে বিবেচিত ভ্যান ডাইক তার শক্তিমত্তা, নেতৃত্ব ও নাফিয়ে শুন্যে ওঠার দক্ষতার জন্য পরিচিত। তিনি একমাত্র রক্ষণভাগের খেলোয়াড় হিসেবে উয়েফা বর্ষসেরা পুরুষ খেলোয়াড় নির্বাচিত হন, এবং বালোঁ দর ও শ্রেষ্ঠ ফিফা পুরুষ খেলোয়াড়ের দৌড়ে রানার-আপ হন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%AD%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%9C%E0%A6%BF%E0%A6%B2_%E0%A6%AD%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A8_%E0%A6%A1%E0%A6%BE%E0%A6%87%E0%A6%95",
+   "title": "ভার্জিল ভ্যান ডাইক",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:20160604 AUT NED 8876 (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/20160604_AUT_NED_8876_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 777,
+  "author": "Ailura",
+  "licence": "CC BY-SA 3.0 at",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:20160604_AUT_NED_8876_(cropped).jpg",
+  "caption": "Wien, 4.6.2016, ÖFB Laenderspiel - Österreich vs Niederlande. Bild zeigt Virgil van Dijk (NED).",
+  "restrictions": [
+   "personality"
+  ]
+ },
+ "photos": [
+  {
+   "file": "File:Liverpool vs. Chelsea, 14 August 2019 07.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Liverpool_vs._Chelsea%2C_14_August_2019_07.jpg/960px-Liverpool_vs._Chelsea%2C_14_August_2019_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Mohammad Javad Abjoushak",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Liverpool_vs._Chelsea,_14_August_2019_07.jpg",
+   "caption": "Liverpool vs. Chelsea, 2019 UEFA Super Cup",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC RB Salzburg vs. Liverpool FC (2022-07-27, Testspiel) 37.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/FC_RB_Salzburg_vs._Liverpool_FC_%282022-07-27%2C_Testspiel%29_37.jpg/960px-FC_RB_Salzburg_vs._Liverpool_FC_%282022-07-27%2C_Testspiel%29_37.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 314,
+   "author": "Werner100359",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_RB_Salzburg_vs._Liverpool_FC_(2022-07-27,_Testspiel)_37.jpg",
+   "caption": "Testspiel",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Salzburg gegen Liverpool FC (UEFA Champions League 10.Dezember 2019) 13.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_13.jpg/960px-FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 375,
+   "author": "Werner100359",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Salzburg_gegen_Liverpool_FC_(UEFA_Champions_League_10.Dezember_2019)_13.jpg",
+   "caption": "UEFA Champions League 6th round Group stage",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Salzburg gegen Liverpool FC (UEFA Champions League 10.Dezember 2019) 19 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_19_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 909,
+   "author": "Werner100359",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Salzburg_gegen_Liverpool_FC_(UEFA_Champions_League_10.Dezember_2019)_19_(cropped).jpg",
+   "caption": "UEFA Champions League 6th round Group stage",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Salzburg gegen Liverpool FC (UEFA Champions League 10.Dezember 2019) 19.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_19.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1072,
+   "author": "Werner100359",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Salzburg_gegen_Liverpool_FC_(UEFA_Champions_League_10.Dezember_2019)_19.jpg",
+   "caption": "UEFA Champions League 6th round Group stage",
+   "restrictions": []
+  },
+  {
+   "file": "File:FC Salzburg gegen Liverpool FC (UEFA Champions League 10.Dezember 2019) 31.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_31.jpg/960px-FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_31.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 340,
+   "author": "Werner100359",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:FC_Salzburg_gegen_Liverpool_FC_(UEFA_Champions_League_10.Dezember_2019)_31.jpg",
+   "caption": "UEFA Champions League 6th round Group stage",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q133903",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Virgil_van_Dijk",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2576001282,
+  "enwiki": 1391127131
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:33:37+00:00",
+ "media_checked": "2026-12-17"
+}

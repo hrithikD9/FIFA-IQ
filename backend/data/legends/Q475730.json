@@ -1,0 +1,316 @@
+{
+ "qid": "Q475730",
+ "goat": false,
+ "name": "Carlos Ruiz",
+ "full_name": "Carlos Humberto Ruiz Gutiérrez",
+ "nicknames": [
+  "El Pescadito"
+ ],
+ "birth": {
+  "date": "1979-09-15",
+  "year": 1979,
+  "place": "Guatemala City"
+ },
+ "death": null,
+ "citizenship": [
+  "Guatemala"
+ ],
+ "height_cm": 175,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Guatemala",
+ "nation_code": "gt",
+ "continent": "North America",
+ "career": {
+  "first": 1995,
+  "last": 2016,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000,
+  2010
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q1024341",
+   "name": "C.S.D. Municipal",
+   "start": 1995,
+   "end": 2002,
+   "apps": 143,
+   "goals": 69,
+   "first_team": true
+  },
+  {
+   "qid": "Q280679",
+   "name": "PAS Giannina F.C.",
+   "start": 2000,
+   "end": 2000,
+   "apps": 4,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q280679",
+   "name": "PAS Giannina F.C.",
+   "start": 2000,
+   "end": 2001,
+   "apps": 4,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q204357",
+   "name": "LA Galaxy",
+   "start": 2002,
+   "end": 2005,
+   "apps": 72,
+   "goals": 50,
+   "first_team": true
+  },
+  {
+   "qid": "Q642291",
+   "name": "FC Dallas",
+   "start": 2005,
+   "end": 2007,
+   "apps": 77,
+   "goals": 38,
+   "first_team": true
+  },
+  {
+   "qid": "Q327238",
+   "name": "Toronto FC",
+   "start": 2008,
+   "end": 2008,
+   "apps": 5,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q604589",
+   "name": "Club Olimpia",
+   "start": 2008,
+   "end": 2008,
+   "apps": 18,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q204357",
+   "name": "LA Galaxy",
+   "start": 2008,
+   "end": 2008,
+   "apps": 10,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q604589",
+   "name": "Club Olimpia",
+   "start": 2009,
+   "end": 2009,
+   "apps": 18,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q646596",
+   "name": "Puebla F.C.",
+   "start": 2009,
+   "end": 2010,
+   "apps": 33,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q219926",
+   "name": "Aris Thessaloniki F.C.",
+   "start": 2010,
+   "end": 2011,
+   "apps": 15,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q689874",
+   "name": "Philadelphia Union",
+   "start": 2011,
+   "end": 2011,
+   "apps": 14,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q1023235",
+   "name": "Tiburones Rojos de Veracruz",
+   "start": 2011,
+   "end": 2013,
+   "apps": 22,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q238593",
+   "name": "D.C. United",
+   "start": 2013,
+   "end": 2013,
+   "apps": 13,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q642291",
+   "name": "FC Dallas",
+   "start": 2016,
+   "end": 2016,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q646596",
+   "name": "Puebla F.C.",
+   "start": null,
+   "end": null,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q270168",
+   "name": "Guatemala",
+   "start": 1998,
+   "end": 2012,
+   "apps": 104,
+   "goals": 55,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Carlos_Ruiz_%28Guatemalan_footballer%29#Honours",
+ "bio": {
+  "en": {
+   "text": "Carlos Humberto Ruiz Gutiérrez, initially nicknamed El Pescadito or \"The Little Fish\" but later became El Pescado or \"The Fish\", is a Guatemalan former professional footballer who played as a striker. A product of CSD Municipal's youth academy, Ruiz played for five MLS clubs, scoring 88 goals in 182 MLS regular-season matches and 16 goals in the post-season, which is the second most post-season goals in MLS history. In 2002, he was named the MLS's Most Valuable Player of the season.",
+   "url": "https://en.wikipedia.org/wiki/Carlos_Ruiz_(Guatemalan_footballer)",
+   "title": "Carlos Ruiz (Guatemalan footballer)",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "কার্লোস হাম্বার্তো রুইজ গুটিয়েরেজ, প্রথমে El Pescadito \"দ্য লিটল ফিশ\" ডাকনাম ছিল কিন্তু পরে El Pescado \"দ্য ফিশ\" হয়ে ওঠেন, একজন গুয়াতেমালার প্রাক্তন পেশাদার ফুটবলার যিনি স্ট্রাইকার হিসেবে খেলতেন. সিএসডি মিউনিসিপ্যালের যুব একাডেমির একজন পণ্য, রুইজ পাঁচটি এমএলএস ক্লাবের হয়ে খেলেছেন, ১৮২টি এমএলএস নিয়মিত-মৌসুমে ৮৮টি গোল করেছেন এবং পরবর্তী মৌসুমে ১৬টি গোল করেছেন, যা এমএলএস ইতিহাসে দ্বিতীয় সর্বাধিক পোস্ট-সিজন গোল। ২০০২ সালে, তাকে এমএলএসের মৌসুমের সবচেয়ে মূল্যবান খেলোয়াড় হিসেবে মনোনীত করা হয়.",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%B2%E0%A7%8B%E0%A6%B8_%E0%A6%B0%E0%A7%81%E0%A6%87%E0%A6%9C_(%E0%A6%97%E0%A7%81%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%A4%E0%A7%87%E0%A6%AE%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%B0_%E0%A6%AB%E0%A7%81%E0%A6%9F%E0%A6%AC%E0%A6%B2%E0%A6%BE%E0%A6%B0)",
+   "title": "কার্লোস রুইজ (গুয়াতেমালার ফুটবলার)",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Carlos Ruiz.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Carlos_Ruiz.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 1483,
+  "author": "Jason Gulledge from Dallas, TX, USA",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Carlos_Ruiz.JPG",
+  "caption": "This image has been extracted from another file",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Carlos Ruiz vs Colorado Rapids (cropped).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Carlos_Ruiz_vs_Colorado_Rapids_%28cropped%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1079,
+   "author": "Unknown author",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carlos_Ruiz_vs_Colorado_Rapids_(cropped).png",
+   "caption": "Carlos Ruiz, FC Dallas vs Colorado Rapids",
+   "restrictions": []
+  },
+  {
+   "file": "File:Carlos Ruiz vs Colorado Rapids.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Carlos_Ruiz_vs_Colorado_Rapids.jpg/960px-Carlos_Ruiz_vs_Colorado_Rapids.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 660,
+   "author": "Jason Gulledge",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carlos_Ruiz_vs_Colorado_Rapids.jpg",
+   "caption": "Carlos Ruiz, FC Dallas vs Colorado Rapids",
+   "restrictions": []
+  },
+  {
+   "file": "File:Jay Heaps vs Carlos Ruiz.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Jay_Heaps_vs_Carlos_Ruiz.jpg/960px-Jay_Heaps_vs_Carlos_Ruiz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 693,
+   "author": "Jason Gulledge",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jay_Heaps_vs_Carlos_Ruiz.jpg",
+   "caption": "Jay Heaps of New England Revolution and Carlos Ruiz of FC Dallas jostle for the ball which is nowhere to be seen.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Carlos-Ruiz-seleccion-celebra.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Carlos-Ruiz-seleccion-celebra.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 999,
+   "author": "UIix",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carlos-Ruiz-seleccion-celebra.jpg",
+   "caption": "Carlos Ruíz haciendo su característica celebración, imitando la aleta de un pez.",
+   "restrictions": []
+  },
+  {
+   "file": "File:CarlosRuiz.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/CarlosRuiz.jpg/960px-CarlosRuiz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1200,
+   "author": "Unknown author",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:CarlosRuiz.jpg",
+   "caption": null,
+   "restrictions": []
+  },
+  {
+   "file": "File:Centu30.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Centu30.jpg/960px-Centu30.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "ChristianoMark25",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Centu30.jpg",
+   "caption": "foto entre capitanes (Paulo Centurion y Carlos el pescado Ruiz) con la terna arbitral en el encuentro entre las serpientes del Deportivo Coatepeque y los rojos de Municipal, en el Estadio Israel Barrios de Coatepeque.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q475730",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Carlos_Ruiz_%28Guatemalan_footballer%29",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2578361590,
+  "enwiki": 1383678694
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:32:05+00:00",
+ "media_checked": "2026-12-17"
+}

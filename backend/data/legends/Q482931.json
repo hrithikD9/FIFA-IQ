@@ -1,0 +1,206 @@
+{
+ "qid": "Q482931",
+ "goat": false,
+ "name": "Ferenc Puskás",
+ "full_name": "Ferenc Purczeld Bíró",
+ "nicknames": [
+  "Öcsi"
+ ],
+ "birth": {
+  "date": "1927-04-01",
+  "year": 1927,
+  "place": "Budapest"
+ },
+ "death": {
+  "date": "2006-11-17",
+  "year": 2006,
+  "place": "Budapest"
+ },
+ "citizenship": [
+  "Hungary",
+  "Spain"
+ ],
+ "height_cm": 172,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Hungary",
+ "nation_code": "hu",
+ "continent": "Europe",
+ "career": {
+  "first": 1943,
+  "last": 1966,
+  "present": false
+ },
+ "decades": [
+  1940,
+  1950,
+  1960
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q275612",
+   "name": "Kispest-Honvéd FC",
+   "start": 1943,
+   "end": 1956,
+   "apps": 368,
+   "goals": 383,
+   "first_team": true
+  },
+  {
+   "qid": "Q8682",
+   "name": "Real Madrid Club de Fútbol",
+   "start": 1958,
+   "end": 1966,
+   "apps": 262,
+   "goals": 243,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q170561",
+   "name": "Hungary",
+   "start": 1945,
+   "end": 1956,
+   "apps": 85,
+   "goals": 84,
+   "senior": true
+  },
+  {
+   "qid": "Q42267",
+   "name": "Spain",
+   "start": 1961,
+   "end": 1962,
+   "apps": 4,
+   "goals": 0,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q15279723",
+   "name": "Silver Olympic Order",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q482931#P166"
+  },
+  {
+   "qid": "Q56479277",
+   "name": "honorary citizen of Budapest",
+   "year": 2001,
+   "source": "https://www.wikidata.org/wiki/Q482931#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Ferenc_Pusk%C3%A1s#Honours",
+ "bio": {
+  "en": {
+   "text": "Ferenc Puskás was a Hungarian professional footballer and manager. Nicknamed the \"Galloping Major\", Puskás is widely regarded as one of the greatest players of all time, the greatest Hungarian footballer of all time, and the sport's first international superstar. A forward and an attacking midfielder, he scored 84 goals in 85 international matches for Hungary and later played four international matches for Spain as well. He is the European all-time top assist provider in international football (53). He became an Olympic champion in 1952 and led his nation to the final of the 1954 World Cup. He won three European Cups, ten national championships and eight top individual scoring honors. In 1995, he was recognized as the greatest top division scorer of the 20th century by the IFFHS. Scoring 802 goals in 792 official games during his career, he is the seventh top goal scorer of all time by the RSSSF.",
+   "url": "https://en.wikipedia.org/wiki/Ferenc_Pusk%C3%A1s",
+   "title": "Ferenc Puskás",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "ফেরেন্তস পুশকাস একজন হাঙ্গেরীয় ফুটবল খেলোয়াড়। আন্তর্জাতিক ৮৪ ম্যাচে ৮৩ গোল তার অসাধারণ গোল করার ক্ষমতার পরিচয় দেয়। হাঙ্গেরীয় লিগে ৪ বার সর্বোচ্চ গোল করেন এই বাঁ পায়ের ফুটবলার। ১৯৪৮ সালে সকল ইউরোপীয় লিগের মধ্যে সর্বোচ্চ গোল করেন। তিনি রিয়েল মাদ্রিদ ক্লাব দলের হয়ে টানা ৫ বার স্পেনীয় শিরোপা জেতেন।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%AB%E0%A7%87%E0%A6%B0%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%A4%E0%A6%B8_%E0%A6%AA%E0%A7%81%E0%A6%B6%E0%A6%95%E0%A6%BE%E0%A6%B8",
+   "title": "ফেরেন্তস পুশকাস",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": null,
+ "photos": [
+  {
+   "file": "File:Real Madrid op Spaanse Ambassade te Den Haag , Puskas en Spaanse Ambassadeur, Bestanddeelnr 918-1473.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Real_Madrid_op_Spaanse_Ambassade_te_Den_Haag_%2C_Puskas_en_Spaanse_Ambassadeur%2C_Bestanddeelnr_918-1473.jpg/960px-Real_Madrid_op_Spaanse_Ambassade_te_Den_Haag_%2C_Puskas_en_Spaanse_Ambassadeur%2C_Bestanddeelnr_918-1473.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 796,
+   "author": "Jan Voets for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Real_Madrid_op_Spaanse_Ambassade_te_Den_Haag_,_Puskas_en_Spaanse_Ambassadeur,_Bestanddeelnr_918-1473.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Real Madrid op Spaanse Ambassade te Den Haag , Puskas en Spaanse Ambassadeur Datum : 6 september 1965 Locatie : Den Haag, Spanje Trefwoorden : ambassades, ambassadeurs, sport, voetbal Persoonsnaam : Puskas, Ferenc Instellingsnaam : Real Madrid Fotograaf : Voets, Jan / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.03 Bestanddeelnummer : 918-1473",
+   "restrictions": []
+  },
+  {
+   "file": "File:Amsterdam tegen Real Madrid 1-4 in het Olympisch Stadion te Amsterdam, Bestanddeelnr 910-4820.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Amsterdam_tegen_Real_Madrid_1-4_in_het_Olympisch_Stadion_te_Amsterdam%2C_Bestanddeelnr_910-4820.jpg/960px-Amsterdam_tegen_Real_Madrid_1-4_in_het_Olympisch_Stadion_te_Amsterdam%2C_Bestanddeelnr_910-4820.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 617,
+   "author": "Wim van Rossem for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Amsterdam_tegen_Real_Madrid_1-4_in_het_Olympisch_Stadion_te_Amsterdam,_Bestanddeelnr_910-4820.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Amsterdam tegen Real Madrid 1-4 in het Olympisch Stadion te Amsterdam Datum : 30 juni 1959 Fotograaf : Rossem, Wim van / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.04 Bestanddeelnummer : 910-4820",
+   "restrictions": []
+  },
+  {
+   "file": "File:Budapest Sportcsarnok, Puskás Öcsi dedikál, mellette Déri János riporter. Fortepan 15577.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Budapest_Sportcsarnok%2C_Pusk%C3%A1s_%C3%96csi_dedik%C3%A1l%2C_mellette_D%C3%A9ri_J%C3%A1nos_riporter._Fortepan_15577.jpg/960px-Budapest_Sportcsarnok%2C_Pusk%C3%A1s_%C3%96csi_dedik%C3%A1l%2C_mellette_D%C3%A9ri_J%C3%A1nos_riporter._Fortepan_15577.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 494,
+   "author": "FOTO:Fortepan — ID 15577 : Adományozó/Donor: Urbán Tamás.",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Budapest_Sportcsarnok,_Pusk%C3%A1s_%C3%96csi_dedik%C3%A1l,_mellette_D%C3%A9ri_J%C3%A1nos_riporter._Fortepan_15577.jpg",
+   "caption": "Budapest Sportcsarnok, Puskás Öcsi dedikál, mellette Déri János riporter.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Puskas (links) met Nederlandse voetballer Ger Lagendijk ( naar Vancouver vertrok, Bestanddeelnr 921-0431.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Puskas_%28links%29_met_Nederlandse_voetballer_Ger_Lagendijk_%28_naar_Vancouver_vertrok%2C_Bestanddeelnr_921-0431.jpg/960px-Puskas_%28links%29_met_Nederlandse_voetballer_Ger_Lagendijk_%28_naar_Vancouver_vertrok%2C_Bestanddeelnr_921-0431.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1212,
+   "author": "Ron Kroon for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Puskas_(links)_met_Nederlandse_voetballer_Ger_Lagendijk_(_naar_Vancouver_vertrok,_Bestanddeelnr_921-0431.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Puskas (links) met Nederlandse voetballer Ger Lagendijk ( naar Vancouver vertrokken, Lagendijk en Puskas in de taxfree-shop Datum : 2 februari 1968 Locatie : Schiphol Trefwoorden : sport, voetballers Persoonsnaam : Lagendijk, Ger, Puskas, Ferenc Fotograaf : Kroon, Ron / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 921-0431",
+   "restrictions": []
+  },
+  {
+   "file": "File:Puskas bezocht Faas Wilkes in Rotterdam, spelers bekijk Rotterdam, Bestanddeelnr 918-1526.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Puskas_bezocht_Faas_Wilkes_in_Rotterdam%2C_spelers_bekijk_Rotterdam%2C_Bestanddeelnr_918-1526.jpg/960px-Puskas_bezocht_Faas_Wilkes_in_Rotterdam%2C_spelers_bekijk_Rotterdam%2C_Bestanddeelnr_918-1526.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 800,
+   "author": "Jan Voets for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Puskas_bezocht_Faas_Wilkes_in_Rotterdam,_spelers_bekijk_Rotterdam,_Bestanddeelnr_918-1526.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Spelers Real Madrid bekijken Rotterdam, rechts vooraan Ferenc Puskas Datum : 7 september 1965 Locatie : Rotterdam, Zuid-Holland Trefwoorden : SPELERS, sport, voetbal Persoonsnaam : Puskas, Ferenc Fotograaf : Voets, Jan / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.03 Bestanddeelnummer : 918-1526",
+   "restrictions": []
+  },
+  {
+   "file": "File:PuskásFerenc Columbus57a.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Pusk%C3%A1sFerenc_Columbus57a.jpg/960px-Pusk%C3%A1sFerenc_Columbus57a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 698,
+   "author": "Csurla",
+   "licence": "CC BY-SA 2.5",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Pusk%C3%A1sFerenc_Columbus57a.jpg",
+   "caption": "Commemorative plaque of Ferenc Puskás, Budapest District XIV, Columbus Street 57/a",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q482931",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ferenc_Pusk%C3%A1s",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2581978718,
+  "enwiki": 1389266149
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:24:36+00:00",
+ "media_checked": "2026-12-17"
+}

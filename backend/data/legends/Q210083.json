@@ -1,0 +1,237 @@
+{
+ "qid": "Q210083",
+ "goat": false,
+ "name": "Enzo Francescoli",
+ "full_name": "Enzo Francescoli",
+ "nicknames": [],
+ "birth": {
+  "date": "1961-11-12",
+  "year": 1961,
+  "place": "Montevideo"
+ },
+ "death": null,
+ "citizenship": [
+  "Uruguay"
+ ],
+ "height_cm": 181,
+ "positions": [
+  "midfielder",
+  "forward"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Uruguay",
+ "nation_code": "uy",
+ "continent": "South America",
+ "career": {
+  "first": 1980,
+  "last": 1997,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q872702",
+   "name": "Montevideo Wanderers Fútbol Club",
+   "start": 1980,
+   "end": 1982,
+   "apps": 74,
+   "goals": 20,
+   "first_team": true
+  },
+  {
+   "qid": "Q15799",
+   "name": "Club Atlético River Plate",
+   "start": 1983,
+   "end": 1986,
+   "apps": 113,
+   "goals": 68,
+   "first_team": true
+  },
+  {
+   "qid": "Q982889",
+   "name": "Racing Club de France Football",
+   "start": 1986,
+   "end": 1989,
+   "apps": 89,
+   "goals": 32,
+   "first_team": true
+  },
+  {
+   "qid": "Q132885",
+   "name": "Olympique de Marseille",
+   "start": 1989,
+   "end": 1990,
+   "apps": 28,
+   "goals": 11,
+   "first_team": true
+  },
+  {
+   "qid": "Q1900",
+   "name": "Cagliari Calcio",
+   "start": 1990,
+   "end": 1993,
+   "apps": 98,
+   "goals": 17,
+   "first_team": true
+  },
+  {
+   "qid": "Q2768",
+   "name": "Torino FC",
+   "start": 1993,
+   "end": 1994,
+   "apps": 24,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q15799",
+   "name": "Club Atlético River Plate",
+   "start": 1994,
+   "end": 1997,
+   "apps": 84,
+   "goals": 47,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q134916",
+   "name": "Uruguay",
+   "start": 1982,
+   "end": 1997,
+   "apps": 73,
+   "goals": 17,
+   "senior": true
+  },
+  {
+   "qid": "Q2442864",
+   "name": "Uruguay national under-20 football team",
+   "start": 1981,
+   "end": 1981,
+   "apps": 10,
+   "goals": 5,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Enzo_Francescoli#Honours",
+ "bio": {
+  "en": {
+   "text": "Enzo Francescoli Uriarte, nicknamed \"El Príncipe\", is a Uruguayan former footballer who played as an attacking midfielder or forward. Francescoli is regarded as one of the best playmakers of his generation and as one of Uruguay's and South America's greatest ever players. He represented his nation at two FIFA World Cups, in 1986 and 1990, also winning the Copa América in 1983, 1987 and 1995.",
+   "url": "https://en.wikipedia.org/wiki/Enzo_Francescoli",
+   "title": "Enzo Francescoli",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Enzo Francescoli 2011.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Enzo_Francescoli_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 833,
+  "author": "Christophe95",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Enzo_Francescoli_2011.jpg",
+  "caption": "Enzo Francescoli in 2011",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Francescoli vs ferro.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Francescoli_vs_ferro.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1128,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Francescoli_vs_ferro.jpg",
+   "caption": "Enzo Francescoli playing vs. Ferro C. Oeste.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Francescoli v polonia 1986.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Francescoli_v_polonia_1986.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 615,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Francescoli_v_polonia_1986.jpg",
+   "caption": "Francescoli kicking",
+   "restrictions": []
+  },
+  {
+   "file": "File:Elgrafico 3316 francescoli.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Elgrafico_3316_francescoli.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1051,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Elgrafico_3316_francescoli.jpg",
+   "caption": "Enzo Francescoli's debut in River Plate.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Francescoli river 85.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Francescoli_river_85.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1438,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Francescoli_river_85.jpg",
+   "caption": "Enzo Francescoli playing for River Plate.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Mauricio Macri participó de un partido de fútbol con Ariel Ortega y Enzo Francéscoli (9726679860).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Mauricio_Macri_particip%C3%B3_de_un_partido_de_f%C3%BAtbol_con_Ariel_Ortega_y_Enzo_Franc%C3%A9scoli_%289726679860%29.jpg/960px-Mauricio_Macri_particip%C3%B3_de_un_partido_de_f%C3%BAtbol_con_Ariel_Ortega_y_Enzo_Franc%C3%A9scoli_%289726679860%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 533,
+   "author": "Gobierno de la Ciudad de Buenos Aires from Ciudad Autónoma de Buenos Aires, Argentina",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Mauricio_Macri_particip%C3%B3_de_un_partido_de_f%C3%BAtbol_con_Ariel_Ortega_y_Enzo_Franc%C3%A9scoli_(9726679860).jpg",
+   "caption": "Buenos Aires, 07 de septiembre de 2013.- El jefe de Gobierno de la Ciudad de Buenos Aires, Mauricio Macri, participó hoy de un partido de fútbol con ex jugadores de River Plate, entre ellos Ariel Ortega y Enzo Francescoli, y destacó el valor social que tiene el deporte y la sana competencia entre los clubes. foto:Mónica Martínez/GCBA",
+   "restrictions": []
+  },
+  {
+   "file": "File:Francescoli en accion.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Francescoli_en_accion.jpg/960px-Francescoli_en_accion.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 534,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Francescoli_en_accion.jpg",
+   "caption": "Enzo Francescoli",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q210083",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Enzo_Francescoli",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582168003,
+  "enwiki": 1391538489
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:22:14+00:00",
+ "media_checked": "2026-12-17"
+}

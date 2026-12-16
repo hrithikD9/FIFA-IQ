@@ -1,0 +1,182 @@
+{
+ "qid": "Q448937",
+ "goat": false,
+ "name": "Hossam Hassan",
+ "full_name": "Hossam Hassan",
+ "nicknames": [],
+ "birth": {
+  "date": "1966-08-10",
+  "year": 1966,
+  "place": "Helwan"
+ },
+ "death": null,
+ "citizenship": [
+  "Egypt"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Egypt",
+ "nation_code": "eg",
+ "continent": "Africa",
+ "career": {
+  "first": 1984,
+  "last": 2008,
+  "present": false
+ },
+ "decades": [
+  1980,
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q223566",
+   "name": "Al Ahly SC",
+   "start": 1975,
+   "end": 1984,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q223566",
+   "name": "Al Ahly SC",
+   "start": 1985,
+   "end": 1990,
+   "apps": 78,
+   "goals": 31,
+   "first_team": true
+  },
+  {
+   "qid": "Q204888",
+   "name": "PAOK FC",
+   "start": 1990,
+   "end": 1991,
+   "apps": 19,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q335195",
+   "name": "Neuchâtel Xamax FCS",
+   "start": 1991,
+   "end": 1992,
+   "apps": 8,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q223566",
+   "name": "Al Ahly SC",
+   "start": 1992,
+   "end": 1999,
+   "apps": 153,
+   "goals": 78,
+   "first_team": true
+  },
+  {
+   "qid": "Q812720",
+   "name": "Al Ain FC",
+   "start": 2000,
+   "end": 2000,
+   "apps": 10,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q286504",
+   "name": "Zamalek SC",
+   "start": 2000,
+   "end": 2004,
+   "apps": 61,
+   "goals": 38,
+   "first_team": true
+  },
+  {
+   "qid": "Q286490",
+   "name": "Al Masry SC",
+   "start": 2004,
+   "end": 2006,
+   "apps": 47,
+   "goals": 15,
+   "first_team": true
+  },
+  {
+   "qid": "Q3049474",
+   "name": "Tersana SC",
+   "start": 2006,
+   "end": 2007,
+   "apps": 21,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q2084802",
+   "name": "Al Ittihad Alexandria Club",
+   "start": 2007,
+   "end": 2007,
+   "apps": 5,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q28089",
+   "name": "Egypt",
+   "start": 1985,
+   "end": 2006,
+   "apps": 169,
+   "goals": 69,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Hossam_Hassan#Honours",
+ "bio": {
+  "en": {
+   "text": "Hossam Hassan Hassanin Hassan is an Egyptian professional football manager and former player who played as a striker. He was most recently the manager of the Egypt national football team. Hassan is second in Egypt's all-time top scorers list with 69 goals in 177 appearances. His twin brother Ibrahim also played professional football, and they shared teams for most of their extensive careers.",
+   "url": "https://en.wikipedia.org/wiki/Hossam_Hassan",
+   "title": "Hossam Hassan",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Hossam Hassan.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Hossam_Hassan.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 366,
+  "author": "Al AHLY TV",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hossam_Hassan.png",
+  "caption": "Hossam Hassan",
+  "restrictions": []
+ },
+ "photos": [],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q448937",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hossam_Hassan",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2575847995,
+  "enwiki": 1386680231
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:29:16+00:00",
+ "media_checked": "2026-12-17"
+}

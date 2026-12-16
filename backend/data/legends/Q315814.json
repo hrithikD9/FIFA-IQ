@@ -1,0 +1,276 @@
+{
+ "qid": "Q315814",
+ "goat": false,
+ "name": "José Leandro Andrade",
+ "full_name": "José Leandro Andrade",
+ "nicknames": [],
+ "birth": {
+  "date": "1901-11-22",
+  "year": 1901,
+  "place": "Salto"
+ },
+ "death": {
+  "date": "1957-10-05",
+  "year": 1957,
+  "place": "Montevideo"
+ },
+ "citizenship": [
+  "Uruguay"
+ ],
+ "height_cm": 180,
+ "positions": [
+  "midfielder"
+ ],
+ "position_group": "Midfielder",
+ "nation": "Uruguay",
+ "nation_code": "uy",
+ "continent": "South America",
+ "career": {
+  "first": 1921,
+  "last": 1936,
+  "present": false
+ },
+ "decades": [
+  1920,
+  1930
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q16320",
+   "name": "Club Atlético Peñarol",
+   "start": 1920,
+   "end": 1920,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q1024474",
+   "name": "Miramar Misiones",
+   "start": 1921,
+   "end": 1921,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q645684",
+   "name": "C.A. Bella Vista",
+   "start": 1921,
+   "end": 1923,
+   "apps": 71,
+   "goals": 7,
+   "first_team": true
+  },
+  {
+   "qid": "Q645684",
+   "name": "C.A. Bella Vista",
+   "start": 1924,
+   "end": 1924,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q499616",
+   "name": "Club Nacional de Football",
+   "start": 1925,
+   "end": 1930,
+   "apps": 105,
+   "goals": 29,
+   "first_team": true
+  },
+  {
+   "qid": "Q16320",
+   "name": "Club Atlético Peñarol",
+   "start": 1931,
+   "end": 1932,
+   "apps": 88,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q16320",
+   "name": "Club Atlético Peñarol",
+   "start": 1932,
+   "end": 1935,
+   "apps": 88,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q872702",
+   "name": "Montevideo Wanderers Fútbol Club",
+   "start": 1933,
+   "end": 1933,
+   "apps": 17,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q324589",
+   "name": "Club Atlético Lanús",
+   "start": 1934,
+   "end": 1935,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q220621",
+   "name": "Argentinos Juniors",
+   "start": 1936,
+   "end": 1936,
+   "apps": 21,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q872702",
+   "name": "Montevideo Wanderers Fútbol Club",
+   "start": 1937,
+   "end": 1937,
+   "apps": 17,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q1022904",
+   "name": "Club Atlético Atlanta",
+   "start": null,
+   "end": null,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q134916",
+   "name": "Uruguay",
+   "start": 1923,
+   "end": 1930,
+   "apps": 34,
+   "goals": 1,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Jos%C3%A9_Leandro_Andrade#Honours",
+ "bio": {
+  "en": {
+   "text": "José Leandro Andrade Quiroz was a Uruguayan professional footballer who played as a wing-half. He was nicknamed \"the Black Marvel\". During his prime he was regarded as one of the finest players in the world, contributing to the Uruguay national team's domination of international football during the 1920s, winning two consecutive Olympic gold medals and then the inaugural FIFA World Cup he was the first black player to compete in both Olympic football and the World Cup.",
+   "url": "https://en.wikipedia.org/wiki/Jos%C3%A9_Leandro_Andrade",
+   "title": "José Leandro Andrade",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Jose Leandro Andrade 2949307144 5777c02cf1 o.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Jose_Leandro_Andrade_2949307144_5777c02cf1_o.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 471,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Jose_Leandro_Andrade_2949307144_5777c02cf1_o.jpg",
+  "caption": "Olympic Games, 1928 Amsterdam. José Leandro Andrade, football player from Uruguay, behind the bar serving a glass of Bols geneva to his teammates in a café in Amsterdam.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Uruguay v Argentina, Los Sports, 1930-08-08 (387) 05.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Uruguay_v_Argentina%2C_Los_Sports%2C_1930-08-08_%28387%29_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 536,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Uruguay_v_Argentina,_Los_Sports,_1930-08-08_(387)_05.jpg",
+   "caption": "Uruguay v Argentina. Gol anotado por Guillermo Stábile (1-2).",
+   "restrictions": []
+  },
+  {
+   "file": "File:Uruguay en el Mundial 1930, Los Sports, 1930-08-08 (387).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Uruguay_en_el_Mundial_1930%2C_Los_Sports%2C_1930-08-08_%28387%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 517,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Uruguay_en_el_Mundial_1930,_Los_Sports,_1930-08-08_(387).jpg",
+   "caption": "Selección de Uruguay en 1930. Arriba: Álvaro Gestido, José Nasazzi, Enrique Ballestrero, Ernesto Mascheroni, José Leandro Andrade y Lorenzo Fernández. Abajo: Pablo Dorado, Héctor Scarone, Héctor Castro, José Pedro Cea e Victoriano Santos Iriarte.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Uruguay en el Sudamericano 1926, Los Sports, 1926-11-05 (191) 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Uruguay_en_el_Sudamericano_1926%2C_Los_Sports%2C_1926-11-05_%28191%29_02.jpg/960px-Uruguay_en_el_Sudamericano_1926%2C_Los_Sports%2C_1926-11-05_%28191%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 552,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Uruguay_en_el_Sudamericano_1926,_Los_Sports,_1926-11-05_(191)_02.jpg",
+   "caption": "Uruguay national football line-up of 1926. Back row, l. to r.: Scarone, Fígoli (coach), Fernández, Andrade, Urdinarán, Batignani, Vanzzino; Front row, l. to r.: Nasazzi, Recoba, Borjas, Castro, Saldombide.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Uruguay1928 olympic.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Uruguay1928_olympic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 562,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Uruguay1928_olympic.jpg",
+   "caption": "The Uruguay national football team that won the Olympic tournament in 1928. Fltr (standing): Píriz, Arremón, Arispe, Gestido, Mazali, Andrade; (bended): Nassazi, Scarone, Borjas, Cea, Figueroa.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Uruguay1924 olympic.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Uruguay1924_olympic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 495,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Uruguay1924_olympic.jpg",
+   "caption": "Uruguay national football team that won its first Gold medal at the 1924 Summer Olympics. Standing: Scarone, Romano, Cea, Mazali, Andrade, Petrone, Vidal and Nasazzi. Bended: Urdinarán, Tomassina and Ghierra.",
+   "restrictions": []
+  },
+  {
+   "file": "File:JoseLeandroAndrade1926.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/JoseLeandroAndrade1926.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 985,
+   "author": "Uruguay en el Sudamericano 1926, Los Sports, 1926-11-05 (191) 02.jpg : Desconocido derivative work: Gonchibolso12 ( talk )",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:JoseLeandroAndrade1926.JPG",
+   "caption": "José Leandro Andrade en 1926, defendiendo a la Selección de Uruguay en el Sudamericano de Selecciones de aquel año.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q315814",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jos%C3%A9_Leandro_Andrade",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2569294539,
+  "enwiki": 1382620442
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:34:54+00:00",
+ "media_checked": "2026-12-17"
+}

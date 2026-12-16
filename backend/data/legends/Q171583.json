@@ -1,0 +1,291 @@
+{
+ "qid": "Q171583",
+ "goat": false,
+ "name": "Bobby Charlton",
+ "full_name": "Robert Charlton",
+ "nicknames": [],
+ "birth": {
+  "date": "1937-10-11",
+  "year": 1937,
+  "place": "Ashington"
+ },
+ "death": {
+  "date": "2023-10-21",
+  "year": 2023,
+  "place": "Macclesfield District General Hospital"
+ },
+ "citizenship": [
+  "United Kingdom"
+ ],
+ "height_cm": 173,
+ "positions": [
+  "midfielder",
+  "forward"
+ ],
+ "position_group": "Midfielder",
+ "nation": "England",
+ "nation_code": "gb-eng",
+ "continent": "Europe",
+ "career": {
+  "first": 1956,
+  "last": 1980,
+  "present": false
+ },
+ "decades": [
+  1950,
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q5378370",
+   "name": "English Schools' Football Association",
+   "start": 1953,
+   "end": 1953,
+   "apps": 4,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q18656",
+   "name": "Manchester United F.C.",
+   "start": 1953,
+   "end": 1956,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q18656",
+   "name": "Manchester United F.C.",
+   "start": 1956,
+   "end": 1973,
+   "apps": 606,
+   "goals": 199,
+   "first_team": true
+  },
+  {
+   "qid": "Q19612",
+   "name": "Preston North End F.C.",
+   "start": 1974,
+   "end": 1975,
+   "apps": 38,
+   "goals": 8,
+   "first_team": true
+  },
+  {
+   "qid": "Q394466",
+   "name": "Waterford United F.C.",
+   "start": 1976,
+   "end": 1976,
+   "apps": 3,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q316789",
+   "name": "Melbourne Victory FC",
+   "start": 1976,
+   "end": 1976,
+   "apps": 14,
+   "goals": 7,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47762",
+   "name": "England",
+   "start": 1958,
+   "end": 1970,
+   "apps": 106,
+   "goals": 49,
+   "senior": true
+  },
+  {
+   "qid": "Q1049171",
+   "name": "England national under-18 association football team",
+   "start": 1954,
+   "end": 1954,
+   "apps": 1,
+   "goals": 1,
+   "senior": false
+  },
+  {
+   "qid": "Q204238",
+   "name": "England national under-21 association football team",
+   "start": 1958,
+   "end": 1960,
+   "apps": 6,
+   "goals": 5,
+   "senior": false
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1966,
+   "source": "https://www.wikidata.org/wiki/Q171583#P166"
+  },
+  {
+   "qid": "Q12201477",
+   "name": "Commander of the Order of the British Empire",
+   "year": 1974,
+   "source": "https://www.wikidata.org/wiki/Q171583#P166"
+  },
+  {
+   "qid": "Q833163",
+   "name": "Knight Bachelor",
+   "year": 1994,
+   "source": "https://www.wikidata.org/wiki/Q171583#P166"
+  },
+  {
+   "qid": "Q2911692",
+   "name": "BBC Sports Personality of the Year Lifetime Achievement Award",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q171583#P166"
+  },
+  {
+   "qid": "Q15910413",
+   "name": "UEFA President's Award",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q171583#P166"
+  },
+  {
+   "qid": "Q123150971",
+   "name": "Walther Bensemann award",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q171583#P166"
+  },
+  {
+   "qid": "Q4971090",
+   "name": "British Sports Book Awards",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q171583#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Bobby_Charlton#Honours",
+ "bio": {
+  "en": {
+   "text": "Sir Robert Charlton was an English footballer who played as an attacking midfielder, left winger or centre-forward. Widely considered one of the greatest players of all time, he was a member of the England team that won the 1966 FIFA World Cup, the year he also won the Ballon d'Or. He finished second in the Ballon d'Or voting in 1967 and 1968. He played almost all of his club football at Manchester United, where he became renowned for his attacking instincts, passing abilities from midfield, ferocious long-range shooting from both left and right foot, fitness, and stamina. He was cautioned only twice in his career: once against Argentina in the 1966 World Cup, and once in a league match against Chelsea. With success at club and international level, he was one of eleven players to have won the FIFA World Cup, the European Cup and the Ballon d'Or. His elder brother Jack, who was also in the World Cup–winning team, was a defender for Leeds United and also for ten years was the manager of the Republic of Ireland.",
+   "url": "https://en.wikipedia.org/wiki/Bobby_Charlton",
+   "title": "Bobby Charlton",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "স্যার রবার্ট \"ববি\" চার্লটন, সিবিই একজন সাবেক ইংরেজ ফুটবল খেলোয়াড় ১৯৬৬ সালে বিশ্বকাপ জিতেছিলেন এবং ইউরোপীয় বর্ষসেরা ফুটবলার নির্বাচিত হয়েছিলেন। তিনি তার পেশাদারী ফুটবল জীবনের প্রায় সবটুকুই কাটিয়েছেন ম্যানচেস্টার ইউনাইটেড ক্লাবে এবং এখানেই তিনি আক্রমণাত্নক স্বভাবের মধ্যমাঠের খেলোয়াড় হিসেবে ও দূর-পাল্লার শটের জন্য পরিচিতি পান।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%AC%E0%A6%AC%E0%A6%BF_%E0%A6%9A%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%B2%E0%A6%9F%E0%A6%A8",
+   "title": "ববি চার্লটন",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Bobby Charlton en 1966 160.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Bobby_Charlton_en_1966_160.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 792,
+  "author": "Panini",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Bobby_Charlton_en_1966_160.jpg",
+  "caption": "Bobby Charlton en 1966 - Campioni dello Sport 1966-1967, n°160",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Manchester United v Wigan Athletic, January 2017 (06).JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Manchester_United_v_Wigan_Athletic%2C_January_2017_%2806%29.JPG/960px-Manchester_United_v_Wigan_Athletic%2C_January_2017_%2806%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Ardfern",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_v_Wigan_Athletic,_January_2017_(06).JPG",
+   "caption": "Manchester United v Wigan Athletic (4-0), FA Cup, Old Trafford, Manchester, Greater Manchester, England, 29 January 2017",
+   "restrictions": []
+  },
+  {
+   "file": "File:Manchester United v Wigan Athletic, January 2017 (05).JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Manchester_United_v_Wigan_Athletic%2C_January_2017_%2805%29.JPG/960px-Manchester_United_v_Wigan_Athletic%2C_January_2017_%2805%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Ardfern",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_v_Wigan_Athletic,_January_2017_(05).JPG",
+   "caption": "Manchester United v Wigan Athletic (4-0), FA Cup, Old Trafford, Manchester, Greater Manchester, England, 29 January 2017",
+   "restrictions": []
+  },
+  {
+   "file": "File:Manchester United v Watford, 13 May 2018 (03).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Manchester_United_v_Watford%2C_13_May_2018_%2803%29.jpg/960px-Manchester_United_v_Watford%2C_13_May_2018_%2803%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 600,
+   "author": "Ardfern",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_v_Watford,_13_May_2018_(03).jpg",
+   "caption": "Manchester United v Watford (1-0), Premier League, Old Trafford, Manchester, Greater Manchester, England, 13 May 2018. Presentation of 1967-68 European Cup Winners.",
+   "restrictions": []
+  },
+  {
+   "file": "File:England national football team, 11 April 1959.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/England_national_football_team%2C_11_April_1959.jpg/960px-England_national_football_team%2C_11_April_1959.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 621,
+   "author": "Eskil Malmberg",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:England_national_football_team,_11_April_1959.jpg",
+   "caption": "England national football team at Empire Stadium , London 11th April 1959. From left, standing: Ronnie Clayton , Billy Wright (captain), Don Howe , Eddie Hopkinson , Ron Flowers , Graham Swaw , Joe Shaw ; front row: Bryan Douglas , Peter Broadbent , Bobby Charlton , Johnny Haynes and Doug Holden .",
+   "restrictions": []
+  },
+  {
+   "file": "File:England national football team, 28 October 1959.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/England_national_football_team%2C_28_October_1959.jpg/960px-England_national_football_team%2C_28_October_1959.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 623,
+   "author": "Eskil Malmberg",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:England_national_football_team,_28_October_1959.jpg",
+   "caption": "England national football team at Empire Stadium, London 28th October 1959. From the left, standing: Bobby Charlton , Don Howe , Eddie Hopkinson , Trevor Smith , Tony Allen , Ron Flowers ; front row: John Connelly , Jimmy Greaves , Ronnie Clayton (captain), Brian Clough and Edwin Holliday .",
+   "restrictions": []
+  },
+  {
+   "file": "File:Training Nederlandse en Engelse spelers in Olympisch Stadion vlnr E P Graafland, Bestanddeelnr 917-2188.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Training_Nederlandse_en_Engelse_spelers_in_Olympisch_Stadion_vlnr_E_P_Graafland%2C_Bestanddeelnr_917-2188.jpg/960px-Training_Nederlandse_en_Engelse_spelers_in_Olympisch_Stadion_vlnr_E_P_Graafland%2C_Bestanddeelnr_917-2188.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 721,
+   "author": "Jack de Nijs for Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Training_Nederlandse_en_Engelse_spelers_in_Olympisch_Stadion_vlnr_E_P_Graafland,_Bestanddeelnr_917-2188.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Training Nederlandse en Engelse spelers in Olympisch Stadion v.l.n.r. E. P. Graafland , Bobby Charlton en rechts Klaas Nuninga Datum : 8 december 1964 Trefwoorden : SPELERS, sport, voetbal Persoonsnaam : Bobby Charlton, E. P. Graafland Instellingsnaam : Olympisch Stadion Fotograaf : Nijs, Jac. de / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.03 Bestanddeelnummer : 917-2188",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q171583",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Bobby_Charlton",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2577141197,
+  "enwiki": 1391586355
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:25:00+00:00",
+ "media_checked": "2026-12-17"
+}

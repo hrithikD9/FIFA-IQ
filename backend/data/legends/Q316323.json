@@ -1,0 +1,174 @@
+{
+ "qid": "Q316323",
+ "goat": false,
+ "name": "Dixie Dean",
+ "full_name": "Dixie Dean",
+ "nicknames": [],
+ "birth": {
+  "date": "1907-01-22",
+  "year": 1907,
+  "place": "Birkenhead"
+ },
+ "death": {
+  "date": "1980-03-01",
+  "year": 1980,
+  "place": "Liverpool"
+ },
+ "citizenship": [
+  "United Kingdom",
+  "United Kingdom of Great Britain and Ireland"
+ ],
+ "height_cm": 178,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "England",
+ "nation_code": "gb-eng",
+ "continent": "Europe",
+ "career": {
+  "first": 1923,
+  "last": 1940,
+  "present": false
+ },
+ "decades": [
+  1920,
+  1930,
+  1940
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q19637",
+   "name": "Tranmere Rovers F.C.",
+   "start": 1923,
+   "end": 1925,
+   "apps": 30,
+   "goals": 27,
+   "first_team": true
+  },
+  {
+   "qid": "Q5794",
+   "name": "Everton F.C.",
+   "start": 1925,
+   "end": 1937,
+   "apps": 399,
+   "goals": 349,
+   "first_team": true
+  },
+  {
+   "qid": "Q244874",
+   "name": "Sligo Rovers F.C.",
+   "start": 1931,
+   "end": 1939,
+   "apps": 7,
+   "goals": 10,
+   "first_team": true
+  },
+  {
+   "qid": "Q19598",
+   "name": "Notts County F.C.",
+   "start": 1938,
+   "end": 1939,
+   "apps": 9,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q18283",
+   "name": "Ashton United F.C.",
+   "start": 1940,
+   "end": 1940,
+   "apps": 2,
+   "goals": 1,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q47762",
+   "name": "England",
+   "start": 1927,
+   "end": 1932,
+   "apps": 16,
+   "goals": 18,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q1323117",
+   "name": "English Football Hall of Fame",
+   "year": null,
+   "source": "https://www.wikidata.org/wiki/Q316323#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Dixie_Dean#Honours",
+ "bio": {
+  "en": {
+   "text": "William Ralph \"Dixie\" Dean was an English footballer who played as a centre forward. Dean holds the long-standing record for the most goals scored in a single season in top-flight English football, with 60 league goals in the 1927/28 season alone. He is regarded as one of the greatest centre-forwards of all time and was inducted into the English Football Hall of Fame in 2002.",
+   "url": "https://en.wikipedia.org/wiki/Dixie_Dean",
+   "title": "Dixie Dean",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Dixie Dean (1931).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Dixie_Dean_%281931%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 853,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Dixie_Dean_(1931).jpg",
+  "caption": "William Ralph \"Dixie\" Dean Engels internationaal voetbal speler Liverpool 5 maart 1931",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:DixieDean.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/DixieDean.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1220,
+   "author": "unknown - from Liverpool",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:DixieDean.jpg",
+   "caption": "Everton striker Dixie Dean as a 16 year old in 1923",
+   "restrictions": []
+  },
+  {
+   "file": "File:Jerome & Carlisle Buildings 2019.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Jerome_%26_Carlisle_Buildings_2019.jpg/960px-Jerome_%26_Carlisle_Buildings_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 807,
+   "author": "Rodhullandemu",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jerome_%26_Carlisle_Buildings_2019.jpg",
+   "caption": "February 2019 and the buildings, with the adjacent Crown Buildings, are being converted into a hotel named after Everton FC's arguably most noted player, Dixie Dean.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q316323",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Dixie_Dean",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2582157213,
+  "enwiki": 1391790623
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:35:17+00:00",
+ "media_checked": "2026-12-17"
+}

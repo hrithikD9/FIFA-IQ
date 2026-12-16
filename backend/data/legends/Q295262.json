@@ -1,0 +1,255 @@
+{
+ "qid": "Q295262",
+ "goat": false,
+ "name": "Carlos Alberto Torres",
+ "full_name": "Carlos Alberto Torres",
+ "nicknames": [],
+ "birth": {
+  "date": "1944-07-17",
+  "year": 1944,
+  "place": "Rio de Janeiro"
+ },
+ "death": {
+  "date": "2016-10-25",
+  "year": 2016,
+  "place": "Rio de Janeiro"
+ },
+ "citizenship": [
+  "Brazil"
+ ],
+ "height_cm": 180,
+ "positions": [
+  "defender"
+ ],
+ "position_group": "Defender",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 1963,
+  "last": 1982,
+  "present": false
+ },
+ "decades": [
+  1960,
+  1970,
+  1980
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q80987",
+   "name": "Fluminense F.C.",
+   "start": 1963,
+   "end": 1966,
+   "apps": 98,
+   "goals": 9,
+   "first_team": true
+  },
+  {
+   "qid": "Q80955",
+   "name": "Santos F.C.",
+   "start": 1966,
+   "end": 1974,
+   "apps": 445,
+   "goals": 40,
+   "first_team": true
+  },
+  {
+   "qid": "Q80958",
+   "name": "Botafogo F.R.",
+   "start": 1971,
+   "end": 1971,
+   "apps": 12,
+   "goals": 0,
+   "first_team": true
+  },
+  {
+   "qid": "Q80987",
+   "name": "Fluminense F.C.",
+   "start": 1974,
+   "end": 1977,
+   "apps": 53,
+   "goals": 4,
+   "first_team": true
+  },
+  {
+   "qid": "Q17479",
+   "name": "Clube de Regatas do Flamengo",
+   "start": 1977,
+   "end": 1977,
+   "apps": 28,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q646135",
+   "name": "New York Cosmos",
+   "start": 1977,
+   "end": 1980,
+   "apps": 80,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q176383",
+   "name": "California Surf",
+   "start": 1981,
+   "end": 1981,
+   "apps": 19,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q1942096",
+   "name": "St. Louis Stars",
+   "start": 1981,
+   "end": 1981,
+   "apps": 19,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q646135",
+   "name": "New York Cosmos",
+   "start": 1982,
+   "end": 1982,
+   "apps": 20,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 1964,
+   "end": 1977,
+   "apps": 53,
+   "goals": 8,
+   "senior": true
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Carlos_Alberto_Torres#Honours",
+ "bio": {
+  "en": {
+   "text": "Carlos Alberto \"Capita\" Torres, also known as \"o Capitão do Tri\", was a Brazilian football player and manager who played as an attacking right-sided full-back or wing-back. A technically gifted defender with good ball skills and defensive capabilities, he is widely regarded as one of the greatest defenders of all time. He also stood out for his leadership, and was an excellent penalty taker. Nicknamed O Capitão, he captained the Brazil national team to victory in the 1970 World Cup, scoring the fourth goal in the final, considered one of the greatest goals in the history of the tournament.",
+   "url": "https://en.wikipedia.org/wiki/Carlos_Alberto_Torres",
+   "title": "Carlos Alberto Torres",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "কার্লোস আলবার্তো ‘কাপিতা’ তোরেস প্রথিতযশা ব্রাজিলীয় ফুটবলার। তাকে সর্বকালের অন্যতম সেরা রক্ষণভাগের খেলোয়াড়রূপে বৈশ্বিকভাবে বিবেচনা করা হয়। ১৯৭০ খ্রিষ্টাব্দের বিশ্বকাপজয়ী ব্রাজিল ফুটবল দলের অধিনায়কত্ব করেন। চূড়ান্ত খেলায় দলের চতুর্থ গোলটি করেছিলেন কার্লোস আলবার্তো তোরেস যা প্রতিযোগিতার ইতিহাসে অন্যতম সেরা গোল হিসেবে বিবেচিত হয়ে আসছে।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%B2%E0%A7%8B%E0%A6%B8_%E0%A6%86%E0%A6%B2%E0%A6%AC%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A7%8B_%E0%A6%A4%E0%A7%8B%E0%A6%B0%E0%A7%87%E0%A6%B8",
+   "title": "কার্লোস আলবার্তো তোরেস",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Carlos alberto cosmos.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Carlos_alberto_cosmos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 983,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Carlos_alberto_cosmos.jpg",
+  "caption": "Brazilian player Carlos Alberto Torres while playing for the NY Cosmos.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Pelé cosmos.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Pel%C3%A9_cosmos.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1085,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Pel%C3%A9_cosmos.JPG",
+   "caption": "Pelé's farewell in Cosmos. In his side, Carlos Alberto Torres.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Pelé (Retiro) -Cosmos- - El Gráfico 3026.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Pel%C3%A9_%28Retiro%29_-Cosmos-_-_El_Gr%C3%A1fico_3026.jpg/960px-Pel%C3%A9_%28Retiro%29_-Cosmos-_-_El_Gr%C3%A1fico_3026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1093,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Pel%C3%A9_(Retiro)_-Cosmos-_-_El_Gr%C3%A1fico_3026.jpg",
+   "caption": "Pelé crying while teammate Carlos Alberto consoles him, at the end of his speech during Pelé's farewell match.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Carlos Alberto comforts Pelé at his final game 1977.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Carlos_Alberto_comforts_Pel%C3%A9_at_his_final_game_1977.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1000,
+   "author": "Richard Drew",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Carlos_Alberto_comforts_Pel%C3%A9_at_his_final_game_1977.jpg",
+   "caption": "The great Pele covers his eyes as he cries during ceremonies on Saturday, Oct. 1, 1977 at Giants Stadium at East Rutherford, New Jersey where he played his last game. He is comforted by teammate Carlos Alberto, a former World Cup team captain.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Carlos alberto torres.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Carlos_alberto_torres.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1438,
+   "author": "Christophe95",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carlos_alberto_torres.jpg",
+   "caption": "Carlos Alberto Torres",
+   "restrictions": []
+  },
+  {
+   "file": "File:Carlos Alberto Torres.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Carlos_Alberto_Torres.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1250,
+   "author": "File:Jair, Carlos Alberto e Dario AgBr28082011.jpg : José Cruz/ABr derivative work: Yanguas ( talk )",
+   "licence": "CC BY 3.0 br",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Carlos_Alberto_Torres.jpg",
+   "caption": "Os ex-jogadores Jairzinho, Carlos Alberto e Dario participam de solenidade do Dia mundial de Luta contra as Hepatites Virais",
+   "restrictions": []
+  },
+  {
+   "file": "File:Carlos Alberto (1970).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Carlos_Alberto_%281970%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 974,
+   "author": "Panini",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Carlos_Alberto_(1970).jpg",
+   "caption": "Carlos Alberto, 'Mexico 70 - World Cup Story', Panini figurina.",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q295262",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Carlos_Alberto_Torres",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2580711420,
+  "enwiki": 1389829892
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:21:13+00:00",
+ "media_checked": "2026-12-17"
+}

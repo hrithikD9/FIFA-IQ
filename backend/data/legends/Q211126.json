@@ -1,0 +1,248 @@
+{
+ "qid": "Q211126",
+ "goat": false,
+ "name": "Paulo Wanchope",
+ "full_name": "Paulo Wanchope",
+ "nicknames": [],
+ "birth": {
+  "date": "1976-07-31",
+  "year": 1976,
+  "place": "Heredia"
+ },
+ "death": null,
+ "citizenship": [
+  "Costa Rica"
+ ],
+ "height_cm": 191,
+ "positions": [
+  "forward"
+ ],
+ "position_group": "Forward",
+ "nation": "Costa Rica",
+ "nation_code": "cr",
+ "continent": "North America",
+ "career": {
+  "first": 1993,
+  "last": 2007,
+  "present": false
+ },
+ "decades": [
+  1990,
+  2000
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q82429",
+   "name": "C.S. Herediano",
+   "start": 1993,
+   "end": 1997,
+   "apps": 14,
+   "goals": 20,
+   "first_team": true
+  },
+  {
+   "qid": "Q19470",
+   "name": "Derby County F.C.",
+   "start": 1997,
+   "end": 1999,
+   "apps": 72,
+   "goals": 23,
+   "first_team": true
+  },
+  {
+   "qid": "Q18747",
+   "name": "West Ham United F.C.",
+   "start": 1999,
+   "end": 2000,
+   "apps": 35,
+   "goals": 12,
+   "first_team": true
+  },
+  {
+   "qid": "Q50602",
+   "name": "Manchester City F.C.",
+   "start": 2000,
+   "end": 2004,
+   "apps": 64,
+   "goals": 27,
+   "first_team": true
+  },
+  {
+   "qid": "Q8857",
+   "name": "Málaga CF",
+   "start": 2004,
+   "end": 2005,
+   "apps": 25,
+   "goals": 6,
+   "first_team": true
+  },
+  {
+   "qid": "Q428211",
+   "name": "Al-Gharafa SC",
+   "start": 2005,
+   "end": 2005,
+   "apps": 6,
+   "goals": 1,
+   "first_team": true
+  },
+  {
+   "qid": "Q318307",
+   "name": "Club Atlético Rosario Central",
+   "start": 2006,
+   "end": 2006,
+   "apps": 14,
+   "goals": 5,
+   "first_team": true
+  },
+  {
+   "qid": "Q82429",
+   "name": "C.S. Herediano",
+   "start": 2006,
+   "end": 2006,
+   "apps": 10,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q308683",
+   "name": "Chicago Fire FC",
+   "start": 2007,
+   "end": 2007,
+   "apps": 12,
+   "goals": 2,
+   "first_team": true
+  },
+  {
+   "qid": "Q856619",
+   "name": "FC Tokyo",
+   "start": 2007,
+   "end": 2007,
+   "apps": 11,
+   "goals": 3,
+   "first_team": true
+  },
+  {
+   "qid": "Q82429",
+   "name": "C.S. Herediano",
+   "start": 2008,
+   "end": 2008,
+   "apps": 1,
+   "goals": 0,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q194387",
+   "name": "Costa Rica",
+   "start": 1996,
+   "end": 2008,
+   "apps": 73,
+   "goals": 45,
+   "senior": true
+  },
+  {
+   "qid": "Q922309",
+   "name": "Costa Rica national under-20 football team",
+   "start": 1995,
+   "end": 1995,
+   "apps": 3,
+   "goals": 0,
+   "senior": false
+  }
+ ],
+ "awards": [],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Paulo_Wanchope#Honours",
+ "bio": {
+  "en": {
+   "text": "Paulo César Wanchope Watson, is a Costa Rican football coach and former professional footballer who last coached Herediano.",
+   "url": "https://en.wikipedia.org/wiki/Paulo_Wanchope",
+   "title": "Paulo Wanchope",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": null
+ },
+ "portrait": {
+  "file": "File:Paulo Wanchope 2007 2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Paulo_Wanchope_2007_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 735,
+  "author": "yoppy",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Paulo_Wanchope_2007_2.jpg",
+  "caption": "Foto de Paulo César Wanchope.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Paulo Wanchope (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Paulo_Wanchope_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 943,
+   "author": "Robin Glover",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Paulo_Wanchope_(cropped).jpg",
+   "caption": "Costa Rica player Giancarlo Gonzalez, head coach Paulo Wanchope, and translator answer questions",
+   "restrictions": []
+  },
+  {
+   "file": "File:Paulo Wanchope 2007.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Paulo_Wanchope_2007.jpg/960px-Paulo_Wanchope_2007.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1201,
+   "author": "yoppy",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Paulo_Wanchope_2007.jpg",
+   "caption": "Paulo Wanchope from FC Tokyo",
+   "restrictions": []
+  },
+  {
+   "file": "File:Paulo Wanchope.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Paulo_Wanchope.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 916,
+   "author": "Psnavarro7",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Paulo_Wanchope.jpg",
+   "caption": "Paulo Wanchope pela Seleção Costariquenha.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Paulo Wanchope and Giancarlo Gonzalez.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Paulo_Wanchope_and_Giancarlo_Gonzalez.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 384,
+   "author": "Robin Glover",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Paulo_Wanchope_and_Giancarlo_Gonzalez.jpg",
+   "caption": "Costa Rica player Giancarlo Gonzalez, head coach Paulo Wanchope, and translator answer questions",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q211126",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Paulo_Wanchope",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2562466307,
+  "enwiki": 1391264831
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:31:56+00:00",
+ "media_checked": "2026-12-17"
+}

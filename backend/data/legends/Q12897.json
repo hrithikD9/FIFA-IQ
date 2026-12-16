@@ -1,0 +1,329 @@
+{
+ "qid": "Q12897",
+ "goat": false,
+ "name": "Pelé",
+ "full_name": "Edson Arantes do Nascimento",
+ "nicknames": [
+  "O Rei",
+  "Pelé",
+  "Dico",
+  "A Pérola Negra",
+  "O Rei do Futebol"
+ ],
+ "birth": {
+  "date": "1940-10-23",
+  "year": 1940,
+  "place": "Três Corações"
+ },
+ "death": {
+  "date": "2022-12-29",
+  "year": 2022,
+  "place": "Morumbi"
+ },
+ "citizenship": [
+  "Brazil"
+ ],
+ "height_cm": 173,
+ "positions": [
+  "forward",
+  "midfielder"
+ ],
+ "position_group": "Forward",
+ "nation": "Brazil",
+ "nation_code": "br",
+ "continent": "South America",
+ "career": {
+  "first": 1956,
+  "last": 1977,
+  "present": false
+ },
+ "decades": [
+  1950,
+  1960,
+  1970
+ ],
+ "comebacks": [],
+ "clubs": [
+  {
+   "qid": "Q2340403",
+   "name": "Bauru Atlético Clube",
+   "start": 1953,
+   "end": 1956,
+   "apps": null,
+   "goals": null,
+   "first_team": true
+  },
+  {
+   "qid": "Q80955",
+   "name": "Santos F.C.",
+   "start": 1956,
+   "end": 1974,
+   "apps": 659,
+   "goals": 643,
+   "first_team": true
+  },
+  {
+   "qid": "Q646135",
+   "name": "New York Cosmos",
+   "start": 1975,
+   "end": 1977,
+   "apps": 65,
+   "goals": 111,
+   "first_team": true
+  }
+ ],
+ "national_teams": [
+  {
+   "qid": "Q83459",
+   "name": "Brazil",
+   "start": 1957,
+   "end": 1971,
+   "apps": 92,
+   "goals": 77,
+   "senior": true
+  }
+ ],
+ "awards": [
+  {
+   "qid": "Q10855271",
+   "name": "Knight of the Legion of Honour",
+   "year": 1963,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q2628946",
+   "name": "Order of Rio Branco",
+   "year": 1967,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q3494048",
+   "name": "BBC World Sport Star of the Year",
+   "year": 1970,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q17355204",
+   "name": "World Cup Golden Ball",
+   "year": 1970,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q259724",
+   "name": "South American Footballer of the Year",
+   "year": 1973,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q15124393",
+   "name": "honorary citizen of Baltimore",
+   "year": 1973,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q18669773",
+   "name": "Officer of the Order of Ouissam Alaouite",
+   "year": 1975,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q260377",
+   "name": "FIFA Order of Merit",
+   "year": 1984,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q2125378",
+   "name": "National Order of Merit",
+   "year": 1991,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q104783495",
+   "name": "Honorary Knight Commander of the Order of the British Empire",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q3820035",
+   "name": "Marca Leyenda",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q1996160",
+   "name": "FIFA Player of the Century",
+   "year": 2000,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q42775357",
+   "name": "Laureus Lifetime Achievement Award",
+   "year": 2000,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q2911692",
+   "name": "BBC Sports Personality of the Year Lifetime Achievement Award",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q1388552",
+   "name": "FIFA Presidential Award",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q75731862",
+   "name": "Distinguished Guest of Mexico City",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q5664539",
+   "name": "Llaves de la Ciudad de Mexico",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q15279723",
+   "name": "Silver Olympic Order",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q4311712",
+   "name": "FWA Tribute Award",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  },
+  {
+   "qid": "Q101116082",
+   "name": "Ballon d'Or Dream Team",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q12897#P166"
+  }
+ ],
+ "honours": [],
+ "honours_url": "https://en.wikipedia.org/wiki/Pel%C3%A9#Honours",
+ "bio": {
+  "en": {
+   "text": "Edson Arantes do Nascimento, better known by his nickname Pelé, was a Brazilian professional footballer who played as a forward. Widely regarded as one of the greatest players in history, he was among the most successful and popular sports figures of the 20th century. His 1,279 goals in 1,363 games, which includes exhibition games, is recognised as a Guinness World Record. In 1999, he was named Athlete of the Century by the International Olympic Committee and was included in the Time list of the 100 most important people of the 20th century. In 2000, Pelé was voted World Player of the Century by the International Federation of Football History & Statistics (IFFHS) and was one of the two joint winners of the FIFA Player of the Century, alongside Diego Maradona.",
+   "url": "https://en.wikipedia.org/wiki/Pel%C3%A9",
+   "title": "Pelé",
+   "licence": "CC BY-SA 4.0"
+  },
+  "bn": {
+   "text": "এদসোঁ আরাঁচ দু নাসিমেঁতু, যিনি পেলে নামে অধিক পরিচিত, একজন ব্রাজিলীয় পেশাদার ফুটবলার ছিলেন। পেলে আক্রমণভাগের খেলোয়াড় হিসেবে খেলতেন। তিনি সর্বকালের সর্বশ্রেষ্ঠ ফুটবলারদের একজন হিসেবে বিবেচিত ছিলেন। ভক্তরা তাকে ফুটবলের সম্রাট বলে থাকে। ব্রাজিলের হয়ে তিনি ১৯৫৮, ১৯৬২, ১৯৬৬ ও ১৯৭০ সালের বিশ্বকাপ ফুটবল প্রতিযোগিতায় অংশ নেন। তিনি ব্রাজিলের জাতীয় দলের সর্বকালের দ্বিতীয় সর্বোচ্চ গোলদাতা ও তিনবার বিশ্বকাপজয়ী। একমাত্র তিনি এবং ব্রাজিলেরই ফুটবলার কাফু তিনবার বিশ্বকাপ জিতেছেন। এছাড়া আর কেউ তিনবার বিশ্বকাপ জিততে পারেননি। ১৩৬৩টি খেলায় তার ১২৭৯টি গোল করেছেন, যার মধ্যে বন্ধুত্বপূর্ণ ম্যাচও রয়েছে। এটি একটি গিনেস ওয়ার্ল্ড রেকর্ড হিসাবে স্বীকৃত। এ যাবৎকালের বিশ্বের সর্বোচ্চ গোলদাতাও পেলে।",
+   "url": "https://bn.wikipedia.org/wiki/%E0%A6%AA%E0%A7%87%E0%A6%B2%E0%A7%87",
+   "title": "পেলে",
+   "licence": "CC BY-SA 4.0"
+  }
+ },
+ "portrait": {
+  "file": "File:Pele con brasil (cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Pele_con_brasil_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "width": 640,
+  "height": 868,
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Pele_con_brasil_(cropped).jpg",
+  "caption": "Pelé with Brazil.",
+  "restrictions": []
+ },
+ "photos": [
+  {
+   "file": "File:Pele cosmos vs tornado.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Pele_cosmos_vs_tornado.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1610,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Pele_cosmos_vs_tornado.jpg",
+   "caption": "Pelé giving indications to his teammates vs Dallas Tornado",
+   "restrictions": []
+  },
+  {
+   "file": "File:Pele free kick vs santos.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Pele_free_kick_vs_santos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 771,
+   "author": "Ricardo Alfieri, Jr.",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Pele_free_kick_vs_santos.jpg",
+   "caption": "Pelé taking a free kick to score vs Santos at his farewell.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Brazil vs. Chile in Mineirão 24.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Brazil_vs._Chile_in_Mineir%C3%A3o_24.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1199,
+   "author": "Danilo Borges/ Portal da Copa",
+   "licence": "CC BY 3.0 br",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Brazil_vs._Chile_in_Mineir%C3%A3o_24.jpg",
+   "caption": "Brazil vs. Chile in Mineirão",
+   "restrictions": []
+  },
+  {
+   "file": "File:Braziliaanse voetbalelftal uit Parijs op Schiphol aangekomen Pele (kop), Bestanddeelnr 915-0967.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Braziliaanse_voetbalelftal_uit_Parijs_op_Schiphol_aangekomen_Pele_%28kop%29%2C_Bestanddeelnr_915-0967.jpg/960px-Braziliaanse_voetbalelftal_uit_Parijs_op_Schiphol_aangekomen_Pele_%28kop%29%2C_Bestanddeelnr_915-0967.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 528,
+   "author": "Hugo van Gelderen / Anefo",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Braziliaanse_voetbalelftal_uit_Parijs_op_Schiphol_aangekomen_Pele_(kop),_Bestanddeelnr_915-0967.jpg",
+   "caption": "Collectie / Archief : Fotocollectie Anefo Reportage / Serie : [ onbekend ] Beschrijving : Braziliaanse voetbalelftal uit Parijs op Schiphol aangekomen. Pele (kop) Datum : 29 april 1963 Locatie : Noord-Holland, Schiphol Trefwoorden : Voetbal, sport Fotograaf : Gelderen, Hugo van / Anefo Auteursrechthebbende : Nationaal Archief Materiaalsoort : Negatief (zwart/wit) Nummer archiefinventaris : bekijk toegang 2.24.01.05 Bestanddeelnummer : 915-0967",
+   "restrictions": []
+  },
+  {
+   "file": "File:Pelé cosmos.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Pel%C3%A9_cosmos.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 1085,
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Pel%C3%A9_cosmos.JPG",
+   "caption": "Pelé's farewell in Cosmos. In his side, Carlos Alberto Torres.",
+   "restrictions": []
+  },
+  {
+   "file": "File:Pelé watching NY Cosmos 1975.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Pel%C3%A9_watching_NY_Cosmos_1975.jpg/960px-Pel%C3%A9_watching_NY_Cosmos_1975.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 552,
+   "author": "Associated Press",
+   "licence": "Public domain",
+   "licence_url": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Pel%C3%A9_watching_NY_Cosmos_1975.jpg",
+   "caption": "Soccer King Pele waves to crowd watching the New York Cosmos playing the Vancouver whitecaps at New York’s downing stadium, Wednesday, May 28, 1975. At a news conference at the stadium Pele said he is “60 to 70 per cent sure” he will sign with the New York Cosmos and he will announce to “the people of Brazil” on Monday if he decides to end his retirement. The cosmos have offered Pele a reported $7 million three-year contract. (AP Photo/Carlos Rene Perez)",
+   "restrictions": []
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q12897",
+   "licence": "CC0"
+  },
+  {
+   "label": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Pel%C3%A9",
+   "licence": "CC BY-SA 4.0"
+  }
+ ],
+ "revisions": {
+  "wikidata": 2578723686,
+  "enwiki": 1390681769
+ },
+ "import_version": 2,
+ "imported_at": "2026-12-16T20:20:10+00:00",
+ "media_checked": "2026-12-17"
+}
