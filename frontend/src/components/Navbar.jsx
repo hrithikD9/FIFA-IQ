@@ -4,6 +4,7 @@ import { ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, UserRound, X }
 import { useAuth } from '../context/useAuth'
 import { PlayerAvatar } from './football/ui'
 import ThemeToggle from './shell/ThemeToggle'
+import InstallApp from './pwa/InstallApp'
 
 const linkClass = ({ isActive }) =>
     `inline-flex min-h-10 items-center rounded-lg px-3 text-[15px] font-medium transition-colors ${
@@ -158,6 +159,9 @@ const Navbar = () => {
                             </NavLink>
                         </li>
                     ))}
+                    <li className="mt-2 empty:hidden">
+                        <InstallApp />
+                    </li>
                 </ul>
             )}
         </header>

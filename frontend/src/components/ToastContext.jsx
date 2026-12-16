@@ -2,8 +2,9 @@ import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { ToastContext } from './toast-context'
 
 // Minimal, dependency-free toast system. Provides a `useToast()` hook exposing
-// `push({ type, title, message })` and convenience wrappers. Toasts auto-dismiss
-// after a timeout and render in a fixed host at the bottom-right of the screen.
+// `push({ type, title, message, duration, action })` and convenience wrappers. Toasts
+// auto-dismiss after a timeout (`duration: 0` keeps one open) and render in a fixed host
+// at the bottom-right of the screen. `action` ({ label, onClick }) adds a button.
 
 const TOAST_DURATION_MS = 4200
 
@@ -40,11 +41,11 @@ export const ToastProvider = ({ children }) => {
     }, [])
 
     const push = useCallback(
-        ({ type = 'info', title, message, duration = TOAST_DURATION_MS }) => {
+        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action }) => {
             idRef.current += 1
             const id = idRef.current
 
-            setToasts((prev) => [...prev, { id, type, title, message }])
+            setToasts((prev) => [...prev, { id, type, title, message, action }])
 
             if (duration > 0) {
                 window.setTimeout(() => dismiss(id), duration)
@@ -96,6 +97,18 @@ export const ToastProvider = ({ children }) => {
                                     )}
                                     {toast.message && (
                                         <p className="mt-0.5 text-sm leading-5 text-fi-text dark:text-[#C2C6D6]">{toast.message}</p>
+                                    )}
+                                    {toast.action && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                dismiss(toast.id)
+                                                toast.action.onClick()
+                                            }}
+                                            className="mt-2 inline-flex min-h-9 items-center rounded-lg bg-fi-accent px-3 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
+                                        >
+                                            {toast.action.label}
+                                        </button>
                                     )}
                                 </div>
                             </div>

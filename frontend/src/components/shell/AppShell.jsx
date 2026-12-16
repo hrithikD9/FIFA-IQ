@@ -10,6 +10,7 @@ import { useDemoMode } from '../../hooks/useDemoMode'
 import { useAuth } from '../../context/useAuth'
 import { fetchLiveMatches } from '../../services/footballApi'
 import ThemeToggle from './ThemeToggle'
+import InstallApp from '../pwa/InstallApp'
 
 const NAV = [
     { to: '/', label: 'Home', end: true },
@@ -129,6 +130,8 @@ const SidebarContent = ({ liveCount, isAdmin, user, onNavigate }) => (
                 </span>
             </Link>
         )}
+
+        <InstallApp className="mt-6" />
 
         <div className="mt-6 rounded-2xl border border-fi-border bg-fi-surface p-4">
             <p className="flex items-center gap-2 text-sm font-semibold text-fi-strong">

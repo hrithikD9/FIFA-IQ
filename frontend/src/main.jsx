@@ -6,8 +6,12 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './components/ToastContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { installTruncateTitles } from './utils/truncateTitles.js'
+import { listenForInstall } from './utils/installPrompt.js'
+import OfflineBanner from './components/pwa/OfflineBanner.jsx'
+import PwaUpdates from './components/pwa/PwaUpdates.jsx'
 
 installTruncateTitles()
+listenForInstall()
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
@@ -15,7 +19,9 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <ToastProvider>
           <App />
+          <PwaUpdates />
         </ToastProvider>
+        <OfflineBanner />
       </AuthProvider>
     </ThemeProvider>
   </BrowserRouter>
