@@ -17,7 +17,7 @@ import httpx
 
 from app.services.api_cache import ApiCache, ttl_seconds
 from app.core.demo import demo_mode
-from app.services.providers import WIKIPEDIA_USER_AGENT as USER_AGENT, NotInDemoSnapshot, ProviderError
+from app.services.providers import NotInDemoSnapshot, ProviderError, wikipedia_http
 
 logger = logging.getLogger(__name__)
 
@@ -155,20 +155,20 @@ async def fetch_wikipedia(titles: list[str]) -> dict[str, dict[str, Any]]:
     if demo_mode():
         raise NotInDemoSnapshot()
     out: dict[str, dict[str, Any]] = {}
-    async with httpx.AsyncClient(timeout=20.0, headers={"User-Agent": USER_AGENT}) as client:
-        for i in range(0, len(titles), BATCH):
-            chunk = titles[i : i + BATCH]
-            params = {
-                "action": "query", "format": "json", "formatversion": "2", "redirects": "1",
-                "prop": "pageimages|extracts|info", "inprop": "url", "piprop": "thumbnail", "pithumbsize": "960",
-                "exintro": "1", "explaintext": "1", "exsentences": "2", "exlimit": "max", "titles": "|".join(chunk),
-            }  # fmt: skip
-            try:
-                resp = await client.get(WIKI_API, params=params)
-                resp.raise_for_status()
-                out.update(parse_batch(resp.json(), chunk))
-            except (httpx.HTTPError, ValueError) as exc:
-                raise ProviderError() from exc
+    client = wikipedia_http()
+    for i in range(0, len(titles), BATCH):
+        chunk = titles[i : i + BATCH]
+        params = {
+            "action": "query", "format": "json", "formatversion": "2", "redirects": "1",
+            "prop": "pageimages|extracts|info", "inprop": "url", "piprop": "thumbnail", "pithumbsize": "960",
+            "exintro": "1", "explaintext": "1", "exsentences": "2", "exlimit": "max", "titles": "|".join(chunk),
+        }  # fmt: skip
+        try:
+            resp = await client.get(WIKI_API, params=params)
+            resp.raise_for_status()
+            out.update(parse_batch(resp.json(), chunk))
+        except (httpx.HTTPError, ValueError) as exc:
+            raise ProviderError() from exc
     return out
 
 

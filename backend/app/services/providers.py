@@ -231,6 +231,26 @@ class TheSportsDbProvider(BaseProvider):
 # Every Wikipedia request identifies the app with this, as Wikipedia's policy asks.
 WIKIPEDIA_USER_AGENT = "FIFA-IQ/1.0 (https://github.com/hrithikD9/FIFA-IQ; student project)"
 
+_wikipedia_http: tuple[asyncio.AbstractEventLoop, httpx.AsyncClient] | None = None
+
+
+def wikipedia_http() -> httpx.AsyncClient:
+    """One shared client (connection pool, TLS context) for the direct Wikipedia calls
+    (player photos, history showcase), instead of a new one per call. Per event loop,
+    so scripts that run several loops still work."""
+    global _wikipedia_http
+    loop = asyncio.get_running_loop()
+    if _wikipedia_http is None or _wikipedia_http[0] is not loop or _wikipedia_http[1].is_closed:
+        _wikipedia_http = (loop, httpx.AsyncClient(timeout=20.0, headers={"User-Agent": WIKIPEDIA_USER_AGENT}))
+    return _wikipedia_http[1]
+
+
+async def close_wikipedia_http() -> None:
+    global _wikipedia_http
+    if _wikipedia_http is not None:
+        await _wikipedia_http[1].aclose()
+        _wikipedia_http = None
+
 
 class WikipediaProvider(BaseProvider):
     """English Wikipedia's action API (no key). Used by "Ask about the club"; the
