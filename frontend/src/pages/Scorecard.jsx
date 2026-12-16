@@ -79,7 +79,7 @@ const Hero = ({ match, events }) => {
                 </span>
             </div>
 
-            <div className="flex flex-col items-stretch gap-6 md:flex-row md:items-center">
+            <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-center">
                 <TeamBlock team={match.home_team} side="home" outcome={outcome('home')} />
                 <div className="flex shrink-0 flex-col items-center gap-2">
                     {hasScore ? (
