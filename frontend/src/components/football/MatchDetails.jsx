@@ -126,7 +126,7 @@ const EventText = ({ e, side }) => {
 }
 
 const Divider = ({ children }) => (
-    <li className="flex items-center gap-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted" role="separator">
+    <li className="flex items-center gap-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">
         <span className="h-px flex-1 bg-fi-border" />
         {children}
         <span className="h-px flex-1 bg-fi-border" />

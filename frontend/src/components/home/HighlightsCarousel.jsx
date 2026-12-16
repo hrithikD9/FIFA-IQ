@@ -286,34 +286,36 @@ const isKeyboardFocus = (el) => {
 
 const Controls = ({ slides, active, paused, go }) => (
     <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-1.5" role="tablist" aria-label="Choose a highlight">
-            {slides.map((s, i) => (
-                <button
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={i === active}
-                    aria-label={s.label}
-                    onClick={() => i !== active && go(i, i > active ? 'next' : 'prev')}
-                    className="group grid h-6 place-items-center px-0.5"
-                >
-                    <span
-                        className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-300 ${
-                            i === active ? 'w-8 bg-fi-strong/15' : 'w-1.5 bg-fi-strong/25 group-hover:bg-fi-strong/50'
-                        }`}
+        <div className="flex min-w-0 items-center gap-1.5">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose a highlight">
+                {slides.map((s, i) => (
+                    <button
+                        key={s.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={i === active}
+                        aria-label={s.label}
+                        onClick={() => i !== active && go(i, i > active ? 'next' : 'prev')}
+                        className="group grid h-6 place-items-center px-0.5"
                     >
-                        {i === active && (
-                            <span
-                                key={active}
-                                data-testid="slide-progress"
-                                className="fi-progress absolute inset-0 rounded-full bg-fi-accent"
-                                style={{ '--fi-slide-ms': `${SLIDE_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }}
-                                onAnimationEnd={(e) => e.target === e.currentTarget && go(active + 1, 'next')}
-                            />
-                        )}
-                    </span>
-                </button>
-            ))}
+                        <span
+                            className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-300 ${
+                                i === active ? 'w-8 bg-fi-strong/15' : 'w-1.5 bg-fi-strong/25 group-hover:bg-fi-strong/50'
+                            }`}
+                        >
+                            {i === active && (
+                                <span
+                                    key={active}
+                                    data-testid="slide-progress"
+                                    className="fi-progress absolute inset-0 rounded-full bg-fi-accent"
+                                    style={{ '--fi-slide-ms': `${SLIDE_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }}
+                                    onAnimationEnd={(e) => e.target === e.currentTarget && go(active + 1, 'next')}
+                                />
+                            )}
+                        </span>
+                    </button>
+                ))}
+            </div>
             <span className="ml-2 truncate text-xs text-fi-muted" aria-live="polite">
                 {slides[active].label}
             </span>
