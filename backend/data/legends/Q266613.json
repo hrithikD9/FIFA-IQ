@@ -195,18 +195,6 @@
  },
  "photos": [
   {
-   "file": "File:Daniele De Rossi Euro 2012 vs England.jpg",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Daniele_De_Rossi_Euro_2012_vs_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "width": 800,
-   "height": 585,
-   "author": "Илья Хохлов",
-   "licence": "CC BY-SA 3.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Daniele_De_Rossi_Euro_2012_vs_England.jpg",
-   "caption": "Daniele De Rossi at Euro 2012 match against England",
-   "restrictions": []
-  },
-  {
    "file": "File:Manchester United v Zorya Luhansk, September 2016 (31).JPG",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Manchester_United_v_Zorya_Luhansk%2C_September_2016_%2831%29.JPG/960px-Manchester_United_v_Zorya_Luhansk%2C_September_2016_%2831%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -216,6 +204,18 @@
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
    "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_v_Zorya_Luhansk,_September_2016_(31).JPG",
    "caption": "Manchester United v Zorya Luhansk (1-0), Europa League, Old Trafford, Manchester, Greater Manchester, England, September 2016",
+   "restrictions": []
+  },
+  {
+   "file": "File:Daniele De Rossi Euro 2012 vs England.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Daniele_De_Rossi_Euro_2012_vs_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 585,
+   "author": "Илья Хохлов",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Daniele_De_Rossi_Euro_2012_vs_England.jpg",
+   "caption": "Daniele De Rossi at Euro 2012 match against England",
    "restrictions": []
   },
   {
@@ -283,7 +283,7 @@
   "wikidata": 2582870787,
   "enwiki": 1391362831
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:54:58+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:19:35+00:00",
  "media_checked": "2026-12-17"
 }

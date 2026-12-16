@@ -107,12 +107,6 @@
    "source": "https://www.wikidata.org/wiki/Q180661#P166"
   },
   {
-   "qid": "Q44726364",
-   "name": "Q44726364",
-   "year": 2012,
-   "source": "https://www.wikidata.org/wiki/Q180661#P166"
-  },
-  {
    "qid": "Q3682699",
    "name": "Gold Collar for Sports Merit",
    "year": 2017,
@@ -232,7 +226,7 @@
   "wikidata": 2581975965,
   "enwiki": 1389215428
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:55:19+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:19:56+00:00",
  "media_checked": "2026-12-17"
 }

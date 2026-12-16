@@ -190,18 +190,6 @@
    "restrictions": []
   },
   {
-   "file": "File:Xavier Hernández and Omid Ebrahimi- Esteghlal vs. Sadd, 7th February 2017.jpg",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Xavier_Hern%C3%A1ndez_and_Omid_Ebrahimi-_Esteghlal_vs._Sadd%2C_7th_February_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "width": 800,
-   "height": 493,
-   "author": "Mohammad Hasanzadeh",
-   "licence": "CC BY 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by/4.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Xavier_Hern%C3%A1ndez_and_Omid_Ebrahimi-_Esteghlal_vs._Sadd,_7th_February_2017.jpg",
-   "caption": "دیدار تیم های فوتبال استقلال و السد قطر",
-   "restrictions": []
-  },
-  {
    "file": "File:Esteghlal vs. Sadd, 7th February 2017 02.jpg",
    "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Esteghlal_vs._Sadd%2C_7th_February_2017_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
    "width": 800,
@@ -210,6 +198,18 @@
    "licence": "CC BY 4.0",
    "licence_url": "https://creativecommons.org/licenses/by/4.0",
    "source": "https://commons.wikimedia.org/wiki/File:Esteghlal_vs._Sadd,_7th_February_2017_02.jpg",
+   "caption": "دیدار تیم های فوتبال استقلال و السد قطر",
+   "restrictions": []
+  },
+  {
+   "file": "File:Xavier Hernández and Omid Ebrahimi- Esteghlal vs. Sadd, 7th February 2017.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Xavier_Hern%C3%A1ndez_and_Omid_Ebrahimi-_Esteghlal_vs._Sadd%2C_7th_February_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 493,
+   "author": "Mohammad Hasanzadeh",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Xavier_Hern%C3%A1ndez_and_Omid_Ebrahimi-_Esteghlal_vs._Sadd,_7th_February_2017.jpg",
    "caption": "دیدار تیم های فوتبال استقلال و السد قطر",
    "restrictions": []
   },
@@ -266,7 +266,7 @@
   "wikidata": 2575570880,
   "enwiki": 1390427775
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:55:48+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:20:26+00:00",
  "media_checked": "2026-12-17"
 }

@@ -243,6 +243,18 @@
    "restrictions": []
   },
   {
+   "file": "File:Utiliza el Metro para acudir al nuevo estadio del Atlético de Madrid - 36944677491.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Utiliza_el_Metro_para_acudir_al_nuevo_estadio_del_Atl%C3%A9tico_de_Madrid_-_36944677491.jpg/960px-Utiliza_el_Metro_para_acudir_al_nuevo_estadio_del_Atl%C3%A9tico_de_Madrid_-_36944677491.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 485,
+   "author": "Cristina Cifuentes",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Utiliza_el_Metro_para_acudir_al_nuevo_estadio_del_Atl%C3%A9tico_de_Madrid_-_36944677491.jpg",
+   "caption": "La estación de Estadio Metropolitano está preparada para facilitar el desplazamiento a las miles de personas que asistirán el próximo día 16 al partido inaugural del nuevo feudo rojiblanco. Una estación en la que los seguidores del Atlético de Madrid se encontrarán como en su casa y podrán observar cómo la historia de Metro está ligada a la de los estadios de su equipo, admirar los diferentes escudos que ha lucido el Atlético de Madrid y disfrutar con la iluminación de los colores rojiblancos. ¡Aúpa Atleti!",
+   "restrictions": []
+  },
+  {
    "file": "File:Kit body Sagan Tosu 2019 TORRES LAST GAME(1.png",
    "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Kit_body_Sagan_Tosu_2019_TORRES_LAST_GAME%281.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
    "width": 800,
@@ -264,18 +276,6 @@
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
    "source": "https://commons.wikimedia.org/wiki/File:Arsenal_vs_Chelsea_goalmouth_Torres.jpg",
    "caption": "Fernando Torres",
-   "restrictions": []
-  },
-  {
-   "file": "File:Utiliza el Metro para acudir al nuevo estadio del Atlético de Madrid - 36944677491.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Utiliza_el_Metro_para_acudir_al_nuevo_estadio_del_Atl%C3%A9tico_de_Madrid_-_36944677491.jpg/960px-Utiliza_el_Metro_para_acudir_al_nuevo_estadio_del_Atl%C3%A9tico_de_Madrid_-_36944677491.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 485,
-   "author": "Cristina Cifuentes",
-   "licence": "CC BY 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by/2.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Utiliza_el_Metro_para_acudir_al_nuevo_estadio_del_Atl%C3%A9tico_de_Madrid_-_36944677491.jpg",
-   "caption": "La estación de Estadio Metropolitano está preparada para facilitar el desplazamiento a las miles de personas que asistirán el próximo día 16 al partido inaugural del nuevo feudo rojiblanco. Una estación en la que los seguidores del Atlético de Madrid se encontrarán como en su casa y podrán observar cómo la historia de Metro está ligada a la de los estadios de su equipo, admirar los diferentes escudos que ha lucido el Atlético de Madrid y disfrutar con la iluminación de los colores rojiblancos. ¡Aúpa Atleti!",
    "restrictions": []
   },
   {
@@ -307,7 +307,7 @@
   "wikidata": 2579614451,
   "enwiki": 1391169972
  },
- "import_version": 4,
- "imported_at": "2026-12-16T21:03:30+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:28:06+00:00",
  "media_checked": "2026-12-17"
 }

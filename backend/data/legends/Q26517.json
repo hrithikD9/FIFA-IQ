@@ -172,6 +172,12 @@
    "source": "https://www.wikidata.org/wiki/Q26517#P166"
   },
   {
+   "qid": "Q233454",
+   "name": "European Golden boot",
+   "year": 2016,
+   "source": "https://www.wikidata.org/wiki/Q26517#P166"
+  },
+  {
    "qid": "Q729513",
    "name": "Pichichi Trophy",
    "year": 2016,
@@ -298,7 +304,7 @@
   "wikidata": 2563644460,
   "enwiki": 1391388570
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:51:43+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:16:20+00:00",
  "media_checked": "2026-12-17"
 }

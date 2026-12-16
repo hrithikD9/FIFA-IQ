@@ -153,6 +153,36 @@
    "name": "Samba Gold",
    "year": 2014,
    "source": "https://www.wikidata.org/wiki/Q142794#P166"
+  },
+  {
+   "qid": "Q339772",
+   "name": "Samba Gold",
+   "year": 2015,
+   "source": "https://www.wikidata.org/wiki/Q142794#P166"
+  },
+  {
+   "qid": "Q339772",
+   "name": "Samba Gold",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q142794#P166"
+  },
+  {
+   "qid": "Q339772",
+   "name": "Samba Gold",
+   "year": 2020,
+   "source": "https://www.wikidata.org/wiki/Q142794#P166"
+  },
+  {
+   "qid": "Q339772",
+   "name": "Samba Gold",
+   "year": 2021,
+   "source": "https://www.wikidata.org/wiki/Q142794#P166"
+  },
+  {
+   "qid": "Q339772",
+   "name": "Samba Gold",
+   "year": 2022,
+   "source": "https://www.wikidata.org/wiki/Q142794#P166"
   }
  ],
  "honours": [],
@@ -283,7 +313,7 @@
   "wikidata": 2582122457,
   "enwiki": 1391353029
  },
- "import_version": 4,
- "imported_at": "2026-12-16T21:01:08+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:25:44+00:00",
  "media_checked": "2026-12-17"
 }

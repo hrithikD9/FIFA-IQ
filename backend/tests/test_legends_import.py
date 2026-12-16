@@ -150,7 +150,10 @@ ENTITY = {
                 team_claim("Qnat", 1998, 2008, 80), team_claim("Qu20", 1994, 1995, 10), team_claim("Qcat", 2000, 2004, 5)],
         "P166": [{"mainsnak": item("Qaward"), "qualifiers": {"P585": [snak(time_(2001))]}},
                  {"mainsnak": item("Qaward"), "qualifiers": {"P585": [snak(time_(2001))]}},
-                 {"mainsnak": item("Qaward"), "qualifiers": {"P585": [snak(time_(2002))]}}],
+                 {"mainsnak": item("Qaward"), "qualifiers": {"P585": [snak(time_(2002))]}},
+                 {"mainsnak": item("Qaward"), "qualifiers": {"P585": [snak(time_(2005)), snak(time_(2003))]}},  # two years, one statement
+                 {"mainsnak": item("Qshoe")},  # no year
+                 {"mainsnak": item("Qnolabel"), "qualifiers": {"P585": [snak(time_(2004))]}}],  # no name to show
     },
 }  # fmt: skip
 REFS = {
@@ -163,6 +166,8 @@ REFS = {
     "Qcat": {"labels": {"en": {"value": "Catalonia national football team"}}, "claims": {"P31": [{"mainsnak": item("Q6979593")}]}},
     "Qland": {"claims": {"P297": [{"mainsnak": snak("TL")}]}},
     "Qaward": {"labels": {"en": {"value": "Player of the Year"}}},
+    "Qshoe": {"labels": {"mul": {"value": "Golden Shoe"}}},
+    "Qnolabel": {"labels": {"fr": {"value": "Prix sans nom anglais"}}},
 }  # fmt: skip
 
 
@@ -182,7 +187,8 @@ def test_build_player_record():
     assert [(c["name"], c["first_team"]) for c in r["clubs"]] == [("Club A Reserves", False), ("Club A", True)]
     assert [(n["name"], n["senior"]) for n in r["national_teams"]] == [
         ("Testland", True), ("Testland national under-20 football team", False), ("Catalonia", False)]  # fmt: skip
-    assert [(a["name"], a["year"]) for a in r["awards"]] == [("Player of the Year", 2001), ("Player of the Year", 2002)]
+    assert [(a["name"], a["year"]) for a in r["awards"]] == [
+        ("Player of the Year", 2001), ("Player of the Year", 2002), ("Player of the Year", 2003), ("Player of the Year", 2005), ("Golden Shoe", None)]  # fmt: skip
     assert r["honours_url"] == "https://en.wikipedia.org/wiki/Test_Player#Honours"
     assert r["revisions"] == {"wikidata": 100, "enwiki": 9}
     assert r["portrait"] is None and r["photos"] == [] and r["bio"] == {"en": None, "bn": None}

@@ -226,18 +226,6 @@
    "restrictions": []
   },
   {
-   "file": "File:Philipp Lahm Training 2016-11 FC Bayern Muenchen-2.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Philipp_Lahm_Training_2016-11_FC_Bayern_Muenchen-2.jpg/960px-Philipp_Lahm_Training_2016-11_FC_Bayern_Muenchen-2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 1181,
-   "author": "Rufus46",
-   "licence": "CC BY-SA 3.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Philipp_Lahm_Training_2016-11_FC_Bayern_Muenchen-2.jpg",
-   "caption": "Philipp Lahm beim Training auf dem Gelände des FC Bayern München (November 2016)",
-   "restrictions": []
-  },
-  {
    "file": "File:Philipp Lahm Training 2017-05 FC Bayern Muenchen-3.jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Philipp_Lahm_Training_2017-05_FC_Bayern_Muenchen-3.jpg/960px-Philipp_Lahm_Training_2017-05_FC_Bayern_Muenchen-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -247,6 +235,18 @@
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
    "source": "https://commons.wikimedia.org/wiki/File:Philipp_Lahm_Training_2017-05_FC_Bayern_Muenchen-3.jpg",
    "caption": "Philipp Lahm, am 3. Mai 2017 beim Training auf dem Gelände des FC Bayern München",
+   "restrictions": []
+  },
+  {
+   "file": "File:Philipp Lahm Training 2016-11 FC Bayern Muenchen-2.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Philipp_Lahm_Training_2016-11_FC_Bayern_Muenchen-2.jpg/960px-Philipp_Lahm_Training_2016-11_FC_Bayern_Muenchen-2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1181,
+   "author": "Rufus46",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Philipp_Lahm_Training_2016-11_FC_Bayern_Muenchen-2.jpg",
+   "caption": "Philipp Lahm beim Training auf dem Gelände des FC Bayern München (November 2016)",
    "restrictions": []
   },
   {
@@ -302,7 +302,7 @@
   "wikidata": 2562675160,
   "enwiki": 1390186617
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:56:24+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:21:02+00:00",
  "media_checked": "2026-12-17"
 }

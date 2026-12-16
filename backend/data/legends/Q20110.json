@@ -149,6 +149,30 @@
    "source": "https://www.wikidata.org/wiki/Q20110#P166"
   },
   {
+   "qid": "Q13493765",
+   "name": "Italian Footballer of the Year",
+   "year": 2001,
+   "source": "https://www.wikidata.org/wiki/Q20110#P166"
+  },
+  {
+   "qid": "Q13493765",
+   "name": "Italian Footballer of the Year",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q20110#P166"
+  },
+  {
+   "qid": "Q930810",
+   "name": "Serie A Footballer of the Year",
+   "year": 2003,
+   "source": "https://www.wikidata.org/wiki/Q20110#P166"
+  },
+  {
+   "qid": "Q13493765",
+   "name": "Italian Footballer of the Year",
+   "year": 2004,
+   "source": "https://www.wikidata.org/wiki/Q20110#P166"
+  },
+  {
    "qid": "Q14539726",
    "name": "Officer of the Order of Merit of the Italian Republic",
    "year": 2006,
@@ -157,6 +181,12 @@
   {
    "qid": "Q233454",
    "name": "European Golden boot",
+   "year": 2007,
+   "source": "https://www.wikidata.org/wiki/Q20110#P166"
+  },
+  {
+   "qid": "Q13493765",
+   "name": "Italian Footballer of the Year",
    "year": 2007,
    "source": "https://www.wikidata.org/wiki/Q20110#P166"
   },
@@ -291,7 +321,7 @@
   "wikidata": 2582120794,
   "enwiki": 1391804857
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:55:33+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:20:11+00:00",
  "media_checked": "2026-12-17"
 }

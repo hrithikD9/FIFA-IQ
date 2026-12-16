@@ -212,6 +212,20 @@
    "restrictions": []
   },
   {
+   "file": "File:Chelseateam.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Chelseateam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "width": 800,
+   "height": 205,
+   "author": "Mark Freeman from Hornchurch, UK",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chelseateam.jpg",
+   "caption": "Chelsea players",
+   "restrictions": [
+    "personality"
+   ]
+  },
+  {
    "file": "File:Открытая тренировка «Динамо» перед матчем с «Шерифом». 29 сентября 2010 года. Часть II — 115646.jpg",
    "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B0%D1%8F_%D1%82%D1%80%D0%B5%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_%D0%BF%D0%B5%D1%80%D0%B5%D0%B4_%D0%BC%D0%B0%D1%82%D1%87%D0%B5%D0%BC_%D1%81_%C2%AB%D0%A8%D0%B5%D1%80%D0%B8%D1%84%D0%BE%D0%BC%C2%BB._29_%D1%81%D0%B5%D0%BD%D1%82%D1%8F%D0%B1%D1%80%D1%8F_2010_%D0%B3%D0%BE%D0%B4%D0%B0._%D0%A7%D0%B0%D1%81%D1%82%D1%8C_II_%E2%80%94_115646.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
    "width": 800,
@@ -236,6 +250,18 @@
    "restrictions": []
   },
   {
+   "file": "File:Андрій Шевченко та Матвій Бідний 02.png",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/%D0%90%D0%BD%D0%B4%D1%80%D1%96%D0%B9_%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%BE_%D1%82%D0%B0_%D0%9C%D0%B0%D1%82%D0%B2%D1%96%D0%B9_%D0%91%D1%96%D0%B4%D0%BD%D0%B8%D0%B9_02.png/960px-%D0%90%D0%BD%D0%B4%D1%80%D1%96%D0%B9_%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%BE_%D1%82%D0%B0_%D0%9C%D0%B0%D1%82%D0%B2%D1%96%D0%B9_%D0%91%D1%96%D0%B4%D0%BD%D0%B8%D0%B9_02.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 532,
+   "author": "Міністерство молоді та спорту України",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BD%D0%B4%D1%80%D1%96%D0%B9_%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%BE_%D1%82%D0%B0_%D0%9C%D0%B0%D1%82%D0%B2%D1%96%D0%B9_%D0%91%D1%96%D0%B4%D0%BD%D0%B8%D0%B9_02.png",
+   "caption": "Матвій Бідний зустрівся з президентом УАФ Андрієм Шевченком",
+   "restrictions": []
+  },
+  {
    "file": "File:Матч «Рубин» - «Динамо» 0-0. 24 ноября 2009 года — 64775.jpg",
    "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%A0%D1%83%D0%B1%D0%B8%D0%BD%C2%BB_-_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_0-0._24_%D0%BD%D0%BE%D1%8F%D0%B1%D1%80%D1%8F_2009_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_64775.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
    "width": 800,
@@ -245,30 +271,6 @@
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
    "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%A0%D1%83%D0%B1%D0%B8%D0%BD%C2%BB_-_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_0-0._24_%D0%BD%D0%BE%D1%8F%D0%B1%D1%80%D1%8F_2009_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_64775.jpg",
    "caption": "Матч «Рубин» - «Динамо» 0-0. 24 ноября 2009 года",
-   "restrictions": []
-  },
-  {
-   "file": "File:Тренировка сборной Украины на базе «Динамо». 20 мая 2016 года — 684176.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/%D0%A2%D1%80%D0%B5%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0_%D1%81%D0%B1%D0%BE%D1%80%D0%BD%D0%BE%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D1%8B_%D0%BD%D0%B0_%D0%B1%D0%B0%D0%B7%D0%B5_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB._20_%D0%BC%D0%B0%D1%8F_2016_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_684176.jpg/960px-%D0%A2%D1%80%D0%B5%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0_%D1%81%D0%B1%D0%BE%D1%80%D0%BD%D0%BE%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D1%8B_%D0%BD%D0%B0_%D0%B1%D0%B0%D0%B7%D0%B5_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB._20_%D0%BC%D0%B0%D1%8F_2016_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_684176.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 533,
-   "author": "Olga Shcherbytska",
-   "licence": "CC BY-SA 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "source": "https://commons.wikimedia.org/wiki/File:%D0%A2%D1%80%D0%B5%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0_%D1%81%D0%B1%D0%BE%D1%80%D0%BD%D0%BE%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D1%8B_%D0%BD%D0%B0_%D0%B1%D0%B0%D0%B7%D0%B5_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB._20_%D0%BC%D0%B0%D1%8F_2016_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_684176.jpg",
-   "caption": "Тренировка сборной Украины на базе «Динамо». 20 мая 2016 года",
-   "restrictions": []
-  },
-  {
-   "file": "File:Матч «Динамо» - «Карпаты» 2-0. 7 августа 2011 года — 178855.jpg",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%9A%D0%B0%D1%80%D0%BF%D0%B0%D1%82%D1%8B%C2%BB_2-0._7_%D0%B0%D0%B2%D0%B3%D1%83%D1%81%D1%82%D0%B0_2011_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_178855.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "width": 800,
-   "height": 1066,
-   "author": "Dynamomania.com",
-   "licence": "CC BY-SA 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%9A%D0%B0%D1%80%D0%BF%D0%B0%D1%82%D1%8B%C2%BB_2-0._7_%D0%B0%D0%B2%D0%B3%D1%83%D1%81%D1%82%D0%B0_2011_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_178855.jpg",
-   "caption": "Матч «Динамо» - «Карпаты» 2-0. 7 августа 2011 года",
    "restrictions": []
   }
  ],
@@ -288,7 +290,7 @@
   "wikidata": 2580504135,
   "enwiki": 1390886770
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:54:11+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:18:49+00:00",
  "media_checked": "2026-12-17"
 }

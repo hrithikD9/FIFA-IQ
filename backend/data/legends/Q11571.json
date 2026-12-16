@@ -510,18 +510,6 @@
    "restrictions": []
   },
   {
-   "file": "File:Real Madrid vs. Atlético Madrid 28 September 2013 a (cropped2).JPG",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Real_Madrid_vs._Atl%C3%A9tico_Madrid_28_September_2013_a_%28cropped2%29.JPG/960px-Real_Madrid_vs._Atl%C3%A9tico_Madrid_28_September_2013_a_%28cropped2%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 1317,
-   "author": "LauraHale",
-   "licence": "CC BY-SA 3.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Real_Madrid_vs._Atl%C3%A9tico_Madrid_28_September_2013_a_(cropped2).JPG",
-   "caption": "Picture from 28 Septemeber game between Real Madrid and Atlético Madrid.",
-   "restrictions": []
-  },
-  {
    "file": "File:Manchester United v Atlético de Madrid, 15 March 2022 (32).jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Manchester_United_v_Atl%C3%A9tico_de_Madrid%2C_15_March_2022_%2832%29.jpg/960px-Manchester_United_v_Atl%C3%A9tico_de_Madrid%2C_15_March_2022_%2832%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -543,6 +531,18 @@
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
    "source": "https://commons.wikimedia.org/wiki/File:Zambrotta_vs_Real_Madrid.jpg",
    "caption": "Gianluca Zambrotta during Real Madrid CF-AC Milan, 2010–11 UEFA Champions League",
+   "restrictions": []
+  },
+  {
+   "file": "File:Real Madrid vs. Atlético Madrid 28 September 2013 a (cropped2).JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Real_Madrid_vs._Atl%C3%A9tico_Madrid_28_September_2013_a_%28cropped2%29.JPG/960px-Real_Madrid_vs._Atl%C3%A9tico_Madrid_28_September_2013_a_%28cropped2%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 1317,
+   "author": "LauraHale",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Real_Madrid_vs._Atl%C3%A9tico_Madrid_28_September_2013_a_(cropped2).JPG",
+   "caption": "Picture from 28 Septemeber game between Real Madrid and Atlético Madrid.",
    "restrictions": []
   },
   {
@@ -586,7 +586,7 @@
   "wikidata": 2582166012,
   "enwiki": 1391933400
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:52:25+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:17:02+00:00",
  "media_checked": "2026-12-17"
 }

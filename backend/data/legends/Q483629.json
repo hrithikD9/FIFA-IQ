@@ -79,6 +79,18 @@
    "source": "https://www.wikidata.org/wiki/Q483629#P166"
   },
   {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1989,
+   "source": "https://www.wikidata.org/wiki/Q483629#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1992,
+   "source": "https://www.wikidata.org/wiki/Q483629#P166"
+  },
+  {
    "qid": "Q182529",
    "name": "FIFA World Player of the Year",
    "year": 1992,
@@ -203,7 +215,7 @@
   "wikidata": 2578400905,
   "enwiki": 1390162362
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:53:16+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:17:53+00:00",
  "media_checked": "2026-12-17"
 }

@@ -141,6 +141,18 @@
    "restrictions": []
   },
   {
+   "file": "File:Kenny Dalglish 1980s.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Kenny_Dalglish_1980s.jpg/960px-Kenny_Dalglish_1980s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "width": 800,
+   "height": 582,
+   "author": "Jim Wall from Burntwood, UK",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kenny_Dalglish_1980s.jpg",
+   "caption": "Stoke City vs Liverpool around 1983 or 1984. Looks like a booking for Kenny Dalglish.",
+   "restrictions": []
+  },
+  {
    "file": "File:Kenny Dalglish with The Open's claret jug (34828853265).jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Kenny_Dalglish_with_The_Open%27s_claret_jug_%2834828853265%29.jpg/960px-Kenny_Dalglish_with_The_Open%27s_claret_jug_%2834828853265%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "width": 800,
@@ -163,18 +175,6 @@
    "source": "https://commons.wikimedia.org/wiki/File:Kenny_Dalglish_2011.jpg",
    "caption": "Kenny Dalglish as a menager during pre-season friendly Vålerenga v. Liverpool on 1st August 2011 at Ullevål. Result: 3-3.",
    "restrictions": []
-  },
-  {
-   "file": "File:Kenny Dalglish 1980s.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Kenny_Dalglish_1980s.jpg/960px-Kenny_Dalglish_1980s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 800,
-   "height": 582,
-   "author": "Jim Wall from Burntwood, UK",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Kenny_Dalglish_1980s.jpg",
-   "caption": "Stoke City vs Liverpool around 1983 or 1984. Looks like a booking for Kenny Dalglish.",
-   "restrictions": []
   }
  ],
  "sources": [
@@ -193,7 +193,7 @@
   "wikidata": 2560196464,
   "enwiki": 1391515451
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:54:32+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:19:09+00:00",
  "media_checked": "2026-12-17"
 }

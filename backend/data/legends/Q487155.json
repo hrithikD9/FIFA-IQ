@@ -161,8 +161,32 @@
    "source": "https://www.wikidata.org/wiki/Q487155#P166"
   },
   {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1986,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1987,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 1988,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  },
+  {
    "qid": "Q233454",
    "name": "European Golden boot",
+   "year": 1990,
+   "source": "https://www.wikidata.org/wiki/Q487155#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
    "year": 1990,
    "source": "https://www.wikidata.org/wiki/Q487155#P166"
   }
@@ -282,7 +306,7 @@
   "wikidata": 2557926024,
   "enwiki": 1391779744
  },
- "import_version": 4,
- "imported_at": "2026-12-16T21:00:35+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:25:10+00:00",
  "media_checked": "2026-12-17"
 }

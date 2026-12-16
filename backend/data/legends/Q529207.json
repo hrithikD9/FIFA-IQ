@@ -164,9 +164,21 @@
    "source": "https://www.wikidata.org/wiki/Q529207#P166"
   },
   {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
    "qid": "Q729513",
    "name": "Pichichi Trophy",
    "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q554495",
+   "name": "Bravo Award",
+   "year": 1998,
    "source": "https://www.wikidata.org/wiki/Q529207#P166"
   },
   {
@@ -185,6 +197,24 @@
    "qid": "Q3494048",
    "name": "BBC World Sport Star of the Year",
    "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 2002,
+   "source": "https://www.wikidata.org/wiki/Q529207#P166"
+  },
+  {
+   "qid": "Q729513",
+   "name": "Pichichi Trophy",
+   "year": 2004,
    "source": "https://www.wikidata.org/wiki/Q529207#P166"
   },
   {
@@ -324,7 +354,7 @@
   "wikidata": 2582237730,
   "enwiki": 1389013323
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:49:46+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:14:23+00:00",
  "media_checked": "2026-12-17"
 }

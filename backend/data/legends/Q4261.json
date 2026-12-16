@@ -106,9 +106,21 @@
    "source": "https://www.wikidata.org/wiki/Q4261#P166"
   },
   {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1984,
+   "source": "https://www.wikidata.org/wiki/Q4261#P166"
+  },
+  {
    "qid": "Q1061233",
    "name": "L'Équipe Champion of Champions",
    "year": 1984,
+   "source": "https://www.wikidata.org/wiki/Q4261#P166"
+  },
+  {
+   "qid": "Q166177",
+   "name": "Ballon d'Or",
+   "year": 1985,
    "source": "https://www.wikidata.org/wiki/Q4261#P166"
   },
   {
@@ -273,7 +285,7 @@
   "wikidata": 2573844316,
   "enwiki": 1386433792
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:52:45+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:17:22+00:00",
  "media_checked": "2026-12-17"
 }

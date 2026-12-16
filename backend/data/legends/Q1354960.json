@@ -152,6 +152,12 @@
    "source": "https://www.wikidata.org/wiki/Q1354960#P166"
   },
   {
+   "qid": "Q25056684",
+   "name": "CAF Team of the Year",
+   "year": 2017,
+   "source": "https://www.wikidata.org/wiki/Q1354960#P166"
+  },
+  {
    "qid": "Q890790",
    "name": "Premier League Player of the Month",
    "year": 2017,
@@ -172,6 +178,12 @@
   {
    "qid": "Q795534",
    "name": "BBC African Footballer of the Year",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q1354960#P166"
+  },
+  {
+   "qid": "Q5575171",
+   "name": "BBC Goal of the Month",
    "year": 2018,
    "source": "https://www.wikidata.org/wiki/Q1354960#P166"
   },
@@ -208,6 +220,12 @@
   {
    "qid": "Q794775",
    "name": "Premier League Golden Boot",
+   "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q1354960#P166"
+  },
+  {
+   "qid": "Q890790",
+   "name": "Premier League Player of the Month",
    "year": 2018,
    "source": "https://www.wikidata.org/wiki/Q1354960#P166"
   },
@@ -432,7 +450,7 @@
   "wikidata": 2576838937,
   "enwiki": 1391352983
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:57:58+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:22:35+00:00",
  "media_checked": "2026-12-17"
 }

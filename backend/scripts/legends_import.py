@@ -38,7 +38,7 @@ from app.services.providers import WIKIPEDIA_USER_AGENT
 
 logger = logging.getLogger("legends_import")
 
-IMPORT_VERSION = 4  # bump when the output format or the rules change: every player is redone
+IMPORT_VERSION = 5  # bump when the output format or the rules change: every player is redone
 DATA = Path(__file__).resolve().parent.parent / "data"
 LIST_FILE, OUT_DIR = DATA / "legends.json", DATA / "legends"
 WIKIDATA, COMMONS = "https://www.wikidata.org/w/api.php", "https://commons.wikimedia.org/w/api.php"
@@ -281,6 +281,12 @@ def qualifier_year(claim: dict[str, Any], prop: str) -> int | None:
     return wd_time(q)[0] if q else None
 
 
+def qualifier_years(claim: dict[str, Any], prop: str) -> list[int]:
+    """Every year among a qualifier's values (one award statement can carry several years)."""
+    years = (wd_time(q)[0] for q in claim.get("qualifiers", {}).get(prop, []) if _value(q))
+    return sorted({y for y in years if y})
+
+
 def qualifier_amount(claim: dict[str, Any], prop: str) -> int | None:
     q = qualifier(claim, prop)
     v = _value(q) if q else None
@@ -483,9 +489,11 @@ def build_player(entry: dict[str, Any], entity: dict[str, Any], refs: dict[str, 
         if c.get("rank") == "deprecated":
             continue
         v = _value(c["mainsnak"])
-        if isinstance(v, dict) and v.get("id"):
-            award = {"qid": v["id"], "name": label(refs.get(v["id"]), v["id"]), "year": qualifier_year(c, "P585"),
-                     "source": f"https://www.wikidata.org/wiki/{qid}#P166"}  # fmt: skip
+        name = label(refs.get(v["id"])) if isinstance(v, dict) and v.get("id") else None
+        if not name:  # an award Wikidata has no English name for: nothing to show
+            continue
+        for year in qualifier_years(c, "P585") or [None]:
+            award = {"qid": v["id"], "name": name, "year": year, "source": f"https://www.wikidata.org/wiki/{qid}#P166"}
             if not any(a["qid"] == award["qid"] and a["year"] == award["year"] for a in awards):
                 awards.append(award)
     awards.sort(key=lambda a: (a["year"] or 9999, a["name"] or ""))

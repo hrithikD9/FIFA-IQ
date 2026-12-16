@@ -145,6 +145,12 @@
    "source": "https://www.wikidata.org/wiki/Q173972#P166"
   },
   {
+   "qid": "Q39692",
+   "name": "Dutch Footballer of the Year",
+   "year": 1986,
+   "source": "https://www.wikidata.org/wiki/Q173972#P166"
+  },
+  {
    "qid": "Q166177",
    "name": "Ballon d'Or",
    "year": 1987,
@@ -295,7 +301,7 @@
   "wikidata": 2576546795,
   "enwiki": 1391119939
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:53:22+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:17:58+00:00",
  "media_checked": "2026-12-17"
 }

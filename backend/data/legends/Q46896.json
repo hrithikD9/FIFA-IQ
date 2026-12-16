@@ -156,6 +156,30 @@
    "source": "https://www.wikidata.org/wiki/Q46896#P166"
   },
   {
+   "qid": "Q1630660",
+   "name": "Serie A Foreign Footballer of the Year",
+   "year": 2008,
+   "source": "https://www.wikidata.org/wiki/Q46896#P166"
+  },
+  {
+   "qid": "Q930810",
+   "name": "Serie A Footballer of the Year",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q46896#P166"
+  },
+  {
+   "qid": "Q1630660",
+   "name": "Serie A Foreign Footballer of the Year",
+   "year": 2009,
+   "source": "https://www.wikidata.org/wiki/Q46896#P166"
+  },
+  {
+   "qid": "Q930810",
+   "name": "Serie A Footballer of the Year",
+   "year": 2011,
+   "source": "https://www.wikidata.org/wiki/Q46896#P166"
+  },
+  {
    "qid": "Q83710",
    "name": "Golden Foot",
    "year": 2012,
@@ -177,6 +201,12 @@
    "qid": "Q3273052",
    "name": "MLS Newcomer of the Year Award",
    "year": 2018,
+   "source": "https://www.wikidata.org/wiki/Q46896#P166"
+  },
+  {
+   "qid": "Q786327",
+   "name": "Guldbollen",
+   "year": 2020,
    "source": "https://www.wikidata.org/wiki/Q46896#P166"
   },
   {
@@ -322,7 +352,7 @@
   "wikidata": 2576843146,
   "enwiki": 1391208296
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:56:58+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:21:36+00:00",
  "media_checked": "2026-12-17"
 }

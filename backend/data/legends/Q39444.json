@@ -185,6 +185,12 @@
    "source": "https://www.wikidata.org/wiki/Q39444#P166"
   },
   {
+   "qid": "Q182529",
+   "name": "FIFA World Player of the Year",
+   "year": 2005,
+   "source": "https://www.wikidata.org/wiki/Q39444#P166"
+  },
+  {
    "qid": "Q769839",
    "name": "Prêmio Machado de Assis",
    "year": 2011,
@@ -315,7 +321,7 @@
   "wikidata": 2572685575,
   "enwiki": 1391353169
  },
- "import_version": 4,
- "imported_at": "2026-12-16T20:49:52+00:00",
+ "import_version": 5,
+ "imported_at": "2026-12-16T21:14:29+00:00",
  "media_checked": "2026-12-17"
 }
