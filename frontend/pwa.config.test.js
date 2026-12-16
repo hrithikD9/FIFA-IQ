@@ -35,8 +35,24 @@ describe('the installable app', () => {
         expect(cachedBy('https://fonts.gstatic.com/s/inter/v1/a.woff2')).toHaveLength(1)
     })
 
-    it('never answers an API path with the cached page', () => {
-        expect(workbox.navigateFallbackDenylist.some((re) => re.test('/api/v1/me'))).toBe(true)
+    it('loads pages from the network, with the cached shell only as the offline fallback', () => {
+        const page = (path, extra = {}) =>
+            workbox.runtimeCaching.filter(({ urlPattern }) =>
+                urlPattern({ url: new URL(path, 'https://fifa-iq.vercel.app'), request: { mode: 'navigate' }, sameOrigin: true, ...extra }),
+            )
+        for (const path of ['/', '/teams/81', '/league?tab=1']) {
+            const [route] = page(path)
+            expect(route, path).toMatchObject({ handler: 'NetworkOnly', options: { precacheFallback: { fallbackURL: 'index.html' } } })
+        }
+        expect(page('/api/v1/me')).toEqual([]) // never answered with the page
+        expect(page('/', { sameOrigin: false })).toEqual([])
+        expect(page('/', { request: { mode: 'cors' } })).toEqual([])
+        expect(workbox.navigateFallback).toBeNull()
+        expect(workbox.directoryIndex).toBe('') // `/` is not matched to the precached index.html
+    })
+
+    it('lets a new version take over at once and drops the old caches', () => {
+        expect(workbox).toMatchObject({ skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true })
     })
 
     it('registers no service worker in `npm run dev` unless asked to', () => {

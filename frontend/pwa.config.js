@@ -4,11 +4,16 @@
  * straight to the network: Supabase (auth), the FIFA-IQ API (/api/v1: user data, football data,
  * AI answers) and anything sent with an Authorization header. So nothing personal is cached
  * and scores are never served stale.
+ *
+ * Pages (navigations) always come from the network while online, so a new deploy's index.html
+ * is used at once; the precached shell is only the offline fallback. A new service worker takes
+ * over as soon as it is installed and deletes the previous build's caches, so an old
+ * index.html can't keep pointing at assets that no longer exist.
  */
 const DARK_BG = '#0B0D14' // fi-bg
 
 export const pwaOptions = (env = process.env) => ({
-    registerType: 'prompt', // a new version waits until the user taps "Refresh"
+    registerType: 'autoUpdate', // a new version takes over at once; open tabs are offered "Refresh"
     injectRegister: false, // registered from src/components/pwa/PwaUpdates.jsx
     // `npm run dev` registers no service worker unless VITE_PWA_DEV=true.
     devOptions: { enabled: env.VITE_PWA_DEV === 'true', type: 'module' },
@@ -33,10 +38,22 @@ export const pwaOptions = (env = process.env) => ({
     workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
         cleanupOutdatedCaches: true,
-        // App routes open offline from the cached shell; API paths are never answered with it.
-        navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        skipWaiting: true,
+        clientsClaim: true,
+        // No cache-first shell for pages (the plugin adds one unless this is null), and `/` is not
+        // matched to the precached index.html: pages are handled by the first route below. (Only a
+        // literal /index.html URL, which the app never links to, still comes from the precache.)
+        navigateFallback: null,
+        directoryIndex: '',
         runtimeCaching: [
+            {
+                // Network only; the precached shell only when the network fails (offline).
+                // API paths are never answered with the page.
+                urlPattern: ({ request, url, sameOrigin }) =>
+                    request.mode === 'navigate' && sameOrigin && !url.pathname.startsWith('/api/'),
+                handler: 'NetworkOnly',
+                options: { precacheFallback: { fallbackURL: 'index.html' } },
+            },
             {
                 urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
                 handler: 'StaleWhileRevalidate',

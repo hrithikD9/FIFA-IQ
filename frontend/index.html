@@ -26,13 +26,93 @@
         if (bar) bar.setAttribute('content', theme === 'light' ? '#F4F6FB' : '#0B0D14');
       })();
     </script>
+    <!--
+      Never a blank page (plain ES5, runs before and without the app bundle):
+      - an /assets/ script or stylesheet that fails to load (e.g. an old index.html whose hashed
+        files were removed by a redeploy) reloads the page once; if that fails again within a
+        minute, the service worker and its caches are removed and the page reloads; after that,
+        the message in #root is shown. The app calls the same window.__fifaRecover() for a chunk
+        that fails later (src/utils/recovery.js).
+      - if the app hasn't replaced #root's message within 8 seconds, the message is shown.
+    -->
+    <script id="boot-guard">
+      (function () {
+        var KEY = 'fifa-iq-recovery', WINDOW_MS = 60000, FALLBACK_MS = 8000;
+        function step() {
+          try {
+            var v = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+            return v && Date.now() - v.at < WINDOW_MS ? v.step : 0;
+          } catch (e) { return 0; }
+        }
+        function save(n) {
+          try { sessionStorage.setItem(KEY, JSON.stringify({ step: n, at: Date.now() })); } catch (e) {}
+        }
+        function settle(p) { return p.then(null, function () {}); }
+        function clean() {
+          var jobs = [];
+          try {
+            if (navigator.serviceWorker) jobs.push(settle(navigator.serviceWorker.getRegistrations().then(function (rs) {
+              return Promise.all(rs.map(function (r) { return r.unregister(); }));
+            })));
+          } catch (e) {}
+          try {
+            if (window.caches) jobs.push(settle(caches.keys().then(function (ks) {
+              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+            })));
+          } catch (e) {}
+          return Promise.all(jobs);
+        }
+        function show() {
+          var el = document.getElementById('boot-fallback');
+          if (el) el.removeAttribute('hidden');
+        }
+        // Remove the service worker and caches, then reload (the Reload buttons).
+        window.__fifaHardReload = function () {
+          save(2);
+          return clean().then(function () { location.reload(); });
+        };
+        // An asset or chunk failed to load. True if a reload is on its way.
+        window.__fifaRecover = function () {
+          var n = step();
+          if (n === 0) { save(1); location.reload(); return true; }
+          if (n === 1) { window.__fifaHardReload(); return true; }
+          show();
+          return false;
+        };
+        window.addEventListener('error', function (e) {
+          var t = e.target, url = t && (t.src || t.href);
+          if ((t.tagName === 'SCRIPT' || t.tagName === 'LINK') && /\/assets\//.test(url || '')) window.__fifaRecover();
+        }, true);
+        setTimeout(show, FALLBACK_MS); // a no-op once the app has replaced #root's content
+      })();
+    </script>
+    <style>
+      #boot-fallback { max-width: 22rem; margin: 20vh auto 0; padding: 0 1.5rem; text-align: center; font: 15px/1.5 Inter, system-ui, sans-serif; color: #E8EAF2; }
+      #boot-fallback[hidden] { display: none; }
+      #boot-fallback h1 { margin: 0 0 .5rem; font-size: 20px; color: #FFFFFF; }
+      #boot-fallback p { margin: 0 0 1.25rem; color: #9AA1B5; }
+      #boot-fallback button { min-height: 44px; padding: 0 1.5rem; border: 0; border-radius: 999px; font: 600 15px Inter, system-ui, sans-serif; background: #A9B4FF; color: #0B0D14; cursor: pointer; }
+      html.dark, html.dark body { background: #0B0D14; }
+      html.light, html.light body { background: #F4F6FB; }
+      html.light #boot-fallback { color: #262C3F; }
+      html.light #boot-fallback h1 { color: #0E1222; }
+      html.light #boot-fallback p { color: #596178; }
+      html.light #boot-fallback button { background: #4A56D0; color: #FFFFFF; }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <link href="/src/index.css" rel="stylesheet">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Replaced by the app when it starts; shown only if it hasn't after 8 seconds. -->
+      <div id="boot-fallback" role="alert" hidden>
+        <h1>FIFA-IQ didn't load</h1>
+        <p>Check your connection, then reload. This also clears an out-of-date copy of the app.</p>
+        <button type="button" onclick="window.__fifaHardReload()">Reload</button>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

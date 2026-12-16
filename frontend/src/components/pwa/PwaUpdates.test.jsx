@@ -1,18 +1,17 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../ToastContext'
 import PwaUpdates from './PwaUpdates'
 
-const sw = vi.hoisted(() => ({ needRefresh: false, updateServiceWorker: vi.fn() }))
+const sw = vi.hoisted(() => ({ options: null }))
 vi.mock('virtual:pwa-register/react', () => ({
-    useRegisterSW: () => ({
-        needRefresh: [sw.needRefresh, vi.fn()],
-        offlineReady: [false, vi.fn()],
-        updateServiceWorker: sw.updateServiceWorker,
-    }),
+    useRegisterSW: (options) => {
+        sw.options = options
+        return { needRefresh: [false, vi.fn()], offlineReady: [false, vi.fn()], updateServiceWorker: vi.fn() }
+    },
 }))
 
 const renderUpdates = () =>
@@ -23,18 +22,21 @@ const renderUpdates = () =>
     )
 
 describe('PwaUpdates', () => {
+    afterEach(() => vi.unstubAllGlobals())
+
     it('says nothing while the app is up to date', () => {
-        sw.needRefresh = false
         renderUpdates()
         expect(screen.queryByText('New version available')).toBeNull()
     })
 
-    it('offers Refresh when a new version is deployed, and switches to it', async () => {
-        sw.needRefresh = true
+    it('offers Refresh once a new version has taken over, and reloads into it', async () => {
+        const reload = vi.fn()
+        vi.stubGlobal('location', { ...window.location, reload })
         renderUpdates()
+        act(() => sw.options.onNeedReload())
         expect(screen.getByText('New version available')).toBeTruthy()
         await userEvent.click(screen.getByRole('button', { name: 'Refresh' }))
-        expect(sw.updateServiceWorker).toHaveBeenCalledWith(true)
+        expect(reload).toHaveBeenCalled()
         expect(screen.queryByText('New version available')).toBeNull()
     })
 })
