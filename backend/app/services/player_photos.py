@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 
 from app.core.demo import demo_mode
-from app.services.providers import WIKIPEDIA_USER_AGENT as USER_AGENT, NotInDemoSnapshot, ProviderError
+from app.services.providers import NotInDemoSnapshot, ProviderError, wikipedia_http
 
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 BATCH = 50
@@ -85,20 +85,20 @@ async def fetch_pages(titles: list[str]) -> dict[str, dict[str, Any]]:
     if demo_mode():
         raise NotInDemoSnapshot()
     out: dict[str, dict[str, Any]] = {}
-    async with httpx.AsyncClient(timeout=20.0, headers={"User-Agent": USER_AGENT}) as client:
-        for i in range(0, len(titles), BATCH):
-            chunk = titles[i : i + BATCH]
-            params = {
-                "action": "query", "format": "json", "formatversion": "2", "redirects": "1",
-                "prop": "pageimages|description", "piprop": "thumbnail", "pithumbsize": str(THUMB),
-                "pilicense": "free", "pilimit": "max", "titles": "|".join(chunk),
-            }  # fmt: skip
-            try:
-                resp = await client.get(WIKI_API, params=params)
-                resp.raise_for_status()
-                out.update(parse_pages(resp.json(), chunk))
-            except (httpx.HTTPError, ValueError) as exc:
-                raise ProviderError() from exc
+    client = wikipedia_http()
+    for i in range(0, len(titles), BATCH):
+        chunk = titles[i : i + BATCH]
+        params = {
+            "action": "query", "format": "json", "formatversion": "2", "redirects": "1",
+            "prop": "pageimages|description", "piprop": "thumbnail", "pithumbsize": str(THUMB),
+            "pilicense": "free", "pilimit": "max", "titles": "|".join(chunk),
+        }  # fmt: skip
+        try:
+            resp = await client.get(WIKI_API, params=params)
+            resp.raise_for_status()
+            out.update(parse_pages(resp.json(), chunk))
+        except (httpx.HTTPError, ValueError) as exc:
+            raise ProviderError() from exc
     return out
 
 
@@ -151,11 +151,11 @@ async def wikipedia_photos(players: list[dict[str, Any]]) -> dict[str, str | Non
         # "Gavi"): a search, only when we can check the birth year.
         searchable = [p for p in unresolved if birth_year(p)][:SEARCH_LIMIT]
         if searchable and not demo_mode():
-            async with httpx.AsyncClient(timeout=20.0, headers={"User-Agent": USER_AGENT}) as client:
-                for p in searchable:
-                    try:
-                        page = await search_page(client, p)
-                    except (httpx.HTTPError, ValueError):
-                        break  # rate-limited or down: keep what we have
-                    found[p["key"]] = page_photo(page) if page else None
+            client = wikipedia_http()
+            for p in searchable:
+                try:
+                    page = await search_page(client, p)
+                except (httpx.HTTPError, ValueError):
+                    break  # rate-limited or down: keep what we have
+                found[p["key"]] = page_photo(page) if page else None
     return found

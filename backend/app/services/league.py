@@ -19,7 +19,7 @@ import logging
 import time
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
-from typing import Any, Awaitable, Callable, Iterable
+from typing import Any, AsyncIterator, Awaitable, Callable, Iterable
 
 from app.database import supabase
 from app.ml.club_elo import ClubElo, ClubMatch, likely_score
@@ -102,26 +102,35 @@ def club_elo_due(now: datetime) -> bool:
     return _club["built_at"] is None or now - _club["built_at"] >= CLUB_ELO_REFRESH
 
 
-async def club_history_matches(svc: Any, now: datetime, pause: Callable[[], Awaitable[None]] | None = None) -> list[dict[str, Any]]:
-    """Normalized matches of the last seasons and the current one, for club Elo."""
+async def _club_seasons(svc: Any, now: datetime, pause: Callable[[], Awaitable[None]] | None) -> AsyncIterator[list[dict[str, Any]]]:
+    """Normalized matches of the last seasons and the current one, one season at a time."""
     current = now.year if now.month >= 8 else now.year - 1
-    matches: list[dict[str, Any]] = []
     for code in CLUB_COMPETITIONS:
         for season in range(current - CLUB_SEASONS_BACK, current):
-            matches += await svc.season_matches(code, season)
+            yield await svc.season_matches(code, season)
             if pause:
                 await pause()
-        matches += await svc.competition_matches(code)
-    return matches
+        yield await svc.competition_matches(code, remember=False)
+
+
+async def club_history_matches(svc: Any, now: datetime, pause: Callable[[], Awaitable[None]] | None = None) -> list[dict[str, Any]]:
+    """Normalized matches of the last seasons and the current one, for club Elo."""
+    return [m async for season in _club_seasons(svc, now, pause) for m in season]
 
 
 async def refresh_club_elo(svc: Any, now: datetime, pause: Callable[[], Awaitable[None]] | None = None) -> None:
     """Rebuild club ratings from the last seasons and the current one. A provider
-    error leaves the previous ratings in place (cached seasons make the retry cheap)."""
-    matches = await club_history_matches(svc, now, pause)
-    _club["elo"] = ClubElo(club_matches(matches))
+    error leaves the previous ratings in place (cached seasons make the retry cheap).
+    Each season is reduced to Elo inputs as it arrives, so the full match lists are
+    never all held at once."""
+    inputs: list[ClubMatch] = []
+    count = 0
+    async for season in _club_seasons(svc, now, pause):
+        inputs += club_matches(season)
+        count += len(season)
+    _club["elo"] = ClubElo(inputs)
     _club["built_at"] = now
-    logger.info("League: club Elo rebuilt from %d matches", len(matches))
+    logger.info("League: club Elo rebuilt from %d matches", count)
 
 
 @lru_cache(maxsize=1)

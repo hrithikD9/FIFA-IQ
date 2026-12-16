@@ -10,9 +10,16 @@ import time
 from collections import defaultdict, deque
 
 
+SWEEP_AT = 1024  # keys kept before those with no hit inside the window are dropped
+
+
 def allow(hits: dict[str, deque[float]], key: str, limit: int, window_seconds: float) -> bool:
     """Record a request for `key` and say whether it is within `limit` per `window_seconds`."""
-    now, recent = time.monotonic(), hits[key]
+    now = time.monotonic()
+    if len(hits) >= SWEEP_AT:
+        for stale in [k for k, q in hits.items() if not q or now - q[-1] >= window_seconds]:
+            del hits[stale]
+    recent = hits[key]
     while recent and now - recent[0] >= window_seconds:
         recent.popleft()
     if len(recent) >= limit:

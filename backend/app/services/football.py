@@ -500,10 +500,10 @@ class FootballService:
         self._index_at = 0.0
         self._index_lock = asyncio.Lock()
 
-    async def _fd(self, path: str, ttl: Any, params: dict[str, Any] | None = None) -> CacheResult:
+    async def _fd(self, path: str, ttl: Any, params: dict[str, Any] | None = None, remember: bool = True) -> CacheResult:
         query = "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()) if v is not None)
         key = f"fd:{path}?{query}"
-        return await self.cache.get_or_fetch(key, self.fd.name, ttl, lambda: self.fd.get(path, params))
+        return await self.cache.get_or_fetch(key, self.fd.name, ttl, lambda: self.fd.get(path, params), remember=remember)
 
     @staticmethod
     def _tsdb_key(path: str, params: dict[str, Any]) -> str:
@@ -680,21 +680,25 @@ class FootballService:
         ]
         return sorted(players, key=lambda p: (order.get(p["position_group"], 4), p["name"]))
 
-    async def competition_matches(self, code: str) -> list[dict[str, Any]]:
-        """All matches of a competition's current season, oldest first."""
+    async def competition_matches(self, code: str, remember: bool = True) -> list[dict[str, Any]]:
+        """All matches of a competition's current season, oldest first. `remember=False`:
+        not kept in this process's memory (club Elo reads each season once a day)."""
 
         def ttl(payload: dict[str, Any]) -> int:
             done = all(m.get("status") in ("FINISHED", "AWARDED") for m in payload.get("matches") or [])
             return ttl_seconds(hours=24) if done else ttl_seconds(minutes=10)
 
-        res = await self._fd(f"competitions/{code}/matches", ttl)
+        res = await self._fd(f"competitions/{code}/matches", ttl, remember=remember)
         matches = [normalize_match(m) for m in res.payload.get("matches") or []]
         matches.sort(key=lambda m: m["utc_date"] or "")
         return matches
 
     async def season_matches(self, code: str, season: int) -> list[dict[str, Any]]:
-        """Finished matches of a past season (season = its start year), oldest first."""
-        res = await self._fd(f"competitions/{code}/matches", ttl_seconds(days=30), {"season": season, "status": "FINISHED"})
+        """Finished matches of a past season (season = its start year), oldest first. Only
+        club Elo reads these, once a day: kept in the shared cache, not in this process."""
+        res = await self._fd(
+            f"competitions/{code}/matches", ttl_seconds(days=30), {"season": season, "status": "FINISHED"}, remember=False
+        )
         matches = [normalize_match(m) for m in res.payload.get("matches") or []]
         matches.sort(key=lambda m: m["utc_date"] or "")
         return matches
@@ -877,7 +881,7 @@ class FootballService:
 
     async def player_index(self) -> list[dict[str, Any]]:
         """Club and national-team players from the cached competition team lists (rebuilt every few hours)."""
-        from app.services.player_index import CLUB_COMPETITIONS, NATIONAL_COMPETITIONS, build_index, by_team
+        from app.services.player_index import CLUB_COMPETITIONS, NATIONAL_COMPETITIONS, add_competition, by_team
 
         def fresh() -> bool:
             # A failed build (nothing loaded) is not retried for a few minutes either.
@@ -888,14 +892,19 @@ class FootballService:
         async with self._index_lock:
             if self._index_at and fresh():
                 return self._index
-            payloads: dict[str, dict[str, Any]] = {}
+            # One competition at a time: each team list (squads included) is dropped once added.
+            players: dict[int, dict[str, Any]] = {}
+            loaded = 0
             for code in (*CLUB_COMPETITIONS, *NATIONAL_COMPETITIONS):
                 try:
-                    payloads[code] = (await self._fd(f"competitions/{code}/teams", ttl_seconds(hours=24))).payload
+                    payload = (await self._fd(f"competitions/{code}/teams", ttl_seconds(hours=24), remember=False)).payload
                 except ProviderError as exc:
                     logger.info("Player index: %s unavailable (%s)", code, type(exc).__name__)
-            index = build_index(payloads)
-            complete = len(payloads) == len(CLUB_COMPETITIONS) + len(NATIONAL_COMPETITIONS)
+                    continue
+                add_competition(players, code, payload)
+                loaded += 1
+            index = list(players.values())
+            complete = loaded == len(CLUB_COMPETITIONS) + len(NATIONAL_COMPETITIONS)
             if index:
                 self._index, self._index_teams = index, by_team(index)
             # A partial index (some competitions failed) is rebuilt after a few minutes.

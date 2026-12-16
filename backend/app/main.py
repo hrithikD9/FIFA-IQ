@@ -4,16 +4,19 @@ import logging
 import os
 import sys
 from contextlib import asynccontextmanager
+from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.demo import demo_mode
+from app.core.memory import memory_log_loop, memory_mb
 from app.routers import admin, ask, follows, football, history, home, league, notifications, predictions, profile, teams
 from app.services.club_wiki import close_wiki
-from app.services.football import close_football_service, get_football_service
+from app.services.football import FootballService, close_football_service, get_football_service
 from app.services.notifier import notifier_enabled, notifier_loop
+from app.services.providers import close_wikipedia_http
 from app.services.warmup import warmup_enabled, warmup_loop
 
 load_dotenv()
@@ -57,7 +60,7 @@ async def lifespan(app: FastAPI):
             "so more workers repeat the jobs and exceed the free-tier limits."
         )
 
-    tasks = []
+    tasks = [asyncio.create_task(memory_log_loop())]
     if warmup_enabled():
         tasks.append(asyncio.create_task(warmup_loop(get_football_service())))
     if notifier_enabled():
@@ -69,6 +72,7 @@ async def lifespan(app: FastAPI):
             await task
     await close_football_service()
     await close_wiki()
+    await close_wikipedia_http()
 
 
 app = FastAPI(title="FIFA-IQ API", version="1.0.0", lifespan=lifespan)
@@ -99,6 +103,16 @@ def health() -> dict[str, str]:
     """Liveness check for the host (Render) and uptime monitors: answers at once, without
     calling the database or any external API."""
     return {"status": "ok"}
+
+
+@app.get("/health/memory", tags=["Status"])
+def health_memory(
+    _: dict[str, Any] = Depends(admin.verify_admin_user), svc: FootballService = Depends(get_football_service)
+) -> dict[str, Any]:
+    """Admin only: resident memory of this process in MB (Render restarts it at 512 MB)
+    and the API payloads held in memory (count, and MB as JSON)."""
+    cache = svc.cache
+    return {**memory_mb(), "cache_entries": cache.memory_entries(), "cache_mb": round(cache.memory_bytes() / 2**20, 1)}
 
 
 @app.get("/", tags=["Legacy (deprecated)"], deprecated=True)

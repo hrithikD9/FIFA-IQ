@@ -21,6 +21,7 @@ from typing import Any, Awaitable, Callable
 from starlette.concurrency import run_in_threadpool
 
 from app.core.demo import demo_mode
+from app.core.memory import release
 from app.services import jobs
 from app.services.football import FEATURED_TEAM_ID, FootballService
 from app.services.highlights import home_highlights
@@ -100,6 +101,7 @@ async def warmup_loop(svc: FootballService) -> None:
             logger.warning("Football cache warm-up crashed: %s", exc)
             state, detail = "failed", f"Run crashed ({type(exc).__name__})"
         logger.info("Football cache warm-up finished: %s", detail)
+        release()
         await run_in_threadpool(jobs.record, jobs.WARMUP, state, detail)
         await asyncio.sleep(interval)
 

@@ -546,9 +546,21 @@ def test_wikipedia_requests_are_logged_and_identify_the_app():
 
 
 def test_every_wikipedia_caller_uses_the_shared_user_agent():
+    import inspect
+
     from app.services import history_showcase, player_photos, providers
 
-    assert history_showcase.USER_AGENT == player_photos.USER_AGENT == providers.WIKIPEDIA_USER_AGENT
+    # Photos and the showcase fetch through the shared client, which carries the agent.
+    for fn in (history_showcase.fetch_wikipedia, player_photos.fetch_pages, player_photos.wikipedia_photos):
+        assert "wikipedia_http()" in inspect.getsource(fn) and "AsyncClient" not in inspect.getsource(fn)
+
+    async def agent():
+        try:
+            return providers.wikipedia_http().headers["User-Agent"]
+        finally:
+            await providers.close_wikipedia_http()
+
+    assert run(agent()) == providers.WIKIPEDIA_USER_AGENT
     assert WikipediaProvider.user_agent == providers.WIKIPEDIA_USER_AGENT
 
 

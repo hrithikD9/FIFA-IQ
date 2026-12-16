@@ -10,6 +10,7 @@ and round anniversaries.
 from __future__ import annotations
 
 import csv
+import sys
 from collections import defaultdict
 from datetime import date
 from functools import lru_cache
@@ -74,16 +75,17 @@ def _matches_by_day() -> dict[str, list[dict[str, Any]]]:
             and last_day.get(key) == r["date"]
             and per_day[(*key, r["date"])] == 1  # one match that day: really the final
         )
+        # Interned: teams, tournaments, cities and countries repeat across ~50k matches.
         by_day[r["date"][5:]].append(
             {
-                "date": r["date"],
-                "home": home,
-                "away": away,
+                "date": sys.intern(r["date"]),
+                "home": sys.intern(home),
+                "away": sys.intern(away),
                 "home_goals": hg,
                 "away_goals": ag,
-                "tournament": r["tournament"],
-                "city": r["city"],
-                "country": r["country"],
+                "tournament": sys.intern(r["tournament"]),
+                "city": sys.intern(r["city"]),
+                "country": sys.intern(r["country"]),
                 "neutral": neutral,
                 "kind": kind,
                 "final": is_final,

@@ -57,7 +57,7 @@ class FakeService:
     async def season_matches(self, code, season):
         return []
 
-    async def competition_matches(self, code):
+    async def competition_matches(self, code, remember=True):
         return []
 
 
