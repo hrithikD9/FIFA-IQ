@@ -37,29 +37,34 @@ def _tokens(text: str) -> list[str]:
 
 def build_index(payloads: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     """Players from competition team lists ({code: payload}), clubs before national teams."""
-    from app.services.football import _team_ref, normalize_player_ref
-
     players: dict[int, dict[str, Any]] = {}
     for code in (*CLUB_COMPETITIONS, *NATIONAL_COMPETITIONS):
-        payload = payloads.get(code)
-        if not payload:
-            continue
-        side = "national_team" if code in NATIONAL_COMPETITIONS else "club"
-        for team in payload.get("teams") or []:
-            ref = _team_ref(team)
-            for p in team.get("squad") or []:
-                if p.get("id") is None or not p.get("name"):
-                    continue
-                entry = players.get(p["id"])
-                if entry is None:
-                    key = _fold(p["name"])
-                    entry = {**normalize_player_ref(p), "club": None, "national_team": None, "_key": key, "_tokens": _tokens(key), "_top": False}
-                    players[p["id"]] = entry
-                if entry[side] is None:  # the first competition wins (leagues before the Champions League)
-                    entry[side] = ref
-                if code in TOP_LEAGUES:
-                    entry["_top"] = True
+        add_competition(players, code, payloads.get(code))
     return list(players.values())
+
+
+def add_competition(players: dict[int, dict[str, Any]], code: str, payload: dict[str, Any] | None) -> None:
+    """Add one competition's team list to `players` (id -> entry). Called in the order of
+    build_index, one payload at a time, so the payloads need not all be held at once."""
+    from app.services.football import _team_ref, normalize_player_ref
+
+    if not payload:
+        return
+    side = "national_team" if code in NATIONAL_COMPETITIONS else "club"
+    for team in payload.get("teams") or []:
+        ref = _team_ref(team)
+        for p in team.get("squad") or []:
+            if p.get("id") is None or not p.get("name"):
+                continue
+            entry = players.get(p["id"])
+            if entry is None:
+                key = _fold(p["name"])
+                entry = {**normalize_player_ref(p), "club": None, "national_team": None, "_key": key, "_tokens": _tokens(key), "_top": False}
+                players[p["id"]] = entry
+            if entry[side] is None:  # the first competition wins (leagues before the Champions League)
+                entry[side] = ref
+            if code in TOP_LEAGUES:
+                entry["_top"] = True
 
 
 def public(p: dict[str, Any]) -> dict[str, Any]:

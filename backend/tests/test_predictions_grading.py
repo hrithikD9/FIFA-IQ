@@ -123,7 +123,7 @@ class FakeFootball:
     def __init__(self, matches):
         self.matches = matches
 
-    async def competition_matches(self, code):
+    async def competition_matches(self, code, remember=True):
         return self.matches
 
 

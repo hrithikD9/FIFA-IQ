@@ -13,11 +13,14 @@ for a few minutes, then it is tried again (see table_guard.py).
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import json
 import logging
 import time
+from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any, Awaitable, Callable, Protocol
+from typing import Any, AsyncIterator, Awaitable, Callable, Protocol
 
 from starlette.concurrency import run_in_threadpool
 
@@ -112,25 +115,48 @@ def _to_iso(ts: float) -> str:
 
 
 class ApiCache:
-    _MAX_MEMORY_ENTRIES = 1000
+    _MAX_MEMORY_ENTRIES = 1000  # least recently used entries go first (they stay in the shared store)
+    _MAX_MEMORY_BYTES = 12 * 2**20  # payload JSON size; as Python objects that is several times more
 
     def __init__(self, store: PersistentStore | None = None) -> None:
-        self._memory: dict[str, CacheEntry] = {}
+        self._memory: OrderedDict[str, CacheEntry] = OrderedDict()
+        self._sizes: dict[str, int] = {}  # key -> payload JSON size
+        self._bytes = 0
         self._store = store
-        self._locks: dict[str, asyncio.Lock] = {}
+        self._locks: dict[str, list[Any]] = {}  # key -> [lock, holders and waiters], only while in use
+
+    def memory_entries(self) -> int:
+        return len(self._memory)
+
+    def memory_bytes(self) -> int:
+        return self._bytes
 
     def clear_memory(self) -> None:
         self._memory.clear()
+        self._sizes.clear()
+        self._bytes = 0
+
+    def _recall(self, key: str) -> CacheEntry | None:
+        entry = self._memory.get(key)
+        if entry is not None:
+            self._memory.move_to_end(key)
+        return entry
 
     def _remember(self, key: str, entry: CacheEntry) -> None:
-        if len(self._memory) >= self._MAX_MEMORY_ENTRIES and key not in self._memory:
-            oldest = min(self._memory, key=lambda k: self._memory[k].fetched_at)
-            self._memory.pop(oldest, None)
+        size = len(json.dumps(entry.payload, default=str))
+        self._bytes += size - self._sizes.get(key, 0)
+        self._sizes[key] = size
         self._memory[key] = entry
+        self._memory.move_to_end(key)
+        while len(self._memory) > 1 and (
+            len(self._memory) > self._MAX_MEMORY_ENTRIES or self._bytes > self._MAX_MEMORY_BYTES
+        ):
+            old, _ = self._memory.popitem(last=False)
+            self._bytes -= self._sizes.pop(old)
 
     async def peek(self, key: str) -> CacheResult | None:
         """A fresh cached entry (memory, then the shared store), without fetching."""
-        entry = self._memory.get(key)
+        entry = self._recall(key)
         if entry is None and self._store is not None:
             entry = await run_in_threadpool(self._store.get, key)
             if entry is not None:
@@ -147,33 +173,50 @@ class ApiCache:
         if self._store is not None:
             await run_in_threadpool(self._store.set, key, provider, entry)
 
+    @contextlib.asynccontextmanager
+    async def _key_lock(self, key: str) -> AsyncIterator[None]:
+        """One in-flight fetch per key: concurrent requests wait for the first one. The lock
+        is dropped once nobody holds or waits for it, so keys don't pile up."""
+        slot = self._locks.setdefault(key, [asyncio.Lock(), 0])
+        slot[1] += 1
+        try:
+            async with slot[0]:
+                yield
+        finally:
+            slot[1] -= 1
+            if not slot[1]:
+                self._locks.pop(key, None)
+
     async def get_or_fetch(
         self,
         key: str,
         provider: str,
         ttl: TtlSpec,
         fetcher: Callable[[], Awaitable[Any]],
+        remember: bool = True,
     ) -> CacheResult:
+        """`remember=False`: a big payload read once per background job (e.g. a past season)
+        goes to the shared store only, not this process's memory, when there is a store."""
         if demo_mode():  # the snapshot only, however old; never the provider
             snapshot = await self.peek(key)
             if snapshot is None:
                 raise NotInDemoSnapshot()
             return snapshot
-        entry = self._memory.get(key)
+        remember = remember or self._store is None
+        entry = self._recall(key)
         if entry and entry.is_fresh:
             return CacheResult(entry.payload, entry.fetched_at, stale=False)
 
-        # One in-flight fetch per key: concurrent requests wait for the first one.
-        lock = self._locks.setdefault(key, asyncio.Lock())
-        async with lock:
-            entry = self._memory.get(key)
+        async with self._key_lock(key):
+            entry = self._recall(key)
             if entry and entry.is_fresh:
                 return CacheResult(entry.payload, entry.fetched_at, stale=False)
 
             if self._store is not None:
                 stored = await run_in_threadpool(self._store.get, key)
                 if stored is not None:
-                    self._remember(key, stored)
+                    if remember:
+                        self._remember(key, stored)
                     if stored.is_fresh:
                         return CacheResult(stored.payload, stored.fetched_at, stale=False)
                     entry = stored
@@ -189,7 +232,8 @@ class ApiCache:
             seconds = ttl(payload) if callable(ttl) else ttl
             now = time.time()
             fresh = CacheEntry(payload=payload, fetched_at=now, expires_at=now + seconds)
-            self._remember(key, fresh)
+            if remember:
+                self._remember(key, fresh)
             if self._store is not None:
                 await run_in_threadpool(self._store.set, key, provider, fresh)
             return CacheResult(payload, now, stale=False)

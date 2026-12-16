@@ -244,7 +244,8 @@ async def article(wiki: WikipediaProvider, cache: ApiCache, title: str) -> dict[
             raise LookupError(f"no article text for {title!r}")
         return {"title": page.get("title") or title, "revid": rev["revid"], "timestamp": rev.get("timestamp"), "text": page["extract"]}
 
-    res = await cache.get_or_fetch(f"wiki:article:{title}", wiki.name, ARTICLE_TTL, fetch)
+    # Whole articles (often 50-200 KB) stay in the database cache only, not in process memory.
+    res = await cache.get_or_fetch(f"wiki:article:{title}", wiki.name, ARTICLE_TTL, fetch, remember=False)
     return res.payload
 
 
