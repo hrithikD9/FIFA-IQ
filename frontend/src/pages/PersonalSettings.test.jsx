@@ -2,7 +2,7 @@
 import React from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../components/ToastContext'
 import { AuthContextObject } from '../context/useAuth'
@@ -54,6 +54,9 @@ let follows
 const PROFILE = { full_name: 'Leo Fan', bio: null, leaderboard_name: null, show_on_leaderboard: true, custom_avatar_url: null, avatar_url: null }
 const OWN_PHOTO = 'http://localhost:54321/storage/v1/object/public/avatars/u1/avatar.webp?v=1'
 
+// Shows the navigation state the dashboard receives (the tour reads { tour: 'replay' }).
+const DashboardProbe = () => <p>dashboard page {JSON.stringify(useLocation().state)}</p>
+
 const renderAt = (path, user = makeUser()) => {
     auth = {
         user,
@@ -71,6 +74,7 @@ const renderAt = (path, user = makeUser()) => {
                             <Route path="/profile" element={<PersonalSettings />} />
                             <Route path="/login" element={<p>login page</p>} />
                             <Route path="/" element={<p>home page</p>} />
+                            <Route path="/dashboard" element={<DashboardProbe />} />
                         </Routes>
                     </MemoryRouter>
                 </FollowsContextObject.Provider>
@@ -281,5 +285,17 @@ describe('Profile page', () => {
         await userEvent.click(screen.getByRole('button', { name: /sign out of all devices/i }))
         expect(auth.signOut).toHaveBeenCalledWith({ scope: 'global' })
         expect(await screen.findByText('login page')).toBeTruthy()
+    })
+
+    it('replays the tour: opens the dashboard and asks it to start the tour', async () => {
+        renderAt('/profile')
+        await userEvent.click(await screen.findByRole('button', { name: /replay tour/i }))
+        expect(await screen.findByText('dashboard page {"tour":"replay"}')).toBeTruthy()
+    })
+
+    it('has no Replay tour button for admins, who have no dashboard tour', async () => {
+        renderAt('/profile', makeUser({ isAdmin: true }))
+        expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy()
+        expect(screen.queryByRole('button', { name: /replay tour/i })).toBeNull()
     })
 })

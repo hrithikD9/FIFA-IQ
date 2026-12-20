@@ -61,6 +61,7 @@ const UserMenu = () => {
                 ref={button}
                 type="button"
                 onClick={() => setOpen((o) => !o)}
+                data-tour="account"
                 aria-label={`Account: ${displayName}`}
                 aria-haspopup="menu"
                 aria-expanded={open}

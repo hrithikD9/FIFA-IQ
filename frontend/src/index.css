@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "driver.js/dist/driver.css"; /* the dashboard tour; overridden at the end of this file */
 
 /*
  * Themes. Dark is the default (these @theme values); <html class="light"> switches every
@@ -303,5 +304,105 @@ body {
     .fi-deck-in,
     .fi-hero-pan {
         animation: none;
+    }
+}
+
+/* The dashboard tour (driver.js, components/tour/DashboardTour.jsx), in the app's tokens so it
+   follows light and dark. The popover fits a 360px screen with 12px to spare on each side. */
+.driver-popover.fi-tour {
+    box-sizing: border-box;
+    width: 340px;
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+    padding: 18px;
+    border: 1px solid var(--color-fi-border);
+    border-radius: 16px;
+    background-color: var(--color-fi-surface);
+    color: var(--color-fi-text);
+    font-family: var(--font-body);
+    box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.55);
+}
+.fi-tour .driver-popover-arrow {
+    display: none;
+}
+.fi-tour .driver-popover-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--color-fi-strong);
+}
+.fi-tour .driver-popover-description {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-fi-muted);
+}
+.fi-tour .driver-popover-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+.fi-tour .driver-popover-progress-text {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-fi-muted);
+}
+.fi-tour .driver-popover-navigation-btns {
+    gap: 8px;
+}
+.fi-tour .driver-popover-navigation-btns button + button {
+    margin-inline-start: 0;
+}
+.fi-tour .driver-popover-footer-btn,
+.fi-tour .fi-tour-skip {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--color-fi-border);
+    border-radius: 12px;
+    background-color: var(--color-fi-inset);
+    color: var(--color-fi-strong);
+    font-size: 14px;
+    font-weight: 600;
+    text-shadow: none;
+    cursor: pointer;
+}
+.fi-tour .fi-tour-skip {
+    border-color: transparent;
+    background-color: transparent;
+    padding: 0 6px;
+    color: var(--color-fi-link);
+}
+.fi-tour .driver-popover-footer-btn:hover {
+    border-color: color-mix(in oklab, var(--color-fi-accent) 50%, transparent);
+    background-color: var(--color-fi-inset);
+}
+.fi-tour .driver-popover-next-btn {
+    border-color: transparent;
+    background-color: var(--color-fi-accent);
+    color: var(--color-fi-on-accent);
+}
+.fi-tour .driver-popover-next-btn:hover {
+    background-color: var(--color-fi-accent-hover);
+}
+.fi-tour .driver-popover-footer .driver-popover-btn-disabled,
+.fi-tour .driver-popover-footer .driver-popover-btn-disabled[aria-disabled] {
+    opacity: 0.45;
+    background-color: var(--color-fi-inset);
+    color: var(--color-fi-strong);
+}
+.fi-tour button:focus-visible {
+    outline: 2px solid var(--color-fi-accent);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .driver-popover,
+    .driver-overlay,
+    .driver-active-element {
+        animation: none !important;
+        transition: none !important;
     }
 }

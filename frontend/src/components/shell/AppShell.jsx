@@ -21,9 +21,9 @@ const NAV = [
     { to: '/teams', label: 'Teams' },
     { to: '/players', label: 'Players' },
     { to: '/predict', label: 'Match Prediction' },
-    { to: '/league', label: 'Fan vs AI League' },
+    { to: '/league', label: 'Fan vs AI League', tour: 'nav-league' },
     { to: '/history', label: 'Football History' },
-    { to: '/legends', label: 'Legends' },
+    { to: '/legends', label: 'Legends', tour: 'nav-legends' },
 ]
 
 const LIVE_POLL_MS = 60_000
@@ -99,6 +99,7 @@ const SidebarContent = ({ liveCount, isAdmin, user, onNavigate }) => (
                     to={item.to === '/dashboard' && isAdmin ? '/admin' : item.to}
                     end={item.end}
                     onClick={onNavigate}
+                    data-tour={item.tour}
                     className={({ isActive }) =>
                         `flex min-h-11 shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-xl border px-4 text-[15px] transition-colors ${
                             isActive
@@ -269,6 +270,7 @@ const AppShell = () => {
                     <button
                         ref={menuButton}
                         type="button"
+                        data-tour="menu"
                         onClick={toggle}
                         aria-label={menuLabel}
                         title={menuLabel}

@@ -39,6 +39,7 @@ const NotificationBell = () => {
             <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
+                data-tour="notifications"
                 aria-label={label}
                 aria-expanded={open}
                 aria-haspopup="dialog"

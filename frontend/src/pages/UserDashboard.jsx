@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AlertTriangle, CalendarDays, Radio, Sparkles, Trophy, Users, X } from 'lucide-react'
 import FollowingCard from '../components/follows/FollowingCard'
+import DashboardTour from '../components/tour/DashboardTour'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import ResultRow from '../components/football/ResultRow'
 import { Card, CrestBadge, EmptyState, ErrorState, FormChips, Nation, Pill, PlayerAvatar, SectionHeader, Skeleton } from '../components/football/ui'
@@ -148,7 +149,7 @@ const FeaturedClub = ({ teamId, label }) => {
     const form = recent.map((m) => resultFor(m, teamId)).filter(Boolean)
 
     return (
-        <Card className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5" data-tour="club">
             <div className="flex items-center gap-3">
                 <CrestBadge team={team} size="lg" />
                 <div className="min-w-0">
@@ -182,20 +183,20 @@ const FeaturedClub = ({ teamId, label }) => {
                     )}
                 </>
             )}
-            <Link to={`/teams/${teamId}`} className="text-sm font-semibold text-fi-link hover:text-fi-accent-light">
+            <Link to={`/teams/${teamId}`} data-tour="club-page" className="text-sm font-semibold text-fi-link hover:text-fi-accent-light">
                 Team page →
             </Link>
         </Card>
     )
 }
 
-const MatchListCard = ({ title, subtitle, query, link, empty, finished }) => {
+const MatchListCard = ({ title, subtitle, query, link, empty, finished, tour }) => {
     const matches = (query.data?.matches ?? [])
         .filter((m) => (finished ? m.status === 'finished' : m.status === 'scheduled'))
         .sort((a, b) => (finished ? b.utc_date.localeCompare(a.utc_date) : a.utc_date.localeCompare(b.utc_date)))
         .slice(0, 6)
     return (
-        <Card className="flex min-w-0 flex-col gap-3 p-5">
+        <Card className="flex min-w-0 flex-col gap-3 p-5" data-tour={tour}>
             <SectionHeader
                 title={title}
                 subtitle={subtitle}
@@ -267,8 +268,12 @@ const UserDashboard = () => {
         }
     }, [predictions.data])
 
+    // The tour waits for the dashboard's data, and doesn't start over an error.
+    const tourReady = !deniedMessage && [predictions, upcoming, recentResults].every((q) => q.data && !q.error)
+
     return (
         <div className="flex flex-col gap-6">
+            <DashboardTour ready={tourReady} />
             {deniedMessage && (
                 <div role="alert" className="flex items-start gap-3 rounded-2xl border border-fi-loss/40 bg-fi-loss/10 px-5 py-4">
                     <AlertTriangle className="mt-0.5 size-5 shrink-0 text-fi-loss" aria-hidden="true" />
@@ -297,6 +302,7 @@ const UserDashboard = () => {
                 </div>
                 <Link
                     to="/predict"
+                    data-tour="predict"
                     className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-fi-accent px-4 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                 >
                     <Sparkles className="size-4" aria-hidden="true" /> New prediction
@@ -331,6 +337,7 @@ const UserDashboard = () => {
                     subtitle={`${LEAGUE_NAMES[league]}, Champions League & international · next 7 days`}
                     query={upcoming}
                     link="/fixtures"
+                    tour="fixtures"
                     empty="No fixtures in these competitions this week."
                 />
                 <MatchListCard
@@ -338,6 +345,7 @@ const UserDashboard = () => {
                     subtitle={`${LEAGUE_NAMES[league]} & Champions League · last 3 days`}
                     query={recentResults}
                     link="/results"
+                    tour="results"
                     empty="No results in the last few days."
                     finished
                 />
