@@ -12,7 +12,10 @@ vi.mock('../services/publicApi', () => ({
     fetchModelSummary: vi.fn(() => new Promise(() => {})),
     fetchStatus: vi.fn(async () => ({ demo: false })),
 }))
-vi.mock('../services/notificationsApi', () => ({ fetchNotifications: vi.fn(async () => ({ notifications: [], unread: 0 })) }))
+vi.mock('../services/notificationsApi', () => ({
+    fetchNotifications: vi.fn(async () => ({ notifications: [], unread: 0 })),
+    fetchNotificationPrefs: vi.fn(async () => ({ prefs: {} })),
+}))
 vi.mock('../services/followsApi', () => ({ fetchFollows: vi.fn(async () => ({ follows: [] })) }))
 vi.mock('../services/footballApi', () => ({ fetchLiveMatches: vi.fn(async () => ({ matches: [] })) }))
 vi.mock('../services/teamApi', () => ({

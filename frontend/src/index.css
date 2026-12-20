@@ -294,6 +294,17 @@ body {
     animation: fi-hero-pan 24s ease-in-out infinite alternate;
 }
 
+/* A toast slides in (components/ToastContext.jsx). */
+@keyframes fi-toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+.fi-toast-in {
+    animation: fi-toast-in 220ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
     /* The carousel's progress fill stays: it is small, and it drives the rotation. */
     .fi-rise,
@@ -302,7 +313,8 @@ body {
     .fi-slide-prev,
     .fi-deck-out,
     .fi-deck-in,
-    .fi-hero-pan {
+    .fi-hero-pan,
+    .fi-toast-in {
         animation: none;
     }
 }

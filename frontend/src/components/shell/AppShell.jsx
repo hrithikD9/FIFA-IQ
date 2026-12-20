@@ -4,11 +4,12 @@ import { Database, Menu, X } from 'lucide-react'
 import { FollowsProvider } from '../../context/FollowsContext'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import NotificationBell from '../notifications/NotificationBell'
+import LiveToasts from '../notifications/LiveToasts'
 import UserMenu from './UserMenu'
 import { PlayerAvatar, Pill } from '../football/ui'
 import { useDemoMode } from '../../hooks/useDemoMode'
 import { useAuth } from '../../context/useAuth'
-import { fetchLiveMatches } from '../../services/footballApi'
+import { useLiveMatches } from '../../hooks/useLiveMatches'
 import ThemeToggle from './ThemeToggle'
 import InstallApp from '../pwa/InstallApp'
 
@@ -26,30 +27,10 @@ const NAV = [
     { to: '/legends', label: 'Legends', tour: 'nav-legends' },
 ]
 
-const LIVE_POLL_MS = 60_000
 const DESKTOP_QUERY = '(min-width: 1024px)'
 const DOCKED_KEY = 'fi-sidebar-docked'
 // Pages that open full width; the sidebar comes up as a drawer from the menu button.
 const DRAWER_PAGES = new Set(['/'])
-
-/** Number of matches in play, refreshed every minute (backend-cached). */
-function useLiveCount() {
-    const [count, setCount] = useState(0)
-    useEffect(() => {
-        const controller = new AbortController()
-        const load = () =>
-            fetchLiveMatches(controller.signal)
-                .then((body) => setCount(body?.matches?.length ?? 0))
-                .catch(() => {})
-        load()
-        const id = setInterval(load, LIVE_POLL_MS)
-        return () => {
-            controller.abort()
-            clearInterval(id)
-        }
-    }, [])
-    return count
-}
 
 function useIsDesktop() {
     const [desktop, setDesktop] = useState(() => window.matchMedia?.(DESKTOP_QUERY).matches ?? true)
@@ -222,7 +203,8 @@ const AppShell = () => {
     const demo = useDemoMode()
     const { user } = useAuth()
     const location = useLocation()
-    const liveCount = useLiveCount()
+    const live = useLiveMatches() // the Live badge and the live-score toasts
+    const liveCount = live?.matches.length ?? 0
     const isDesktop = useIsDesktop()
     const [docked, setDocked] = useState(readDocked)
     const [drawerOpen, setDrawerOpen] = useState(false)
@@ -264,6 +246,7 @@ const AppShell = () => {
     return (
         <FollowsProvider>
         <NotificationsProvider>
+        <LiveToasts poll={live} />
         <div className="min-h-dvh bg-fi-bg font-body text-fi-text">
             <header className="sticky top-0 z-40 flex h-[calc(77px+env(safe-area-inset-top))] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-8">
                 <div className="flex items-center gap-3">

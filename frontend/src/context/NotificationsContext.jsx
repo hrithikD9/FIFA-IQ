@@ -1,30 +1,48 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ToastContext } from '../components/toast-context'
 import { deleteNotification, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
-import { browserPopupsWanted, browserSupport, setBrowserPopupsWanted } from '../utils/notifications'
+import { TOAST_MS, browserPopupsWanted, browserSupport, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
+import { claimToast, rowToastKeys } from '../utils/toastKeys'
+import { AuthContextObject } from './useAuth'
 import { NotificationsContextObject } from './useNotifications'
 
 const POLL_MS = 60_000
 const LIST_SIZE = 50
+const ROW_FIELDS = ['id', 'kind', 'title', 'body', 'link', 'image', 'data', 'created_at', 'read_at']
+
+let channelCount = 0 // a fresh topic per subscription, so a channel being removed is never reused
 
 /**
- * Keeps the latest notifications and the unread count fresh (polling every minute
- * and whenever the tab becomes visible), and shows browser pop-ups for new ones
- * when the user has turned them on for this browser.
+ * Keeps the latest notifications and the unread count fresh: polling every minute and
+ * whenever the tab becomes visible, plus new rows pushed by Supabase Realtime as they are
+ * written (when Realtime is on for the table; polling covers it otherwise). New ones show
+ * as in-app toasts while the tab is visible (unless turned off), else as browser pop-ups
+ * when the user has turned those on for this browser.
  */
 export const NotificationsProvider = ({ children }) => {
     const navigate = useNavigate()
+    const toastApi = useContext(ToastContext) // optional: no toasts without a ToastProvider
+    const auth = useContext(AuthContextObject) // optional: no Realtime without a signed-in user
+    const supabase = auth?.supabase
+    const userId = auth?.user?.id
     const [items, setItems] = useState([])
     const [unread, setUnread] = useState(0)
     const [status, setStatus] = useState('loading')
     const [permission, setPermission] = useState(browserSupport)
     const [wanted, setWanted] = useState(browserPopupsWanted)
+    const [toastsOn, setToastsOn] = useState(toastsWanted)
     const newestSeen = useRef(null) // highest id already known; null until the first load
     const popups = useRef(false)
+    const toasts = useRef(toastsOn)
 
     useEffect(() => {
         popups.current = wanted && permission === 'granted'
     }, [wanted, permission])
+
+    useEffect(() => {
+        toasts.current = toastsOn
+    }, [toastsOn])
 
     const popup = useCallback(
         (n) => {
@@ -46,16 +64,42 @@ export const NotificationsProvider = ({ children }) => {
         [navigate],
     )
 
+    // An in-app toast while the tab is visible; returns true when the row needs no browser
+    // pop-up (shown now, or already shown as a live-score toast or by an earlier delivery).
+    const toastRow = useCallback(
+        (n) => {
+            if (!toastApi || !toasts.current || document.visibilityState !== 'visible') return false
+            if (claimToast(rowToastKeys(n))) {
+                toastApi.push({
+                    type: 'info',
+                    title: n.title,
+                    message: n.body || undefined,
+                    duration: TOAST_MS,
+                    onOpen: n.link ? () => navigate(n.link) : undefined,
+                })
+            }
+            return true
+        },
+        [toastApi, navigate],
+    )
+
+    const announce = useCallback(
+        (n) => {
+            if (!toastRow(n) && popups.current) popup(n)
+        },
+        [toastRow, popup],
+    )
+
     const load = useCallback(
         async (signal) => {
             try {
                 const body = await fetchNotifications({ limit: LIST_SIZE }, signal)
                 const list = body?.notifications ?? []
                 const maxId = list.reduce((m, n) => Math.max(m, n.id), 0)
-                if (newestSeen.current !== null && popups.current) {
+                if (newestSeen.current !== null) {
                     list.filter((n) => n.id > newestSeen.current && !n.read_at)
                         .slice(0, 3)
-                        .forEach(popup)
+                        .forEach(announce)
                 }
                 newestSeen.current = Math.max(newestSeen.current ?? 0, maxId)
                 setItems(list)
@@ -65,8 +109,49 @@ export const NotificationsProvider = ({ children }) => {
                 if (!signal?.aborted) setStatus((s) => (s === 'ready' ? s : 'error'))
             }
         },
-        [popup],
+        [announce],
     )
+
+    // A row pushed by Realtime: into the bell at once, and announced. The next poll
+    // brings the server's own count, and doesn't announce it again (id <= newestSeen).
+    const received = useRef(null)
+    useEffect(() => {
+        received.current = (row) => {
+            if (!row?.id || row.read_at) return
+            const n = Object.fromEntries(ROW_FIELDS.map((k) => [k, row[k] ?? null]))
+            if (newestSeen.current !== null) {
+                if (n.id <= newestSeen.current) return
+                newestSeen.current = n.id
+                setItems((list) => (list.some((x) => x.id === n.id) ? list : [n, ...list].slice(0, LIST_SIZE)))
+                setUnread((u) => u + 1)
+            }
+            announce(n)
+        }
+    }, [announce])
+
+    // One Realtime channel per tab for the signed-in user's own rows (RLS: own rows only).
+    // Removed on sign-out, on a different user, and on unmount. If it fails, polling
+    // carries on as before.
+    useEffect(() => {
+        if (!userId || typeof supabase?.channel !== 'function') return undefined
+        channelCount += 1
+        const channel = supabase.channel(`notifications:${userId}:${channelCount}`)
+        let removed = false
+        const remove = () => {
+            if (removed) return
+            removed = true
+            supabase.removeChannel(channel)
+        }
+        channel
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, (payload) =>
+                received.current?.(payload.new),
+            )
+            .subscribe((state) => {
+                // Not in the realtime publication, or the connection failed: stop retrying.
+                if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') remove()
+            })
+        return remove
+    }, [supabase, userId])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -128,6 +213,11 @@ export const NotificationsProvider = ({ children }) => {
         setWanted(on)
     }, [])
 
+    const setToastsEnabled = useCallback((on) => {
+        setToastsWanted(on)
+        setToastsOn(on)
+    }, [])
+
     const value = useMemo(
         () => ({
             status,
@@ -139,8 +229,10 @@ export const NotificationsProvider = ({ children }) => {
             remove,
             browser: { permission, enabled: wanted && permission === 'granted' },
             setBrowserEnabled,
+            toasts: { enabled: toastsOn },
+            setToastsEnabled,
         }),
-        [status, items, unread, load, markRead, markAllRead, remove, permission, wanted, setBrowserEnabled],
+        [status, items, unread, load, markRead, markAllRead, remove, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled],
     )
 
     return <NotificationsContextObject.Provider value={value}>{children}</NotificationsContextObject.Provider>
