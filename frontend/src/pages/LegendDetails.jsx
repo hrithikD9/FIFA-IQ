@@ -93,7 +93,7 @@ const LegendDetails = () => {
         return (
             <div className="flex flex-col gap-4">
                 {back}
-                <EmptyState title="Legend not found">There is no legend at this address.</EmptyState>
+                <EmptyState as="h1" title="Legend not found">There is no legend at this address.</EmptyState>
             </div>
         )
     }
@@ -101,7 +101,7 @@ const LegendDetails = () => {
         return (
             <div className="flex flex-col gap-4">
                 {back}
-                <ErrorState error={error} onRetry={reload} title="Couldn't load this legend" />
+                <ErrorState as="h1" error={error} onRetry={reload} title="Couldn't load this legend" />
             </div>
         )
     }

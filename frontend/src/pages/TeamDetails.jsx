@@ -329,13 +329,13 @@ const TeamDetails = () => {
         setParams(next, { replace: true })
     }
 
-    if (!valid) return <ErrorState error={{ message: 'This team link is not valid.' }} />
+    if (!valid) return <ErrorState as="h1" error={{ message: 'This team link is not valid.' }} />
 
     if (teamQuery.error?.status === 403) {
         return (
             <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
                 <Lock className="size-6 text-fi-accent" aria-hidden="true" />
-                <p className="font-display text-xl font-semibold text-fi-strong">Team profile not on the free data plan</p>
+                <h1 className="font-display text-xl font-semibold text-fi-strong">Team profile not on the free data plan</h1>
                 <p className="max-w-md text-sm text-fi-muted">
                     National team profiles and squads need a paid football-data.org plan. Their fixtures, results and
                     head-to-head records are still available.
@@ -346,7 +346,7 @@ const TeamDetails = () => {
             </Card>
         )
     }
-    if (teamQuery.error) return <ErrorState error={teamQuery.error} onRetry={teamQuery.reload} />
+    if (teamQuery.error) return <ErrorState as="h1" error={teamQuery.error} onRetry={teamQuery.reload} />
     if (!team) {
         return (
             <div className="flex flex-col gap-6">

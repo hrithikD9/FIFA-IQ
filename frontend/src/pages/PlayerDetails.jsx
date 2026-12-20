@@ -132,8 +132,8 @@ const PlayerDetails = () => {
         fetchTeamMatches(team.id, { status: 'scheduled', limit: 1 }, signal),
     )
 
-    if (!valid) return <ErrorState error={{ message: 'This player link is not valid.' }} />
-    if (error) return <ErrorState error={error} onRetry={reload} />
+    if (!valid) return <ErrorState as="h1" error={{ message: 'This player link is not valid.' }} />
+    if (error) return <ErrorState as="h1" error={error} onRetry={reload} />
     if (loading || !player) {
         return (
             <div className="flex flex-col gap-6">
