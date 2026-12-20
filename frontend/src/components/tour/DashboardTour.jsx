@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
-import { TOUR_FLAG, blockingElement, isTourDone, rememberTourDone, tourSteps } from '../../utils/tour'
+import { TOUR_FLAG, blockingElement, isTourDone, keepOnScreen, rememberTourDone, tourSteps } from '../../utils/tour'
 
 const START_DELAY_MS = 600 // let the loaded sections lay out first
 const RETRY_MS = 1000 // while a dialog, menu or error is showing
@@ -96,6 +96,7 @@ const DashboardTour = ({ ready }) => {
                         skip.addEventListener('click', () => d.destroy())
                         popover.footer.prepend(skip)
                     },
+                    onPopoverPositioned: (popover) => keepOnScreen(popover.wrapper), // 8px from the screen edges
                     onDestroyed: () => {
                         document.removeEventListener('keydown', trapFocus, true)
                         tour.current = null

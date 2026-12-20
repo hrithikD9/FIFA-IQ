@@ -127,3 +127,24 @@ export const tourSteps = (root = document, steps = TOUR_STEPS) =>
 /** Something the tour mustn't cover: an open dialog or menu, or an error message. */
 export const blockingElement = (root = document) =>
     findTarget('[role="dialog"], [role="alertdialog"], [aria-modal="true"], [role="menu"], [role="alert"]', root)
+
+export const SCREEN_MARGIN = 8
+
+/**
+ * Nudge a positioned popover so it keeps SCREEN_MARGIN px from every screen edge. driver.js
+ * places it flush with the edge when it lines up with a button near the side (the bell,
+ * the account menu); `translate` leaves driver.js's own `inset` values alone.
+ */
+export const keepOnScreen = (el) => {
+    el.style.translate = ''
+    const r = el.getBoundingClientRect()
+    const { clientWidth: w, clientHeight: h } = document.documentElement
+    const shift = (start, end, size) => {
+        if (end > size - SCREEN_MARGIN) return Math.max(size - SCREEN_MARGIN - end, SCREEN_MARGIN - start)
+        if (start < SCREEN_MARGIN) return SCREEN_MARGIN - start
+        return 0
+    }
+    const dx = shift(r.left, r.right, w)
+    const dy = shift(r.top, r.bottom, h)
+    if (dx || dy) el.style.translate = `${dx}px ${dy}px`
+}

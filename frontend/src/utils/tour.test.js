@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { TOUR_STEPS, blockingElement, isTourDone, rememberTourDone, tourSteps } from './tour'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TOUR_STEPS, blockingElement, isTourDone, keepOnScreen, rememberTourDone, tourSteps } from './tour'
 
 const page = (html) => {
     document.body.innerHTML = html
@@ -81,5 +81,42 @@ describe('blockingElement', () => {
         expect(blockingElement(page('<div role="menu"></div>'))).not.toBeNull()
         expect(blockingElement(page('<div role="alert">Access denied</div>'))).not.toBeNull()
         expect(blockingElement(page('<div role="status">Saved</div>'))).toBeNull()
+    })
+})
+
+describe('keepOnScreen', () => {
+    // A 360 x 740 screen, and a popover at the given box (as driver.js placed it).
+    const placed = (left, top, width = 336, height = 180) => {
+        const el = document.createElement('div')
+        el.getBoundingClientRect = vi.fn(() => ({ left: left + shiftOf(el)[0], top: top + shiftOf(el)[1], right: left + width + shiftOf(el)[0], bottom: top + height + shiftOf(el)[1], width, height }))
+        return el
+    }
+    const shiftOf = (el) => (el.style.translate ? el.style.translate.split(' ').map(parseFloat) : [0, 0])
+
+    beforeEach(() => {
+        Object.defineProperty(document.documentElement, 'clientWidth', { value: 360, configurable: true })
+        Object.defineProperty(document.documentElement, 'clientHeight', { value: 740, configurable: true })
+    })
+
+    it('moves a popover flush with the right edge 8px in', () => {
+        const el = placed(24, 60) // right edge at 360
+        keepOnScreen(el)
+        expect(el.style.translate).toBe('-8px 0px')
+        const box = el.getBoundingClientRect()
+        expect(box.left).toBeGreaterThanOrEqual(8)
+        expect(360 - box.right).toBe(8)
+    })
+
+    it('moves one off the left or top edge 8px in', () => {
+        const el = placed(0, 2)
+        keepOnScreen(el)
+        expect(el.style.translate).toBe('8px 6px')
+    })
+
+    it('leaves a popover that already has room alone, and resets an old nudge', () => {
+        const el = placed(12, 287)
+        el.style.translate = '-8px 0px' // from the previous step
+        keepOnScreen(el)
+        expect(el.style.translate).toBe('')
     })
 })
