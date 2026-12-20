@@ -34,3 +34,23 @@ export const setBrowserPopupsWanted = (on) => {
         // storage blocked: the choice lasts for this page only
     }
 }
+
+// In-app pop-ups (toasts) for new notifications and live scores, per browser. On unless turned off.
+export const TOAST_MS = 6_000 // how long one stays up
+const TOASTS_KEY = 'fi-toast-notifications'
+
+export const toastsWanted = () => {
+    try {
+        return window.localStorage.getItem(TOASTS_KEY) !== 'off'
+    } catch {
+        return true
+    }
+}
+
+export const setToastsWanted = (on) => {
+    try {
+        window.localStorage.setItem(TOASTS_KEY, on ? 'on' : 'off')
+    } catch {
+        // storage blocked: the choice lasts for this page only
+    }
+}

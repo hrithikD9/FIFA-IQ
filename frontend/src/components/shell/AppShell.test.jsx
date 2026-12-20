@@ -5,7 +5,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AppShell from './AppShell'
 
-vi.mock('../../context/useAuth', () => ({
+vi.mock('../../context/useAuth', async (importOriginal) => ({
+    ...(await importOriginal()),
     useAuth: () => ({ user: { fullName: 'Test Fan', email: 'fan@example.com', isAdmin: false } }),
 }))
 vi.mock('../../services/footballApi', () => ({ fetchLiveMatches: vi.fn(async () => ({ matches: [] })) }))
@@ -16,6 +17,7 @@ vi.mock('../../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(async () => ({ notifications: [], unread: 0 })),
     markNotificationsRead: vi.fn(),
     deleteNotification: vi.fn(),
+    fetchNotificationPrefs: vi.fn(async () => ({ prefs: {} })),
 }))
 
 // jsdom has no matchMedia: a desktop-sized window.

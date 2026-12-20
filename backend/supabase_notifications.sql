@@ -54,3 +54,18 @@ create policy "notifications_delete_own" on public.notifications
 drop policy if exists "notification_prefs_own" on public.notification_prefs;
 create policy "notification_prefs_own" on public.notification_prefs
     for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Realtime: new notification rows reach the user's open tabs at once (the app falls back to
+-- polling every minute without it). Supabase checks the select policy above for each
+-- subscriber, so a user only receives their own rows. Skipped where the publication
+-- doesn't exist (plain Postgres) or already has the table.
+do $$
+begin
+    if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+       and not exists (
+           select 1 from pg_publication_tables
+           where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'notifications'
+       ) then
+        alter publication supabase_realtime add table public.notifications;
+    end if;
+end $$;

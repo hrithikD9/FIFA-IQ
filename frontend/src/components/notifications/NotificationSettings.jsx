@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { BellRing, Send } from 'lucide-react'
+import { BellRing, MessageSquare, Send } from 'lucide-react'
 import { Button, Card, ErrorState, Eyebrow, Skeleton, Switch } from '../football/ui'
 import { useNotifications } from '../../context/useNotifications'
 import { useApi } from '../../hooks/useApi'
@@ -15,7 +15,7 @@ const BROWSER_NOTES = {
 
 /** Notification types on/off, browser pop-ups and a test notification. Used on /notifications and /profile. */
 const NotificationSettings = ({ id = 'settings' }) => {
-    const { browser, setBrowserEnabled, refresh } = useNotifications()
+    const { browser, setBrowserEnabled, toasts, setToastsEnabled, refresh } = useNotifications()
     const prefsQuery = useApi('notification-prefs', (signal) => fetchNotificationPrefs(signal))
     const [prefs, setPrefs] = useState(null)
     const [saveError, setSaveError] = useState('')
@@ -52,6 +52,18 @@ const NotificationSettings = ({ id = 'settings' }) => {
                 <h2 className="font-display text-lg font-semibold text-fi-strong">Notification settings</h2>
                 <p className="text-[13px] text-fi-muted">For the clubs, national teams and players you follow.</p>
             </div>
+
+            <section aria-label="Pop-up notifications" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
+                <div className="flex items-center gap-3">
+                    <MessageSquare className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 text-sm font-semibold text-fi-strong">Pop-up notifications</span>
+                    <Switch checked={toasts.enabled} onChange={setToastsEnabled} label="Pop-up notifications" />
+                </div>
+                <p className="text-xs leading-relaxed text-fi-muted">
+                    Small pop-ups in this tab while FIFA-IQ is open: new notifications, and kick-offs, goals and full-time scores
+                    in matches of teams you follow (scores only, delayed on the free data tier). Saved for this browser.
+                </p>
+            </section>
 
             <section aria-label="Browser pop-ups" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
                 <div className="flex items-center gap-3">

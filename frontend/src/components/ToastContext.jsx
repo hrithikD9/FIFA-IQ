@@ -2,11 +2,14 @@ import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { ToastContext } from './toast-context'
 
 // Minimal, dependency-free toast system. Provides a `useToast()` hook exposing
-// `push({ type, title, message, duration, action })` and convenience wrappers. Toasts
-// auto-dismiss after a timeout (`duration: 0` keeps one open) and render in a fixed host
-// at the bottom-right of the screen. `action` ({ label, onClick }) adds a button.
+// `push({ type, title, message, duration, action, onOpen })` and convenience wrappers. Toasts
+// auto-dismiss after a timeout (`duration: 0` keeps one open; hovering or focusing one
+// restarts its timer when you leave) and render in a fixed host at the bottom-right of the
+// screen, at most MAX_TOASTS at once (the oldest goes first). `action` ({ label, onClick })
+// adds a button; `onOpen` makes the toast's text a button that opens something.
 
 const TOAST_DURATION_MS = 4200
+const MAX_TOASTS = 3
 
 const VARIANT_STYLES = {
     success: {
@@ -32,28 +35,54 @@ const VARIANT_STYLES = {
     },
 }
 
+const ToastText = ({ toast }) => (
+    <>
+        {toast.title && <span className="block text-sm font-bold text-fi-strong">{toast.title}</span>}
+        {toast.message && <span className="mt-0.5 block text-sm leading-5 text-fi-text dark:text-[#C2C6D6]">{toast.message}</span>}
+    </>
+)
+
 export const ToastProvider = ({ children }) => {
     const [toasts, setToasts] = useState([])
     const idRef = useRef(0)
+    const timers = useRef(new Map()) // id -> timeout
 
-    const dismiss = useCallback((id) => {
-        setToasts((prev) => prev.filter((toast) => toast.id !== id))
+    const stopTimer = useCallback((id) => {
+        window.clearTimeout(timers.current.get(id))
+        timers.current.delete(id)
     }, [])
 
+    const dismiss = useCallback(
+        (id) => {
+            stopTimer(id)
+            setToasts((prev) => prev.filter((toast) => toast.id !== id))
+        },
+        [stopTimer],
+    )
+
+    const startTimer = useCallback(
+        (id, duration) => {
+            stopTimer(id)
+            if (duration > 0) timers.current.set(id, window.setTimeout(() => dismiss(id), duration))
+        },
+        [dismiss, stopTimer],
+    )
+
     const push = useCallback(
-        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action }) => {
+        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action, onOpen }) => {
             idRef.current += 1
             const id = idRef.current
 
-            setToasts((prev) => [...prev, { id, type, title, message, action }])
-
-            if (duration > 0) {
-                window.setTimeout(() => dismiss(id), duration)
-            }
+            setToasts((prev) => {
+                const next = [...prev, { id, type, title, message, action, onOpen, duration }]
+                next.slice(0, -MAX_TOASTS).forEach((old) => stopTimer(old.id))
+                return next.slice(-MAX_TOASTS)
+            })
+            startTimer(id, duration)
 
             return id
         },
-        [dismiss],
+        [startTimer, stopTimer],
     )
 
     const value = useMemo(
@@ -70,14 +99,20 @@ export const ToastProvider = ({ children }) => {
     return (
         <ToastContext.Provider value={value}>
             {children}
-            <div className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[100] flex flex-col gap-3 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-full sm:max-w-sm">
+            <div
+                aria-live="polite"
+                className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[100] flex flex-col gap-3 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-full sm:max-w-sm"
+            >
                 {toasts.map((toast) => {
                     const variant = VARIANT_STYLES[toast.type] ?? VARIANT_STYLES.info
                     return (
                         <div
                             key={toast.id}
-                            role="status"
-                            className="pointer-events-auto relative overflow-hidden rounded-2xl border border-fi-border bg-fi-surface p-4 dark:border-[#2B3244] dark:bg-[#171B26] pr-10 shadow-2xl"
+                            onMouseEnter={() => stopTimer(toast.id)}
+                            onMouseLeave={() => startTimer(toast.id, toast.duration)}
+                            onFocus={() => stopTimer(toast.id)}
+                            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && startTimer(toast.id, toast.duration)}
+                            className="fi-toast-in pointer-events-auto relative overflow-hidden rounded-2xl border border-fi-border bg-fi-surface p-4 dark:border-[#2B3244] dark:bg-[#171B26] pr-10 shadow-2xl"
                         >
                             <span className={`absolute inset-y-0 left-0 w-1 ${variant.bar}`} />
                             <div className="flex items-start gap-3">
@@ -92,11 +127,19 @@ export const ToastProvider = ({ children }) => {
                                     {variant.icon}
                                 </svg>
                                 <div className="min-w-0">
-                                    {toast.title && (
-                                        <p className="text-sm font-bold text-fi-strong">{toast.title}</p>
-                                    )}
-                                    {toast.message && (
-                                        <p className="mt-0.5 text-sm leading-5 text-fi-text dark:text-[#C2C6D6]">{toast.message}</p>
+                                    {toast.onOpen ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                dismiss(toast.id)
+                                                toast.onOpen()
+                                            }}
+                                            className="block w-full rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fi-accent"
+                                        >
+                                            <ToastText toast={toast} />
+                                        </button>
+                                    ) : (
+                                        <ToastText toast={toast} />
                                     )}
                                     {toast.action && (
                                         <button
@@ -116,7 +159,7 @@ export const ToastProvider = ({ children }) => {
                                 type="button"
                                 aria-label="Dismiss notification"
                                 onClick={() => dismiss(toast.id)}
-                                className="absolute right-2 top-2 rounded-md p-1 text-fi-muted transition-colors dark:text-[#8C909F] hover:bg-fi-strong/5 hover:text-fi-strong"
+                                className="absolute right-2 top-2 z-10 rounded-md p-1 text-fi-muted transition-colors dark:text-[#8C909F] hover:bg-fi-strong/5 hover:text-fi-strong"
                             >
                                 <svg className="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
