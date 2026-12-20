@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest'
 const config = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'))
 // Vercel sources here are path-to-regexp patterns that are also plain regular expressions.
 const matches = (source, path) => new RegExp(`^${source}$`).test(path)
-const cacheFor = (path) =>
-    config.headers.filter((h) => matches(h.source, path)).flatMap((h) => h.headers).find((h) => h.key === 'Cache-Control')?.value
+const headerFor = (path, key) =>
+    config.headers.filter((h) => matches(h.source, path)).flatMap((h) => h.headers).find((h) => h.key === key)?.value
+const cacheFor = (path) => headerFor(path, 'Cache-Control')
 
 describe('vercel.json', () => {
     it('serves index.html for app routes, so refreshing any page works', () => {
@@ -20,6 +21,14 @@ describe('vercel.json', () => {
 
     it('makes browsers check index.html, routes and the service worker on every load', () => {
         for (const path of ['/', '/index.html', '/teams/81', '/sw.js', '/manifest.webmanifest']) expect(cacheFor(path), path).toBe('no-cache')
+    })
+
+    it('sends the security headers on pages, build files and the service worker', () => {
+        for (const path of ['/', '/index.html', '/teams/81', '/sw.js', '/assets/index-CGvOrzpa.js']) {
+            expect(headerFor(path, 'X-Frame-Options'), path).toBe('DENY')
+            expect(headerFor(path, 'X-Content-Type-Options'), path).toBe('nosniff')
+            expect(headerFor(path, 'Referrer-Policy'), path).toBe('strict-origin-when-cross-origin')
+        }
     })
 
     it('caches hashed build files for a year', () => {
