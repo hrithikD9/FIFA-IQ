@@ -102,4 +102,62 @@ describe('Signup wizard', () => {
         expect((await screen.findByRole('alert')).textContent).toContain('already exists')
         expect(screen.getByText('Create your account')).toBeTruthy()
     })
+    it('keeps the user on the last step, with every choice, when the confirmation email cannot be sent', async () => {
+        const signUp = vi
+            .fn()
+            .mockResolvedValueOnce({ data: { user: null, session: null }, error: { name: 'AuthApiError', status: 500, code: 'unexpected_failure', message: 'Error sending confirmation email' } })
+            .mockResolvedValueOnce({ data: { session: null, user: { identities: [{}] } }, error: null })
+        renderSignup(signUp)
+        await walkToPlayers()
+        await userEvent.click(await screen.findByRole('button', { name: /raphinha/i }))
+        await userEvent.click(screen.getByRole('button', { name: /create account/i }))
+
+        const alert = await screen.findByRole('alert')
+        expect(alert.textContent).toContain('couldn’t send your confirmation email')
+        expect(alert.textContent).toContain('Your choices are kept')
+        expect(alert.textContent).not.toContain('Error sending')
+        expect(screen.getByRole('button', { name: /raphinha/i }).getAttribute('aria-pressed')).toBe('true')
+
+        await userEvent.click(screen.getByRole('button', { name: /create account/i }))
+        expect(await screen.findByText('Confirm your email')).toBeTruthy()
+        expect(signUp).toHaveBeenCalledTimes(2)
+        expect(signUp.mock.calls[1][0]).toEqual(signUp.mock.calls[0][0])
+    })
+
+    it('explains a sign-up rate limit in plain words and stays on the step', async () => {
+        const signUp = vi.fn().mockResolvedValue({
+            data: { user: null, session: null },
+            error: { name: 'AuthApiError', status: 429, code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' },
+        })
+        renderSignup(signUp)
+        await walkToPlayers()
+        await userEvent.click(await screen.findByRole('button', { name: /skip and create account/i }))
+        const alert = await screen.findByRole('alert')
+        expect(alert.textContent).toContain('Too many sign-up emails')
+        expect(alert.textContent).not.toContain('rate limit exceeded')
+        expect(screen.getByRole('button', { name: /skip and create account/i })).toBeTruthy()
+    })
+
+    it('shows a friendly message, not the raw error, when the request itself fails', async () => {
+        const signUp = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+        renderSignup(signUp)
+        await walkToPlayers()
+        await userEvent.click(await screen.findByRole('button', { name: /skip and create account/i }))
+        const alert = await screen.findByRole('alert')
+        expect(alert.textContent).toContain('couldn’t reach the server')
+        expect(alert.textContent).not.toContain('Failed to fetch')
+    })
+
+    it('sends a weak-password error back to the account step with the details still filled in', async () => {
+        const signUp = vi.fn().mockResolvedValue({
+            data: { user: null, session: null },
+            error: { name: 'AuthWeakPasswordError', status: 422, code: 'weak_password', message: 'Password is known to be weak and easy to guess' },
+        })
+        renderSignup(signUp)
+        await walkToPlayers()
+        await userEvent.click(await screen.findByRole('button', { name: /skip and create account/i }))
+        expect((await screen.findByRole('alert')).textContent).toContain('too easy to guess')
+        expect(screen.getByText('Create your account')).toBeTruthy()
+        expect(screen.getByLabelText('Email').value).toBe('Fan@Club.com')
+    })
 })

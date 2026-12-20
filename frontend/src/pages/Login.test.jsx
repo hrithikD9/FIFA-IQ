@@ -65,4 +65,48 @@ describe('Login', () => {
         await userEvent.click(screen.getByRole('button', { name: /continue with google/i }))
         expect((await screen.findByRole('alert')).textContent).toContain('provider is not enabled')
     })
+
+    it('asks an unconfirmed user to confirm their email, with a resend button', async () => {
+        const signIn = vi.fn().mockResolvedValue({
+            data: { user: null, session: null },
+            error: { name: 'AuthApiError', status: 400, code: 'email_not_confirmed', message: 'Email not confirmed' },
+        })
+        const resendConfirmation = vi.fn().mockResolvedValue({ error: null })
+        renderLogin({ signIn, resendConfirmation })
+        await fill()
+
+        expect(await screen.findByText('Please confirm your email')).toBeTruthy()
+        expect(screen.queryByText('Email not confirmed')).toBeNull()
+        await userEvent.click(screen.getByRole('button', { name: 'Resend confirmation email' }))
+        expect(resendConfirmation).toHaveBeenCalledWith('fan@club.com')
+        expect(await screen.findByRole('button', { name: 'Resend in 60s' })).toHaveProperty('disabled', true)
+        expect(screen.getByText(/a new link is on its way/)).toBeTruthy()
+    })
+
+    it.each([
+        ['/login#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired', 'has expired or has already been used'],
+        ['/login?error=access_denied&error_code=bad_jwt&error_description=Invalid+JWT', 'isn’t valid any more'],
+    ])('explains a broken confirmation link (%s) and offers a new one', async (entry, text) => {
+        const resendConfirmation = vi.fn().mockResolvedValue({ error: null })
+        renderLogin({ signIn: vi.fn(), resendConfirmation }, entry)
+
+        const alert = screen.getByRole('alert')
+        expect(alert.textContent).toContain(text)
+        expect(alert.textContent).not.toMatch(/invalid JWT|Email link is invalid/i)
+
+        const button = screen.getByRole('button', { name: 'Send a new confirmation link' })
+        await userEvent.click(button)
+        expect(resendConfirmation).not.toHaveBeenCalled()
+        expect(screen.getByText('Enter your email address first.')).toBeTruthy()
+
+        await userEvent.type(screen.getByLabelText('Email'), 'Fan@Club.com')
+        await userEvent.click(button)
+        expect(resendConfirmation).toHaveBeenCalledWith('fan@club.com')
+        expect(await screen.findByRole('button', { name: 'Resend in 60s' })).toBeTruthy()
+    })
+
+    it('shows no link notice on a normal visit', () => {
+        renderLogin({ signIn: vi.fn() })
+        expect(screen.queryByRole('alert')).toBeNull()
+    })
 })

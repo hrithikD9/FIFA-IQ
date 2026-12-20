@@ -11,6 +11,7 @@ import {
 } from '../components/onboarding/WizardSteps'
 import { useAuth } from '../context/useAuth'
 import { teamRef } from '../utils/onboarding'
+import { ACCOUNT_STEP_KINDS, authErrorKind, signUpErrorMessage } from '../utils/authErrors'
 import { useApi } from '../hooks/useApi'
 import { fetchTeams } from '../services/teamApi'
 import { isStrongPassword, isValidEmail } from '../utils/password'
@@ -114,8 +115,15 @@ const Signup = () => {
                 },
             })
             if (signUpError) {
-                setAccountError(signUpError.message)
-                setStep(0)
+                // Email or password problems go back to the account step; anything else (the
+                // confirmation email couldn't be sent, rate limits, network) keeps the user on
+                // this step with every choice in place, so they can simply try again.
+                if (ACCOUNT_STEP_KINDS.has(authErrorKind(signUpError))) {
+                    setAccountError(signUpErrorMessage(signUpError))
+                    setStep(0)
+                } else {
+                    setError(signUpErrorMessage(signUpError))
+                }
                 return
             }
             // With email confirmation on, an existing address returns a user with no identities.
@@ -130,7 +138,7 @@ const Signup = () => {
             }
             setConfirmEmail(email)
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unable to create your account right now.')
+            setError(signUpErrorMessage(err))
         } finally {
             setBusy(false)
         }

@@ -191,3 +191,26 @@ describe('profile photo persistence', () => {
         view.unmount()
     })
 })
+
+describe('confirmation emails', () => {
+    it('asks Supabase for a new sign-up link that comes back to /login', async () => {
+        const view = mount()
+        await waitFor(() => expect(shown()).not.toBe('loading'))
+        expect(await auth.resendConfirmation('fan@example.com')).toEqual({ error: null })
+        expect(supabase.auth.resend).toHaveBeenCalledWith({
+            type: 'signup',
+            email: 'fan@example.com',
+            options: { emailRedirectTo: `${window.location.origin}/login` },
+        })
+        view.unmount()
+    })
+
+    it('returns the error when Supabase refuses', async () => {
+        const refusal = { code: 'over_email_send_rate_limit', status: 429, message: 'email rate limit exceeded' }
+        supabase.auth.resend.mockResolvedValueOnce({ data: {}, error: refusal })
+        const view = mount()
+        await waitFor(() => expect(shown()).not.toBe('loading'))
+        expect(await auth.resendConfirmation('fan@example.com')).toEqual({ error: refusal })
+        view.unmount()
+    })
+})

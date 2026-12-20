@@ -151,6 +151,17 @@ export const AuthProvider = ({ children }) => {
         return result
     }
 
+    // A new confirmation email for an account that hasn't confirmed yet. The link goes to
+    // /login, like the one sent at sign-up. Returns { error } (null on success).
+    const resendConfirmation = async (email) => {
+        const { error } = await supabase.auth.resend({
+            type: 'signup',
+            email,
+            options: { emailRedirectTo: `${window.location.origin}/login` },
+        })
+        return { error: error ?? null }
+    }
+
     const signIn = async ({ email, password }) => {
         const result = await supabase.auth.signInWithPassword({ email, password })
 
@@ -219,6 +230,7 @@ export const AuthProvider = ({ children }) => {
             loading,
             isAuthenticated: Boolean(session?.user),
             signUp,
+            resendConfirmation,
             signIn,
             signInWithGoogle,
             signOut,
