@@ -32,9 +32,10 @@ const ok = (...matches) => ({ ok: true, matches })
 const failed = { ok: false, matches: [] }
 
 const removeWatched = vi.fn()
+const chime = vi.fn()
 const Harness = ({ poll, enabled = true, follows = [{ entity_type: 'club', entity_id: 81 }], watched = [] }) => (
     <FollowsContextObject.Provider value={{ follows }}>
-        <NotificationsContextObject.Provider value={{ toasts: { enabled } }}>
+        <NotificationsContextObject.Provider value={{ toasts: { enabled }, chime }}>
             <WatchedMatchesContextObject.Provider value={{ watched: watched.map((id) => ({ id })), remove: removeWatched }}>
                 <LiveToasts poll={poll} />
             </WatchedMatchesContextObject.Provider>
@@ -78,6 +79,23 @@ describe('LiveToasts', () => {
         await next({ poll: ok(live(1, 2, 0), live(2, 0, 0, { home_team: MADRID, away_team: BARCA })) })
         expect(titles()).toEqual(['Kick-off: Real Madrid vs Barça', 'Goal: Barça 2–0 Real Madrid'])
         expect(screen.getByText('Primera Division · scores are delayed on the free data tier')).toBeTruthy()
+    })
+
+    it('chimes for each toast shown: soft for kick-off, bright for goals and full time', async () => {
+        fetchMatch.mockResolvedValueOnce({ match: { ...live(1, 2, 0), status: 'finished', score: { home: 2, away: 0, winner: 'home' } }, meta: {} })
+        const { next } = setup({ poll: ok() })
+        await next({ poll: ok(live(1, 0, 0)) })
+        await next({ poll: ok(live(1, 1, 0)) })
+        await next({ poll: ok() })
+        expect(titles()).toEqual(['Kick-off: Barça vs Real Madrid', 'Goal: Barça 1–0 Real Madrid', 'FT: Barça 2–0 Real Madrid'])
+        expect(chime.mock.calls).toEqual([['soft'], ['bright'], ['bright']])
+    })
+
+    it('does not chime when no toast is shown (Pop-up switch off)', async () => {
+        const { next } = setup({ poll: ok(), enabled: false })
+        await next({ poll: ok(live(1, 0, 0)), enabled: false })
+        expect(titles()).toEqual([])
+        expect(chime).not.toHaveBeenCalled()
     })
 
     it('says nothing when a score goes down, then announces the next goal', async () => {

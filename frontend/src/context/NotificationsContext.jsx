@@ -4,6 +4,7 @@ import { ToastContext } from '../components/toast-context'
 import { deleteNotification, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
 import { TOAST_MS, browserPopupsWanted, browserSupport, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
+import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
 import { AuthContextObject } from './useAuth'
 import { NotificationsContextObject } from './useNotifications'
 
@@ -18,7 +19,8 @@ let channelCount = 0 // a fresh topic per subscription, so a channel being remov
  * whenever the tab becomes visible, plus new rows pushed by Supabase Realtime as they are
  * written (when Realtime is on for the table; polling covers it otherwise). New ones show
  * as in-app toasts while the tab is visible (unless turned off), else as browser pop-ups
- * when the user has turned those on for this browser.
+ * when the user has turned those on for this browser. A toast plays a short chime unless
+ * the user turned "Notification sound" off (stored per user in this browser).
  */
 export const NotificationsProvider = ({ children }) => {
     const navigate = useNavigate()
@@ -35,6 +37,9 @@ export const NotificationsProvider = ({ children }) => {
     const newestSeen = useRef(null) // highest id already known; null until the first load
     const popups = useRef(false)
     const toasts = useRef(toastsOn)
+    const [soundPref, setSoundPref] = useState(() => ({ userId, on: soundWanted(userId) }))
+    const soundOn = soundPref.userId === userId ? soundPref.on : soundWanted(userId)
+    const sound = useRef(soundOn)
 
     useEffect(() => {
         popups.current = wanted && permission === 'granted'
@@ -43,6 +48,19 @@ export const NotificationsProvider = ({ children }) => {
     useEffect(() => {
         toasts.current = toastsOn
     }, [toastsOn])
+
+    useEffect(() => {
+        sound.current = soundOn
+    }, [soundOn])
+
+    useEffect(() => armToastSound(), []) // audio starts only after the first click or tap
+
+    // The chime for a toast just shown: `soft` for reminders and notifications, `bright`
+    // for goals and full time. Silent in a hidden tab, before the first click, with the
+    // switch off, and within 2 s of the last one.
+    const chime = useCallback((kind = 'soft') => {
+        if (toasts.current && sound.current) playToastSound(kind)
+    }, [])
 
     const popup = useCallback(
         (n) => {
@@ -77,10 +95,11 @@ export const NotificationsProvider = ({ children }) => {
                     duration: TOAST_MS,
                     onOpen: n.link ? () => navigate(n.link) : undefined,
                 })
+                chime('soft')
             }
             return true
         },
-        [toastApi, navigate],
+        [toastApi, navigate, chime],
     )
 
     const announce = useCallback(
@@ -221,18 +240,28 @@ export const NotificationsProvider = ({ children }) => {
             if (document.visibilityState === 'visible') {
                 if (toastApi && toasts.current && claimToast(keys)) {
                     toastApi.push({ type: 'info', title, message, duration: TOAST_MS, onOpen: link ? () => navigate(link) : undefined })
+                    chime('soft')
                 }
             } else if (popups.current && claimToast(keys)) {
                 popup({ title, body: message, link, tag: `fifa-iq-${keys[0]}` })
             }
         },
-        [toastApi, navigate, popup],
+        [toastApi, navigate, popup, chime],
     )
 
     const setToastsEnabled = useCallback((on) => {
         setToastsWanted(on)
         setToastsOn(on)
     }, [])
+
+    const setSoundEnabled = useCallback(
+        (on) => {
+            setSoundWanted(userId, on)
+            setSoundPref({ userId, on })
+            if (on) playToastSound('soft', { preview: true }) // the switch was just clicked, so audio is unlocked
+        },
+        [userId],
+    )
 
     const value = useMemo(
         () => ({
@@ -247,9 +276,12 @@ export const NotificationsProvider = ({ children }) => {
             setBrowserEnabled,
             toasts: { enabled: toastsOn },
             setToastsEnabled,
+            sound: { enabled: soundOn },
+            setSoundEnabled,
+            chime,
             alert,
         }),
-        [status, items, unread, load, markRead, markAllRead, remove, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, alert],
+        [status, items, unread, load, markRead, markAllRead, remove, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, soundOn, setSoundEnabled, chime, alert],
     )
 
     return <NotificationsContextObject.Provider value={value}>{children}</NotificationsContextObject.Provider>
