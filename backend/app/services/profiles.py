@@ -188,8 +188,28 @@ def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None) -> di
     if row.get("show_on_leaderboard") is False:
         return {"name": ANONYMOUS, "avatar_url": None}
     meta = user.get("user_metadata") or {}
-    name = row.get("leaderboard_name") or meta.get("full_name") or meta.get("fullName") or meta.get("name")
-    return {"name": name, "avatar_url": avatar_url(user)}
+    name = row.get("leaderboard_name") or _metadata_name(meta)
+    return {"name": None if name is None or impersonates_model(name) else name, "avatar_url": avatar_url(user)}
+
+
+def _metadata_name(meta: dict[str, Any]) -> str | None:
+    """The sign-up name, checked like the profile form's (users can set user_metadata directly,
+    without the backend): trimmed and 2–60 characters, else None."""
+    value = meta.get("full_name") or meta.get("fullName") or meta.get("name")
+    if not isinstance(value, str):
+        return None
+    try:
+        return clean_text(value, FULL_NAME_LIMITS, "Display name")
+    except ProfileError:
+        return None
+
+
+_RESERVED_NAMES = {"fifaiq", "fifaiqmodel"}  # the app and the league's model player
+
+
+def impersonates_model(name: str) -> bool:
+    """True for "FIFA-IQ model", "fifa iq MODEL 🤖" and the like: case, spaces, punctuation and symbols ignored."""
+    return "".join(c for c in name.casefold() if c.isalnum()) in _RESERVED_NAMES
 
 
 def profiles_by_id() -> dict[str, dict[str, Any]]:
