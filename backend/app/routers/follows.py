@@ -6,11 +6,12 @@ every query here is filtered by the authenticated user's id.
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any, Literal, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
 from app.core.security import get_current_user
@@ -21,6 +22,8 @@ logger = logging.getLogger(__name__)
 
 EntityType = Literal["club", "national_team", "player"]
 MAX_FOLLOWS = 200
+MAX_META_KEYS = 8
+MAX_META_BYTES = 1024
 _COLUMNS = "entity_type, entity_id, name, crest, meta, created_at"
 
 
@@ -30,6 +33,16 @@ class FollowIn(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     crest: str | None = Field(default=None, max_length=500)
     meta: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("meta")
+    @classmethod
+    def small_meta(cls, value: dict[str, Any]) -> dict[str, Any]:
+        """A few labels (league, team, position): at most 8 keys and 1 KB, so a row can't hold a large blob."""
+        if len(value) > MAX_META_KEYS:
+            raise ValueError(f"meta can have at most {MAX_META_KEYS} keys.")
+        if len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()) > MAX_META_BYTES:
+            raise ValueError(f"meta can be at most {MAX_META_BYTES} bytes.")
+        return value
 
 
 def seed_rows(user_id: str, favorites: dict[str, Any] | None) -> list[dict[str, Any]]:
