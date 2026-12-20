@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 import httpx
 import pytest
@@ -10,6 +11,7 @@ from app.services.providers import (
     ProviderNotFound,
     ProviderRateLimited,
     SlidingWindowLimiter,
+    TheSportsDbProvider,
 )
 
 
@@ -60,3 +62,26 @@ def test_limiter_rejects_when_wait_too_long():
 
     with pytest.raises(ProviderRateLimited):
         asyncio.run(main())
+
+
+def test_thesportsdb_key_never_reaches_the_request_log(caplog):
+    """httpx logs each request URL at INFO; TheSportsDB has its key in the URL path."""
+    seen = []
+
+    def handler(request):
+        seen.append(str(request.url))
+        return httpx.Response(200, json={"player": []})
+
+    provider = TheSportsDbProvider(api_key="paid-key-9f3a", transport=httpx.MockTransport(handler))
+    caplog.set_level("INFO", logger="httpx")
+    asyncio.run(provider.get("searchplayers.php", {"p": "Pedri"}))
+    assert "/json/paid-key-9f3a/" in seen[0]  # the request itself still carries the key
+    logged = [r.getMessage() for r in caplog.records if r.name == "httpx"]
+    assert logged and all("paid-key-9f3a" not in m for m in logged)
+    assert any("thesportsdb.com/api/v1/json/***/searchplayers.php" in m for m in logged)
+
+
+def test_other_request_logs_are_unchanged(caplog):
+    caplog.set_level("INFO", logger="httpx")
+    logging.getLogger("httpx").info('HTTP Request: %s %s "%s"', "GET", httpx.URL("https://api.football-data.org/v4/matches?x=1"), "200 OK")
+    assert caplog.records[-1].getMessage() == 'HTTP Request: GET https://api.football-data.org/v4/matches?x=1 "200 OK"'

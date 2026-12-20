@@ -80,10 +80,23 @@ def test_follow_is_idempotent_and_per_user(db):
         {"entity_type": "league", "entity_id": 1, "name": "x"},
         {"entity_type": "club", "entity_id": 0, "name": "x"},
         {"entity_type": "club", "entity_id": 5, "name": ""},
+        {"entity_type": "club", "entity_id": 5, "name": "x", "meta": {f"k{i}": 1 for i in range(9)}},  # 9 keys
+        {"entity_type": "club", "entity_id": 5, "name": "x", "meta": {"league": "x" * 1100}},  # over 1 KB
+        {"entity_type": "club", "entity_id": 5, "name": "x", "meta": {"blob": ["y" * 100] * 20}},  # big nested value
     ],
 )
 def test_follow_validation(db, body):
     assert client_for(user()).post("/api/v1/follows/", json=body).status_code == 422
+
+
+def test_the_meta_the_app_sends_is_accepted(db):
+    client = client_for(user())
+    player = {"team_id": 81, "team_name": "FC Barcelona", "position_group": "ATT"}  # PlayerDetails
+    assert client.post("/api/v1/follows/", json={"entity_type": "player", "entity_id": 7, "name": "P", "meta": player}).status_code == 201
+    club = {"league": "Primera División"}  # TeamDetails, Scorecard, profile
+    assert client.post("/api/v1/follows/", json={"entity_type": "club", "entity_id": 81, "name": "C", "meta": club}).status_code == 201
+    eight = {f"k{i}": "v" for i in range(8)}  # the limit itself
+    assert client.post("/api/v1/follows/", json={"entity_type": "club", "entity_id": 82, "name": "D", "meta": eight}).status_code == 201
 
 
 def test_follow_limit(db, monkeypatch):

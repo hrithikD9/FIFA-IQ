@@ -220,7 +220,7 @@ The script starts the dev server with fake Supabase and API addresses, signs in 
 `DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
 
 1. Create a second free Supabase project for the demo.
-2. In its SQL editor, run the fourteen migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+2. In its SQL editor, run the fifteen migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
 3. Add to `backend/.env` (or export):
 
    ```env

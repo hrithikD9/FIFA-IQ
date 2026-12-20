@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import re
 import time
 from collections import deque
 from datetime import datetime, timezone
@@ -28,6 +29,23 @@ from app.core.demo import demo_mode
 from app.services.table_guard import TableGuard
 
 logger = logging.getLogger(__name__)
+
+
+class RedactSportsDbKey(logging.Filter):
+    """httpx logs every request URL at INFO, and TheSportsDB puts its API key in the URL path
+    (/api/v1/json/<key>/...): logged URLs show *** instead of the key."""
+
+    _KEY = re.compile(r"(thesportsdb\.com/api/v\d+/json/)[^/\s\"']+")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        redacted = self._KEY.sub(r"\1***", message)
+        if redacted != message:
+            record.msg, record.args = redacted, ()
+        return True
+
+
+logging.getLogger("httpx").addFilter(RedactSportsDbKey())
 
 
 class ProviderError(Exception):

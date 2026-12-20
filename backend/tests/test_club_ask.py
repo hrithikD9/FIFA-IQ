@@ -493,6 +493,15 @@ def test_a_changed_prompt_is_a_cache_miss(setup, monkeypatch):
     assert ask(client).json()["cached"] is False and len(ai.calls) == 2
 
 
+def test_answers_saved_under_older_checks_are_a_cache_miss(setup, monkeypatch):
+    ai = FakeAI(reply("Messi, with 672 goals."))
+    client = setup(ai)
+    ask(client)
+    assert ask(client).json()["cached"] is True
+    monkeypatch.setattr(club_ask, "CHECKER_VERSION", club_ask.CHECKER_VERSION + "-next")  # the checks change
+    assert ask(client).json()["cached"] is False and len(ai.calls) == 2
+
+
 def test_the_hourly_limit_is_shared_with_ask_the_match(setup, monkeypatch):
     client = setup(FakeAI(reply("Messi, with 672 goals.")))
     monkeypatch.setattr(router, "ai_limiter", RateLimiter(2, 3600))

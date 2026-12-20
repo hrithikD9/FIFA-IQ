@@ -213,7 +213,7 @@ const Scorecard = () => {
     const details = useApi(detailsKey, (signal) => fetchMatchDetails(matchId, signal))
     const info = details.data?.available ? details.data : null
 
-    if (!valid) return <ErrorState error={{ message: 'This match link is not valid.' }} />
+    if (!valid) return <ErrorState as="h1" error={{ message: 'This match link is not valid.' }} />
 
     const unavailable = (data?.meta?.unavailable ?? []).map((k) => UNAVAILABLE_LABELS[k] ?? k)
 
@@ -238,7 +238,7 @@ const Scorecard = () => {
             <StaleNotice meta={data?.meta} />
 
             {error ? (
-                <ErrorState error={error} onRetry={reload} />
+                <ErrorState as="h1" error={error} onRetry={reload} />
             ) : loading && !data ? (
                 <>
                     <Skeleton className="h-72" />

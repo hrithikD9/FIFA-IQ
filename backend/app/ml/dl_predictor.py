@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from app.ml.features import MATCH_TYPES, FeatureEngine, load_matches
+from app.ml.features import FEATURE_NAMES, MATCH_TYPES, FeatureEngine, load_matches
 from app.services.predictor import ModelInfo, UnsupportedTeamError
 
 BASE = Path(__file__).resolve().parent
@@ -60,6 +60,9 @@ def _as_date(value: Any) -> date | None:
 class DeepLearningPredictor:
     def __init__(self, data: Path = DATA, artifacts: Path = ARTIFACTS):
         self.meta = json.loads((artifacts / "meta.json").read_text())
+        if self.meta.get("features") != list(FEATURE_NAMES):
+            # The weights expect the features in the order they were trained with: anything else gives wrong forecasts.
+            raise RuntimeError("Model artifacts don't match the code: meta.json features differ from FEATURE_NAMES. Retrain (ml/train.py).")
         weights = np.load(artifacts / "model.npz")
         self._mean, self._std = weights["mean"], weights["std"]
         self._layers = []

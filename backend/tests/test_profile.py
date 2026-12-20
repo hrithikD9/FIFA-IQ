@@ -200,6 +200,39 @@ def test_leaderboard_uses_the_public_name_photo_and_privacy_switch(db):
     assert "Ben" in names
 
 
+@pytest.mark.parametrize(
+    "meta, shown",
+    [
+        ({"full_name": "  Leo   Fan  "}, "Leo Fan"),  # tidied like the profile form does
+        ({"full_name": "L"}, None),  # under 2 characters
+        ({"full_name": "x" * 61}, None),  # over 60
+        ({"full_name": "   "}, None),
+        ({"full_name": {"first": "Leo"}}, None),  # not text
+        ({"name": "Leo Fan"}, "Leo Fan"),  # other providers' key
+        ({"full_name": "FIFA-IQ model"}, None),  # the league's model player
+        ({"full_name": "fifa iq MODEL 🤖"}, None),
+        ({"full_name": "FIFA_IQ"}, None),
+        ({"full_name": "FIFA-IQ fan Leo"}, "FIFA-IQ fan Leo"),  # only the names themselves are reserved
+    ],
+)
+def test_leaderboard_name_from_user_metadata_is_checked(meta, shown):
+    """user_metadata can be set by the user directly, bypassing the profile form's checks."""
+    assert profiles.leaderboard_identity({"id": "u1", "user_metadata": meta}, {})["name"] == shown
+
+
+def test_a_leaderboard_name_impersonating_the_model_is_not_shown():
+    user = {"id": "u1", "user_metadata": {"full_name": "Leo Fan"}}
+    assert profiles.leaderboard_identity(user, {"leaderboard_name": "FIFA-IQ Model"})["name"] is None
+
+
+def test_an_unchecked_name_shows_as_fan_on_the_board(db):
+    old = NOW - timedelta(days=20)
+    db.tables["league_picks"] = graded_picks("u1", [1] * 10, 1, old)
+    db.users = [{**ANA, "user_metadata": {**ANA["user_metadata"], "full_name": "FIFA-IQ model"}}, BEN]
+    names = [e["name"] for e in as_user(ANA).get("/api/v1/league/leaderboard").json()["ranked"]]
+    assert names == ["Fan u1"]  # not "FIFA-IQ model": the model has no picks here, so nobody may use its name
+
+
 def test_admin_users_table_gets_the_checked_photo(db):
     from app.services.admin_stats import user_row
 

@@ -22,6 +22,7 @@ from app.database import supabase
 from app.services import club_wiki
 from app.services.ai import AIProvider
 from app.services.answer_check import (
+    CHECKER_VERSION,
     HIGHLIGHT_RULE,
     answer_segments,
     clip_words,
@@ -305,7 +306,10 @@ async def ask_club(
     chosen = club_wiki.select_chunks(chunks, _nfc(question), team)
     facts = await now_facts(svc, team) if PRESENT.search(_nfc(question)) else []
     sources = [*chosen, *facts]
-    fhash = facts_hash([{"id": s["id"], "text": s["text"]} for s in sources] + [{"id": "system-prompt", "text": SYSTEM_PROMPT}])
+    fhash = facts_hash(
+        [{"id": s["id"], "text": s["text"]} for s in sources]
+        + [{"id": "system-prompt", "text": SYSTEM_PROMPT}, {"id": "checker", "text": CHECKER_VERSION}]
+    )
     qhash, revision = question_hash(question), int(art["revid"])
 
     hit = await run_in_threadpool(cached_answer, team_id, lang, qhash, revision, fhash)

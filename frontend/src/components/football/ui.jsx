@@ -215,25 +215,32 @@ export const Skeleton = ({ className = '' }) => (
     <div className={`animate-pulse rounded-2xl border border-fi-border bg-fi-surface ${className}`} aria-hidden="true" />
 )
 
-export const ErrorState = ({ error, onRetry, title = "Couldn't load football data", className = '' }) => (
-    <Card className={`flex flex-col items-center gap-3 px-6 py-10 text-center ${className}`}>
-        <AlertTriangle className="size-6 text-fi-momentum" aria-hidden="true" />
-        <p className="font-medium text-fi-text">{title}</p>
-        <p className="max-w-md text-sm text-fi-muted">{error?.message || 'Something went wrong.'}</p>
-        {onRetry && (
-            <Button onClick={onRetry}>
-                <RefreshCw className="size-4" aria-hidden="true" /> Try again
-            </Button>
-        )}
-    </Card>
-)
+// `as`: the title's element; "h1" when the error is the whole page, so the page still has a heading.
+export const ErrorState = ({ error, onRetry, title = "Couldn't load football data", className = '', as = 'p' }) => {
+    const Title = as
+    return (
+        <Card className={`flex flex-col items-center gap-3 px-6 py-10 text-center ${className}`}>
+            <AlertTriangle className="size-6 text-fi-momentum" aria-hidden="true" />
+            <Title className="font-medium text-fi-text">{title}</Title>
+            <p className="max-w-md text-sm text-fi-muted">{error?.message || 'Something went wrong.'}</p>
+            {onRetry && (
+                <Button onClick={onRetry}>
+                    <RefreshCw className="size-4" aria-hidden="true" /> Try again
+                </Button>
+            )}
+        </Card>
+    )
+}
 
-export const EmptyState = ({ title, children, className = '' }) => (
-    <Card className={`px-6 py-10 text-center ${className}`}>
-        <p className="font-medium text-fi-text">{title}</p>
-        {children && <p className="mx-auto mt-1 max-w-md text-sm text-fi-muted">{children}</p>}
-    </Card>
-)
+export const EmptyState = ({ title, children, className = '', as = 'p' }) => {
+    const Title = as
+    return (
+        <Card className={`px-6 py-10 text-center ${className}`}>
+            <Title className="font-medium text-fi-text">{title}</Title>
+            {children && <p className="mx-auto mt-1 max-w-md text-sm text-fi-muted">{children}</p>}
+        </Card>
+    )
+}
 
 export const StaleNotice = ({ meta }) =>
     meta?.stale ? (
