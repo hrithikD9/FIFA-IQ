@@ -7,6 +7,8 @@ import ClubPredictionNote from '../components/football/ClubPredictionNote'
 import { DetailsNotice, HeroScorers, Lineups, MatchTimeline } from '../components/football/MatchDetails'
 import ResultRow from '../components/football/ResultRow'
 import { Button, Card, CrestBadge, ErrorState, Inset, Pill, Skeleton, StaleNotice } from '../components/football/ui'
+import KickoffCountdown from '../components/football/KickoffCountdown'
+import WatchToggle from '../components/football/WatchToggle'
 import { useToast } from '../components/useToast'
 import { useApi } from '../hooks/useApi'
 import { fetchMatch, fetchMatchDetails } from '../services/footballApi'
@@ -103,6 +105,12 @@ const Hero = ({ match, events }) => {
                                   .join(' · ')
                             : 'Kick-off (your time)'}
                     </span>
+                    {status === 'scheduled' && (
+                        <span className="flex items-center gap-2 text-sm">
+                            <KickoffCountdown match={match} />
+                            <WatchToggle match={match} />
+                        </span>
+                    )}
                 </div>
                 <TeamBlock team={match.away_team} side="away" outcome={outcome('away')} />
             </div>

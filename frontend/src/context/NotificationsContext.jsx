@@ -50,7 +50,7 @@ export const NotificationsProvider = ({ children }) => {
                 const note = new window.Notification(n.title, {
                     body: n.body || undefined,
                     icon: n.image || '/favicon.svg',
-                    tag: `fifa-iq-${n.id}`,
+                    tag: n.tag ?? `fifa-iq-${n.id}`, // the same tag replaces, so other tabs don't repeat it
                 })
                 note.onclick = () => {
                     window.focus()
@@ -213,6 +213,22 @@ export const NotificationsProvider = ({ children }) => {
         setWanted(on)
     }, [])
 
+    // An alert that isn't a notification row (e.g. "1 hour to kick-off" for a watched match):
+    // an in-app toast in a visible tab (if pop-ups are on), else a browser pop-up in a hidden
+    // tab (if those are on). `keys` are shared with the live-score toasts, so it shows once.
+    const alert = useCallback(
+        ({ keys, title, message, link }) => {
+            if (document.visibilityState === 'visible') {
+                if (toastApi && toasts.current && claimToast(keys)) {
+                    toastApi.push({ type: 'info', title, message, duration: TOAST_MS, onOpen: link ? () => navigate(link) : undefined })
+                }
+            } else if (popups.current && claimToast(keys)) {
+                popup({ title, body: message, link, tag: `fifa-iq-${keys[0]}` })
+            }
+        },
+        [toastApi, navigate, popup],
+    )
+
     const setToastsEnabled = useCallback((on) => {
         setToastsWanted(on)
         setToastsOn(on)
@@ -231,8 +247,9 @@ export const NotificationsProvider = ({ children }) => {
             setBrowserEnabled,
             toasts: { enabled: toastsOn },
             setToastsEnabled,
+            alert,
         }),
-        [status, items, unread, load, markRead, markAllRead, remove, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled],
+        [status, items, unread, load, markRead, markAllRead, remove, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, alert],
     )
 
     return <NotificationsContextObject.Provider value={value}>{children}</NotificationsContextObject.Provider>

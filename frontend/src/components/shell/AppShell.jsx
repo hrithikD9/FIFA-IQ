@@ -10,6 +10,8 @@ import { PlayerAvatar, Pill } from '../football/ui'
 import { useDemoMode } from '../../hooks/useDemoMode'
 import { useAuth } from '../../context/useAuth'
 import { useLiveMatches } from '../../hooks/useLiveMatches'
+import { LiveFeedContext } from '../../context/useLiveFeed'
+import { WatchedMatchesProvider } from '../../context/WatchedMatchesContext'
 import ThemeToggle from './ThemeToggle'
 import InstallApp from '../pwa/InstallApp'
 
@@ -246,6 +248,8 @@ const AppShell = () => {
     return (
         <FollowsProvider>
         <NotificationsProvider>
+        <WatchedMatchesProvider key={user?.id ?? 'none'} userId={user?.id}>
+        <LiveFeedContext.Provider value={live}>
         <LiveToasts poll={live} />
         <div className="min-h-dvh bg-fi-bg font-body text-fi-text">
             <header className="sticky top-0 z-40 flex h-[calc(77px+env(safe-area-inset-top))] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-8">
@@ -301,6 +305,8 @@ const AppShell = () => {
                 </Drawer>
             )}
         </div>
+        </LiveFeedContext.Provider>
+        </WatchedMatchesProvider>
         </NotificationsProvider>
         </FollowsProvider>
     )
