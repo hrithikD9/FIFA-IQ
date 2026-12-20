@@ -1,5 +1,7 @@
 """Tests against the real trained model and the real dataset."""
 
+import json
+import shutil
 from datetime import date
 
 import pytest
@@ -156,3 +158,25 @@ def test_model_card_compares_honestly_with_the_elo_baseline():
         "Matches a strong Elo baseline on the 2026 World Cup (66.3% vs 64.4% accuracy over 104 matches, "
         "a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration."
     ) in text
+
+
+def test_committed_artifacts_use_the_code_s_features():
+    """The served weights were trained on FEATURE_NAMES, in this order."""
+    meta = json.loads((ARTIFACTS / "meta.json").read_text())
+    assert meta["features"] == list(FEATURE_NAMES)
+
+
+@pytest.mark.parametrize(
+    "features",
+    [list(reversed(FEATURE_NAMES)), list(FEATURE_NAMES)[:-1], [*FEATURE_NAMES, "extra"], None],
+)
+def test_model_refuses_to_load_with_other_features(tmp_path, features):
+    meta = json.loads((ARTIFACTS / "meta.json").read_text())
+    if features is None:
+        meta.pop("features")
+    else:
+        meta["features"] = features
+    (tmp_path / "meta.json").write_text(json.dumps(meta))
+    shutil.copy(ARTIFACTS / "model.npz", tmp_path / "model.npz")
+    with pytest.raises(RuntimeError, match="meta.json features differ from FEATURE_NAMES"):
+        DeepLearningPredictor(artifacts=tmp_path)
