@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Heart, KeyRound, LogOut, MonitorSmartphone, Pencil } from 'lucide-react'
+import { Compass, Heart, KeyRound, LogOut, MonitorSmartphone, Pencil } from 'lucide-react'
 import { Alert, PasswordField, PasswordRules } from '../components/auth/Fields'
 import FollowingCard from '../components/follows/FollowingCard'
 import { Button, Card, CrestBadge, Pill, PlayerAvatar, Segmented } from '../components/football/ui'
@@ -286,13 +286,18 @@ const PersonalSettings = () => {
                         </div>
                     )}
                 </div>
-                <div className="relative flex gap-2 self-start sm:self-center">
+                <div className="relative flex flex-wrap gap-2 self-start sm:self-center">
                     <Link
                         to={user?.isAdmin ? '/admin' : '/dashboard'}
                         className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-fi-link hover:text-fi-accent-light"
                     >
                         {user?.isAdmin ? 'Admin overview →' : 'Dashboard →'}
                     </Link>
+                    {!user?.isAdmin && (
+                        <Button onClick={() => navigate('/dashboard', { state: { tour: 'replay' } })}>
+                            <Compass className="size-4" aria-hidden="true" /> Replay tour
+                        </Button>
+                    )}
                     <Button onClick={handleSignOut}>
                         <LogOut className="size-4" aria-hidden="true" /> Sign out
                     </Button>

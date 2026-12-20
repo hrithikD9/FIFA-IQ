@@ -52,6 +52,11 @@ export default defineConfig({
             return 'vendor-ui-charts'
           }
 
+          // The dashboard tour imports it on demand: its own chunk, fetched only when the tour runs.
+          if (normalizedId.includes('/node_modules/driver.js/')) {
+            return 'vendor-tour'
+          }
+
           return 'vendor-core'
         },
       },
