@@ -2,13 +2,17 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { CrestBadge } from './ui'
+import KickoffCountdown from './KickoffCountdown'
+import WatchToggle from './WatchToggle'
 import { STATUS_LABELS, formatKickoff, formatMatchDate, resultFor, teamCode } from '../../utils/football'
 
 const RESULT_TONES = { W: 'text-fi-win', D: 'text-fi-draw', L: 'text-fi-loss' }
+const COUNTDOWN_STATUSES = new Set(['scheduled', 'postponed', 'suspended', 'cancelled'])
 
 /**
  * Compact one-line match row linking to its scorecard. With `perspectiveTeamId`
- * a W/D/L marker is shown for that team.
+ * a W/D/L marker is shown for that team. Upcoming matches show the time to kick-off
+ * and a "Notify me" toggle (beside the link, not inside it).
  */
 const ResultRow = ({
     match,
@@ -31,16 +35,20 @@ const ResultRow = ({
         .filter(Boolean)
         .join(' · ')
 
+    const countdown = !result && COUNTDOWN_STATUSES.has(status)
+
     return (
+        <div className="group flex items-center rounded-xl border border-fi-border/70 bg-fi-inset transition-colors hover:border-fi-accent/40">
         <Link
             to={`/results/${match.id}`}
-            className="group flex min-h-16 items-center gap-2 rounded-xl border border-fi-border/70 bg-fi-inset px-3 py-2.5 transition-colors hover:border-fi-accent/40 sm:gap-3 sm:px-4"
+            className="flex min-h-16 min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2.5 sm:gap-3 sm:px-4"
         >
             <span
                 className={`grid shrink-0 place-items-center whitespace-nowrap text-xs font-bold ${compact ? 'min-w-6' : 'min-w-6 sm:min-w-9'} ${result ? RESULT_TONES[result] : 'text-fi-muted'}`}
                 title={result ? undefined : STATUS_LABELS[status]}
             >
                 {result ?? (finished ? 'FT' : formatKickoff(match.utc_date))}
+                {countdown && <KickoffCountdown match={match} className="mt-0.5 text-[11px] font-normal max-sm:max-w-14 max-sm:whitespace-normal max-sm:text-center max-sm:leading-tight" />}
             </span>
 
             <div
@@ -53,7 +61,7 @@ const ResultRow = ({
                     </span>
                     {compact ? <CrestBadge team={home} size="xs" /> : <CrestBadge team={home} size="sm" className="max-sm:size-6" />}
                 </span>
-                <span className={`text-center font-display text-base font-bold tabular-nums text-fi-strong ${compact ? 'min-w-11' : 'min-w-14'}`}>
+                <span className={`text-center font-display text-base font-bold tabular-nums text-fi-strong ${compact ? 'min-w-11' : 'min-w-14'} ${countdown ? 'max-sm:min-w-6' : ''}`}>
                     {hasScore ? `${score.home} – ${score.away}` : 'vs'}
                 </span>
                 <span className={`flex min-w-0 items-center ${compact ? 'gap-1.5' : 'gap-2'}`}>
@@ -68,8 +76,10 @@ const ResultRow = ({
             <span className={`hidden max-w-64 min-w-0 truncate text-right text-xs text-fi-muted ${compact || !showMeta ? '' : 'md:block'}`} title={meta}>
                 {meta}
             </span>
-            <ChevronRight className="size-4 shrink-0 text-fi-muted group-hover:text-fi-accent" aria-hidden="true" />
+            <ChevronRight className={`size-4 shrink-0 text-fi-muted group-hover:text-fi-accent ${countdown ? 'max-sm:hidden' : ''}`} aria-hidden="true" />
         </Link>
+        <WatchToggle match={match} className="mr-1.5 max-sm:size-9 sm:mr-3" />
+        </div>
     )
 }
 

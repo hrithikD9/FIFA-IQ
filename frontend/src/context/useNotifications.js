@@ -14,6 +14,7 @@ const UNAVAILABLE = {
     setBrowserEnabled: async () => {},
     toasts: { enabled: false },
     setToastsEnabled: () => {},
+    alert: () => {},
 }
 
 export const useNotifications = () => useContext(NotificationsContextObject) ?? UNAVAILABLE

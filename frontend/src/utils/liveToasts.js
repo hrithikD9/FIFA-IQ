@@ -29,7 +29,9 @@ export const followedTeams = (follows = []) => {
     return { clubs, nations }
 }
 
+/** `teams.matchIds` (optional): matches watched with "Notify me", whoever plays. */
 export const isFollowedMatch = (m, teams) => {
+    if (teams.matchIds?.has(m.id)) return true
     const ids = m.is_international ? teams.nations : teams.clubs
     return ids.has(m.home_team?.id) || ids.has(m.away_team?.id)
 }
@@ -41,6 +43,7 @@ const total = (m) => (hasScore(m) ? goals(m)[0] + goals(m)[1] : 0)
 // `kind`: the notification type whose setting turns this toast off.
 export const kickOffToast = (m) => ({
     key: `live:${m.id}`,
+    matchId: m.id,
     kind: 'match_reminder',
     title: `Kick-off: ${teamName(m.home_team)} vs ${teamName(m.away_team)}`,
     message: `${competition(m)} · live now (${DELAY_NOTE})`,
@@ -51,6 +54,7 @@ export const goalToast = (m) => {
     const [h, a] = goals(m)
     return {
         key: `goal:${m.id}:${h}-${a}`,
+        matchId: m.id,
         kind: 'result',
         title: `Goal: ${teamName(m.home_team)} ${h}–${a} ${teamName(m.away_team)}`,
         message: `${competition(m)} · ${DELAY_NOTE}`,
@@ -73,7 +77,7 @@ export const fullTimeToast = (m) => {
     } else {
         outcome = `${s.winner === 'home' ? home : away} win`
     }
-    return { key: `result:${m.id}`, kind: 'result', title, message: `${competition(m)} · ${outcome}`, link: matchLink(m) }
+    return { key: `result:${m.id}`, matchId: m.id, kind: 'result', title, message: `${competition(m)} · ${outcome}`, link: matchLink(m) }
 }
 
 /**

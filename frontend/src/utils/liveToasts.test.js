@@ -67,6 +67,7 @@ describe('diffLive', () => {
         expect(r.toasts).toEqual([
             {
                 key: 'goal:1:1-0',
+                matchId: 1,
                 kind: 'result',
                 title: 'Goal: Barça 1–0 Real Madrid',
                 message: 'Primera Division · scores are delayed on the free data tier',
@@ -111,6 +112,7 @@ describe('fullTimeToast', () => {
     it('matches the notifier: score, winner, draw or penalties', () => {
         expect(fullTimeToast({ ...clasico, status: 'finished', score: { home: 2, away: 1, winner: 'home' } })).toEqual({
             key: 'result:1',
+            matchId: 1,
             kind: 'result',
             title: 'FT: Barça 2–1 Real Madrid',
             message: 'Primera Division · Barça win',

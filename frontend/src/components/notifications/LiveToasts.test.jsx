@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../ToastContext'
 import { FollowsContextObject } from '../../context/useFollows'
 import { NotificationsContextObject } from '../../context/useNotifications'
+import { WatchedMatchesContextObject } from '../../context/useWatchedMatches'
 import { fetchMatch } from '../../services/footballApi'
 import { fetchNotificationPrefs } from '../../services/notificationsApi'
 import { claimToast, resetToastKeys, rowToastKeys } from '../../utils/toastKeys'
@@ -30,10 +31,13 @@ const live = (id, home, away, extra = {}) => ({
 const ok = (...matches) => ({ ok: true, matches })
 const failed = { ok: false, matches: [] }
 
-const Harness = ({ poll, enabled = true }) => (
-    <FollowsContextObject.Provider value={{ follows: [{ entity_type: 'club', entity_id: 81 }] }}>
+const removeWatched = vi.fn()
+const Harness = ({ poll, enabled = true, follows = [{ entity_type: 'club', entity_id: 81 }], watched = [] }) => (
+    <FollowsContextObject.Provider value={{ follows }}>
         <NotificationsContextObject.Provider value={{ toasts: { enabled } }}>
-            <LiveToasts poll={poll} />
+            <WatchedMatchesContextObject.Provider value={{ watched: watched.map((id) => ({ id })), remove: removeWatched }}>
+                <LiveToasts poll={poll} />
+            </WatchedMatchesContextObject.Provider>
         </NotificationsContextObject.Provider>
     </FollowsContextObject.Provider>
 )
@@ -149,5 +153,44 @@ describe('LiveToasts', () => {
         await next({ poll: ok(live(1, 0, 0)) })
         await next({ poll: ok(live(1, 1, 0)) })
         expect(titles()).toEqual(['Kick-off: Barça vs Real Madrid']) // match reminders still on
+    })
+
+    describe('matches watched with "Notify me"', () => {
+        const ARSENAL = { id: 57, short_name: 'Arsenal' }
+        const SPURS = { id: 73, short_name: 'Tottenham' }
+        const derby = (h, a, extra = {}) => live(7, h, a, { home_team: ARSENAL, away_team: SPURS, competition: { name: 'Premier League' }, ...extra })
+        const watching = { follows: [], watched: [7] }
+
+        it('get kick-off and full time (score only), not goals, and leave the list at full time', async () => {
+            fetchMatch.mockResolvedValue({ match: derby(2, 1, { status: 'finished', score: { home: 2, away: 1, winner: 'home' } }), meta: {} })
+            const { next } = setup({ poll: ok(), ...watching })
+            await next({ poll: ok(derby(0, 0)), ...watching })
+            await next({ poll: ok(derby(1, 0)), ...watching })
+            await next({ poll: ok(), ...watching })
+            expect(titles()).toEqual(['Kick-off: Arsenal vs Tottenham', 'FT: Arsenal 2–1 Tottenham'])
+            expect(screen.getByText('Premier League · live now (scores are delayed on the free data tier)')).toBeTruthy()
+            expect(screen.queryByText(/Arsenal win/)).toBeNull() // the final score only
+            expect(removeWatched).toHaveBeenCalledWith(7)
+        })
+
+        it('are announced once when the team is also followed', async () => {
+            const both = { follows: [{ entity_type: 'club', entity_id: 57 }], watched: [7] }
+            const { next } = setup({ poll: ok(), ...both })
+            await next({ poll: ok(derby(0, 0)), ...both })
+            expect(titles()).toEqual(['Kick-off: Arsenal vs Tottenham'])
+        })
+
+        it('do not depend on the notification types, but do on the Pop-up switch', async () => {
+            fetchNotificationPrefs.mockResolvedValue({ prefs: { match_reminder: false, result: false } })
+            const { next } = setup({ poll: ok(), ...watching })
+            await act(async () => {})
+            await next({ poll: ok(derby(0, 0)), ...watching })
+            expect(titles()).toEqual(['Kick-off: Arsenal vs Tottenham'])
+
+            resetToastKeys()
+            const off = setup({ poll: ok(), ...watching, enabled: false })
+            await off.next({ poll: ok(derby(0, 0)), ...watching, enabled: false })
+            expect(titles()).toEqual(['Kick-off: Arsenal vs Tottenham']) // still just the first one
+        })
     })
 })

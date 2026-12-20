@@ -2,6 +2,8 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
 import { CrestBadge, Card, Inset, Pill } from './ui'
+import KickoffCountdown from './KickoffCountdown'
+import WatchToggle from './WatchToggle'
 import {
     STATUS_LABELS,
     STATUS_TONES,
@@ -76,6 +78,8 @@ const MatchCard = ({ match, standings, featuredTeamId, featuredLabel = 'Featured
                 {featured && match.status !== 'scheduled' && (
                     <span className="text-xs text-fi-muted">{STATUS_LABELS[match.status]}</span>
                 )}
+                {match.status === 'scheduled' && <KickoffCountdown match={match} className="text-sm" />}
+                <WatchToggle match={match} className="ml-auto" />
             </div>
 
             <div className="flex items-start gap-2">
