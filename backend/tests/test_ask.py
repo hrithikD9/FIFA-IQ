@@ -279,6 +279,16 @@ def test_a_judgement_that_mentions_shots_is_still_blocked(setup):
     assert body["answerable"] is False and body["answer"] == ask_service.NOT_IN_DATA["en"]["stats"]
 
 
+def test_answers_saved_under_older_checks_are_regenerated(setup, db, monkeypatch):
+    ai = FakeAI(reply("Arsenal won 2–1."))
+    client = setup(ai)
+    ask(client)
+    assert ask(client).json()["cached"] is True
+    monkeypatch.setattr(ask_service, "CHECKER_VERSION", ask_service.CHECKER_VERSION + "-next")  # the checks change
+    assert ask(client).json()["cached"] is False and len(ai.calls) == 2
+    assert len(db.tables["ai_answers"]) == 1  # the old row was replaced
+
+
 def test_cache_is_per_language(setup):
     ai = FakeAI(reply("আর্সেনাল ২–১ গোলে জিতেছে।", evidence=["score"]))
     client = setup(ai)
@@ -372,6 +382,58 @@ def test_made_up_statistics_become_unanswerable(setup):
     ai = FakeAI(reply("Arsenal dominated with 62% possession and 15 shots.", evidence=["score"]))
     body = ask(setup(ai), "Who dominated?").json()
     assert body["answerable"] is False and body["answer"] == ask_service.NOT_IN_DATA["en"]["stats"]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Bukayo Saka scored in the 87th minute to win it.",  # the facts say 14'
+        "A crowd of 88,966 watched Arsenal win 2–1.",  # attendance isn't in the facts
+        "Arsenal won three-one.",  # a made-up score in words
+        "Arsenal won two-nil.",
+        "আর্সেনাল ৮৭ মিনিটে জয়সূচক গোল করে।",  # Bangla digits
+        "Rice's winner came 22 minutes from time.",  # a derived number the facts don't hold
+    ],
+)
+def test_numbers_not_in_the_facts_become_unanswerable(setup, answer):
+    body = ask(setup(FakeAI(reply(answer, evidence=["score", "goal-1"])))).json()
+    assert body["answerable"] is False and body["answer"] == ask_service.NOT_IN_DATA["en"]["other"]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Declan Rice's 78th-minute goal won it 2–1 after Cole Palmer equalised at 41'.",
+        "Arsenal won two-one: Saka scored at 14' and Rice at 78'.",  # the real score in words
+        "The model gave Arsenal a 50% chance, so the 2–1 win was the expected result.",
+        "It was a three-goal game, settled in the second half after 1–1 at half-time.",  # the final score's total
+        "Rice's 78th-minute goal broke the 1–1 draw before the 90 minutes were up.",  # 90: every match's full time
+        "[[Declan Rice]] got the late winner at 78' for a [[2–1]] win.",
+        "আর্সেনাল চেলসিকে ২–১ গোলে হারায়; ডেক্লান রাইস ৭৮ মিনিটে গোল করেন।",
+    ],
+)
+def test_answers_with_numbers_from_the_facts_still_pass(setup, db, answer):
+    db.tables["league_model_picks"] = [
+        {"external_match_id": 77, "model": "club-elo-1", "win_prob_home": 0.5, "draw_prob": 0.3, "win_prob_away": 0.2}
+    ]
+    body = ask(setup(FakeAI(reply(answer, evidence=["score", "goal-3"])))).json()
+    assert body["answerable"] is True, answer
+
+
+def test_stoppage_time_minutes_must_match_the_facts(setup):
+    events = [*DETAILS["events"][:-1], {"minute": "90+4", "type": "goal", "side": "home", "player": "Declan Rice", "assist": None}]
+    svc = FakeService(details={**DETAILS, "events": events})
+    for answer, ok in [
+        ("Declan Rice won it 2–1 at 90+4.", True),
+        ("Declan Rice won it 2–1 in the 90+4th minute.", True),
+        ("Declan Rice won it 2–1 at 90 + 4'.", True),
+        ("Declan Rice won it 2–1 in the 94th minute.", True),  # 90+4 said as one number
+        ("Declan Rice won it 2–1 in the 92nd minute.", False),
+        ("Declan Rice won it 2–1 at 90+6.", False),  # the facts say 90+4
+        ("Declan Rice won it 2–1 at 45+2.", False),  # no such minute in the facts
+    ]:
+        body = ask(setup(FakeAI(reply(answer, evidence=["score", "goal-3"])), svc), answer).json()
+        assert body["answerable"] is ok, answer
 
 
 def test_answer_without_evidence_is_unanswerable(setup):

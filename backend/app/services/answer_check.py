@@ -14,6 +14,10 @@ from app.services.ai import AIBadOutput
 
 BANGLA_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 
+# Part of both answer cache keys (match and club). Raise it whenever these checks change,
+# so answers saved under older checks are regenerated instead of served.
+CHECKER_VERSION = "2"
+
 
 def normalize_question(question: str) -> str:
     text = unicodedata.normalize("NFC", question).strip().lower()
