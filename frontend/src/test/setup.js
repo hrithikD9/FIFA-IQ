@@ -13,6 +13,7 @@ vi.mock('../services/supabaseClient', () => {
                 refreshSession: vi.fn(async () => none),
                 onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
                 resetPasswordForEmail: vi.fn(async () => ({ data: {}, error: null })),
+                resend: vi.fn(async () => ({ data: {}, error: null })),
                 signInWithOAuth: vi.fn(async () => ({ data: {}, error: null })),
                 signInWithPassword: vi.fn(async () => none),
                 signOut: vi.fn(async () => ({ error: null })),

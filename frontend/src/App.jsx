@@ -15,6 +15,7 @@ import PersonalSettings from './pages/PersonalSettings'
 import AdminGuard from './components/AdminGuard'
 import UserGuard from './components/UserGuard'
 import ProtectedRoute from './components/ProtectedRoute'
+import GuestRoute from './components/GuestRoute'
 import AppShell from './components/shell/AppShell'
 import SiteLayout from './components/shell/SiteLayout'
 import Fixtures from './pages/Fixtures'
@@ -43,10 +44,10 @@ function App() {
         <Route path='/legends/:legendId' element={<LegendDetails />}/>
         <Route path='*' element={<NotFound />}/>
       </Route>
-      <Route path='/login' element={<Login/>}/>
+      <Route path='/login' element={<GuestRoute><Login/></GuestRoute>}/>
       <Route path='/forgot-password' element={<ForgotPassword/>}/>
       <Route path='/reset-password' element={<ResetPassword/>}/>
-      <Route path='/signup' element={<Signup/>}/>
+      <Route path='/signup' element={<GuestRoute><Signup/></GuestRoute>}/>
       <Route
         path='/signup/step-2'
         element={<Navigate to='/signup' replace />}
