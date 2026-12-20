@@ -19,13 +19,14 @@ const STILL_PLAYING = new Set(['live', 'halftime'])
  * and leave the watch list at full time. The keys are shared, so a match that is both
  * followed and watched is announced once. A failed poll changes nothing. Respects the
  * Pop-up switch, and for followed teams the notification types (kick-off: match
- * reminders; goals and full time: results). Renders nothing.
+ * reminders; goals and full time: results). Each toast shown plays a chime (soft for a
+ * kick-off, bright for goals and full time). Renders nothing.
  */
 const LiveToasts = ({ poll }) => {
     const toastApi = useContext(ToastContext)
     const navigate = useNavigate()
     const { follows } = useFollows()
-    const { toasts } = useNotifications()
+    const { toasts, chime } = useNotifications()
     const { watched, remove } = useWatchedMatches()
 
     const baseline = useRef(null) // match id -> match, from the last good poll
@@ -40,6 +41,7 @@ const LiveToasts = ({ poll }) => {
             toastApi,
             navigate,
             remove,
+            chime,
         }
     })
 
@@ -57,12 +59,13 @@ const LiveToasts = ({ poll }) => {
         if (!poll?.ok) return // failed, or an old copy: keep the baseline as it is
 
         const show = (t) => {
-            const { enabled, toastApi: api, navigate: go, teams } = latest.current
+            const { enabled, toastApi: api, navigate: go, teams, chime: play } = latest.current
             const watchedMatch = teams.matchIds.has(t.matchId) // asked for: not subject to the notification types
             if (!api || !enabled || document.visibilityState !== 'visible') return
             if (!watchedMatch && prefs.current[t.kind] === false) return
             if (!claimToast([t.key])) return
             api.push({ type: 'info', title: t.title, message: t.message, duration: TOAST_MS, onOpen: () => go(t.link) })
+            play(t.key.startsWith('live:') ? 'soft' : 'bright')
         }
         // Back into the baseline, unless a later poll has seen it again meanwhile.
         const keep = (m) => {

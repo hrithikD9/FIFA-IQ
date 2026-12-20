@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { BellRing, MessageSquare, Send } from 'lucide-react'
+import { BellRing, MessageSquare, Send, Volume2 } from 'lucide-react'
 import { Button, Card, ErrorState, Eyebrow, Skeleton, Switch } from '../football/ui'
 import { useNotifications } from '../../context/useNotifications'
 import { useApi } from '../../hooks/useApi'
@@ -15,7 +15,7 @@ const BROWSER_NOTES = {
 
 /** Notification types on/off, browser pop-ups and a test notification. Used on /notifications and /profile. */
 const NotificationSettings = ({ id = 'settings' }) => {
-    const { browser, setBrowserEnabled, toasts, setToastsEnabled, refresh } = useNotifications()
+    const { browser, setBrowserEnabled, toasts, setToastsEnabled, sound, setSoundEnabled, refresh } = useNotifications()
     const prefsQuery = useApi('notification-prefs', (signal) => fetchNotificationPrefs(signal))
     const [prefs, setPrefs] = useState(null)
     const [saveError, setSaveError] = useState('')
@@ -63,6 +63,13 @@ const NotificationSettings = ({ id = 'settings' }) => {
                     Small pop-ups in this tab while FIFA-IQ is open: new notifications, and kick-offs, goals and full-time scores
                     in matches of teams you follow (scores only, delayed on the free data tier). Saved for this browser.
                 </p>
+                {toasts.enabled && (
+                    <div className="mt-1 flex items-center gap-3 border-t border-fi-border/70 pt-3">
+                        <Volume2 className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
+                        <span className="min-w-0 flex-1 text-sm font-semibold text-fi-strong">Notification sound</span>
+                        <Switch checked={sound.enabled} onChange={setSoundEnabled} label="Notification sound" />
+                    </div>
+                )}
             </section>
 
             <section aria-label="Browser pop-ups" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">

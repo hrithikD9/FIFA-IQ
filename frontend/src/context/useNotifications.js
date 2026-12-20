@@ -14,6 +14,9 @@ const UNAVAILABLE = {
     setBrowserEnabled: async () => {},
     toasts: { enabled: false },
     setToastsEnabled: () => {},
+    sound: { enabled: false },
+    setSoundEnabled: () => {},
+    chime: () => {},
     alert: () => {},
 }
 
