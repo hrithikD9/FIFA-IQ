@@ -49,3 +49,6 @@ Calibration (deep learning): predicted confidence vs actual hit rate
 |---|---|---|---|---|
 | deep learning | 66.3% | 56.7% to 75.0% | 0.488 | 0.416 to 0.564 |
 | elo logistic | 64.4% | 54.8% to 73.1% | 0.501 | 0.428 to 0.575 |
+
+Note on the uniform baseline: it gives every outcome the same probability, so its accuracy (47.1% in both splits)
+only reflects ties defaulting to the first outcome, "home". Its Brier score of 0.667 is the meaningful number.

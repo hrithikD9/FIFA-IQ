@@ -302,6 +302,12 @@ def render_report(meta: dict, results: dict) -> str:
                     f"| {name.replace('_', ' ')} | {m['accuracy']:.1%} | {a_lo:.1%} to {a_hi:.1%} | {m['brier']:.3f} | {b_lo:.3f} to {b_hi:.3f} |"
                 )
         lines.append("")
+    uniform = " / ".join(dict.fromkeys(f"{rows['uniform']['accuracy']:.1%}" for rows in results.values()))
+    lines += [
+        f"Note on the uniform baseline: it gives every outcome the same probability, so its accuracy ({uniform} in both splits)",
+        'only reflects ties defaulting to the first outcome, "home". Its Brier score of 0.667 is the meaningful number.',
+        "",
+    ]
     return "\n".join(lines)
 
 
