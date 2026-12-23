@@ -108,7 +108,7 @@ export const FollowsProvider = ({ children }) => {
             {toast && (
                 <div
                     role="alert"
-                    className="fixed right-4 bottom-4 z-50 max-w-sm rounded-xl border border-fi-loss/40 bg-fi-surface px-4 py-3 text-sm text-fi-text shadow-2xl"
+                    className="fixed right-4 z-50 max-w-sm max-sm:top-[calc(5.5rem+env(safe-area-inset-top))] max-sm:left-4 sm:bottom-4 rounded-xl border border-fi-loss/40 bg-fi-surface px-4 py-3 text-sm text-fi-text shadow-2xl"
                 >
                     {toast}
                 </div>

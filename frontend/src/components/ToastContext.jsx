@@ -5,10 +5,11 @@ import { isTourOpen, onTourClose } from '../utils/tourGate'
 // Minimal, dependency-free toast system. Provides a `useToast()` hook exposing
 // `push({ type, title, message, duration, action, onOpen })` and convenience wrappers. Toasts
 // auto-dismiss after a timeout (`duration: 0` keeps one open; hovering or focusing one
-// restarts its timer when you leave) and render in a fixed host at the bottom-right of the
-// screen, at most MAX_TOASTS at once (the oldest goes first). `action` ({ label, onClick })
-// adds a button; `onOpen` makes the toast's text a button that opens something. Toasts that
-// arrive while a tour is open are held, and shown when it closes.
+// restarts its timer when you leave) and render in a fixed host, at most MAX_TOASTS at once
+// (the oldest goes first): just below the app header on small screens, newest on top, and at
+// the bottom-right from `sm` up. `action` ({ label, onClick }) adds a button; `onOpen` makes
+// the toast's text a button that opens something. Toasts that arrive while a tour is open are
+// held, and shown when it closes.
 
 const TOAST_DURATION_MS = 4200
 const MAX_TOASTS = 3
@@ -121,7 +122,7 @@ export const ToastProvider = ({ children }) => {
             {children}
             <div
                 aria-live="polite"
-                className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[100] flex flex-col gap-3 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-full sm:max-w-sm"
+                className="pointer-events-none fixed inset-x-4 top-[calc(5.5rem+env(safe-area-inset-top))] z-[100] flex flex-col-reverse gap-3 sm:inset-x-auto sm:top-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-sm sm:flex-col"
             >
                 {toasts.map((toast) => {
                     const variant = VARIANT_STYLES[toast.type] ?? VARIANT_STYLES.info
