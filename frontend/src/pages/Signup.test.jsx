@@ -19,9 +19,9 @@ vi.mock('../services/teamApi', () => ({
     ]),
 }))
 
-const renderSignup = (signUp) =>
+const renderSignup = (signUp, signInWithGoogle = vi.fn()) =>
     render(
-        <AuthContextObject.Provider value={{ signUp, signInWithGoogle: vi.fn() }}>
+        <AuthContextObject.Provider value={{ signUp, signInWithGoogle }}>
             <MemoryRouter initialEntries={['/signup']}>
                 <Routes>
                     <Route path="/signup" element={<Signup />} />
@@ -53,6 +53,15 @@ describe('Signup wizard', () => {
         await userEvent.click(screen.getByRole('button', { name: /continue/i }))
         expect(screen.getByText('Enter your name.')).toBeTruthy()
         expect(screen.getByText('Create your account')).toBeTruthy()
+    })
+
+    it.each([
+        [new Error('Unsupported provider: provider is not enabled'), 'Google sign-in isn’t available right now. Please try again, or use your email.'],
+        [new TypeError('Failed to fetch'), 'We couldn’t reach the server. Check your connection and try again.'],
+    ])('explains a Google error in plain words, not Supabase’s (%s)', async (error, text) => {
+        renderSignup(vi.fn(), vi.fn().mockRejectedValue(error))
+        await userEvent.click(screen.getByRole('button', { name: 'Sign up with Google' }))
+        expect((await screen.findByRole('alert')).textContent).toBe(text)
     })
 
     it('features the club first and requires a club and a national team', async () => {

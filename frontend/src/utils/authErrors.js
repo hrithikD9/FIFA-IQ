@@ -67,7 +67,7 @@ const SIGN_IN = {
 
 export const signInErrorMessage = (error) => SIGN_IN[authErrorKind(error)] ?? SIGN_IN.unknown
 
-const GOOGLE_UNAVAILABLE = 'Google sign-in isn’t available right now. Please try again, or sign in with your email.'
+const GOOGLE_UNAVAILABLE = 'Google sign-in isn’t available right now. Please try again, or use your email.'
 
 export const googleErrorMessage = (error) => (authErrorKind(error) === 'network' ? OFFLINE : GOOGLE_UNAVAILABLE)
 

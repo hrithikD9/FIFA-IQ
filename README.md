@@ -17,6 +17,49 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 
 > **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
+## Sign-up, tours and alerts
+
+### Email confirmation
+
+When "Confirm email" is on in Supabase, sign-up ends on a "Confirm your email" screen. The link in the email opens the app and signs the user in. If the link has expired, or someone signs in before confirming, the sign-in page offers a new one (at most one a minute per address). The screen is the same whether or not the address already has an account. Google sign-in needs no confirmation. Setup: [DEPLOY.md](DEPLOY.md#confirm-email).
+
+### Page tours
+
+A short tour opens the first time a user visits each of 15 pages: dashboard, live scores, fixtures, results, scorecard, team, players, player, prediction, league, history, legends, legend, notifications and profile. **Skip** closes one tour and **Skip all tours** stops them all; **Replay tours** on the profile page brings them back. What a user has seen is saved with their account, so tours don't repeat on another device. Admins and signed-out visitors get no tours.
+
+### Live toasts
+
+Small pop-ups inside the app, at most three at a time, while its tab is visible:
+
+- **New notifications** arrive through Supabase Realtime. The app also checks every minute, so they still arrive if Realtime is off or disconnected.
+- **Live scores** are checked every minute: kick-offs, goals and full time for followed clubs and national teams, and for the clubs of followed players. Scores are delayed on the free data tier, and a goal shows only the new score, not the scorer.
+
+The "Pop-up notifications" switch and the notification types in the settings control them. Browser pop-ups for background tabs are a separate switch, off by default.
+
+### Match countdown and "Notify me"
+
+Upcoming matches show the time to kick-off: days and hours, then hours and minutes, then minutes and seconds in the last hour. After kick-off time they show "Starting soon" until the live feed has the match, then "Live".
+
+The bell on an upcoming match ("Notify me") gives alerts 1 hour and 15 minutes before kick-off, at kick-off and at full time. A user can watch up to 20 matches, saved in that browser only. **Alerts work only while the site is open**; there are no push notifications. In a background tab, the two alerts before kick-off need browser pop-ups to be on, and kick-off and full time are checked only when the tab is visible.
+
+### Notification sound
+
+Toasts play a short chime: a soft one for notifications, reminders and kick-offs, a brighter one for goals and full time. Browsers allow sound only after the first click or tap on the page. There is at most one chime every 2 seconds. The "Notification sound" switch is on by default and saved per user in that browser.
+
+## In numbers
+
+Counted from the code on 24 December 2026:
+
+| What | Count |
+|---|---|
+| Backend tests | 646, in 37 files |
+| Frontend tests | 534, in 77 files |
+| Database test scripts | 10 |
+| API endpoints | 65 (62 under `/api/v1`) |
+| SQL migration files | 15 |
+| Database tables | 22 |
+| Frontend pages | 23 |
+
 ## Project structure
 
 | Path | What it is |
@@ -45,7 +88,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 2. `backend/supabase_football_api.sql`: football API cache and request log
 3. `backend/supabase_predictions_grading.sql`: prediction grading and model versions
 4. `backend/supabase_follows.sql`: followed clubs, national teams and players
-5. `backend/supabase_notifications.sql`: notifications, notification settings and notifier state
+5. `backend/supabase_notifications.sql`: notifications, notification settings and notifier state; also turns on Realtime for new notifications (run it again on a project set up before live toasts were added)
 6. `backend/supabase_predictions_fix.sql`: one match row per real fixture, so saved predictions never overwrite each other
 7. `backend/supabase_security_policies.sql`: removes browser write access the app doesn't use (predictions, follows) and limits notification updates to `read_at`
 8. `backend/supabase_admin_stats.sql`: admin dashboard counts computed in the database (not capped at 1,000 rows)
@@ -146,7 +189,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>.
+Open <http://localhost:5173>. For Google sign-in and email links to come back to your local copy, add `http://localhost:5173/**` to the Redirect URLs in Supabase ([DEPLOY.md](DEPLOY.md#redirect-urls)).
 
 ### 5. Make an admin
 

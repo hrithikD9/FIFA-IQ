@@ -68,20 +68,65 @@ New Project → import the repo → **Root Directory `frontend`**. Build setting
 
 `VITE_` values are built into the public JavaScript, so none of them may be a secret. The frontend never uses the Gemini, Anthropic, football-data or service role keys.
 
-## 3. Supabase sign-in settings
+## 3. Supabase settings
+
+### Redirect URLs
 
 Authentication → URL Configuration:
 
 - **Site URL**: your Vercel URL.
-- **Redirect URLs**: add `https://<your-vercel-domain>/**`. The app sends people back to `/welcome` (Google), `/login` (email confirmation) and `/reset-password`.
+- **Redirect URLs**: add `https://<your-vercel-domain>/**`. The app sends people back to `/welcome` (Google), `/login` (email confirmation) and `/reset-password` (password reset).
 
 Google sign-in needs no change in Google Cloud: its redirect URI is Supabase's callback, not Vercel. Vercel preview deployments have their own URLs. Add them to Redirect URLs (and `ALLOWED_ORIGINS`) only if you want sign-in to work on previews.
+
+### Custom SMTP (email sending)
+
+Sign-up confirmation and password reset both send email. Supabase's built-in email service is for testing only: it delivers only to members of your Supabase organization, about 2 emails an hour. For real users, connect an SMTP provider under Authentication → Emails → SMTP Settings. Any provider works; this example uses Brevo:
+
+| Setting | Value |
+|---|---|
+| Sender email | An address you have verified with the provider |
+| Sender name | `FIFA-IQ` |
+| Host | `smtp-relay.brevo.com` |
+| Port | `587` |
+| Username | The SMTP login shown on Brevo's SMTP page |
+| Password 🔒 | A Brevo **SMTP key** (not an API key, and not your account password) |
+
+Paste the login and key only into Supabase, never into the repo, Render or Vercel.
+
+With custom SMTP on, Supabase starts at 30 emails an hour. Change this under Authentication → Rate Limits, and stay within your provider's own limit.
+
+To test it, ask for a password reset for an account whose address isn't in your Supabase organization, and check that the email arrives (look in Spam too).
+
+### Confirm email
+
+Authentication → Sign In / Providers → Email → **Confirm email**.
+
+- **Turn it on after custom SMTP works.** Without working email, new users never get their link and can't sign in.
+- **On:** new users must open the link in the email before they can sign in. The link signs them in and opens the app.
+- **Off:** new users go straight to their dashboard, and nobody checks that the address is theirs.
+
+Google sign-in works the same either way.
+
+### Realtime (live notifications)
+
+`backend/supabase_notifications.sql` adds the `notifications` table to Supabase's `supabase_realtime` publication, so new notifications appear at once. **On a project set up before live toasts were added, run the file again**; it is safe to re-run. Row-level security still applies: each user receives only their own rows.
+
+To check, run this in the SQL editor. It should return one row:
+
+```sql
+select tablename from pg_publication_tables
+where pubname = 'supabase_realtime' and tablename = 'notifications';
+```
+
+Without it, notifications still arrive, up to a minute later.
 
 ## 4. Order
 
 1. Deploy the backend and check `/health`.
 2. Deploy the frontend with `VITE_API_BASE_URL` pointing at it.
 3. Put the Vercel URL into the backend's `ALLOWED_ORIGINS` (Render redeploys) and into the Supabase URL configuration.
+4. Set up custom SMTP and test it, then turn on "Confirm email".
 
 ## 5. Render free: the server sleeps
 
@@ -100,3 +145,11 @@ A free service stops after **15 minutes without incoming requests**. The next re
 | Admin dashboard job status | Shows the last run before the sleep | Updated by the next run |
 
 To keep it awake, an uptime monitor (e.g. UptimeRobot) can ping `/health` every 10 minutes. Running all month uses about 744 of the 750 free instance hours, so that only works for one free service.
+
+## 6. Known limits
+
+- **Render's free tier sleeps** after 15 minutes without requests: the next visit is slow, and no notifications are created meanwhile (section 5).
+- **Scores are delayed** on football-data.org's free plan, so live scores, goal toasts and full-time alerts are late too.
+- **Alerts work only while the site is open** in a browser. There are no push notifications.
+- **An iPhone in silent mode mutes the notification sound.** The toast still shows.
+- **Emails may land in Spam** unless you send from your own domain, authenticated with your email provider (SPF, DKIM and DMARC).
