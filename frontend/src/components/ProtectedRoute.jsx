@@ -1,6 +1,7 @@
 import React from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import { linkErrorFrom } from '../utils/authErrors'
 
 const ProtectedRoute = () => {
     const { user, loading } = useAuth()
@@ -21,7 +22,9 @@ const ProtectedRoute = () => {
     }
 
     if (!user) {
-        return <Navigate to="/login" state={{ from: location }} replace />
+        // Google sign-in comes back to /welcome, with an error in the URL if it was cancelled.
+        const googleError = location.pathname === '/welcome' ? linkErrorFrom(location)?.code : null
+        return <Navigate to="/login" state={googleError ? { googleError } : { from: location }} replace />
     }
 
     return <Outlet />

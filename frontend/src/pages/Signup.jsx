@@ -114,7 +114,10 @@ const Signup = () => {
                     onboarding_version: 2,
                 },
             })
-            if (signUpError) {
+            // A registered email gets the same screen as a new one, so sign-up doesn't say who has
+            // an account. With email confirmation on, Supabase returns it as a user with no
+            // identities, which falls through to that screen; else as an error.
+            if (signUpError && authErrorKind(signUpError) !== 'exists') {
                 // Email or password problems go back to the account step; anything else (the
                 // confirmation email couldn't be sent, rate limits, network) keeps the user on
                 // this step with every choice in place, so they can simply try again.
@@ -124,12 +127,6 @@ const Signup = () => {
                 } else {
                     setError(signUpErrorMessage(signUpError))
                 }
-                return
-            }
-            // With email confirmation on, an existing address returns a user with no identities.
-            if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-                setAccountError('An account with this email already exists. Sign in instead, or reset your password.')
-                setStep(0)
                 return
             }
             if (data?.session) {
@@ -158,6 +155,17 @@ const Signup = () => {
                     <Link to="/login" state={{ email: confirmEmail }} className="font-semibold text-fi-link hover:text-fi-accent-light">
                         Go to sign in →
                     </Link>
+                    <p className="text-sm text-fi-muted">
+                        Already have an account?{' '}
+                        <Link to="/login" state={{ email: confirmEmail }} className="font-semibold text-fi-link hover:text-fi-accent-light">
+                            Sign in
+                        </Link>{' '}
+                        or{' '}
+                        <Link to="/forgot-password" className="font-semibold text-fi-link hover:text-fi-accent-light">
+                            reset your password
+                        </Link>
+                        .
+                    </p>
                 </div>
             </AuthLayout>
         )

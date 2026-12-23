@@ -94,14 +94,33 @@ describe('Signup wizard', () => {
         expect(screen.getByText('fan@club.com')).toBeTruthy()
     })
 
-    it('returns to the account step if the email is already registered', async () => {
-        const signUp = vi.fn().mockResolvedValue({ data: { session: null, user: { identities: [] } }, error: null })
-        renderSignup(signUp)
+    it('shows a registered email exactly the same screen as a new one', async () => {
+        const outcome = async (result) => {
+            const view = renderSignup(vi.fn().mockResolvedValue(result))
+            await walkToPlayers()
+            await userEvent.click(await screen.findByRole('button', { name: /skip and create account/i }))
+            await screen.findByText('Confirm your email')
+            const html = view.container.innerHTML
+            view.unmount()
+            return html
+        }
+        const fresh = await outcome({ data: { session: null, user: { identities: [{}] } }, error: null })
+        // Supabase's answers for a registered email, with email confirmation on and off.
+        expect(await outcome({ data: { session: null, user: { identities: [] } }, error: null })).toBe(fresh)
+        expect(await outcome({ data: { user: null, session: null }, error: { status: 422, code: 'user_already_exists', message: 'User already registered' } })).toBe(fresh)
+        expect(fresh).not.toMatch(/already exists|registered/i)
+    }, 15_000)
+
+    it('offers sign-in and a password reset on the confirmation screen', async () => {
+        renderSignup(vi.fn().mockResolvedValue({ data: { session: null, user: { identities: [] } }, error: null }))
         await walkToPlayers()
         await userEvent.click(await screen.findByRole('button', { name: /skip and create account/i }))
-        expect((await screen.findByRole('alert')).textContent).toContain('already exists')
-        expect(screen.getByText('Create your account')).toBeTruthy()
+        const hint = await screen.findByText(/Already have an account\?/)
+        expect(hint.textContent).toBe('Already have an account? Sign in or reset your password.')
+        expect(within(hint).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/login')
+        expect(within(hint).getByRole('link', { name: 'reset your password' }).getAttribute('href')).toBe('/forgot-password')
     })
+
     it('keeps the user on the last step, with every choice, when the confirmation email cannot be sent', async () => {
         const signUp = vi
             .fn()

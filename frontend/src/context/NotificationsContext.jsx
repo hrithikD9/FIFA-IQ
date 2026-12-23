@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
-import { deleteNotification, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
+import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
 import { TOAST_MS, browserPopupsWanted, browserSupport, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
 import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
@@ -10,6 +10,8 @@ import { NotificationsContextObject } from './useNotifications'
 
 const POLL_MS = 60_000
 const LIST_SIZE = 50
+const REJOIN_MS = 2000 // wait before rejoining Realtime after a failure: 2 s, 4 s, 8 s...
+const REJOIN_MAX_MS = 5 * 60_000
 const ROW_FIELDS = ['id', 'kind', 'title', 'body', 'link', 'image', 'data', 'created_at', 'read_at']
 
 let channelCount = 0 // a fresh topic per subscription, so a channel being removed is never reused
@@ -34,6 +36,7 @@ export const NotificationsProvider = ({ children }) => {
     const [permission, setPermission] = useState(browserSupport)
     const [wanted, setWanted] = useState(browserPopupsWanted)
     const [toastsOn, setToastsOn] = useState(toastsWanted)
+    const [prefs, setPrefs] = useState(null) // notification types; null until loaded
     const newestSeen = useRef(null) // highest id already known; null until the first load
     const popups = useRef(false)
     const toasts = useRef(toastsOn)
@@ -149,27 +152,58 @@ export const NotificationsProvider = ({ children }) => {
     }, [announce])
 
     // One Realtime channel per tab for the signed-in user's own rows (RLS: own rows only).
-    // Removed on sign-out, on a different user, and on unmount. If it fails, polling
-    // carries on as before.
+    // Removed on sign-out, on a different user, and on unmount. If it fails or closes, polling
+    // carries on as before, and the channel is joined again when the tab is visible and the
+    // browser online: at once if they already are (a dead connection is often noticed only
+    // after the tab is back), else when that happens. Each failure in a row waits longer.
     useEffect(() => {
         if (!userId || typeof supabase?.channel !== 'function') return undefined
-        channelCount += 1
-        const channel = supabase.channel(`notifications:${userId}:${channelCount}`)
-        let removed = false
-        const remove = () => {
-            if (removed) return
-            removed = true
-            supabase.removeChannel(channel)
+        let channel = null // the current one; a removed channel's late callbacks are ignored
+        let timer = null
+        let failures = 0 // in a row
+        let notBefore = 0
+
+        const leave = () => {
+            const old = channel
+            channel = null
+            if (old) supabase.removeChannel(old)
         }
-        channel
-            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, (payload) =>
-                received.current?.(payload.new),
-            )
-            .subscribe((state) => {
-                // Not in the realtime publication, or the connection failed: stop retrying.
-                if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') remove()
-            })
-        return remove
+        const join = () => {
+            channelCount += 1
+            const joined = supabase.channel(`notifications:${userId}:${channelCount}`)
+            channel = joined
+            joined
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, (payload) =>
+                    received.current?.(payload.new),
+                )
+                .subscribe((state) => {
+                    if (channel !== joined) return
+                    if (state === 'SUBSCRIBED') failures = 0
+                    if (!['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(state)) return
+                    leave()
+                    notBefore = Date.now() + Math.min(REJOIN_MAX_MS, REJOIN_MS * 2 ** failures)
+                    failures += 1
+                    rejoin()
+                })
+        }
+        const usable = () => document.visibilityState === 'visible' && navigator.onLine !== false
+        const rejoin = () => {
+            if (channel || timer || !usable()) return
+            timer = setTimeout(() => {
+                timer = null
+                if (usable()) join()
+            }, Math.max(0, notBefore - Date.now()))
+        }
+
+        join()
+        document.addEventListener('visibilitychange', rejoin)
+        window.addEventListener('online', rejoin)
+        return () => {
+            clearTimeout(timer)
+            document.removeEventListener('visibilitychange', rejoin)
+            window.removeEventListener('online', rejoin)
+            leave()
+        }
     }, [supabase, userId])
 
     useEffect(() => {
@@ -185,6 +219,16 @@ export const NotificationsProvider = ({ children }) => {
             document.removeEventListener('visibilitychange', onVisible)
         }
     }, [load])
+
+    // The notification types, for the live-score toasts. NotificationSettings puts every
+    // change here, so it applies at once.
+    useEffect(() => {
+        const controller = new AbortController()
+        fetchNotificationPrefs(controller.signal)
+            .then((body) => setPrefs((current) => current ?? body?.prefs ?? null))
+            .catch(() => {}) // not loaded: all on
+        return () => controller.abort()
+    }, [])
 
     const markRead = useCallback(async (ids) => {
         const now = new Date().toISOString()
@@ -280,8 +324,10 @@ export const NotificationsProvider = ({ children }) => {
             setSoundEnabled,
             chime,
             alert,
+            prefs,
+            setPrefs,
         }),
-        [status, items, unread, load, markRead, markAllRead, remove, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, soundOn, setSoundEnabled, chime, alert],
+        [status, items, unread, load, markRead, markAllRead, remove, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, soundOn, setSoundEnabled, chime, alert, prefs],
     )
 
     return <NotificationsContextObject.Provider value={value}>{children}</NotificationsContextObject.Provider>

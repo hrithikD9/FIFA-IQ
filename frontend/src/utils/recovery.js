@@ -13,9 +13,28 @@ export const recover = () => window.__fifaRecover?.() ?? false
 /** Remove the service worker and its caches, then reload. */
 export const hardReload = () => (window.__fifaHardReload ? window.__fifaHardReload() : window.location.reload())
 
-/** Vite reports a dynamic import whose files failed to load; recover instead of throwing. */
+let optionalLoads = 0 // in progress now
+
+/**
+ * Loads a chunk the page works without (`load` is the dynamic import): a failure only rejects
+ * the promise, and never reloads the page. The error itself can't tell which chunk it was:
+ * Safari's message doesn't name the file.
+ */
+export const loadOptional = async (load) => {
+    optionalLoads += 1
+    try {
+        return await load()
+    } finally {
+        optionalLoads -= 1
+    }
+}
+
+/**
+ * Vite reports a dynamic import whose files failed to load; recover instead of throwing.
+ * (A needed chunk that fails during an optional load still recovers, in AppErrorBoundary.)
+ */
 export function listenForPreloadErrors() {
     window.addEventListener('vite:preloadError', (event) => {
-        if (recover()) event.preventDefault()
+        if (optionalLoads === 0 && recover()) event.preventDefault()
     })
 }

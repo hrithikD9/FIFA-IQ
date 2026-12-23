@@ -4,7 +4,7 @@ import AuthLayout from '../components/auth/AuthLayout'
 import { Alert, GoogleIcon, PasswordField, SubmitButton, TextField } from '../components/auth/Fields'
 import ResendConfirmation from '../components/auth/ResendConfirmation'
 import { useAuth } from '../context/useAuth'
-import { authErrorKind, linkErrorFrom } from '../utils/authErrors'
+import { authErrorKind, googleErrorMessage, googleReturnMessage, linkErrorFrom, signInErrorMessage } from '../utils/authErrors'
 import { isValidEmail } from '../utils/password'
 
 /** Where to go after signing in: the page that sent the user here, else their home. */
@@ -30,7 +30,7 @@ const Login = () => {
     const [password, setPassword] = useState('')
     const [busy, setBusy] = useState(false)
     const [googleBusy, setGoogleBusy] = useState(false)
-    const [error, setError] = useState('')
+    const [error, setError] = useState(() => (location.state?.googleError ? googleReturnMessage(location.state.googleError) : ''))
     const [unconfirmed, setUnconfirmed] = useState(false)
     const [linkError] = useState(() => linkErrorFrom(location))
 
@@ -52,17 +52,13 @@ const Login = () => {
                     setUnconfirmed(true)
                     return
                 }
-                setError(
-                    /invalid login/i.test(signInError.message)
-                        ? 'That email and password don’t match an account.'
-                        : signInError.message,
-                )
+                setError(signInErrorMessage(signInError))
                 return
             }
 
             navigate(destination(location, data?.user), { replace: true })
         } catch (submitError) {
-            setError(submitError instanceof Error ? submitError.message : 'Unable to sign in right now.')
+            setError(signInErrorMessage(submitError))
         } finally {
             setBusy(false)
         }
@@ -74,7 +70,7 @@ const Login = () => {
         try {
             await signInWithGoogle() // redirects away on success
         } catch (googleError) {
-            setError(googleError?.message || 'Google sign-in is not available right now.')
+            setError(googleErrorMessage(googleError))
             setGoogleBusy(false)
         }
     }
@@ -94,11 +90,13 @@ const Login = () => {
         >
             {notice && <Alert tone="success">{notice}</Alert>}
             {linkError && !unconfirmed && (
-                <Alert>
-                    <strong className="block">{linkErrorText(linkError.code)}</strong>
-                    Enter your email below and we’ll send you a new confirmation link. If you already confirmed, just sign in.
+                <div>
+                    <Alert>
+                        <strong className="block">{linkErrorText(linkError.code)}</strong>
+                        Enter your email below and we’ll send you a new confirmation link. If you already confirmed, just sign in.
+                    </Alert>
                     <ResendConfirmation email={email} label="Send a new confirmation link" />
-                </Alert>
+                </div>
             )}
 
             <button
@@ -120,11 +118,13 @@ const Login = () => {
             <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
                 {error && <Alert>{error}</Alert>}
                 {unconfirmed && (
-                    <Alert tone="info">
-                        <strong className="block">Please confirm your email</strong>
-                        We sent a confirmation link to {email.trim().toLowerCase()}. Open it to finish creating your account, then sign in.
+                    <div>
+                        <Alert tone="info">
+                            <strong className="block">Please confirm your email</strong>
+                            We sent a confirmation link to {email.trim().toLowerCase()}. Open it to finish creating your account, then sign in.
+                        </Alert>
                         <ResendConfirmation email={email} />
-                    </Alert>
+                    </div>
                 )}
                 <TextField
                     label="Email"

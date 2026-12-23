@@ -1,31 +1,28 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { MailCheck } from 'lucide-react'
 import { useAuth } from '../../context/useAuth'
+import { lastNow, useNow } from '../../hooks/useNow'
 import { authErrorKind, resendErrorMessage } from '../../utils/authErrors'
 import { isValidEmail } from '../../utils/password'
-
-const RESEND_COOLDOWN_SECONDS = 60
+import { markResent, resendWait } from '../../utils/resendCooldown'
 
 /**
- * "Resend confirmation email" with a 60-second cooldown shown on the button. Sends a new
- * sign-up link to `email`; the result is a fixed, friendly sentence (never Supabase's text).
+ * "Resend confirmation email" with a 60-second cooldown per address, shown on the button.
+ * Place it outside alert and status boxes, or screen readers read the countdown every second.
+ * Sends a new sign-up link to `email`; the result is a fixed, friendly sentence (never Supabase's text).
  * The success line doesn't say whether the address has an account, so it can't be used to
  * find out who is registered.
  */
 const ResendConfirmation = ({ email, label = 'Resend confirmation email', missingEmail = 'Enter your email address first.' }) => {
     const { resendConfirmation } = useAuth()
     const [busy, setBusy] = useState(false)
-    const [wait, setWait] = useState(0)
     const [result, setResult] = useState('')
 
-    useEffect(() => {
-        if (wait <= 0) return undefined
-        const timer = setTimeout(() => setWait((s) => s - 1), 1000)
-        return () => clearTimeout(timer)
-    }, [wait])
+    const address = email.trim().toLowerCase()
+    const now = useNow(resendWait(address, lastNow()) > 0) // every second only while waiting
+    const wait = Math.ceil(resendWait(address, now) / 1000)
 
     const send = async () => {
-        const address = email.trim().toLowerCase()
         if (!isValidEmail(address)) {
             setResult(missingEmail)
             return
@@ -36,10 +33,10 @@ const ResendConfirmation = ({ email, label = 'Resend confirmation email', missin
             const { error } = await resendConfirmation(address)
             if (error) {
                 setResult(resendErrorMessage(error))
-                if (authErrorKind(error) === 'rate_limit') setWait(RESEND_COOLDOWN_SECONDS)
+                if (authErrorKind(error) === 'rate_limit') markResent(address)
             } else {
                 setResult(`If ${address} has an account waiting for confirmation, a new link is on its way. Check your inbox and spam folder.`)
-                setWait(RESEND_COOLDOWN_SECONDS)
+                markResent(address)
             }
         } catch (err) {
             setResult(resendErrorMessage(err))

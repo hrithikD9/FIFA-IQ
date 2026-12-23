@@ -4,6 +4,7 @@ import { CheckCircle2, LoaderCircle, ShieldAlert } from 'lucide-react'
 import AuthLayout from '../components/auth/AuthLayout'
 import { Alert, PasswordField, PasswordRules, SubmitButton } from '../components/auth/Fields'
 import { supabase } from '../services/supabaseClient'
+import { newPasswordErrorMessage } from '../utils/authErrors'
 import { isStrongPassword } from '../utils/password'
 
 const getRecoveryHint = () => {
@@ -40,7 +41,6 @@ const ResetPassword = () => {
             const { data, error: sessionError } = await supabase.auth.getSession()
             if (!mounted) return
             if (sessionError) {
-                setError(sessionError.message)
                 setStatus('invalid')
                 return
             }
@@ -69,7 +69,7 @@ const ResetPassword = () => {
         try {
             const { error: updateError } = await supabase.auth.updateUser({ password })
             if (updateError) {
-                setError(updateError.message)
+                setError(newPasswordErrorMessage(updateError))
                 return
             }
             setDone(true)
@@ -78,7 +78,7 @@ const ResetPassword = () => {
                 1400,
             )
         } catch (submitError) {
-            setError(submitError instanceof Error ? submitError.message : 'Unable to update your password right now.')
+            setError(newPasswordErrorMessage(submitError))
         } finally {
             setBusy(false)
         }
@@ -104,7 +104,6 @@ const ResetPassword = () => {
                     <p className="text-[15px] text-fi-text">
                         Reset links work once and expire after a while. Request a new one to continue.
                     </p>
-                    {error && <p className="text-sm text-fi-loss">{error}</p>}
                     <Link
                         to="/forgot-password"
                         className="inline-flex min-h-11 items-center rounded-xl bg-fi-accent px-5 font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
