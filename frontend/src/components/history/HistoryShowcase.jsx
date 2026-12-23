@@ -128,7 +128,8 @@ const Milestone = ({ m, index, tournament }) => {
     const left = index % 2 === 0
     const kind = KIND[m.kind] ?? KIND.world_cup
     const Icon = kind.icon
-    const hidden = `opacity-0 translate-y-8 ${left ? '@3xl:-translate-x-10' : '@3xl:translate-x-10'}`
+    // 24px sideways at most: the page's side padding, so a waiting card never widens the page.
+    const hidden = `opacity-0 translate-y-8 ${left ? 'motion-safe:@3xl:-translate-x-6' : 'motion-safe:@3xl:translate-x-6'}`
 
     const card = (
         <article

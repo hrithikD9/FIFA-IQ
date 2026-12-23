@@ -294,15 +294,22 @@ body {
     animation: fi-hero-pan 24s ease-in-out infinite alternate;
 }
 
-/* A toast slides in (components/ToastContext.jsx). */
+/* A toast slides in from its edge of the screen: the top on small screens, else the bottom
+   (components/ToastContext.jsx). */
 @keyframes fi-toast-in {
     from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(var(--fi-toast-from));
     }
 }
 .fi-toast-in {
+    --fi-toast-from: -12px;
     animation: fi-toast-in 220ms ease-out both;
+}
+@media (width >= 40rem) { /* sm */
+    .fi-toast-in {
+        --fi-toast-from: 12px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
