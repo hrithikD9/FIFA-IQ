@@ -6,14 +6,21 @@ import { isTourOpen, onTourClose } from './tourGate'
 
 export const SOUND_THROTTLE_MS = 2000 // at most one chime per 2 s, however many toasts arrive
 
+// Notes between 800 and 2000 Hz, which small phone speakers play well.
 const CHIMES = {
-    soft: { wave: 'sine', notes: [659.25, 880], gain: 0.05 }, // E5 → A5: reminders, notifications
-    bright: { wave: 'triangle', notes: [880, 1318.5], gain: 0.06 }, // A5 → E6: goals, full time
+    soft: { wave: 'sine', notes: [880, 1174.66] }, // A5 → D6: reminders, notifications
+    bright: { wave: 'triangle', notes: [1046.5, 1567.98] }, // C6 → G6: goals, full time
 }
-const NOTE_GAP_S = 0.12 // second note starts after this
-const NOTE_S = 0.22 // each note fades out over this; the whole chime lasts ~0.36 s
+const NOTE_GAP_S = 0.17 // second note starts after this
+const NOTE_S = 0.45 // each note rings for this long; the whole chime lasts 0.62 s
+const ATTACK_S = 0.008
+const NOTE_LEVEL = 0.5
+// Evens out the attack and the overlap of the two notes, so the chime can be loud without
+// clipping. With the make-up gain browsers add, it peaks at about 0.55 of full scale.
+const COMPRESSOR = { threshold: -24, knee: 12, ratio: 4, attack: 0.003, release: 0.15 }
 
 let ctx = null
+let output = null // the compressor, shared so that overlapping chimes (previews) don't clip either
 let lastPlayed = -Infinity
 let armed = false
 let held = null // the chime to play when the open tour closes
@@ -27,6 +34,9 @@ const unlock = () => {
             const AudioContextClass = window.AudioContext ?? window.webkitAudioContext
             if (!AudioContextClass) return
             ctx = new AudioContextClass()
+            output = ctx.createDynamicsCompressor()
+            Object.entries(COMPRESSOR).forEach(([name, value]) => (output[name].value = value))
+            output.connect(ctx.destination)
         }
         if (ctx.state === 'suspended') ctx.resume().catch(() => {})
     } catch {
@@ -65,9 +75,10 @@ export const playToastSound = (kind = 'soft', { preview = false } = {}) => {
             osc.type = chime.wave
             osc.frequency.value = freq
             gain.gain.setValueAtTime(0.0001, start)
-            gain.gain.exponentialRampToValueAtTime(chime.gain, start + 0.015)
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + NOTE_S)
-            osc.connect(gain).connect(ctx.destination)
+            gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL, start + ATTACK_S)
+            gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL / 10, start + NOTE_S - 0.05) // ring
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + NOTE_S) // end without a click
+            osc.connect(gain).connect(output)
             osc.start(start)
             osc.stop(start + NOTE_S + 0.02)
         })

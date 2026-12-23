@@ -12,7 +12,7 @@ import NotificationsPage from '../../pages/Notifications'
 import { fetchNotificationPrefs, fetchNotifications } from '../../services/notificationsApi'
 import { closeTour, openTour } from '../../utils/tourGate'
 import { resetToastKeys } from '../../utils/toastKeys'
-import { SOUND_THROTTLE_MS, resetToastSound } from '../../utils/toastSound'
+import { SOUND_THROTTLE_MS, playToastSound, resetToastSound } from '../../utils/toastSound'
 
 vi.mock('../tour/PageTour', () => ({ default: () => null })) // tested on its own
 vi.mock('../../services/notificationsApi', () => ({
@@ -27,6 +27,8 @@ vi.mock('../../services/notificationsApi', () => ({
 // A fake Web Audio API: records each oscillator started (two per chime).
 let contexts
 let notes
+let played // { freq, at, end } of each note
+let outputs // what each note plays into
 class FakeAudioContext {
     constructor() {
         this.state = 'suspended'
@@ -43,13 +45,20 @@ class FakeAudioContext {
             type: 'sine',
             frequency: { value: 0 },
             connect: (node) => node,
-            start: () => notes.push(osc.type),
-            stop: () => {},
+            start: (at) => {
+                notes.push(osc.type)
+                played.push({ freq: osc.frequency.value, at })
+            },
+            stop: (at) => (played.at(-1).end = at),
         }
         return osc
     }
     createGain() {
-        return { gain: { setValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} }, connect: (node) => node }
+        return { gain: { setValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} }, connect: (node) => (outputs.push(node), node) }
+    }
+    createDynamicsCompressor() {
+        const param = () => ({ value: 0 })
+        return { compressor: true, threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(), connect: (node) => node }
     }
 }
 // One entry per chime: 'soft' (sine) or 'bright' (triangle).
@@ -130,6 +139,8 @@ beforeEach(() => {
     resetToastSound()
     contexts = []
     notes = []
+    played = []
+    outputs = []
     window.AudioContext = FakeAudioContext
     Object.defineProperty(window, 'localStorage', { value: memoryStorage(), configurable: true })
     fetchNotifications.mockResolvedValue({ notifications: [], unread: 0 })
@@ -156,6 +167,23 @@ describe('toast sound', () => {
         push(row(1))
         expect(toastTitles()).toEqual(['Barça up to 1st'])
         expect(chimes()).toEqual(['soft'])
+    })
+
+    it.each(['soft', 'bright'])('the %s chime is 0.5-0.7 s of 800-2000 Hz notes through a compressor', async (kind) => {
+        renderApp()
+        await settle()
+        await firstClick()
+        expect(playToastSound(kind)).toBe(true)
+        expect(chimes()).toEqual([kind])
+        played.forEach(({ freq }) => {
+            expect(freq).toBeGreaterThanOrEqual(800)
+            expect(freq).toBeLessThanOrEqual(2000)
+        })
+        const length = Math.max(...played.map((n) => n.end)) - played[0].at
+        expect(length).toBeGreaterThanOrEqual(0.5)
+        expect(length).toBeLessThanOrEqual(0.7)
+        expect(outputs).toHaveLength(2)
+        expect(outputs.every((node) => node.compressor)).toBe(true) // never straight to the speakers
     })
 
     it('plays the soft chime for reminder alerts too', async () => {
