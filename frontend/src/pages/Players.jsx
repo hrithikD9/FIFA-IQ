@@ -15,6 +15,7 @@ import {
     Skeleton,
     StaleNotice,
 } from '../components/football/ui'
+import PageTour from '../components/tour/PageTour'
 import { useApi } from '../hooks/useApi'
 import { useFollows } from '../context/useFollows'
 import { usePlayerPhotos } from '../hooks/usePlayerPhotos'
@@ -87,6 +88,7 @@ const Players = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="players" ready={Boolean(data)} />
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div className="max-w-2xl">
                     <Pill tone="accent">Player index</Pill>
@@ -110,6 +112,7 @@ const Players = () => {
                 <PlayerSearch className="min-w-0 flex-1" />
                 <button
                     ref={compareButton}
+                    data-tour="players-compare"
                     type="button"
                     onClick={openCompare}
                     aria-haspopup="dialog"
@@ -124,7 +127,7 @@ const Players = () => {
             {compareMounted && <CompareModal open={comparing} onClose={closeCompare} suggestions={suggestions} />}
 
             <h2 className="mt-2 font-display text-2xl font-bold text-fi-strong">Leading scorers</h2>
-            <Segmented options={LEAGUES} value={code} onChange={setCode} label="Competition" className="self-start" />
+            <Segmented options={LEAGUES} value={code} onChange={setCode} label="Competition" className="self-start" data-tour="players-league" />
 
             <StaleNotice meta={data?.meta} />
 

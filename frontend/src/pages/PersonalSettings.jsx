@@ -6,6 +6,7 @@ import FollowingCard from '../components/follows/FollowingCard'
 import { Button, Card, CrestBadge, Pill, PlayerAvatar, Segmented } from '../components/football/ui'
 import NotificationSettings from '../components/notifications/NotificationSettings'
 import { DangerZone, LeagueSettings, ProfileDetails } from '../components/profile/ProfileSections'
+import PageTour from '../components/tour/PageTour'
 import SectionTitle from '../components/profile/SectionTitle'
 import AppearanceSettings from '../components/profile/AppearanceSettings'
 import { ClubStep, NationalStep } from '../components/onboarding/WizardSteps'
@@ -18,11 +19,12 @@ import { fetchProfile } from '../services/profileApi'
 import { fetchTeams } from '../services/teamApi'
 import { teamRef } from '../utils/onboarding'
 import { isStrongPassword } from '../utils/password'
+import { replayTours } from '../utils/tour'
 
 const TABS = [
     { value: 'profile', label: 'Profile' },
-    { value: 'football', label: 'Football' },
-    { value: 'league', label: 'League' },
+    { value: 'football', label: 'Football', tour: 'profile-football' },
+    { value: 'league', label: 'League', tour: 'profile-league' },
     { value: 'notifications', label: 'Notifications' },
     { value: 'security', label: 'Security' },
     { value: 'danger', label: 'Danger zone' },
@@ -252,6 +254,12 @@ const PersonalSettings = () => {
     const displayName = user?.fullName || user?.firstName || user?.email?.split('@')[0] || 'Your account'
     const since = memberSince(user?.createdAt)
 
+    // Every page's tour is unseen again; the dashboard starts with its own.
+    const replay = () => {
+        replayTours(supabase, user)
+        navigate('/dashboard')
+    }
+
     const handleSignOut = async () => {
         await signOut()
         navigate('/login', { replace: true })
@@ -259,6 +267,7 @@ const PersonalSettings = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="profile" ready={tab === 'profile' && Boolean(profile.data)} />
             <Card className="relative flex flex-col gap-5 overflow-hidden p-5 sm:flex-row sm:items-center sm:p-7">
                 <div
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(169,180,255,0.10),transparent_55%)]"
@@ -294,8 +303,8 @@ const PersonalSettings = () => {
                         {user?.isAdmin ? 'Admin overview →' : 'Dashboard →'}
                     </Link>
                     {!user?.isAdmin && (
-                        <Button onClick={() => navigate('/dashboard', { state: { tour: 'replay' } })}>
-                            <Compass className="size-4" aria-hidden="true" /> Replay tour
+                        <Button data-tour="profile-replay" onClick={replay}>
+                            <Compass className="size-4" aria-hidden="true" /> Replay tours
                         </Button>
                     )}
                     <Button onClick={handleSignOut}>
@@ -311,6 +320,7 @@ const PersonalSettings = () => {
                     onChange={switchTab}
                     label="Profile sections"
                     className="self-start"
+                    data-tour="profile-tabs"
                 />
             </div>
 

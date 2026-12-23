@@ -77,7 +77,7 @@ const FollowingCard = ({ favourites = null, limit = 6, title = 'Following' }) =>
             {status === 'loading' && <Skeleton className="h-32" />}
 
             {status === 'error' && (
-                <div className="flex flex-col items-start gap-3">
+                <div role="alert" className="flex flex-col items-start gap-3">
                     <p className="text-sm text-fi-muted">Couldn’t load what you follow.</p>
                     <Button onClick={reload} className="min-h-9 text-xs">
                         Try again

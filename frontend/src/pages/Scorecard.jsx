@@ -9,6 +9,7 @@ import ResultRow from '../components/football/ResultRow'
 import { Button, Card, CrestBadge, ErrorState, Inset, Pill, Skeleton, StaleNotice } from '../components/football/ui'
 import KickoffCountdown from '../components/football/KickoffCountdown'
 import WatchToggle from '../components/football/WatchToggle'
+import PageTour from '../components/tour/PageTour'
 import { useToast } from '../components/useToast'
 import { useApi } from '../hooks/useApi'
 import { fetchMatch, fetchMatchDetails } from '../services/footballApi'
@@ -83,7 +84,10 @@ const Hero = ({ match, events }) => {
 
             <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-center">
                 <TeamBlock team={match.home_team} side="home" outcome={outcome('home')} />
-                <div className="flex shrink-0 flex-col items-center gap-2">
+                <div
+                    className="flex shrink-0 flex-col items-center gap-2"
+                    data-tour={hasScore ? 'match-score' : status === 'scheduled' ? 'match-kickoff' : undefined}
+                >
                     {hasScore ? (
                         <p className="font-display text-6xl leading-none font-bold tabular-nums text-fi-strong sm:text-[76px]">
                             {score.home}
@@ -154,7 +158,7 @@ const HeadToHead = ({ match, h2h }) => {
 
     return (
         <Card className="flex flex-col gap-5 p-5 sm:p-6">
-            <div>
+            <div data-tour={h2h ? 'match-h2h' : undefined}>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Head-to-head</p>
                 <h2 className="mt-1 font-display text-xl font-semibold text-fi-strong">Previous meetings</h2>
             </div>
@@ -227,6 +231,7 @@ const Scorecard = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="scorecard" ready={Boolean(match) && !details.loading} />
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-wrap items-center gap-3">
                     <Link

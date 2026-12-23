@@ -53,7 +53,7 @@ const NotificationSettings = ({ id = 'settings' }) => {
                 <p className="text-[13px] text-fi-muted">For the clubs, national teams and players you follow.</p>
             </div>
 
-            <section aria-label="Pop-up notifications" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
+            <section aria-label="Pop-up notifications" data-tour="notifications-popups" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
                 <div className="flex items-center gap-3">
                     <MessageSquare className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-sm font-semibold text-fi-strong">Pop-up notifications</span>
@@ -72,7 +72,7 @@ const NotificationSettings = ({ id = 'settings' }) => {
                 )}
             </section>
 
-            <section aria-label="Browser pop-ups" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
+            <section aria-label="Browser pop-ups" data-tour="notifications-browser" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
                 <div className="flex items-center gap-3">
                     <BellRing className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-sm font-semibold text-fi-strong">Browser pop-ups</span>
@@ -87,7 +87,7 @@ const NotificationSettings = ({ id = 'settings' }) => {
             </section>
 
             <section aria-label="Notification types" className="flex flex-col gap-1">
-                <Eyebrow className="mb-1">Notify me about</Eyebrow>
+                <Eyebrow className="mb-1" data-tour="notifications-types">Notify me about</Eyebrow>
                 {prefsQuery.error && !current ? (
                     <ErrorState error={prefsQuery.error} onRetry={prefsQuery.reload} />
                 ) : !current ? (

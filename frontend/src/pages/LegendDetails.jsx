@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
 import { AchievementRow, PhotoReel } from '../components/legends/GoatHero'
 import { LegendFlag, LegendPortrait, PhotoCredit, WikiCredit, Fact } from '../components/legends/LegendParts'
+import PageTour from '../components/tour/PageTour'
 import { Card, EmptyState, ErrorState, Pill, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchLegend } from '../services/publicApi'
@@ -22,10 +23,10 @@ const Num = ({ value }) =>
         value
     )
 
-const Section = ({ id, title, children, className = '' }) => (
+const Section = ({ id, title, tour, children, className = '' }) => (
     <Card className={`p-5 sm:p-6 ${className}`}>
         <section aria-labelledby={`${id}-title`} id={id} className="scroll-mt-24">
-            <h2 id={`${id}-title`} className="font-display text-xl font-semibold text-fi-strong">
+            <h2 id={`${id}-title`} data-tour={tour} className="font-display text-xl font-semibold text-fi-strong">
                 {title}
             </h2>
             <div className="mt-4">{children}</div>
@@ -122,6 +123,7 @@ const LegendDetails = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="legend" ready />
             {back}
 
             <Card className="overflow-hidden">
@@ -171,7 +173,7 @@ const LegendDetails = () => {
                 </dl>
             </Section>
 
-            <Section id="clubs" title="Club career">
+            <Section id="clubs" title="Club career" tour={legend.clubs?.length ? 'legend-clubs' : undefined}>
                 <p className="mb-3 text-sm text-fi-text">
                     Senior career: <span className="font-semibold tabular-nums">{span ?? NOT_AVAILABLE}</span>
                 </p>
@@ -197,7 +199,7 @@ const LegendDetails = () => {
                 {nationalTeams.length ? <CareerTable rows={nationalTeams} label="National teams" kind="national" /> : <Muted>{NOT_AVAILABLE}</Muted>}
             </Section>
 
-            <Section id="achievements" title="Achievements">
+            <Section id="achievements" title="Achievements" tour={honours.length || awards.length ? 'legend-achievements' : undefined}>
                 <h3 className="text-sm font-semibold text-fi-strong">Team honours</h3>
                 {honours.length > 0 ? (
                     <>
@@ -266,7 +268,7 @@ const LegendDetails = () => {
                 )}
             </Section>
 
-            <Section id="bio" title="Biography">
+            <Section id="bio" title="Biography" tour={legend.bio?.en ? 'legend-bio' : undefined}>
                 {legend.bio?.en ? (
                     <>
                         <p className="text-[15px] leading-relaxed text-fi-text">{legend.bio.en.text}</p>

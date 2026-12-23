@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AlertTriangle, CalendarDays, Radio, Sparkles, Trophy, Users, X } from 'lucide-react'
 import FollowingCard from '../components/follows/FollowingCard'
-import DashboardTour from '../components/tour/DashboardTour'
+import PageTour from '../components/tour/PageTour'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import ResultRow from '../components/football/ResultRow'
 import { Card, CrestBadge, EmptyState, ErrorState, FormChips, Nation, Pill, PlayerAvatar, SectionHeader, Skeleton } from '../components/football/ui'
@@ -149,8 +149,8 @@ const FeaturedClub = ({ teamId, label }) => {
     const form = recent.map((m) => resultFor(m, teamId)).filter(Boolean)
 
     return (
-        <Card className="flex flex-col gap-4 p-5" data-tour="club">
-            <div className="flex items-center gap-3">
+        <Card className="flex flex-col gap-4 p-5">
+            <div className="flex items-center gap-3" data-tour="club">
                 <CrestBadge team={team} size="lg" />
                 <div className="min-w-0">
                     <Pill tone="accent">{label}</Pill>
@@ -196,8 +196,9 @@ const MatchListCard = ({ title, subtitle, query, link, empty, finished, tour }) 
         .sort((a, b) => (finished ? b.utc_date.localeCompare(a.utc_date) : a.utc_date.localeCompare(b.utc_date)))
         .slice(0, 6)
     return (
-        <Card className="flex min-w-0 flex-col gap-3 p-5" data-tour={tour}>
+        <Card className="flex min-w-0 flex-col gap-3 p-5">
             <SectionHeader
+                data-tour={tour}
                 title={title}
                 subtitle={subtitle}
                 right={
@@ -273,7 +274,7 @@ const UserDashboard = () => {
 
     return (
         <div className="flex flex-col gap-6">
-            <DashboardTour ready={tourReady} />
+            <PageTour id="dashboard" ready={tourReady} />
             {deniedMessage && (
                 <div role="alert" className="flex items-start gap-3 rounded-2xl border border-fi-loss/40 bg-fi-loss/10 px-5 py-4">
                     <AlertTriangle className="mt-0.5 size-5 shrink-0 text-fi-loss" aria-hidden="true" />

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import GoatHero from '../components/legends/GoatHero'
 import LegendCard from '../components/legends/LegendCard'
+import PageTour from '../components/tour/PageTour'
 import { Button, EmptyState, ErrorState, Pill, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchLegend, fetchLegends } from '../services/publicApi'
@@ -36,8 +37,8 @@ const Chips = ({ label, options, value, onChange }) => (
     </div>
 )
 
-const FilterRow = ({ title, children }) => (
-    <div className="grid gap-2 sm:grid-cols-[96px_1fr] sm:items-start">
+const FilterRow = ({ title, children, ...rest }) => (
+    <div className="grid gap-2 sm:grid-cols-[96px_1fr] sm:items-start" {...rest}>
         <p className="pt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">{title}</p>
         {children}
     </div>
@@ -125,6 +126,7 @@ const Legends = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="legends" ready={!list.loading && !list.error} />
             <header className="flex flex-col gap-5">
                 <div className="max-w-2xl">
                     <Pill tone="accent">Hall of Fame</Pill>
@@ -133,7 +135,7 @@ const Legends = () => {
                         Lionel Messi and more than a hundred other legends of the men&apos;s game. Facts from Wikidata, text from Wikipedia and freely licensed photos from Wikimedia Commons, each credited.
                     </p>
                 </div>
-                <form role="search" onSubmit={(e) => e.preventDefault()} className="relative max-w-2xl">
+                <form role="search" data-tour="legends-search" onSubmit={(e) => e.preventDefault()} className="relative max-w-2xl">
                     <label htmlFor="legend-search" className="sr-only">
                         Search legends by name, nation or club
                     </label>
@@ -178,7 +180,7 @@ const Legends = () => {
 
                 {values && (
                     <div className="flex flex-col gap-3 rounded-2xl border border-fi-border bg-fi-surface p-4">
-                        <FilterRow title="Era">
+                        <FilterRow title="Era" data-tour="legends-filters">
                             <Chips
                                 label="Era"
                                 value={filters.era}

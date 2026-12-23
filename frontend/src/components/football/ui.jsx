@@ -20,8 +20,10 @@ export const Card = ({ className = '', children, ...rest }) => (
     </div>
 )
 
-export const Inset = ({ className = '', children }) => (
-    <div className={`rounded-xl border border-fi-border/70 bg-fi-inset ${className}`}>{children}</div>
+export const Inset = ({ className = '', children, ...rest }) => (
+    <div className={`rounded-xl border border-fi-border/70 bg-fi-inset ${className}`} {...rest}>
+        {children}
+    </div>
 )
 
 export const Pill = ({ tone = 'neutral', dot = false, className = '', children }) => (
@@ -33,8 +35,10 @@ export const Pill = ({ tone = 'neutral', dot = false, className = '', children }
     </span>
 )
 
-export const Eyebrow = ({ className = '', children }) => (
-    <p className={`text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted ${className}`}>{children}</p>
+export const Eyebrow = ({ className = '', children, ...rest }) => (
+    <p className={`text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted ${className}`} {...rest}>
+        {children}
+    </p>
 )
 
 /** Club crest (or a national team's flag), falling back to a short-code badge when missing or broken. */
@@ -135,9 +139,10 @@ export const PlayerAvatar = ({ name, photoUrl, size = 'md', className = '' }) =>
     )
 }
 
-/** Tabs / filters. `options` = [{ value, label }]. */
-export const Segmented = ({ options, value, onChange, label, className = '' }) => (
+/** Tabs / filters. `options` = [{ value, label, tour }]; `tour` marks a button as a tour target. */
+export const Segmented = ({ options, value, onChange, label, className = '', ...rest }) => (
     <div
+        {...rest}
         role="radiogroup"
         aria-label={label}
         className={`no-scrollbar inline-flex max-w-full flex-wrap overflow-x-auto rounded-xl border border-fi-border bg-fi-surface p-1 sm:flex-nowrap ${className}`}
@@ -150,6 +155,7 @@ export const Segmented = ({ options, value, onChange, label, className = '' }) =
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    data-tour={opt.tour}
                     onClick={() => onChange(opt.value)}
                     className={`min-h-9 whitespace-nowrap rounded-[9px] px-3.5 text-sm font-medium transition-colors ${
                         active ? 'bg-fi-accent text-fi-on-accent' : 'text-fi-muted hover:text-fi-text'
@@ -198,8 +204,8 @@ export const Switch = ({ checked, onChange, label, disabled = false }) => (
     </button>
 )
 
-export const SectionHeader = ({ badge, title, subtitle, right }) => (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+export const SectionHeader = ({ badge, title, subtitle, right, ...rest }) => (
+    <div className="flex flex-wrap items-center justify-between gap-3" {...rest}>
         <div className="flex min-w-0 items-center gap-3">
             {badge}
             <div className="min-w-0">
@@ -212,14 +218,14 @@ export const SectionHeader = ({ badge, title, subtitle, right }) => (
 )
 
 export const Skeleton = ({ className = '' }) => (
-    <div className={`animate-pulse rounded-2xl border border-fi-border bg-fi-surface ${className}`} aria-hidden="true" />
+    <div data-loading className={`animate-pulse rounded-2xl border border-fi-border bg-fi-surface ${className}`} aria-hidden="true" />
 )
 
 // `as`: the title's element; "h1" when the error is the whole page, so the page still has a heading.
 export const ErrorState = ({ error, onRetry, title = "Couldn't load football data", className = '', as = 'p' }) => {
     const Title = as
     return (
-        <Card className={`flex flex-col items-center gap-3 px-6 py-10 text-center ${className}`}>
+        <Card role="alert" className={`flex flex-col items-center gap-3 px-6 py-10 text-center ${className}`}>
             <AlertTriangle className="size-6 text-fi-momentum" aria-hidden="true" />
             <Title className="font-medium text-fi-text">{title}</Title>
             <p className="max-w-md text-sm text-fi-muted">{error?.message || 'Something went wrong.'}</p>

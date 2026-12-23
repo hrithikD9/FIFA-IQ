@@ -7,6 +7,7 @@ import League from './League'
 
 const status = vi.hoisted(() => ({ demo: false }))
 const api = vi.hoisted(() => ({}))
+vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../services/publicApi', () => ({ fetchStatus: vi.fn(async () => status) }))
 vi.mock('../services/leagueApi', () => (Object.assign(api, {
     fetchLeagueFixtures: vi.fn(async () => ({ fixtures: [], meta: {} })),

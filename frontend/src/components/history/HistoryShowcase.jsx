@@ -84,8 +84,8 @@ export const FinalScore = ({ final: f }) =>
     )
 
 /** Section heading used across the page. */
-export const SectionTitle = ({ eyebrow, title, children }) => (
-    <div className="flex flex-col gap-1">
+export const SectionTitle = ({ eyebrow, title, children, ...rest }) => (
+    <div className="flex flex-col gap-1" {...rest}>
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-fi-accent">{eyebrow}</p>
         <h2 className="font-display text-2xl font-bold text-fi-strong sm:text-3xl">{title}</h2>
         {children && <p className="max-w-2xl text-[15px] text-fi-muted">{children}</p>}
@@ -208,7 +208,7 @@ export const MilestoneTimeline = ({ milestones, tournaments }) => {
     const byYear = Object.fromEntries((tournaments ?? []).map((t) => [t.year, t]))
     return (
         <section aria-labelledby="milestones" className="flex flex-col gap-8">
-            <SectionTitle eyebrow={`${milestones[0].year} – ${milestones.at(-1).year}`} title={<span id="milestones">Milestones</span>}>
+            <SectionTitle eyebrow={`${milestones[0].year} – ${milestones.at(-1).year}`} title={<span id="milestones">Milestones</span>} data-tour="history-milestones">
                 From the first written laws to the 48-team World Cup. Scroll through the moments that shaped the game.
             </SectionTitle>
             <div ref={ref} className="relative">
@@ -238,7 +238,7 @@ export const BallStrip = ({ balls }) => {
     return (
         <section aria-labelledby="balls" className="flex flex-col gap-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
-                <SectionTitle eyebrow="1970 – 2026" title={<span id="balls">Iconic match balls</span>}>
+                <SectionTitle eyebrow="1970 – 2026" title={<span id="balls">Iconic match balls</span>} data-tour="history-balls">
                     Every World Cup ball since the Telstar, the one made to be seen on television.
                 </SectionTitle>
                 <div className="flex gap-1.5">

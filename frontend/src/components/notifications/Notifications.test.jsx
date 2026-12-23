@@ -15,6 +15,7 @@ import {
 } from '../../services/notificationsApi'
 import NotificationBell from './NotificationBell'
 
+vi.mock('../tour/PageTour', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(),
     markNotificationsRead: vi.fn(),

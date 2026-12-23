@@ -9,6 +9,7 @@ import {
     SectionTitle,
     StadiumGrid,
 } from '../components/history/HistoryShowcase'
+import PageTour from '../components/tour/PageTour'
 import { Card, ErrorState, Nation, Pill, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchHistoryShowcase, fetchWorldCups } from '../services/publicApi'
@@ -78,7 +79,7 @@ const MostTitles = ({ totals }) => (
 
 const EveryWorldCup = ({ data }) => (
     <Card className="overflow-hidden">
-        <h2 className="px-5 pt-5 font-display text-xl font-semibold text-fi-strong sm:px-6">Every World Cup</h2>
+        <h2 data-tour="history-table" className="px-5 pt-5 font-display text-xl font-semibold text-fi-strong sm:px-6">Every World Cup</h2>
         <div className="no-scrollbar mt-3 overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
                 <thead>
@@ -129,6 +130,7 @@ const FootballHistory = () => {
     return (
         // A container: the layout follows the space it gets (wider without the sidebar).
         <div className="@container flex flex-col gap-10">
+            <PageTour id="history" ready={Boolean(data) && !showcase.loading} />
             <Hero image={heroImage} first={first} last={last} />
 
             {error ? (
@@ -160,7 +162,7 @@ const FootballHistory = () => {
                 <div className="flex min-w-0 flex-col gap-14">
                     {data && (
                         <Card className="flex min-w-0 flex-col gap-4 p-5 sm:p-6">
-                            <SectionTitle eyebrow="In numbers" title="Goals per match at each World Cup">
+                            <SectionTitle eyebrow="In numbers" title="Goals per match at each World Cup" data-tour="history-goals">
                                 Hover a bar for the host and champion.
                             </SectionTitle>
                             <GoalsChart tournaments={data.tournaments} average={totals.goals_per_match} />

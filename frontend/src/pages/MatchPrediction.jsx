@@ -4,6 +4,7 @@ import { FlaskConical, Info } from 'lucide-react'
 import MatchupBuilder from '../components/prediction/MatchupBuilder'
 import PredictionResult, { PredictionSkeleton } from '../components/prediction/PredictionResult'
 import WhatIfPanel from '../components/prediction/WhatIfPanel'
+import PageTour from '../components/tour/PageTour'
 import { Card, ErrorState, Pill, Skeleton } from '../components/football/ui'
 import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
@@ -31,7 +32,9 @@ const LazyModelCheck = () => {
                     <ModelCheck />
                 </Suspense>
             ) : (
-                <Skeleton className="h-72" />
+                <div data-lazy>
+                    <Skeleton className="h-72" />
+                </div>
             )}
         </div>
     )
@@ -39,7 +42,7 @@ const LazyModelCheck = () => {
 
 export const ModelBadge = ({ model, dataUpTo }) =>
     model ? (
-        <Card className="flex max-w-sm flex-col gap-1.5 p-4">
+        <Card className="flex max-w-sm flex-col gap-1.5 p-4" data-tour="predict-model">
             <div className="flex items-center gap-2">
                 <FlaskConical className="size-4 text-fi-accent" aria-hidden="true" />
                 <p className="text-sm font-semibold text-fi-strong">{model.name}</p>
@@ -147,6 +150,7 @@ const MatchPrediction = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="predict" ready={Boolean(modelQuery.data)} />
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div className="max-w-2xl">
                     <Pill tone="accent">International matches</Pill>

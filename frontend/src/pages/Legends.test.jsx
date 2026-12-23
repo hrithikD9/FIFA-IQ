@@ -76,6 +76,7 @@ const firstPage = [
     ...Array.from({ length: 9 }, (_, i) => card(`Q${900 + i}`, `Legend ${i}`, 'Italy', 'it', 1960, 1970)),
 ]
 
+vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../services/publicApi', () => ({ fetchLegends: vi.fn(), fetchLegend: vi.fn() }))
 
 const renderPage = (url = '/legends') =>

@@ -23,6 +23,7 @@ const FollowButton = ({ type, id, name, crest = null, meta = {}, size = 'md', cl
         <button
             type="button"
             aria-pressed={following}
+            data-tour="follow"
             aria-label={`${following ? 'Unfollow' : 'Follow'} ${name}`}
             title={following ? `Following ${name}: click to unfollow` : `Get updates about ${name}`}
             disabled={busy}

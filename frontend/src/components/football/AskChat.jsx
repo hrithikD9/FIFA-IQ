@@ -162,7 +162,7 @@ const AskChat = ({ title, subtitle, icon, suggestions, ask, renderAnswer, inputL
     const shown = suggestions?.[lang] ?? []
     return (
         <Card role="region" aria-label={title} className="flex flex-col gap-4 p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-4" data-tour="ask">
                 <div className="flex min-w-0 items-center gap-4">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-fi-accent/10 text-fi-accent">
                         {icon}

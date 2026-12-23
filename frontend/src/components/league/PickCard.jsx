@@ -87,7 +87,7 @@ const PickCard = ({ fixture, onSave, now }) => {
             <div className="grid gap-4 md:grid-cols-2">
                 <Inset className="flex flex-col gap-3 p-4">
                     <p className="text-xs font-semibold tracking-wide text-fi-muted uppercase">Your pick</p>
-                    <Segmented options={options} value={pick} onChange={locked ? () => {} : choosePick} label="Your result pick" />
+                    <Segmented options={options} value={pick} onChange={locked ? () => {} : choosePick} label="Your result pick" data-tour="league-pick" />
                     <div className="flex items-center gap-2 text-sm text-fi-muted">
                         <span>Exact score (optional)</span>
                         <ScoreInput label={`${teamName(match.home_team)} goals`} value={home} onChange={(v) => setScore('home', v)} disabled={locked} />
@@ -108,7 +108,7 @@ const PickCard = ({ fixture, onSave, now }) => {
                     <p className="text-xs text-fi-muted">3 points for the exact score, 1 for the correct result.</p>
                 </Inset>
 
-                <Inset className="flex flex-col gap-3 border-fi-opp/40 p-4">
+                <Inset className="flex flex-col gap-3 border-fi-opp/40 p-4" data-tour={model ? 'league-model' : undefined}>
                     <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-fi-opp uppercase">
                         <Sparkles className="size-3.5" aria-hidden="true" /> FIFA-IQ model
                     </p>

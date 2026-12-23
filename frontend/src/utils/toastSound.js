@@ -2,6 +2,8 @@
 // only let a page start audio after the user interacts with it, so the AudioContext is
 // created (or resumed) on a click or tap, never before; until then toasts stay silent.
 
+import { isTourOpen, onTourClose } from './tourGate'
+
 export const SOUND_THROTTLE_MS = 2000 // at most one chime per 2 s, however many toasts arrive
 
 const CHIMES = {
@@ -14,6 +16,7 @@ const NOTE_S = 0.22 // each note fades out over this; the whole chime lasts ~0.3
 let ctx = null
 let lastPlayed = -Infinity
 let armed = false
+let held = null // the chime to play when the open tour closes
 
 const unlock = () => {
     if (ctx?.state === 'running') return
@@ -40,9 +43,14 @@ export const armToastSound = () => {
 
 /**
  * Plays the `soft` or `bright` chime if audio is unlocked, the tab is visible and no chime
- * played in the last 2 s (`preview` ignores that wait). Returns whether it played.
+ * played in the last 2 s (`preview` ignores that wait). While a tour is open the toasts are
+ * held, so one chime waits with them (bright if any of them was). Returns whether it played.
  */
 export const playToastSound = (kind = 'soft', { preview = false } = {}) => {
+    if (isTourOpen()) {
+        if (held !== 'bright') held = kind
+        return false
+    }
     if (!ctx || ctx.state !== 'running' || document.visibilityState !== 'visible') return false
     const now = Date.now()
     if (!preview && now - lastPlayed < SOUND_THROTTLE_MS) return false
@@ -69,12 +77,19 @@ export const playToastSound = (kind = 'soft', { preview = false } = {}) => {
     return true
 }
 
+onTourClose(() => {
+    const kind = held
+    held = null
+    if (kind) playToastSound(kind)
+})
+
 /** For tests: forget the AudioContext, the throttle and the listener. */
 export const resetToastSound = () => {
     if (typeof document !== 'undefined') document.removeEventListener('click', unlock, { capture: true })
     ctx = null
     lastPlayed = -Infinity
     armed = false
+    held = null
 }
 
 const SOUND_KEY = 'fi-toast-sound'

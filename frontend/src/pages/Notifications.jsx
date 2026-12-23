@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { CheckCheck } from 'lucide-react'
 import NotificationItem from '../components/notifications/NotificationItem'
 import NotificationSettings from '../components/notifications/NotificationSettings'
+import PageTour from '../components/tour/PageTour'
 import { Button, Card, EmptyState, Pill, Segmented, Skeleton } from '../components/football/ui'
 import { useNotifications } from '../context/useNotifications'
 
@@ -30,6 +31,7 @@ const Notifications = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="notifications" ready={status === 'ready'} />
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <Pill tone="accent">Updates</Pill>
@@ -44,7 +46,7 @@ const Notifications = () => {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
                 <Card className="flex min-w-0 flex-col gap-3 p-3 sm:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-                        <Segmented options={FILTERS} value={filter} onChange={setFilter} label="Show" />
+                        <Segmented options={FILTERS} value={filter} onChange={setFilter} label="Show" data-tour="notifications-filter" />
                         {unread > 0 && (
                             <Button onClick={markAllRead} className="min-h-9 text-xs">
                                 <CheckCheck className="size-4" aria-hidden="true" /> Mark all read ({unread})
@@ -54,7 +56,7 @@ const Notifications = () => {
 
                     {status === 'loading' && <Skeleton className="h-80" />}
                     {status === 'error' && (
-                        <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+                        <div role="alert" className="flex flex-col items-center gap-3 px-6 py-10 text-center">
                             <p className="font-medium text-fi-text">Couldn’t load notifications</p>
                             <p className="max-w-md text-sm text-fi-muted">Check your connection and try again.</p>
                             <Button onClick={refresh}>Try again</Button>
