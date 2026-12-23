@@ -1,12 +1,14 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ToastContext } from './toast-context'
+import { isTourOpen, onTourClose } from '../utils/tourGate'
 
 // Minimal, dependency-free toast system. Provides a `useToast()` hook exposing
 // `push({ type, title, message, duration, action, onOpen })` and convenience wrappers. Toasts
 // auto-dismiss after a timeout (`duration: 0` keeps one open; hovering or focusing one
 // restarts its timer when you leave) and render in a fixed host at the bottom-right of the
 // screen, at most MAX_TOASTS at once (the oldest goes first). `action` ({ label, onClick })
-// adds a button; `onOpen` makes the toast's text a button that opens something.
+// adds a button; `onOpen` makes the toast's text a button that opens something. Toasts that
+// arrive while a tour is open are held, and shown when it closes.
 
 const TOAST_DURATION_MS = 4200
 const MAX_TOASTS = 3
@@ -46,6 +48,7 @@ export const ToastProvider = ({ children }) => {
     const [toasts, setToasts] = useState([])
     const idRef = useRef(0)
     const timers = useRef(new Map()) // id -> timeout
+    const held = useRef([]) // the newest MAX_TOASTS that arrived during a tour
 
     const stopTimer = useCallback((id) => {
         window.clearTimeout(timers.current.get(id))
@@ -55,6 +58,7 @@ export const ToastProvider = ({ children }) => {
     const dismiss = useCallback(
         (id) => {
             stopTimer(id)
+            held.current = held.current.filter((toast) => toast.id !== id)
             setToasts((prev) => prev.filter((toast) => toast.id !== id))
         },
         [stopTimer],
@@ -68,21 +72,37 @@ export const ToastProvider = ({ children }) => {
         [dismiss, stopTimer],
     )
 
-    const push = useCallback(
-        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action, onOpen }) => {
-            idRef.current += 1
-            const id = idRef.current
-
+    const show = useCallback(
+        (toast) => {
             setToasts((prev) => {
-                const next = [...prev, { id, type, title, message, action, onOpen, duration }]
+                const next = [...prev, toast]
                 next.slice(0, -MAX_TOASTS).forEach((old) => stopTimer(old.id))
                 return next.slice(-MAX_TOASTS)
             })
-            startTimer(id, duration)
-
-            return id
+            startTimer(toast.id, toast.duration)
         },
         [startTimer, stopTimer],
+    )
+
+    const push = useCallback(
+        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action, onOpen }) => {
+            idRef.current += 1
+            const toast = { id: idRef.current, type, title, message, action, onOpen, duration }
+            if (isTourOpen()) held.current = [...held.current, toast].slice(-MAX_TOASTS)
+            else show(toast)
+            return toast.id
+        },
+        [show],
+    )
+
+    useEffect(
+        () =>
+            onTourClose(() => {
+                const waiting = held.current
+                held.current = []
+                waiting.forEach(show)
+            }),
+        [show],
     )
 
     const value = useMemo(
@@ -108,6 +128,7 @@ export const ToastProvider = ({ children }) => {
                     return (
                         <div
                             key={toast.id}
+                            data-toast={toast.duration > 0 ? 'timed' : 'open'}
                             onMouseEnter={() => stopTimer(toast.id)}
                             onMouseLeave={() => startTimer(toast.id, toast.duration)}
                             onFocus={() => stopTimer(toast.id)}

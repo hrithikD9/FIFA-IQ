@@ -7,6 +7,7 @@ import { ToastProvider } from '../components/ToastContext'
 import { fetchMatch, fetchMatchDetails, fetchPlayerPhotos } from '../services/footballApi'
 import Scorecard from './Scorecard'
 
+vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../services/footballApi', () => ({
     fetchMatch: vi.fn(async () => ({
         match: {

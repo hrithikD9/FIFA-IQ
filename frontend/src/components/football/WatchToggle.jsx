@@ -24,6 +24,7 @@ const WatchToggle = ({ match, className = '' }) => {
         <button
             type="button"
             aria-pressed={on}
+            data-tour="notify"
             aria-label="Notify me about this match"
             title={on ? 'Alerts on for this match' : 'Notify me about this match'}
             onClick={() => toggle(match)}

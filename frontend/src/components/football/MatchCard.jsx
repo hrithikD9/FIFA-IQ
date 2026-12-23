@@ -101,6 +101,7 @@ const MatchCard = ({ match, standings, featuredTeamId, featuredLabel = 'Featured
             <div className="mt-auto flex items-center justify-between gap-3">
                 <Link
                     to={`/results/${match.id}`}
+                    data-tour="match-link"
                     className="text-sm font-semibold text-fi-link hover:text-fi-accent-light"
                 >
                     {match.status === 'finished' ? 'Full scorecard' : 'Match preview & head-to-head'}
@@ -109,6 +110,7 @@ const MatchCard = ({ match, standings, featuredTeamId, featuredLabel = 'Featured
                     <Link
                         to="/predict"
                         state={predictionState(match)}
+                        data-tour="match-predict"
                         className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-fi-accent px-3.5 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                     >
                         <Sparkles className="size-4" aria-hidden="true" /> Predict with AI

@@ -42,7 +42,7 @@ const TeamPanel = ({ side, value, badge, teams, exclude, onChange }) => {
             <label htmlFor={id} className="sr-only">
                 {s.label} team
             </label>
-            <div className="relative w-full max-w-64">
+            <div className="relative w-full max-w-64" data-tour={side === 'home' ? 'predict-teams' : undefined}>
                 <select
                     id={id}
                     value={value}
@@ -149,7 +149,7 @@ const MatchupBuilder = ({
         </div>
 
         <div className="relative flex flex-col gap-4 border-t border-fi-border bg-fi-inset/60 px-5 py-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4" data-tour="predict-settings">
                 <div className="flex flex-col gap-1.5">
                     <VenueSwitch neutral={neutral} onChange={onNeutralChange} />
                     <p className="text-xs text-fi-muted">
@@ -184,6 +184,7 @@ const MatchupBuilder = ({
             <button
                 type="button"
                 onClick={onPredict}
+                data-tour="predict-run"
                 disabled={!canPredict || computing}
                 className="group relative inline-flex min-h-14 items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-linear-to-r from-fi-accent via-fi-accent-light to-fi-opp px-8 font-display text-base font-bold text-fi-on-accent shadow-[0_12px_40px_-12px_rgba(169,180,255,0.7)] transition-[transform,filter] hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:brightness-100"
             >

@@ -16,7 +16,7 @@ const LegendCard = ({ legend }) => {
                 className="group flex h-full flex-col overflow-hidden rounded-2xl border border-fi-border bg-fi-surface transition-colors hover:border-fi-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fi-accent"
             >
                 <LegendPortrait name={legend.name} portrait={legend.portrait} className="aspect-[4/5] w-full" />
-                <div className="flex flex-1 flex-col gap-1.5 p-3.5">
+                <div className="flex flex-1 flex-col gap-1.5 p-3.5" data-tour="legends-card">
                     <h3 className="font-display text-base font-semibold leading-tight text-fi-strong group-hover:text-fi-accent-light">
                         {legend.name}
                     </h3>

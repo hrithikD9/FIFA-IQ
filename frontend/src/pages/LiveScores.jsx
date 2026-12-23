@@ -15,6 +15,7 @@ import {
     Skeleton,
     StaleNotice,
 } from '../components/football/ui'
+import PageTour from '../components/tour/PageTour'
 import { useApi } from '../hooks/useApi'
 import { fetchLiveMatches, fetchMatches } from '../services/footballApi'
 import { STATUS_LABELS, addDays, formatKickoff, predictionState, prettyStage, toIsoDate } from '../utils/football'
@@ -68,7 +69,7 @@ const LiveCard = ({ match }) => {
     ].filter(Boolean)
 
     return (
-        <Card className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5" data-tour="live-card">
             <div className="flex items-center justify-between gap-3">
                 <Pill tone={status === 'halftime' ? 'accent' : 'live'} dot>
                     {statusText}
@@ -122,7 +123,7 @@ const LiveCard = ({ match }) => {
 }
 
 const NothingLive = ({ next, now }) => (
-    <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+    <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center" data-tour="live-none">
         <Clock className="size-6 text-fi-accent" aria-hidden="true" />
         <p className="font-display text-xl font-semibold text-fi-strong">No matches in play right now</p>
         {next ? (
@@ -223,6 +224,7 @@ const LiveScores = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="live" ready={!loading && !error} />
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div>
                     <Pill tone={live.length ? 'live' : 'neutral'} dot={live.length > 0}>
@@ -235,15 +237,15 @@ const LiveScores = () => {
                         free data tier
                     </p>
                 </div>
-                <Button onClick={refresh} disabled={liveQuery.loading || dayQuery.loading}>
+                <Button data-tour="live-refresh" onClick={refresh} disabled={liveQuery.loading || dayQuery.loading}>
                     <RefreshCw className={`size-4 ${liveQuery.loading ? 'animate-spin' : ''}`} aria-hidden="true" />
                     Refresh
                 </Button>
             </header>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <Segmented options={views} value={view} onChange={setView} label="Match status" />
-                <Segmented options={SCOPES} value={scope} onChange={setScope} label="Scope" />
+                <Segmented options={views} value={view} onChange={setView} label="Match status" data-tour="live-status" />
+                <Segmented options={SCOPES} value={scope} onChange={setScope} label="Scope" data-tour="live-scope" />
             </div>
 
             {leagues.length > 1 && (

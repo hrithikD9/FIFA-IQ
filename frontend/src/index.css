@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "driver.js/dist/driver.css"; /* the dashboard tour; overridden at the end of this file */
+@import "driver.js/dist/driver.css"; /* the page tours; overridden at the end of this file */
 
 /*
  * Themes. Dark is the default (these @theme values); <html class="light"> switches every
@@ -319,7 +319,7 @@ body {
     }
 }
 
-/* The dashboard tour (driver.js, components/tour/DashboardTour.jsx), in the app's tokens so it
+/* The page tours (driver.js, components/tour/PageTour.jsx), in the app's tokens so it
    follows light and dark. The popover fits a 360px screen with 12px to spare on each side. */
 .driver-popover.fi-tour {
     box-sizing: border-box;
@@ -387,6 +387,11 @@ body {
     background-color: transparent;
     padding: 0 6px;
     color: var(--color-fi-link);
+}
+.fi-tour .fi-tour-skip-all { /* its own row, under the other buttons */
+    margin-left: auto;
+    color: var(--color-fi-muted);
+    font-size: 13px;
 }
 .fi-tour .driver-popover-footer-btn:hover {
     border-color: color-mix(in oklab, var(--color-fi-accent) 50%, transparent);

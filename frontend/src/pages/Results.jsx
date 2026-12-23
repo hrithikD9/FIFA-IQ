@@ -14,6 +14,7 @@ import {
     Skeleton,
     StaleNotice,
 } from '../components/football/ui'
+import PageTour from '../components/tour/PageTour'
 import { useApi } from '../hooks/useApi'
 import { fetchCompetitions, fetchMatches, fetchTeamMatches } from '../services/footballApi'
 import { addDays, relativeDayLabel, resultFor, toIsoDate } from '../utils/football'
@@ -57,7 +58,7 @@ const FeaturedClubResults = ({ teamId, label }) => {
 
     return (
         <Card className="flex flex-col gap-4 p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4" data-tour="results-club">
                 <div className="flex items-center gap-3">
                     <CrestBadge team={team} size="lg" />
                     <div>
@@ -170,6 +171,7 @@ const Results = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="results" ready={Boolean(resultsQuery.data)} />
             <header className="max-w-2xl">
                 <Pill tone="win">Full time</Pill>
                 <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Results</h1>
@@ -184,7 +186,7 @@ const Results = () => {
                 <SectionHeader title="Recent results" subtitle="All competitions on the current data plan" />
 
                 <Card className="flex flex-wrap items-center gap-3 p-4">
-                    <Segmented options={WINDOWS} value={windowDays} onChange={setWindowDays} label="Time window" />
+                    <Segmented options={WINDOWS} value={windowDays} onChange={setWindowDays} label="Time window" data-tour="results-window" />
                     <label className="relative min-w-55 flex-1">
                         <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fi-muted" aria-hidden="true" />
                         <span className="sr-only">Search</span>
@@ -255,7 +257,9 @@ const Results = () => {
                                         {comp?.name ?? 'Other'}
                                     </p>
                                     {matches.map((m) => (
-                                        <ResultRow key={m.id} match={m} showCompetition={false} showDate={false} />
+                                        <div key={m.id} data-tour="results-row">
+                                            <ResultRow match={m} showCompetition={false} showDate={false} />
+                                        </div>
                                     ))}
                                 </div>
                             ))}

@@ -10,9 +10,11 @@ import { NotificationsProvider } from '../../context/NotificationsContext'
 import { useNotifications } from '../../context/useNotifications'
 import NotificationsPage from '../../pages/Notifications'
 import { fetchNotificationPrefs, fetchNotifications } from '../../services/notificationsApi'
+import { closeTour, openTour } from '../../utils/tourGate'
 import { resetToastKeys } from '../../utils/toastKeys'
 import { SOUND_THROTTLE_MS, resetToastSound } from '../../utils/toastSound'
 
+vi.mock('../tour/PageTour', () => ({ default: () => null })) // tested on its own
 vi.mock('../../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(),
     markNotificationsRead: vi.fn(),
@@ -221,6 +223,32 @@ describe('toast sound', () => {
         now += 1
         push(row(5))
         expect(chimes()).toEqual(['soft', 'soft'])
+    })
+
+    it('waits while a tour is open: the toasts and one chime come when it closes', async () => {
+        const { push } = renderApp()
+        await settle()
+        await firstClick()
+        openTour()
+        push(row(1))
+        push(row(2))
+        expect(toastTitles()).toEqual([])
+        expect(notes).toEqual([])
+        act(() => closeTour())
+        expect(toastTitles()).toEqual(['Barça up to 1st', 'Barça up to 2st'])
+        expect(chimes()).toEqual(['soft'])
+    })
+
+    it('still shows the OS pop-up at once in a hidden tab while a tour is open', async () => {
+        window.localStorage.setItem('fi-browser-notifications', 'on')
+        const { push } = renderApp()
+        await settle()
+        openTour()
+        setVisibility('hidden')
+        push(row(1))
+        expect(shown).toEqual(['Barça up to 1st'])
+        act(() => closeTour())
+        expect(toastTitles()).toEqual([])
     })
 
     it('has a Notification sound switch in settings: on by default, a preview when turned on, hidden with pop-ups off', async () => {

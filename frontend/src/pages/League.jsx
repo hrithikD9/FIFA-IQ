@@ -5,6 +5,7 @@ import Leaderboard from '../components/league/Leaderboard'
 import HeadToHead from '../components/league/HeadToHead'
 import { CLUB_MODEL_TESTED, pickLabel } from '../components/league/labels'
 import PickCard from '../components/league/PickCard'
+import PageTour from '../components/tour/PageTour'
 import { Card, EmptyState, ErrorState, Pill, SectionHeader, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { useDemoMode } from '../hooks/useDemoMode'
@@ -30,6 +31,7 @@ const League = () => {
 
     return (
         <div className="flex flex-col gap-8">
+            <PageTour id="league" ready={Boolean(fixtures.data && board.data && me.data)} />
             <header>
                 <Pill tone="accent">Fan vs AI</Pill>
                 <h1 className="mt-2 font-display text-3xl font-bold text-fi-strong sm:text-[40px]">Prediction League</h1>
@@ -60,6 +62,7 @@ const League = () => {
                                 <button
                                     key={f.match.id}
                                     type="button"
+                                    data-tour="league-match"
                                     onClick={() => setSelectedId(f.match.id)}
                                     aria-current={f === selected}
                                     className={`flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left text-sm ${
@@ -83,6 +86,7 @@ const League = () => {
 
             <section className="flex flex-col gap-4" aria-label="Leaderboard">
                 <SectionHeader
+                    data-tour="league-board"
                     title="Leaderboard"
                     subtitle={board.data ? `Season since ${board.data.season_start} · ranked by points per graded pick` : null}
                 />
@@ -99,6 +103,7 @@ const League = () => {
 
             <section className="flex flex-col gap-4" aria-label="Last round">
                 <SectionHeader
+                    data-tour="league-round"
                     title="Last round"
                     subtitle={me.data ? `${me.data.last_round.start} to ${me.data.last_round.end}` : null}
                 />

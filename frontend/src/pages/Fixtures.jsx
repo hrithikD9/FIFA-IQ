@@ -13,6 +13,7 @@ import {
     Skeleton,
     StaleNotice,
 } from '../components/football/ui'
+import PageTour from '../components/tour/PageTour'
 import { useApi } from '../hooks/useApi'
 import { fetchCompetitions, fetchMatches, fetchStandings } from '../services/footballApi'
 import {
@@ -63,7 +64,7 @@ const DateStrip = ({ selected, onSelect }) => {
     const selectedIso = toIsoDate(selected)
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2" data-tour="fixtures-dates">
             <button
                 type="button"
                 aria-label="Previous day"
@@ -243,6 +244,7 @@ const Fixtures = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="fixtures" ready={Boolean(matchesQuery.data)} />
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div className="max-w-2xl">
                     <Pill tone="accent">Matchday radar</Pill>
@@ -271,7 +273,7 @@ const Fixtures = () => {
             <Card className="flex flex-col gap-4 p-4 sm:p-5">
                 <DateStrip selected={selected} onSelect={selectDate} />
                 <div className="h-px bg-fi-border" />
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3" data-tour="fixtures-filters">
                     <label className="relative min-w-55 flex-1">
                         <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fi-muted" aria-hidden="true" />
                         <span className="sr-only">Search</span>

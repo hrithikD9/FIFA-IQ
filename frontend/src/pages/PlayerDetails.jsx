@@ -4,6 +4,7 @@ import { ArrowLeft, Info } from 'lucide-react'
 import FollowButton from '../components/follows/FollowButton'
 import ResultRow from '../components/football/ResultRow'
 import { Card, CrestBadge, EmptyState, ErrorState, Inset, Nation, Pill, PlayerAvatar, Skeleton, StaleNotice } from '../components/football/ui'
+import PageTour from '../components/tour/PageTour'
 import { useApi } from '../hooks/useApi'
 import { usePlayerPhotos } from '../hooks/usePlayerPhotos'
 import { fetchPlayer, fetchScorers, fetchTeamMatches } from '../services/footballApi'
@@ -94,7 +95,7 @@ const Benchmark = ({ player, photoUrl, league, scorers }) => {
     const isLeader = mine && scorers[0].player.id === player.id
 
     return (
-        <Card className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5" data-tour="player-benchmark">
             <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Benchmark</p>
                 <Pill tone="accent">{isLeader ? `Leading ${league.name}` : `vs ${league.name} leader`}</Pill>
@@ -178,6 +179,7 @@ const PlayerDetails = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            <PageTour id="player" ready={!scorersQuery.loading} />
             {team?.id && (
                 <Link
                     to={`/teams/${team.id}?tab=squad`}
@@ -233,7 +235,7 @@ const PlayerDetails = () => {
                 </div>
 
                 {stats.length > 0 && (
-                    <Inset className="flex min-w-56 flex-col gap-1 p-5">
+                    <Inset className="flex min-w-56 flex-col gap-1 p-5" data-tour="player-season">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Goal involvements</p>
                         <p className="font-display text-5xl font-bold text-fi-accent-light">{totals.goals + totals.assists}</p>
                         <p className="text-sm text-fi-muted">
@@ -277,7 +279,7 @@ const PlayerDetails = () => {
                     </div>
 
                     <Card className="overflow-hidden">
-                        <p className="px-5 pt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">
+                        <p data-tour="player-competitions" className="px-5 pt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">
                             By competition
                         </p>
                         <div className="no-scrollbar overflow-x-auto">

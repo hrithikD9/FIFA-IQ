@@ -15,6 +15,7 @@ import TeamDetails from './TeamDetails'
 
 const down = () => Promise.reject(Object.assign(new Error('Football data is unavailable right now.'), { status: 503 }))
 
+vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../services/footballApi', () => ({
     fetchMatch: vi.fn(() => down()),
     fetchMatchDetails: vi.fn(() => down()),

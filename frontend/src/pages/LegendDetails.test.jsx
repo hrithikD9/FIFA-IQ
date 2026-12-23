@@ -7,6 +7,7 @@ import { ApiError } from '../services/api'
 import { fetchLegend } from '../services/publicApi'
 import LegendDetails from './LegendDetails'
 
+vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../services/publicApi', () => ({ fetchLegend: vi.fn() }))
 
 const photo = (file) => ({

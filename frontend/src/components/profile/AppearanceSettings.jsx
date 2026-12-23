@@ -14,7 +14,7 @@ const OPTIONS = [
 const AppearanceSettings = () => {
     const { preference, theme, setPreference } = useTheme()
     return (
-        <Card className="flex flex-col gap-5 p-5 sm:p-6">
+        <Card data-tour="profile-theme" className="flex flex-col gap-5 p-5 sm:p-6">
             <SectionTitle icon={Palette} title="Appearance" subtitle="Saved on this device." />
             <Segmented options={OPTIONS} value={preference} onChange={setPreference} label="Theme" className="self-start" />
             {preference === 'system' && <p className="text-xs text-fi-muted">Following your device: {theme} right now.</p>}

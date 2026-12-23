@@ -18,6 +18,7 @@ import {
     Skeleton,
     StaleNotice,
 } from '../components/football/ui'
+import PageTour from '../components/tour/PageTour'
 import { useApi } from '../hooks/useApi'
 import { fetchStandings, fetchTeam, fetchTeamMatches } from '../services/footballApi'
 import { formatKickoff, formatMatchDate, ordinal, playerPath, resultFor } from '../utils/football'
@@ -73,7 +74,7 @@ const SeasonStats = ({ row, league }) => {
     const gd = row.goal_difference
     return (
         <section aria-label="Season statistics" className="flex flex-col gap-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted" data-tour="team-season">
                 {league?.name} · this season
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -373,6 +374,7 @@ const TeamDetails = () => {
 
     return (
         <div className="flex flex-col gap-6" style={theme ?? undefined} data-club-theme={theme ? 'on' : undefined}>
+            <PageTour id="team" ready={tab === 'overview'} />
             <nav aria-label="Breadcrumb" className="text-sm text-fi-muted">
                 <Link to="/fixtures" className="hover:text-fi-text">
                     Football
@@ -436,7 +438,7 @@ const TeamDetails = () => {
                 </div>
             </Card>
 
-            <Segmented options={TABS} value={tab} onChange={setTab} label="Team sections" className="self-start" />
+            <Segmented options={TABS} value={tab} onChange={setTab} label="Team sections" className="self-start" data-tour="team-tabs" />
 
             <StaleNotice meta={teamQuery.data?.meta} />
 

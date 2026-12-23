@@ -68,7 +68,7 @@ const PlayerSearch = ({ onSelect, placeholder = 'Search any player, e.g. Yamal, 
 
     const big = size === 'lg'
     return (
-        <div className={`relative ${className}`}>
+        <div className={`relative ${className}`} data-tour="player-search">
             <div className="relative">
                 <Search
                     className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-fi-muted ${big ? 'left-4 size-5' : 'left-3 size-4'}`}

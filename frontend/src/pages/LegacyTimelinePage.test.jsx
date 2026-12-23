@@ -34,6 +34,7 @@ const showcase = {
     images_ready: true,
 }
 
+vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../services/publicApi', () => ({
     fetchWorldCups: vi.fn(async () => worldCups),
     fetchHistoryShowcase: vi.fn(async () => showcase),

@@ -198,7 +198,7 @@ export const MatchTimeline = ({ events, match }) => {
     const finished = match.status === 'finished'
     return (
         <Card className="flex flex-col gap-4 p-5 sm:p-6">
-            <div className="flex items-end justify-between gap-3">
+            <div className="flex items-end justify-between gap-3" data-tour="match-timeline">
                 <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Timeline</p>
                     <h2 className="mt-1 font-display text-xl font-semibold text-fi-strong">Match events</h2>
@@ -417,7 +417,7 @@ export const Lineups = ({ lineups, events, match }) => {
     const photos = usePlayerPhotos(lineupPlayers(lineups, match))
     return (
         <Card className="flex flex-col gap-4 p-5 sm:p-6">
-            <div>
+            <div data-tour="match-lineups">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fi-muted">Starting XI</p>
                 <h2 className="mt-1 font-display text-xl font-semibold text-fi-strong">Lineups</h2>
             </div>
