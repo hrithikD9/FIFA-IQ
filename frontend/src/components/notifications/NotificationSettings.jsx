@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { BellRing, MessageSquare, Send, Volume2 } from 'lucide-react'
 import { Button, Card, ErrorState, Eyebrow, Skeleton, Switch } from '../football/ui'
 import { useNotifications } from '../../context/useNotifications'
@@ -15,12 +15,18 @@ const BROWSER_NOTES = {
 
 /** Notification types on/off, browser pop-ups and a test notification. Used on /notifications and /profile. */
 const NotificationSettings = ({ id = 'settings' }) => {
-    const { browser, setBrowserEnabled, toasts, setToastsEnabled, sound, setSoundEnabled, refresh } = useNotifications()
+    const { browser, setBrowserEnabled, toasts, setToastsEnabled, sound, setSoundEnabled, refresh, setPrefs: sharePrefs } = useNotifications()
     const prefsQuery = useApi('notification-prefs', (signal) => fetchNotificationPrefs(signal))
     const [prefs, setPrefs] = useState(null)
     const [saveError, setSaveError] = useState('')
     const [testState, setTestState] = useState('idle')
-    const current = prefs ?? prefsQuery.data?.prefs
+    const loaded = prefsQuery.data?.prefs
+    const current = prefs ?? loaded
+
+    // The live-score toasts follow what is loaded and saved here, without a reload.
+    useEffect(() => {
+        if (loaded) sharePrefs(loaded)
+    }, [loaded, sharePrefs])
 
     const toggle = async (kind, on) => {
         const before = current
@@ -29,6 +35,7 @@ const NotificationSettings = ({ id = 'settings' }) => {
         try {
             const body = await updateNotificationPrefs({ [kind]: on })
             setPrefs(body.prefs)
+            sharePrefs(body.prefs)
         } catch (err) {
             setPrefs(before)
             setSaveError(err?.message || 'Couldn’t save. Please try again.')

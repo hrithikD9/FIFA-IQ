@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
 import { isTourSeen, keepOnScreen, markTourSeen, skipAllTours, tourBlocker, tourSteps } from '../../utils/tour'
 import { closeTour, openTour } from '../../utils/tourGate'
+import { loadOptional } from '../../utils/recovery'
 
 const START_DELAY_MS = 600 // let the loaded sections lay out first
 const RETRY_MS = 1000 // while something else is showing or loading
@@ -104,13 +105,13 @@ const Tour = ({ id, ready }) => {
                 return
             }
             // driver.js (~15 kB gzipped) loads only for the few visits that show a tour.
-            import('driver.js').then(
-                ({ driver }) => {
-                    if (cancelled) return
+            loadOptional(() => import('driver.js')).then(
+                (module) => {
+                    if (cancelled || !module?.driver) return
                     if (tourBlocker()) timer = setTimeout(start, RETRY_MS) // opened while it loaded
-                    else run(driver)
+                    else run(module.driver)
                 },
-                () => {}, // offline: no tour this visit
+                () => {}, // offline or missing: no tour this visit, and it isn't marked seen
             )
         }
         timer = setTimeout(start, START_DELAY_MS)

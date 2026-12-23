@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContextObject } from '../../context/useAuth'
+import { resetResendCooldown } from '../../utils/resendCooldown'
 import ResendConfirmation from './ResendConfirmation'
 
 const renderResend = (resendConfirmation, email = 'fan@club.com') =>
@@ -16,6 +17,7 @@ const renderResend = (resendConfirmation, email = 'fan@club.com') =>
 const flush = () => act(async () => {})
 
 describe('ResendConfirmation', () => {
+    beforeEach(resetResendCooldown)
     afterEach(() => vi.useRealTimers())
 
     it('counts down 60 seconds on screen after sending, then allows another email', async () => {
@@ -65,5 +67,28 @@ describe('ResendConfirmation', () => {
         await flush()
         expect(resendConfirmation).not.toHaveBeenCalled()
         expect(screen.getByText('Enter your email address first.')).toBeTruthy()
+    })
+
+    it('keeps the wait for that address when it is removed and shown again', async () => {
+        vi.useFakeTimers()
+        const resendConfirmation = vi.fn().mockResolvedValue({ error: null })
+        const first = renderResend(resendConfirmation)
+        fireEvent.click(screen.getByRole('button'))
+        await flush()
+        first.unmount()
+        vi.advanceTimersByTime(20_000)
+
+        const second = renderResend(resendConfirmation, ' Fan@Club.com ') // the same address
+        expect(screen.getByRole('button').textContent).toBe('Resend in 40s')
+        expect(screen.getByRole('button').disabled).toBe(true)
+        second.unmount()
+
+        const other = renderResend(resendConfirmation, 'other@club.com')
+        expect(screen.getByRole('button').disabled).toBe(false)
+        other.unmount()
+
+        vi.advanceTimersByTime(40_000)
+        renderResend(resendConfirmation)
+        expect(screen.getByRole('button').textContent).toBe('Resend confirmation email')
     })
 })

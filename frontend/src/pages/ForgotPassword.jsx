@@ -4,6 +4,7 @@ import { ArrowLeft, MailCheck } from 'lucide-react'
 import AuthLayout from '../components/auth/AuthLayout'
 import { Alert, SubmitButton, TextField } from '../components/auth/Fields'
 import { supabase } from '../services/supabaseClient'
+import { resetRequestErrorMessage } from '../utils/authErrors'
 import { isValidEmail } from '../utils/password'
 
 const ForgotPassword = () => {
@@ -27,12 +28,12 @@ const ForgotPassword = () => {
                 redirectTo: `${window.location.origin}/reset-password`,
             })
             if (resetError) {
-                setError(resetError.message)
+                setError(resetRequestErrorMessage(resetError))
                 return
             }
             setSentTo(address)
         } catch (submitError) {
-            setError(submitError instanceof Error ? submitError.message : 'Unable to send reset instructions right now.')
+            setError(resetRequestErrorMessage(submitError))
         } finally {
             setBusy(false)
         }

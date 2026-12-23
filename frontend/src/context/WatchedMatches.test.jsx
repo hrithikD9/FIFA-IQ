@@ -12,7 +12,7 @@ import { useWatchedMatches } from './useWatchedMatches'
 import { fetchNotifications } from '../services/notificationsApi'
 import { claimToast, resetToastKeys } from '../utils/toastKeys'
 
-vi.mock('../services/notificationsApi', () => ({ fetchNotifications: vi.fn(), markNotificationsRead: vi.fn(), deleteNotification: vi.fn() }))
+vi.mock('../services/notificationsApi', () => ({ fetchNotifications: vi.fn(), markNotificationsRead: vi.fn(), deleteNotification: vi.fn(), fetchNotificationPrefs: vi.fn(async () => ({ prefs: {} })) }))
 
 const MIN = 60_000
 const KICKOFF = Date.parse('2026-12-20T20:00:00Z')

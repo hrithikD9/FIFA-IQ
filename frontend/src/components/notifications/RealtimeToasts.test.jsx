@@ -14,6 +14,7 @@ vi.mock('../../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(),
     markNotificationsRead: vi.fn(),
     deleteNotification: vi.fn(),
+    fetchNotificationPrefs: vi.fn(async () => ({ prefs: {} })),
 }))
 
 const row = (id, extra = {}) => ({
@@ -95,6 +96,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
     delete window.Notification
 })
 
@@ -158,5 +161,103 @@ describe('Realtime notifications', () => {
         view.rerender(<StrictMode>{tree(supabase)}</StrictMode>)
         view.unmount()
         expect(supabase.active()).toEqual([])
+    })
+
+    describe('joining again after a failure', () => {
+        const tab = (visibility, online = true) => {
+            vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visibility)
+            vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(online)
+        }
+        const visible = () => act(async () => document.dispatchEvent(new Event('visibilitychange')))
+        const online = () => act(async () => window.dispatchEvent(new Event('online')))
+        const pass = (ms) => act(async () => vi.advanceTimersByTime(ms))
+        const last = (supabase) => supabase.channels.at(-1)
+        const start = async () => {
+            vi.useFakeTimers()
+            const supabase = fakeSupabase()
+            const view = render(tree(supabase))
+            await pass(0)
+            act(() => last(supabase).status('SUBSCRIBED'))
+            return { supabase, view }
+        }
+
+        it.each(['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'])('after %s in a hidden tab: when it is visible again, and new rows arrive', async (state) => {
+            const { supabase } = await start()
+            tab('hidden')
+            act(() => last(supabase).status(state))
+            expect(supabase.active()).toEqual([])
+            await pass(10 * 60_000)
+            expect(supabase.channels).toHaveLength(1) // not while hidden
+
+            tab('visible')
+            await visible()
+            await pass(0)
+            expect(supabase.active()).toHaveLength(1)
+            expect(supabase.channels).toHaveLength(2)
+            act(() => last(supabase).cb({ new: row(2) }))
+            expect(toastTitles()).toEqual(['Barça up to 2st'])
+        })
+
+        it('when the browser is back online, one channel only, however many events arrive', async () => {
+            const { supabase } = await start()
+            tab('visible', false)
+            act(() => last(supabase).status('CHANNEL_ERROR'))
+            await pass(60_000)
+            expect(supabase.channels).toHaveLength(1)
+
+            tab('visible')
+            await online()
+            await visible()
+            await online()
+            await pass(60_000)
+            await online() // already joined
+            await pass(60_000)
+            expect(supabase.channels).toHaveLength(2)
+            expect(supabase.active()).toHaveLength(1)
+        })
+
+        it('waits longer after each failure in a row, up to 5 minutes, and starts over once joined', async () => {
+            const { supabase } = await start()
+            const failThenJoinAfter = async (ms) => {
+                const count = supabase.channels.length
+                act(() => last(supabase).status('CHANNEL_ERROR'))
+                await visible() // events don't shorten the wait
+                await pass(ms - 1)
+                expect(supabase.channels).toHaveLength(count)
+                await pass(1)
+                expect(supabase.channels).toHaveLength(count + 1)
+            }
+            for (const ms of [2000, 4000, 8000, 16_000, 32_000, 64_000, 128_000, 256_000, 300_000, 300_000]) await failThenJoinAfter(ms)
+            act(() => last(supabase).status('SUBSCRIBED'))
+            await failThenJoinAfter(2000)
+        })
+
+        it('ignores a removed channel’s late callbacks, and stops on unmount', async () => {
+            const { supabase, view } = await start()
+            const [first] = supabase.channels
+            act(() => first.status('CHANNEL_ERROR'))
+            act(() => first.status('CLOSED')) // from removing it
+            await pass(2000)
+            expect(supabase.channels).toHaveLength(2)
+            act(() => first.status('CHANNEL_ERROR'))
+            expect(supabase.active()).toHaveLength(1)
+
+            act(() => last(supabase).status('CHANNEL_ERROR'))
+            view.unmount()
+            await pass(10 * 60_000)
+            window.dispatchEvent(new Event('online'))
+            await pass(60_000)
+            expect(supabase.channels).toHaveLength(2)
+            expect(supabase.active()).toEqual([])
+        })
+
+        it('keeps polling every minute meanwhile', async () => {
+            const { supabase } = await start()
+            tab('visible', false)
+            act(() => last(supabase).status('CHANNEL_ERROR'))
+            const before = fetchNotifications.mock.calls.length
+            await pass(3 * 60_000)
+            expect(fetchNotifications).toHaveBeenCalledTimes(before + 3)
+        })
     })
 })

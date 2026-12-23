@@ -9,12 +9,10 @@ import { FollowsContextObject } from '../../context/useFollows'
 import { NotificationsContextObject } from '../../context/useNotifications'
 import { WatchedMatchesContextObject } from '../../context/useWatchedMatches'
 import { fetchMatch } from '../../services/footballApi'
-import { fetchNotificationPrefs } from '../../services/notificationsApi'
 import { claimToast, resetToastKeys, rowToastKeys } from '../../utils/toastKeys'
 import LiveToasts from './LiveToasts'
 
 vi.mock('../../services/footballApi', () => ({ fetchMatch: vi.fn() }))
-vi.mock('../../services/notificationsApi', () => ({ fetchNotificationPrefs: vi.fn() }))
 
 const BARCA = { id: 81, name: 'FC Barcelona', short_name: 'Barça' }
 const MADRID = { id: 86, name: 'Real Madrid CF', short_name: 'Real Madrid' }
@@ -33,9 +31,9 @@ const failed = { ok: false, matches: [] }
 
 const removeWatched = vi.fn()
 const chime = vi.fn()
-const Harness = ({ poll, enabled = true, follows = [{ entity_type: 'club', entity_id: 81 }], watched = [] }) => (
+const Harness = ({ poll, enabled = true, follows = [{ entity_type: 'club', entity_id: 81 }], watched = [], prefs = null }) => (
     <FollowsContextObject.Provider value={{ follows }}>
-        <NotificationsContextObject.Provider value={{ toasts: { enabled }, chime }}>
+        <NotificationsContextObject.Provider value={{ toasts: { enabled }, chime, prefs }}>
             <WatchedMatchesContextObject.Provider value={{ watched: watched.map((id) => ({ id })), remove: removeWatched }}>
                 <LiveToasts poll={poll} />
             </WatchedMatchesContextObject.Provider>
@@ -64,7 +62,6 @@ const titles = () => [...document.querySelectorAll('[aria-live="polite"] .font-b
 beforeEach(() => {
     vi.clearAllMocks()
     resetToastKeys()
-    fetchNotificationPrefs.mockResolvedValue({ prefs: {} })
 })
 
 describe('LiveToasts', () => {
@@ -165,11 +162,10 @@ describe('LiveToasts', () => {
     })
 
     it('follows the notification types: goals and full time are "Results"', async () => {
-        fetchNotificationPrefs.mockResolvedValue({ prefs: { result: false } })
-        const { next } = setup({ poll: ok() })
-        await act(async () => {})
-        await next({ poll: ok(live(1, 0, 0)) })
-        await next({ poll: ok(live(1, 1, 0)) })
+        const prefs = { result: false }
+        const { next } = setup({ poll: ok(), prefs })
+        await next({ poll: ok(live(1, 0, 0)), prefs })
+        await next({ poll: ok(live(1, 1, 0)), prefs })
         expect(titles()).toEqual(['Kick-off: Barça vs Real Madrid']) // match reminders still on
     })
 
@@ -199,10 +195,9 @@ describe('LiveToasts', () => {
         })
 
         it('do not depend on the notification types, but do on the Pop-up switch', async () => {
-            fetchNotificationPrefs.mockResolvedValue({ prefs: { match_reminder: false, result: false } })
-            const { next } = setup({ poll: ok(), ...watching })
-            await act(async () => {})
-            await next({ poll: ok(derby(0, 0)), ...watching })
+            const prefs = { match_reminder: false, result: false }
+            const { next } = setup({ poll: ok(), ...watching, prefs })
+            await next({ poll: ok(derby(0, 0)), ...watching, prefs })
             expect(titles()).toEqual(['Kick-off: Arsenal vs Tottenham'])
 
             resetToastKeys()

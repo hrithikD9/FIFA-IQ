@@ -18,6 +18,8 @@ const UNAVAILABLE = {
     setSoundEnabled: () => {},
     chime: () => {},
     alert: () => {},
+    prefs: null,
+    setPrefs: () => {},
 }
 
 export const useNotifications = () => useContext(NotificationsContextObject) ?? UNAVAILABLE

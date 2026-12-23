@@ -5,7 +5,6 @@ import { useFollows } from '../../context/useFollows'
 import { useNotifications } from '../../context/useNotifications'
 import { useWatchedMatches } from '../../context/useWatchedMatches'
 import { fetchMatch } from '../../services/footballApi'
-import { fetchNotificationPrefs } from '../../services/notificationsApi'
 import { diffLive, followedTeams, fullTimeToast, isFollowedMatch } from '../../utils/liveToasts'
 import { TOAST_MS } from '../../utils/notifications'
 import { claimToast } from '../../utils/toastKeys'
@@ -26,11 +25,10 @@ const LiveToasts = ({ poll }) => {
     const toastApi = useContext(ToastContext)
     const navigate = useNavigate()
     const { follows } = useFollows()
-    const { toasts, chime } = useNotifications()
+    const { toasts, chime, prefs } = useNotifications()
     const { watched, remove } = useWatchedMatches()
 
     const baseline = useRef(null) // match id -> match, from the last good poll
-    const prefs = useRef({}) // notification types; a missing one is on
     const latest = useRef({})
     useEffect(() => {
         const followed = followedTeams(follows)
@@ -42,27 +40,18 @@ const LiveToasts = ({ poll }) => {
             navigate,
             remove,
             chime,
+            prefs, // notification types; a missing one is on
         }
     })
-
-    useEffect(() => {
-        const controller = new AbortController()
-        fetchNotificationPrefs(controller.signal)
-            .then((body) => {
-                prefs.current = body?.prefs ?? {}
-            })
-            .catch(() => {}) // all on
-        return () => controller.abort()
-    }, [])
 
     useEffect(() => {
         if (!poll?.ok) return // failed, or an old copy: keep the baseline as it is
 
         const show = (t) => {
-            const { enabled, toastApi: api, navigate: go, teams, chime: play } = latest.current
+            const { enabled, toastApi: api, navigate: go, teams, chime: play, prefs: types } = latest.current
             const watchedMatch = teams.matchIds.has(t.matchId) // asked for: not subject to the notification types
             if (!api || !enabled || document.visibilityState !== 'visible') return
-            if (!watchedMatch && prefs.current[t.kind] === false) return
+            if (!watchedMatch && types?.[t.kind] === false) return
             if (!claimToast([t.key])) return
             api.push({ type: 'info', title: t.title, message: t.message, duration: TOAST_MS, onOpen: () => go(t.link) })
             play(t.key.startsWith('live:') ? 'soft' : 'bright')

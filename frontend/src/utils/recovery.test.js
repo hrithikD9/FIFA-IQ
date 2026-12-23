@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { hardReload, isChunkLoadError, listenForPreloadErrors, recover } from './recovery'
+import { hardReload, isChunkLoadError, listenForPreloadErrors, loadOptional, recover } from './recovery'
 
 afterEach(() => {
     delete window.__fifaRecover
@@ -45,5 +45,21 @@ describe('recovery', () => {
         const again = new Event('vite:preloadError', { cancelable: true })
         window.dispatchEvent(again)
         expect(again.defaultPrevented).toBe(false)
+    })
+
+    it('never reloads for an optional chunk, and recovers again for the next one', async () => {
+        listenForPreloadErrors()
+        window.__fifaRecover = vi.fn(() => true)
+        // What Vite does when a dynamic import fails: report it, then throw unless prevented.
+        const failingImport = async () => {
+            const event = new Event('vite:preloadError', { cancelable: true })
+            window.dispatchEvent(event)
+            if (!event.defaultPrevented) throw new TypeError('Importing a module script failed.')
+        }
+        await expect(loadOptional(failingImport)).rejects.toThrow('Importing a module script failed.')
+        expect(window.__fifaRecover).not.toHaveBeenCalled()
+
+        await failingImport()
+        expect(window.__fifaRecover).toHaveBeenCalled()
     })
 })
