@@ -142,20 +142,23 @@ const reported = (id, author, hoursAgo, fields) => ({
     match: { home: 'Barça', away: 'Real Sociedad' },
     author_name: users[author].full_name,
     is_mine: false,
+    author_mute: null,
     first_reported_at: iso(hoursAgo + 2),
     last_reported_at: iso(hoursAgo),
     ...fields,
 })
 
+const MUTE = { id: 3, muted_until: iso(-20) }
+
 export const REPORTED = {
     comments: [
         reported(31, 7, 1.5, { hidden: true, reports: 3, body: 'Sample comment with an insult, reported three times.' }),
-        reported(28, 14, 6, { hidden: false, reports: 1, parent_id: 25, body: 'Sample reply that someone reported once.' }),
+        reported(28, 9, 6, { author_mute: MUTE, hidden: false, reports: 1, parent_id: 25, body: 'Sample reply that someone reported once.' }),
     ],
 }
 
 export const MUTES = {
-    mutes: [{ id: 3, name: users[9].full_name, email: users[9].email, created_at: iso(4), muted_until: iso(-20) }],
+    mutes: [{ ...MUTE, name: users[9].full_name, email: users[9].email, created_at: iso(4) }],
 }
 
 const person = (i) => ({ name: users[i].full_name, email: users[i].email })

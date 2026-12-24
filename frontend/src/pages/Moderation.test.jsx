@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { AuthContextObject } from '../context/useAuth'
 import { ApiError } from '../services/api'
-import { clearCommentReports, endMute, fetchMutes, fetchReportedComments, muteAuthor } from '../services/commentsApi'
+import { changeMute, clearCommentReports, endMute, fetchMutes, fetchReportedComments, muteAuthor } from '../services/commentsApi'
 import { fetchRole } from '../services/profileApi'
 
 // The real routes, with the pages around /moderation replaced.
@@ -26,7 +26,7 @@ vi.mock('./UserDashboard', async () => {
     return { default: Dashboard }
 })
 vi.mock('../services/commentsApi', () => ({
-    fetchReportedComments: vi.fn(), clearCommentReports: vi.fn(), removeComment: vi.fn(), muteAuthor: vi.fn(), fetchMutes: vi.fn(), endMute: vi.fn(),
+    fetchReportedComments: vi.fn(), clearCommentReports: vi.fn(), removeComment: vi.fn(), muteAuthor: vi.fn(), fetchMutes: vi.fn(), changeMute: vi.fn(), endMute: vi.fn(),
 }))
 vi.mock('../services/profileApi', () => ({ fetchRole: vi.fn() }))
 
@@ -105,20 +105,42 @@ describe('/moderation', () => {
         expect(await panel.findByText('Comment 3')).toBeTruthy()
     })
 
-    it('shows someone just muted, and lets them comment again', async () => {
+    it('mute, change time and unmute: both panels follow the server', async () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true)
-        muteAuthor.mockResolvedValue({ muted_until: '2026-12-26T09:00:00Z' })
-        endMute.mockResolvedValue(null)
+        const inHours = (n) => new Date(Date.now() + n * 3_600_000).toISOString()
+        // Comments 2 and 1 are by the same person; only the server knows.
+        const server = (mute) => {
+            fetchReportedComments.mockResolvedValue({ comments: [2, 1].map((id) => ({ ...comment(id), author_name: 'Sam', author_mute: mute })) })
+            fetchMutes.mockResolvedValue({ mutes: mute ? [{ ...mute, name: 'Sam', created_at: inHours(0) }] : [] })
+            return mute
+        }
+        server(null)
         open()
         const muted = within(await screen.findByRole('region', { name: 'Muted users' }))
+        const reported = within(screen.getByRole('region', { name: 'Reported comments' }))
         expect(await muted.findByText('Nobody is muted.')).toBeTruthy()
-        fetchMutes.mockResolvedValue({ mutes: [{ id: 4, name: 'Fan 2', created_at: '2026-12-25T09:00:00Z', muted_until: '2026-12-26T09:00:00Z' }] })
-        await userEvent.click(await screen.findByRole('button', { name: 'Mute Fan 2' }))
-        await userEvent.click(screen.getByRole('button', { name: '24 hours' }))
-        await userEvent.click(await muted.findByRole('button', { name: 'End mute of Fan 2' }))
+
+        const [first] = await reported.findAllByRole('button', { name: 'Mute Sam' })
+        muteAuthor.mockResolvedValue(server({ id: 4, muted_until: inHours(24) }))
+        await userEvent.click(first)
+        await userEvent.click(reported.getByRole('button', { name: '24 hours' }))
         expect(muteAuthor.mock.calls).toEqual([[2, 24]])
+        expect(await muted.findByText(/^24 hours left/)).toBeTruthy()
+        await waitFor(() => expect(reported.getAllByText('Muted · 24 hours left')).toHaveLength(2))
+
+        changeMute.mockResolvedValue(server({ id: 4, muted_until: inHours(1) }))
+        await userEvent.click(muted.getByRole('button', { name: 'Change time for Sam' }))
+        await userEvent.click(muted.getByRole('button', { name: '1 hour' }))
+        expect(changeMute.mock.calls).toEqual([[4, 1]])
+        expect(await muted.findByText(/^1 hour left/)).toBeTruthy()
+        await waitFor(() => expect(reported.getAllByText('Muted · 1 hour left')).toHaveLength(2))
+
+        server(null)
+        endMute.mockResolvedValue(null)
+        await userEvent.click(muted.getByRole('button', { name: 'Unmute Sam' }))
         expect(endMute.mock.calls).toEqual([[4]])
         expect(await muted.findByText('Nobody is muted.')).toBeTruthy()
+        await waitFor(() => expect(reported.getAllByRole('button', { name: 'Mute Sam' })).toHaveLength(2))
     })
 
     it('says so when the role was taken away meanwhile', async () => {

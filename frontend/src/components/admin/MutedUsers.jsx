@@ -1,73 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { endMute } from '../../services/commentsApi'
-import { commentError } from '../../utils/comments'
-import { Button, EmptyState, Inset } from '../football/ui'
+import { useNow } from '../../hooks/useNow'
+import { timeLeft } from '../../utils/comments'
+import MuteControls from '../comments/MuteControls'
+import { EmptyState, Inset } from '../football/ui'
 import LocalTime from './LocalTime'
 import { Panel, PanelState } from './Panel'
 
-/** One muted person. `onEnd()` resolves to an error message, or to nothing when the row is about to go. */
-const Mute = ({ mute: m, onEnd }) => {
-    const [busy, setBusy] = useState(false)
-    const [failure, setFailure] = useState('')
-    const button = useRef(null)
-
-    // A disabled button loses focus: give it back once a refused action has enabled it again.
-    useEffect(() => {
-        if (failure && !busy && document.activeElement === document.body) button.current.focus()
-    }, [failure, busy])
-
-    const end = async () => {
-        setBusy(true)
-        setFailure('')
-        const message = await onEnd()
-        if (!message) return
-        setFailure(message)
-        setBusy(false)
-    }
-
-    return (
-        <Inset className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div className="min-w-0">
-                <p className="text-sm break-words text-fi-muted">
-                    <span className="font-semibold text-fi-strong">{m.name}</span>
-                    {m.email && ` (${m.email})`}
-                </p>
-                <p className="mt-1 text-xs text-fi-muted">
-                    Muted until <LocalTime iso={m.muted_until} />
-                </p>
-            </div>
-            <Button ref={button} onClick={end} disabled={busy} aria-label={`End mute of ${m.name}`}>
-                {busy ? 'Ending…' : 'End mute'}
-            </Button>
-            {failure && (
-                <p role="alert" className="basis-full text-[13px] text-fi-loss">
-                    {failure}
-                </p>
-            )}
-        </Inset>
-    )
-}
-
-/** Panel for moderators and admins: who is muted now. `query` is the useApi query of it; `onEnded` runs after each "End mute". */
-const MutedUsers = ({ query, onEnded }) => {
-    const [ended, setEnded] = useState([]) // rows ended here; a reload brings new rows
+/** Panel for moderators and admins: who is muted now, "Unmute" and "Change time". `query` is the useApi query of it; `onChanged` runs after each change. */
+const MutedUsers = ({ query, onChanged }) => {
+    const now = useNow()
+    const [changed, setChanged] = useState(() => new Map()) // mutes changed (or null: ended) here, by loaded row, until the new rows are there
     const [message, setMessage] = useState('') // for screen readers
     const body = useRef(null)
 
     // The pressed button goes away with its row, and focus would be lost with it.
     useEffect(() => {
-        if (ended.length && document.activeElement === document.body) body.current?.focus()
-    }, [ended])
+        if (changed.size && document.activeElement === document.body) body.current?.focus()
+    }, [changed])
 
-    const end = async (mute) => {
-        try {
-            await endMute(mute.id)
-        } catch (error) {
-            if (error?.status !== 404) return commentError(error) // 404: it is over already
-        }
-        setEnded((list) => [...list, mute])
-        setMessage(`${mute.name} can comment again.`)
-        onEnded?.()
+    const change = (row, mute, text) => {
+        setChanged((map) => new Map(map).set(row, mute))
+        setMessage(text)
+        onChanged?.()
     }
 
     return (
@@ -78,14 +32,29 @@ const MutedUsers = ({ query, onEnded }) => {
             <div ref={body} tabIndex={-1}>
                 <PanelState query={query} label="muted users">
                     {(data) => {
-                        const rows = data.mutes.filter((m) => !ended.includes(m))
+                        const rows = data.mutes
+                            .map((row) => ({ row, mute: changed.has(row) ? changed.get(row) : row }))
+                            .filter(({ mute }) => timeLeft(mute?.muted_until, now))
                         return rows.length === 0 ? (
                             <EmptyState title="Nobody is muted." />
                         ) : (
                             <ul aria-label="Muted users" className="flex flex-col gap-4">
-                                {rows.map((m) => (
-                                    <li key={m.id}>
-                                        <Mute mute={m} onEnd={() => end(m)} />
+                                {rows.map(({ row, mute }) => (
+                                    <li key={row.id}>
+                                        <Inset className="flex flex-wrap items-center justify-between gap-3 p-4">
+                                            <div className="min-w-0">
+                                                <p className="text-sm break-words text-fi-muted">
+                                                    <span className="font-semibold text-fi-strong">{row.name}</span>
+                                                    {row.email && ` (${row.email})`}
+                                                </p>
+                                                <p className="mt-1 text-xs text-fi-muted">
+                                                    {timeLeft(mute.muted_until, now)} left · Muted until <LocalTime iso={mute.muted_until} />
+                                                </p>
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <MuteControls name={row.name} mute={mute} onChanged={(m, text) => change(row, m, text)} />
+                                            </div>
+                                        </Inset>
                                     </li>
                                 ))}
                             </ul>

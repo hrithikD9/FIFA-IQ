@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { clearCommentReports, endMute, fetchMutes, fetchReplies, likeComment, muteAuthor, postComment, removeComment, reportComment, unlikeComment } from './commentsApi'
+import { changeMute, clearCommentReports, endMute, fetchMutes, fetchReplies, likeComment, muteAuthor, postComment, removeComment, reportComment, unlikeComment } from './commentsApi'
 import { supabase } from './supabaseClient'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -33,13 +33,15 @@ it.each([
     expect([options.method, url.replace(/^.*\/api\/v1/, ''), JSON.parse(options.body)]).toEqual(['POST', '/comments/matches/7', sent])
 })
 
-it('muting says for how many hours', async () => {
+it('muting, and changing a mute, say for how many hours', async () => {
     supabase.auth.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } } })
     const fetch = vi.fn(async () => new Response('{}', { status: 200 }))
     vi.stubGlobal('fetch', fetch)
     await muteAuthor(5, 24)
     await fetchMutes()
-    const [[url, options], [listUrl, listOptions]] = fetch.mock.calls
+    await changeMute(4, 168)
+    const [[url, options], [listUrl, listOptions], [changeUrl, changed]] = fetch.mock.calls
     expect([options.method, url.replace(/^.*\/api\/v1/, ''), JSON.parse(options.body)]).toEqual(['PUT', '/admin/comments/5/mute', { hours: 24 }])
     expect([listOptions.method, listUrl.replace(/^.*\/api\/v1/, '')]).toEqual([undefined, '/admin/mutes'])
+    expect([changed.method, changeUrl.replace(/^.*\/api\/v1/, ''), JSON.parse(changed.body)]).toEqual(['PATCH', '/admin/mutes/4', { hours: 168 }])
 })

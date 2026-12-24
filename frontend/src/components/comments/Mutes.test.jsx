@@ -6,14 +6,14 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContextObject } from '../../context/useAuth'
 import { ApiError } from '../../services/api'
-import { editComment, fetchComments, fetchReplies, likeComment, muteAuthor, postComment } from '../../services/commentsApi'
+import { editComment, endMute, fetchComments, fetchReplies, likeComment, muteAuthor, postComment } from '../../services/commentsApi'
 import CommentsSection from './CommentsSection'
 import TopCommentsSlot from './TopCommentsSlot'
 
-// Muting someone from their comment, and what a muted person sees.
+// Muting and unmuting someone from their comments, and what a muted person sees.
 
 vi.mock('../../services/commentsApi', () => ({
-    fetchComments: vi.fn(), fetchReplies: vi.fn(), postComment: vi.fn(), editComment: vi.fn(), likeComment: vi.fn(), muteAuthor: vi.fn(),
+    fetchComments: vi.fn(), fetchReplies: vi.fn(), postComment: vi.fn(), editComment: vi.fn(), likeComment: vi.fn(), muteAuthor: vi.fn(), endMute: vi.fn(),
 }))
 
 const MATCH = { id: 7, home_team: { id: 81, name: 'FC Barcelona', short_name: 'Barça' }, away_team: { id: 92, name: 'Real Sociedad' } }
@@ -73,24 +73,104 @@ describe('"Mute", for moderators', () => {
         expect(screen.queryByRole('button', { name: /^Mute/ })).toBeNull()
     })
 
-    it.each([['1 hour', 1], ['24 hours', 24], ['7 days', 168]])('for %s, after asking', async (label, hours) => {
-        muteAuthor.mockResolvedValue({ muted_until: inHours(hours) })
+    it.each([['1 hour', 1], ['24 hours', 24], ['7 days', 168]])('for %s, after asking; then it is "Unmute"', async (label, hours) => {
+        const made = { id: 40, muted_until: inHours(hours) }
+        muteAuthor.mockResolvedValue(made)
         window.confirm.mockReturnValueOnce(false)
         await show()
+        fetchComments.mockResolvedValue(page({ can_moderate: true, comments: [comment(3, { author_mute: made }), comment(1)] }))
         const row = item('Comment 3')
+        expect(button('Mute Fan 3', row).className).toContain('text-fi-loss!')
         await userEvent.click(button('Mute Fan 3', row))
         const choices = within(row).getByRole('group', { name: 'Mute Fan 3 for' })
         expect(within(choices).getAllByRole('button').map((b) => b.textContent)).toEqual(['1 hour', '24 hours', '7 days'])
         await userEvent.click(button(label, row))
-        expect(window.confirm).toHaveBeenCalledWith(`Mute Fan 3 for ${label}? They can’t post or edit comments until then. This replaces any mute they have now.`)
+        expect(window.confirm).toHaveBeenCalledWith(`Mute Fan 3 for ${label}? They can’t post or edit comments until then.`)
         expect(muteAuthor).not.toHaveBeenCalled()
         await userEvent.click(button(label, row))
         expect(muteAuthor.mock.calls).toEqual([[3, hours]])
-        expect(within(row).getByText(`Fan 3 is muted for ${label}.`)).toBeTruthy()
         expect(within(section()).getByRole('status').textContent).toBe(`Fan 3 is muted for ${label}.`)
+        const unmute = button('Unmute Fan 3', row)
+        expect(unmute.className).toContain('text-fi-win!')
+        expect(document.activeElement).toBe(unmute)
         expect(within(row).queryByRole('group')).toBeNull()
-        expect(document.activeElement).toBe(button('Mute Fan 3', row))
+        expect(within(row).queryByRole('button', { name: /^Mute|^Change/ })).toBeNull()
         expect(within(row).getByText('Comment 3')).toBeTruthy() // the comment stays
+    })
+
+    describe('someone with several comments and replies', () => {
+        const mutedList = (mute) =>
+            fetchComments.mockResolvedValue(
+                page({
+                    can_moderate: true,
+                    comments: [comment(4, { author_name: 'Sam', author_mute: mute }), comment(3, { author_name: 'Sam', author_mute: null }), comment(1, { author_name: 'Sam', author_mute: mute, reply_count: 1 })],
+                }),
+            )
+        const mutedReply = (mute) => fetchReplies.mockResolvedValue({ replies: [comment(5, { parent_id: 1, author_name: 'Sam', author_mute: mute, body: 'Reply 5' })], total: 1 })
+        const words = () => ['Comment 4', 'Comment 3', 'Comment 1', 'Reply 5'].map((text) => within(item(text)).getAllByRole('button', { name: /mute Sam$/i })[0].textContent)
+        const start = async (mute) => {
+            mutedList(mute)
+            mutedReply(mute)
+            await show()
+            await userEvent.click(button(/^View 1 reply/))
+            await screen.findByText('Reply 5')
+        }
+        const made = { id: 40, muted_until: inHours(1) }
+
+        // Comment 3 is by someone else with the same name: only the server can tell.
+        it('muting changes all of them, also in an open thread, and nobody else’s', async () => {
+            await start(null)
+            expect(words()).toEqual(['Mute', 'Mute', 'Mute', 'Mute'])
+            muteAuthor.mockResolvedValue(made)
+            mutedList(made)
+            mutedReply(made)
+            await userEvent.click(button('Mute Sam', item('Comment 4')))
+            await userEvent.click(button('1 hour'))
+            await waitFor(() => expect(words()).toEqual(['Unmute', 'Mute', 'Unmute', 'Unmute']))
+            expect(muteAuthor.mock.calls).toEqual([[4, 1]])
+        })
+
+        it('"Unmute" takes one click, without a question, and changes all of them', async () => {
+            await start(made)
+            expect(words()).toEqual(['Unmute', 'Mute', 'Unmute', 'Unmute'])
+            endMute.mockResolvedValue(null)
+            mutedList(null)
+            mutedReply(null)
+            await userEvent.click(button('Unmute Sam', item('Reply 5')))
+            await waitFor(() => expect(words()).toEqual(['Mute', 'Mute', 'Mute', 'Mute']))
+            expect(endMute.mock.calls).toEqual([[40]])
+            expect(window.confirm).not.toHaveBeenCalled()
+            expect(within(section()).getByRole('status').textContent).toBe('Sam can comment again.')
+        })
+    })
+
+    it('"Unmute" shows at once, before the list has loaded again, also when the mute was over already', async () => {
+        fetchComments.mockResolvedValueOnce(page({ can_moderate: true, comments: [comment(3, { author_mute: { id: 40, muted_until: inHours(1) } })] }))
+        await show()
+        fetchComments.mockReturnValue(new Promise(() => {}))
+        endMute.mockRejectedValue(refusal(404, 'That mute is already over.'))
+        await userEvent.click(button('Unmute Fan 3'))
+        expect(document.activeElement).toBe(button('Mute Fan 3'))
+        expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('a failed "Unmute" says why and stays', async () => {
+        fetchComments.mockResolvedValue(page({ can_moderate: true, comments: [comment(3, { author_mute: { id: 40, muted_until: inHours(1) } })] }))
+        endMute.mockRejectedValue(refusal(503, 'Comments are unavailable.'))
+        await show()
+        await userEvent.click(button('Unmute Fan 3'))
+        expect(within(item('Comment 3')).getByRole('alert').textContent).toBe('Comments are unavailable.')
+        expect(button('Unmute Fan 3')).toBeTruthy()
+        expect(fetchComments).toHaveBeenCalledTimes(1)
+    })
+
+    it('is back when the mute ends by itself', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true })
+        fetchComments.mockResolvedValue(page({ can_moderate: true, comments: [comment(3, { author_mute: { id: 40, muted_until: inHours(0.02) } })] }))
+        await show()
+        expect(button('Unmute Fan 3')).toBeTruthy()
+        await act(async () => vi.advanceTimersByTime(120_000))
+        expect(button('Mute Fan 3')).toBeTruthy()
     })
 
     it('the button closes the choice again', async () => {

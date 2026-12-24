@@ -20,6 +20,7 @@ const api = vi.hoisted(() => ({
     muteAuthor: vi.fn(),
     fetchMutes: vi.fn(),
     endMute: vi.fn(),
+    changeMute: vi.fn(),
 }))
 vi.mock('../services/dashboardApi', () => ({
     fetchAdminOverview: api.fetchAdminOverview,
@@ -36,6 +37,7 @@ vi.mock('../services/commentsApi', () => ({
     muteAuthor: api.muteAuthor,
     fetchMutes: api.fetchMutes,
     endMute: api.endMute,
+    changeMute: api.changeMute,
 }))
 vi.mock('../services/predictionApi', () => ({ fetchModelCheck: api.fetchModelCheck }))
 vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary }))
@@ -228,26 +230,37 @@ describe('Admin dashboard', () => {
         expect(await within(log).findByText(/kept a comment and cleared its reports/)).toBeTruthy()
     })
 
-    it('shows a mute and its end in the panels at once', async () => {
+    it('shows a mute, a changed one and its end in the panels at once', async () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true)
         api.fetchReportedComments.mockResolvedValue({
             comments: [{ id: 5, external_match_id: 7, match: null, body: 'Rude', author_name: 'Ana', reports: 1, hidden: false }],
         })
-        api.muteAuthor.mockResolvedValue({})
+        const until = (hours) => new Date(Date.now() + hours * 3_600_000).toISOString()
+        api.muteAuthor.mockResolvedValue({ id: 4, muted_until: until(1) })
+        api.changeMute.mockResolvedValue({ id: 4, muted_until: until(168) })
         api.endMute.mockResolvedValue(null)
         renderPage()
         const [muted, log] = [panel('Muted users'), panel('Moderation log')]
         expect(await within(muted).findByText('Nobody is muted.')).toBeTruthy()
         const person = { name: 'Ana', email: 'ana@x.io' }
         const entry = (id, action) => ({ id, created_at: '2026-12-25T09:00:00Z', action, external_match_id: null, comment_text: null, actor: person, target: person })
-        api.fetchMutes.mockResolvedValue({ mutes: [{ id: 4, name: 'Ana', email: 'ana@x.io', muted_until: '2026-12-26T09:00:00Z' }] })
+        api.fetchMutes.mockResolvedValue({ mutes: [{ id: 4, name: 'Ana', email: 'ana@x.io', muted_until: until(1) }] })
         api.fetchModerationLog.mockResolvedValue({ entries: [entry(1, 'mute')] })
         fireEvent.click(await within(panel('Reported comments')).findByRole('button', { name: 'Mute Ana' }))
         fireEvent.click(screen.getByRole('button', { name: '1 hour' }))
-        const end = await within(muted).findByRole('button', { name: 'End mute of Ana' })
+        const end = await within(muted).findByRole('button', { name: 'Unmute Ana' })
         expect(within(muted).getByText(/ana@x\.io/)).toBeTruthy()
         expect(await within(log).findByText('muted')).toBeTruthy()
-        api.fetchModerationLog.mockResolvedValue({ entries: [entry(2, 'unmute'), entry(1, 'mute')] })
+
+        api.fetchMutes.mockResolvedValue({ mutes: [{ id: 4, name: 'Ana', email: 'ana@x.io', muted_until: until(168) }] })
+        api.fetchModerationLog.mockResolvedValue({ entries: [entry(2, 'mute'), entry(1, 'mute')] })
+        fireEvent.click(within(muted).getByRole('button', { name: 'Change time for Ana' }))
+        fireEvent.click(within(muted).getByRole('button', { name: '7 days' }))
+        expect(await within(muted).findByText(/^7 days left/)).toBeTruthy()
+        await waitFor(() => expect(within(log).getAllByText('muted')).toHaveLength(2))
+
+        api.fetchMutes.mockResolvedValue({ mutes: [] })
+        api.fetchModerationLog.mockResolvedValue({ entries: [entry(3, 'unmute'), entry(2, 'mute'), entry(1, 'mute')] })
         fireEvent.click(end)
         expect(await within(log).findByText(/ended the mute of/)).toBeTruthy()
         expect(within(muted).getByText('Nobody is muted.')).toBeTruthy()

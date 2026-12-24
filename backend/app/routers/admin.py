@@ -440,7 +440,8 @@ def _not_your_own() -> HTTPException:
 async def get_reported_comments(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
     """Up to 100 reported comments: hidden ones first, then the latest reported. `match` has the
     two team names, or is null when football data can't give them. A reply has a `parent_id`. Moderators
-    who aren't admins don't get their own comments."""
+    who aren't admins don't get their own comments. `author_mute` is the `id` and `muted_until` of the author's
+    mute, or null."""
     try:
         rows = await run_in_threadpool(comments.reported, moderator)
     except Exception as exc:
@@ -496,9 +497,9 @@ def mute_author(
     request: MuteIn, comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)
 ) -> dict[str, Any]:
     """Stop the comment's author from posting and editing comments for a while, from now. It replaces any mute they
-    have. Refused (409) for yourself, admins and moderators."""
+    have. Refused (409) for yourself, admins and moderators. Returns the mute's `id` and `muted_until`."""
     try:
-        return {"muted_until": mutes.mute(moderator, comment_id, request.hours)}
+        return mutes.mute(moderator, comment_id, request.hours)
     except mutes.MuteError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except comments.NoSuchComment as exc:
@@ -511,7 +512,7 @@ def mute_author(
 def get_mutes(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
     """Who is muted now, the first to end first, with the name their comments show. Admins also get the `email`."""
     try:
-        rows = mutes.current()
+        rows = moderation.current_mutes()
         users = {u.get("id"): u for u in _list_all_users()} if rows else {}
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
@@ -524,6 +525,22 @@ def get_mutes(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str
     return {"mutes": [view(m, users[m["user_id"]]) for m in rows if m["user_id"] in users]}
 
 
+def _mute_over() -> HTTPException:
+    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That mute is already over.")
+
+
+@router.patch("/mutes/{mute_id}", status_code=status.HTTP_200_OK)
+def change_mute(request: MuteIn, mute_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
+    """Let a mute last this long from now instead. Returns its `id` and `muted_until`."""
+    try:
+        until = mutes.change(moderator["id"], mute_id, request.hours)
+    except Exception as exc:
+        raise _comments_unavailable(exc) from exc
+    if until is None:
+        raise _mute_over()
+    return {"id": mute_id, "muted_until": until}
+
+
 @router.delete("/mutes/{mute_id}", status_code=status.HTTP_204_NO_CONTENT)
 def end_mute(mute_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
     """End a mute early."""
@@ -532,14 +549,14 @@ def end_mute(mute_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
     if not ended:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That mute is already over.")
+        raise _mute_over()
 
 
 @router.get("/moderation-log", status_code=status.HTTP_200_OK)
 def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """The latest 200 moderation actions, newest first. `actor` did it, `target` wrote the comment or got the role:
     name and email, or null when that account is gone. The comment's text goes with its author's account.
-    A role change and the end of a mute have a `target` but no comment; a mute has `muted_until`."""
+    A role change, the end of a mute and a changed mute have a `target` but no comment; a mute has `muted_until`."""
     try:
         rows = moderation.latest()
         users = {u.get("id"): user_row(u, 0) for u in _list_all_users()} if rows else {}
