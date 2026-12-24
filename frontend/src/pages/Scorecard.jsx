@@ -2,6 +2,7 @@ import React from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Info, Share2, Sparkles } from 'lucide-react'
 import CommentsSection from '../components/comments/CommentsSection'
+import TopCommentsSlot from '../components/comments/TopCommentsSlot'
 import FollowButton from '../components/follows/FollowButton'
 import AskTheMatch from '../components/football/AskTheMatch'
 import ClubPredictionNote from '../components/football/ClubPredictionNote'
@@ -261,6 +262,8 @@ const Scorecard = () => {
             ) : (
                 <>
                     <Hero match={match} events={info?.events} />
+
+                    <TopCommentsSlot />
 
                     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
                         <div className="flex min-w-0 flex-col gap-6">

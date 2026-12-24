@@ -1,28 +1,40 @@
 import React, { useContext, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AuthContextObject } from '../../context/useAuth'
 import { useMatchComments } from '../../hooks/useMatchComments'
 import { commentError, commenterName } from '../../utils/comments'
 import { Button, Card, ErrorState, Eyebrow, PlayerAvatar, Segmented, Skeleton } from '../football/ui'
 import CommentForm from './CommentForm'
 import CommentItem from './CommentItem'
+import TopComments from './TopComments'
 
 const SORTS = [
     { value: 'newest', label: 'Newest' },
     { value: 'liked', label: 'Most liked' },
 ]
 
+/** Bring `el` into view and move focus to it. */
+const goTo = (el, block) => {
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block })
+    el.focus({ preventScroll: true })
+}
+
 const Section = ({ match, user }) => {
     const id = useId()
     const heading = useRef(null)
+    const topHeading = useRef(null)
+    const composer = useRef(null)
     const firstNew = useRef(null) // "Show more" pressed: where the added comments start
-    const [focus, setFocus] = useState(null) // { id }: the comment to move focus to, or the heading if there is none
+    const [focus, setFocus] = useState(null) // { id } or { top }: move focus to this comment or the strip, or to the heading if it's gone
     const [message, setMessage] = useState('') // for screen readers
-    const { comments, total, loading, error, sort, setSort, hasMore, capped, showMore, reload, post, edit, remove } = useMatchComments(match.id)
+    const { top, comments, total, loading, error, sort, setSort, hasMore, capped, showMore, reload, post, edit, toggleLike, reported, report, remove } =
+        useMatchComments(match.id)
     const name = commenterName(user)
     const itemId = (commentId) => `${id}-comment-${commentId}`
 
     useEffect(() => {
-        if (focus) (document.getElementById(`${id}-comment-${focus.id}`) ?? heading.current)?.focus()
+        if (focus) ((focus.top ? topHeading.current : document.getElementById(`${id}-comment-${focus.id}`)) ?? heading.current)?.focus()
     }, [focus, id])
 
     // Otherwise focus would be lost when the last page loads and the button goes away.
@@ -39,16 +51,43 @@ const Section = ({ match, user }) => {
         setFocus({ id: saved.id })
     }
 
-    const drop = async (comment) => {
+    const drop = async (comment, asAdmin, inStrip) => {
         const at = comments.indexOf(comment)
         const next = comments[at + 1] ?? comments[at - 1]
-        await remove(comment.id)
-        setMessage('Comment deleted.')
-        setFocus({ id: next?.id })
+        await remove(comment.id, asAdmin)
+        setMessage(asAdmin ? 'Comment removed.' : 'Comment deleted.')
+        setFocus(inStrip ? { top: true } : { id: next?.id })
     }
+
+    const actions = (comment, inStrip) => ({
+        reported: reported.has(comment.id),
+        isAdmin: user.isAdmin,
+        onLike: () => toggleLike(comment),
+        onReport: async () => {
+            await report(comment.id)
+            setMessage('Comment reported.')
+        },
+        onRemove: () => drop(comment, true, inStrip),
+    })
+
+    // The slot is mounted together with this section, so it is there once comments have loaded.
+    const slot = top.length ? document.getElementById('top-comments') : null
 
     return (
         <Card role="region" aria-labelledby={`${id}-title`} className="flex flex-col gap-5 p-5 sm:p-6">
+            {slot &&
+                createPortal(
+                    <TopComments
+                        comments={top}
+                        total={total}
+                        match={match}
+                        actions={(c) => actions(c, true)}
+                        heading={topHeading}
+                        onWrite={() => goTo(composer.current, 'center')}
+                        onSeeAll={() => goTo(heading.current, 'start')}
+                    />,
+                    slot,
+                )}
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <Eyebrow>Fan comments</Eyebrow>
@@ -70,6 +109,7 @@ const Section = ({ match, user }) => {
             <div className="flex gap-3">
                 <PlayerAvatar name={name} photoUrl={user.avatarUrl} size="sm" className="max-sm:hidden" />
                 <CommentForm
+                    ref={composer}
                     label="Your opinion on this match (English or Bangla, up to 500 characters)"
                     placeholder="What did you think of the game?"
                     note={
@@ -120,11 +160,12 @@ const Section = ({ match, user }) => {
                                     id={itemId(c.id)}
                                     comment={c}
                                     match={match}
+                                    actions={actions(c, false)}
                                     onEdit={async (text) => {
                                         await edit(c.id, text)
                                         setMessage('Comment updated.')
                                     }}
-                                    onDelete={() => drop(c)}
+                                    onDelete={() => drop(c, false, false)}
                                 />
                             ))}
                         </ul>
@@ -148,7 +189,7 @@ const Section = ({ match, user }) => {
     )
 }
 
-/** "All fan comments" on the scorecard. The page is for signed-in users, and so is this. */
+/** "All fan comments" on the scorecard, and "Top fan comments" in its TopCommentsSlot. The page is for signed-in users, and so is this. */
 const CommentsSection = ({ match }) => {
     const user = useContext(AuthContextObject)?.user
     return user ? <Section match={match} user={user} /> : null
