@@ -1,0 +1,157 @@
+import React, { useContext, useEffect, useId, useRef, useState } from 'react'
+import { AuthContextObject } from '../../context/useAuth'
+import { useMatchComments } from '../../hooks/useMatchComments'
+import { commentError, commenterName } from '../../utils/comments'
+import { Button, Card, ErrorState, Eyebrow, PlayerAvatar, Segmented, Skeleton } from '../football/ui'
+import CommentForm from './CommentForm'
+import CommentItem from './CommentItem'
+
+const SORTS = [
+    { value: 'newest', label: 'Newest' },
+    { value: 'liked', label: 'Most liked' },
+]
+
+const Section = ({ match, user }) => {
+    const id = useId()
+    const heading = useRef(null)
+    const firstNew = useRef(null) // "Show more" pressed: where the added comments start
+    const [focus, setFocus] = useState(null) // { id }: the comment to move focus to, or the heading if there is none
+    const [message, setMessage] = useState('') // for screen readers
+    const { comments, total, loading, error, sort, setSort, hasMore, capped, showMore, reload, post, edit, remove } = useMatchComments(match.id)
+    const name = commenterName(user)
+    const itemId = (commentId) => `${id}-comment-${commentId}`
+
+    useEffect(() => {
+        if (focus) (document.getElementById(`${id}-comment-${focus.id}`) ?? heading.current)?.focus()
+    }, [focus, id])
+
+    // Otherwise focus would be lost when the last page loads and the button goes away.
+    useEffect(() => {
+        const at = firstNew.current
+        if (at == null || !comments || comments.length <= at) return
+        firstNew.current = null
+        document.getElementById(`${id}-comment-${comments[at].id}`)?.focus()
+    }, [comments, id])
+
+    const add = async (text) => {
+        const saved = await post(text)
+        setMessage('Comment posted.')
+        setFocus({ id: saved.id })
+    }
+
+    const drop = async (comment) => {
+        const at = comments.indexOf(comment)
+        const next = comments[at + 1] ?? comments[at - 1]
+        await remove(comment.id)
+        setMessage('Comment deleted.')
+        setFocus({ id: next?.id })
+    }
+
+    return (
+        <Card role="region" aria-labelledby={`${id}-title`} className="flex flex-col gap-5 p-5 sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <Eyebrow>Fan comments</Eyebrow>
+                    <h2 id={`${id}-title`} ref={heading} tabIndex={-1} className="mt-1 scroll-mt-28 font-display text-xl font-semibold text-fi-strong">
+                        All fan comments{total != null && ` · ${total}`}
+                    </h2>
+                </div>
+                <Segmented
+                    options={SORTS}
+                    value={sort}
+                    onChange={(value) => {
+                        firstNew.current = null
+                        if (value !== sort) setSort(value)
+                    }}
+                    label="Sort comments"
+                />
+            </div>
+
+            <div className="flex gap-3">
+                <PlayerAvatar name={name} photoUrl={user.avatarUrl} size="sm" className="max-sm:hidden" />
+                <CommentForm
+                    label="Your opinion on this match (English or Bangla, up to 500 characters)"
+                    placeholder="What did you think of the game?"
+                    note={
+                        <>
+                            Posting as <strong className="font-semibold text-fi-strong">{name}</strong> · Be respectful. Comments are checked for abuse
+                            and spam, and can be reported.
+                        </>
+                    }
+                    submitLabel="Post comment"
+                    busyLabel="Posting…"
+                    onSubmit={add}
+                />
+            </div>
+
+            <p role="status" className="sr-only">
+                {message}
+            </p>
+
+            {!comments ? (
+                error ? (
+                    <ErrorState title="Couldn’t load the comments" error={{ message: commentError(error) }} onRetry={reload} className="border-0!" />
+                ) : (
+                    // data-lazy: the page tour doesn't wait for it.
+                    <div data-lazy className="flex flex-col gap-3">
+                        <Skeleton className="h-24" />
+                        <Skeleton className="h-24" />
+                    </div>
+                )
+            ) : (
+                <>
+                    {error && (
+                        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm text-fi-loss">
+                            {commentError(error)}
+                            <Button onClick={reload}>Try again</Button>
+                        </div>
+                    )}
+                    {comments.length === 0 ? (
+                        <p className="text-sm text-fi-muted">No comments yet. Be the first.</p>
+                    ) : (
+                        <ul
+                            aria-labelledby={`${id}-title`}
+                            aria-busy={loading}
+                            className={`flex flex-col gap-3 transition-opacity ${loading ? 'opacity-60' : ''}`}
+                        >
+                            {comments.map((c) => (
+                                <CommentItem
+                                    key={c.id}
+                                    id={itemId(c.id)}
+                                    comment={c}
+                                    match={match}
+                                    onEdit={async (text) => {
+                                        await edit(c.id, text)
+                                        setMessage('Comment updated.')
+                                    }}
+                                    onDelete={() => drop(c)}
+                                />
+                            ))}
+                        </ul>
+                    )}
+                    {hasMore && (
+                        <Button
+                            className="self-center"
+                            disabled={loading}
+                            onClick={() => {
+                                firstNew.current = comments.length
+                                showMore()
+                            }}
+                        >
+                            {loading ? 'Loading…' : 'Show more'}
+                        </Button>
+                    )}
+                    {capped && <p className="text-center text-xs text-fi-muted">Showing the first {comments.length} comments.</p>}
+                </>
+            )}
+        </Card>
+    )
+}
+
+/** "All fan comments" on the scorecard. The page is for signed-in users, and so is this. */
+const CommentsSection = ({ match }) => {
+    const user = useContext(AuthContextObject)?.user
+    return user ? <Section match={match} user={user} /> : null
+}
+
+export default CommentsSection
