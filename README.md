@@ -48,18 +48,20 @@ Toasts play a short chime: a soft one for notifications, reminders and kick-offs
 
 ### Match comments
 
-Signed-in users comment on a match's scorecard, like other people's comments and report them. New comments and like counts appear live. A comment's author gets a notification about likes ("Likes on my comments" in the settings turns it off).
+Signed-in users comment on a match's scorecard, reply to comments, like other people's comments and report them. New comments, replies and like counts appear live. A comment's author gets a notification about likes ("Likes on my comments" in the settings turns it off).
 
-A comment with **3 or more reports is hidden** from everyone except its author until an admin decides. Admins see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py` (now: admins).
+Replies are one level deep and sit closed under their comment ("View 3 replies"). Answering a reply adds to the same thread and starts the text with "@Name", which can be changed. Replies follow the same rules as comments: 500 characters, the word filter, the posting limit, likes, reports and hiding. The comment's author is told about replies, and so is the author of a reply that was answered ("Replies to my comments" turns both off). Only comments count in the section's total and can become top fan comments. Deleting a comment deletes its replies.
+
+A comment with **3 or more reports is hidden** from everyone except its author until an admin decides. A hidden comment hides its replies too. Admins see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py` (now: admins).
 
 ## In numbers
 
-Counted from the code on 24 December 2026:
+Counted from the code on 25 December 2026:
 
 | What | Count |
 |---|---|
 | Backend tests | 958, in 42 files |
-| Frontend tests | 685, in 87 files |
+| Frontend tests | 698, in 87 files |
 | Database test scripts | 13 |
 | API endpoints | 76 (73 under `/api/v1`) |
 | SQL migration files | 18 |

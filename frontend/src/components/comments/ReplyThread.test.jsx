@@ -6,14 +6,14 @@ import { Link, MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContextObject } from '../../context/useAuth'
 import { ApiError } from '../../services/api'
-import { deleteComment, editComment, fetchComments, fetchReplies, likeComment, removeComment, reportComment } from '../../services/commentsApi'
+import { deleteComment, editComment, fetchComments, fetchReplies, likeComment, postComment, removeComment, reportComment } from '../../services/commentsApi'
 import CommentsSection from './CommentsSection'
 import TopCommentsSlot from './TopCommentsSlot'
 
-// Replies under a comment: opening them, their buttons, live changes and links to one.
+// Replies under a comment: opening them, their buttons, writing one, live changes and links to one.
 
 vi.mock('../../services/commentsApi', () => ({
-    fetchComments: vi.fn(), fetchReplies: vi.fn(), editComment: vi.fn(), deleteComment: vi.fn(), removeComment: vi.fn(),
+    fetchComments: vi.fn(), fetchReplies: vi.fn(), postComment: vi.fn(), editComment: vi.fn(), deleteComment: vi.fn(), removeComment: vi.fn(),
     likeComment: vi.fn(), unlikeComment: vi.fn(), reportComment: vi.fn(),
 }))
 
@@ -108,13 +108,6 @@ describe('the replies to a comment', () => {
         await userEvent.click(hide)
         expect(thread()).toBeNull()
         expect(button(VIEW)).toBeTruthy()
-    })
-
-    it('has no way to reply yet', async () => {
-        await show()
-        await open()
-        expect(screen.queryByRole('button', { name: /^reply/i })).toBeNull()
-        expect(screen.getAllByRole('textbox')).toHaveLength(1)
     })
 
     it('says "1 reply", and when only the latest are shown', async () => {
@@ -245,6 +238,153 @@ it('deleting a comment says that its replies go too', async () => {
     await userEvent.click(button('Delete your comment'))
     expect(window.confirm).toHaveBeenCalledWith('Delete this comment and its 2 replies? This can’t be undone.')
     expect(deleteComment).not.toHaveBeenCalled()
+})
+
+describe('writing a reply', () => {
+    const box = (name) => screen.queryByLabelText(`Your reply to ${name}`)
+    const mine = (id, extra) => reply(id, 1, { author_name: 'Dipto Dev Nath', is_mine: true, ...extra })
+    const heading = () => within(section()).getByRole('heading', { level: 2 }).textContent
+
+    it('is offered on every comment and reply in the list, and not in the strip', async () => {
+        fetchReplies.mockResolvedValue(answer([reply(5), mine(8)]))
+        await show()
+        await open()
+        const names = screen.getAllByRole('button', { name: /^Reply to/ }).map((b) => b.getAttribute('aria-label'))
+        expect(names).toEqual(['Reply to comment by Fan 2', 'Reply to comment by Fan 1', 'Reply to reply by Fan 5', 'Reply to your reply'])
+        const strip = screen.getByRole('region', { name: 'Top fan comments' })
+        expect(within(strip).queryByRole('button', { name: /reply/i })).toBeNull()
+    })
+
+    it('opens a box under the comment; Cancel closes it and gives focus back', async () => {
+        await show()
+        await userEvent.click(button('Reply to comment by Fan 1'))
+        expect(item('Comment 1').contains(box('Fan 1'))).toBe(true)
+        expect(document.activeElement).toBe(box('Fan 1'))
+        expect([box('Fan 1').value, button('Post reply').disabled]).toEqual(['', true])
+        expect(button('Reply to comment by Fan 1').getAttribute('aria-expanded')).toBe('true')
+        await userEvent.type(box('Fan 1'), 'Half a thou')
+        await userEvent.click(button('Reply to comment by Fan 1')) // again: nothing is lost
+        expect(document.activeElement).toBe(box('Fan 1'))
+        expect(box('Fan 1').value).toBe('Half a thou')
+        await userEvent.click(button('Cancel'))
+        expect(box('Fan 1')).toBeNull()
+        expect(document.activeElement).toBe(button('Reply to comment by Fan 1'))
+        expect(postComment).not.toHaveBeenCalled()
+    })
+
+    it('opens the closed thread, shows the new reply and moves focus to it', async () => {
+        const wait = later()
+        postComment.mockResolvedValue(mine(9))
+        fetchReplies.mockReturnValue(wait.promise)
+        await show()
+        await userEvent.click(button('Reply to comment by Fan 1'))
+        await userEvent.type(box('Fan 1'), '  Well said  ')
+        await userEvent.click(button('Post reply'))
+        expect(postComment.mock.calls).toEqual([[7, 'Well said', 1]])
+        expect(box('Fan 1')).toBeNull()
+        await wait.resolve(answer([reply(5), reply(8), mine(9)]))
+        expect(texts()).toEqual(['Reply 5', 'Reply 8', 'Reply 9'])
+        expect(document.activeElement).toBe(item('Reply 9'))
+        expect(announced()).toBe('Reply posted.')
+        expect(heading()).toBe('All fan comments · 2')
+        await userEvent.click(button(/^Hide replies/))
+        expect(button(VIEW).textContent).toBe('View 3 replies') // also without Realtime
+    })
+
+    it('the first reply to a comment opens its thread', async () => {
+        postComment.mockResolvedValue(reply(9, 2, { is_mine: true }))
+        fetchReplies.mockResolvedValue(answer([reply(9, 2, { is_mine: true })]))
+        await show()
+        await userEvent.click(button('Reply to comment by Fan 2'))
+        await userEvent.type(box('Fan 2'), 'First')
+        await userEvent.click(button('Post reply'))
+        await waitFor(() => expect(document.activeElement).toBe(item('Reply 9')))
+        expect(item('Comment 2').contains(item('Reply 9'))).toBe(true)
+    })
+
+    it('answering a reply starts with the name, which can be changed but not sent alone', async () => {
+        postComment.mockResolvedValue(mine(9))
+        await show()
+        await open()
+        await userEvent.click(button('Reply to reply by Fan 5'))
+        expect(item('Reply 5').contains(box('Fan 5'))).toBe(true)
+        expect(box('Fan 5').value).toBe('@Fan 5 ')
+        expect(box('Fan 5').selectionStart).toBe(7)
+        expect(within(item('Reply 5')).getByText('6/500')).toBeTruthy()
+        expect(button('Post reply').disabled).toBe(true)
+        await userEvent.type(box('Fan 5'), 'no way')
+        fetchReplies.mockReturnValue(new Promise(() => {})) // the open thread shows it without waiting
+        await userEvent.click(button('Post reply'))
+        expect(postComment.mock.calls).toEqual([[7, '@Fan 5 no way', 5]])
+        await send('INSERT', row(mine(9), USER.id)) // Realtime, a moment later
+        expect(texts()).toEqual(['Reply 5', 'Reply 8', 'Reply 9'])
+        expect(document.activeElement).toBe(item('Reply 9'))
+    })
+
+    it('the name counts towards the 500 characters', async () => {
+        await show()
+        await open()
+        await userEvent.click(button('Reply to reply by Fan 5'))
+        await userEvent.click(box('Fan 5'))
+        await userEvent.paste('x'.repeat(493)) // 7 for "@Fan 5 "
+        expect(button('Post reply').disabled).toBe(false)
+        await userEvent.type(box('Fan 5'), 'x')
+        expect(button('Post reply').disabled).toBe(true)
+        expect(screen.getByRole('alert').textContent).toBe('Comments can be at most 500 characters.')
+    })
+
+    it.each([
+        [422, 'Your comment has a word that isn’t allowed here. Please change it and try again.'],
+        [429, 'You can post one comment every 10 seconds. Try again in a moment.'],
+        [404, 'That comment is no longer there.'],
+    ])('says why it was refused (%s) and keeps the text', async (status, detail) => {
+        postComment.mockRejectedValueOnce(refusal(status, detail))
+        await show()
+        await userEvent.click(button('Reply to comment by Fan 1'))
+        await userEvent.type(box('Fan 1'), 'My text')
+        await userEvent.click(button('Post reply'))
+        expect((await within(item('Comment 1')).findByRole('alert')).textContent).toBe(detail)
+        expect(box('Fan 1').value).toBe('My text')
+        expect(document.activeElement).toBe(box('Fan 1'))
+        expect(fetchReplies).not.toHaveBeenCalled()
+    })
+
+    it('shows it once when Realtime is faster', async () => {
+        const wait = later()
+        postComment.mockReturnValue(wait.promise)
+        await show()
+        await open()
+        await userEvent.click(button('Reply to comment by Fan 1'))
+        await userEvent.type(box('Fan 1'), 'Quick')
+        await userEvent.click(button('Post reply'))
+        await send('INSERT', row(mine(9), USER.id))
+        await send('UPDATE', row(comment(1, { reply_count: 3 })))
+        fetchReplies.mockReturnValue(new Promise(() => {})) // so loading again can't tidy up
+        await wait.resolve(mine(9))
+        expect(texts()).toEqual(['Reply 5', 'Reply 8', 'Reply 9'])
+        expect(document.activeElement).toBe(item('Reply 9'))
+        await userEvent.click(button(/^Hide replies/))
+        expect(button(VIEW).textContent).toBe('View 3 replies')
+    })
+
+    it('moderators can answer a hidden comment too', async () => {
+        fetchComments.mockResolvedValue(page([comment(1, { hidden_reports: 3 })], { can_moderate: true }))
+        await show()
+        expect(within(item('Comment 1')).getByText('Hidden (3 reports)')).toBeTruthy()
+        expect(button('Reply to comment by Fan 1')).toBeTruthy()
+    })
+
+    it('goes to the comment when the reply was posted but the thread couldn’t load', async () => {
+        postComment.mockResolvedValue(mine(9))
+        fetchReplies.mockRejectedValue(refusal(503, 'Busy'))
+        await show()
+        await userEvent.click(button('Reply to comment by Fan 1'))
+        await userEvent.type(box('Fan 1'), 'Hello')
+        await userEvent.click(button('Post reply'))
+        await waitFor(() => expect(document.activeElement).toBe(item('Comment 1')))
+        expect(button('Try again')).toBeTruthy()
+        expect(announced()).toBe('Reply posted.')
+    })
 })
 
 describe('live changes', () => {

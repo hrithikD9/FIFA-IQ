@@ -401,7 +401,7 @@ describe('Remove, for moderators', () => {
         expect(within(list()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(2)
         expect(within(strip()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(1)
         // On a moderator's own comment: Delete, as for everyone.
-        expect(within(row('Comment 2')).getAllByRole('button').map((b) => b.textContent)).toEqual(['4', 'Edit', 'Delete'])
+        expect(within(row('Comment 2')).getAllByRole('button').map((b) => b.textContent)).toEqual(['4', 'Reply', 'Edit', 'Delete'])
         expect(within(row('Comment 2', strip())).getAllByRole('button').map((b) => b.textContent)).toEqual(['4 likes'])
         await userEvent.click(button(row('Comment 3'), 'Remove comment by Fan 3'))
         expect(confirm).toHaveBeenCalledWith('Remove this comment for everyone? This can’t be undone.')

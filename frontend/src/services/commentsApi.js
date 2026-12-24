@@ -9,8 +9,9 @@ export const fetchComments = (matchId, { sort, limit }, signal) =>
 /** { replies, total }: the latest replies to a comment, oldest first. */
 export const fetchReplies = (id) => authenticatedFetch(`/comments/${id}/replies`)
 
-export const postComment = (matchId, body) =>
-    authenticatedFetch(`/comments/matches/${matchId}`, { method: 'POST', body: JSON.stringify({ body }) })
+/** `replyTo`: the id of the comment or reply this answers. */
+export const postComment = (matchId, body, replyTo) =>
+    authenticatedFetch(`/comments/matches/${matchId}`, { method: 'POST', body: JSON.stringify({ body, reply_to: replyTo }) })
 
 export const editComment = (id, body) => authenticatedFetch(`/comments/${id}`, { method: 'PATCH', body: JSON.stringify({ body }) })
 
