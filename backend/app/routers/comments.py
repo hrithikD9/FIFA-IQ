@@ -11,7 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
-from app.services import comments, like_notifications, profiles
+from app.services import comments, like_notifications, profiles, reply_notifications
 from app.services.football import get_football_service
 from app.services.providers import ProviderError
 
@@ -98,10 +98,11 @@ async def list_replies(comment_id: int = Path(..., ge=1), current_user: dict[str
 
 @router.post("/matches/{match_id}", status_code=status.HTTP_201_CREATED, responses={**_TEXT, **_TOO_MANY})
 async def post_comment(
-    request: PostIn, match_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
+    request: PostIn, after: BackgroundTasks, match_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
 ) -> dict[str, Any]:
     """Post a comment, before, during or after the match, or a reply with `reply_to`. An answer to a reply goes
-    under the same comment: replies are one level deep. A refused comment doesn't count towards the limit."""
+    under the same comment: replies are one level deep. The authors of both get a notification. A refused comment doesn't count towards
+    the limit."""
     body = _clean(request.body)
     if not post_limiter.allow(current_user["id"]):
         raise HTTPException(
@@ -112,11 +113,14 @@ async def post_comment(
     except ProviderError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc
     try:
-        return await run_in_threadpool(comments.create, current_user, match, body, request.reply_to)
+        saved = await run_in_threadpool(comments.create, current_user, match, body, request.reply_to)
     except comments.NoSuchComment as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_GONE) from exc
     except Exception as exc:
         raise _unavailable(exc) from exc
+    if saved["parent_id"]:
+        after.add_task(reply_notifications.notify, saved["id"], match)
+    return saved
 
 
 @router.patch("/{comment_id}", status_code=status.HTTP_200_OK, responses={**_TEXT, **_TOO_MANY})

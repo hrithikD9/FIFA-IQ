@@ -41,9 +41,15 @@ def _start(comment_id: int, liker_id: str) -> dict[str, Any] | None:
     return rows[0] if first else None
 
 
-def _title(name: str, others: int, teams: str) -> str:
+def title(name: str, others: int, teams: str, did: str = "liked") -> str:
     who = name if not others else f"{name} and {others} other{'s' if others > 1 else ''}"
-    return f"{who} liked your comment{teams}"
+    return f"{who} {did} your comment{teams}"
+
+
+def teams_text(match: dict[str, Any]) -> str:
+    """The match, as in "liked your comment on Barça vs Real Sociedad". Empty while a team isn't known."""
+    home, away = _name(match.get("home_team")), _name(match.get("away_team"))
+    return f" on {home} vs {away}" if home and away else ""
 
 
 def _deliver(comment: dict[str, Any], name: str, teams: str) -> None:
@@ -56,14 +62,14 @@ def _deliver(comment: dict[str, Any], name: str, teams: str) -> None:
         last = found[0] if found else None
         if last and not last["read_at"]:
             likers = last["data"]["likers"] + 1
-            changes = {"title": _title(name, likers - 1, teams), "data": {"likers": likers}}
+            changes = {"title": title(name, likers - 1, teams), "data": {"likers": likers}}
             # Only if it is still unread and as it was read above; the title has the count in it.
             saved = supabase.table("notifications").update(changes).eq("id", last["id"]).eq("title", last["title"]).is_("read_at", "null")
         else:
             row = {
                 "user_id": author,
                 "kind": KIND,
-                "title": _title(name, 0, teams),
+                "title": title(name, 0, teams),
                 "link": comments.link(comment),
                 "data": {"likers": 1},
                 "dedupe_key": f"{key}{last['id'] if last else 0}",  # the same for likes at the same moment
@@ -81,11 +87,9 @@ async def notify(svc: FootballService, comment_id: int, liker: dict[str, Any]) -
         if comment is None:
             return
         try:
-            match = await svc.match(comment["external_match_id"])
-            home, away = _name(match.get("home_team")), _name(match.get("away_team"))
+            teams = teams_text(await svc.match(comment["external_match_id"]))
         except ProviderError:
-            home = away = None
-        teams = f" on {home} vs {away}" if home and away else ""
+            teams = ""
         await run_in_threadpool(_deliver, comment, comments.display_name(liker), teams)
     except Exception as exc:
         logger.warning("Like notification failed: %s", exc, exc_info=True)
