@@ -65,11 +65,13 @@ create trigger comment_likes_refuse_own before insert or update on public.commen
     for each row execute function public.comment_likes_refuse_own();
 
 -- Keeps match_comments.like_count. Changing the comment row is also what sends a live
--- update to open scorecards.
+-- update to open scorecards. Security definer: deleting a login in Supabase Auth also deletes
+-- the user's likes, and Auth's own role has no rights on match_comments.
 create or replace function public.comment_likes_count()
 returns trigger
 language plpgsql
-set search_path = public
+security definer
+set search_path = ''
 as $$
 begin
     if tg_op = 'INSERT' then
