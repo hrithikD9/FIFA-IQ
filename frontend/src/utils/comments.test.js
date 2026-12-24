@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { commentError, commentLength, commenterName, fanTag, textLang } from './comments'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { commentError, commentLength, commenterName, fanTag, rememberStripHeight, stripHeight, textLang } from './comments'
 
 const match = { home_team: { id: 81, name: 'FC Barcelona', short_name: 'Barça' }, away_team: { id: 92, name: 'Real Sociedad de Fútbol' } }
 
@@ -34,5 +34,26 @@ describe('comment helpers', () => {
         expect(commentError(new TypeError('Failed to fetch'))).toMatch(/couldn’t reach the server/)
         expect(commentError({ status: 422, body: { detail: [{ msg: 'x' }] } })).toBe('Something went wrong. Please try again.')
         expect(commentError({ status: 502, body: null })).toBe('Something went wrong. Please try again.')
+    })
+})
+
+describe('the remembered height of the strip', () => {
+    afterEach(() => vi.unstubAllGlobals())
+
+    it('is kept for the last 100 matches, and 0 forgets one', () => {
+        const data = new Map()
+        vi.stubGlobal('window', { localStorage: { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) } })
+        for (let id = 1; id <= 101; id += 1) rememberStripHeight(id, 200 + id)
+        expect([stripHeight(1), stripHeight(2), stripHeight(101), stripHeight(500)]).toEqual([0, 202, 301, 0])
+        rememberStripHeight(2, 0)
+        expect(stripHeight(2)).toBe(0)
+    })
+
+    it('is 0 when the browser blocks storage or it holds something else', () => {
+        vi.stubGlobal('window', { get localStorage() { throw new Error('blocked') } })
+        rememberStripHeight(1, 200)
+        expect(stripHeight(1)).toBe(0)
+        vi.stubGlobal('window', { localStorage: { getItem: () => '{oops' } })
+        expect(stripHeight(1)).toBe(0)
     })
 })

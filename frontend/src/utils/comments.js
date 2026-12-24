@@ -32,6 +32,33 @@ export const topComments = (comments) => {
     return unique.sort((a, b) => likes(b) - likes(a) || b.id - a.id).slice(0, 2)
 }
 
+// The strip's height on matches that had comments when last opened in this browser, so its space
+// can be held while they load. For other matches nothing is held: most have no comments.
+const STRIP_KEY = 'fi-top-comments'
+
+const stripHeights = () => {
+    try {
+        return new Map(JSON.parse(window.localStorage.getItem(STRIP_KEY) ?? '[]'))
+    } catch {
+        return new Map()
+    }
+}
+
+export const stripHeight = (matchId) => stripHeights().get(matchId) ?? 0
+
+/** `height` 0 forgets the match. Keeps the last 100. */
+export const rememberStripHeight = (matchId, height) => {
+    const heights = stripHeights()
+    if ((heights.get(matchId) ?? 0) === height) return
+    heights.delete(matchId)
+    if (height) heights.set(matchId, height)
+    try {
+        window.localStorage.setItem(STRIP_KEY, JSON.stringify([...heights].slice(-100)))
+    } catch {
+        // storage blocked: the strip just opens when the comments arrive
+    }
+}
+
 /** What to show when a request failed: the server's own message when there is one. */
 export const commentError = (error) => {
     if (error?.status == null) return 'We couldn’t reach the server. Check your connection and try again.'
