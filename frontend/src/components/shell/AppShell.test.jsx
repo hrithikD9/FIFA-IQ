@@ -132,6 +132,20 @@ describe('AppShell sidebar', () => {
         expect(drawerOpen()).toBe(false)
         expect(document.activeElement).toBe(menu)
     })
+
+    it('small screens: following a link in the drawer doesn’t leave focus inside the hidden drawer', async () => {
+        setDesktop(false)
+        renderAt('/')
+        await act(async () => {})
+        const menu = screen.getByRole('button', { name: 'Open menu' })
+        fireEvent.click(menu)
+        const link = screen.getByRole('link', { name: 'Fixtures' })
+        link.focus()
+        fireEvent.click(link)
+        expect(await screen.findByText('Fixtures page')).toBeTruthy()
+        expect(drawerOpen()).toBe(false)
+        expect(document.activeElement).toBe(menu)
+    })
 })
 
 describe('AppShell demo badge', () => {

@@ -36,23 +36,25 @@ const ResultRow = ({
         .join(' · ')
 
     const countdown = !result && COUNTDOWN_STATUSES.has(status)
+    // A compact row is too narrow for a kick-off time ("06:30 PM") beside the teams, so it goes above them.
+    const stacked = compact && !result && !finished
 
     return (
         <div className="group flex items-center rounded-xl border border-fi-border/70 bg-fi-inset transition-colors hover:border-fi-accent/40">
         <Link
             to={`/results/${match.id}`}
-            className="flex min-h-16 min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2.5 sm:gap-3 sm:px-4"
+            className={`flex min-h-16 min-w-0 flex-1 rounded-xl px-3 py-2.5 sm:px-4 ${stacked ? 'flex-col justify-center gap-1.5' : 'items-center gap-2 sm:gap-3'}`}
         >
             <span
-                className={`grid shrink-0 place-items-center whitespace-nowrap text-xs font-bold ${compact ? 'min-w-6' : 'min-w-6 sm:min-w-9'} ${result ? RESULT_TONES[result] : 'text-fi-muted'}`}
+                className={`${stacked ? 'flex items-center justify-center gap-2' : 'grid place-items-center'} shrink-0 whitespace-nowrap text-xs font-bold ${compact ? 'min-w-6' : 'min-w-6 sm:min-w-9'} ${result ? RESULT_TONES[result] : 'text-fi-muted'}`}
                 title={result ? undefined : STATUS_LABELS[status]}
             >
                 {result ?? (finished ? 'FT' : formatKickoff(match.utc_date))}
-                {countdown && <KickoffCountdown match={match} className="mt-0.5 text-[11px] font-normal max-sm:max-w-14 max-sm:whitespace-normal max-sm:text-center max-sm:leading-tight" />}
+                {countdown && <KickoffCountdown match={match} className={`text-[11px] font-normal ${stacked ? '' : 'mt-0.5 max-sm:max-w-14 max-sm:whitespace-normal max-sm:text-center max-sm:leading-tight'}`} />}
             </span>
 
             <div
-                className={`grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center ${compact ? 'gap-1.5' : 'gap-1.5 sm:min-w-64 sm:gap-3'}`}
+                className={`grid min-w-0 grid-cols-[1fr_auto_1fr] items-center ${stacked ? '' : 'flex-1'} ${compact ? 'gap-1.5' : 'gap-1.5 sm:min-w-64 sm:gap-3'}`}
             >
                 <span className={`flex min-w-0 items-center justify-end ${compact ? 'gap-1.5' : 'gap-2'}`}>
                     <span className={`${compact ? 'shrink-0' : 'max-sm:shrink-0 sm:truncate'} text-sm font-semibold ${winner && winner !== 'home' ? 'text-fi-muted' : 'text-fi-strong'}`}>
@@ -76,7 +78,7 @@ const ResultRow = ({
             <span className={`hidden max-w-64 min-w-0 truncate text-right text-xs text-fi-muted ${compact || !showMeta ? '' : 'md:block'}`} title={meta}>
                 {meta}
             </span>
-            <ChevronRight className={`size-4 shrink-0 text-fi-muted group-hover:text-fi-accent ${countdown ? 'max-sm:hidden' : ''}`} aria-hidden="true" />
+            <ChevronRight className={`size-4 shrink-0 text-fi-muted group-hover:text-fi-accent ${stacked ? 'hidden' : countdown ? 'max-sm:hidden' : ''}`} aria-hidden="true" />
         </Link>
         <WatchToggle match={match} className="mr-1.5 max-sm:size-9 sm:mr-3" />
         </div>

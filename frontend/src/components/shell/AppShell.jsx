@@ -301,7 +301,7 @@ const AppShell = () => {
 
             {drawerMode && (
                 <Drawer open={drawerOpen} onClose={closeDrawer}>
-                    <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} user={user} onNavigate={() => setDrawerOpen(false)} />
+                    <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} user={user} onNavigate={closeDrawer} />
                 </Drawer>
             )}
         </div>
