@@ -54,16 +54,18 @@ Replies are one level deep and sit closed under their comment ("View 3 replies")
 
 A comment with **3 or more reports is hidden** from everyone except its author until an admin decides. A hidden comment hides its replies too. Admins see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. Both are recorded in the "Moderation log" on `/admin`: who did it, when, whose comment it was and its text. Moderators have the "Reported comments" panel on `/moderation`, linked in the sidebar for them and for admins. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py`: admins and moderators. Moderators can't decide on their own comments, and never see emails or user ids.
 
+Admins and moderators can **mute** the author of a comment for 1 hour, 24 hours or 7 days, with the "Mute" button on other people's comments and in the "Reported comments" panel. A muted person can't post or edit comments and replies, and sees under the text box about how long it still takes; likes, reports and deleting still work. Muting again replaces the mute. Admins and moderators can't be muted. The "Muted users" panel on `/admin` and `/moderation` shows who is muted and until when, and **End mute** ends it early. Mutes and their ends are in the moderation log.
+
 ## In numbers
 
 Counted from the code on 25 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,005, in 44 files |
-| Frontend tests | 724, in 89 files |
+| Backend tests | 1,063, in 45 files |
+| Frontend tests | 765, in 91 files |
 | Database test scripts | 14 |
-| API endpoints | 80 (77 under `/api/v1`) |
+| API endpoints | 83 (80 under `/api/v1`) |
 | SQL migration files | 19 |
 | Database tables | 27 |
 | Frontend pages | 24 |

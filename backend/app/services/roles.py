@@ -27,7 +27,7 @@ class NoSuchUser(Exception):
     """The account doesn't exist (any more)."""
 
 
-def _account(user_id: str) -> dict[str, Any] | None:
+def account(user_id: str) -> dict[str, Any] | None:
     try:
         user = supabase.auth.admin.get_user_by_id(user_id).user
     except AuthApiError as exc:
@@ -40,11 +40,11 @@ def _account(user_id: str) -> dict[str, Any] | None:
 def set_moderator(admin_id: str, user_id: str, on: bool) -> str:
     """Make someone a moderator or an ordinary user again, and log it. Returns their role."""
     # Asked again: the signed-in identity may be up to a minute old.
-    if not profiles.is_admin(_account(admin_id) or {}):
+    if not profiles.is_admin(account(admin_id) or {}):
         raise NotAnAdmin()
     if user_id == admin_id:
         raise RoleError("You can't change your own role.")
-    user = _account(user_id)
+    user = account(user_id)
     if user is None:
         raise NoSuchUser()
     if profiles.is_admin(user):

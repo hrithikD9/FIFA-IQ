@@ -10,9 +10,9 @@ import HiddenPill from './HiddenPill'
 
 /**
  * One comment or reply, with its buttons (`actions`); your own can be edited in place, and "Reply" opens
- * a box below. `children` go under that. Focusable, so focus can move to it.
+ * a box below. `mutedUntil`: see CommentForm. `children` go under that. Focusable, so focus can move to it.
  */
-const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, children }) => {
+const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, mutedUntil, children }) => {
     const now = useNow()
     const editButton = useRef(null)
     const [editing, setEditing] = useState(false)
@@ -52,6 +52,7 @@ const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, c
                             closeEditor()
                         }}
                         onCancel={closeEditor}
+                        mutedUntil={mutedUntil}
                     />
                 ) : (
                     <p lang={textLang(comment.body)} className="text-sm leading-relaxed break-words whitespace-pre-line text-fi-text">
@@ -88,6 +89,7 @@ const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, c
                                 setReplying(false)
                                 replyButton.current?.focus()
                             }}
+                            mutedUntil={mutedUntil}
                         />
                     </div>
                 )}

@@ -55,6 +55,19 @@ describe('Moderation log', () => {
         expect(panel().queryByRole('link')).toBeNull()
     })
 
+    it('shows until when someone was muted, and the end of a mute without a text or match', () => {
+        const UNTIL = '2026-12-26T09:00:00Z'
+        show([
+            entry(2, { action: 'unmute', external_match_id: null, comment_text: null, muted_until: null }),
+            entry(1, { action: 'mute', muted_until: UNTIL }),
+        ])
+        const [ended, muted] = rows()
+        expect(ended.querySelector('p').textContent).toBe('Ada Admin (ada@x.io) ended the mute of Fan One (fan@x.io)')
+        expect(ended.querySelectorAll('p')).toHaveLength(2)
+        expect(muted.querySelector('p').textContent).toBe(`Ada Admin (ada@x.io) muted Fan One (fan@x.io) until ${localDateTime(UNTIL)}`)
+        expect(within(muted).getByText('Text 1')).toBeTruthy()
+    })
+
     it('uses the email for someone without a name, and names nobody whose account is gone', () => {
         show([entry(2, { actor: { name: null, email: 'ada@x.io' } }), entry(1, { target: null, comment_text: null })])
         const [first, second] = rows()

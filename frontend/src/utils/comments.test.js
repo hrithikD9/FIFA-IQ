@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { commentError, commentLength, commenterName, fanTag, rememberStripHeight, stripHeight, textLang, withReplies } from './comments'
+import { commentError, commentLength, commenterName, fanTag, mutedText, rememberStripHeight, stripHeight, textLang, withReplies } from './comments'
 
 const match = { home_team: { id: 81, name: 'FC Barcelona', short_name: 'Barça' }, away_team: { id: 92, name: 'Real Sociedad de Fútbol' } }
 
@@ -39,6 +39,23 @@ describe('comment helpers', () => {
         expect(commentError(new TypeError('Failed to fetch'))).toMatch(/couldn’t reach the server/)
         expect(commentError({ status: 422, body: { detail: [{ msg: 'x' }] } })).toBe('Something went wrong. Please try again.')
         expect(commentError({ status: 502, body: null })).toBe('Something went wrong. Please try again.')
+    })
+})
+
+describe('what a muted person sees', () => {
+    const NOW = Date.parse('2026-12-25T12:00:00Z')
+    const after = (minutes) => mutedText(new Date(NOW + minutes * 60_000).toISOString(), NOW)
+
+    // The same cases as in backend/tests/test_mutes.py.
+    it.each([
+        [0.1, '1 minute'], [1, '1 minute'], [20, '20 minutes'], [59, '59 minutes'], [60, '1 hour'], [89, '1 hour'], [90, '2 hours'],
+        [185, '3 hours'], [24 * 60, '24 hours'], [47 * 60, '47 hours'], [48 * 60, '2 days'], [6.6 * 24 * 60, '7 days'], [7 * 24 * 60, '7 days'],
+    ])('after %s minutes: %s', (minutes, text) => {
+        expect(after(minutes)).toBe(`A moderator has paused your commenting. You can post again in about ${text}.`)
+    })
+
+    it('is nothing when the mute is over, or there is none', () => {
+        expect([after(0), after(-5), mutedText(null, NOW), mutedText(undefined, NOW)]).toEqual([null, null, null, null])
     })
 })
 

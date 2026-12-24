@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import Any, cast
+from typing import Any, Literal, cast
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
 from app.models.team import Team
-from app.services import comments, jobs, league, moderation, profiles, roles
+from app.services import comments, jobs, league, moderation, mutes, profiles, roles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
@@ -485,11 +485,61 @@ def clear_comment_reports(comment_id: int = Path(..., ge=1), moderator: dict[str
         raise _comments_unavailable(exc) from exc
 
 
+class MuteIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    hours: Literal[1, 24, 168] = Field(..., description="1 hour, 24 hours or 7 days.")
+
+
+@router.put("/comments/{comment_id}/mute", status_code=status.HTTP_200_OK)
+def mute_author(
+    request: MuteIn, comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)
+) -> dict[str, Any]:
+    """Stop the comment's author from posting and editing comments for a while, from now. It replaces any mute they
+    have. Refused (409) for yourself, admins and moderators."""
+    try:
+        return {"muted_until": mutes.mute(moderator, comment_id, request.hours)}
+    except mutes.MuteError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except comments.NoSuchComment as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That comment is no longer there.") from exc
+    except Exception as exc:
+        raise _comments_unavailable(exc) from exc
+
+
+@router.get("/mutes", status_code=status.HTTP_200_OK)
+def get_mutes(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
+    """Who is muted now, the first to end first, with the name their comments show. Admins also get the `email`."""
+    try:
+        rows = mutes.current()
+        users = {u.get("id"): u for u in _list_all_users()} if rows else {}
+    except Exception as exc:
+        raise _comments_unavailable(exc) from exc
+    admin = profiles.is_admin(moderator)
+
+    def view(mute: dict[str, Any], user: dict[str, Any]) -> dict[str, Any]:
+        shown = {"id": mute["id"], "name": comments.display_name(user), "created_at": mute["created_at"], "muted_until": mute["muted_until"]}
+        return {**shown, "email": user.get("email")} if admin else shown
+
+    return {"mutes": [view(m, users[m["user_id"]]) for m in rows if m["user_id"] in users]}
+
+
+@router.delete("/mutes/{mute_id}", status_code=status.HTTP_204_NO_CONTENT)
+def end_mute(mute_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
+    """End a mute early."""
+    try:
+        ended = mutes.end(moderator["id"], mute_id)
+    except Exception as exc:
+        raise _comments_unavailable(exc) from exc
+    if not ended:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That mute is already over.")
+
+
 @router.get("/moderation-log", status_code=status.HTTP_200_OK)
 def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """The latest 200 moderation actions, newest first. `actor` did it, `target` wrote the comment or got the role:
     name and email, or null when that account is gone. The comment's text goes with its author's account.
-    A role change has a `target` but no comment."""
+    A role change and the end of a mute have a `target` but no comment; a mute has `muted_until`."""
     try:
         rows = moderation.latest()
         users = {u.get("id"): user_row(u, 0) for u in _list_all_users()} if rows else {}
@@ -504,7 +554,7 @@ def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> di
         user = users.get(user_id)
         return {"name": user["full_name"], "email": user["email"]} if user else None
 
-    keep = ("id", "created_at", "action", "external_match_id", "comment_text")
+    keep = ("id", "created_at", "action", "external_match_id", "comment_text", "muted_until")
     return {"entries": [{**{k: r[k] for k in keep}, "actor": person(r["actor_id"]), "target": person(r["target_user_id"])} for r in rows]}
 
 

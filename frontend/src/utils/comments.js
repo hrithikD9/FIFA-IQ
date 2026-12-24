@@ -67,6 +67,25 @@ export const rememberStripHeight = (matchId, height) => {
     }
 }
 
+/** How long a mute can last. */
+export const MUTE_LENGTHS = [
+    { hours: 1, label: '1 hour' },
+    { hours: 24, label: '24 hours' },
+    { hours: 168, label: '7 days' },
+]
+
+/**
+ * What a muted person sees until `until`; null when they aren't muted (any more).
+ * The same words as refuse_muted in backend/app/services/moderation.py.
+ */
+export const mutedText = (until, now) => {
+    const left = until ? Date.parse(until) - now : 0
+    if (left <= 0) return null
+    const minutes = Math.max(1, Math.round(left / 60_000))
+    const [n, unit] = minutes < 60 ? [minutes, 'minute'] : minutes < 48 * 60 ? [Math.round(minutes / 60), 'hour'] : [Math.round(minutes / (24 * 60)), 'day']
+    return `A moderator has paused your commenting. You can post again in about ${n} ${unit}${n === 1 ? '' : 's'}.`
+}
+
 /** What to show when a request failed: the server's own message when there is one. */
 export const commentError = (error) => {
     if (error?.status == null) return 'We couldn’t reach the server. Check your connection and try again.'

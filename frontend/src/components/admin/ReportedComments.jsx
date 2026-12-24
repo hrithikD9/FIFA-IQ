@@ -1,14 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { clearCommentReports, removeComment } from '../../services/commentsApi'
+import { clearCommentReports, muteAuthor, removeComment } from '../../services/commentsApi'
 import { commentError, textLang, withReplies } from '../../utils/comments'
 import HiddenPill from '../comments/HiddenPill'
+import MuteAuthor from '../comments/MuteAuthor'
 import { Button, EmptyState, Inset, Pill } from '../football/ui'
 import LocalTime from './LocalTime'
 import { Panel, PanelState } from './Panel'
 
-/** One reported comment. `onAction(action)` resolves to an error message, or to nothing when the row is about to go. */
-const ReportedComment = ({ comment: c, onAction }) => {
+/** One reported comment. `onAction(action)` resolves to an error message, or to nothing when the row is about to go. `onMute`: see MuteAuthor. */
+const ReportedComment = ({ comment: c, onAction, onMute }) => {
     const [busy, setBusy] = useState(null) // 'remove' or 'keep'
     const [failure, setFailure] = useState('')
 
@@ -79,13 +80,14 @@ const ReportedComment = ({ comment: c, onAction }) => {
                 >
                     {busy === 'remove' ? 'Removing…' : `Remove ${noun}`}
                 </Button>
+                {!c.is_mine && <MuteAuthor comment={c} onMute={onMute} />}
             </div>
         </Inset>
     )
 }
 
-/** Admin panel: comments people reported, hidden ones first. `query` is the useApi query of them; `onHandled` runs after each decision. */
-const ReportedComments = ({ query, onHandled }) => {
+/** Admin panel: comments people reported, hidden ones first. `query` is the useApi query of them; `onHandled` runs after each decision, `onMuted` after muting someone. */
+const ReportedComments = ({ query, onHandled, onMuted }) => {
     const [handled, setHandled] = useState([]) // rows removed or kept; "Refresh" brings new rows, so a comment reported again shows again
     const [message, setMessage] = useState('') // for screen readers
     const body = useRef(null)
@@ -105,6 +107,12 @@ const ReportedComments = ({ query, onHandled }) => {
         setHandled((list) => [...list, comment])
         setMessage(`${comment.parent_id ? 'Reply' : 'Comment'} ${action === 'remove' ? 'removed' : 'kept, reports cleared'}.`)
         onHandled?.()
+    }
+
+    const mute = async (comment, length) => {
+        await muteAuthor(comment.id, length.hours)
+        setMessage(`${comment.author_name} is muted for ${length.label}.`)
+        onMuted?.()
     }
 
     return (
@@ -131,7 +139,7 @@ const ReportedComments = ({ query, onHandled }) => {
                             <ul aria-label="Reported comments" className="flex flex-col gap-4">
                                 {rows.map((c) => (
                                     <li key={c.id}>
-                                        <ReportedComment comment={c} onAction={(action) => act(c, action)} />
+                                        <ReportedComment comment={c} onAction={(action) => act(c, action)} onMute={(length) => mute(c, length)} />
                                     </li>
                                 ))}
                             </ul>

@@ -174,7 +174,7 @@ def test_blocked_words_are_refused_in_posts_and_edits(db, body):
 
 def test_an_unknown_match_is_refused(db):
     assert post(url="/api/v1/comments/matches/999").status_code == 404
-    assert "match_comments" not in db.tables
+    assert not db.tables.get("match_comments")
 
 
 def test_football_data_being_busy_is_explained(db, monkeypatch):
@@ -300,7 +300,7 @@ def test_newest_and_most_liked_with_the_top_two_and_the_total(db):
 
 
 def test_a_match_without_comments(db):
-    assert as_user(ANA).get(URL).json() == {"top": [], "comments": [], "total": 0, "can_moderate": False}
+    assert as_user(ANA).get(URL).json() == {"top": [], "comments": [], "total": 0, "can_moderate": False, "muted_until": None}
 
 
 def test_reading_marks_your_own_and_hides_user_ids(db):

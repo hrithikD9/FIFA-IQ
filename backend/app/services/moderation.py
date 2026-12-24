@@ -16,6 +16,10 @@ from app.database import supabase
 LATEST = 200
 
 
+class Muted(Exception):
+    """The person can't post or edit comments now; the message is safe to show."""
+
+
 def logged(actor_id: str, action: str, about: dict[str, Any], act: Callable[[], Any]) -> bool:
     """Do something to a comment or user and log it; `about` is the entry's other columns.
     False, and no entry, if `act` returns nothing: there was nothing to do.
@@ -41,6 +45,27 @@ def latest() -> list[dict[str, Any]]:
     return supabase.table("moderation_log").select("*").order("id", desc=True).limit(LATEST).execute().data
 
 
-def is_muted(user_id: str) -> bool:
+def muted_until(user_id: str) -> str | None:
+    """When this person's mute ends; None if they aren't muted."""
     now = datetime.now(timezone.utc).isoformat()
-    return bool(supabase.table("user_mutes").select("user_id").eq("user_id", user_id).gte("muted_until", now).limit(1).execute().data)
+    rows = supabase.table("user_mutes").select("muted_until").eq("user_id", user_id).gte("muted_until", now).limit(1).execute().data
+    return rows[0]["muted_until"] if rows else None
+
+
+def is_muted(user_id: str) -> bool:
+    return muted_until(user_id) is not None
+
+
+def refuse_muted(user_id: str) -> None:
+    """Raises Muted, saying about how long it still takes (as mutedText in frontend/src/utils/comments.js)."""
+    until = muted_until(user_id)
+    if until is None:
+        return
+    minutes = max(1, int((datetime.fromisoformat(until) - datetime.now(timezone.utc)).total_seconds() / 60 + 0.5))
+    if minutes < 60:
+        n, unit = minutes, "minute"
+    elif minutes < 48 * 60:
+        n, unit = int(minutes / 60 + 0.5), "hour"
+    else:
+        n, unit = int(minutes / (24 * 60) + 0.5), "day"
+    raise Muted(f"A moderator has paused your commenting. You can post again in about {n} {unit}{'' if n == 1 else 's'}.")
