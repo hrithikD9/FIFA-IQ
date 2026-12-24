@@ -16,6 +16,7 @@ vi.mock('../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(async () => ({ notifications: [], unread: 0 })),
     fetchNotificationPrefs: vi.fn(async () => ({ prefs: {} })),
 }))
+vi.mock('../services/profileApi', () => ({ fetchRole: vi.fn(async () => ({ role: 'user', can_moderate: false })) }))
 vi.mock('../services/followsApi', () => ({ fetchFollows: vi.fn(async () => ({ follows: [] })) }))
 vi.mock('../services/footballApi', () => ({ fetchLiveMatches: vi.fn(async () => ({ matches: [] })) }))
 vi.mock('../services/teamApi', () => ({

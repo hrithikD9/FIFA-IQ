@@ -12,6 +12,8 @@ vi.mock('../../context/useAuth', async (importOriginal) => ({
 vi.mock('../../services/footballApi', () => ({ fetchLiveMatches: vi.fn(async () => ({ matches: [] })) }))
 const status = vi.hoisted(() => ({ demo: false }))
 vi.mock('../../services/publicApi', () => ({ fetchStatus: vi.fn(async () => status) }))
+const role = vi.hoisted(() => ({ fetch: vi.fn() }))
+vi.mock('../../services/profileApi', () => ({ fetchRole: role.fetch }))
 vi.mock('../../services/followsApi', () => ({ fetchFollows: vi.fn(async () => ({ follows: [] })) }))
 vi.mock('../../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(async () => ({ notifications: [], unread: 0 })),
@@ -55,6 +57,8 @@ const drawerOpen = () => drawer().closest('[aria-hidden]').getAttribute('aria-hi
 beforeEach(() => {
     for (const k of Object.keys(memory)) delete memory[k]
     setDesktop(true)
+    role.fetch.mockReset()
+    role.fetch.mockResolvedValue({ role: 'user', can_moderate: false })
 })
 
 describe('AppShell sidebar', () => {
@@ -145,6 +149,34 @@ describe('AppShell sidebar', () => {
         expect(await screen.findByText('Fixtures page')).toBeTruthy()
         expect(drawerOpen()).toBe(false)
         expect(document.activeElement).toBe(menu)
+    })
+})
+
+describe('AppShell Moderation link', () => {
+    const link = () => screen.queryByRole('link', { name: 'Moderation', hidden: true })
+
+    it.each([
+        ['moderators and admins get it, last in the list', async () => ({ role: 'moderator', can_moderate: true }), true],
+        ['others don’t', async () => ({ role: 'user', can_moderate: false }), false],
+        ['nobody does while the server hasn’t answered', () => new Promise(() => {}), false],
+        ['nobody does when the server can’t be asked', async () => Promise.reject(new Error('offline')), false],
+    ])('%s', async (_, answer, shown) => {
+        role.fetch.mockImplementation(answer)
+        renderAt('/fixtures')
+        await act(async () => {})
+        expect(Boolean(link())).toBe(shown)
+        const links = [...screen.getByRole('navigation', { name: 'Main' }).querySelectorAll('a')].map((a) => a.textContent)
+        expect(links).toHaveLength(shown ? 12 : 11)
+        if (shown) expect([links.at(-1), link().getAttribute('href')]).toEqual(['Moderation', '/moderation'])
+        expect(role.fetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('is in the drawer on small screens too', async () => {
+        role.fetch.mockResolvedValue({ role: 'admin', can_moderate: true })
+        setDesktop(false)
+        renderAt('/fixtures')
+        await act(async () => {})
+        expect(drawer().contains(link())).toBe(true)
     })
 })
 

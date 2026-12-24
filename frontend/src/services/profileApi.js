@@ -5,6 +5,9 @@ import { supabase } from './supabaseClient'
 
 export const fetchProfile = (signal) => authenticatedFetch('/profile/', { signal })
 
+/** { role, can_moderate }: your role ("admin", "moderator" or "user") and whether you may moderate comments. */
+export const fetchRole = (signal) => authenticatedFetch('/profile/role', { signal })
+
 /** Save only the fields given; the server validates them again. */
 export const updateProfile = (changes) => authenticatedFetch('/profile/', { method: 'PATCH', body: JSON.stringify(changes) })
 
