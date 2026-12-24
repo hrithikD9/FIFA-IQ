@@ -41,7 +41,7 @@ const LikeButton = ({ comment, showWord, onClick }) => {
 }
 
 /**
- * The buttons under a comment: Like, Reply (where `onReply` is given), Report (other people's), Edit and Delete (your own, where
+ * The buttons under a comment: Like, Reply (where `onReply` is given), Report (other people's, where `onReport` is given), Edit and Delete (your own, where
  * `onEdit` / `onDelete` are given), Remove and Mute (moderators, other people's). Each handler throws if it fails; the reason shows here.
  */
 const CommentActions = ({ comment, reported, canModerate, showWord = false, onLike, onReport, onRemove, onMute, onReply, replying, onEdit, onDelete, editButton, replyButton }) => {
@@ -84,7 +84,7 @@ const CommentActions = ({ comment, reported, canModerate, showWord = false, onLi
                         Reply
                     </Button>
                 )}
-                {!comment.is_mine && (
+                {!comment.is_mine && onReport && (
                     <Button
                         onClick={() => run(onReport, 'report', `Report this ${noun} to the admins?`)}
                         disabled={reported || Boolean(busy)}
