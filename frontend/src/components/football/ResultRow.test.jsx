@@ -35,6 +35,15 @@ describe('ResultRow', () => {
         expect(screen.getByText('W')).toBeTruthy()
     })
 
+    it('puts the kick-off time above the teams in a compact row, but not a result', () => {
+        const link = () => screen.getByRole('link').className
+        const { unmount } = renderRow({ compact: true, match: { ...match, status: 'scheduled', score: {} } })
+        expect(link()).toContain('flex-col')
+        unmount()
+        renderRow({ compact: true, perspectiveTeamId: 81 })
+        expect(link()).not.toContain('flex-col')
+    })
+
     it('shows TBD for undecided teams', () => {
         render(
             <MemoryRouter>
