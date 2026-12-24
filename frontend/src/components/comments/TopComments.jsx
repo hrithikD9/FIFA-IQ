@@ -4,8 +4,8 @@ import { Button, Card, Eyebrow, Inset, Pill, PlayerAvatar } from '../football/ui
 import CommentActions from './CommentActions'
 import HiddenPill from './HiddenPill'
 
-/** "Top fan comments": the two most liked, under the score card. `actions(comment)` are the CommentActions props. */
-const TopComments = ({ comments, total, match, actions, heading, onWrite, onSeeAll }) => {
+/** "Top fan comments": the two most liked, under the score card. Like is the only button on them; the full list has the others. */
+const TopComments = ({ comments, total, match, onLike, heading, onWrite, onSeeAll }) => {
     const id = useId()
     const used = useRef(null) // the comment whose like was pressed last
     const card = useRef(null)
@@ -42,7 +42,6 @@ const TopComments = ({ comments, total, match, actions, heading, onWrite, onSeeA
             <ul aria-labelledby={`${id}-title`} className={`grid gap-4 ${comments.length > 1 ? 'md:grid-cols-2' : ''}`}>
                 {comments.map((c) => {
                     const tag = fanTag(match, c.fan_team_id)
-                    const props = actions(c)
                     return (
                         <li key={c.id} className="min-w-0">
                             <Inset className="flex h-full gap-3 p-4">
@@ -61,12 +60,11 @@ const TopComments = ({ comments, total, match, actions, heading, onWrite, onSeeA
                                         {c.body}
                                     </p>
                                     <CommentActions
-                                        {...props}
                                         comment={c}
                                         showWord
                                         onLike={() => {
                                             used.current = c.id
-                                            return props.onLike()
+                                            return onLike(c)
                                         }}
                                     />
                                 </div>

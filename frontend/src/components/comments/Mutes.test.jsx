@@ -64,7 +64,7 @@ describe('"Mute", for moderators', () => {
         await userEvent.click(button(/^View 1 reply/))
         await screen.findByText('Reply 5')
         const names = screen.getAllByRole('button', { name: /^Mute/ }).map((b) => b.getAttribute('aria-label'))
-        expect(names).toEqual(['Mute Fan 3', 'Mute Fan 3', 'Mute Fan 1', 'Mute Fan 5']) // the strip first
+        expect(names).toEqual(['Mute Fan 3', 'Mute Fan 1', 'Mute Fan 5']) // not in the strip
     })
 
     it('isn’t there for others', async () => {

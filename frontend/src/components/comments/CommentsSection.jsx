@@ -46,7 +46,7 @@ const Section = ({ match, user, supabase }) => {
     const topHeading = useRef(null)
     const composer = useRef(null)
     const lastOld = useRef(null) // "Show more" pressed: the id of the comment above the ones it adds
-    const [focus, setFocus] = useState(null) // { id } or { top }: move focus to this comment or the strip, or to the heading if it's gone
+    const [focus, setFocus] = useState(null) // { id }: move focus to this comment, or to the heading if it's gone
     const [message, setMessage] = useState('') // for screen readers
     const {
         top, comments, total, loading, error, sort, setSort, hasMore, capped, showMore, showAll, reload,
@@ -56,7 +56,7 @@ const Section = ({ match, user, supabase }) => {
     const itemId = (commentId) => `${id}-comment-${commentId}`
 
     useEffect(() => {
-        if (focus) ((focus.top ? topHeading.current : document.getElementById(`${id}-comment-${focus.id}`)) ?? heading.current)?.focus()
+        if (focus) (document.getElementById(`${id}-comment-${focus.id}`) ?? heading.current)?.focus()
     }, [focus, id])
 
     // Otherwise focus would be lost when the last page loads and the button goes away.
@@ -113,17 +113,17 @@ const Section = ({ match, user, supabase }) => {
         setFocus({ id: saved.id })
     }
 
-    const drop = async (comment, asAdmin, inStrip) => {
+    const drop = async (comment, asAdmin) => {
         const { parent_id: parent } = comment
         const list = parent ? (threads[parent]?.replies ?? []) : comments
         const at = list.indexOf(comment)
         const next = list[at + 1] ?? list[at - 1]
         await remove(comment.id, asAdmin)
         setMessage(`${parent ? 'Reply' : 'Comment'} ${asAdmin ? 'removed' : 'deleted'}.`)
-        setFocus(inStrip ? { top: true } : { id: next?.id ?? parent })
+        setFocus({ id: next?.id ?? parent })
     }
 
-    const actions = (comment, inStrip) => ({
+    const actions = (comment) => ({
         reported: reported.has(comment.id),
         canModerate,
         onLike: () => toggleLike(comment),
@@ -131,7 +131,7 @@ const Section = ({ match, user, supabase }) => {
             await report(comment.id)
             setMessage(`${comment.parent_id ? 'Reply' : 'Comment'} reported.`)
         },
-        onRemove: () => drop(comment, true, inStrip),
+        onRemove: () => drop(comment, true),
         onMute: async (length) => {
             await muteAuthor(comment.id, length.hours)
             setMessage(`${comment.author_name} is muted for ${length.label}.`)
@@ -144,7 +144,7 @@ const Section = ({ match, user, supabase }) => {
             id={itemId(c.id)}
             comment={c}
             match={match}
-            actions={actions(c, false)}
+            actions={actions(c)}
             onReply={async (text) => {
                 setPosted(await reply(c.id, text))
                 setMessage('Reply posted.')
@@ -153,7 +153,7 @@ const Section = ({ match, user, supabase }) => {
                 await edit(c.id, text)
                 setMessage(`${c.parent_id ? 'Reply' : 'Comment'} updated.`)
             }}
-            onDelete={() => drop(c, false, false)}
+            onDelete={() => drop(c, false)}
             mutedUntil={mutedUntil}
         >
             {below}
@@ -187,7 +187,7 @@ const Section = ({ match, user, supabase }) => {
                         comments={top}
                         total={total}
                         match={match}
-                        actions={(c) => actions(c, true)}
+                        onLike={toggleLike}
                         heading={topHeading}
                         onWrite={() => goTo(composer.current, 'center')}
                         onSeeAll={() => goTo(heading.current, 'start')}

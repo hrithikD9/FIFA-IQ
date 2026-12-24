@@ -114,6 +114,16 @@ describe('the "Top fan comments" strip', () => {
         expect(slot.nextElementSibling.nextElementSibling).toBe(list())
     })
 
+    it('has only the Like button on its comments, also for moderators; the full list has the others', async () => {
+        const words = (text, where) => within(row(text, where)).getAllByRole('button').map((b) => b.textContent)
+        fetchComments.mockResolvedValue(moderated([comment(2, { like_count: 1 }), comment(1, { is_mine: true })]))
+        await show()
+        expect(words('Comment 2', strip())).toEqual(['1 like'])
+        expect(words('Comment 1', strip())).toEqual(['0 likes'])
+        expect(words('Comment 2', list())).toEqual(['1', 'Reply', 'Report', 'Remove', 'Mute'])
+        expect(words('Comment 1', list())).toEqual(['0', 'Reply', 'Edit', 'Delete'])
+    })
+
     it('is not there without comments, and appears with the first one', async () => {
         fetchComments.mockResolvedValue(answer([]))
         postComment.mockResolvedValue(comment(1, { body: 'First!', is_mine: true }))
@@ -338,7 +348,7 @@ describe('likes', () => {
 })
 
 describe('reporting', () => {
-    it('asks first, then shows "Reported" in both places and is off', async () => {
+    it('asks first, then shows "Reported" and is off', async () => {
         const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
         fetchComments.mockResolvedValue(answer([comment(1)]))
         reportComment.mockResolvedValue(null)
@@ -348,11 +358,9 @@ describe('reporting', () => {
         expect(reportComment).not.toHaveBeenCalled()
         confirm.mockReturnValue(true)
         await userEvent.click(button(row('Comment 1'), 'Report comment by Fan 1'))
-        for (const where of [list(), strip()]) {
-            const b = button(row('Comment 1', where), 'Reported comment by Fan 1')
-            expect(b.textContent).toBe('Reported')
-            expect(b.disabled).toBe(true)
-        }
+        const b = button(row('Comment 1'), 'Reported comment by Fan 1')
+        expect(b.textContent).toBe('Reported')
+        expect(b.disabled).toBe(true)
         expect(reportComment.mock.calls).toEqual([[1]])
         expect(within(list()).getByRole('status').textContent).toBe('Comment reported.')
     })
@@ -371,7 +379,6 @@ describe('reporting', () => {
         fetchComments.mockResolvedValue(answer([comment(2, { is_mine: true }), comment(1)]))
         await show({ ...USER, isAdmin: true }) // what the browser thinks doesn't count
         expect(within(row('Comment 2')).queryByRole('button', { name: /report/i })).toBeNull()
-        expect(within(row('Comment 2', strip())).queryByRole('button', { name: /report|edit|delete/i })).toBeNull()
         expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull()
     })
 })
@@ -399,10 +406,8 @@ describe('Remove, for moderators', () => {
         removeComment.mockResolvedValue(null)
         await show()
         expect(within(list()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(2)
-        expect(within(strip()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(1)
         // On a moderator's own comment: Delete, as for everyone.
         expect(within(row('Comment 2')).getAllByRole('button').map((b) => b.textContent)).toEqual(['4', 'Reply', 'Edit', 'Delete'])
-        expect(within(row('Comment 2', strip())).getAllByRole('button').map((b) => b.textContent)).toEqual(['4 likes'])
         await userEvent.click(button(row('Comment 3'), 'Remove comment by Fan 3'))
         expect(confirm).toHaveBeenCalledWith('Remove this comment for everyone? This can’t be undone.')
         expect(removeComment).not.toHaveBeenCalled()
@@ -418,17 +423,15 @@ describe('Remove, for moderators', () => {
         expect(fetchComments).toHaveBeenCalledTimes(1) // everything was loaded already
     })
 
-    it('from the strip keeps focus there, and asks the server for the next best', async () => {
+    it('of a comment in the strip asks the server for the next best', async () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true)
-        // The most liked are older than the loaded ones.
-        const all = [comment(9), comment(8), ...three]
+        const all = [comment(9), ...three] // the next best isn't loaded
         fetchComments.mockResolvedValueOnce(moderated(all, 2)).mockResolvedValue(moderated(all.filter((c) => c.id !== 3), 2))
         removeComment.mockResolvedValue(null)
         await show()
         expect(texts()).toEqual(['Comment 3', 'Comment 2'])
-        await userEvent.click(button(cards()[0], 'Remove comment by Fan 3'))
+        await userEvent.click(button(row('Comment 3'), 'Remove comment by Fan 3'))
         await waitFor(() => expect(texts()).toEqual(['Comment 2', 'Comment 1']))
-        expect(document.activeElement).toBe(within(strip()).getByRole('heading', { name: 'Top fan comments' }))
     })
 
     it('of the last comment takes the strip away and moves focus to the full list', async () => {
@@ -436,7 +439,7 @@ describe('Remove, for moderators', () => {
         fetchComments.mockResolvedValue(moderated([comment(1)]))
         removeComment.mockRejectedValue(refusal(404, 'That comment is no longer there.')) // already gone: the same result
         await show()
-        await userEvent.click(button(cards()[0], 'Remove comment by Fan 1'))
+        await userEvent.click(button(row('Comment 1'), 'Remove comment by Fan 1'))
         await waitFor(() => expect(strip()).toBeNull())
         expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'All fan comments · 0' }))
     })
