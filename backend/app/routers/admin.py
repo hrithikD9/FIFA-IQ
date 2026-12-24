@@ -4,13 +4,13 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, cast
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.security import get_current_user
 from app.database import supabase
 from app.models.team import Team
-from app.services import jobs, league
+from app.services import comments, jobs, league
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import notifier_enabled
@@ -404,3 +404,44 @@ def get_league_stats(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict
             "per_pick": _per_pick(int(model.get("points") or 0), int(model.get("graded") or 0)),
         },
     }
+
+
+# ---------------------------------------------------------------------------
+# Match comments: moderation
+# ---------------------------------------------------------------------------
+def _comments_unavailable(exc: Exception) -> HTTPException:
+    logger.error(f"Admin Router Error (comments): {exc}", exc_info=True)
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Comments are unavailable. Run backend/supabase_match_comments.sql in Supabase.",
+    )
+
+
+@router.get("/comments/reported", status_code=status.HTTP_200_OK)
+def get_reported_comments(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Up to 100 reported comments, the most reported first."""
+    try:
+        return {"comments": comments.reported()}
+    except Exception as exc:
+        raise _comments_unavailable(exc) from exc
+
+
+@router.delete("/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_comment(comment_id: int = Path(..., ge=1), admin: dict[str, Any] = Depends(verify_admin_user)) -> None:
+    """Remove anyone's comment, with its likes and reports."""
+    try:
+        removed = comments.remove(comment_id)
+    except Exception as exc:
+        raise _comments_unavailable(exc) from exc
+    if not removed:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That comment is no longer there.")
+    logger.info("Admin %s removed comment %s", admin.get("id"), comment_id)
+
+
+@router.delete("/comments/{comment_id}/reports", status_code=status.HTTP_204_NO_CONTENT)
+def clear_comment_reports(comment_id: int = Path(..., ge=1), admin: dict[str, Any] = Depends(verify_admin_user)) -> None:
+    """Keep a reported comment: clears its reports. It can be reported again."""
+    try:
+        comments.clear_reports(comment_id)
+    except Exception as exc:
+        raise _comments_unavailable(exc) from exc

@@ -19,12 +19,21 @@ from app.services.word_filter import is_blocked
 
 MAX_BODY = 500
 TOP = 2
+MAX_REPORTED = 100
 Sort = Literal["newest", "liked"]
 _FIELDS = ("id", "body", "author_name", "author_avatar", "fan_team_id", "like_count", "created_at", "edited_at")
 
 
 class CommentError(ValueError):
     """Invalid comment; the message is safe to show."""
+
+
+class NoSuchComment(Exception):
+    """The comment doesn't exist (any more)."""
+
+
+class OwnComment(Exception):
+    """Refused by the database: a like on the user's own comment."""
 
 
 def clean_body(text: str) -> str:
@@ -61,8 +70,8 @@ def _fan_team(user: dict[str, Any], match: dict[str, Any]) -> int | None:
     return rows[0]["entity_id"] if rows else None
 
 
-def view(row: dict[str, Any], user_id: str) -> dict[str, Any]:
-    return {**{k: row.get(k) for k in _FIELDS}, "is_mine": row["user_id"] == user_id}
+def view(row: dict[str, Any], user_id: str, liked: bool = False) -> dict[str, Any]:
+    return {**{k: row.get(k) for k in _FIELDS}, "is_mine": row["user_id"] == user_id, "liked_by_me": liked}
 
 
 def listing(match_id: int, user_id: str, sort: Sort, limit: int) -> dict[str, Any]:
@@ -76,9 +85,12 @@ def listing(match_id: int, user_id: str, sort: Sort, limit: int) -> dict[str, An
 
     page = fetch(sort == "liked", limit)
     top = page.data[:TOP] if sort == "liked" else fetch(True, TOP).data
+    ids = list({r["id"] for r in (*top, *page.data)})
+    likes = supabase.table("comment_likes").select("comment_id").eq("user_id", user_id).in_("comment_id", ids).execute().data if ids else []
+    liked = {r["comment_id"] for r in likes}
     return {
-        "top": [view(r, user_id) for r in top],
-        "comments": [view(r, user_id) for r in page.data],
+        "top": [view(r, user_id, r["id"] in liked) for r in top],
+        "comments": [view(r, user_id, r["id"] in liked) for r in page.data],
         "total": page.count or 0,
     }
 
@@ -111,3 +123,59 @@ def update_author(user_id: str, profile: dict[str, Any]) -> None:
     """Show a changed name or photo on the user's earlier comments. `profile` is profiles.view()."""
     author = _author(user_id, profiles.metadata_name(profile), profile["avatar_url"])
     supabase.table("match_comments").update(author).eq("user_id", user_id).execute()
+
+
+# -- likes and reports ---------------------------------------------------------------------
+def _add(table: str, row: dict[str, Any]) -> None:
+    """Add a like or report; adding it twice changes nothing."""
+    try:
+        supabase.table(table).upsert(row, on_conflict=",".join(row), ignore_duplicates=True).execute()
+    except Exception as exc:
+        if getattr(exc, "code", None) == "23503":  # foreign key: no such comment
+            raise NoSuchComment() from exc
+        if "own comment" in str(exc):  # the comment_likes_refuse_own trigger
+            raise OwnComment() from exc
+        raise
+
+
+def set_like(user_id: str, comment_id: int, liked: bool) -> dict[str, Any]:
+    """Like or unlike a comment. Returns its new like count (kept by a database trigger)."""
+    if liked:
+        _add("comment_likes", {"comment_id": comment_id, "user_id": user_id})
+    else:
+        supabase.table("comment_likes").delete().eq("comment_id", comment_id).eq("user_id", user_id).execute()
+    rows = supabase.table("match_comments").select("like_count").eq("id", comment_id).limit(1).execute().data
+    if not rows:
+        raise NoSuchComment()
+    return {"id": comment_id, "like_count": rows[0]["like_count"], "liked_by_me": liked}
+
+
+def report(user_id: str, comment_id: int) -> None:
+    _add("comment_reports", {"comment_id": comment_id, "reporter_id": user_id})
+
+
+# -- admins ----------------------------------------------------------------------------------
+def reported() -> list[dict[str, Any]]:
+    """Reported comments, the most reported first, then the latest reported. Never who reported them."""
+    rows = supabase.table("comment_reports").select("comment_id, created_at").order("created_at", desc=True).limit(1000).execute().data
+    reports: dict[int, dict[str, Any]] = {}
+    for r in rows:  # latest first
+        entry = reports.setdefault(r["comment_id"], {"reports": 0, "last_reported_at": r["created_at"]})
+        entry["reports"] += 1
+    ids = sorted(reports, key=lambda i: reports[i]["reports"], reverse=True)[:MAX_REPORTED]
+    found = supabase.table("match_comments").select("*").in_("id", ids).execute().data if ids else []
+    by_id = {c["id"]: c for c in found}
+    return [
+        {**{k: by_id[i].get(k) for k in ("external_match_id", *_FIELDS)}, **reports[i]}
+        for i in ids
+        if i in by_id  # deleted between the two queries
+    ]
+
+
+def remove(comment_id: int) -> bool:
+    """Delete anyone's comment, with its likes and reports. False if there is no such comment."""
+    return bool(supabase.table("match_comments").delete().eq("id", comment_id).execute().data)
+
+
+def clear_reports(comment_id: int) -> None:
+    supabase.table("comment_reports").delete().eq("comment_id", comment_id).execute()

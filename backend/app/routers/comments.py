@@ -1,4 +1,4 @@
-"""Match comments: read, post, edit and delete (see services/comments.py)."""
+"""Match comments: read, post, edit, delete, like and report (see services/comments.py)."""
 
 from __future__ import annotations
 
@@ -20,8 +20,11 @@ logger = logging.getLogger(__name__)
 
 post_limiter = RateLimiter(1, 10)  # one comment every 10 seconds per user
 edit_limiter = RateLimiter(30, 60)
+like_limiter = RateLimiter(30, 60)  # likes and unlikes together
+report_limiter = RateLimiter(30, 60)
 
 _NOT_YOURS = "That comment wasn't found among yours."
+_GONE = "That comment is no longer there."
 
 
 class CommentIn(BaseModel):
@@ -29,6 +32,23 @@ class CommentIn(BaseModel):
 
     # The real limit is checked after trimming, with a message written for people.
     body: str = Field(..., max_length=4 * comments.MAX_BODY)
+
+
+class Refused(BaseModel):
+    detail: str
+
+
+class TextRefused(BaseModel):
+    """A message to show, or FastAPI's list of errors when the request itself is malformed."""
+
+    detail: str | list[dict[str, Any]]
+
+
+# Shown in the API docs.
+_TOO_MANY: dict[int | str, dict[str, Any]] = {429: {"model": Refused, "description": "Too many requests from this user; try again shortly"}}
+_TEXT: dict[int | str, dict[str, Any]] = {
+    422: {"model": TextRefused, "description": "The comment is empty, over 500 characters or has a blocked word, or the request is malformed"}
+}
 
 
 def _clean(body: str) -> str:
@@ -60,7 +80,7 @@ async def list_comments(
         raise _unavailable(exc) from exc
 
 
-@router.post("/matches/{match_id}", status_code=status.HTTP_201_CREATED)
+@router.post("/matches/{match_id}", status_code=status.HTTP_201_CREATED, responses={**_TEXT, **_TOO_MANY})
 async def post_comment(
     request: CommentIn, match_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
 ) -> dict[str, Any]:
@@ -80,7 +100,7 @@ async def post_comment(
         raise _unavailable(exc) from exc
 
 
-@router.patch("/{comment_id}", status_code=status.HTTP_200_OK)
+@router.patch("/{comment_id}", status_code=status.HTTP_200_OK, responses={**_TEXT, **_TOO_MANY})
 async def edit_comment(
     request: CommentIn, comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
 ) -> dict[str, Any]:
@@ -106,3 +126,45 @@ async def delete_comment(comment_id: int = Path(..., ge=1), current_user: dict[s
         raise _unavailable(exc) from exc
     if not deleted:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_NOT_YOURS)
+
+
+async def _set_like(user_id: str, comment_id: int, liked: bool) -> dict[str, Any]:
+    if not like_limiter.allow(user_id):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many likes at once. Try again in a minute.")
+    try:
+        return await run_in_threadpool(comments.set_like, user_id, comment_id, liked)
+    except comments.OwnComment as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can't like your own comment.") from exc
+    except comments.NoSuchComment as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_GONE) from exc
+    except Exception as exc:
+        raise _unavailable(exc) from exc
+
+
+@router.put(
+    "/{comment_id}/like",
+    status_code=status.HTTP_200_OK,
+    responses={403: {"model": Refused, "description": "It is your own comment"}, **_TOO_MANY},
+)
+async def like_comment(comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """Like someone else's comment. Liking it again changes nothing."""
+    return await _set_like(current_user["id"], comment_id, True)
+
+
+@router.delete("/{comment_id}/like", status_code=status.HTTP_200_OK, responses=_TOO_MANY)
+async def unlike_comment(comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """Take your like back."""
+    return await _set_like(current_user["id"], comment_id, False)
+
+
+@router.post("/{comment_id}/report", status_code=status.HTTP_204_NO_CONTENT, responses=_TOO_MANY)
+async def report_comment(comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)) -> None:
+    """Report a comment to the admins. Reporting it again changes nothing."""
+    if not report_limiter.allow(current_user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many reports at once. Try again in a minute.")
+    try:
+        await run_in_threadpool(comments.report, current_user["id"], comment_id)
+    except comments.NoSuchComment as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_GONE) from exc
+    except Exception as exc:
+        raise _unavailable(exc) from exc

@@ -1,7 +1,9 @@
-"""Match comments: read, post, edit, delete, the word filter, the rate limits, names and fan tags."""
+"""Match comments: read, post, edit, delete, the word filter, the rate limits, names, fan tags,
+likes, reports and removal by admins."""
 
 import pytest
 from fastapi.testclient import TestClient
+from postgrest.exceptions import APIError
 
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
@@ -9,7 +11,7 @@ from app.main import app
 from app.routers import comments as comments_router
 from app.services import comments, profiles
 from app.services.providers import ProviderNotFound, ProviderRateLimited
-from tests.fake_supabase import FakeSupabase
+from tests.fake_supabase import FakeQuery, FakeSupabase
 
 BARCA, SEVILLA = {"id": 81, "name": "FC Barcelona"}, {"id": 559, "name": "Sevilla FC"}
 SPAIN, FRANCE = {"id": 760, "name": "Spain"}, {"id": 773, "name": "France"}
@@ -32,14 +34,48 @@ class Football:
         return MATCHES[match_id]
 
 
+def database_error(code, message):
+    return APIError({"code": code, "message": message, "hint": None, "details": None})  # as supabase-py raises it
+
+
+class CommentsQuery(FakeQuery):
+    """What supabase_match_comments.sql does itself: foreign keys, no like on your own comment,
+    like counts, and removing a deleted comment's likes and reports."""
+
+    def execute(self):
+        rows = self.db.tables.setdefault("match_comments", [])
+        if self.op == "upsert" and not self.db.fail:
+            for new in self.payload:
+                comment = next((c for c in rows if c["id"] == new["comment_id"]), None)
+                if comment and comment["user_id"] == new.get("user_id"):
+                    raise database_error("P0001", "own comment: users cannot like their own comment")
+                if comment is None:
+                    raise database_error("23503", "violates foreign key constraint")
+        result = super().execute()
+        if self.op in ("upsert", "delete"):
+            left = {c["id"] for c in self.db.tables["match_comments"]}
+            for table in ("comment_likes", "comment_reports"):
+                self.db.tables[table] = [r for r in self.db.tables.get(table, []) if r["comment_id"] in left]
+            if self.name == "comment_likes":
+                for c in rows:
+                    c["like_count"] = sum(r["comment_id"] == c["id"] for r in self.db.tables["comment_likes"])
+        return result
+
+
+class CommentsDatabase(FakeSupabase):
+    def table(self, name):
+        return CommentsQuery(self, name)
+
+
 @pytest.fixture
 def db(monkeypatch):
-    fake = FakeSupabase()
+    fake = CommentsDatabase()
     for module in (comments, profiles):
         monkeypatch.setattr(module, "supabase", fake)
     monkeypatch.setattr(comments_router, "get_football_service", lambda: Football())
     monkeypatch.setattr(comments_router, "post_limiter", RateLimiter(1000, 10))  # the real one has its own tests
-    monkeypatch.setattr(comments_router, "edit_limiter", RateLimiter(1000, 60))
+    for limiter in ("edit_limiter", "like_limiter", "report_limiter"):
+        monkeypatch.setattr(comments_router, limiter, RateLimiter(1000, 60))
     yield fake
     app.dependency_overrides.clear()
 
@@ -138,7 +174,8 @@ def test_one_comment_every_ten_seconds_per_user(db, monkeypatch):
 
 def test_the_real_limits():
     assert (comments_router.post_limiter.limit, comments_router.post_limiter.window_seconds) == (1, 10)
-    assert (comments_router.edit_limiter.limit, comments_router.edit_limiter.window_seconds) == (30, 60)
+    for limiter in (comments_router.edit_limiter, comments_router.like_limiter, comments_router.report_limiter):
+        assert (limiter.limit, limiter.window_seconds) == (30, 60)
 
 
 def test_edits_are_limited_too(db, monkeypatch):
@@ -271,8 +308,160 @@ def test_nobody_else_can_edit_or_delete_it(db, other):
     assert [r["body"] for r in db.tables["match_comments"]] == ["Visca!"]
 
 
+# -- likes ---------------------------------------------------------------------------------
+CAM = {"id": "u3-cccc", "email": "cam@x.io", "user_metadata": {"full_name": "Cam"}, "app_metadata": {}}
+
+
+def like(user, comment_id, method="PUT"):
+    return as_user(user).request(method, f"/api/v1/comments/{comment_id}/like")
+
+
+def test_like_and_unlike(db):
+    comment_id = post(ANA).json()["id"]
+    assert like(BEN, comment_id).json() == {"id": comment_id, "like_count": 1, "liked_by_me": True}
+    assert like(CAM, comment_id).json()["like_count"] == 2
+    again = like(BEN, comment_id)
+    assert again.status_code == 200 and again.json()["like_count"] == 2  # one like per user
+    assert like(BEN, comment_id, "DELETE").json() == {"id": comment_id, "like_count": 1, "liked_by_me": False}
+    assert like(BEN, comment_id, "DELETE").json()["like_count"] == 1
+    assert [r["user_id"] for r in db.tables["comment_likes"]] == [CAM["id"]]
+    assert db.loop_calls == 0
+
+
+def test_liking_your_own_comment_is_refused_kindly(db):
+    comment_id = post(ANA).json()["id"]
+    resp = like(ANA, comment_id)
+    assert resp.status_code == 403 and resp.json()["detail"] == "You can't like your own comment."
+    assert as_user(ANA).get(URL).json()["comments"][0]["like_count"] == 0
+
+
+def test_the_list_says_what_you_liked(db):
+    first, second = post(ANA).json()["id"], post(ANA, body="Two").json()["id"]
+    assert post(ANA, body="Three").json()["liked_by_me"] is False
+    like(BEN, first)
+    like(CAM, second)
+    body = as_user(BEN).get(URL).json()
+    assert {c["id"]: c["liked_by_me"] for c in body["comments"]} == {first: True, second: False, second + 1: False}
+    assert {c["id"]: c["liked_by_me"] for c in body["top"]} == {first: True, second: False}
+    assert not any(c["liked_by_me"] for c in as_user(ANA).get(URL).json()["comments"])
+
+
+def test_a_like_outside_the_page_still_shows_in_the_top_two(db):
+    first = post(ANA).json()["id"]
+    like(BEN, first)
+    for n in range(3):
+        post(ANA, body=f"Later {n}")
+    body = as_user(BEN).get(URL, params={"limit": 1}).json()
+    assert first not in ids(body["comments"]) and body["top"][0]["id"] == first and body["top"][0]["liked_by_me"]
+
+
+# -- reports -------------------------------------------------------------------------------
+def flag(user, comment_id):
+    return as_user(user).post(f"/api/v1/comments/{comment_id}/report")
+
+
+def test_report_once_per_user(db):
+    comment_id = post(ANA).json()["id"]
+    assert [flag(u, comment_id).status_code for u in (BEN, BEN, CAM)] == [204, 204, 204]
+    assert [r["reporter_id"] for r in db.tables["comment_reports"]] == [BEN["id"], CAM["id"]]
+    assert "report" not in as_user(ANA).get(URL).text  # the author isn't told
+
+
+@pytest.mark.parametrize("method,path", [("PUT", "like"), ("DELETE", "like"), ("POST", "report")])
+def test_a_comment_that_is_gone(db, method, path):
+    resp = as_user(BEN).request(method, f"/api/v1/comments/99/{path}")
+    assert resp.status_code == 404 and resp.json()["detail"] == "That comment is no longer there."
+
+
+def test_likes_and_reports_are_limited_per_user(db, monkeypatch):
+    comment_id = post(ANA).json()["id"]
+    monkeypatch.setattr(comments_router, "like_limiter", RateLimiter(2, 60))
+    monkeypatch.setattr(comments_router, "report_limiter", RateLimiter(1, 60))
+    assert [like(BEN, comment_id, m).status_code for m in ("PUT", "DELETE", "PUT")] == [200, 200, 429]
+    assert [flag(BEN, comment_id).status_code for _ in range(2)] == [204, 429]
+    assert like(CAM, comment_id).status_code == 200 and flag(CAM, comment_id).status_code == 204
+
+
+# -- admins --------------------------------------------------------------------------------
+ADMIN = {"id": "u9-admin", "email": "admin@x.io", "user_metadata": {}, "app_metadata": {"role": "admin"}}
+REPORTED = "/api/v1/admin/comments/reported"
+
+
+def test_admins_see_reported_comments_most_reported_first(db):
+    one, two, quiet = (post(ANA, body=b).json()["id"] for b in ("One", "Two", "Fine"))
+    flag(BEN, one)
+    for user in (BEN, CAM):
+        flag(user, two)
+    resp = as_user(ADMIN).get(REPORTED)
+    rows = resp.json()["comments"]
+    assert [(r["id"], r["body"], r["reports"], r["external_match_id"], r["author_name"]) for r in rows] == [
+        (two, "Two", 2, 7, "Ana"), (one, "One", 1, 7, "Ana")]  # fmt: skip
+    assert all(r["last_reported_at"] for r in rows) and quiet not in ids(rows)
+    assert not any(u["id"] in resp.text for u in (ANA, BEN, CAM))  # neither the author's nor the reporters' ids
+
+
+def test_equally_reported_comments_come_latest_first(db):
+    one, two = (post(ANA, body=b).json()["id"] for b in ("One", "Two"))
+    flag(BEN, two)
+    flag(BEN, one)
+    assert ids(as_user(ADMIN).get(REPORTED).json()["comments"]) == [one, two]
+
+
+def test_no_reports(db):
+    assert as_user(ADMIN).get(REPORTED).json() == {"comments": []}
+
+
+def test_admins_can_remove_any_comment(db):
+    bad, good = post(ANA, body="Bad").json()["id"], post(BEN, body="Good").json()["id"]
+    like(BEN, bad)
+    flag(BEN, bad)
+    client = as_user(ADMIN)
+    assert client.delete(f"/api/v1/admin/comments/{bad}").status_code == 204
+    assert ids(db.tables["match_comments"]) == [good]
+    assert client.get(REPORTED).json() == {"comments": []}
+    assert client.delete(f"/api/v1/admin/comments/{bad}").status_code == 404
+
+
+def test_admins_can_keep_a_comment_and_clear_its_reports(db):
+    one, two = (post(ANA, body=b).json()["id"] for b in ("One", "Two"))
+    flag(BEN, one)
+    flag(BEN, two)
+    client = as_user(ADMIN)
+    assert client.delete(f"/api/v1/admin/comments/{one}/reports").status_code == 204
+    assert ids(client.get(REPORTED).json()["comments"]) == [two]
+    assert len(db.tables["match_comments"]) == 2
+    assert flag(BEN, one).status_code == 204  # it can be reported again
+    assert len(db.tables["comment_reports"]) == 2
+
+
+# -- API docs ------------------------------------------------------------------------------
+def test_the_api_docs_list_the_refusals():
+    paths = app.openapi()["paths"]
+    comment = "/api/v1/comments/{comment_id}"
+    limited = [("/api/v1/comments/matches/{match_id}", "post"), (comment, "patch"), (f"{comment}/like", "put"),
+               (f"{comment}/like", "delete"), (f"{comment}/report", "post")]  # fmt: skip
+    for path, method in limited:
+        assert "429" in paths[path][method]["responses"], (path, method)
+    for path, method in limited[:2]:
+        assert "blocked word" in paths[path][method]["responses"]["422"]["description"]
+    assert "403" in paths[f"{comment}/like"]["put"]["responses"]
+
+
 # -- access and failures -------------------------------------------------------------------
-CALLS = [("get", URL, None), ("post", URL, {"body": "Hi"}), ("patch", "/api/v1/comments/1", {"body": "Hi"}), ("delete", "/api/v1/comments/1", None)]
+CALLS = [
+    ("get", URL, None),
+    ("post", URL, {"body": "Hi"}),
+    ("patch", "/api/v1/comments/1", {"body": "Hi"}),
+    ("delete", "/api/v1/comments/1", None),
+    ("put", "/api/v1/comments/1/like", None),
+    ("delete", "/api/v1/comments/1/like", None),
+    ("post", "/api/v1/comments/1/report", None),
+]
+ADMIN_CALLS = [
+    ("get", "/api/v1/admin/comments/reported"),
+    ("delete", "/api/v1/admin/comments/1"),
+    ("delete", "/api/v1/admin/comments/1/reports"),
+]
 
 
 @pytest.mark.parametrize("method,path,body", CALLS)
@@ -286,3 +475,20 @@ def test_a_database_failure_gives_a_friendly_message(db, method, path, body):
     resp = as_user(ANA).request(method, path, json=body)
     assert resp.status_code == 503
     assert resp.json()["detail"] == "Comments aren't available right now. Please try again in a moment."
+
+
+@pytest.mark.parametrize("method,path", ADMIN_CALLS)
+def test_admin_routes_are_for_admins_only(db, method, path):
+    seed(db, 0)
+    assert TestClient(app).request(method, path).status_code == 401
+    # user_metadata can be edited by its owner, so it never makes anyone an admin.
+    fake_admin = {**BEN, "user_metadata": {"role": "admin", "is_admin": True}}
+    assert as_user(fake_admin).request(method, path).status_code == 403
+    assert len(db.tables["match_comments"]) == 1
+
+
+@pytest.mark.parametrize("method,path", ADMIN_CALLS)
+def test_admins_are_told_which_migration_is_missing(db, method, path):
+    db.fail = "down"
+    resp = as_user(ADMIN).request(method, path)
+    assert resp.status_code == 503 and "supabase_match_comments.sql" in resp.json()["detail"]
