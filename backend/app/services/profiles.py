@@ -38,6 +38,9 @@ USER_TABLES = (
     ("notifications", "user_id"),
     ("notification_prefs", "user_id"),
     ("league_picks", "user_id"),
+    ("comment_likes", "user_id"),
+    ("comment_reports", "reporter_id"),
+    ("match_comments", "user_id"),
     ("profiles", "id"),
 )
 
@@ -188,11 +191,11 @@ def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None) -> di
     if row.get("show_on_leaderboard") is False:
         return {"name": ANONYMOUS, "avatar_url": None}
     meta = user.get("user_metadata") or {}
-    name = row.get("leaderboard_name") or _metadata_name(meta)
+    name = row.get("leaderboard_name") or metadata_name(meta)
     return {"name": None if name is None or impersonates_model(name) else name, "avatar_url": avatar_url(user)}
 
 
-def _metadata_name(meta: dict[str, Any]) -> str | None:
+def metadata_name(meta: dict[str, Any]) -> str | None:
     """The sign-up name, checked like the profile form's (users can set user_metadata directly,
     without the backend): trimmed and 2–60 characters, else None."""
     value = meta.get("full_name") or meta.get("fullName") or meta.get("name")
