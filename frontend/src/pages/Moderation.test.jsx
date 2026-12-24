@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { AuthContextObject } from '../context/useAuth'
 import { ApiError } from '../services/api'
-import { clearCommentReports, fetchReportedComments } from '../services/commentsApi'
+import { clearCommentReports, endMute, fetchMutes, fetchReportedComments, muteAuthor } from '../services/commentsApi'
 import { fetchRole } from '../services/profileApi'
 
 // The real routes, with the pages around /moderation replaced.
@@ -25,7 +25,9 @@ vi.mock('./UserDashboard', async () => {
     }
     return { default: Dashboard }
 })
-vi.mock('../services/commentsApi', () => ({ fetchReportedComments: vi.fn(), clearCommentReports: vi.fn(), removeComment: vi.fn() }))
+vi.mock('../services/commentsApi', () => ({
+    fetchReportedComments: vi.fn(), clearCommentReports: vi.fn(), removeComment: vi.fn(), muteAuthor: vi.fn(), fetchMutes: vi.fn(), endMute: vi.fn(),
+}))
 vi.mock('../services/profileApi', () => ({ fetchRole: vi.fn() }))
 
 const comment = (id) => ({
@@ -47,14 +49,15 @@ beforeEach(() => {
     vi.resetAllMocks()
     fetchRole.mockResolvedValue({ role: 'moderator', can_moderate: true })
     fetchReportedComments.mockResolvedValue({ comments: [comment(2), comment(1)] })
+    fetchMutes.mockResolvedValue({ mutes: [] })
 })
 
 describe('/moderation', () => {
-    it('shows moderators the reported comments and nothing else', async () => {
+    it('shows moderators the reported comments and who is muted, and nothing else', async () => {
         open()
         expect(await title()).toBeTruthy()
         expect(await screen.findByText('Comment 2')).toBeTruthy()
-        expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Reported comments'])
+        expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Reported comments', 'Muted users'])
         expect(fetchRole).toHaveBeenCalledTimes(1)
     })
 
@@ -100,6 +103,22 @@ describe('/moderation', () => {
         fetchReportedComments.mockResolvedValue({ comments: [comment(3)] })
         await userEvent.click(screen.getByRole('button', { name: 'Refresh' }))
         expect(await panel.findByText('Comment 3')).toBeTruthy()
+    })
+
+    it('shows someone just muted, and lets them comment again', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        muteAuthor.mockResolvedValue({ muted_until: '2026-12-26T09:00:00Z' })
+        endMute.mockResolvedValue(null)
+        open()
+        const muted = within(await screen.findByRole('region', { name: 'Muted users' }))
+        expect(await muted.findByText('Nobody is muted.')).toBeTruthy()
+        fetchMutes.mockResolvedValue({ mutes: [{ id: 4, name: 'Fan 2', created_at: '2026-12-25T09:00:00Z', muted_until: '2026-12-26T09:00:00Z' }] })
+        await userEvent.click(await screen.findByRole('button', { name: 'Mute Fan 2' }))
+        await userEvent.click(screen.getByRole('button', { name: '24 hours' }))
+        await userEvent.click(await muted.findByRole('button', { name: 'End mute of Fan 2' }))
+        expect(muteAuthor.mock.calls).toEqual([[2, 24]])
+        expect(endMute.mock.calls).toEqual([[4]])
+        expect(await muted.findByText('Nobody is muted.')).toBeTruthy()
     })
 
     it('says so when the role was taken away meanwhile', async () => {

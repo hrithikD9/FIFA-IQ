@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import { AuthContextObject } from '../../context/useAuth'
 import { useMatchComments } from '../../hooks/useMatchComments'
+import { muteAuthor } from '../../services/commentsApi'
 import { commentError, commenterName, rememberStripHeight, stripHeight } from '../../utils/comments'
 import { Button, Card, ErrorState, Eyebrow, PlayerAvatar, Segmented, Skeleton } from '../football/ui'
 import CommentForm from './CommentForm'
@@ -49,7 +50,7 @@ const Section = ({ match, user, supabase }) => {
     const [message, setMessage] = useState('') // for screen readers
     const {
         top, comments, total, loading, error, sort, setSort, hasMore, capped, showMore, showAll, reload,
-        threads, openThread, closeThread, post, reply, edit, toggleLike, reported, report, remove, canModerate,
+        threads, openThread, closeThread, post, reply, edit, toggleLike, reported, report, remove, canModerate, mutedUntil,
     } = useMatchComments(match.id, supabase, user.id)
     const name = commenterName(user)
     const itemId = (commentId) => `${id}-comment-${commentId}`
@@ -131,6 +132,10 @@ const Section = ({ match, user, supabase }) => {
             setMessage(`${comment.parent_id ? 'Reply' : 'Comment'} reported.`)
         },
         onRemove: () => drop(comment, true, inStrip),
+        onMute: async (length) => {
+            await muteAuthor(comment.id, length.hours)
+            setMessage(`${comment.author_name} is muted for ${length.label}.`)
+        },
     })
 
     const item = (c, below) => (
@@ -149,6 +154,7 @@ const Section = ({ match, user, supabase }) => {
                 setMessage(`${c.parent_id ? 'Reply' : 'Comment'} updated.`)
             }}
             onDelete={() => drop(c, false, false)}
+            mutedUntil={mutedUntil}
         >
             {below}
         </CommentItem>
@@ -221,6 +227,7 @@ const Section = ({ match, user, supabase }) => {
                     submitLabel="Post comment"
                     busyLabel="Posting…"
                     onSubmit={add}
+                    mutedUntil={mutedUntil}
                 />
             </div>
 

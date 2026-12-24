@@ -126,7 +126,8 @@ def _shown(rows: list[dict[str, Any]], user: dict[str, Any]) -> dict[int, dict[s
 
 def listing(match_id: int, user: dict[str, Any], sort: Sort, limit: int) -> dict[str, Any]:
     """The match's top comments, the first `limit` in the chosen order, and how many there are.
-    Without replies: those come from replies(). `can_moderate`: whether this user may remove them."""
+    Without replies: those come from replies(). `can_moderate`: whether this user may remove them.
+    `muted_until`: when they may post again, or None."""
     moderator = profiles.can_moderate(user)
 
     def fetch(by_likes: bool, n: int) -> Any:
@@ -144,6 +145,7 @@ def listing(match_id: int, user: dict[str, Any], sort: Sort, limit: int) -> dict
         "comments": [shown[r["id"]] for r in page.data],
         "total": page.count or 0,
         "can_moderate": moderator,
+        "muted_until": moderation.muted_until(user["id"]),
     }
 
 
@@ -259,26 +261,38 @@ def reported(user: dict[str, Any]) -> list[dict[str, Any]]:
         by_id |= {c["id"]: c for c in supabase.table("match_comments").select("*").in_("id", others).execute().data}
     shown = sorted((i for i in reports if i in by_id and profiles.can_decide_on(user, by_id[i]["user_id"])), key=lambda i: by_id[i]["hidden_at"] is None)  # keeps the order within each group
     return [
-        {**{k: by_id[i].get(k) for k in ("external_match_id", *_FIELDS)}, "hidden": by_id[i]["hidden_at"] is not None, **reports[i]}
+        {**{k: by_id[i].get(k) for k in ("external_match_id", *_FIELDS)}, "hidden": by_id[i]["hidden_at"] is not None, "is_mine": by_id[i]["user_id"] == user["id"], **reports[i]}
         for i in shown
     ]
 
 
-def _moderate(user: dict[str, Any], verb: str, comment_id: int, act: Callable[[], Any]) -> bool:
-    """Do it and log it. False if there is no such comment, or nothing to do. Raises OwnComment."""
+def stored(comment_id: int) -> dict[str, Any]:
+    """Any comment, as stored. Raises NoSuchComment."""
     rows = supabase.table("match_comments").select("*").eq("id", comment_id).limit(1).execute().data
     if not rows:
-        return False
-    comment = rows[0]
-    if not profiles.can_decide_on(user, comment["user_id"]):
-        raise OwnComment()
-    about = {
+        raise NoSuchComment()
+    return rows[0]
+
+
+def log_columns(comment: dict[str, Any]) -> dict[str, Any]:
+    """What the moderation log keeps of a comment."""
+    return {
         "target_user_id": comment["user_id"],
-        "comment_id": comment_id,
+        "comment_id": comment["id"],
         "external_match_id": comment["external_match_id"],
         "comment_text": comment["body"],
     }
-    return moderation.logged(user["id"], f"{verb}_{'reply' if comment['parent_id'] else 'comment'}", about, act)
+
+
+def _moderate(user: dict[str, Any], verb: str, comment_id: int, act: Callable[[], Any]) -> bool:
+    """Do it and log it. False if there is no such comment, or nothing to do. Raises OwnComment."""
+    try:
+        comment = stored(comment_id)
+    except NoSuchComment:
+        return False
+    if not profiles.can_decide_on(user, comment["user_id"]):
+        raise OwnComment()
+    return moderation.logged(user["id"], f"{verb}_{'reply' if comment['parent_id'] else 'comment'}", log_columns(comment), act)
 
 
 def remove(comment_id: int, user: dict[str, Any]) -> bool:

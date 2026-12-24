@@ -195,7 +195,10 @@ def test_the_users_list_has_the_roles(accounts, db):
 MOD = {"id": "u7-mmmm", "email": "mo@x.io", "user_metadata": {"full_name": "Mo"}, "app_metadata": {"role": "moderator"}}
 ADMIN = {"id": "u9-admin", "email": "admin@x.io", "user_metadata": {}, "app_metadata": {"role": "admin"}}
 COMMENTS = "/api/v1/admin/comments"
-FOR_MODERATORS = {("GET", REPORTED), ("DELETE", COMMENTS + "/{comment_id}"), ("DELETE", COMMENTS + "/{comment_id}/reports")}
+FOR_MODERATORS = {
+    ("GET", REPORTED), ("DELETE", COMMENTS + "/{comment_id}"), ("DELETE", COMMENTS + "/{comment_id}/reports"),
+    ("PUT", COMMENTS + "/{comment_id}/mute"), ("GET", "/api/v1/admin/mutes"), ("DELETE", "/api/v1/admin/mutes/{mute_id}"),
+}  # fmt: skip
 
 
 def test_nothing_else_on_the_admin_side_is_for_moderators(db):

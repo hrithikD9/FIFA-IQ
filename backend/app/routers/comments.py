@@ -11,7 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
-from app.services import comments, like_notifications, reply_notifications
+from app.services import comments, like_notifications, moderation, reply_notifications
 from app.services.football import get_football_service
 from app.services.providers import ProviderError
 
@@ -54,6 +54,8 @@ _TEXT: dict[int | str, dict[str, Any]] = {
     422: {"model": TextRefused, "description": "The comment is empty, over 500 characters or has a blocked word, or the request is malformed"}
 }
 
+_MUTED: dict[int | str, dict[str, Any]] = {403: {"model": Refused, "description": "A moderator has paused your commenting for a while"}}
+
 
 def _clean(body: str) -> str:
     try:
@@ -70,6 +72,15 @@ def _unavailable(exc: Exception) -> HTTPException:
     )
 
 
+async def _refuse_muted(user_id: str) -> None:
+    try:
+        await run_in_threadpool(moderation.refuse_muted, user_id)
+    except moderation.Muted as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except Exception as exc:
+        raise _unavailable(exc) from exc
+
+
 @router.get("/matches/{match_id}", status_code=status.HTTP_200_OK)
 async def list_comments(
     match_id: int = Path(..., ge=1),
@@ -78,7 +89,8 @@ async def list_comments(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, Any]:
     """The two most liked comments, the first `limit` in the chosen order, and the total. Without replies,
-    but with each comment's `reply_count`. `can_moderate`: whether you may remove other people's comments."""
+    but with each comment's `reply_count`. `can_moderate`: whether you may remove other people's comments.
+    `muted_until`: when a moderator's pause on your commenting ends, or null."""
     try:
         return await run_in_threadpool(comments.listing, match_id, current_user, sort, limit)
     except Exception as exc:
@@ -96,7 +108,7 @@ async def list_replies(comment_id: int = Path(..., ge=1), current_user: dict[str
         raise _unavailable(exc) from exc
 
 
-@router.post("/matches/{match_id}", status_code=status.HTTP_201_CREATED, responses={**_TEXT, **_TOO_MANY})
+@router.post("/matches/{match_id}", status_code=status.HTTP_201_CREATED, responses={**_MUTED, **_TEXT, **_TOO_MANY})
 async def post_comment(
     request: PostIn, after: BackgroundTasks, match_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
 ) -> dict[str, Any]:
@@ -104,6 +116,7 @@ async def post_comment(
     under the same comment: replies are one level deep. The authors of both get a notification. A refused comment doesn't count towards
     the limit."""
     body = _clean(request.body)
+    await _refuse_muted(current_user["id"])
     if not post_limiter.allow(current_user["id"]):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="You can post one comment every 10 seconds. Try again in a moment."
@@ -123,12 +136,13 @@ async def post_comment(
     return saved
 
 
-@router.patch("/{comment_id}", status_code=status.HTTP_200_OK, responses={**_TEXT, **_TOO_MANY})
+@router.patch("/{comment_id}", status_code=status.HTTP_200_OK, responses={**_MUTED, **_TEXT, **_TOO_MANY})
 async def edit_comment(
     request: CommentIn, comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
 ) -> dict[str, Any]:
     """Change your own comment. The same rules apply to the new text."""
     body = _clean(request.body)
+    await _refuse_muted(current_user["id"])
     if not edit_limiter.allow(current_user["id"]):
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many edits at once. Try again in a minute.")
     try:

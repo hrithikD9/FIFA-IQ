@@ -39,7 +39,7 @@ export function useMatchComments(matchId, supabase, userId) {
                 // Changed while loading: this answer may lack it, so ask again.
                 if (changes.current !== before) return setQuery((q) => ({ ...q }))
                 // The answer may be older than what arrived meanwhile.
-                const loaded = { sort: query.sort, top: body.top, comments: body.comments, total: body.total, canModerate: Boolean(body.can_moderate) }
+                const loaded = { sort: query.sort, top: body.top, comments: body.comments, total: body.total, canModerate: Boolean(body.can_moderate), mutedUntil: body.muted_until }
                 const latest = arrived.current.reduce((d, payload) => applyChange(d, payload, userId), loaded)
                 setData((d) => ({ ...latest, threads: d?.threads ?? {} }))
                 arrived.current = null
@@ -141,8 +141,15 @@ export function useMatchComments(matchId, supabase, userId) {
 
     const top = data ? topComments([...data.top, ...data.comments]) : []
 
+    /** Post or edit. Refused with 403: the user was muted meanwhile, and the list says until when. */
+    const send = (request) =>
+        request.catch((error) => {
+            if (error?.status === 403) refresh()
+            throw error
+        })
+
     const post = async (body) => {
-        const saved = await postComment(matchId, body)
+        const saved = await send(postComment(matchId, body))
         // Realtime may have brought it already.
         change((d) => ({ comments: [saved, ...d.comments.filter((c) => c.id !== saved.id)], total: d.total + (isKnown(d, saved.id) ? 0 : 1) }))
         if (!data) reload()
@@ -151,7 +158,7 @@ export function useMatchComments(matchId, supabase, userId) {
 
     /** Answer a comment or a reply. Its thread opens, or loads again, with the new reply in it. */
     const reply = async (id, body) => {
-        const saved = await postComment(matchId, body, id)
+        const saved = await send(postComment(matchId, body, id))
         const parent = saved.parent_id
         change(({ threads }) => {
             const replies = threads[parent]?.replies
@@ -164,7 +171,7 @@ export function useMatchComments(matchId, supabase, userId) {
     }
 
     const edit = async (id, body) => {
-        patch(id, await editComment(id, body))
+        patch(id, await send(editComment(id, body)))
     }
 
     /** Shown at once, and taken back if the server refuses. Ignored while the last press is on its way. */
@@ -206,6 +213,7 @@ export function useMatchComments(matchId, supabase, userId) {
         comments: data?.comments ?? null,
         total: data?.total ?? null,
         canModerate: data?.canModerate ?? false,
+        mutedUntil: data?.mutedUntil ?? null,
         threads: data?.threads ?? {},
         openThread,
         closeThread,

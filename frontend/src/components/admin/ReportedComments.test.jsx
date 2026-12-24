@@ -5,11 +5,11 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../services/api'
-import { clearCommentReports, removeComment } from '../../services/commentsApi'
+import { clearCommentReports, muteAuthor, removeComment } from '../../services/commentsApi'
 import { localDateTime } from '../../utils/time'
 import ReportedComments from './ReportedComments'
 
-vi.mock('../../services/commentsApi', () => ({ clearCommentReports: vi.fn(), removeComment: vi.fn() }))
+vi.mock('../../services/commentsApi', () => ({ clearCommentReports: vi.fn(), muteAuthor: vi.fn(), removeComment: vi.fn() }))
 
 const FIRST = '2026-12-24T09:00:00Z'
 const LAST = '2026-12-24T11:30:00Z'
@@ -18,9 +18,9 @@ const comment = (id, extra = {}) => ({
     reports: 1, hidden: false, first_reported_at: FIRST, last_reported_at: LAST, ...extra,
 })
 const query = (comments, extra = {}) => ({ data: { comments }, error: null, loading: false, reload: vi.fn(), ...extra })
-const page = (q) => (
+const page = (q, handlers) => (
     <MemoryRouter>
-        <ReportedComments query={q} />
+        <ReportedComments query={q} {...handlers} />
     </MemoryRouter>
 )
 const panel = () => screen.getByRole('region', { name: 'Reported comments' })
@@ -140,6 +140,18 @@ describe('Reported comments', () => {
         await waitFor(() => expect(rows()).toHaveLength(0))
         view.rerender(page(query([comment(2)]))) // "Refresh"
         expect(rows()).toHaveLength(1)
+    })
+
+    it('mutes the author, and the comment stays to be decided on', async () => {
+        muteAuthor.mockResolvedValue({ muted_until: LAST })
+        const [onMuted, onHandled] = [vi.fn(), vi.fn()]
+        render(page(query([comment(2), comment(1, { is_mine: true })]), { onMuted, onHandled }))
+        expect(within(rows()[1]).queryByRole('button', { name: /^Mute/ })).toBeNull() // your own
+        await userEvent.click(button(rows()[0], 'Mute Fan 2'))
+        await userEvent.click(button(rows()[0], '7 days'))
+        expect(muteAuthor.mock.calls).toEqual([[2, 168]])
+        await waitFor(() => expect(within(panel()).getByRole('status').textContent).toBe('Fan 2 is muted for 7 days.'))
+        expect([rows().length, onMuted.mock.calls.length, onHandled.mock.calls.length]).toEqual([2, 1, 0])
     })
 
     it('loads, and offers another try when loading failed', async () => {
