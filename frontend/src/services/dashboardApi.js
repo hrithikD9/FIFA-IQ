@@ -13,3 +13,6 @@ export const fetchApiUsage = (signal) => authenticatedFetch('/admin/api-usage', 
 export const fetchAdminJobs = (signal) => authenticatedFetch('/admin/jobs', { signal })
 
 export const fetchAdminLeague = (signal) => authenticatedFetch('/admin/league', { signal })
+
+/** { entries }: the latest 200 moderation actions, newest first. */
+export const fetchModerationLog = (signal) => authenticatedFetch('/admin/moderation-log', { signal })

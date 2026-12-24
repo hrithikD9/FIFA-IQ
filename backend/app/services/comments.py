@@ -18,10 +18,10 @@ import re
 import unicodedata
 from collections import Counter
 from datetime import datetime, timezone
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 from app.database import supabase
-from app.services import profiles
+from app.services import moderation, profiles
 from app.services.word_filter import is_blocked
 
 MAX_BODY = 500
@@ -259,11 +259,19 @@ def reported() -> list[dict[str, Any]]:
     ]
 
 
-def remove(comment_id: int) -> bool:
+def _moderate(moderator_id: str, verb: str, comment_id: int, act: Callable[[], Any]) -> bool:
+    """Do it and log it. False if there is no such comment, or nothing to do."""
+    rows = supabase.table("match_comments").select("*").eq("id", comment_id).limit(1).execute().data
+    return bool(rows) and moderation.logged(moderator_id, f"{verb}_{'reply' if rows[0]['parent_id'] else 'comment'}", rows[0], act)
+
+
+def remove(comment_id: int, moderator_id: str) -> bool:
     """Delete anyone's comment, with its replies, likes and reports. False if there is no such comment."""
-    return bool(supabase.table("match_comments").delete().eq("id", comment_id).execute().data)
+    return _moderate(
+        moderator_id, "remove", comment_id, lambda: supabase.table("match_comments").delete().eq("id", comment_id).execute().data
+    )
 
 
-def clear_reports(comment_id: int) -> None:
+def clear_reports(comment_id: int, moderator_id: str) -> None:
     """Also shows the comment again if it was hidden (a database trigger)."""
-    supabase.table("comment_reports").delete().eq("comment_id", comment_id).execute()
+    _moderate(moderator_id, "keep", comment_id, lambda: supabase.table("comment_reports").delete().eq("comment_id", comment_id).execute().data)

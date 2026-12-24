@@ -84,8 +84,8 @@ const ReportedComment = ({ comment: c, onAction }) => {
     )
 }
 
-/** Admin panel: comments people reported, hidden ones first. `query` is the useApi query of them. */
-const ReportedComments = ({ query }) => {
+/** Admin panel: comments people reported, hidden ones first. `query` is the useApi query of them; `onHandled` runs after each decision. */
+const ReportedComments = ({ query, onHandled }) => {
     const [handled, setHandled] = useState([]) // rows removed or kept; "Refresh" brings new rows, so a comment reported again shows again
     const [message, setMessage] = useState('') // for screen readers
     const body = useRef(null)
@@ -104,6 +104,7 @@ const ReportedComments = ({ query }) => {
         }
         setHandled((list) => [...list, comment])
         setMessage(`${comment.parent_id ? 'Reply' : 'Comment'} ${action === 'remove' ? 'removed' : 'kept, reports cleared'}.`)
+        onHandled?.()
     }
 
     return (

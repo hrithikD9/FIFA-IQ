@@ -162,7 +162,7 @@ A comment or reply is hidden at its third report; a hidden comment's replies are
 
 ### Moderation log and mutes
 
-Run `backend/supabase_moderation_log.sql` after the three files above, **before** deploying a backend that uses it. It is safe to re-run. Only the backend can read or change its two tables.
+Run `backend/supabase_moderation_log.sql` after the three files above, **before** deploying a backend that uses it. Without it, admins can't remove or keep comments: nothing happens unlogged. It is safe to re-run. Only the backend can read or change its two tables.
 
 To check it, run this. Every row should say `OK`:
 

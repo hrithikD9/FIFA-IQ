@@ -10,7 +10,7 @@ from app.core.security import get_current_user
 from app.main import app
 from app.routers import admin as admin_router
 from app.routers import comments as comments_router
-from app.services import comments, like_notifications, notifier, profiles, reply_notifications
+from app.services import comments, like_notifications, moderation, notifier, profiles, reply_notifications
 from app.services.providers import ProviderNotFound, ProviderRateLimited
 from tests.fake_supabase import FakeQuery, FakeSupabase
 
@@ -100,7 +100,7 @@ class CommentsDatabase(FakeSupabase):
 @pytest.fixture
 def db(monkeypatch):
     fake = CommentsDatabase()
-    for module in (comments, profiles, like_notifications, reply_notifications, notifier):
+    for module in (comments, profiles, like_notifications, reply_notifications, notifier, moderation):
         monkeypatch.setattr(module, "supabase", fake)
     for router in (comments_router, admin_router):
         monkeypatch.setattr(router, "get_football_service", lambda: Football())
