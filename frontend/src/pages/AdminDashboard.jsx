@@ -194,6 +194,7 @@ const AdminDashboard = () => {
     const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, mutes, moderationLog]
 
     const refresh = () => queries.forEach((q) => q.reload())
+    const muteChanged = () => [reported, mutes, moderationLog].forEach((q) => q.reload())
     const busy = queries.some((q) => q.loading)
 
     const o = overview.data
@@ -285,16 +286,9 @@ const AdminDashboard = () => {
                 </Panel>
             </div>
 
-            <ReportedComments
-                query={reported}
-                onHandled={moderationLog.reload}
-                onMuted={() => {
-                    mutes.reload()
-                    moderationLog.reload()
-                }}
-            />
+            <ReportedComments query={reported} onHandled={moderationLog.reload} onMuteChanged={muteChanged} />
 
-            <MutedUsers query={mutes} onEnded={moderationLog.reload} />
+            <MutedUsers query={mutes} onChanged={muteChanged} />
 
             <ModerationLog query={moderationLog} />
 

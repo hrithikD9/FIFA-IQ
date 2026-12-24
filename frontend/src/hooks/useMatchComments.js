@@ -207,6 +207,15 @@ export function useMatchComments(matchId, supabase, userId) {
         if (more && top.some((c) => c.id === id)) reload() // the next most liked may not be loaded
     }
 
+    /**
+     * A moderator muted (`mute`: { id, muted_until }) or unmuted (null) the author of this comment. It shows here at once.
+     * Only the server knows which other comments are by the same person, so the list and the open threads load again.
+     */
+    const authorMuted = (id, mute) => {
+        patch(id, { author_mute: mute })
+        refreshAll()
+    }
+
     const more = Boolean(data) && data.comments.length < data.total
     return {
         top,
@@ -233,5 +242,6 @@ export function useMatchComments(matchId, supabase, userId) {
         reported,
         report,
         remove,
+        authorMuted,
     }
 }

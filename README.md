@@ -59,7 +59,7 @@ A comment with **3 or more reports is hidden** from everyone except its author u
 | | Moderator | Admin |
 |---|---|---|
 | Remove or keep reported comments, see hidden ones | yes, except their own | yes |
-| Mute people and end mutes | yes | yes |
+| Mute and unmute people, change how long | yes | yes |
 | Where | `/moderation` | `/moderation` and `/admin` |
 | See the moderation log and emails | no | yes |
 | Make and remove moderators | no | yes |
@@ -67,9 +67,14 @@ A comment with **3 or more reports is hidden** from everyone except its author u
 
 **Moderators** are made and removed on `/admin`, in the Role column of the "Users" table; the "Moderators" filter lists them. The change counts from their next request, and a page they already have open shows it after a reload. Nobody can change their own role or an admin's there, and someone who is muted can't become a moderator. **Admins** are made only with SQL ([Make an admin](#5-make-an-admin)), so a stolen admin session can't create more of them.
 
-**Mutes** stop the author of a comment from posting and editing comments and replies for 1 hour, 24 hours or 7 days, with the "Mute" button on other people's comments and in the "Reported comments" panel. A muted person sees under the text box about how long it still takes; likes, reports and deleting still work. Muting again replaces the mute. Admins and moderators can't be muted. The "Muted users" panel on `/admin` and `/moderation` shows who is muted and until when, and **End mute** ends it early.
+**Mutes** stop someone from posting and editing comments and replies for 1 hour, 24 hours or 7 days. They see under the text box about how long it still takes; likes, reports and deleting still work. Admins and moderators can't be muted.
 
-**The moderation log** on `/admin` shows the latest 200 entries: comments removed or kept, mutes and their early ends, and role changes, with who did it, when and to whom. It keeps the text of the comment, until its author deletes their account.
+- **On a scorecard**, in "All fan comments", moderators and admins have a red "Mute" button on other people's comments, which asks first. While the author is muted, all their comments show a green "Unmute" instead, which works at once.
+- **On `/moderation` and `/admin`**, the "Reported comments" panel has the same buttons and shows "Muted · 3 hours left". The "Muted users" panel lists who is muted and for how long still, with "Unmute" and "Change time" (1 hour, 24 hours or 7 days from now, instead of the time left).
+
+Only moderators and admins are told who is muted.
+
+**The moderation log** on `/admin` shows the latest 200 entries: comments removed or kept, mutes (also changed ones) and their early ends, and role changes, with who did it, when and to whom. It keeps the text of the comment, until its author deletes their account.
 
 ## In numbers
 
@@ -77,10 +82,10 @@ Counted from the code on 25 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,063, in 45 files |
-| Frontend tests | 775, in 93 files |
+| Backend tests | 1,082, in 45 files |
+| Frontend tests | 787, in 93 files |
 | Database test scripts | 14 |
-| API endpoints | 83 (80 under `/api/v1`) |
+| API endpoints | 84 (81 under `/api/v1`) |
 | SQL migration files | 19 |
 | Database tables | 27 |
 | Frontend pages | 24 |

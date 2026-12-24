@@ -90,7 +90,8 @@ async def list_comments(
 ) -> dict[str, Any]:
     """The two most liked comments, the first `limit` in the chosen order, and the total. Without replies,
     but with each comment's `reply_count`. `can_moderate`: whether you may remove other people's comments.
-    `muted_until`: when a moderator's pause on your commenting ends, or null."""
+    `muted_until`: when a moderator's pause on your commenting ends, or null. Moderators also get each comment's
+    `author_mute`: the `id` and `muted_until` of its author's mute, or null. So do the replies."""
     try:
         return await run_in_threadpool(comments.listing, match_id, current_user, sort, limit)
     except Exception as exc:

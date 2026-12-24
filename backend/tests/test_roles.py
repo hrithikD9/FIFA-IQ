@@ -197,7 +197,8 @@ ADMIN = {"id": "u9-admin", "email": "admin@x.io", "user_metadata": {}, "app_meta
 COMMENTS = "/api/v1/admin/comments"
 FOR_MODERATORS = {
     ("GET", REPORTED), ("DELETE", COMMENTS + "/{comment_id}"), ("DELETE", COMMENTS + "/{comment_id}/reports"),
-    ("PUT", COMMENTS + "/{comment_id}/mute"), ("GET", "/api/v1/admin/mutes"), ("DELETE", "/api/v1/admin/mutes/{mute_id}"),
+    ("PUT", COMMENTS + "/{comment_id}/mute"), ("GET", "/api/v1/admin/mutes"), ("PATCH", "/api/v1/admin/mutes/{mute_id}"),
+    ("DELETE", "/api/v1/admin/mutes/{mute_id}"),
 }  # fmt: skip
 
 

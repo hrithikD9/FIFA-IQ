@@ -45,6 +45,17 @@ def latest() -> list[dict[str, Any]]:
     return supabase.table("moderation_log").select("*").order("id", desc=True).limit(LATEST).execute().data
 
 
+def current_mutes() -> list[dict[str, Any]]:
+    """The mutes that haven't ended, the first to end first."""
+    now = datetime.now(timezone.utc).isoformat()
+    return supabase.table("user_mutes").select("*").gte("muted_until", now).order("muted_until").execute().data
+
+
+def author_mutes() -> dict[str, dict[str, Any]]:
+    """Each muted person's mute by user id, as moderators see it on comments: its `id` (to end or change it) and `muted_until`."""
+    return {m["user_id"]: {"id": m["id"], "muted_until": m["muted_until"]} for m in current_mutes()}
+
+
 def muted_until(user_id: str) -> str | None:
     """When this person's mute ends; None if they aren't muted."""
     now = datetime.now(timezone.utc).isoformat()

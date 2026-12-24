@@ -5,6 +5,10 @@ export const COMMENT_MAX = 500
 /** For the buttons on comments: smaller than the page's; `!` because these replace the shared button's own sizes. */
 export const SMALL_BUTTON = 'min-h-8! rounded-lg! px-3! text-xs!'
 
+/** "Mute" and "Unmute": the colours of "Delete my account" and of the green messages; `!` as above. */
+export const DANGER_BUTTON = 'border-fi-loss/60! bg-fi-loss/10! text-fi-loss! hover:bg-fi-loss/20!'
+export const SUCCESS_BUTTON = 'border-fi-win/60! bg-fi-win/10! text-fi-win! hover:bg-fi-win/20!'
+
 export const repliesText = (n) => `${n} ${n === 1 ? 'reply' : 'replies'}`
 
 /** "comment and its 2 replies", as in "Delete this ...?": replies are deleted with their comment. */
@@ -74,16 +78,22 @@ export const MUTE_LENGTHS = [
     { hours: 168, label: '7 days' },
 ]
 
+/** About how long until `until`, as "3 hours"; null once it is over, or without one. */
+export const timeLeft = (until, now) => {
+    const left = until ? Date.parse(until) - now : 0
+    if (left <= 0) return null
+    const minutes = Math.max(1, Math.round(left / 60_000))
+    const [n, unit] = minutes < 60 ? [minutes, 'minute'] : minutes < 48 * 60 ? [Math.round(minutes / 60), 'hour'] : [Math.round(minutes / (24 * 60)), 'day']
+    return `${n} ${unit}${n === 1 ? '' : 's'}`
+}
+
 /**
  * What a muted person sees until `until`; null when they aren't muted (any more).
  * The same words as refuse_muted in backend/app/services/moderation.py.
  */
 export const mutedText = (until, now) => {
-    const left = until ? Date.parse(until) - now : 0
-    if (left <= 0) return null
-    const minutes = Math.max(1, Math.round(left / 60_000))
-    const [n, unit] = minutes < 60 ? [minutes, 'minute'] : minutes < 48 * 60 ? [Math.round(minutes / 60), 'hour'] : [Math.round(minutes / (24 * 60)), 'day']
-    return `A moderator has paused your commenting. You can post again in about ${n} ${unit}${n === 1 ? '' : 's'}.`
+    const left = timeLeft(until, now)
+    return left && `A moderator has paused your commenting. You can post again in about ${left}.`
 }
 
 /** What to show when a request failed: the server's own message when there is one. */

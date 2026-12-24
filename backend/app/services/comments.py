@@ -101,7 +101,7 @@ def _visible(query: Any, user_id: str, moderator: bool) -> Any:
 def _shown(rows: list[dict[str, Any]], user: dict[str, Any]) -> dict[int, dict[str, Any]]:
     """The rows as this user sees them, by id. Moderators also get `hidden_reports`: the number of
     reports on a hidden comment, else None. Others don't, nor do moderators for their own comments:
-    an author isn't told their comment is hidden."""
+    an author isn't told their comment is hidden. And `author_mute`: see moderation.author_mutes, None if not muted."""
     user_id, moderator = user["id"], profiles.can_moderate(user)
     by_id = {r["id"]: r for r in rows}
     ids = list(by_id)
@@ -119,8 +119,10 @@ def _shown(rows: list[dict[str, Any]], user: dict[str, Any]) -> dict[int, dict[s
         hidden = [i for i, r in by_id.items() if r["hidden_at"] and profiles.can_decide_on(user, r["user_id"])]
         found = supabase.table("comment_reports").select("comment_id").in_("comment_id", hidden).execute().data if hidden else []
         counts = Counter(r["comment_id"] for r in found)
+        muted = moderation.author_mutes()
         for i, v in views.items():
             v["hidden_reports"] = counts[i] if i in hidden else None
+            v["author_mute"] = muted.get(by_id[i]["user_id"])
     return views
 
 
@@ -245,7 +247,7 @@ def report(user_id: str, comment_id: int) -> None:
 # -- moderators ----------------------------------------------------------------------------------
 def reported(user: dict[str, Any]) -> list[dict[str, Any]]:
     """The reported comments this moderator may decide on: hidden ones first, then the latest reported.
-    Never who reported them."""
+    `author_mute`: see moderation.author_mutes, None if not muted. Never who reported them."""
     rows = supabase.table("comment_reports").select("comment_id, created_at").order("created_at", desc=True).limit(1000).execute().data
     reports: dict[int, dict[str, Any]] = {}
     for r in rows:  # latest first
@@ -260,8 +262,9 @@ def reported(user: dict[str, Any]) -> list[dict[str, Any]]:
     if others:
         by_id |= {c["id"]: c for c in supabase.table("match_comments").select("*").in_("id", others).execute().data}
     shown = sorted((i for i in reports if i in by_id and profiles.can_decide_on(user, by_id[i]["user_id"])), key=lambda i: by_id[i]["hidden_at"] is None)  # keeps the order within each group
+    muted = moderation.author_mutes() if shown else {}
     return [
-        {**{k: by_id[i].get(k) for k in ("external_match_id", *_FIELDS)}, "hidden": by_id[i]["hidden_at"] is not None, "is_mine": by_id[i]["user_id"] == user["id"], **reports[i]}
+        {**{k: by_id[i].get(k) for k in ("external_match_id", *_FIELDS)}, "hidden": by_id[i]["hidden_at"] is not None, "is_mine": by_id[i]["user_id"] == user["id"], "author_mute": muted.get(by_id[i]["user_id"]), **reports[i]}
         for i in shown
     ]
 

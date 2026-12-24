@@ -2,7 +2,7 @@ import { authenticatedFetch } from './api'
 
 // Match comments. The backend checks the words, the length and how often someone posts.
 
-/** { top, comments, total, can_moderate, muted_until }: the first `limit` comments, `sort` is "newest" or "liked". */
+/** { top, comments, total, can_moderate, muted_until }: the first `limit` comments, `sort` is "newest" or "liked". Moderators also get each `author_mute`. */
 export const fetchComments = (matchId, { sort, limit }, signal) =>
     authenticatedFetch(`/comments/matches/${matchId}?sort=${sort}&limit=${limit}`, { signal })
 
@@ -33,11 +33,14 @@ export const clearCommentReports = (id) => authenticatedFetch(`/admin/comments/$
 /** Admins only: delete anyone's comment. */
 export const removeComment = (id) => authenticatedFetch(`/admin/comments/${id}`, { method: 'DELETE' })
 
-/** Moderators only: stop the comment's author from commenting for this many hours. Returns { muted_until }. */
+/** Moderators only: stop the comment's author from commenting for this many hours. Returns { id, muted_until }. */
 export const muteAuthor = (id, hours) => authenticatedFetch(`/admin/comments/${id}/mute`, { method: 'PUT', body: JSON.stringify({ hours }) })
 
 /** Moderators only: { mutes }, the first to end first. Admins also get each `email`. */
 export const fetchMutes = (signal) => authenticatedFetch('/admin/mutes', { signal })
+
+/** Moderators only: let a mute last this many hours from now instead. Returns { id, muted_until }. */
+export const changeMute = (id, hours) => authenticatedFetch(`/admin/mutes/${id}`, { method: 'PATCH', body: JSON.stringify({ hours }) })
 
 /** Moderators only: end a mute early. */
 export const endMute = (id) => authenticatedFetch(`/admin/mutes/${id}`, { method: 'DELETE' })

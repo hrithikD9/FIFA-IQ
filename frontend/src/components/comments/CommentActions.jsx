@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react'
 import { Heart } from 'lucide-react'
 import { SMALL_BUTTON as SMALL, commentError, withReplies } from '../../utils/comments'
 import { Button } from '../football/ui'
-import MuteAuthor from './MuteAuthor'
+import MuteControls from './MuteControls'
 
 // `!` because these replace the shared button's own colours.
 const LIKED = 'border-fi-accent/50! bg-fi-accent/15! text-fi-accent-light!'
@@ -42,9 +42,10 @@ const LikeButton = ({ comment, showWord, onClick }) => {
 
 /**
  * The buttons under a comment: Like, Reply (where `onReply` is given), Report (other people's, where `onReport` is given), Edit and Delete (your own, where
- * `onEdit` / `onDelete` are given), Remove and Mute (moderators, other people's). Each handler throws if it fails; the reason shows here.
+ * `onEdit` / `onDelete` are given), Remove and Mute or Unmute (moderators, other people's). Each handler throws if it fails; the reason shows here.
+ * `onMuteChanged`: see MuteControls.
  */
-const CommentActions = ({ comment, reported, canModerate, showWord = false, onLike, onReport, onRemove, onMute, onReply, replying, onEdit, onDelete, editButton, replyButton }) => {
+const CommentActions = ({ comment, reported, canModerate, showWord = false, onLike, onReport, onRemove, onMuteChanged, onReply, replying, onEdit, onDelete, editButton, replyButton }) => {
     const [busy, setBusy] = useState(null) // 'report', 'delete' or 'remove'
     const [failure, setFailure] = useState('')
     const noun = comment.parent_id ? 'reply' : 'comment'
@@ -119,7 +120,9 @@ const CommentActions = ({ comment, reported, canModerate, showWord = false, onLi
                         {busy === 'remove' ? 'Removing…' : 'Remove'}
                     </Button>
                 )}
-                {canModerate && !comment.is_mine && <MuteAuthor comment={comment} onMute={onMute} className={SMALL} />}
+                {canModerate && !comment.is_mine && (
+                    <MuteControls name={comment.author_name} mute={comment.author_mute} commentId={comment.id} onChanged={onMuteChanged} className={SMALL} />
+                )}
             </div>
         </>
     )

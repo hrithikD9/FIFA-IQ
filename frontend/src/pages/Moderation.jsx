@@ -10,6 +10,7 @@ import { fetchMutes, fetchReportedComments } from '../services/commentsApi'
 const Moderation = () => {
     const reported = useApi('moderation-reported-comments', (signal) => fetchReportedComments(signal))
     const mutes = useApi('moderation-mutes', (signal) => fetchMutes(signal))
+    const refresh = () => [reported, mutes].forEach((q) => q.reload())
     const busy = reported.loading || mutes.loading
 
     return (
@@ -20,20 +21,14 @@ const Moderation = () => {
                     <h1 className="mt-4 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Moderation</h1>
                     <p className="mt-2 text-[15px] text-fi-muted">Comments and replies people reported, and who is muted. Admins can see each decision and who made it.</p>
                 </div>
-                <Button
-                    onClick={() => {
-                        reported.reload()
-                        mutes.reload()
-                    }}
-                    disabled={busy}
-                >
+                <Button onClick={refresh} disabled={busy}>
                     <RefreshCw className={`size-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
                 </Button>
             </header>
 
-            <ReportedComments query={reported} onMuted={mutes.reload} />
+            <ReportedComments query={reported} onMuteChanged={refresh} />
 
-            <MutedUsers query={mutes} />
+            <MutedUsers query={mutes} onChanged={refresh} />
         </div>
     )
 }

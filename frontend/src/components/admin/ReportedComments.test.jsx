@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../services/api'
-import { clearCommentReports, muteAuthor, removeComment } from '../../services/commentsApi'
+import { clearCommentReports, endMute, muteAuthor, removeComment } from '../../services/commentsApi'
 import { localDateTime } from '../../utils/time'
 import ReportedComments from './ReportedComments'
 
-vi.mock('../../services/commentsApi', () => ({ clearCommentReports: vi.fn(), muteAuthor: vi.fn(), removeComment: vi.fn() }))
+vi.mock('../../services/commentsApi', () => ({ clearCommentReports: vi.fn(), endMute: vi.fn(), muteAuthor: vi.fn(), removeComment: vi.fn() }))
 
 const FIRST = '2026-12-24T09:00:00Z'
 const LAST = '2026-12-24T11:30:00Z'
@@ -142,16 +142,49 @@ describe('Reported comments', () => {
         expect(rows()).toHaveLength(1)
     })
 
-    it('mutes the author, and the comment stays to be decided on', async () => {
-        muteAuthor.mockResolvedValue({ muted_until: LAST })
-        const [onMuted, onHandled] = [vi.fn(), vi.fn()]
-        render(page(query([comment(2), comment(1, { is_mine: true })]), { onMuted, onHandled }))
-        expect(within(rows()[1]).queryByRole('button', { name: /^Mute/ })).toBeNull() // your own
+    const inHours = (n) => new Date(Date.now() + n * 3_600_000).toISOString()
+
+    it('mutes the author, says how long still, and the comment stays to be decided on', async () => {
+        muteAuthor.mockResolvedValue({ id: 40, muted_until: inHours(168) })
+        const [onMuteChanged, onHandled] = [vi.fn(), vi.fn()]
+        render(page(query([comment(2), comment(1, { is_mine: true })]), { onMuteChanged, onHandled }))
+        expect(within(rows()[1]).queryByRole('button', { name: /mute/i })).toBeNull() // your own
+        expect(within(panel()).queryByText(/^Muted/)).toBeNull()
         await userEvent.click(button(rows()[0], 'Mute Fan 2'))
         await userEvent.click(button(rows()[0], '7 days'))
         expect(muteAuthor.mock.calls).toEqual([[2, 168]])
         await waitFor(() => expect(within(panel()).getByRole('status').textContent).toBe('Fan 2 is muted for 7 days.'))
-        expect([rows().length, onMuted.mock.calls.length, onHandled.mock.calls.length]).toEqual([2, 1, 0])
+        expect(within(rows()[0]).getByText('Muted · 7 days left')).toBeTruthy()
+        expect(document.activeElement).toBe(button(rows()[0], 'Unmute Fan 2'))
+        expect([rows().length, onMuteChanged.mock.calls.length, onHandled.mock.calls.length]).toEqual([2, 1, 0])
+    })
+
+    it('unmutes someone muted with one click, until newer data says otherwise', async () => {
+        endMute.mockResolvedValue(null)
+        const onMuteChanged = vi.fn()
+        const muted = () => query([comment(2, { author_mute: { id: 40, muted_until: inHours(3) } }), comment(1, { author_mute: null })])
+        const view = render(page(muted(), { onMuteChanged }))
+        expect(within(rows()[0]).getByText('Muted · 3 hours left')).toBeTruthy()
+        expect(within(rows()[0]).queryByRole('button', { name: /^Mute|^Change/ })).toBeNull()
+        expect(button(rows()[1], 'Mute Fan 1')).toBeTruthy()
+        await userEvent.click(button(rows()[0], 'Unmute Fan 2'))
+        expect(endMute.mock.calls).toEqual([[40]])
+        expect(window.confirm).not.toHaveBeenCalled()
+        expect(button(rows()[0], 'Mute Fan 2')).toBeTruthy()
+        expect([within(panel()).queryByText(/^Muted/), onMuteChanged.mock.calls.length]).toEqual([null, 1])
+        view.rerender(page(muted()))
+        expect(button(rows()[0], 'Unmute Fan 2')).toBeTruthy()
+    })
+
+    it('loads again after a decision if rows arrived meanwhile that may still have the comment', async () => {
+        let done
+        removeComment.mockReturnValue(new Promise((resolve) => (done = resolve)))
+        const view = render(page(query([comment(2)])))
+        await userEvent.click(button(rows()[0], REMOVE))
+        const newer = query([comment(2)])
+        view.rerender(page(newer))
+        await act(async () => done(null))
+        expect(newer.reload).toHaveBeenCalledTimes(1)
     })
 
     it('loads, and offers another try when loading failed', async () => {

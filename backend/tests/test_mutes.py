@@ -120,6 +120,60 @@ def test_muting_again_replaces_the_mute(people, db):
     assert [e["action"] for e in log(db)] == ["mute", "mute"]
 
 
+# -- what the lists say about an author's mute ---------------------------------------------------
+REPORTED = "/api/v1/admin/comments/reported"
+
+
+def author_mutes(client, comment_id):
+    """What this person gets with the comments, the replies to one of them, and (moderators) the reported ones, by id."""
+    body, thread = client.get(URL).json(), client.get(f"/api/v1/comments/{comment_id}/replies").json()["replies"]
+    return [{c["id"]: c.get("author_mute", "not sent") for c in rows} for rows in (body["top"], body["comments"], thread)]
+
+
+@pytest.mark.parametrize("by", [MOD_ID, ADMIN_ID, LEGACY_ID])
+def test_moderators_see_who_is_muted_on_every_comment(people, db, by):
+    first, other = post(people[FAN_ID]).json()["id"], post(people[OTHER_FAN_ID]).json()["id"]
+    reply = as_user(people[FAN_ID]).post(URL, json={"body": "Mine too", "reply_to": other}).json()["id"]
+    for i in (first, other):
+        flag(people[MOD_ID], i)
+    client = as_user(people[by])
+    assert author_mutes(client, other) == [{first: None, other: None}] * 2 + [{reply: None}]
+    muted = mute(people, first, 24, by).json()
+    assert set(muted) == {"id", "muted_until"}
+    client = as_user(people[by])
+    assert author_mutes(client, other) == [{first: muted, other: None}] * 2 + [{reply: muted}]
+    resp = client.get(REPORTED)
+    assert {c["id"]: c["author_mute"] for c in resp.json()["comments"]} == {first: muted, other: None}
+    assert not any(user_id in resp.text + client.get(URL).text for user_id in people)
+    assert client.delete(f"{MUTES}/{muted['id']}").status_code == 204  # the id is what ends it
+    assert author_mutes(client, other)[1:] == [{first: None, other: None}, {reply: None}]
+    assert [c["author_mute"] for c in client.get(REPORTED).json()["comments"]] == [None, None]
+
+
+@pytest.mark.parametrize("reader", [FAN_ID, OTHER_FAN_ID])
+def test_nobody_else_is_told(people, db, reader):
+    """Not even the muted person, on their own comments: they get `muted_until`."""
+    own, other = post(people[FAN_ID]).json()["id"], post(people[OTHER_FAN_ID]).json()["id"]
+    as_user(people[FAN_ID]).post(URL, json={"body": "Hi", "reply_to": other})
+    mute(people, own)
+    client = as_user({**people[reader], "user_metadata": {**people[reader]["user_metadata"], "role": "moderator"}})
+    found = [v for rows in author_mutes(client, other) for v in rows.values()]
+    assert found == ["not sent"] * 5
+    assert "author_mute" not in client.post(URL, json={"body": "New"}).text
+    assert "author_mute" not in client.patch(f"/api/v1/comments/{other}", json={"body": "New"}).text
+    assert client.get(REPORTED).status_code == 403
+
+
+def test_a_mute_that_is_over_isnt_shown(people, db):
+    own = post(people[FAN_ID]).json()["id"]
+    flag(people[MOD_ID], own)
+    mute(people, own)
+    ends_in(db, seconds=-1)
+    client = as_user(people[MOD_ID])
+    assert client.get(URL).json()["comments"][0]["author_mute"] is None
+    assert client.get(REPORTED).json()["comments"][0]["author_mute"] is None
+
+
 @pytest.mark.parametrize("author", [ADMIN_ID, OTHER_ADMIN_ID, LEGACY_ID, OTHER_MOD_ID])
 @pytest.mark.parametrize("by", [MOD_ID, ADMIN_ID])
 def test_admins_and_moderators_cant_be_muted(people, db, by, author):
@@ -199,6 +253,57 @@ def test_a_mute_that_is_over_cant_be_ended(people, db):
     assert [e["action"] for e in log(db)] == ["mute"]
 
 
+@pytest.mark.parametrize("hours", [1, 24, 168])
+@pytest.mark.parametrize("by", [OTHER_MOD_ID, ADMIN_ID])
+def test_changing_how_long_a_mute_lasts(people, db, by, hours):
+    mute_id = mute(people, post(people[FAN_ID]).json()["id"], 24).json()["id"]
+    other = mute(people, post(people[OTHER_FAN_ID]).json()["id"], 24).json()
+    ends_in(db, hours=3)
+    before = datetime.now(timezone.utc)
+    client = as_user(people[by])
+    resp = client.patch(f"{MUTES}/{mute_id}", json={"hours": hours})
+    assert resp.status_code == 200 and resp.json()["id"] == mute_id
+    until = datetime.fromisoformat(resp.json()["muted_until"])
+    assert abs(until - before - timedelta(hours=hours)) < timedelta(seconds=5)  # from now, not added to what was left
+    shown = {m["id"]: m["muted_until"] for m in client.get(MUTES).json()["mutes"]}
+    assert shown == {mute_id: resp.json()["muted_until"], other["id"]: other["muted_until"]}
+    assert post(people[FAN_ID]).status_code == 403
+    changed = as_user(people[ADMIN_ID]).get("/api/v1/admin/moderation-log").json()["entries"][0]
+    assert (changed["action"], changed["target"]["name"], changed["muted_until"]) == ("mute", "Fay", resp.json()["muted_until"])
+    assert (changed["comment_text"], changed["external_match_id"]) == (None, None) and len(log(db)) == 3
+
+
+def test_a_mute_that_is_over_cant_be_changed(people, db):
+    mute_id = mute(people, post(people[FAN_ID]).json()["id"]).json()["id"]
+    ends_in(db, seconds=-1)
+    client = as_user(people[MOD_ID])
+    for i in (mute_id, 999):
+        resp = client.patch(f"{MUTES}/{i}", json={"hours": 24})
+        assert (resp.status_code, resp.json()["detail"]) == (404, "That mute is already over.")
+    assert len(log(db)) == 1 and post(people[FAN_ID]).status_code == 201
+
+
+def test_a_mute_ended_at_the_same_moment_doesnt_come_back(people, db, monkeypatch):
+    mute_id = mute(people, post(people[FAN_ID]).json()["id"]).json()["id"]
+    real = CommentsQuery.execute
+
+    def execute(self):
+        if (self.name, self.op) == ("user_mutes", "update"):
+            db.tables["user_mutes"].clear()
+        return real(self)
+
+    monkeypatch.setattr(CommentsQuery, "execute", execute)
+    assert as_user(people[MOD_ID]).patch(f"{MUTES}/{mute_id}", json={"hours": 24}).status_code == 404
+    assert db.tables["user_mutes"] == [] and [e["action"] for e in log(db)] == ["mute"]
+
+
+@pytest.mark.parametrize("body", [{}, {"hours": 2}, {"hours": 24, "user_id": MOD_ID}])
+def test_a_change_has_the_same_three_lengths(people, db, body):
+    made = mute(people, post(people[FAN_ID]).json()["id"]).json()
+    assert as_user(people[MOD_ID]).patch(f"{MUTES}/{made['id']}", json=body).status_code == 422
+    assert db.tables["user_mutes"][0]["muted_until"] == made["muted_until"]
+
+
 # -- the log and errors ----------------------------------------------------------------------
 def test_the_log_has_the_mute_and_its_end(people, db):
     until = mute(people, post(people[FAN_ID], body="Rude").json()["id"], 24).json()["muted_until"]
@@ -211,12 +316,12 @@ def test_the_log_has_the_mute_and_its_end(people, db):
     assert (ended["comment_text"], ended["external_match_id"], ended["muted_until"]) == (None, None, None)
 
 
-@pytest.mark.parametrize("op", ["upsert", "delete"])
+@pytest.mark.parametrize("op", ["upsert", "update", "delete"])
 @pytest.mark.parametrize("error,logged", [(database_error("57014", "timeout"), 0), (httpx.ReadTimeout("slow"), 1)])
 def test_a_failed_change(people, db, monkeypatch, op, error, logged):
     """Refused by the database: no entry. A lost connection: it may have been made, so the entry stays."""
     own = post(people[FAN_ID]).json()["id"]
-    if op == "delete":
+    if op != "upsert":
         mute(people, own)
     before = len(log(db))
     real = CommentsQuery.execute
@@ -227,7 +332,11 @@ def test_a_failed_change(people, db, monkeypatch, op, error, logged):
         return real(self)
 
     monkeypatch.setattr(CommentsQuery, "execute", execute)
-    resp = mute(people, own) if op == "upsert" else as_user(people[MOD_ID]).delete(f"{MUTES}/{db.tables['user_mutes'][0]['id']}")
+    if op == "upsert":
+        resp = mute(people, own)
+    else:
+        body = {"hours": 1} if op == "update" else None
+        resp = as_user(people[MOD_ID]).request("PATCH" if op == "update" else "DELETE", f"{MUTES}/{db.tables['user_mutes'][0]['id']}", json=body)
     assert resp.status_code == 503 and len(log(db)) == before + logged
 
 
@@ -251,7 +360,8 @@ def test_nothing_is_posted_when_the_mutes_cant_be_read(people, db, monkeypatch):
 def test_only_moderators_and_admins(people, db):
     own = post(people[OTHER_FAN_ID]).json()["id"]
     mute(people, own)
-    calls = [("PUT", mute_url(own), {"hours": 1}), ("GET", MUTES, None), ("DELETE", f"{MUTES}/{db.tables['user_mutes'][0]['id']}", None)]
+    calls = [("PUT", mute_url(own), {"hours": 1}), ("GET", MUTES, None)]
+    calls += [(method, f"{MUTES}/{db.tables['user_mutes'][0]['id']}", body) for method, body in (("PATCH", {"hours": 1}), ("DELETE", None))]
     pretender = {**people[FAN_ID], "user_metadata": {"role": "moderator", "is_admin": True}}
     for method, path, body in calls:
         assert as_user(pretender).request(method, path, json=body).status_code == 403
