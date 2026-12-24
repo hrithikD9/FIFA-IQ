@@ -1,6 +1,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
+import { useRealtimeChannel } from '../hooks/useRealtimeChannel'
 import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
 import { TOAST_MS, browserPopupsWanted, browserSupport, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
@@ -10,11 +11,7 @@ import { NotificationsContextObject } from './useNotifications'
 
 const POLL_MS = 60_000
 const LIST_SIZE = 50
-const REJOIN_MS = 2000 // wait before rejoining Realtime after a failure: 2 s, 4 s, 8 s...
-const REJOIN_MAX_MS = 5 * 60_000
 const ROW_FIELDS = ['id', 'kind', 'title', 'body', 'link', 'image', 'data', 'created_at', 'read_at']
-
-let channelCount = 0 // a fresh topic per subscription, so a channel being removed is never reused
 
 /**
  * Keeps the latest notifications and the unread count fresh: polling every minute and
@@ -136,9 +133,8 @@ export const NotificationsProvider = ({ children }) => {
 
     // A row pushed by Realtime: into the bell at once, and announced. The next poll
     // brings the server's own count, and doesn't announce it again (id <= newestSeen).
-    const received = useRef(null)
-    useEffect(() => {
-        received.current = (row) => {
+    const received = useCallback(
+        ({ new: row }) => {
             if (!row?.id || row.read_at) return
             const n = Object.fromEntries(ROW_FIELDS.map((k) => [k, row[k] ?? null]))
             if (newestSeen.current !== null) {
@@ -148,63 +144,19 @@ export const NotificationsProvider = ({ children }) => {
                 setUnread((u) => u + 1)
             }
             announce(n)
-        }
-    }, [announce])
+        },
+        [announce],
+    )
 
     // One Realtime channel per tab for the signed-in user's own rows (RLS: own rows only).
-    // Removed on sign-out, on a different user, and on unmount. If it fails or closes, polling
-    // carries on as before, and the channel is joined again when the tab is visible and the
-    // browser online: at once if they already are (a dead connection is often noticed only
-    // after the tab is back), else when that happens. Each failure in a row waits longer.
-    useEffect(() => {
-        if (!userId || typeof supabase?.channel !== 'function') return undefined
-        let channel = null // the current one; a removed channel's late callbacks are ignored
-        let timer = null
-        let failures = 0 // in a row
-        let notBefore = 0
-
-        const leave = () => {
-            const old = channel
-            channel = null
-            if (old) supabase.removeChannel(old)
-        }
-        const join = () => {
-            channelCount += 1
-            const joined = supabase.channel(`notifications:${userId}:${channelCount}`)
-            channel = joined
-            joined
-                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, (payload) =>
-                    received.current?.(payload.new),
-                )
-                .subscribe((state) => {
-                    if (channel !== joined) return
-                    if (state === 'SUBSCRIBED') failures = 0
-                    if (!['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(state)) return
-                    leave()
-                    notBefore = Date.now() + Math.min(REJOIN_MAX_MS, REJOIN_MS * 2 ** failures)
-                    failures += 1
-                    rejoin()
-                })
-        }
-        const usable = () => document.visibilityState === 'visible' && navigator.onLine !== false
-        const rejoin = () => {
-            if (channel || timer || !usable()) return
-            timer = setTimeout(() => {
-                timer = null
-                if (usable()) join()
-            }, Math.max(0, notBefore - Date.now()))
-        }
-
-        join()
-        document.addEventListener('visibilitychange', rejoin)
-        window.addEventListener('online', rejoin)
-        return () => {
-            clearTimeout(timer)
-            document.removeEventListener('visibilitychange', rejoin)
-            window.removeEventListener('online', rejoin)
-            leave()
-        }
-    }, [supabase, userId])
+    // Removed on sign-out, on a different user, and on unmount. While it is down, polling
+    // carries on as before.
+    useRealtimeChannel(
+        supabase,
+        userId ? `notifications:${userId}` : null,
+        { event: 'INSERT', table: 'notifications', filter: `user_id=eq.${userId}` },
+        received,
+    )
 
     useEffect(() => {
         const controller = new AbortController()

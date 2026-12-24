@@ -50,18 +50,19 @@ const later = () => {
     return { promise, resolve: (v) => act(async () => settle.resolve(v)), reject: (e) => act(async () => settle.reject(e)) }
 }
 
+const page = (user) => (
+    <ToastProvider>
+        <AuthContextObject.Provider value={{ user }}>
+            <MemoryRouter initialEntries={['/results/7']}>
+                <Routes>
+                    <Route path="/results/:matchId" element={<Scorecard />} />
+                </Routes>
+            </MemoryRouter>
+        </AuthContextObject.Provider>
+    </ToastProvider>
+)
 const show = async (user = USER) => {
-    render(
-        <ToastProvider>
-            <AuthContextObject.Provider value={{ user }}>
-                <MemoryRouter initialEntries={['/results/7']}>
-                    <Routes>
-                        <Route path="/results/:matchId" element={<Scorecard />} />
-                    </Routes>
-                </MemoryRouter>
-            </AuthContextObject.Provider>
-        </ToastProvider>,
-    )
+    render(page(user))
     await waitFor(() => expect(list().querySelector('[data-loading]')).toBeNull())
 }
 const list = () => screen.getByRole('region', { name: /^All fan comments/ })
@@ -143,6 +144,61 @@ describe('the "Top fan comments" strip', () => {
         await show()
         await userEvent.click(button(strip(), 'Write a comment'))
         expect(scrolled.at(-1)[1].behavior).toBe('auto')
+    })
+})
+
+describe('the space for the strip', () => {
+    const memory = () => {
+        const data = new Map()
+        return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) }
+    }
+    const held = () => document.querySelector('#top-comments > [data-lazy]')
+    const open = async (reply) => {
+        fetchComments.mockReturnValue(reply.promise)
+        const view = render(page(USER))
+        await screen.findByRole('region', { name: /^All fan comments/ })
+        return view
+    }
+
+    beforeEach(() => {
+        Object.defineProperty(window, 'localStorage', { value: memory(), configurable: true })
+        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(272)
+    })
+
+    it('is held while loading, once the match had comments, and given up when they are gone', async () => {
+        const first = later()
+        let view = await open(first)
+        expect(document.getElementById('top-comments').childNodes).toHaveLength(0) // not known yet
+        await first.resolve(answer([comment(1)]))
+        expect(strip()).toBeTruthy()
+        view.unmount()
+
+        const second = later()
+        view = await open(second)
+        expect(held().style.height).toBe('272px')
+        await second.resolve(answer([]))
+        expect(document.getElementById('top-comments').childNodes).toHaveLength(0)
+        view.unmount()
+
+        await open(later())
+        expect(held()).toBeNull()
+    })
+
+    it('is replaced by the strip, or given up when the comments can’t be loaded', async () => {
+        window.localStorage.setItem('fi-top-comments', '[[7,300]]')
+        const first = later()
+        const view = await open(first)
+        expect(held().style.height).toBe('300px')
+        await first.resolve(answer([comment(1)]))
+        expect(held()).toBeNull()
+        expect(strip()).toBeTruthy()
+        view.unmount()
+
+        const second = later()
+        await open(second)
+        expect(held()).toBeTruthy()
+        await second.reject(new TypeError('Failed to fetch'))
+        expect(held()).toBeNull()
     })
 })
 
@@ -322,13 +378,16 @@ describe('reporting', () => {
 describe('Remove, for admins', () => {
     const three = [comment(3, { like_count: 5 }), comment(2, { is_mine: true, like_count: 4 }), comment(1, { like_count: 3 })]
 
-    it('is on every comment, asks first and uses the admin endpoint', async () => {
+    it('is on other people’s comments, asks first and uses the admin endpoint', async () => {
         const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
         fetchComments.mockResolvedValue(answer(three))
         removeComment.mockResolvedValue(null)
         await show(ADMIN)
-        expect(within(list()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(3)
-        expect(within(strip()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(2)
+        expect(within(list()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(2)
+        expect(within(strip()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(1)
+        // On an admin's own comment: Delete, as for everyone.
+        expect(within(row('Comment 2')).getAllByRole('button').map((b) => b.textContent)).toEqual(['4', 'Edit', 'Delete'])
+        expect(within(row('Comment 2', strip())).getAllByRole('button').map((b) => b.textContent)).toEqual(['4 likes'])
         await userEvent.click(button(row('Comment 3'), 'Remove comment by Fan 3'))
         expect(confirm).toHaveBeenCalledWith('Remove this comment for everyone? This can’t be undone.')
         expect(removeComment).not.toHaveBeenCalled()

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react'
-import { fanTag, textLang } from '../../utils/comments'
+import { fanTag, rememberStripHeight, textLang } from '../../utils/comments'
 import { Button, Card, Eyebrow, Inset, Pill, PlayerAvatar } from '../football/ui'
 import CommentActions from './CommentActions'
 
@@ -7,7 +7,10 @@ import CommentActions from './CommentActions'
 const TopComments = ({ comments, total, match, actions, heading, onWrite, onSeeAll }) => {
     const id = useId()
     const used = useRef(null) // the comment whose like was pressed last
+    const card = useRef(null)
     const shown = comments.map((c) => c.id).join()
+
+    useEffect(() => rememberStripHeight(match.id, card.current.offsetHeight))
 
     // Taking a like back can move a comment out of the strip, and focus would be lost with it.
     useEffect(() => {
@@ -18,7 +21,7 @@ const TopComments = ({ comments, total, match, actions, heading, onWrite, onSeeA
     }, [shown, heading])
 
     return (
-        <Card role="region" aria-labelledby={`${id}-title`} className="flex flex-col gap-5 p-5 sm:p-6">
+        <Card ref={card} role="region" aria-labelledby={`${id}-title`} className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <Eyebrow>Fan comments</Eyebrow>

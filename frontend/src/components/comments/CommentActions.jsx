@@ -41,7 +41,7 @@ const LikeButton = ({ comment, showWord, onClick }) => {
 
 /**
  * The buttons under a comment: Like, Report (other people's), Edit and Delete (your own, where
- * `onEdit` / `onDelete` are given) and Remove (admins). Each handler throws if it fails; the reason shows here.
+ * `onEdit` / `onDelete` are given) and Remove (admins, other people's). Each handler throws if it fails; the reason shows here.
  */
 const CommentActions = ({ comment, reported, isAdmin, showWord = false, onLike, onReport, onRemove, onEdit, onDelete, editButton }) => {
     const [busy, setBusy] = useState(null) // 'report', 'delete' or 'remove'
@@ -96,7 +96,7 @@ const CommentActions = ({ comment, reported, isAdmin, showWord = false, onLike, 
                         {busy === 'delete' ? 'Deleting…' : 'Delete'}
                     </Button>
                 )}
-                {isAdmin && (
+                {isAdmin && !comment.is_mine && (
                     <Button
                         onClick={() => run(onRemove, 'remove', 'Remove this comment for everyone? This can’t be undone.')}
                         disabled={Boolean(busy)}

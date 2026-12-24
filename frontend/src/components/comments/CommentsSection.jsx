@@ -1,8 +1,8 @@
-import React, { useContext, useEffect, useId, useRef, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AuthContextObject } from '../../context/useAuth'
 import { useMatchComments } from '../../hooks/useMatchComments'
-import { commentError, commenterName } from '../../utils/comments'
+import { commentError, commenterName, rememberStripHeight, stripHeight } from '../../utils/comments'
 import { Button, Card, ErrorState, Eyebrow, PlayerAvatar, Segmented, Skeleton } from '../football/ui'
 import CommentForm from './CommentForm'
 import CommentItem from './CommentItem'
@@ -70,12 +70,28 @@ const Section = ({ match, user }) => {
         onRemove: () => drop(comment, true, inStrip),
     })
 
-    // The slot is mounted together with this section, so it is there once comments have loaded.
-    const slot = top.length ? document.getElementById('top-comments') : null
+    // The strip's place on the page, found as soon as this section is mounted (before the first paint).
+    const [slot, setSlot] = useState(null)
+    const findSlot = useCallback((el) => setSlot(el && document.getElementById('top-comments')), [])
+    const [held] = useState(() => stripHeight(match.id))
+    const holding = held > 0 && !comments && !error
+
+    useEffect(() => {
+        if (comments && !comments.length) rememberStripHeight(match.id, 0)
+    }, [comments, match.id])
 
     return (
-        <Card role="region" aria-labelledby={`${id}-title`} className="flex flex-col gap-5 p-5 sm:p-6">
+        <Card ref={findSlot} role="region" aria-labelledby={`${id}-title`} className="flex flex-col gap-5 p-5 sm:p-6">
             {slot &&
+                holding &&
+                createPortal(
+                    <div data-lazy style={{ height: held }}>
+                        <Skeleton className="h-full" />
+                    </div>,
+                    slot,
+                )}
+            {slot &&
+                top.length > 0 &&
                 createPortal(
                     <TopComments
                         comments={top}
