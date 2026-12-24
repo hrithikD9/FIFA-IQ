@@ -14,6 +14,8 @@ const api = vi.hoisted(() => ({
     fetchModelCheck: vi.fn(),
     fetchModelSummary: vi.fn(),
     fetchReportedComments: vi.fn(),
+    fetchModerationLog: vi.fn(),
+    clearCommentReports: vi.fn(),
 }))
 vi.mock('../services/dashboardApi', () => ({
     fetchAdminOverview: api.fetchAdminOverview,
@@ -21,8 +23,9 @@ vi.mock('../services/dashboardApi', () => ({
     fetchApiUsage: api.fetchApiUsage,
     fetchAdminJobs: api.fetchAdminJobs,
     fetchAdminLeague: api.fetchAdminLeague,
+    fetchModerationLog: api.fetchModerationLog,
 }))
-vi.mock('../services/commentsApi', () => ({ fetchReportedComments: api.fetchReportedComments }))
+vi.mock('../services/commentsApi', () => ({ fetchReportedComments: api.fetchReportedComments, clearCommentReports: api.clearCommentReports }))
 vi.mock('../services/predictionApi', () => ({ fetchModelCheck: api.fetchModelCheck }))
 vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary }))
 
@@ -94,6 +97,7 @@ beforeEach(() => {
     api.fetchAdminLeague.mockResolvedValue(LEAGUE)
     api.fetchModelCheck.mockResolvedValue(MODEL_CHECK)
     api.fetchReportedComments.mockResolvedValue({ comments: [] })
+    api.fetchModerationLog.mockResolvedValue({ entries: [] })
     api.fetchModelSummary.mockResolvedValue({ data_up_to: '2026-12-02', evaluation: { dataset_matches: 49215 } })
 })
 
@@ -194,6 +198,22 @@ describe('Admin dashboard', () => {
         await waitFor(() => expect(refresh.disabled).toBe(false))
         fireEvent.click(refresh)
         expect(await within(reported).findByText('New')).toBeTruthy()
+    })
+
+    it('shows a decision in the moderation log at once', async () => {
+        api.fetchReportedComments.mockResolvedValue({
+            comments: [{ id: 5, external_match_id: 7, match: null, body: 'Fine', author_name: 'Ana', reports: 1, hidden: false }],
+        })
+        api.clearCommentReports.mockResolvedValue(null)
+        renderPage()
+        const log = panel('Moderation log')
+        expect(await within(log).findByText('Nothing in the log yet.')).toBeTruthy()
+        const person = { name: 'Ada', email: 'ada@x.io' }
+        api.fetchModerationLog.mockResolvedValue({
+            entries: [{ id: 1, created_at: '2026-12-25T09:00:00Z', action: 'keep_comment', external_match_id: 7, comment_text: 'Fine', actor: person, target: person }],
+        })
+        fireEvent.click(await within(panel('Reported comments')).findByRole('button', { name: /^Keep and clear reports/ }))
+        expect(await within(log).findByText(/kept a comment and cleared its reports/)).toBeTruthy()
     })
 
     it('gives the chart a text alternative', async () => {

@@ -5,6 +5,7 @@ import DailyBars from '../components/admin/DailyBars'
 import JobsList from '../components/admin/JobsList'
 import LeagueSummary from '../components/admin/LeagueSummary'
 import LocalTime from '../components/admin/LocalTime'
+import ModerationLog from '../components/admin/ModerationLog'
 import { Panel, PanelState } from '../components/admin/Panel'
 import ReportedComments from '../components/admin/ReportedComments'
 import UsersTable from '../components/admin/UsersTable'
@@ -12,7 +13,7 @@ import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import { Button, Card, EmptyState, ErrorState, Inset, Nation, Pill, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchReportedComments } from '../services/commentsApi'
-import { fetchAdminJobs, fetchAdminLeague, fetchAdminOverview, fetchAdminUsers, fetchApiUsage } from '../services/dashboardApi'
+import { fetchAdminJobs, fetchAdminLeague, fetchAdminOverview, fetchAdminUsers, fetchApiUsage, fetchModerationLog } from '../services/dashboardApi'
 import { fetchModelCheck } from '../services/predictionApi'
 import { fetchModelSummary } from '../services/publicApi'
 import { pct0 } from '../utils/football'
@@ -187,7 +188,8 @@ const AdminDashboard = () => {
     const jobs = useApi('admin-jobs', (signal) => fetchAdminJobs(signal))
     const leagueStats = useApi('admin-league', (signal) => fetchAdminLeague(signal))
     const reported = useApi('admin-reported-comments', (signal) => fetchReportedComments(signal))
-    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported]
+    const moderationLog = useApi('admin-moderation-log', (signal) => fetchModerationLog(signal))
+    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, moderationLog]
 
     const refresh = () => queries.forEach((q) => q.reload())
     const busy = queries.some((q) => q.loading)
@@ -281,7 +283,9 @@ const AdminDashboard = () => {
                 </Panel>
             </div>
 
-            <ReportedComments query={reported} />
+            <ReportedComments query={reported} onHandled={moderationLog.reload} />
+
+            <ModerationLog query={moderationLog} />
 
             <Panel title="Users" subtitle={users.data ? `${num(users.data.total)} registered` : 'Registered accounts'}>
                 <PanelState query={users} label="users" skeleton="h-56">

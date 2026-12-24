@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.security import get_current_user
 from app.database import supabase
 from app.models.team import Team
-from app.services import comments, jobs, league, profiles
+from app.services import comments, jobs, league, moderation, profiles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
@@ -424,7 +424,8 @@ def _comments_unavailable(exc: Exception) -> HTTPException:
     logger.error(f"Admin Router Error (comments): {exc}", exc_info=True)
     return HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="Comments are unavailable. Run backend/supabase_match_comments.sql and backend/supabase_comment_moderation.sql in Supabase.",
+        detail="Comments are unavailable. Run backend/supabase_match_comments.sql, backend/supabase_comment_moderation.sql "
+        "and backend/supabase_moderation_log.sql in Supabase.",
     )
 
 
@@ -455,7 +456,7 @@ async def get_reported_comments(moderator: dict[str, Any] = Depends(verify_moder
 def remove_comment(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
     """Remove anyone's comment, with its replies, likes and reports."""
     try:
-        removed = comments.remove(comment_id)
+        removed = comments.remove(comment_id, moderator["id"])
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
     if not removed:
@@ -467,6 +468,28 @@ def remove_comment(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] 
 def clear_comment_reports(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
     """Keep a reported comment: clears its reports, which also shows it again if it was hidden. It can be reported again."""
     try:
-        comments.clear_reports(comment_id)
+        comments.clear_reports(comment_id, moderator["id"])
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
+
+
+@router.get("/moderation-log", status_code=status.HTTP_200_OK)
+def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """The latest 200 moderation actions, newest first. `actor` did it, `target` wrote the comment:
+    name and email, or null when that account is gone. The comment's text goes with its author's account."""
+    try:
+        rows = moderation.latest()
+        users = {u.get("id"): user_row(u, 0) for u in _list_all_users()} if rows else {}
+    except Exception as exc:
+        logger.error(f"Admin Router Error (moderation log): {exc}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The moderation log is unavailable. Run backend/supabase_moderation_log.sql in Supabase.",
+        ) from exc
+
+    def person(user_id: str | None) -> dict[str, Any] | None:
+        user = users.get(user_id)
+        return {"name": user["full_name"], "email": user["email"]} if user else None
+
+    keep = ("id", "created_at", "action", "external_match_id", "comment_text")
+    return {"entries": [{**{k: r[k] for k in keep}, "actor": person(r["actor_id"]), "target": person(r["target_user_id"])} for r in rows]}

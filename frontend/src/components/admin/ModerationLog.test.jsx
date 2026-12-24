@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it, vi } from 'vitest'
+import { localDateTime } from '../../utils/time'
+import ModerationLog from './ModerationLog'
+
+const AT = '2026-12-25T09:00:00Z'
+const ADA = { name: 'Ada Admin', email: 'ada@x.io' }
+const entry = (id, extra = {}) => ({
+    id, created_at: AT, action: 'remove_comment', external_match_id: 7, comment_text: `Text ${id}`,
+    actor: ADA, target: { name: 'Fan One', email: 'fan@x.io' }, ...extra,
+})
+const show = (entries, extra = {}) => {
+    const query = { data: entries && { entries }, error: null, loading: false, reload: vi.fn(), ...extra }
+    render(
+        <MemoryRouter>
+            <ModerationLog query={query} />
+        </MemoryRouter>,
+    )
+    return query
+}
+const panel = () => within(screen.getByRole('region', { name: 'Moderation log' }))
+const rows = () => panel().queryAllByRole('listitem')
+
+describe('Moderation log', () => {
+    it.each([
+        ['remove_comment', 'removed a comment by'],
+        ['remove_reply', 'removed a reply by'],
+        ['keep_comment', 'kept a comment and cleared its reports, by'],
+        ['keep_reply', 'kept a reply and cleared its reports, by'],
+    ])('says who did what to whom (%s)', (action, words) => {
+        show([entry(1, { action })])
+        expect(rows()[0].querySelector('p').textContent).toBe(`Ada Admin (ada@x.io) ${words} Fan One (fan@x.io)`)
+    })
+
+    it('shows the text, the time and a link to the match', () => {
+        show([entry(1, { comment_text: 'খুব খারাপ' })])
+        expect(panel().getByText('খুব খারাপ').lang).toBe('bn')
+        expect(panel().getByText(localDateTime(AT)).tagName).toBe('TIME')
+        expect(panel().getByRole('link', { name: 'Open the match →' }).getAttribute('href')).toBe('/results/7')
+    })
+
+    it('uses the email for someone without a name, and names nobody whose account is gone', () => {
+        show([entry(2, { actor: { name: null, email: 'ada@x.io' } }), entry(1, { target: null, comment_text: null })])
+        const [first, second] = rows()
+        expect(first.querySelector('p').textContent).toBe('ada@x.io removed a comment by Fan One (fan@x.io)')
+        expect(second.querySelector('p').textContent).toBe('Ada Admin (ada@x.io) removed a comment by a deleted account')
+        expect(within(second).getByText('The text was erased with the account.')).toBeTruthy()
+    })
+
+    it('shows ten at a time', async () => {
+        show(Array.from({ length: 12 }, (_, i) => entry(12 - i)))
+        expect(rows()).toHaveLength(10)
+        expect(panel().getByText('Showing 1–10 of 12')).toBeTruthy()
+        await userEvent.click(panel().getByRole('button', { name: 'Next' }))
+        expect(rows().map((r) => r.querySelector('blockquote').textContent)).toEqual(['Text 2', 'Text 1'])
+        expect(panel().getByRole('button', { name: 'Next' }).disabled).toBe(true)
+        await userEvent.click(panel().getByRole('button', { name: 'Previous' }))
+        expect(rows()).toHaveLength(10)
+    })
+
+    it('has no page buttons when it is short', () => {
+        show([entry(1)])
+        expect(panel().queryByRole('navigation')).toBeNull()
+    })
+
+    it('says when it is empty', () => {
+        show([])
+        expect(panel().getByText('Nothing in the log yet.')).toBeTruthy()
+    })
+
+    it('offers another try when loading failed', async () => {
+        const query = show(null, { error: new Error('The moderation log is unavailable.') })
+        expect(panel().getByText("Couldn't load the moderation log")).toBeTruthy()
+        await userEvent.click(panel().getByRole('button', { name: /Try again/ }))
+        expect(query.reload).toHaveBeenCalled()
+    })
+})

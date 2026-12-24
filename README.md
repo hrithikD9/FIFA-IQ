@@ -52,7 +52,7 @@ Signed-in users comment on a match's scorecard, reply to comments, like other pe
 
 Replies are one level deep and sit closed under their comment ("View 3 replies"). Answering a reply adds to the same thread and starts the text with "@Name", which can be changed. Replies follow the same rules as comments: 500 characters, the word filter, the posting limit, likes, reports and hiding. The comment's author is told about replies, and so is the author of a reply that was answered ("Replies to my comments" turns both off). Only comments count in the section's total and can become top fan comments. Deleting a comment deletes its replies.
 
-A comment with **3 or more reports is hidden** from everyone except its author until an admin decides. A hidden comment hides its replies too. Admins see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py` (now: admins).
+A comment with **3 or more reports is hidden** from everyone except its author until an admin decides. A hidden comment hides its replies too. Admins see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. Both are recorded in the "Moderation log" on `/admin`: who did it, when, whose comment it was and its text. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py` (now: admins).
 
 ## In numbers
 
@@ -60,10 +60,10 @@ Counted from the code on 25 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 958, in 42 files |
-| Frontend tests | 698, in 87 files |
+| Backend tests | 968, in 43 files |
+| Frontend tests | 709, in 88 files |
 | Database test scripts | 14 |
-| API endpoints | 76 (73 under `/api/v1`) |
+| API endpoints | 77 (74 under `/api/v1`) |
 | SQL migration files | 19 |
 | Database tables | 27 |
 | Frontend pages | 23 |
@@ -110,7 +110,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 16. `backend/supabase_match_comments.sql`: match comments, likes and reports (`match_comments`, `comment_likes`, `comment_reports`): signed-in users can read comments, only the backend writes; also turns on Realtime for new comments and like counts
 17. `backend/supabase_comment_moderation.sql`: hides a comment with 3 or more reports from everyone except its author until an admin decides (`match_comments.hidden_at`, a trigger and an access policy). **Run it before deploying a backend that uses it**: without it, comments don't load
 18. `backend/supabase_comment_replies.sql`: replies to match comments, one level deep (`match_comments.parent_id`, `reply_to_id` and `reply_count`, and two triggers); no new access policies. Deleting a comment deletes its replies. **Run it before deploying a backend that uses it**
-19. `backend/supabase_moderation_log.sql`: who did what to which comment or user (`moderation_log`) and short mutes (`user_mutes`), both backend only. Deleting an account erases its text and mute. **Run it before deploying a backend that uses it**
+19. `backend/supabase_moderation_log.sql`: who did what to which comment or user (`moderation_log`) and short mutes (`user_mutes`), both backend only. Deleting an account erases its text and mute. **Run it before deploying a backend that uses it**: without it, admins can't remove or keep comments
 
 ### 3. Backend
 
