@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
-from app.services import league, profiles
+from app.services import comments, league, profiles
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -34,6 +34,14 @@ class DeleteAccount(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     confirm: Literal["DELETE"]
+
+
+async def _update_comments(user_id: str, profile: dict[str, Any]) -> None:
+    """Show the new name or photo on the user's comments. The profile is already saved, so a failure is only logged."""
+    try:
+        await run_in_threadpool(comments.update_author, user_id, profile)
+    except Exception as exc:
+        logger.warning("Comments keep the old name or photo of user %s: %r", user_id, exc)
 
 
 def _unavailable(exc: Exception) -> HTTPException:
@@ -63,6 +71,8 @@ async def update_profile(body: ProfileUpdate, current_user: dict[str, Any] = Dep
         raise _unavailable(exc) from exc
     forget_user(current_user["id"])  # the next request sees the new metadata
     league.forget_names()  # the leaderboard shows the new name and visibility at once
+    if changes.keys() & {"full_name", "custom_avatar_url"}:
+        await _update_comments(current_user["id"], result)
     return result
 
 
@@ -75,6 +85,7 @@ async def remove_avatar(current_user: dict[str, Any] = Depends(get_current_user)
         raise _unavailable(exc) from exc
     forget_user(current_user["id"])
     league.forget_names()
+    await _update_comments(current_user["id"], result)
     return result
 
 

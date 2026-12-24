@@ -1,0 +1,107 @@
+# Words and phrases refused in match comments (app/services/word_filter.py).
+# One per line, matched as whole words; case, punctuation and spacing don't matter.
+# A line starting with "!" is an exception: that phrase is allowed even though it
+# contains a blocked word. Restart the backend after a change.
+
+# -- Bangla
+বোকাচোদা
+খানকির ছেলে
+খানকির পোলা
+খানকি
+মাগি
+মাগির বাচ্চা
+চুদির ভাই
+বাইনচোদ
+চোদন
+চোদা
+চুদা
+হারামজাদা
+হারামি
+কুত্তার জাত
+হোগা
+ধোন
+গুদ
+ভোদা
+
+# -- Romanised Bangla
+bokachoda
+boka choda
+bc
+khankir chele
+khankir pola
+khanki
+magi
+magir baccha
+chudir bhai
+chudir vai
+bainchod
+banchod
+chodon
+choda
+chuda
+haramjada
+haramzada
+harami
+kuttar jat
+hoga
+dhon
+gud
+bhoda
+voda
+
+# -- English
+fuck
+fucks
+fucked
+fucker
+fuckers
+fucking
+fuckin
+motherfucker
+motherfuckers
+motherfucking
+shit
+shits
+shitty
+bullshit
+asshole
+assholes
+arsehole
+arseholes
+bitch
+bitches
+cunt
+cunts
+dickhead
+dickheads
+cocksucker
+cocksuckers
+wanker
+wankers
+twat
+twats
+whore
+whores
+slut
+sluts
+nigger
+niggers
+nigga
+niggas
+faggot
+faggots
+paki
+pakis
+spic
+spics
+kike
+kikes
+gook
+gooks
+tranny
+retard
+retards
+retarded
+
+# -- Exceptions: real names
+!Atalanta BC

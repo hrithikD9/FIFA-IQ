@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from app.core.security import get_current_user
 from app.main import app
 from app.routers import admin as admin_router
-from app.services import league, profiles
+from app.services import comments, league, profiles
 from tests.fake_supabase import FakeSupabase
 from tests.test_league import NOW, graded_picks
 
@@ -59,7 +59,7 @@ class FakeProject(FakeSupabase):
 @pytest.fixture
 def db(monkeypatch):
     fake = FakeProject([ANA, BEN])
-    for module in (profiles, league, admin_router):
+    for module in (profiles, league, comments, admin_router):
         monkeypatch.setattr(module, "supabase", fake)
     monkeypatch.setitem(league._names, "at", float("-inf"))
     yield fake
@@ -255,6 +255,10 @@ def test_admins_cannot_delete_themselves(db):
     assert resp.status_code == 403 and db.deleted_users == []
 
 
+def test_comments_are_part_of_your_data():
+    assert {("comment_likes", "user_id"), ("comment_reports", "reporter_id"), ("match_comments", "user_id")} <= set(profiles.USER_TABLES)
+
+
 def test_deleting_removes_only_your_data_files_and_login(db):
     for table, column in profiles.USER_TABLES:
         db.tables[table] = [{column: "u1", "v": 1}, {column: "u2", "v": 2}]
@@ -271,3 +275,46 @@ def test_a_failed_step_keeps_the_login(db):
     db.fail = "database down"
     resp = as_user(ANA).request("DELETE", "/api/v1/profile/", json={"confirm": "DELETE"})
     assert resp.status_code == 503 and db.deleted_users == []
+
+
+# -- your earlier comments ---------------------------------------------------------------
+@pytest.fixture
+def commented(db):
+    db.tables["match_comments"] = [
+        {"id": i, "user_id": uid, "body": "Hi", "author_name": name, "author_avatar": "old.png", "edited_at": None}
+        for i, (uid, name) in enumerate([("u1", "Ana"), ("u1", "Ana"), ("u2", "Ben")], 1)
+    ]
+    return db
+
+
+def shown(db):
+    return [(r["author_name"], r["author_avatar"]) for r in db.tables["match_comments"]]
+
+
+def test_a_new_name_shows_on_your_earlier_comments_only(commented):
+    assert as_user(ANA).patch("/api/v1/profile/", json={"full_name": "Ana Maria"}).status_code == 200
+    assert shown(commented) == [("Ana Maria", GOOGLE), ("Ana Maria", GOOGLE), ("Ben", "old.png")]
+    assert all(r["edited_at"] is None for r in commented.tables["match_comments"])  # not an edit of the comment
+
+
+def test_a_new_or_removed_photo_shows_on_your_earlier_comments(commented):
+    assert as_user(ANA).patch("/api/v1/profile/", json={"custom_avatar_url": OWN}).status_code == 200
+    assert shown(commented)[0] == ("Ana", OWN)
+    assert as_user(ANA).delete("/api/v1/profile/avatar").status_code == 200
+    assert shown(commented) == [("Ana", GOOGLE), ("Ana", GOOGLE), ("Ben", "old.png")]
+
+
+def test_a_name_that_is_not_allowed_in_comments_becomes_a_neutral_one(commented):
+    assert as_user(ANA).patch("/api/v1/profile/", json={"full_name": "Fuck You"}).status_code == 200
+    assert shown(commented)[0][0] == "Fan u1"
+
+
+def test_other_profile_changes_leave_comments_alone(commented):
+    assert as_user(ANA).patch("/api/v1/profile/", json={"bio": "Culé", "leaderboard_name": "AM", "show_on_leaderboard": False}).status_code == 200
+    assert shown(commented)[0] == ("Ana", "old.png")
+
+
+def test_the_profile_is_saved_even_if_the_comments_cannot_be_updated(commented):
+    commented.missing_tables = {"match_comments"}
+    resp = as_user(ANA).patch("/api/v1/profile/", json={"full_name": "Ana Maria"})
+    assert resp.status_code == 200 and resp.json()["full_name"] == "Ana Maria"

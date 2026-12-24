@@ -96,6 +96,9 @@ class FakeQuery:
             row.setdefault("show_on_leaderboard", True)
         if self.name == "notifications":
             row.setdefault("read_at", None)
+        if self.name == "match_comments":  # column defaults in supabase_match_comments.sql
+            row.setdefault("like_count", 0)
+            row.setdefault("edited_at", None)
         if self.name == "matches":  # column defaults in supabase_schema.sql
             row.setdefault("match_date", row["created_at"])
             row.setdefault("status", "scheduled")
@@ -118,8 +121,9 @@ class FakeQuery:
             found = found[:MAX_ROWS]
             return SimpleNamespace(data=[dict(r) for r in found], count=total if self.with_count else None)
         if self.op == "delete":
+            gone = [r for r in rows if self._match(r)]
             self.db.tables[self.name] = [r for r in rows if not self._match(r)]
-            return SimpleNamespace(data=[], count=None)
+            return SimpleNamespace(data=gone, count=None)
         if self.op == "update":
             hit = [r for r in rows if self._match(r)]
             for r in hit:
