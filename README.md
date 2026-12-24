@@ -99,6 +99,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 13. `backend/supabase_ai_answers.sql`: the `ai_answers` cache for "Ask the match" (backend only; the browser can't read or write it)
 14. `backend/supabase_club_ai.sql`: "Ask about the club": verified Wikipedia page per club (`club_wiki_pages`) and the answer cache (`club_ai_answers`), both backend only
 15. `backend/supabase_legends.sql`: the Legends page (`legends`, `legend_clubs`, `legend_national_teams`, `legend_awards`, `legend_media`, `legend_sources`): everyone can read, only the service role writes. Then fill them from the committed files with `cd backend && venv/bin/python -m scripts.legends_seed` (or `--sql legends.sql` to get SQL for psql). To refresh the data itself, run `venv/bin/python -m scripts.legends_import` first (offline job, about 20 minutes; it skips players whose Wikidata item and Wikipedia article haven't changed).
+16. `backend/supabase_match_comments.sql`: match comments, likes and reports (`match_comments`, `comment_likes`, `comment_reports`): signed-in users can read comments, only the backend writes; also turns on Realtime for new comments and like counts
 
 ### 3. Backend
 
@@ -238,7 +239,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions and the legends tables (filters, search, pagination, read-only access), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access) and the match comments tables (access, likes, reports, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
@@ -263,7 +264,7 @@ The script starts the dev server with fake Supabase and API addresses, signs in 
 `DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
 
 1. Create a second free Supabase project for the demo.
-2. In its SQL editor, run the fifteen migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+2. In its SQL editor, run the sixteen migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
 3. Add to `backend/.env` (or export):
 
    ```env
