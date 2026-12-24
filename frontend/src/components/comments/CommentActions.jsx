@@ -1,16 +1,16 @@
 import React, { useId, useState } from 'react'
 import { Heart } from 'lucide-react'
-import { commentError } from '../../utils/comments'
+import { SMALL_BUTTON as SMALL, commentError, withReplies } from '../../utils/comments'
 import { Button } from '../football/ui'
 
-// Smaller than the page's buttons; `!` because these replace the shared button's own sizes and colours.
-const SMALL = 'min-h-8! rounded-lg! px-3! text-xs!'
+// `!` because these replace the shared button's own colours.
 const LIKED = 'border-fi-accent/50! bg-fi-accent/15! text-fi-accent-light!'
 
 /** Filled when you like it. On your own comment it does nothing; the tooltip says why, also on keyboard focus and tap. */
 const LikeButton = ({ comment, showWord, onClick }) => {
     const id = useId()
     const { is_mine: mine, liked_by_me: liked, like_count: count, author_name: author } = comment
+    const noun = comment.parent_id ? 'reply' : 'comment'
     const likes = `${count} ${count === 1 ? 'like' : 'likes'}`
     return (
         <span className="group relative inline-flex">
@@ -19,7 +19,7 @@ const LikeButton = ({ comment, showWord, onClick }) => {
                 aria-pressed={liked}
                 aria-disabled={mine || undefined}
                 aria-describedby={mine ? id : undefined}
-                aria-label={`${likes}. Like ${mine ? 'your comment' : `comment by ${author}`}`}
+                aria-label={`${likes}. Like ${mine ? `your ${noun}` : `${noun} by ${author}`}`}
                 onClick={mine ? undefined : onClick}
                 className={`${SMALL} tabular-nums ${liked ? LIKED : ''} ${mine ? 'cursor-not-allowed text-fi-muted! hover:border-fi-border!' : ''}`}
             >
@@ -32,7 +32,7 @@ const LikeButton = ({ comment, showWord, onClick }) => {
                     role="tooltip"
                     className="pointer-events-none absolute bottom-full left-0 z-10 mb-1.5 hidden w-max max-w-52 rounded-lg border border-fi-border bg-fi-surface px-2.5 py-1.5 text-xs text-fi-text shadow-lg group-focus-within:block group-hover:block"
                 >
-                    You can't like your own comment.
+                    You can't like your own {noun}.
                 </span>
             )}
         </span>
@@ -41,12 +41,13 @@ const LikeButton = ({ comment, showWord, onClick }) => {
 
 /**
  * The buttons under a comment: Like, Report (other people's), Edit and Delete (your own, where
- * `onEdit` / `onDelete` are given) and Remove (admins, other people's). Each handler throws if it fails; the reason shows here.
+ * `onEdit` / `onDelete` are given) and Remove (moderators, other people's). Each handler throws if it fails; the reason shows here.
  */
-const CommentActions = ({ comment, reported, isAdmin, showWord = false, onLike, onReport, onRemove, onEdit, onDelete, editButton }) => {
+const CommentActions = ({ comment, reported, canModerate, showWord = false, onLike, onReport, onRemove, onEdit, onDelete, editButton }) => {
     const [busy, setBusy] = useState(null) // 'report', 'delete' or 'remove'
     const [failure, setFailure] = useState('')
-    const by = `comment by ${comment.author_name}`
+    const noun = comment.parent_id ? 'reply' : 'comment'
+    const by = `${noun} by ${comment.author_name}`
     const reportText = reported ? 'Reported' : busy === 'report' ? 'Reporting…' : 'Report'
 
     const run = async (action, name = null, question = null) => {
@@ -73,7 +74,7 @@ const CommentActions = ({ comment, reported, isAdmin, showWord = false, onLike, 
                 <LikeButton comment={comment} showWord={showWord} onClick={() => run(onLike)} />
                 {!comment.is_mine && (
                     <Button
-                        onClick={() => run(onReport, 'report', 'Report this comment to the admins?')}
+                        onClick={() => run(onReport, 'report', `Report this ${noun} to the admins?`)}
                         disabled={reported || Boolean(busy)}
                         aria-label={`${reportText} ${by}`}
                         className={SMALL}
@@ -82,23 +83,23 @@ const CommentActions = ({ comment, reported, isAdmin, showWord = false, onLike, 
                     </Button>
                 )}
                 {comment.is_mine && onEdit && (
-                    <Button ref={editButton} onClick={onEdit} disabled={Boolean(busy)} aria-label="Edit your comment" className={SMALL}>
+                    <Button ref={editButton} onClick={onEdit} disabled={Boolean(busy)} aria-label={`Edit your ${noun}`} className={SMALL}>
                         Edit
                     </Button>
                 )}
                 {comment.is_mine && onDelete && (
                     <Button
-                        onClick={() => run(onDelete, 'delete', 'Delete this comment? This can’t be undone.')}
+                        onClick={() => run(onDelete, 'delete', `Delete this ${withReplies(comment)}? This can’t be undone.`)}
                         disabled={Boolean(busy)}
-                        aria-label="Delete your comment"
+                        aria-label={`Delete your ${noun}`}
                         className={SMALL}
                     >
                         {busy === 'delete' ? 'Deleting…' : 'Delete'}
                     </Button>
                 )}
-                {isAdmin && !comment.is_mine && (
+                {canModerate && !comment.is_mine && (
                     <Button
-                        onClick={() => run(onRemove, 'remove', 'Remove this comment for everyone? This can’t be undone.')}
+                        onClick={() => run(onRemove, 'remove', `Remove this ${withReplies(comment)} for everyone? This can’t be undone.`)}
                         disabled={Boolean(busy)}
                         aria-label={`Remove ${by}`}
                         className={`${SMALL} text-fi-loss!`}

@@ -1,10 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { clearCommentReports, likeComment, removeComment, reportComment, unlikeComment } from './commentsApi'
+import { clearCommentReports, fetchReplies, likeComment, removeComment, reportComment, unlikeComment } from './commentsApi'
 import { supabase } from './supabaseClient'
 
 afterEach(() => vi.unstubAllGlobals())
 
 it.each([
+    [fetchReplies, undefined, '/comments/5/replies'],
     [likeComment, 'PUT', '/comments/5/like'],
     [unlikeComment, 'DELETE', '/comments/5/like'],
     [reportComment, 'POST', '/comments/5/report'],

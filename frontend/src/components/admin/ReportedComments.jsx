@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { clearCommentReports, removeComment } from '../../services/commentsApi'
-import { commentError, textLang } from '../../utils/comments'
+import { commentError, textLang, withReplies } from '../../utils/comments'
 import HiddenPill from '../comments/HiddenPill'
 import { Button, EmptyState, Inset, Pill } from '../football/ui'
 import LocalTime from './LocalTime'
@@ -13,6 +13,8 @@ const ReportedComment = ({ comment: c, onAction }) => {
     const [failure, setFailure] = useState('')
 
     const pressed = useRef(null)
+    const noun = c.parent_id ? 'reply' : 'comment'
+    const parentLink = `/results/${c.external_match_id}#comment-${c.parent_id ?? c.id}`
 
     // A disabled button loses focus: give it back once a refused action has enabled it again.
     useEffect(() => {
@@ -33,6 +35,7 @@ const ReportedComment = ({ comment: c, onAction }) => {
         <Inset className="flex flex-col gap-3 p-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <p className="min-w-0 font-semibold break-words text-fi-strong">{c.author_name}</p>
+                {c.parent_id && <Pill>Reply</Pill>}
                 {c.hidden ? (
                     <HiddenPill reports={c.reports} />
                 ) : (
@@ -45,9 +48,17 @@ const ReportedComment = ({ comment: c, onAction }) => {
                 {c.body}
             </p>
             <p className="text-xs leading-relaxed text-fi-muted">
-                <Link to={`/results/${c.external_match_id}#comment-${c.id}`} className="font-semibold text-fi-link hover:text-fi-accent-light">
+                <Link to={c.parent_id ? `${parentLink}-reply-${c.id}` : parentLink} className="font-semibold text-fi-link hover:text-fi-accent-light">
                     {c.match ? `${c.match.home} vs ${c.match.away}` : `Match ${c.external_match_id}`} →
                 </Link>
+                {c.parent_id && (
+                    <>
+                        {' · '}
+                        <Link to={parentLink} className="font-semibold text-fi-link hover:text-fi-accent-light">
+                            Comment it replies to →
+                        </Link>
+                    </>
+                )}
                 <br />
                 First reported <LocalTime iso={c.first_reported_at} /> · Last reported <LocalTime iso={c.last_reported_at} />
             </p>
@@ -57,16 +68,16 @@ const ReportedComment = ({ comment: c, onAction }) => {
                 </p>
             )}
             <div className="flex flex-wrap gap-2">
-                <Button onClick={(e) => run('keep', e.currentTarget)} disabled={Boolean(busy)} aria-label={`Keep and clear reports: comment by ${c.author_name}`}>
+                <Button onClick={(e) => run('keep', e.currentTarget)} disabled={Boolean(busy)} aria-label={`Keep and clear reports: ${noun} by ${c.author_name}`}>
                     {busy === 'keep' ? 'Clearing…' : 'Keep and clear reports'}
                 </Button>
                 <Button
-                    onClick={(e) => window.confirm('Remove this comment for everyone? This can’t be undone.') && run('remove', e.currentTarget)}
+                    onClick={(e) => window.confirm(`Remove this ${withReplies(c)} for everyone? This can’t be undone.`) && run('remove', e.currentTarget)}
                     disabled={Boolean(busy)}
-                    aria-label={`Remove comment by ${c.author_name}`}
+                    aria-label={`Remove ${noun} by ${c.author_name}`}
                     className="text-fi-loss!"
                 >
-                    {busy === 'remove' ? 'Removing…' : 'Remove comment'}
+                    {busy === 'remove' ? 'Removing…' : `Remove ${noun}`}
                 </Button>
             </div>
         </Inset>
@@ -92,7 +103,7 @@ const ReportedComments = ({ query }) => {
             if (error?.status !== 404) return commentError(error) // 404: already removed, e.g. by its author
         }
         setHandled((list) => [...list, comment])
-        setMessage(action === 'remove' ? 'Comment removed.' : 'Comment kept, reports cleared.')
+        setMessage(`${comment.parent_id ? 'Reply' : 'Comment'} ${action === 'remove' ? 'removed' : 'kept, reports cleared'}.`)
     }
 
     return (

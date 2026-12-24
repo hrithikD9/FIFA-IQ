@@ -7,6 +7,7 @@ import { commentError, commenterName, rememberStripHeight, stripHeight } from '.
 import { Button, Card, ErrorState, Eyebrow, PlayerAvatar, Segmented, Skeleton } from '../football/ui'
 import CommentForm from './CommentForm'
 import CommentItem from './CommentItem'
+import ReplyThread from './ReplyThread'
 import TopComments from './TopComments'
 
 const SORTS = [
@@ -46,8 +47,10 @@ const Section = ({ match, user, supabase }) => {
     const lastOld = useRef(null) // "Show more" pressed: the id of the comment above the ones it adds
     const [focus, setFocus] = useState(null) // { id } or { top }: move focus to this comment or the strip, or to the heading if it's gone
     const [message, setMessage] = useState('') // for screen readers
-    const { top, comments, total, loading, error, sort, setSort, hasMore, capped, showMore, showAll, reload, post, edit, toggleLike, reported, report, remove } =
-        useMatchComments(match.id, supabase, user.id)
+    const {
+        top, comments, total, loading, error, sort, setSort, hasMore, capped, showMore, showAll, reload,
+        threads, openThread, closeThread, post, edit, toggleLike, reported, report, remove, canModerate,
+    } = useMatchComments(match.id, supabase, user.id)
     const name = commenterName(user)
     const itemId = (commentId) => `${id}-comment-${commentId}`
 
@@ -64,17 +67,30 @@ const Section = ({ match, user, supabase }) => {
         if (at >= 0) document.getElementById(`${id}-comment-${comments[at + 1].id}`)?.focus()
     }, [comments, id])
 
-    // A link to one comment (#comment-5, from a notification): go there once it has loaded, loading
-    // more if it isn't on the first page. `key` is new for every click, also on the same link.
+    // A link to one comment (#comment-5) or reply (#comment-5-reply-8), from a notification: go there
+    // once it has loaded, loading more if it isn't on the first page, and opening its thread.
+    // `key` is new for every click, also on the same link.
     const { hash, key } = useLocation()
-    const linked = /^#comment-(\d+)$/.exec(hash)?.[1]
+    const [linked, linkedReply] = /^#comment-(\d+)(?:-reply-(\d+))?$/.exec(hash)?.slice(1).map((n) => n && Number(n)) ?? []
     const followed = useRef(null)
-    const gone = linked && comments && !loading && !error && !hasMore && !comments.some((c) => c.id === Number(linked))
+    const opened = useRef(null)
+    const thread = linkedReply && threads[linked]
+    const goneComment = linked && comments && !loading && !error && !hasMore && !comments.some((c) => c.id === linked)
+    const goneReply = thread?.replies && !thread.loading && !thread.error && !thread.replies.some((r) => r.id === linkedReply)
     useEffect(() => {
         if (!linked || !comments || loading || followed.current === key) return
-        const el = document.getElementById(`${id}-comment-${linked}`)
+        let el = document.getElementById(`${id}-comment-${linked}`)
         if (!el && hasMore) return showAll()
         if (!el && error) return // "Try again" is on screen
+        if (el && linkedReply) {
+            if (opened.current !== key) {
+                opened.current = key
+                return void openThread(linked) // also when it is open: the reply may be newer
+            }
+            if (thread?.loading) return
+            const reply = document.getElementById(`${id}-comment-${linkedReply}`)
+            if (reply || (thread && !thread.error)) el = reply // else stay at the comment: "Try again" is under it
+        }
         followed.current = key
         goToAndStay(el ?? heading.current, el ? 'center' : 'start')
     })
@@ -86,23 +102,42 @@ const Section = ({ match, user, supabase }) => {
     }
 
     const drop = async (comment, asAdmin, inStrip) => {
-        const at = comments.indexOf(comment)
-        const next = comments[at + 1] ?? comments[at - 1]
+        const { parent_id: parent } = comment
+        const list = parent ? (threads[parent]?.replies ?? []) : comments
+        const at = list.indexOf(comment)
+        const next = list[at + 1] ?? list[at - 1]
         await remove(comment.id, asAdmin)
-        setMessage(asAdmin ? 'Comment removed.' : 'Comment deleted.')
-        setFocus(inStrip ? { top: true } : { id: next?.id })
+        setMessage(`${parent ? 'Reply' : 'Comment'} ${asAdmin ? 'removed' : 'deleted'}.`)
+        setFocus(inStrip ? { top: true } : { id: next?.id ?? parent })
     }
 
     const actions = (comment, inStrip) => ({
         reported: reported.has(comment.id),
-        isAdmin: user.isAdmin,
+        canModerate,
         onLike: () => toggleLike(comment),
         onReport: async () => {
             await report(comment.id)
-            setMessage('Comment reported.')
+            setMessage(`${comment.parent_id ? 'Reply' : 'Comment'} reported.`)
         },
         onRemove: () => drop(comment, true, inStrip),
     })
+
+    const item = (c, below) => (
+        <CommentItem
+            key={c.id}
+            id={itemId(c.id)}
+            comment={c}
+            match={match}
+            actions={actions(c, false)}
+            onEdit={async (text) => {
+                await edit(c.id, text)
+                setMessage(`${c.parent_id ? 'Reply' : 'Comment'} updated.`)
+            }}
+            onDelete={() => drop(c, false, false)}
+        >
+            {below}
+        </CommentItem>
+    )
 
     // The strip's place on the page, found as soon as this section is mounted (before the first paint).
     const [slot, setSlot] = useState(null)
@@ -178,7 +213,9 @@ const Section = ({ match, user, supabase }) => {
                 {message}
             </p>
 
-            {gone && !message && <p className="text-sm text-fi-muted">That comment is no longer there.</p>}
+            {(goneComment || goneReply) && !message && (
+                <p className="text-sm text-fi-muted">That {goneComment ? 'comment' : 'reply'} is no longer there.</p>
+            )}
 
             {!comments ? (
                 error ? (
@@ -206,20 +243,14 @@ const Section = ({ match, user, supabase }) => {
                             aria-busy={loading}
                             className={`flex flex-col gap-3 transition-opacity ${loading ? 'opacity-60' : ''}`}
                         >
-                            {comments.map((c) => (
-                                <CommentItem
-                                    key={c.id}
-                                    id={itemId(c.id)}
-                                    comment={c}
-                                    match={match}
-                                    actions={actions(c, false)}
-                                    onEdit={async (text) => {
-                                        await edit(c.id, text)
-                                        setMessage('Comment updated.')
-                                    }}
-                                    onDelete={() => drop(c, false, false)}
-                                />
-                            ))}
+                            {comments.map((c) =>
+                                item(
+                                    c,
+                                    <ReplyThread comment={c} thread={threads[c.id]} onOpen={() => openThread(c.id)} onClose={() => closeThread(c.id)}>
+                                        {threads[c.id]?.replies?.map((r) => item(r))}
+                                    </ReplyThread>,
+                                ),
+                            )}
                         </ul>
                     )}
                     {hasMore && (

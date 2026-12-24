@@ -15,7 +15,7 @@ import TopCommentsSlot from './TopCommentsSlot'
 vi.mock('../../services/commentsApi', () => ({ fetchComments: vi.fn(), postComment: vi.fn(), deleteComment: vi.fn(), likeComment: vi.fn(), unlikeComment: vi.fn() }))
 
 const match = (id) => ({ id, home_team: { id: 81, name: 'FC Barcelona', short_name: 'Barça' }, away_team: { id: 92, name: 'Real Sociedad' } })
-const USER = { id: 'me-1', fullName: 'Dipto Dev Nath', avatarUrl: null, isAdmin: false }
+const USER = { id: 'me-1', fullName: 'Dipto Dev Nath', avatarUrl: null }
 
 const comment = (id, extra = {}) => ({
     id, body: `Comment ${id}`, author_name: `Fan ${id}`, author_avatar: null, fan_team_id: null, like_count: 0,

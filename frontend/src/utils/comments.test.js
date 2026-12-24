@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { commentError, commentLength, commenterName, fanTag, rememberStripHeight, stripHeight, textLang } from './comments'
+import { commentError, commentLength, commenterName, fanTag, rememberStripHeight, stripHeight, textLang, withReplies } from './comments'
 
 const match = { home_team: { id: 81, name: 'FC Barcelona', short_name: 'Barça' }, away_team: { id: 92, name: 'Real Sociedad de Fútbol' } }
 
@@ -9,6 +9,11 @@ describe('comment helpers', () => {
         expect(commentLength('⚽🔥')).toBe(2)
         expect(commentLength('ক'.repeat(500))).toBe(500)
         expect(commentLength(' \n ')).toBe(0)
+    })
+
+    it('says what is deleted along with a comment', () => {
+        const texts = [{ reply_count: 0 }, { reply_count: 1 }, { reply_count: 3 }, { parent_id: 4, reply_count: 0 }, {}].map(withReplies)
+        expect(texts).toEqual(['comment', 'comment and its 1 reply', 'comment and its 3 replies', 'reply', 'comment'])
     })
 
     it('tags fans of either team by its short name, and everyone else as neutral', () => {

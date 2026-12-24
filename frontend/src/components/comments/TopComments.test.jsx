@@ -33,8 +33,7 @@ const MATCH = {
     away_team: { id: 92, name: 'Real Sociedad de Fútbol', short_name: 'Real Sociedad' },
     score: { home: null, away: null },
 }
-const USER = { id: 'abcd-1', email: 'secret@x.io', fullName: 'Dipto Dev Nath', avatarUrl: null, user_metadata: {}, isAdmin: false }
-const ADMIN = { ...USER, isAdmin: true }
+const USER = { id: 'abcd-1', email: 'secret@x.io', fullName: 'Dipto Dev Nath', avatarUrl: null, user_metadata: {} }
 
 const comment = (id, extra = {}) => ({
     id, body: `Comment ${id}`, author_name: `Fan ${id}`, author_avatar: null, fan_team_id: null, like_count: 0,
@@ -43,6 +42,8 @@ const comment = (id, extra = {}) => ({
 const byLikes = (a, b) => b.like_count - a.like_count || b.id - a.id
 /** What the server answers; `loaded` is how many of the list it returns. */
 const answer = (all, loaded = all.length) => ({ top: [...all].sort(byLikes).slice(0, 2), comments: all.slice(0, loaded), total: all.length })
+/** The same for someone who may remove other people's comments. */
+const moderated = (...args) => ({ ...answer(...args), can_moderate: true })
 const refusal = (status, detail) => new ApiError(detail, status, { detail })
 const later = () => {
     let settle
@@ -366,9 +367,9 @@ describe('reporting', () => {
         expect(button(row('Comment 1'), 'Report comment by Fan 1').disabled).toBe(false)
     })
 
-    it('is only for other people’s comments, and Remove only for admins', async () => {
+    it('is only for other people’s comments, and Remove only where the server allows it', async () => {
         fetchComments.mockResolvedValue(answer([comment(2, { is_mine: true }), comment(1)]))
-        await show()
+        await show({ ...USER, isAdmin: true }) // what the browser thinks doesn't count
         expect(within(row('Comment 2')).queryByRole('button', { name: /report/i })).toBeNull()
         expect(within(row('Comment 2', strip())).queryByRole('button', { name: /report|edit|delete/i })).toBeNull()
         expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull()
@@ -382,24 +383,24 @@ describe('comments hidden by reports', () => {
             comments: [comment(3, { hidden_reports: 3 }), comment(2, { hidden_reports: null }), comment(1)],
             total: 3,
         })
-        await show(ADMIN)
+        await show()
         expect(within(row('Comment 3')).getByText('Hidden (3 reports)')).toBeTruthy()
         expect(within(strip()).getAllByText(/^Hidden/)).toHaveLength(1)
         expect(within(list()).getAllByText(/^Hidden/)).toHaveLength(1)
     })
 })
 
-describe('Remove, for admins', () => {
+describe('Remove, for moderators', () => {
     const three = [comment(3, { like_count: 5 }), comment(2, { is_mine: true, like_count: 4 }), comment(1, { like_count: 3 })]
 
     it('is on other people’s comments, asks first and uses the admin endpoint', async () => {
         const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
-        fetchComments.mockResolvedValue(answer(three))
+        fetchComments.mockResolvedValue(moderated(three))
         removeComment.mockResolvedValue(null)
-        await show(ADMIN)
+        await show()
         expect(within(list()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(2)
         expect(within(strip()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(1)
-        // On an admin's own comment: Delete, as for everyone.
+        // On a moderator's own comment: Delete, as for everyone.
         expect(within(row('Comment 2')).getAllByRole('button').map((b) => b.textContent)).toEqual(['4', 'Edit', 'Delete'])
         expect(within(row('Comment 2', strip())).getAllByRole('button').map((b) => b.textContent)).toEqual(['4 likes'])
         await userEvent.click(button(row('Comment 3'), 'Remove comment by Fan 3'))
@@ -421,9 +422,9 @@ describe('Remove, for admins', () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true)
         // The most liked are older than the loaded ones.
         const all = [comment(9), comment(8), ...three]
-        fetchComments.mockResolvedValueOnce(answer(all, 2)).mockResolvedValue(answer(all.filter((c) => c.id !== 3), 2))
+        fetchComments.mockResolvedValueOnce(moderated(all, 2)).mockResolvedValue(moderated(all.filter((c) => c.id !== 3), 2))
         removeComment.mockResolvedValue(null)
-        await show(ADMIN)
+        await show()
         expect(texts()).toEqual(['Comment 3', 'Comment 2'])
         await userEvent.click(button(cards()[0], 'Remove comment by Fan 3'))
         await waitFor(() => expect(texts()).toEqual(['Comment 2', 'Comment 1']))
@@ -432,9 +433,9 @@ describe('Remove, for admins', () => {
 
     it('of the last comment takes the strip away and moves focus to the full list', async () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true)
-        fetchComments.mockResolvedValue(answer([comment(1)]))
+        fetchComments.mockResolvedValue(moderated([comment(1)]))
         removeComment.mockRejectedValue(refusal(404, 'That comment is no longer there.')) // already gone: the same result
-        await show(ADMIN)
+        await show()
         await userEvent.click(button(cards()[0], 'Remove comment by Fan 1'))
         await waitFor(() => expect(strip()).toBeNull())
         expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'All fan comments · 0' }))
@@ -442,9 +443,9 @@ describe('Remove, for admins', () => {
 
     it('says why it failed and keeps the comment', async () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true)
-        fetchComments.mockResolvedValue(answer([comment(1)]))
+        fetchComments.mockResolvedValue(moderated([comment(1)]))
         removeComment.mockRejectedValue(refusal(403, 'Admin access required'))
-        await show(ADMIN)
+        await show()
         await userEvent.click(button(row('Comment 1'), 'Remove comment by Fan 1'))
         expect(within(row('Comment 1')).getByRole('alert').textContent).toBe('Admin access required')
         expect(button(row('Comment 1'), 'Remove comment by Fan 1').disabled).toBe(false)
