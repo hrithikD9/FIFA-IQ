@@ -112,7 +112,7 @@ Google sign-in works the same either way.
 
 `backend/supabase_notifications.sql` adds the `notifications` table to Supabase's `supabase_realtime` publication, so new notifications appear at once. **On a project set up before live toasts were added, run the file again**; it is safe to re-run. Row-level security still applies: each user receives only their own rows.
 
-`backend/supabase_match_comments.sql` does the same for `match_comments`, so new comments and like counts appear on open scorecards. Signed-in users receive every comment except hidden ones.
+`backend/supabase_match_comments.sql` does the same for `match_comments`, so new comments, replies and like counts appear on open scorecards. Signed-in users receive every comment except hidden ones.
 
 To check, run this in the SQL editor. It should return two rows, `match_comments` and `notifications`:
 
@@ -126,7 +126,7 @@ Without it, notifications still arrive, up to a minute later, and other people's
 
 ### Match comments
 
-Run `backend/supabase_match_comments.sql` and then `backend/supabase_comment_moderation.sql` **before** deploying the backend. Without the second file the backend can't read comments, and the comments section shows an error; the rest of the site keeps working. Both are safe to re-run.
+Run `backend/supabase_match_comments.sql`, then `backend/supabase_comment_moderation.sql`, then `backend/supabase_comment_replies.sql`, **before** deploying the backend. Without the second and third files the backend can't read comments, and the comments section shows an error; the rest of the site keeps working. All three are safe to re-run.
 
 To check that reported comments get hidden, run this in the SQL editor. It should return `hidden_at column`, `hiding policy` and `reports trigger`:
 
@@ -141,7 +141,24 @@ select 'reports trigger' from pg_trigger
 where tgrelid = 'public.comment_reports'::regclass and tgname = 'comment_reports_hide' and tgenabled <> 'D';
 ```
 
-A comment is hidden at its third report. Someone who already has the scorecard open keeps seeing it until the comments load again (a refresh, or returning to the tab); in the same way, a comment an admin keeps comes back at the next load. Hidden comments wait in the "Reported comments" panel on `/admin`.
+To check that replies are ready, run this. Every row should say `OK`:
+
+```sql
+select case when count(*) = 3 then 'OK' else 'MISSING' end as result, 'reply columns (3)' as what
+from information_schema.columns
+where table_schema = 'public' and table_name = 'match_comments' and column_name in ('parent_id', 'reply_to_id', 'reply_count')
+union all
+select case when count(*) = 2 then 'OK' else 'MISSING' end, 'reply triggers (2)'
+from pg_trigger
+where tgrelid = 'public.match_comments'::regclass and tgenabled <> 'D'
+  and tgname in ('match_comments_check_reply', 'match_comments_count_replies')
+union all
+select case when count(*) = 2 then 'OK' else 'MISSING' end, 'reply indexes (2)'
+from pg_indexes
+where schemaname = 'public' and indexname in ('idx_match_comments_replies', 'idx_match_comments_reply_to');
+```
+
+A comment or reply is hidden at its third report; a hidden comment's replies are hidden with it. Someone who already has the scorecard open keeps seeing it until the comments load again (a refresh, or returning to the tab); in the same way, a comment an admin keeps comes back at the next load. Hidden comments wait in the "Reported comments" panel on `/admin`.
 
 ## 4. Order
 

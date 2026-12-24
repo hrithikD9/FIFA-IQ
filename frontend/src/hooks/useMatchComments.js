@@ -70,11 +70,12 @@ export function useMatchComments(matchId, supabase, userId) {
         const since = []
         arrivedReplies.current.set(id, since)
         setThread(id, { loading: true, error: null }, true)
-        let result
+        let result, count
         try {
             const body = await fetchReplies(id)
             const replies = since.reduce((list, payload) => applyToReplies(list, id, payload, userId), body.replies)
             result = { replies, capped: body.total > body.replies.length }
+            count = body.total + replies.length - body.replies.length
         } catch (error) {
             result = { error }
         }
@@ -82,6 +83,9 @@ export function useMatchComments(matchId, supabase, userId) {
         if (!result.error && changes.current !== before) return openThread(id) // as above: this answer may lack a change
         arrivedReplies.current.delete(id)
         setThread(id, { ...result, loading: false })
+        if (result.error) return
+        const counted = (list) => list.map((c) => (c.id === id ? { ...c, reply_count: count } : c))
+        setData((d) => ({ ...d, top: counted(d.top), comments: counted(d.comments) }))
     }
 
     const closeThread = (id) => {
@@ -145,6 +149,20 @@ export function useMatchComments(matchId, supabase, userId) {
         return saved
     }
 
+    /** Answer a comment or a reply. Its thread opens, or loads again, with the new reply in it. */
+    const reply = async (id, body) => {
+        const saved = await postComment(matchId, body, id)
+        const parent = saved.parent_id
+        change(({ threads }) => {
+            const replies = threads[parent]?.replies
+            // Closed, or Realtime has brought it already.
+            if (!replies || replies.some((r) => r.id === saved.id)) return {}
+            return { threads: { ...threads, [parent]: { ...threads[parent], replies: [...replies, saved] } } }
+        })
+        openThread(parent)
+        return saved
+    }
+
     const edit = async (id, body) => {
         patch(id, await editComment(id, body))
     }
@@ -201,6 +219,7 @@ export function useMatchComments(matchId, supabase, userId) {
         showAll: () => setQuery((q) => ({ ...q, limit: MAX, quiet: false })),
         reload,
         post,
+        reply,
         edit,
         toggleLike,
         reported,

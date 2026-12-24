@@ -49,7 +49,7 @@ const Section = ({ match, user, supabase }) => {
     const [message, setMessage] = useState('') // for screen readers
     const {
         top, comments, total, loading, error, sort, setSort, hasMore, capped, showMore, showAll, reload,
-        threads, openThread, closeThread, post, edit, toggleLike, reported, report, remove, canModerate,
+        threads, openThread, closeThread, post, reply, edit, toggleLike, reported, report, remove, canModerate,
     } = useMatchComments(match.id, supabase, user.id)
     const name = commenterName(user)
     const itemId = (commentId) => `${id}-comment-${commentId}`
@@ -95,6 +95,17 @@ const Section = ({ match, user, supabase }) => {
         goToAndStay(el ?? heading.current, el ? 'center' : 'start')
     })
 
+    // Go to a reply just posted, once its thread shows it; to its comment if the thread doesn't (it couldn't load).
+    const [posted, setPosted] = useState(null)
+    const shown = useRef(null)
+    useEffect(() => {
+        if (!posted || shown.current === posted) return
+        const el = document.getElementById(`${id}-comment-${posted.id}`)
+        if (!el && threads[posted.parent_id]?.loading) return
+        shown.current = posted
+        ;(el ?? document.getElementById(`${id}-comment-${posted.parent_id}`) ?? heading.current).focus()
+    })
+
     const add = async (text) => {
         const saved = await post(text)
         setMessage('Comment posted.')
@@ -129,6 +140,10 @@ const Section = ({ match, user, supabase }) => {
             comment={c}
             match={match}
             actions={actions(c, false)}
+            onReply={async (text) => {
+                setPosted(await reply(c.id, text))
+                setMessage('Reply posted.')
+            }}
             onEdit={async (text) => {
                 await edit(c.id, text)
                 setMessage(`${c.parent_id ? 'Reply' : 'Comment'} updated.`)

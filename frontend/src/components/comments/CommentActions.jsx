@@ -40,10 +40,10 @@ const LikeButton = ({ comment, showWord, onClick }) => {
 }
 
 /**
- * The buttons under a comment: Like, Report (other people's), Edit and Delete (your own, where
+ * The buttons under a comment: Like, Reply (where `onReply` is given), Report (other people's), Edit and Delete (your own, where
  * `onEdit` / `onDelete` are given) and Remove (moderators, other people's). Each handler throws if it fails; the reason shows here.
  */
-const CommentActions = ({ comment, reported, canModerate, showWord = false, onLike, onReport, onRemove, onEdit, onDelete, editButton }) => {
+const CommentActions = ({ comment, reported, canModerate, showWord = false, onLike, onReport, onRemove, onReply, replying, onEdit, onDelete, editButton, replyButton }) => {
     const [busy, setBusy] = useState(null) // 'report', 'delete' or 'remove'
     const [failure, setFailure] = useState('')
     const noun = comment.parent_id ? 'reply' : 'comment'
@@ -72,6 +72,17 @@ const CommentActions = ({ comment, reported, canModerate, showWord = false, onLi
             )}
             <div className="flex flex-wrap gap-2">
                 <LikeButton comment={comment} showWord={showWord} onClick={() => run(onLike)} />
+                {onReply && (
+                    <Button
+                        ref={replyButton}
+                        onClick={onReply}
+                        aria-expanded={replying}
+                        aria-label={`Reply to ${comment.is_mine ? `your ${noun}` : by}`}
+                        className={SMALL}
+                    >
+                        Reply
+                    </Button>
+                )}
                 {!comment.is_mine && (
                     <Button
                         onClick={() => run(onReport, 'report', `Report this ${noun} to the admins?`)}

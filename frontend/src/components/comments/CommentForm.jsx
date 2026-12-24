@@ -3,7 +3,7 @@ import { COMMENT_MAX, commentError, commentLength, textLang } from '../../utils/
 import { Button } from '../football/ui'
 
 /**
- * The text box for a new comment, or for changing one (with `initial` and `onCancel`).
+ * The text box for a new comment, or for changing one or replying (with `initial` and `onCancel`).
  * `onSubmit(text)` saves it; if that fails, the reason shows below and the text stays.
  * `ref` is the text box.
  */
@@ -74,7 +74,7 @@ const CommentForm = ({ label, placeholder, note, initial = '', submitLabel, busy
                 <p id={`${id}-note`} className="min-w-0 flex-1 basis-60 break-words">
                     {note}
                 </p>
-                <div className="ml-auto flex items-center gap-3">
+                <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
                     <span className={`tabular-nums ${tooLong ? 'text-fi-loss' : ''}`}>
                         {length}/{COMMENT_MAX}
                     </span>
@@ -83,7 +83,7 @@ const CommentForm = ({ label, placeholder, note, initial = '', submitLabel, busy
                             Cancel
                         </Button>
                     )}
-                    <Button type="submit" variant="primary" disabled={busy || !length || tooLong || (editing && text.trim() === initial)}>
+                    <Button type="submit" variant="primary" disabled={busy || !length || tooLong || (editing && text.trim() === initial.trim())}>
                         {busy ? busyLabel : submitLabel}
                     </Button>
                 </div>

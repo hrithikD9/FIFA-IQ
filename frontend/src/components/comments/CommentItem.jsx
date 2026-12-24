@@ -8,11 +8,17 @@ import CommentActions from './CommentActions'
 import CommentForm from './CommentForm'
 import HiddenPill from './HiddenPill'
 
-/** One comment or reply, with its buttons (`actions`); your own can be edited in place. `children` go below. Focusable, so focus can move to it. */
-const CommentItem = ({ comment, match, id, actions, onEdit, onDelete, children }) => {
+/**
+ * One comment or reply, with its buttons (`actions`); your own can be edited in place, and "Reply" opens
+ * a box below. `children` go under that. Focusable, so focus can move to it.
+ */
+const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, children }) => {
     const now = useNow()
     const editButton = useRef(null)
     const [editing, setEditing] = useState(false)
+    const replyButton = useRef(null)
+    const replyBox = useRef(null)
+    const [replying, setReplying] = useState(false)
     const tag = fanTag(match, comment.fan_team_id)
 
     const closeEditor = () => {
@@ -53,7 +59,37 @@ const CommentItem = ({ comment, match, id, actions, onEdit, onDelete, children }
                     </p>
                 )}
                 {!editing && (
-                    <CommentActions {...actions} comment={comment} editButton={editButton} onEdit={() => setEditing(true)} onDelete={onDelete} />
+                    <CommentActions
+                        {...actions}
+                        comment={comment}
+                        replyButton={replyButton}
+                        replying={replying}
+                        onReply={() => (replying ? replyBox.current.focus() : setReplying(true))}
+                        editButton={editButton}
+                        onEdit={() => setEditing(true)}
+                        onDelete={onDelete}
+                    />
+                )}
+                {replying && (
+                    // On phones it starts under the photo, as the replies do.
+                    <div className="flex max-sm:-ml-13">
+                        <CommentForm
+                            ref={replyBox}
+                            label={`Your reply to ${comment.author_name}`}
+                            placeholder="Write a reply"
+                            initial={comment.parent_id ? `@${comment.author_name} ` : ''}
+                            submitLabel="Post reply"
+                            busyLabel="Posting…"
+                            onSubmit={async (text) => {
+                                await onReply(text)
+                                setReplying(false)
+                            }}
+                            onCancel={() => {
+                                setReplying(false)
+                                replyButton.current?.focus()
+                            }}
+                        />
+                    </div>
                 )}
                 {children}
             </div>
