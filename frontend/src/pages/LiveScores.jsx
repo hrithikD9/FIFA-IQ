@@ -334,7 +334,7 @@ const LiveScores = () => {
             )}
 
             {view === 'live' && !loading && !error && (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-6 min-[1320px]:grid-cols-2">
                     <Card className="flex min-w-0 flex-col gap-3 p-5">
                         <SectionHeader title="Completed today" subtitle={`${finished.length} finished`} />
                         {finished.length ? (
