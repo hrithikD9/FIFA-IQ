@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyChange, needsReload } from './liveComments'
+import { applyChange, applyToReplies, needsReload } from './liveComments'
 
 const c = (id, like_count = 0, extra = {}) => ({ id, body: `Comment ${id}`, like_count, is_mine: false, liked_by_me: false, ...extra })
 const row = (id, like_count = 0, extra = {}) => ({ id, external_match_id: 7, user_id: 'other', body: `Comment ${id}`, like_count, ...extra })
@@ -86,5 +86,48 @@ describe('a deleted comment', () => {
         expect(needsReload(d, remove(2))).toBe(true)
         expect(needsReload(d, remove(9))).toBe(false)
         expect(needsReload({ ...d, total: 3 }, remove(2))).toBe(false)
+    })
+})
+
+describe('a reply', () => {
+    const r = (id, parent_id, extra) => c(id, 0, { parent_id, ...extra })
+    const reply = (id, parent_id, extra) => row(id, 0, { parent_id, ...extra })
+    const open = (threads) => ({ ...data('newest', [c(2, 0, { reply_count: 1 }), c(1, 0, { reply_count: 2 })], { top: [c(1, 0, { reply_count: 2 })], total: 30 }), threads })
+    const thread = (d, id) => d.threads[id].replies.map((x) => x.id)
+    const d = open({ 1: { replies: [r(5, 1), r(8, 1)] }, 2: { replies: null, loading: true } })
+
+    it('never counts as a comment, whether its thread is open or not', () => {
+        const closed = open({})
+        expect(apply(closed, insert(reply(9, 1)), update(reply(9, 1, { like_count: 50 })), remove(9))).toBe(closed)
+        expect(needsReload(closed, update(reply(9, 1, { like_count: 50 })))).toBe(false)
+        const next = apply(d, insert(reply(9, 1)))
+        expect([ids(next), next.top.length, next.total]).toEqual([[2, 1], 1, 30])
+    })
+
+    it('goes into its open thread, oldest first and once', () => {
+        const next = apply(d, insert(reply(9, 1, { user_id: 'me' })), insert(reply(6, 1)), insert(reply(9, 1)), insert(reply(10, 2)))
+        expect(thread(next, 1)).toEqual([5, 6, 8, 9])
+        expect(next.threads[1].replies.map((x) => x.is_mine)).toEqual([false, false, false, true])
+        expect(JSON.stringify(next)).not.toContain('user_id')
+        expect(next.threads[2].replies).toBeNull() // still loading
+        expect(applyToReplies([r(5, 1)], 1, insert(reply(6, 2)), 'me')).toHaveLength(1)
+    })
+
+    it('changes in place, also while your own like is on its way', () => {
+        const mine = open({ 1: { replies: [r(5, 1, { liked_by_me: true, likes_before: 0 }), r(8, 1)] } })
+        const [first] = apply(mine, update(reply(5, 1, { body: 'New', like_count: 3 }))).threads[1].replies
+        expect(first).toMatchObject({ body: 'New', like_count: 3, liked_by_me: true, likes_before: 3 })
+    })
+
+    it('goes away, once, with one less on its comment', () => {
+        const next = apply(d, remove(5), remove(5))
+        expect(thread(next, 1)).toEqual([8])
+        expect([next.comments[1].reply_count, next.top[0].reply_count, next.comments[0].reply_count, next.total]).toEqual([1, 1, 1, 30])
+        // The comment's own update has the last word.
+        expect(apply(next, update(row(1, 0, { parent_id: null, reply_count: 7 }))).comments[1].reply_count).toBe(7)
+    })
+
+    it('goes with its comment', () => {
+        expect(Object.keys(apply(d, remove(1)).threads)).toEqual(['2'])
     })
 })

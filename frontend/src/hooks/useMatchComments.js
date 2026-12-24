@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { deleteComment, editComment, fetchComments, likeComment, postComment, removeComment, reportComment, unlikeComment } from '../services/commentsApi'
+import {
+    deleteComment, editComment, fetchComments, fetchReplies, likeComment, postComment, removeComment, reportComment, unlikeComment,
+} from '../services/commentsApi'
 import { topComments } from '../utils/comments'
-import { applyChange, isKnown, needsReload } from '../utils/liveComments'
+import { applyChange, applyToReplies, isKnown, needsReload } from '../utils/liveComments'
 import { useRealtimeChannel } from './useRealtimeChannel'
 
 const PAGE = 20
@@ -11,6 +13,7 @@ const MAX = 200 // the most the server returns at once
  * A match's comments: the list in the chosen order, the two most liked (`top`), and the user's
  * own changes to them. `comments` is null until the first load. While a new order or more
  * comments load, the current ones stay. The changes throw when the server refuses.
+ * `threads` has the replies to the comments opened with openThread(), by comment id.
  *
  * Other people's changes arrive through Realtime while the page is open. After a gap in the
  * connection, or in a tab that is visible again, the list is loaded again: `quiet`ly, so
@@ -24,6 +27,7 @@ export function useMatchComments(matchId, supabase, userId) {
     const changes = useRef(0) // the user's own changes so far
     const liking = useRef(new Set()) // ids with a like or unlike on its way
     const arrived = useRef(null) // Realtime changes since the current load began; null when none is running
+    const arrivedReplies = useRef(new Map()) // the same for each thread being loaded, by comment id
 
     useEffect(() => {
         const controller = new AbortController()
@@ -35,8 +39,9 @@ export function useMatchComments(matchId, supabase, userId) {
                 // Changed while loading: this answer may lack it, so ask again.
                 if (changes.current !== before) return setQuery((q) => ({ ...q }))
                 // The answer may be older than what arrived meanwhile.
-                const loaded = { sort: query.sort, top: body.top, comments: body.comments, total: body.total }
-                setData(arrived.current.reduce((d, payload) => applyChange(d, payload, userId), loaded))
+                const loaded = { sort: query.sort, top: body.top, comments: body.comments, total: body.total, canModerate: Boolean(body.can_moderate) }
+                const latest = arrived.current.reduce((d, payload) => applyChange(d, payload, userId), loaded)
+                setData((d) => ({ ...latest, threads: d?.threads ?? {} }))
                 arrived.current = null
                 setDone({ query, error: null })
             },
@@ -55,6 +60,43 @@ export function useMatchComments(matchId, supabase, userId) {
     const reload = () => setQuery((q) => ({ ...q, quiet: false }))
     const refresh = () => setQuery((q) => ({ ...q, limit: Math.min(MAX, Math.max(q.limit, shown)), quiet: Boolean(data) && !loading }))
 
+    /** Changes one thread; `add` opens it if it isn't open. */
+    const setThread = (id, fields, add = false) =>
+        setData((d) => (d && (add || d.threads[id]) ? { ...d, threads: { ...d.threads, [id]: { replies: null, ...d.threads[id], ...fields } } } : d))
+
+    /** Open a comment's replies, or load them again: the current ones stay meanwhile, also if that fails. */
+    const openThread = async (id) => {
+        const before = changes.current
+        const since = []
+        arrivedReplies.current.set(id, since)
+        setThread(id, { loading: true, error: null }, true)
+        let result
+        try {
+            const body = await fetchReplies(id)
+            const replies = since.reduce((list, payload) => applyToReplies(list, id, payload, userId), body.replies)
+            result = { replies, capped: body.total > body.replies.length }
+        } catch (error) {
+            result = { error }
+        }
+        if (arrivedReplies.current.get(id) !== since) return // closed, or loading again
+        if (!result.error && changes.current !== before) return openThread(id) // as above: this answer may lack a change
+        arrivedReplies.current.delete(id)
+        setThread(id, { ...result, loading: false })
+    }
+
+    const closeThread = (id) => {
+        arrivedReplies.current.delete(id)
+        setData((d) => {
+            const { [id]: _, ...threads } = d.threads
+            return { ...d, threads }
+        })
+    }
+
+    const refreshAll = () => {
+        refresh()
+        for (const id of Object.keys(data?.threads ?? {})) openThread(Number(id))
+    }
+
     useRealtimeChannel(
         supabase,
         userId ? `comments:${matchId}` : null,
@@ -65,15 +107,16 @@ export function useMatchComments(matchId, supabase, userId) {
         ],
         (payload) => {
             arrived.current?.push(payload)
+            for (const since of arrivedReplies.current.values()) since.push(payload)
             setData((d) => d && applyChange(d, payload, userId))
             if (data && !arrived.current && needsReload(data, payload)) refresh()
         },
-        refresh,
+        refreshAll,
     )
 
     const onVisible = useRef(null)
     useEffect(() => {
-        onVisible.current = refresh
+        onVisible.current = refreshAll
     })
     useEffect(() => {
         const listener = () => document.visibilityState === 'visible' && onVisible.current()
@@ -88,7 +131,8 @@ export function useMatchComments(matchId, supabase, userId) {
 
     const patch = (id, fields) => {
         const apply = (list) => list.map((c) => (c.id === id ? { ...c, ...(typeof fields === 'function' ? fields(c) : fields) } : c))
-        change((d) => ({ top: apply(d.top), comments: apply(d.comments) }))
+        const threads = (d) => Object.fromEntries(Object.entries(d.threads).map(([key, t]) => [key, { ...t, replies: t.replies && apply(t.replies) }]))
+        change((d) => ({ top: apply(d.top), comments: apply(d.comments), threads: threads(d) }))
     }
 
     const top = data ? topComments([...data.top, ...data.comments]) : []
@@ -143,6 +187,10 @@ export function useMatchComments(matchId, supabase, userId) {
         top,
         comments: data?.comments ?? null,
         total: data?.total ?? null,
+        canModerate: data?.canModerate ?? false,
+        threads: data?.threads ?? {},
+        openThread,
+        closeThread,
         loading,
         error: loading ? null : done.error,
         sort: query.sort,

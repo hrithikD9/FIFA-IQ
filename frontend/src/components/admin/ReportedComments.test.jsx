@@ -52,6 +52,25 @@ describe('Reported comments', () => {
         expect(within(panel()).getByText('to review').parentElement.textContent).toBe('3 to review')
     })
 
+    it('marks a reply and links to it and to its comment', async () => {
+        removeComment.mockResolvedValue(null)
+        render(page(query([comment(8, { parent_id: 5 }), comment(5, { parent_id: null, reply_count: 2 })])))
+        const [reply, parent] = rows()
+        expect(within(reply).getByText('Reply')).toBeTruthy()
+        expect(within(reply).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+            ['Barça vs Real Sociedad →', '/results/7#comment-5-reply-8'],
+            ['Comment it replies to →', '/results/7#comment-5'],
+        ])
+        expect(within(parent).queryByText('Reply')).toBeNull()
+        expect(within(parent).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/results/7#comment-5'])
+        await userEvent.click(button(parent, REMOVE))
+        expect(window.confirm).toHaveBeenLastCalledWith('Remove this comment and its 2 replies for everyone? This can’t be undone.')
+        await userEvent.click(button(rows()[0], 'Remove reply by Fan 8'))
+        expect(window.confirm).toHaveBeenLastCalledWith('Remove this reply for everyone? This can’t be undone.')
+        expect(removeComment.mock.calls).toEqual([[5], [8]])
+        await waitFor(() => expect(within(panel()).getByRole('status').textContent).toBe('Reply removed.'))
+    })
+
     it('says when there are none, without a badge', () => {
         render(page(query([])))
         expect(within(panel()).getByText('No reported comments.')).toBeTruthy()

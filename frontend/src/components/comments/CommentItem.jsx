@@ -8,8 +8,8 @@ import CommentActions from './CommentActions'
 import CommentForm from './CommentForm'
 import HiddenPill from './HiddenPill'
 
-/** One comment, with its buttons (`actions`); your own can be edited in place. Focusable, so focus can move to it. */
-const CommentItem = ({ comment, match, id, actions, onEdit, onDelete }) => {
+/** One comment or reply, with its buttons (`actions`); your own can be edited in place. `children` go below. Focusable, so focus can move to it. */
+const CommentItem = ({ comment, match, id, actions, onEdit, onDelete, children }) => {
     const now = useNow()
     const editButton = useRef(null)
     const [editing, setEditing] = useState(false)
@@ -37,7 +37,7 @@ const CommentItem = ({ comment, match, id, actions, onEdit, onDelete }) => {
                 </div>
                 {editing ? (
                     <CommentForm
-                        label="Edit your comment"
+                        label={`Edit your ${comment.parent_id ? 'reply' : 'comment'}`}
                         initial={comment.body}
                         submitLabel="Save"
                         busyLabel="Saving…"
@@ -55,6 +55,7 @@ const CommentItem = ({ comment, match, id, actions, onEdit, onDelete }) => {
                 {!editing && (
                     <CommentActions {...actions} comment={comment} editButton={editButton} onEdit={() => setEditing(true)} onDelete={onDelete} />
                 )}
+                {children}
             </div>
         </li>
     )

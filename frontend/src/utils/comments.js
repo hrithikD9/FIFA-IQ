@@ -2,6 +2,15 @@ import { NAME_LIMITS, nameError, squash } from './profile'
 
 export const COMMENT_MAX = 500
 
+/** For the buttons on comments: smaller than the page's; `!` because these replace the shared button's own sizes. */
+export const SMALL_BUTTON = 'min-h-8! rounded-lg! px-3! text-xs!'
+
+export const repliesText = (n) => `${n} ${n === 1 ? 'reply' : 'replies'}`
+
+/** "comment and its 2 replies", as in "Delete this ...?": replies are deleted with their comment. */
+export const withReplies = ({ parent_id, reply_count }) =>
+    parent_id ? 'reply' : `comment${reply_count ? ` and its ${repliesText(reply_count)}` : ''}`
+
 /** Characters as the server counts them: without the spaces around the text, an emoji as one. */
 export const commentLength = (text) => [...text.trim()].length
 

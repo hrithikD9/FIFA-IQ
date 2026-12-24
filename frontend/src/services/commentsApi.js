@@ -6,6 +6,9 @@ import { authenticatedFetch } from './api'
 export const fetchComments = (matchId, { sort, limit }, signal) =>
     authenticatedFetch(`/comments/matches/${matchId}?sort=${sort}&limit=${limit}`, { signal })
 
+/** { replies, total }: the latest replies to a comment, oldest first. */
+export const fetchReplies = (id) => authenticatedFetch(`/comments/${id}/replies`)
+
 export const postComment = (matchId, body) =>
     authenticatedFetch(`/comments/matches/${matchId}`, { method: 'POST', body: JSON.stringify({ body }) })
 
