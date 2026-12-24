@@ -34,6 +34,10 @@ class CommentIn(BaseModel):
     body: str = Field(..., max_length=4 * comments.MAX_BODY)
 
 
+class PostIn(CommentIn):
+    reply_to: int | None = Field(None, ge=1, description="The comment or reply this answers.")
+
+
 class Refused(BaseModel):
     detail: str
 
@@ -73,18 +77,31 @@ async def list_comments(
     limit: int = Query(20, ge=1, le=200),
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, Any]:
-    """The two most liked comments, the first `limit` in the chosen order, and the total."""
+    """The two most liked comments, the first `limit` in the chosen order, and the total. Without replies,
+    but with each comment's `reply_count`. `can_moderate`: whether you may remove other people's comments."""
     try:
         return await run_in_threadpool(comments.listing, match_id, current_user["id"], sort, limit, profiles.can_moderate(current_user))
     except Exception as exc:
         raise _unavailable(exc) from exc
 
 
+@router.get("/{comment_id}/replies", status_code=status.HTTP_200_OK)
+async def list_replies(comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """The latest 200 replies to a comment, oldest first, and the total."""
+    try:
+        return await run_in_threadpool(comments.replies, comment_id, current_user["id"], profiles.can_moderate(current_user))
+    except comments.NoSuchComment as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_GONE) from exc
+    except Exception as exc:
+        raise _unavailable(exc) from exc
+
+
 @router.post("/matches/{match_id}", status_code=status.HTTP_201_CREATED, responses={**_TEXT, **_TOO_MANY})
 async def post_comment(
-    request: CommentIn, match_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
+    request: PostIn, match_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
 ) -> dict[str, Any]:
-    """Post a comment, before, during or after the match. A refused comment doesn't count towards the limit."""
+    """Post a comment, before, during or after the match, or a reply with `reply_to`. An answer to a reply goes
+    under the same comment: replies are one level deep. A refused comment doesn't count towards the limit."""
     body = _clean(request.body)
     if not post_limiter.allow(current_user["id"]):
         raise HTTPException(
@@ -95,7 +112,9 @@ async def post_comment(
     except ProviderError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc
     try:
-        return await run_in_threadpool(comments.create, current_user, match, body)
+        return await run_in_threadpool(comments.create, current_user, match, body, request.reply_to)
+    except comments.NoSuchComment as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_GONE) from exc
     except Exception as exc:
         raise _unavailable(exc) from exc
 
@@ -119,7 +138,7 @@ async def edit_comment(
 
 @router.delete("/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_comment(comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)) -> None:
-    """Delete your own comment, with its likes and reports."""
+    """Delete your own comment, with its replies, likes and reports."""
     try:
         deleted = await run_in_threadpool(comments.delete, current_user["id"], comment_id)
     except Exception as exc:

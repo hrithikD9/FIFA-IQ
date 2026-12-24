@@ -42,7 +42,8 @@ def database_error(code, message):
 class CommentsQuery(FakeQuery):
     """What supabase_match_comments.sql does itself: foreign keys, no like on your own comment,
     like counts, and removing a deleted comment's likes and reports. And hiding a comment at its
-    third report until all are cleared (supabase_comment_moderation.sql)."""
+    third report until all are cleared (supabase_comment_moderation.sql). And replies: one level,
+    on the same match, counted, and deleted with their comment (supabase_comment_replies.sql)."""
 
     def execute(self):
         rows = self.db.tables.setdefault("match_comments", [])
@@ -53,7 +54,16 @@ class CommentsQuery(FakeQuery):
                     raise database_error("P0001", "own comment: users cannot like their own comment")
                 if comment is None:
                     raise database_error("23503", "violates foreign key constraint")
+        if self.op == "insert" and self.name == "match_comments" and not self.db.fail:
+            for new in self.payload:
+                self._check_reply(new, {c["id"]: c for c in rows})
         result = super().execute()
+        if self.op == "delete" and self.name == "match_comments":
+            gone = {r["id"] for r in result.data}
+            self.db.tables["match_comments"] = [c for c in self.db.tables["match_comments"] if c.get("parent_id") not in gone]
+            for c in self.db.tables["match_comments"]:
+                if c.get("reply_to_id") in gone:
+                    c["reply_to_id"] = None
         if self.op in ("upsert", "delete"):
             left = {c["id"] for c in self.db.tables["match_comments"]}
             for table in ("comment_likes", "comment_reports"):
@@ -65,7 +75,21 @@ class CommentsQuery(FakeQuery):
                 for c in rows:
                     n = sum(r["comment_id"] == c["id"] for r in self.db.tables["comment_reports"])
                     c["hidden_at"] = None if n == 0 else c.get("hidden_at") or ("2026-12-24T12:00:00+00:00" if n >= 3 else None)
+        if self.op != "select":
+            for c in self.db.tables["match_comments"]:
+                c["reply_count"] = sum(r.get("parent_id") == c["id"] and not r["hidden_at"] for r in self.db.tables["match_comments"])
         return result
+
+    @staticmethod
+    def _check_reply(new, comments):
+        for column in ("parent_id", "reply_to_id"):
+            if new.get(column) is not None and new[column] not in comments:
+                raise database_error("23503", "violates foreign key constraint")
+        parent, answered = comments.get(new.get("parent_id")), comments.get(new.get("reply_to_id"))
+        if parent and (parent["parent_id"] or parent["external_match_id"] != new["external_match_id"]):
+            raise database_error("P0001", "the parent must be a top-level comment on the same match")
+        if answered and (not parent or answered["parent_id"] != parent["id"]):
+            raise database_error("P0001", "reply_to_id must be a reply to the same comment")
 
 
 class CommentsDatabase(FakeSupabase):
@@ -276,7 +300,7 @@ def test_newest_and_most_liked_with_the_top_two_and_the_total(db):
 
 
 def test_a_match_without_comments(db):
-    assert as_user(ANA).get(URL).json() == {"top": [], "comments": [], "total": 0}
+    assert as_user(ANA).get(URL).json() == {"top": [], "comments": [], "total": 0, "can_moderate": False}
 
 
 def test_reading_marks_your_own_and_hides_user_ids(db):
@@ -554,7 +578,9 @@ def test_the_api_docs_list_the_refusals():
 # -- access and failures -------------------------------------------------------------------
 CALLS = [
     ("get", URL, None),
+    ("get", "/api/v1/comments/1/replies", None),
     ("post", URL, {"body": "Hi"}),
+    ("post", URL, {"body": "Hi", "reply_to": 1}),
     ("patch", "/api/v1/comments/1", {"body": "Hi"}),
     ("delete", "/api/v1/comments/1", None),
     ("put", "/api/v1/comments/1/like", None),

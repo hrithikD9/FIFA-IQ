@@ -431,7 +431,7 @@ def _comments_unavailable(exc: Exception) -> HTTPException:
 @router.get("/comments/reported", status_code=status.HTTP_200_OK)
 async def get_reported_comments(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
     """Up to 100 reported comments: hidden ones first, then the latest reported. `match` has the
-    two team names, or is null when football data can't give them."""
+    two team names, or is null when football data can't give them. A reply has a `parent_id`."""
     try:
         rows = await run_in_threadpool(comments.reported)
     except Exception as exc:
@@ -453,7 +453,7 @@ async def get_reported_comments(moderator: dict[str, Any] = Depends(verify_moder
 
 @router.delete("/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_comment(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
-    """Remove anyone's comment, with its likes and reports."""
+    """Remove anyone's comment, with its replies, likes and reports."""
     try:
         removed = comments.remove(comment_id)
     except Exception as exc:
