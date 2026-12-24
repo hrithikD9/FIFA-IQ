@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from app.database import supabase
@@ -50,9 +50,20 @@ def is_admin(user: dict[str, Any]) -> bool:
     return bool(app_meta.get("is_admin") or app_meta.get("role") == "admin")
 
 
+def role(user: dict[str, Any]) -> Literal["admin", "moderator", "user"]:
+    if is_admin(user):
+        return "admin"
+    return "moderator" if (user.get("app_metadata") or {}).get("role") == "moderator" else "user"
+
+
 def can_moderate(user: dict[str, Any]) -> bool:
     """Who may handle reported comments and see hidden ones. The only place that decides it."""
-    return is_admin(user)
+    return role(user) != "user"
+
+
+def can_decide_on(user: dict[str, Any], author_id: str) -> bool:
+    """Whether they may handle this author's comments: moderators can't decide on their own, admins can."""
+    return can_moderate(user) and (is_admin(user) or author_id != user["id"])
 
 
 # -- photos ------------------------------------------------------------------------------

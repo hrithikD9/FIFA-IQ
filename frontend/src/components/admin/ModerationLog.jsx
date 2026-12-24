@@ -14,6 +14,8 @@ const ACTIONS = {
     remove_reply: 'removed a reply by',
     keep_comment: 'kept a comment and cleared its reports, by',
     keep_reply: 'kept a reply and cleared its reports, by',
+    make_moderator: 'gave the moderator role to',
+    remove_moderator: 'took the moderator role from',
 }
 
 /** Names aren't unique, so the email is there too. `person` is null when the account is gone. */
@@ -24,12 +26,13 @@ const Person = ({ person }) => (
     </>
 )
 
+/** A role change has no match and no text. */
 const Entry = ({ entry: e }) => (
     <Inset className="flex flex-col gap-2 p-4">
         <p className="text-sm leading-relaxed break-words text-fi-text">
             <Person person={e.actor} /> {ACTIONS[e.action] ?? e.action} <Person person={e.target} />
         </p>
-        {e.comment_text ? (
+        {e.external_match_id == null ? null : e.comment_text ? (
             <blockquote lang={textLang(e.comment_text)} className="border-l-2 border-fi-border pl-3 text-sm leading-relaxed break-words whitespace-pre-line text-fi-text">
                 {e.comment_text}
             </blockquote>
@@ -37,10 +40,15 @@ const Entry = ({ entry: e }) => (
             <p className="text-sm text-fi-muted">The text was erased with the account.</p>
         )}
         <p className="text-xs text-fi-muted">
-            <LocalTime iso={e.created_at} /> ·{' '}
-            <Link to={`/results/${e.external_match_id}`} className="font-semibold text-fi-link hover:text-fi-accent-light">
-                Open the match →
-            </Link>
+            <LocalTime iso={e.created_at} />
+            {e.external_match_id != null && (
+                <>
+                    {' · '}
+                    <Link to={`/results/${e.external_match_id}`} className="font-semibold text-fi-link hover:text-fi-accent-light">
+                        Open the match →
+                    </Link>
+                </>
+            )}
         </p>
     </Inset>
 )
@@ -77,9 +85,9 @@ const Entries = ({ entries }) => {
     )
 }
 
-/** Admin panel: who removed or kept which comment, and when. `query` is the useApi query of the log. */
+/** Admin panel: who removed or kept which comment, or changed a role, and when. `query` is the useApi query of the log. */
 const ModerationLog = ({ query }) => (
-    <Panel title="Moderation log" subtitle="Who removed or kept which comment · the latest 200">
+    <Panel title="Moderation log" subtitle="Decisions about comments and roles · the latest 200">
         <PanelState query={query} label="the moderation log">
             {(data) => <Entries entries={data.entries} />}
         </PanelState>

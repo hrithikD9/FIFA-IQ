@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from app.services.profiles import avatar_url
+from app.services.profiles import avatar_url, role
 
 
 def parse_ts(value: Any) -> datetime | None:
@@ -35,6 +35,7 @@ def user_row(user: dict[str, Any], prediction_count: int) -> dict[str, Any]:
         "full_name": meta.get("full_name") or meta.get("fullName") or meta.get("name"),
         "avatar_url": avatar_url(user),
         "is_admin": bool(app_meta.get("is_admin") or app_meta.get("role") == "admin"),
+        "role": role(user),
         "provider": app_meta.get("provider"),
         "created_at": created.isoformat() if created else None,
         "last_sign_in_at": last_sign_in.isoformat() if last_sign_in else None,

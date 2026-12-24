@@ -52,7 +52,7 @@ Signed-in users comment on a match's scorecard, reply to comments, like other pe
 
 Replies are one level deep and sit closed under their comment ("View 3 replies"). Answering a reply adds to the same thread and starts the text with "@Name", which can be changed. Replies follow the same rules as comments: 500 characters, the word filter, the posting limit, likes, reports and hiding. The comment's author is told about replies, and so is the author of a reply that was answered ("Replies to my comments" turns both off). Only comments count in the section's total and can become top fan comments. Deleting a comment deletes its replies.
 
-A comment with **3 or more reports is hidden** from everyone except its author until an admin decides. A hidden comment hides its replies too. Admins see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. Both are recorded in the "Moderation log" on `/admin`: who did it, when, whose comment it was and its text. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py` (now: admins).
+A comment with **3 or more reports is hidden** from everyone except its author until an admin decides. A hidden comment hides its replies too. Admins see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. Both are recorded in the "Moderation log" on `/admin`: who did it, when, whose comment it was and its text. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py`: admins and moderators. Moderators can't decide on their own comments, and never see emails or user ids.
 
 ## In numbers
 
@@ -60,10 +60,10 @@ Counted from the code on 25 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 968, in 43 files |
-| Frontend tests | 709, in 88 files |
+| Backend tests | 1,005, in 44 files |
+| Frontend tests | 711, in 88 files |
 | Database test scripts | 14 |
-| API endpoints | 77 (74 under `/api/v1`) |
+| API endpoints | 80 (77 under `/api/v1`) |
 | SQL migration files | 19 |
 | Database tables | 27 |
 | Frontend pages | 23 |
