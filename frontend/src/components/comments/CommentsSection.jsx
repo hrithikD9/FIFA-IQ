@@ -1,5 +1,6 @@
 import React, { useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useLocation } from 'react-router-dom'
 import { AuthContextObject } from '../../context/useAuth'
 import { useMatchComments } from '../../hooks/useMatchComments'
 import { commentError, commenterName, rememberStripHeight, stripHeight } from '../../utils/comments'
@@ -20,6 +21,23 @@ const goTo = (el, block) => {
     el.focus({ preventScroll: true })
 }
 
+/**
+ * goTo(), and stay there while the page above is still loading and pushing `el` down: until
+ * the reader does something, for 10 seconds at most.
+ */
+const goToAndStay = (el, block) => {
+    goTo(el, block)
+    if (!window.ResizeObserver) return
+    const growing = new ResizeObserver(() => el.scrollIntoView({ block }))
+    const done = new AbortController()
+    done.signal.addEventListener('abort', () => growing.disconnect())
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+        window.addEventListener(type, () => done.abort(), { signal: done.signal, passive: true })
+    }
+    setTimeout(() => done.abort(), 10_000)
+    growing.observe(document.body)
+}
+
 const Section = ({ match, user, supabase }) => {
     const id = useId()
     const heading = useRef(null)
@@ -28,7 +46,7 @@ const Section = ({ match, user, supabase }) => {
     const lastOld = useRef(null) // "Show more" pressed: the id of the comment above the ones it adds
     const [focus, setFocus] = useState(null) // { id } or { top }: move focus to this comment or the strip, or to the heading if it's gone
     const [message, setMessage] = useState('') // for screen readers
-    const { top, comments, total, loading, error, sort, setSort, hasMore, capped, showMore, reload, post, edit, toggleLike, reported, report, remove } =
+    const { top, comments, total, loading, error, sort, setSort, hasMore, capped, showMore, showAll, reload, post, edit, toggleLike, reported, report, remove } =
         useMatchComments(match.id, supabase, user.id)
     const name = commenterName(user)
     const itemId = (commentId) => `${id}-comment-${commentId}`
@@ -45,6 +63,21 @@ const Section = ({ match, user, supabase }) => {
         lastOld.current = null
         if (at >= 0) document.getElementById(`${id}-comment-${comments[at + 1].id}`)?.focus()
     }, [comments, id])
+
+    // A link to one comment (#comment-5, from a notification): go there once it has loaded, loading
+    // more if it isn't on the first page. `key` is new for every click, also on the same link.
+    const { hash, key } = useLocation()
+    const linked = /^#comment-(\d+)$/.exec(hash)?.[1]
+    const followed = useRef(null)
+    const gone = linked && comments && !loading && !error && !hasMore && !comments.some((c) => c.id === Number(linked))
+    useEffect(() => {
+        if (!linked || !comments || loading || followed.current === key) return
+        const el = document.getElementById(`${id}-comment-${linked}`)
+        if (!el && hasMore) return showAll()
+        if (!el && error) return // "Try again" is on screen
+        followed.current = key
+        goToAndStay(el ?? heading.current, el ? 'center' : 'start')
+    })
 
     const add = async (text) => {
         const saved = await post(text)
@@ -144,6 +177,8 @@ const Section = ({ match, user, supabase }) => {
             <p role="status" className="sr-only">
                 {message}
             </p>
+
+            {gone && !message && <p className="text-sm text-fi-muted">That comment is no longer there.</p>}
 
             {!comments ? (
                 error ? (

@@ -9,7 +9,7 @@ from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
 from app.main import app
 from app.routers import comments as comments_router
-from app.services import comments, profiles
+from app.services import comments, like_notifications, notifier, profiles
 from app.services.providers import ProviderNotFound, ProviderRateLimited
 from tests.fake_supabase import FakeQuery, FakeSupabase
 
@@ -44,7 +44,7 @@ class CommentsQuery(FakeQuery):
 
     def execute(self):
         rows = self.db.tables.setdefault("match_comments", [])
-        if self.op == "upsert" and not self.db.fail:
+        if self.op == "upsert" and self.name in ("comment_likes", "comment_reports") and not self.db.fail:
             for new in self.payload:
                 comment = next((c for c in rows if c["id"] == new["comment_id"]), None)
                 if comment and comment["user_id"] == new.get("user_id"):
@@ -70,7 +70,7 @@ class CommentsDatabase(FakeSupabase):
 @pytest.fixture
 def db(monkeypatch):
     fake = CommentsDatabase()
-    for module in (comments, profiles):
+    for module in (comments, profiles, like_notifications, notifier):
         monkeypatch.setattr(module, "supabase", fake)
     monkeypatch.setattr(comments_router, "get_football_service", lambda: Football())
     monkeypatch.setattr(comments_router, "post_limiter", RateLimiter(1000, 10))  # the real one has its own tests

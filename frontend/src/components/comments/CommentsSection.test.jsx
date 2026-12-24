@@ -42,7 +42,9 @@ const refusal = (status, detail) => new ApiError(detail, status, { detail })
 const show = async (user = USER) => {
     render(
         <AuthContextObject.Provider value={{ user }}>
-            <CommentsSection match={MATCH} />
+            <MemoryRouter>
+                <CommentsSection match={MATCH} />
+            </MemoryRouter>
         </AuthContextObject.Provider>,
     )
     if (user) await waitFor(() => expect(document.querySelector('[data-loading]')).toBeNull())
@@ -100,7 +102,9 @@ describe('reading comments', () => {
         expect(document.body.textContent).toBe('')
         render(
             <AuthContextObject.Provider value={{ user: USER }}>
-                <CommentsSection match={MATCH} />
+                <MemoryRouter>
+                    <CommentsSection match={MATCH} />
+                </MemoryRouter>
             </AuthContextObject.Provider>,
         )
         const placeholders = [...document.querySelectorAll('[data-loading]')]
@@ -247,7 +251,9 @@ describe('posting', () => {
         postComment.mockResolvedValue(mine)
         render(
             <AuthContextObject.Provider value={{ user: USER }}>
-                <CommentsSection match={MATCH} />
+                <MemoryRouter>
+                    <CommentsSection match={MATCH} />
+                </MemoryRouter>
             </AuthContextObject.Provider>,
         )
         await userEvent.type(box(), 'Comment 2')

@@ -11,6 +11,8 @@ follow the clubs, national teams and players involved:
 * player          - a followed player scored or assisted (from scorer tables)
 * prediction      - a saved prediction for a real fixture was graded
 
+(comment_like, the other kind, is created when a comment is liked: like_notifications.py.)
+
 Once a day it also downloads the international results dataset used by the
 model, which covers friendlies and qualifiers that the free football API lacks
 (so those results arrive about a day late).
@@ -48,7 +50,7 @@ from app.services.providers import NotInDemoSnapshot, ProviderError, ProviderRat
 
 logger = logging.getLogger(__name__)
 
-KINDS = ("match_reminder", "result", "schedule_change", "standings", "player", "prediction")
+KINDS = ("match_reminder", "result", "schedule_change", "standings", "player", "prediction", "comment_like")
 DEFAULT_PREFS = {kind: True for kind in KINDS}
 
 LEAGUE_NAMES = {"PD": "La Liga", "PL": "Premier League", "BL1": "Bundesliga", "SA": "Serie A", "FL1": "Ligue 1", "CL": "Champions League"}
