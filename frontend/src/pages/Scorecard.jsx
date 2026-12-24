@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Info, Share2, Sparkles } from 'lucide-react'
+import CommentsSection from '../components/comments/CommentsSection'
 import FollowButton from '../components/follows/FollowButton'
 import AskTheMatch from '../components/football/AskTheMatch'
 import ClubPredictionNote from '../components/football/ClubPredictionNote'
@@ -311,6 +312,8 @@ const Scorecard = () => {
                             )}
                         </div>
                     </div>
+
+                    <CommentsSection key={match.id} match={match} />
                 </>
             )}
         </div>
