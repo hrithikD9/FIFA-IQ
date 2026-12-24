@@ -90,3 +90,42 @@ it('joins again when the browser is back online, without waiting for the tab to 
     act(() => vi.advanceTimersByTime(0))
     expect(supabase.channels).toHaveLength(2)
 })
+
+it('listens to several changes on one channel, and joins again only when they really differ', () => {
+    const supabase = fakeSupabase()
+    const list = () => [{ ...CHANGES }, { event: 'DELETE', table: 'things' }]
+    const { rerender } = renderHook(({ changes }) => useRealtimeChannel(supabase, 'things:1', changes, vi.fn()), { initialProps: { changes: list() } })
+    expect(supabase.channels[0].on.mock.calls.map(([, change]) => change)).toEqual([
+        { ...CHANGES, schema: 'public' },
+        { event: 'DELETE', table: 'things', schema: 'public' },
+    ])
+    rerender({ changes: list() })
+    expect(supabase.channels).toHaveLength(1)
+    rerender({ changes: list().slice(1) })
+    expect(supabase.channels).toHaveLength(2)
+})
+
+it('reports a rejoin, not the first join', () => {
+    vi.useFakeTimers()
+    const supabase = fakeSupabase()
+    const onRejoin = vi.fn()
+    renderHook(() => useRealtimeChannel(supabase, 'things:1', CHANGES, vi.fn(), onRejoin))
+    act(() => supabase.channels[0].status('SUBSCRIBED'))
+    expect(onRejoin).not.toHaveBeenCalled()
+    act(() => supabase.channels[0].status('TIMED_OUT'))
+    act(() => vi.advanceTimersByTime(2000))
+    expect(onRejoin).not.toHaveBeenCalled()
+    act(() => supabase.channels[1].status('SUBSCRIBED'))
+    expect(onRejoin).toHaveBeenCalledTimes(1)
+})
+
+it('reports a first join that needed more than one try: changes may have been missed', () => {
+    vi.useFakeTimers()
+    const supabase = fakeSupabase()
+    const onRejoin = vi.fn()
+    renderHook(() => useRealtimeChannel(supabase, 'things:1', CHANGES, vi.fn(), onRejoin))
+    act(() => supabase.channels[0].status('CHANNEL_ERROR'))
+    act(() => vi.advanceTimersByTime(2000))
+    act(() => supabase.channels[1].status('SUBSCRIBED'))
+    expect(onRejoin).toHaveBeenCalledTimes(1)
+})

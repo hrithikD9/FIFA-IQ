@@ -20,16 +20,16 @@ const goTo = (el, block) => {
     el.focus({ preventScroll: true })
 }
 
-const Section = ({ match, user }) => {
+const Section = ({ match, user, supabase }) => {
     const id = useId()
     const heading = useRef(null)
     const topHeading = useRef(null)
     const composer = useRef(null)
-    const firstNew = useRef(null) // "Show more" pressed: where the added comments start
+    const lastOld = useRef(null) // "Show more" pressed: the id of the comment above the ones it adds
     const [focus, setFocus] = useState(null) // { id } or { top }: move focus to this comment or the strip, or to the heading if it's gone
     const [message, setMessage] = useState('') // for screen readers
     const { top, comments, total, loading, error, sort, setSort, hasMore, capped, showMore, reload, post, edit, toggleLike, reported, report, remove } =
-        useMatchComments(match.id)
+        useMatchComments(match.id, supabase, user.id)
     const name = commenterName(user)
     const itemId = (commentId) => `${id}-comment-${commentId}`
 
@@ -39,10 +39,11 @@ const Section = ({ match, user }) => {
 
     // Otherwise focus would be lost when the last page loads and the button goes away.
     useEffect(() => {
-        const at = firstNew.current
-        if (at == null || !comments || comments.length <= at) return
-        firstNew.current = null
-        document.getElementById(`${id}-comment-${comments[at].id}`)?.focus()
+        if (lastOld.current == null || !comments) return
+        const at = comments.findIndex((c) => c.id === lastOld.current)
+        if (at === comments.length - 1) return // not loaded yet
+        lastOld.current = null
+        if (at >= 0) document.getElementById(`${id}-comment-${comments[at + 1].id}`)?.focus()
     }, [comments, id])
 
     const add = async (text) => {
@@ -115,7 +116,7 @@ const Section = ({ match, user }) => {
                     options={SORTS}
                     value={sort}
                     onChange={(value) => {
-                        firstNew.current = null
+                        lastOld.current = null
                         if (value !== sort) setSort(value)
                     }}
                     label="Sort comments"
@@ -191,7 +192,7 @@ const Section = ({ match, user }) => {
                             className="self-center"
                             disabled={loading}
                             onClick={() => {
-                                firstNew.current = comments.length
+                                lastOld.current = comments.at(-1).id
                                 showMore()
                             }}
                         >
@@ -207,8 +208,8 @@ const Section = ({ match, user }) => {
 
 /** "All fan comments" on the scorecard, and "Top fan comments" in its TopCommentsSlot. The page is for signed-in users, and so is this. */
 const CommentsSection = ({ match }) => {
-    const user = useContext(AuthContextObject)?.user
-    return user ? <Section match={match} user={user} /> : null
+    const auth = useContext(AuthContextObject)
+    return auth?.user ? <Section match={match} user={auth.user} supabase={auth.supabase} /> : null
 }
 
 export default CommentsSection
