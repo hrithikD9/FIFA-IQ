@@ -12,3 +12,13 @@ export const postComment = (matchId, body) =>
 export const editComment = (id, body) => authenticatedFetch(`/comments/${id}`, { method: 'PATCH', body: JSON.stringify({ body }) })
 
 export const deleteComment = (id) => authenticatedFetch(`/comments/${id}`, { method: 'DELETE' })
+
+/** Like or unlike someone else's comment. Both return { id, like_count, liked_by_me }. */
+export const likeComment = (id) => authenticatedFetch(`/comments/${id}/like`, { method: 'PUT' })
+
+export const unlikeComment = (id) => authenticatedFetch(`/comments/${id}/like`, { method: 'DELETE' })
+
+export const reportComment = (id) => authenticatedFetch(`/comments/${id}/report`, { method: 'POST' })
+
+/** Admins only: delete anyone's comment. */
+export const removeComment = (id) => authenticatedFetch(`/admin/comments/${id}`, { method: 'DELETE' })

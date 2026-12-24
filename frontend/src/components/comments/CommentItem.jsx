@@ -1,38 +1,22 @@
 import React, { useRef, useState } from 'react'
 import { useNow } from '../../hooks/useNow'
-import { commentError, fanTag, textLang } from '../../utils/comments'
+import { fanTag, textLang } from '../../utils/comments'
 import { timeAgo } from '../../utils/football'
 import { localDateTime } from '../../utils/time'
-import { Button, Pill, PlayerAvatar } from '../football/ui'
+import { Pill, PlayerAvatar } from '../football/ui'
+import CommentActions from './CommentActions'
 import CommentForm from './CommentForm'
 
-// Smaller than the page's buttons; `!` because these replace the shared button's own sizes.
-const SMALL = 'min-h-8! rounded-lg! px-3! text-xs!'
-
-/** One comment. On your own: Edit (in place) and Delete (asks first). Focusable, so focus can move to it. */
-const CommentItem = ({ comment, match, id, onEdit, onDelete }) => {
+/** One comment, with its buttons (`actions`); your own can be edited in place. Focusable, so focus can move to it. */
+const CommentItem = ({ comment, match, id, actions, onEdit, onDelete }) => {
     const now = useNow()
     const editButton = useRef(null)
     const [editing, setEditing] = useState(false)
-    const [deleting, setDeleting] = useState(false)
-    const [failure, setFailure] = useState('')
     const tag = fanTag(match, comment.fan_team_id)
 
     const closeEditor = () => {
         setEditing(false)
         setTimeout(() => editButton.current?.focus()) // once the button is back
-    }
-
-    const remove = async () => {
-        if (!window.confirm('Delete this comment? This can’t be undone.')) return
-        setDeleting(true)
-        setFailure('')
-        try {
-            await onDelete()
-        } catch (error) {
-            setFailure(commentError(error))
-            setDeleting(false)
-        }
     }
 
     return (
@@ -66,20 +50,8 @@ const CommentItem = ({ comment, match, id, onEdit, onDelete }) => {
                         {comment.body}
                     </p>
                 )}
-                {failure && (
-                    <p role="alert" className="text-[13px] text-fi-loss">
-                        {failure}
-                    </p>
-                )}
-                {comment.is_mine && !editing && (
-                    <div className="flex flex-wrap gap-2">
-                        <Button ref={editButton} onClick={() => setEditing(true)} disabled={deleting} aria-label="Edit your comment" className={SMALL}>
-                            Edit
-                        </Button>
-                        <Button onClick={remove} disabled={deleting} aria-label="Delete your comment" className={SMALL}>
-                            {deleting ? 'Deleting…' : 'Delete'}
-                        </Button>
-                    </div>
+                {!editing && (
+                    <CommentActions {...actions} comment={comment} editButton={editButton} onEdit={() => setEditing(true)} onDelete={onDelete} />
                 )}
             </div>
         </li>

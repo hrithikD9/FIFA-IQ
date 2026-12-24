@@ -22,6 +22,16 @@ export const fanTag = (match, teamId) => {
 /** "bn" for text with Bangla letters, so it gets the Bangla font and the right voice in screen readers. */
 export const textLang = (text) => (/[\u0980-\u09FF]/.test(text) ? 'bn' : undefined)
 
+/**
+ * The two most liked of these comments, the newer first when level (as the server ranks them).
+ * A like still on its way to the server (`likes_before`) doesn't move a comment yet.
+ */
+export const topComments = (comments) => {
+    const likes = (c) => c.likes_before ?? c.like_count
+    const unique = [...new Map(comments.map((c) => [c.id, c])).values()]
+    return unique.sort((a, b) => likes(b) - likes(a) || b.id - a.id).slice(0, 2)
+}
+
 /** What to show when a request failed: the server's own message when there is one. */
 export const commentError = (error) => {
     if (error?.status == null) return 'We couldn’t reach the server. Check your connection and try again.'

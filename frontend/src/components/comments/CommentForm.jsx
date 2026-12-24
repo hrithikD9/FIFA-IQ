@@ -1,14 +1,16 @@
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
 import { COMMENT_MAX, commentError, commentLength, textLang } from '../../utils/comments'
 import { Button } from '../football/ui'
 
 /**
  * The text box for a new comment, or for changing one (with `initial` and `onCancel`).
  * `onSubmit(text)` saves it; if that fails, the reason shows below and the text stays.
+ * `ref` is the text box.
  */
-const CommentForm = ({ label, placeholder, note, initial = '', submitLabel, busyLabel, onSubmit, onCancel }) => {
+const CommentForm = ({ label, placeholder, note, initial = '', submitLabel, busyLabel, onSubmit, onCancel, ref }) => {
     const id = useId()
     const field = useRef(null)
+    useImperativeHandle(ref, () => field.current)
     const [text, setText] = useState(initial)
     const [busy, setBusy] = useState(false)
     const [failure, setFailure] = useState('')
