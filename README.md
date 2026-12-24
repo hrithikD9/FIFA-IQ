@@ -60,9 +60,9 @@ Counted from the code on 24 December 2026:
 |---|---|
 | Backend tests | 902, in 40 files |
 | Frontend tests | 651, in 86 files |
-| Database test scripts | 12 |
+| Database test scripts | 13 |
 | API endpoints | 75 (72 under `/api/v1`) |
-| SQL migration files | 17 |
+| SQL migration files | 18 |
 | Database tables | 25 |
 | Frontend pages | 23 |
 
@@ -107,6 +107,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 15. `backend/supabase_legends.sql`: the Legends page (`legends`, `legend_clubs`, `legend_national_teams`, `legend_awards`, `legend_media`, `legend_sources`): everyone can read, only the service role writes. Then fill them from the committed files with `cd backend && venv/bin/python -m scripts.legends_seed` (or `--sql legends.sql` to get SQL for psql). To refresh the data itself, run `venv/bin/python -m scripts.legends_import` first (offline job, about 20 minutes; it skips players whose Wikidata item and Wikipedia article haven't changed).
 16. `backend/supabase_match_comments.sql`: match comments, likes and reports (`match_comments`, `comment_likes`, `comment_reports`): signed-in users can read comments, only the backend writes; also turns on Realtime for new comments and like counts
 17. `backend/supabase_comment_moderation.sql`: hides a comment with 3 or more reports from everyone except its author until an admin decides (`match_comments.hidden_at`, a trigger and an access policy). **Run it before deploying a backend that uses it**: without it, comments don't load
+18. `backend/supabase_comment_replies.sql`: replies to match comments, one level deep (`match_comments.parent_id`, `reply_to_id` and `reply_count`, and two triggers); no new access policies. Deleting a comment deletes its replies. **Run it before deploying a backend that uses it**
 
 ### 3. Backend
 
@@ -246,7 +247,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access) and the match comments tables (access, likes, reports, hiding, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access) and the match comments tables (access, likes, reports, hiding, replies, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
@@ -271,7 +272,7 @@ The script starts the dev server with fake Supabase and API addresses, signs in 
 `DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
 
 1. Create a second free Supabase project for the demo.
-2. In its SQL editor, run the sixteen migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+2. In its SQL editor, run the eighteen migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
 3. Add to `backend/.env` (or export):
 
    ```env
