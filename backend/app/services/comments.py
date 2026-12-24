@@ -3,6 +3,9 @@
 The database hides a comment (`hidden_at`) at its third report, until its reports are cleared
 (supabase_comment_moderation.sql). Then only its author and moderators see it.
 
+A reply is a comment with a `parent_id` (supabase_comment_replies.sql), one level deep. The
+database keeps `reply_count` and deletes a comment's replies with it.
+
 The author's name, photo and fan tag are stored with each comment, because a Realtime
 event carries only that row. Column names are the same here and in Realtime events.
 
@@ -24,8 +27,9 @@ from app.services.word_filter import is_blocked
 MAX_BODY = 500
 TOP = 2
 MAX_REPORTED = 100
+MAX_REPLIES = 200
 Sort = Literal["newest", "liked"]
-_FIELDS = ("id", "body", "author_name", "author_avatar", "fan_team_id", "like_count", "created_at", "edited_at")
+_FIELDS = ("id", "parent_id", "body", "author_name", "author_avatar", "fan_team_id", "like_count", "reply_count", "created_at", "edited_at")
 
 
 class CommentError(ValueError):
@@ -83,42 +87,91 @@ def view(row: dict[str, Any], user_id: str, liked: bool = False) -> dict[str, An
     return {**{k: row.get(k) for k in _FIELDS}, "is_mine": row["user_id"] == user_id, "liked_by_me": liked}
 
 
+def link(row: dict[str, Any]) -> str:
+    """Where the app shows a comment or reply."""
+    anchor = f"comment-{row['parent_id']}-reply-{row['id']}" if row["parent_id"] else f"comment-{row['id']}"
+    return f"/results/{row['external_match_id']}#{anchor}"
+
+
+def _visible(query: Any, user_id: str, moderator: bool) -> Any:
+    """Leaves out hidden comments, except the user's own. Moderators get all of them."""
+    return query if moderator else query.or_(f"hidden_at.is.null,user_id.eq.{user_id}")
+
+
+def _shown(rows: list[dict[str, Any]], user_id: str, moderator: bool) -> dict[int, dict[str, Any]]:
+    """The rows as this user sees them, by id. Moderators also get `hidden_reports`: the number of
+    reports on a hidden comment, else None. Others don't: an author isn't told their comment is hidden."""
+    by_id = {r["id"]: r for r in rows}
+    ids = list(by_id)
+    if not ids:
+        return {}
+    likes = supabase.table("comment_likes").select("comment_id").eq("user_id", user_id).in_("comment_id", ids).execute().data
+    liked = {r["comment_id"] for r in likes}
+    views = {i: view(r, user_id, i in liked) for i, r in by_id.items()}
+    if any(r.get("parent_id") is None for r in rows):
+        # `reply_count` leaves out hidden replies: add those this user can see.
+        query = supabase.table("match_comments").select("parent_id").in_("parent_id", ids).not_.is_("hidden_at", "null")
+        for r in (query if moderator else query.eq("user_id", user_id)).execute().data:
+            views[r["parent_id"]]["reply_count"] += 1
+    if moderator:
+        hidden = [i for i, r in by_id.items() if r["hidden_at"]]
+        found = supabase.table("comment_reports").select("comment_id").in_("comment_id", hidden).execute().data if hidden else []
+        counts = Counter(r["comment_id"] for r in found)
+        for i, v in views.items():
+            v["hidden_reports"] = counts[i] if i in hidden else None
+    return views
+
+
 def listing(match_id: int, user_id: str, sort: Sort, limit: int, moderator: bool = False) -> dict[str, Any]:
     """The match's top comments, the first `limit` in the chosen order, and how many there are.
-    Hidden comments are left out, except the user's own. Moderators get all of them, with
-    `hidden_reports`: the number of reports on a hidden comment, else None."""
+    Without replies: those come from replies(). `can_moderate`: whether this user may remove them."""
 
     def fetch(by_likes: bool, n: int) -> Any:
-        query = supabase.table("match_comments").select("*", count="exact").eq("external_match_id", match_id)
-        if not moderator:
-            query = query.or_(f"hidden_at.is.null,user_id.eq.{user_id}")
+        query = supabase.table("match_comments").select("*", count="exact").eq("external_match_id", match_id).is_("parent_id", "null")
+        query = _visible(query, user_id, moderator)
         if by_likes:
             query = query.order("like_count", desc=True)
         return query.order("id", desc=True).limit(n).execute()
 
     page = fetch(sort == "liked", limit)
     top = page.data[:TOP] if sort == "liked" else fetch(True, TOP).data
-    ids = list({r["id"] for r in (*top, *page.data)})
-    likes = supabase.table("comment_likes").select("comment_id").eq("user_id", user_id).in_("comment_id", ids).execute().data if ids else []
-    liked = {r["comment_id"] for r in likes}
-    marks: dict[int, dict[str, Any]] = {}  # not for others: an author isn't told their comment is hidden
-    if moderator:
-        hidden = [r["id"] for r in (*top, *page.data) if r["hidden_at"]]
-        found = supabase.table("comment_reports").select("comment_id").in_("comment_id", hidden).execute().data if hidden else []
-        counts = Counter(r["comment_id"] for r in found)
-        marks = {i: {"hidden_reports": counts[i] if i in hidden else None} for i in ids}
-
-    def shown(row: dict[str, Any]) -> dict[str, Any]:
-        return {**view(row, user_id, row["id"] in liked), **marks.get(row["id"], {})}
-
+    shown = _shown([*top, *page.data], user_id, moderator)
     return {
-        "top": [shown(r) for r in top],
-        "comments": [shown(r) for r in page.data],
+        "top": [shown[r["id"]] for r in top],
+        "comments": [shown[r["id"]] for r in page.data],
         "total": page.count or 0,
+        "can_moderate": moderator,
     }
 
 
-def create(user: dict[str, Any], match: dict[str, Any], body: str) -> dict[str, Any]:
+def _find(comment_id: int, user_id: str, moderator: bool) -> dict[str, Any]:
+    """A comment this user can see: a reply only if its parent can be seen too. Raises NoSuchComment."""
+    rows = _visible(supabase.table("match_comments").select("*").eq("id", comment_id), user_id, moderator).limit(1).execute().data
+    if not rows:
+        raise NoSuchComment()
+    if rows[0]["parent_id"]:
+        _find(rows[0]["parent_id"], user_id, moderator)
+    return rows[0]
+
+
+def replies(comment_id: int, user_id: str, moderator: bool = False) -> dict[str, Any]:
+    """The latest MAX_REPLIES replies to a comment, oldest first, and how many there are."""
+    _find(comment_id, user_id, moderator)
+    query = supabase.table("match_comments").select("*", count="exact").eq("parent_id", comment_id)
+    page = _visible(query, user_id, moderator).order("id", desc=True).limit(MAX_REPLIES).execute()
+    shown = _shown(page.data, user_id, moderator)
+    return {"replies": [shown[r["id"]] for r in reversed(page.data)], "total": page.count or 0}
+
+
+def create(user: dict[str, Any], match: dict[str, Any], body: str, reply_to: int | None = None) -> dict[str, Any]:
+    """`reply_to`: the comment or reply being answered. Raises NoSuchComment if the user can't see it on this match."""
+    thread = {}
+    if reply_to is not None:
+        answered = _find(reply_to, user["id"], profiles.can_moderate(user))
+        if answered["external_match_id"] != match["id"]:
+            raise NoSuchComment()
+        # One level: an answer to a reply goes under the same top-level comment.
+        thread = {"parent_id": answered["parent_id"], "reply_to_id": reply_to} if answered["parent_id"] else {"parent_id": reply_to}
     name = profiles.metadata_name(user.get("user_metadata") or {})
     row = {
         "external_match_id": match["id"],
@@ -126,8 +179,14 @@ def create(user: dict[str, Any], match: dict[str, Any], body: str) -> dict[str, 
         "body": body,
         "fan_team_id": _fan_team(user, match),
         **_author(user["id"], name, profiles.avatar_url(user)),
+        **thread,
     }
-    return view(supabase.table("match_comments").insert(row).execute().data[0], user["id"])
+    try:
+        return view(supabase.table("match_comments").insert(row).execute().data[0], user["id"])
+    except Exception as exc:
+        if thread and getattr(exc, "code", None) == "23503":  # foreign key: the comment was deleted meanwhile
+            raise NoSuchComment() from exc
+        raise
 
 
 def edit(user_id: str, comment_id: int, body: str) -> dict[str, Any] | None:
@@ -201,7 +260,7 @@ def reported() -> list[dict[str, Any]]:
 
 
 def remove(comment_id: int) -> bool:
-    """Delete anyone's comment, with its likes and reports. False if there is no such comment."""
+    """Delete anyone's comment, with its replies, likes and reports. False if there is no such comment."""
     return bool(supabase.table("match_comments").delete().eq("id", comment_id).execute().data)
 
 

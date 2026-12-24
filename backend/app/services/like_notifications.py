@@ -28,7 +28,7 @@ _TRIES = 5  # when likes arrive at the same moment
 
 def _start(comment_id: int, liker_id: str) -> dict[str, Any] | None:
     """The comment, if its author should hear about this like."""
-    rows = supabase.table("match_comments").select("id, user_id, external_match_id").eq("id", comment_id).limit(1).execute().data
+    rows = supabase.table("match_comments").select("id, parent_id, user_id, external_match_id").eq("id", comment_id).limit(1).execute().data
     if not rows:
         return None  # deleted meanwhile
     author = rows[0]["user_id"]
@@ -64,7 +64,7 @@ def _deliver(comment: dict[str, Any], name: str, teams: str) -> None:
                 "user_id": author,
                 "kind": KIND,
                 "title": _title(name, 0, teams),
-                "link": f"/results/{comment['external_match_id']}#comment-{comment['id']}",
+                "link": comments.link(comment),
                 "data": {"likers": 1},
                 "dedupe_key": f"{key}{last['id'] if last else 0}",  # the same for likes at the same moment
             }

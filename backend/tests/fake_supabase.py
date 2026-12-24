@@ -118,8 +118,11 @@ class FakeQuery:
             row.setdefault("show_on_leaderboard", True)
         if self.name == "notifications":
             row.setdefault("read_at", None)
-        if self.name == "match_comments":  # column defaults in supabase_match_comments.sql
+        if self.name == "match_comments":  # column defaults in supabase_match_comments.sql and the two after it
             row.setdefault("like_count", 0)
+            row.setdefault("parent_id", None)
+            row.setdefault("reply_to_id", None)
+            row.setdefault("reply_count", 0)
             row.setdefault("edited_at", None)
             row.setdefault("hidden_at", None)
         if self.name == "matches":  # column defaults in supabase_schema.sql
