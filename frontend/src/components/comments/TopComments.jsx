@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef } from 'react'
 import { fanTag, rememberStripHeight, textLang } from '../../utils/comments'
 import { Button, Card, Eyebrow, Inset, Pill, PlayerAvatar } from '../football/ui'
 import CommentActions from './CommentActions'
+import HiddenPill from './HiddenPill'
 
 /** "Top fan comments": the two most liked, under the score card. `actions(comment)` are the CommentActions props. */
 const TopComments = ({ comments, total, match, actions, heading, onWrite, onSeeAll }) => {
@@ -50,6 +51,7 @@ const TopComments = ({ comments, total, match, actions, heading, onWrite, onSeeA
                                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                         <span className="min-w-0 text-sm font-semibold break-words text-fi-strong">{c.author_name}</span>
                                         <Pill tone={tag.tone}>{tag.label}</Pill>
+                                        {c.hidden_reports != null && <HiddenPill reports={c.hidden_reports} />}
                                     </div>
                                     {/* At most 4 lines, so a long comment can't push the page down; the full list has all of it. */}
                                     <p

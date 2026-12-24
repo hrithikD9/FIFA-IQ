@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminDashboard from './AdminDashboard'
@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
     fetchAdminLeague: vi.fn(),
     fetchModelCheck: vi.fn(),
     fetchModelSummary: vi.fn(),
+    fetchReportedComments: vi.fn(),
 }))
 vi.mock('../services/dashboardApi', () => ({
     fetchAdminOverview: api.fetchAdminOverview,
@@ -21,6 +22,7 @@ vi.mock('../services/dashboardApi', () => ({
     fetchAdminJobs: api.fetchAdminJobs,
     fetchAdminLeague: api.fetchAdminLeague,
 }))
+vi.mock('../services/commentsApi', () => ({ fetchReportedComments: api.fetchReportedComments }))
 vi.mock('../services/predictionApi', () => ({ fetchModelCheck: api.fetchModelCheck }))
 vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary }))
 
@@ -91,6 +93,7 @@ beforeEach(() => {
     api.fetchAdminJobs.mockResolvedValue(JOBS)
     api.fetchAdminLeague.mockResolvedValue(LEAGUE)
     api.fetchModelCheck.mockResolvedValue(MODEL_CHECK)
+    api.fetchReportedComments.mockResolvedValue({ comments: [] })
     api.fetchModelSummary.mockResolvedValue({ data_up_to: '2026-12-02', evaluation: { dataset_matches: 49215 } })
 })
 
@@ -178,6 +181,19 @@ describe('Admin dashboard', () => {
         expect(await within(panel('Fan vs AI League')).findByText('No league picks this season yet')).toBeTruthy()
         expect(await within(panel('Latest predictions')).findByText('No predictions saved yet')).toBeTruthy()
         expect(await within(panel('API monitoring')).findByText('No provider requests in the last 24 hours')).toBeTruthy()
+    })
+
+    it('has the reported comments, and "Refresh" loads them again', async () => {
+        renderPage()
+        const reported = panel('Reported comments')
+        expect(await within(reported).findByText('No reported comments.')).toBeTruthy()
+        api.fetchReportedComments.mockResolvedValue({
+            comments: [{ id: 5, external_match_id: 7, match: null, body: 'New', author_name: 'Ana', reports: 1, hidden: false }],
+        })
+        const refresh = screen.getByRole('button', { name: 'Refresh' })
+        await waitFor(() => expect(refresh.disabled).toBe(false))
+        fireEvent.click(refresh)
+        expect(await within(reported).findByText('New')).toBeTruthy()
     })
 
     it('gives the chart a text alternative', async () => {

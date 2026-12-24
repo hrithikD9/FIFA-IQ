@@ -37,6 +37,22 @@ class FakeQuery:
         self.filters.append(lambda r: r.get(col) is None)
         return self
 
+    @property
+    def not_(self) -> SimpleNamespace:
+        def is_(col: str, val: str) -> "FakeQuery":
+            assert val == "null"
+            self.filters.append(lambda r: r.get(col) is not None)
+            return self
+
+        return SimpleNamespace(is_=is_)
+
+    def or_(self, filters: str) -> "FakeQuery":
+        """Only "<column>.is.null" and "<column>.eq.<text>"."""
+        parts = [f.split(".", 2) for f in filters.split(",")]
+        assert all(op == "eq" or (op, val) == ("is", "null") for _, op, val in parts)
+        self.filters.append(lambda r: any(r.get(col) is None if op == "is" else str(r.get(col)) == val for col, op, val in parts))
+        return self
+
     def ilike(self, col: str, val: str) -> "FakeQuery":
         self.filters.append(lambda r: str(r.get(col) or "").lower() == val.lower())
         return self
@@ -105,6 +121,7 @@ class FakeQuery:
         if self.name == "match_comments":  # column defaults in supabase_match_comments.sql
             row.setdefault("like_count", 0)
             row.setdefault("edited_at", None)
+            row.setdefault("hidden_at", None)
         if self.name == "matches":  # column defaults in supabase_schema.sql
             row.setdefault("match_date", row["created_at"])
             row.setdefault("status", "scheduled")

@@ -1,18 +1,21 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 
 from app.core.security import get_current_user
 from app.database import supabase
 from app.models.team import Team
-from app.services import comments, jobs, league
+from app.services import comments, jobs, league, profiles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
+from app.services.notifier import _name as team_name
 from app.services.notifier import notifier_enabled
 from app.services.providers import ProviderError
 from app.services.warmup import warmup_enabled
@@ -409,25 +412,47 @@ def get_league_stats(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict
 # ---------------------------------------------------------------------------
 # Match comments: moderation
 # ---------------------------------------------------------------------------
+def verify_moderator(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """Only people who may handle comments and reports: see profiles.can_moderate."""
+    if not profiles.can_moderate(current_user):
+        logger.warning(f"Moderation access denied for user_id: {current_user.get('id')}")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required.")
+    return current_user
+
+
 def _comments_unavailable(exc: Exception) -> HTTPException:
     logger.error(f"Admin Router Error (comments): {exc}", exc_info=True)
     return HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="Comments are unavailable. Run backend/supabase_match_comments.sql in Supabase.",
+        detail="Comments are unavailable. Run backend/supabase_match_comments.sql and backend/supabase_comment_moderation.sql in Supabase.",
     )
 
 
 @router.get("/comments/reported", status_code=status.HTTP_200_OK)
-def get_reported_comments(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
-    """Up to 100 reported comments, the most reported first."""
+async def get_reported_comments(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
+    """Up to 100 reported comments: hidden ones first, then the latest reported. `match` has the
+    two team names, or is null when football data can't give them."""
     try:
-        return {"comments": comments.reported()}
+        rows = await run_in_threadpool(comments.reported)
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
+    svc = get_football_service()
+
+    async def teams(match_id: int) -> dict[str, Any] | None:
+        try:
+            match = await svc.match(match_id)
+        except ProviderError:
+            return None
+        home, away = (team_name(match.get(side)) for side in ("home_team", "away_team"))
+        return {"home": home, "away": away} if home and away else None
+
+    match_ids = list({r["external_match_id"] for r in rows})
+    names = dict(zip(match_ids, await asyncio.gather(*map(teams, match_ids))))
+    return {"comments": [{**r, "match": names[r["external_match_id"]]} for r in rows]}
 
 
 @router.delete("/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
-def remove_comment(comment_id: int = Path(..., ge=1), admin: dict[str, Any] = Depends(verify_admin_user)) -> None:
+def remove_comment(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
     """Remove anyone's comment, with its likes and reports."""
     try:
         removed = comments.remove(comment_id)
@@ -435,12 +460,12 @@ def remove_comment(comment_id: int = Path(..., ge=1), admin: dict[str, Any] = De
         raise _comments_unavailable(exc) from exc
     if not removed:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That comment is no longer there.")
-    logger.info("Admin %s removed comment %s", admin.get("id"), comment_id)
+    logger.info("Moderator %s removed comment %s", moderator.get("id"), comment_id)
 
 
 @router.delete("/comments/{comment_id}/reports", status_code=status.HTTP_204_NO_CONTENT)
-def clear_comment_reports(comment_id: int = Path(..., ge=1), admin: dict[str, Any] = Depends(verify_admin_user)) -> None:
-    """Keep a reported comment: clears its reports. It can be reported again."""
+def clear_comment_reports(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
+    """Keep a reported comment: clears its reports, which also shows it again if it was hidden. It can be reported again."""
     try:
         comments.clear_reports(comment_id)
     except Exception as exc:

@@ -133,12 +133,13 @@ end;
 $$;
 reset role;
 
--- Only one policy on the three tables: signed-in users read comments.
+-- Two policies on the three tables: signed-in users read comments, but not hidden ones
+-- (supabase_comment_moderation.sql; tested in test_comment_moderation.sql).
 do $$
 begin
-    if (select array_agg(tablename || ' ' || cmd || ' ' || array_to_string(roles, ',')) from pg_policies
+    if (select array_agg(tablename || ' ' || permissive || ' ' || cmd || ' ' || array_to_string(roles, ',') order by permissive) from pg_policies
         where schemaname = 'public' and tablename in ('match_comments', 'comment_likes', 'comment_reports'))
-       is distinct from array['match_comments SELECT authenticated'] then
+       is distinct from array['match_comments PERMISSIVE SELECT authenticated', 'match_comments RESTRICTIVE SELECT authenticated'] then
         raise exception 'TEST FAILED: unexpected policies on the comment tables' using errcode = 'TF001';
     end if;
     if (select count(*) from pg_class where relrowsecurity and oid in

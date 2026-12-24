@@ -46,17 +46,23 @@ The bell on an upcoming match ("Notify me") gives alerts 1 hour and 15 minutes b
 
 Toasts play a short chime: a soft one for notifications, reminders and kick-offs, a brighter one for goals and full time. Browsers allow sound only after the first click or tap on the page. There is at most one chime every 2 seconds. The "Notification sound" switch is on by default and saved per user in that browser.
 
+### Match comments
+
+Signed-in users comment on a match's scorecard, like other people's comments and report them. New comments and like counts appear live. A comment's author gets a notification about likes ("Likes on my comments" in the settings turns it off).
+
+A comment with **3 or more reports is hidden** from everyone except its author until an admin decides. Admins see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py` (now: admins).
+
 ## In numbers
 
 Counted from the code on 24 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 895, in 40 files |
-| Frontend tests | 639, in 85 files |
-| Database test scripts | 11 |
+| Backend tests | 902, in 40 files |
+| Frontend tests | 651, in 86 files |
+| Database test scripts | 12 |
 | API endpoints | 75 (72 under `/api/v1`) |
-| SQL migration files | 16 |
+| SQL migration files | 17 |
 | Database tables | 25 |
 | Frontend pages | 23 |
 
@@ -100,6 +106,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 14. `backend/supabase_club_ai.sql`: "Ask about the club": verified Wikipedia page per club (`club_wiki_pages`) and the answer cache (`club_ai_answers`), both backend only
 15. `backend/supabase_legends.sql`: the Legends page (`legends`, `legend_clubs`, `legend_national_teams`, `legend_awards`, `legend_media`, `legend_sources`): everyone can read, only the service role writes. Then fill them from the committed files with `cd backend && venv/bin/python -m scripts.legends_seed` (or `--sql legends.sql` to get SQL for psql). To refresh the data itself, run `venv/bin/python -m scripts.legends_import` first (offline job, about 20 minutes; it skips players whose Wikidata item and Wikipedia article haven't changed).
 16. `backend/supabase_match_comments.sql`: match comments, likes and reports (`match_comments`, `comment_likes`, `comment_reports`): signed-in users can read comments, only the backend writes; also turns on Realtime for new comments and like counts
+17. `backend/supabase_comment_moderation.sql`: hides a comment with 3 or more reports from everyone except its author until an admin decides (`match_comments.hidden_at`, a trigger and an access policy). **Run it before deploying a backend that uses it**: without it, comments don't load
 
 ### 3. Backend
 
@@ -239,7 +246,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access) and the match comments tables (access, likes, reports, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access) and the match comments tables (access, likes, reports, hiding, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
