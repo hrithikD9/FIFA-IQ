@@ -23,14 +23,13 @@ export const fanTag = (match, teamId) => {
 export const textLang = (text) => (/[\u0980-\u09FF]/.test(text) ? 'bn' : undefined)
 
 /**
- * The two most liked of these comments, the newer first when level (as the server ranks them).
+ * Sorts the most liked first, the newer first when level (as the server ranks them).
  * A like still on its way to the server (`likes_before`) doesn't move a comment yet.
  */
-export const topComments = (comments) => {
-    const likes = (c) => c.likes_before ?? c.like_count
-    const unique = [...new Map(comments.map((c) => [c.id, c])).values()]
-    return unique.sort((a, b) => likes(b) - likes(a) || b.id - a.id).slice(0, 2)
-}
+export const byLikes = (a, b) => (b.likes_before ?? b.like_count) - (a.likes_before ?? a.like_count) || b.id - a.id
+
+/** The two most liked of these comments. */
+export const topComments = (comments) => [...new Map(comments.map((c) => [c.id, c])).values()].sort(byLikes).slice(0, 2)
 
 // The strip's height on matches that had comments when last opened in this browser, so its space
 // can be held while they load. For other matches nothing is held: most have no comments.

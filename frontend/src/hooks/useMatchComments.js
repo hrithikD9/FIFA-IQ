@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { deleteComment, editComment, fetchComments, likeComment, postComment, removeComment, reportComment, unlikeComment } from '../services/commentsApi'
 import { topComments } from '../utils/comments'
+import { applyChange, isKnown, needsReload } from '../utils/liveComments'
+import { useRealtimeChannel } from './useRealtimeChannel'
 
 const PAGE = 20
 const MAX = 200 // the most the server returns at once
@@ -9,34 +11,75 @@ const MAX = 200 // the most the server returns at once
  * A match's comments: the list in the chosen order, the two most liked (`top`), and the user's
  * own changes to them. `comments` is null until the first load. While a new order or more
  * comments load, the current ones stay. The changes throw when the server refuses.
+ *
+ * Other people's changes arrive through Realtime while the page is open. After a gap in the
+ * connection, or in a tab that is visible again, the list is loaded again: `quiet`ly, so
+ * without dimming it, and a failure isn't shown.
  */
-export function useMatchComments(matchId) {
+export function useMatchComments(matchId, supabase, userId) {
     const [query, setQuery] = useState({ sort: 'newest', limit: PAGE })
     const [data, setData] = useState(null)
     const [done, setDone] = useState({ query: null, error: null }) // the last finished load
     const [reported, setReported] = useState(() => new Set()) // ids; the server doesn't say which were reported before
     const changes = useRef(0) // the user's own changes so far
     const liking = useRef(new Set()) // ids with a like or unlike on its way
+    const arrived = useRef(null) // Realtime changes since the current load began; null when none is running
 
     useEffect(() => {
         const controller = new AbortController()
         const before = changes.current
-        fetchComments(matchId, query, controller.signal).then(
+        arrived.current = []
+        fetchComments(matchId, { sort: query.sort, limit: query.limit }, controller.signal).then(
             (body) => {
                 if (controller.signal.aborted) return
                 // Changed while loading: this answer may lack it, so ask again.
                 if (changes.current !== before) return setQuery((q) => ({ ...q }))
-                setData({ top: body.top, comments: body.comments, total: body.total })
+                // The answer may be older than what arrived meanwhile.
+                const loaded = { sort: query.sort, top: body.top, comments: body.comments, total: body.total }
+                setData(arrived.current.reduce((d, payload) => applyChange(d, payload, userId), loaded))
+                arrived.current = null
                 setDone({ query, error: null })
             },
             (error) => {
-                if (!controller.signal.aborted) setDone({ query, error })
+                if (controller.signal.aborted) return
+                arrived.current = null
+                setDone((last) => ({ query, error: query.quiet ? last.error : error }))
             },
         )
         return () => controller.abort()
-    }, [matchId, query])
+    }, [matchId, query, userId])
 
-    const reload = () => setQuery((q) => ({ ...q }))
+    const loading = done.query !== query && !query.quiet
+    const shown = data?.comments.length ?? 0
+
+    const reload = () => setQuery((q) => ({ ...q, quiet: false }))
+    const refresh = () => setQuery((q) => ({ ...q, limit: Math.min(MAX, Math.max(q.limit, shown)), quiet: Boolean(data) && !loading }))
+
+    useRealtimeChannel(
+        supabase,
+        userId ? `comments:${matchId}` : null,
+        [
+            { event: 'INSERT', table: 'match_comments', filter: `external_match_id=eq.${matchId}` },
+            { event: 'UPDATE', table: 'match_comments', filter: `external_match_id=eq.${matchId}` },
+            { event: 'DELETE', table: 'match_comments' }, // can't be filtered: it carries only the id
+        ],
+        (payload) => {
+            arrived.current?.push(payload)
+            setData((d) => d && applyChange(d, payload, userId))
+            if (data && !arrived.current && needsReload(data, payload)) refresh()
+        },
+        refresh,
+    )
+
+    const onVisible = useRef(null)
+    useEffect(() => {
+        onVisible.current = refresh
+    })
+    useEffect(() => {
+        const listener = () => document.visibilityState === 'visible' && onVisible.current()
+        document.addEventListener('visibilitychange', listener)
+        return () => document.removeEventListener('visibilitychange', listener)
+    }, [])
 
     const change = (update) => {
         changes.current += 1
@@ -44,7 +87,7 @@ export function useMatchComments(matchId) {
     }
 
     const patch = (id, fields) => {
-        const apply = (list) => list.map((c) => (c.id === id ? { ...c, ...fields } : c))
+        const apply = (list) => list.map((c) => (c.id === id ? { ...c, ...(typeof fields === 'function' ? fields(c) : fields) } : c))
         change((d) => ({ top: apply(d.top), comments: apply(d.comments) }))
     }
 
@@ -52,7 +95,8 @@ export function useMatchComments(matchId) {
 
     const post = async (body) => {
         const saved = await postComment(matchId, body)
-        change((d) => ({ comments: [saved, ...d.comments], total: d.total + 1 }))
+        // Realtime may have brought it already.
+        change((d) => ({ comments: [saved, ...d.comments.filter((c) => c.id !== saved.id)], total: d.total + (isKnown(d, saved.id) ? 0 : 1) }))
         if (!data) reload()
         return saved
     }
@@ -71,7 +115,7 @@ export function useMatchComments(matchId) {
             const saved = await (like ? likeComment(id) : unlikeComment(id))
             patch(id, { ...saved, likes_before: undefined })
         } catch (error) {
-            patch(id, { liked_by_me, like_count, likes_before: undefined })
+            patch(id, (c) => ({ liked_by_me, like_count: c.likes_before ?? like_count, likes_before: undefined })) // others' likes stay
             throw error
         } finally {
             liking.current.delete(id)
@@ -90,8 +134,7 @@ export function useMatchComments(matchId) {
         } catch (error) {
             if (error?.status !== 404) throw error // 404: already deleted, e.g. in another tab
         }
-        const others = (list) => list.filter((c) => c.id !== id)
-        change((d) => ({ top: others(d.top), comments: others(d.comments), total: Math.max(0, d.total - 1) }))
+        change((d) => applyChange(d, { eventType: 'DELETE', old: { id } }))
         if (more && top.some((c) => c.id === id)) reload() // the next most liked may not be loaded
     }
 
@@ -100,13 +143,13 @@ export function useMatchComments(matchId) {
         top,
         comments: data?.comments ?? null,
         total: data?.total ?? null,
-        loading: done.query !== query,
-        error: done.query === query ? done.error : null,
+        loading,
+        error: loading ? null : done.error,
         sort: query.sort,
         setSort: (sort) => setQuery({ sort, limit: PAGE }),
         hasMore: more && query.limit < MAX,
         capped: more && query.limit >= MAX,
-        showMore: () => setQuery((q) => ({ ...q, limit: q.limit + PAGE })),
+        showMore: () => setQuery((q) => ({ ...q, limit: Math.min(MAX, Math.max(q.limit, shown) + PAGE), quiet: false })),
         reload,
         post,
         edit,

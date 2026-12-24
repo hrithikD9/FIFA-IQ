@@ -6,7 +6,9 @@ const REJOIN_MAX_MS = 5 * 60_000
 let channelCount = 0 // a fresh topic per subscription, so a channel being removed is never reused
 
 /**
- * One Supabase Realtime channel for changes to a public table: `onChange` gets each payload.
+ * One Supabase Realtime channel for changes to public tables: `changes` is one
+ * { event, table, filter } or a list of them, and `onChange` gets each payload.
+ * `onRejoin` is called when it is joined after a gap, in which changes may have been missed.
  * No channel without a `topic` or without Realtime in the client. Removed when the topic
  * changes and on unmount.
  *
@@ -14,11 +16,12 @@ let channelCount = 0 // a fresh topic per subscription, so a channel being remov
  * once if they already are (a dead connection is often noticed only after the tab is back),
  * else when that happens. Each failure in a row waits longer.
  */
-export function useRealtimeChannel(supabase, topic, { event, table, filter }, onChange) {
+export function useRealtimeChannel(supabase, topic, changes, onChange, onRejoin) {
     const latest = useRef(null)
     useEffect(() => {
-        latest.current = onChange
-    }, [onChange])
+        latest.current = { onChange, onRejoin }
+    }, [onChange, onRejoin])
+    const wanted = JSON.stringify([changes].flat()) // as text: a new but equal object must not rejoin
 
     useEffect(() => {
         if (!topic || typeof supabase?.channel !== 'function') return undefined
@@ -26,6 +29,7 @@ export function useRealtimeChannel(supabase, topic, { event, table, filter }, on
         let timer = null
         let failures = 0 // in a row
         let notBefore = 0
+        let gap = false // joined before, or failed to
 
         const leave = () => {
             const old = channel
@@ -36,17 +40,23 @@ export function useRealtimeChannel(supabase, topic, { event, table, filter }, on
             channelCount += 1
             const joined = supabase.channel(`${topic}:${channelCount}`)
             channel = joined
-            joined
-                .on('postgres_changes', { event, schema: 'public', table, filter }, (payload) => latest.current?.(payload))
-                .subscribe((state) => {
-                    if (channel !== joined) return
-                    if (state === 'SUBSCRIBED') failures = 0
-                    if (!['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(state)) return
-                    leave()
-                    notBefore = Date.now() + Math.min(REJOIN_MAX_MS, REJOIN_MS * 2 ** failures)
-                    failures += 1
-                    rejoin()
-                })
+            for (const change of JSON.parse(wanted)) {
+                joined.on('postgres_changes', { schema: 'public', ...change }, (payload) => latest.current.onChange(payload))
+            }
+            joined.subscribe((state) => {
+                if (channel !== joined) return
+                if (state === 'SUBSCRIBED') {
+                    failures = 0
+                    if (gap) latest.current.onRejoin?.()
+                    gap = true
+                }
+                if (!['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(state)) return
+                gap = true
+                leave()
+                notBefore = Date.now() + Math.min(REJOIN_MAX_MS, REJOIN_MS * 2 ** failures)
+                failures += 1
+                rejoin()
+            })
         }
         const usable = () => document.visibilityState === 'visible' && navigator.onLine !== false
         const rejoin = () => {
@@ -66,5 +76,5 @@ export function useRealtimeChannel(supabase, topic, { event, table, filter }, on
             window.removeEventListener('online', rejoin)
             leave()
         }
-    }, [supabase, topic, event, table, filter])
+    }, [supabase, topic, wanted])
 }
