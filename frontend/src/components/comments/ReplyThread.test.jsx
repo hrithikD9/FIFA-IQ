@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, configure, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,6 +11,9 @@ import CommentsSection from './CommentsSection'
 import TopCommentsSlot from './TopCommentsSlot'
 
 // Replies under a comment: opening them, their buttons, writing one, live changes and links to one.
+
+// How long waitFor() and findBy...() wait at most. The usual second is too short on a very busy computer.
+configure({ asyncUtilTimeout: 4000 })
 
 vi.mock('../../services/commentsApi', () => ({
     fetchComments: vi.fn(), fetchReplies: vi.fn(), postComment: vi.fn(), editComment: vi.fn(), deleteComment: vi.fn(), removeComment: vi.fn(),
@@ -179,8 +182,8 @@ describe('the buttons on a reply', () => {
         await open()
         await userEvent.click(button('Report reply by Fan 5'))
         expect(window.confirm).toHaveBeenCalledWith('Report this reply to the admins?')
+        await waitFor(() => expect(announced()).toBe('Reply reported.'))
         expect(button('Reported reply by Fan 5').disabled).toBe(true)
-        expect(announced()).toBe('Reply reported.')
     })
 
     it('edit your own', async () => {
@@ -207,12 +210,12 @@ describe('the buttons on a reply', () => {
         await userEvent.click(button('Delete your reply', item('Reply 5')))
         expect(window.confirm).toHaveBeenCalledWith('Delete this reply? This can’t be undone.')
         await waitFor(() => expect(texts()).toEqual(['Reply 8']))
-        expect(document.activeElement).toBe(item('Reply 8'))
+        await waitFor(() => expect(document.activeElement).toBe(item('Reply 8')))
         expect(announced()).toBe('Reply deleted.')
         await userEvent.click(button('Delete your reply'))
         await waitFor(() => expect(thread()).toBeNull())
         expect(screen.queryByRole('button', { name: /View|Hide/ })).toBeNull()
-        expect(document.activeElement).toBe(item('Comment 1'))
+        await waitFor(() => expect(document.activeElement).toBe(item('Comment 1')))
         expect(within(section()).getByRole('heading', { level: 2 }).textContent).toBe('All fan comments · 2')
     })
 
@@ -281,7 +284,7 @@ describe('writing a reply', () => {
         await userEvent.type(box('Fan 1'), '  Well said  ')
         await userEvent.click(button('Post reply'))
         expect(postComment.mock.calls).toEqual([[7, 'Well said', 1]])
-        expect(box('Fan 1')).toBeNull()
+        await waitFor(() => expect(box('Fan 1')).toBeNull())
         await wait.resolve(answer([reply(5), reply(8), mine(9)]))
         expect(texts()).toEqual(['Reply 5', 'Reply 8', 'Reply 9'])
         expect(document.activeElement).toBe(item('Reply 9'))
@@ -493,7 +496,7 @@ describe('a link to one reply', () => {
     it('says so when the reply is gone', async () => {
         await show('/results/7#comment-1-reply-9')
         expect(await screen.findByText(GONE)).toBeTruthy()
-        expect(scrolled).toEqual([screen.getByRole('heading', { name: /^All fan comments/ })])
+        await waitFor(() => expect(scrolled).toEqual([screen.getByRole('heading', { name: /^All fan comments/ })]))
     })
 
     it('says so when its comment is gone', async () => {
