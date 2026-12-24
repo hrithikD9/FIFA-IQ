@@ -133,15 +133,21 @@ describe('Notifications page', () => {
         expect(screen.getByRole('switch', { name: 'Player goals & assists' }).getAttribute('aria-checked')).toBe('false')
     })
 
-    it('has a switch for likes on my comments', async () => {
-        fetchNotificationPrefs.mockResolvedValue({ prefs: { result: true, comment_like: true } })
-        updateNotificationPrefs.mockResolvedValue({ prefs: { result: true, comment_like: false } })
+    it.each([
+        ['comment_like', 'Likes on my comments'],
+        ['comment_reply', 'Replies to my comments'],
+    ])('has a switch for %s', async (kind, name) => {
+        const on = { result: true, comment_like: true, comment_reply: true }
+        fetchNotificationPrefs.mockResolvedValue({ prefs: on })
+        updateNotificationPrefs.mockResolvedValue({ prefs: { ...on, [kind]: false } })
         renderApp(null, '/notifications')
-        const likes = await screen.findByRole('switch', { name: 'Likes on my comments' })
-        expect(likes.getAttribute('aria-checked')).toBe('true')
-        await userEvent.click(likes)
-        expect(updateNotificationPrefs).toHaveBeenCalledWith({ comment_like: false })
-        expect(likes.getAttribute('aria-checked')).toBe('false')
+        const button = await screen.findByRole('switch', { name })
+        expect(button.getAttribute('aria-checked')).toBe('true')
+        await userEvent.click(button)
+        expect(updateNotificationPrefs).toHaveBeenCalledWith({ [kind]: false })
+        expect(button.getAttribute('aria-checked')).toBe('false')
+        const names = screen.getAllByRole('switch').map((s) => s.getAttribute('aria-label'))
+        expect(names.indexOf('Replies to my comments')).toBe(names.indexOf('Likes on my comments') + 1)
     })
 
     it('rolls a setting back when saving fails', async () => {

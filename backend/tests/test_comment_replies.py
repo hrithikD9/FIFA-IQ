@@ -170,7 +170,7 @@ def test_a_like_on_a_reply_links_to_the_reply(db, parent):
     like(ANA, mine)
     n = inbox(BEN)["notifications"][0]
     assert (n["title"], n["link"]) == ("Ana liked your comment on FC Barcelona vs Sevilla FC", f"/results/7#comment-{parent}-reply-{mine}")
-    assert titles(ANA) == []
+    assert titles(ANA) == ["Ben replied to your comment on FC Barcelona vs Sevilla FC"]  # nothing about the like
 
 
 # -- hidden --------------------------------------------------------------------------------
