@@ -5,13 +5,13 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
-from app.services import comments
+from app.services import comments, like_notifications
 from app.services.football import get_football_service
 from app.services.providers import ProviderError
 
@@ -146,9 +146,13 @@ async def _set_like(user_id: str, comment_id: int, liked: bool) -> dict[str, Any
     status_code=status.HTTP_200_OK,
     responses={403: {"model": Refused, "description": "It is your own comment"}, **_TOO_MANY},
 )
-async def like_comment(comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    """Like someone else's comment. Liking it again changes nothing."""
-    return await _set_like(current_user["id"], comment_id, True)
+async def like_comment(
+    after: BackgroundTasks, comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
+) -> dict[str, Any]:
+    """Like someone else's comment. Liking it again changes nothing. The author gets a notification."""
+    result = await _set_like(current_user["id"], comment_id, True)
+    after.add_task(like_notifications.notify, get_football_service(), comment_id, current_user)
+    return result
 
 
 @router.delete("/{comment_id}/like", status_code=status.HTTP_200_OK, responses=_TOO_MANY)

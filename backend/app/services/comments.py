@@ -56,6 +56,11 @@ def _author(user_id: str, name: str | None, avatar: str | None) -> dict[str, Any
     return {"author_name": name, "author_avatar": avatar}
 
 
+def display_name(user: dict[str, Any]) -> str:
+    """The name shown on the user's comments."""
+    return _author(user["id"], profiles.metadata_name(user.get("user_metadata") or {}), None)["author_name"]
+
+
 def _fan_team(user: dict[str, Any], match: dict[str, Any]) -> int | None:
     """The team in this match the user supports: their favourite, else the one followed first."""
     kind = "national_team" if match.get("is_international") else "club"

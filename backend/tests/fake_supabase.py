@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from itertools import count
@@ -38,6 +39,11 @@ class FakeQuery:
 
     def ilike(self, col: str, val: str) -> "FakeQuery":
         self.filters.append(lambda r: str(r.get(col) or "").lower() == val.lower())
+        return self
+
+    def like(self, col: str, pattern: str) -> "FakeQuery":
+        regex = re.compile(".*".join(re.escape(part) for part in pattern.split("%")), re.DOTALL)
+        self.filters.append(lambda r: regex.fullmatch(str(r.get(col) or "")) is not None)
         return self
 
     def in_(self, col: str, values: list[Any]) -> "FakeQuery":

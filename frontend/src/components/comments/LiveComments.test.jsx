@@ -2,6 +2,7 @@
 import React from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContextObject } from '../../context/useAuth'
 import { ApiError } from '../../services/api'
@@ -63,7 +64,9 @@ const status = (state) => act(async () => supabase.active()[0].status(state))
 const tree = (id = 7) => (
     <AuthContextObject.Provider value={{ user: USER, supabase }}>
         <TopCommentsSlot />
-        <CommentsSection key={id} match={match(id)} />
+        <MemoryRouter>
+            <CommentsSection key={id} match={match(id)} />
+        </MemoryRouter>
     </AuthContextObject.Provider>
 )
 const show = async () => {

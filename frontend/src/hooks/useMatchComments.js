@@ -150,6 +150,7 @@ export function useMatchComments(matchId, supabase, userId) {
         hasMore: more && query.limit < MAX,
         capped: more && query.limit >= MAX,
         showMore: () => setQuery((q) => ({ ...q, limit: Math.min(MAX, Math.max(q.limit, shown) + PAGE), quiet: false })),
+        showAll: () => setQuery((q) => ({ ...q, limit: MAX, quiet: false })),
         reload,
         post,
         edit,

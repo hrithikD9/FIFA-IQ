@@ -271,6 +271,12 @@ def test_deleting_removes_only_your_data_files_and_login(db):
     assert db.removed == ["u1/avatar.webp"] and db.deleted_users == ["u1"]
 
 
+def test_deleting_forgets_which_likes_were_announced(db):
+    db.tables["notifier_state"] = [{"key": k, "value": True} for k in ("like:5:u1", "like:6:u1", "like:5:u2", "daily")]
+    assert as_user(ANA).request("DELETE", "/api/v1/profile/", json={"confirm": "DELETE"}).status_code == 200
+    assert [r["key"] for r in db.tables["notifier_state"]] == ["like:5:u2", "daily"]
+
+
 def test_a_failed_step_keeps_the_login(db):
     db.fail = "database down"
     resp = as_user(ANA).request("DELETE", "/api/v1/profile/", json={"confirm": "DELETE"})

@@ -133,6 +133,17 @@ describe('Notifications page', () => {
         expect(screen.getByRole('switch', { name: 'Player goals & assists' }).getAttribute('aria-checked')).toBe('false')
     })
 
+    it('has a switch for likes on my comments', async () => {
+        fetchNotificationPrefs.mockResolvedValue({ prefs: { result: true, comment_like: true } })
+        updateNotificationPrefs.mockResolvedValue({ prefs: { result: true, comment_like: false } })
+        renderApp(null, '/notifications')
+        const likes = await screen.findByRole('switch', { name: 'Likes on my comments' })
+        expect(likes.getAttribute('aria-checked')).toBe('true')
+        await userEvent.click(likes)
+        expect(updateNotificationPrefs).toHaveBeenCalledWith({ comment_like: false })
+        expect(likes.getAttribute('aria-checked')).toBe('false')
+    })
+
     it('rolls a setting back when saving fails', async () => {
         updateNotificationPrefs.mockRejectedValue(new Error('Notifications aren’t available right now.'))
         renderApp(null, '/notifications')

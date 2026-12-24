@@ -229,9 +229,11 @@ def profiles_by_id() -> dict[str, dict[str, Any]]:
 def delete_account(user: dict[str, Any]) -> None:
     """Remove the user's own rows, photos and finally their login. Admins are refused upstream."""
     uid = user["id"]
-    for table, column in USER_TABLES:
+    for table, column in (*USER_TABLES, ("notifier_state", "key")):
         try:
-            supabase.table(table).delete().eq(column, uid).execute()
+            rows = supabase.table(table).delete()
+            # notifier_state remembers whose likes were announced: see like_notifications.py.
+            (rows.like(column, f"like:%:{uid}") if table == "notifier_state" else rows.eq(column, uid)).execute()
         except Exception as exc:
             if getattr(exc, "code", None) in MISSING_TABLE_CODES:
                 continue  # an optional table this project doesn't have

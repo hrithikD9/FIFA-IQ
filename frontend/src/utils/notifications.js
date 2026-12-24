@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, CalendarClock, ListOrdered, Sparkles, Trophy, UserRound } from 'lucide-react'
+import { AlertTriangle, Bell, CalendarClock, Heart, ListOrdered, Sparkles, Trophy, UserRound } from 'lucide-react'
 
 /** Notification kinds: label for settings, icon and tone for the list. */
 export const KIND_META = {
@@ -8,10 +8,11 @@ export const KIND_META = {
     standings: { label: 'League positions', hint: 'When a club you follow moves up or down', icon: ListOrdered, tone: 'text-fi-momentum bg-fi-momentum/10' },
     player: { label: 'Player goals & assists', hint: 'From the league scorer tables', icon: UserRound, tone: 'text-fi-opp bg-fi-opp/10' },
     prediction: { label: 'Prediction results', hint: 'When a prediction you saved is graded', icon: Sparkles, tone: 'text-fi-accent-light bg-fi-accent/10' },
+    comment_like: { label: 'Likes on my comments', hint: 'When someone likes your comment', icon: Heart, tone: 'text-fi-live bg-fi-live/10' },
     system: { label: 'FIFA-IQ', hint: '', icon: Bell, tone: 'text-fi-text bg-fi-strong/[0.06]' },
 }
 
-export const PREF_KINDS = ['match_reminder', 'result', 'schedule_change', 'standings', 'player', 'prediction']
+export const PREF_KINDS = ['match_reminder', 'result', 'schedule_change', 'standings', 'player', 'prediction', 'comment_like']
 
 export const kindMeta = (kind) => KIND_META[kind] ?? KIND_META.system
 
