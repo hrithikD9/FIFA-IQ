@@ -160,6 +160,34 @@ where schemaname = 'public' and indexname in ('idx_match_comments_replies', 'idx
 
 A comment or reply is hidden at its third report; a hidden comment's replies are hidden with it. Someone who already has the scorecard open keeps seeing it until the comments load again (a refresh, or returning to the tab); in the same way, a comment an admin keeps comes back at the next load. Hidden comments wait in the "Reported comments" panel on `/admin`.
 
+### Moderation log and mutes
+
+Run `backend/supabase_moderation_log.sql` after the three files above, **before** deploying a backend that uses it. It is safe to re-run. Only the backend can read or change its two tables.
+
+To check it, run this. Every row should say `OK`:
+
+```sql
+select case when count(*) = 2 then 'OK' else 'MISSING' end as result, 'tables with row-level security (2)' as what
+from pg_class
+where relnamespace = 'public'::regnamespace and relname in ('moderation_log', 'user_mutes') and relrowsecurity
+union all
+select case when count(*) = 1 then 'OK' else 'MISSING' end, 'log trigger (1)'
+from pg_trigger
+where tgname = 'moderation_log_forget_text' and tgenabled <> 'D'
+union all
+select case when count(*) = 2 then 'OK' else 'WRONG' end, 'closed to browsers (2)'
+from pg_class
+where relnamespace = 'public'::regnamespace and relname in ('moderation_log', 'user_mutes')
+  and not has_table_privilege('anon', oid, 'select, insert, update, delete')
+  and not has_table_privilege('authenticated', oid, 'select, insert, update, delete')
+union all
+select case when count(*) = 2 then 'OK' else 'WRONG' end, 'open to the backend (2)'
+from pg_class
+where relnamespace = 'public'::regnamespace and relname in ('moderation_log', 'user_mutes')
+  and has_table_privilege('service_role', oid, 'select') and has_table_privilege('service_role', oid, 'insert')
+  and has_table_privilege('service_role', oid, 'update') and has_table_privilege('service_role', oid, 'delete');
+```
+
 ## 4. Order
 
 1. Deploy the backend and check `/health`.

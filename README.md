@@ -62,10 +62,10 @@ Counted from the code on 25 December 2026:
 |---|---|
 | Backend tests | 958, in 42 files |
 | Frontend tests | 698, in 87 files |
-| Database test scripts | 13 |
+| Database test scripts | 14 |
 | API endpoints | 76 (73 under `/api/v1`) |
-| SQL migration files | 18 |
-| Database tables | 25 |
+| SQL migration files | 19 |
+| Database tables | 27 |
 | Frontend pages | 23 |
 
 ## Project structure
@@ -110,6 +110,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 16. `backend/supabase_match_comments.sql`: match comments, likes and reports (`match_comments`, `comment_likes`, `comment_reports`): signed-in users can read comments, only the backend writes; also turns on Realtime for new comments and like counts
 17. `backend/supabase_comment_moderation.sql`: hides a comment with 3 or more reports from everyone except its author until an admin decides (`match_comments.hidden_at`, a trigger and an access policy). **Run it before deploying a backend that uses it**: without it, comments don't load
 18. `backend/supabase_comment_replies.sql`: replies to match comments, one level deep (`match_comments.parent_id`, `reply_to_id` and `reply_count`, and two triggers); no new access policies. Deleting a comment deletes its replies. **Run it before deploying a backend that uses it**
+19. `backend/supabase_moderation_log.sql`: who did what to which comment or user (`moderation_log`) and short mutes (`user_mutes`), both backend only. Deleting an account erases its text and mute. **Run it before deploying a backend that uses it**
 
 ### 3. Backend
 
@@ -249,7 +250,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access) and the match comments tables (access, likes, reports, hiding, replies, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, likes, reports, hiding, replies, cleanup) and the moderation log and mutes (access, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
