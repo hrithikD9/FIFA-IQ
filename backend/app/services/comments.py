@@ -1,5 +1,8 @@
 """Match comments (supabase_match_comments.sql). Only this backend writes them.
 
+The database hides a comment (`hidden_at`) at its third report, until its reports are cleared
+(supabase_comment_moderation.sql). Then only its author and moderators see it.
+
 The author's name, photo and fan tag are stored with each comment, because a Realtime
 event carries only that row. Column names are the same here and in Realtime events.
 
@@ -10,6 +13,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from datetime import datetime, timezone
 from typing import Any, Literal
 
@@ -79,11 +83,15 @@ def view(row: dict[str, Any], user_id: str, liked: bool = False) -> dict[str, An
     return {**{k: row.get(k) for k in _FIELDS}, "is_mine": row["user_id"] == user_id, "liked_by_me": liked}
 
 
-def listing(match_id: int, user_id: str, sort: Sort, limit: int) -> dict[str, Any]:
-    """The match's top comments, the first `limit` in the chosen order, and how many there are."""
+def listing(match_id: int, user_id: str, sort: Sort, limit: int, moderator: bool = False) -> dict[str, Any]:
+    """The match's top comments, the first `limit` in the chosen order, and how many there are.
+    Hidden comments are left out, except the user's own. Moderators get all of them, with
+    `hidden_reports`: the number of reports on a hidden comment, else None."""
 
     def fetch(by_likes: bool, n: int) -> Any:
         query = supabase.table("match_comments").select("*", count="exact").eq("external_match_id", match_id)
+        if not moderator:
+            query = query.or_(f"hidden_at.is.null,user_id.eq.{user_id}")
         if by_likes:
             query = query.order("like_count", desc=True)
         return query.order("id", desc=True).limit(n).execute()
@@ -93,9 +101,19 @@ def listing(match_id: int, user_id: str, sort: Sort, limit: int) -> dict[str, An
     ids = list({r["id"] for r in (*top, *page.data)})
     likes = supabase.table("comment_likes").select("comment_id").eq("user_id", user_id).in_("comment_id", ids).execute().data if ids else []
     liked = {r["comment_id"] for r in likes}
+    marks: dict[int, dict[str, Any]] = {}  # not for others: an author isn't told their comment is hidden
+    if moderator:
+        hidden = [r["id"] for r in (*top, *page.data) if r["hidden_at"]]
+        found = supabase.table("comment_reports").select("comment_id").in_("comment_id", hidden).execute().data if hidden else []
+        counts = Counter(r["comment_id"] for r in found)
+        marks = {i: {"hidden_reports": counts[i] if i in hidden else None} for i in ids}
+
+    def shown(row: dict[str, Any]) -> dict[str, Any]:
+        return {**view(row, user_id, row["id"] in liked), **marks.get(row["id"], {})}
+
     return {
-        "top": [view(r, user_id, r["id"] in liked) for r in top],
-        "comments": [view(r, user_id, r["id"] in liked) for r in page.data],
+        "top": [shown(r) for r in top],
+        "comments": [shown(r) for r in page.data],
         "total": page.count or 0,
     }
 
@@ -159,21 +177,26 @@ def report(user_id: str, comment_id: int) -> None:
     _add("comment_reports", {"comment_id": comment_id, "reporter_id": user_id})
 
 
-# -- admins ----------------------------------------------------------------------------------
+# -- moderators ----------------------------------------------------------------------------------
 def reported() -> list[dict[str, Any]]:
-    """Reported comments, the most reported first, then the latest reported. Never who reported them."""
+    """Reported comments: hidden ones first, then the latest reported. Never who reported them."""
     rows = supabase.table("comment_reports").select("comment_id, created_at").order("created_at", desc=True).limit(1000).execute().data
     reports: dict[int, dict[str, Any]] = {}
     for r in rows:  # latest first
         entry = reports.setdefault(r["comment_id"], {"reports": 0, "last_reported_at": r["created_at"]})
         entry["reports"] += 1
-    ids = sorted(reports, key=lambda i: reports[i]["reports"], reverse=True)[:MAX_REPORTED]
-    found = supabase.table("match_comments").select("*").in_("id", ids).execute().data if ids else []
-    by_id = {c["id"]: c for c in found}
+        entry["first_reported_at"] = r["created_at"]
+    if not reports:
+        return []
+    hidden = supabase.table("match_comments").select("*").not_.is_("hidden_at", "null").limit(MAX_REPORTED).execute().data
+    by_id = {c["id"]: c for c in hidden}
+    others = [i for i in reports if i not in by_id][: MAX_REPORTED - len(by_id)]
+    if others:
+        by_id |= {c["id"]: c for c in supabase.table("match_comments").select("*").in_("id", others).execute().data}
+    shown = sorted((i for i in reports if i in by_id), key=lambda i: by_id[i]["hidden_at"] is None)  # keeps the order within each group
     return [
-        {**{k: by_id[i].get(k) for k in ("external_match_id", *_FIELDS)}, **reports[i]}
-        for i in ids
-        if i in by_id  # deleted between the two queries
+        {**{k: by_id[i].get(k) for k in ("external_match_id", *_FIELDS)}, "hidden": by_id[i]["hidden_at"] is not None, **reports[i]}
+        for i in shown
     ]
 
 
@@ -183,4 +206,5 @@ def remove(comment_id: int) -> bool:
 
 
 def clear_reports(comment_id: int) -> None:
+    """Also shows the comment again if it was hidden (a database trigger)."""
     supabase.table("comment_reports").delete().eq("comment_id", comment_id).execute()

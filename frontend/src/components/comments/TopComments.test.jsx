@@ -375,6 +375,20 @@ describe('reporting', () => {
     })
 })
 
+describe('comments hidden by reports', () => {
+    it('are marked in the list and the strip, only where the server says so', async () => {
+        fetchComments.mockResolvedValue({
+            top: [comment(3, { hidden_reports: 3 })],
+            comments: [comment(3, { hidden_reports: 3 }), comment(2, { hidden_reports: null }), comment(1)],
+            total: 3,
+        })
+        await show(ADMIN)
+        expect(within(row('Comment 3')).getByText('Hidden (3 reports)')).toBeTruthy()
+        expect(within(strip()).getAllByText(/^Hidden/)).toHaveLength(1)
+        expect(within(list()).getAllByText(/^Hidden/)).toHaveLength(1)
+    })
+})
+
 describe('Remove, for admins', () => {
     const three = [comment(3, { like_count: 5 }), comment(2, { is_mine: true, like_count: 4 }), comment(1, { like_count: 3 })]
 

@@ -8,6 +8,7 @@ from postgrest.exceptions import APIError
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
 from app.main import app
+from app.routers import admin as admin_router
 from app.routers import comments as comments_router
 from app.services import comments, like_notifications, notifier, profiles
 from app.services.providers import ProviderNotFound, ProviderRateLimited
@@ -40,7 +41,8 @@ def database_error(code, message):
 
 class CommentsQuery(FakeQuery):
     """What supabase_match_comments.sql does itself: foreign keys, no like on your own comment,
-    like counts, and removing a deleted comment's likes and reports."""
+    like counts, and removing a deleted comment's likes and reports. And hiding a comment at its
+    third report until all are cleared (supabase_comment_moderation.sql)."""
 
     def execute(self):
         rows = self.db.tables.setdefault("match_comments", [])
@@ -59,6 +61,10 @@ class CommentsQuery(FakeQuery):
             if self.name == "comment_likes":
                 for c in rows:
                     c["like_count"] = sum(r["comment_id"] == c["id"] for r in self.db.tables["comment_likes"])
+            if self.name == "comment_reports":
+                for c in rows:
+                    n = sum(r["comment_id"] == c["id"] for r in self.db.tables["comment_reports"])
+                    c["hidden_at"] = None if n == 0 else c.get("hidden_at") or ("2026-12-24T12:00:00+00:00" if n >= 3 else None)
         return result
 
 
@@ -72,7 +78,8 @@ def db(monkeypatch):
     fake = CommentsDatabase()
     for module in (comments, profiles, like_notifications, notifier):
         monkeypatch.setattr(module, "supabase", fake)
-    monkeypatch.setattr(comments_router, "get_football_service", lambda: Football())
+    for router in (comments_router, admin_router):
+        monkeypatch.setattr(router, "get_football_service", lambda: Football())
     monkeypatch.setattr(comments_router, "post_limiter", RateLimiter(1000, 10))  # the real one has its own tests
     for limiter in ("edit_limiter", "like_limiter", "report_limiter"):
         monkeypatch.setattr(comments_router, limiter, RateLimiter(1000, 60))
@@ -250,7 +257,7 @@ def seed(db, *likes, match_id=7, user=BEN):
     for n in likes:
         rows.append({"id": len(rows) + 1, "external_match_id": match_id, "user_id": user["id"], "body": f"c{len(rows) + 1}",
                      "author_name": "Ben", "author_avatar": None, "fan_team_id": None, "like_count": n,
-                     "created_at": "2026-12-24T10:00:00+00:00", "edited_at": None})  # fmt: skip
+                     "created_at": "2026-12-24T10:00:00+00:00", "edited_at": None, "hidden_at": None})  # fmt: skip
 
 
 def ids(rows):
@@ -387,7 +394,7 @@ ADMIN = {"id": "u9-admin", "email": "admin@x.io", "user_metadata": {}, "app_meta
 REPORTED = "/api/v1/admin/comments/reported"
 
 
-def test_admins_see_reported_comments_most_reported_first(db):
+def test_admins_see_reported_comments(db):
     one, two, quiet = (post(ANA, body=b).json()["id"] for b in ("One", "Two", "Fine"))
     flag(BEN, one)
     for user in (BEN, CAM):
@@ -432,6 +439,103 @@ def test_admins_can_keep_a_comment_and_clear_its_reports(db):
     assert len(db.tables["match_comments"]) == 2
     assert flag(BEN, one).status_code == 204  # it can be reported again
     assert len(db.tables["comment_reports"]) == 2
+
+
+# -- hidden at the third report ------------------------------------------------------------
+DEV = {"id": "u4-dddd", "email": "dev@x.io", "user_metadata": {"full_name": "Dev"}, "app_metadata": {}}
+
+
+def hide(comment_id):
+    for user in (BEN, CAM, DEV):
+        assert flag(user, comment_id).status_code == 204
+
+
+def listed(user, **params):
+    return as_user(user).get(URL, params=params).json()
+
+
+def test_the_third_report_hides_a_comment_from_everyone_but_its_author_and_admins(db):
+    bad, good = post(ANA, body="Bad").json()["id"], post(BEN, body="Good").json()["id"]
+    flag(BEN, bad)
+    flag(CAM, bad)
+    assert ids(listed(DEV)["comments"]) == [good, bad]
+    flag(DEV, bad)
+    for sort in ("newest", "liked"):
+        body = listed(DEV, sort=sort)
+        assert ids(body["comments"]) == ids(body["top"]) == [good] and body["total"] == 1
+    for user in (ANA, ADMIN):
+        body = listed(user)
+        assert ids(body["comments"]) == [good, bad] and body["total"] == 2
+
+
+def test_admins_see_the_mark_and_the_author_is_not_told(db):
+    bad, good = post(ANA, body="Bad").json()["id"], post(BEN, body="Good").json()["id"]
+    hide(bad)
+    body = listed(ADMIN)
+    for part in ("top", "comments"):
+        assert {c["id"]: c["hidden_reports"] for c in body[part]} == {bad: 3, good: None}
+    for text in (as_user(ANA).get(URL).text, as_user(BEN).get(URL).text):
+        assert "hidden" not in text and "report" not in text
+
+
+def test_clearing_the_reports_shows_it_again(db):
+    bad = post(ANA, body="Bad").json()["id"]
+    hide(bad)
+    assert ids(listed(BEN)["comments"]) == []
+    assert as_user(ADMIN).delete(f"/api/v1/admin/comments/{bad}/reports").status_code == 204
+    assert ids(listed(BEN)["comments"]) == [bad]
+    assert listed(ADMIN)["comments"][0]["hidden_reports"] is None
+
+
+def test_the_panel_lists_hidden_ones_first_then_the_latest_reported(db):
+    one, two, three, four = (post(ANA, body=b).json()["id"] for b in ("1", "2", "3", "4"))
+    hide(two)
+    hide(one)
+    flag(BEN, four)
+    flag(BEN, three)
+    flag(CAM, four)
+    rows = as_user(ADMIN).get(REPORTED).json()["comments"]
+    assert [(r["id"], r["hidden"], r["reports"]) for r in rows] == [(one, True, 3), (two, True, 3), (four, False, 2), (three, False, 1)]
+    assert all(r["first_reported_at"] < r["last_reported_at"] for r in rows[:3])
+    assert rows[3]["first_reported_at"] == rows[3]["last_reported_at"]
+
+
+def test_hidden_ones_are_never_cut_off_the_list(db, monkeypatch):
+    monkeypatch.setattr(comments, "MAX_REPORTED", 2)
+    old, *others = (post(ANA, body=b).json()["id"] for b in ("Old", "2", "3"))
+    hide(old)
+    for i in others:
+        flag(BEN, i)
+    assert ids(as_user(ADMIN).get(REPORTED).json()["comments"]) == [old, others[-1]]
+
+
+def test_the_panel_names_the_match(db, monkeypatch):
+    known, unknown = post(ANA).json()["id"], post(ANA, url=URL.replace("7", "9")).json()["id"]  # 9: a team isn't known yet
+    flag(BEN, known)
+    flag(BEN, unknown)
+    names = {r["id"]: r["match"] for r in as_user(ADMIN).get(REPORTED).json()["comments"]}
+    assert names == {known: {"home": "FC Barcelona", "away": "Sevilla FC"}, unknown: None}
+
+    class Busy:
+        async def match(self, _):
+            raise ProviderRateLimited("busy")
+
+    monkeypatch.setattr(admin_router, "get_football_service", lambda: Busy())
+    resp = as_user(ADMIN).get(REPORTED)
+    assert resp.status_code == 200 and [r["match"] for r in resp.json()["comments"]] == [None, None]
+    assert db.loop_calls == 0
+
+
+def test_one_helper_decides_who_moderates(db, monkeypatch):
+    bad = post(ANA, body="Bad").json()["id"]
+    hide(bad)
+    monkeypatch.setattr(profiles, "can_moderate", lambda user: user["id"] == BEN["id"])
+    assert listed(BEN)["comments"][0]["hidden_reports"] == 3
+    assert listed(ADMIN)["comments"] == []
+    assert [as_user(u).get(REPORTED).status_code for u in (BEN, ADMIN)] == [200, 403]
+    assert as_user(BEN).delete(f"/api/v1/admin/comments/{bad}/reports").status_code == 204
+    assert as_user(BEN).delete(f"/api/v1/admin/comments/{bad}").status_code == 204
+    assert as_user(BEN).get("/api/v1/admin/users").status_code == 403  # nothing else on the admin side
 
 
 # -- API docs ------------------------------------------------------------------------------
@@ -491,4 +595,4 @@ def test_admin_routes_are_for_admins_only(db, method, path):
 def test_admins_are_told_which_migration_is_missing(db, method, path):
     db.fail = "down"
     resp = as_user(ADMIN).request(method, path)
-    assert resp.status_code == 503 and "supabase_match_comments.sql" in resp.json()["detail"]
+    assert resp.status_code == 503 and "supabase_match_comments.sql" in resp.json()["detail"] and "supabase_comment_moderation.sql" in resp.json()["detail"]

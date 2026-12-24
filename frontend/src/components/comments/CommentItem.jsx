@@ -6,6 +6,7 @@ import { localDateTime } from '../../utils/time'
 import { Pill, PlayerAvatar } from '../football/ui'
 import CommentActions from './CommentActions'
 import CommentForm from './CommentForm'
+import HiddenPill from './HiddenPill'
 
 /** One comment, with its buttons (`actions`); your own can be edited in place. Focusable, so focus can move to it. */
 const CommentItem = ({ comment, match, id, actions, onEdit, onDelete }) => {
@@ -26,6 +27,7 @@ const CommentItem = ({ comment, match, id, actions, onEdit, onDelete }) => {
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="min-w-0 text-sm font-semibold break-words text-fi-strong">{comment.author_name}</span>
                     <Pill tone={tag.tone}>{tag.label}</Pill>
+                    {comment.hidden_reports != null && <HiddenPill reports={comment.hidden_reports} />}
                     <span className="text-xs text-fi-muted">
                         <time dateTime={comment.created_at} title={localDateTime(comment.created_at)}>
                             {timeAgo(comment.created_at, now)}

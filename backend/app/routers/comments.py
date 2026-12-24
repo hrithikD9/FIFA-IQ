@@ -11,7 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
-from app.services import comments, like_notifications
+from app.services import comments, like_notifications, profiles
 from app.services.football import get_football_service
 from app.services.providers import ProviderError
 
@@ -75,7 +75,7 @@ async def list_comments(
 ) -> dict[str, Any]:
     """The two most liked comments, the first `limit` in the chosen order, and the total."""
     try:
-        return await run_in_threadpool(comments.listing, match_id, current_user["id"], sort, limit)
+        return await run_in_threadpool(comments.listing, match_id, current_user["id"], sort, limit, profiles.can_moderate(current_user))
     except Exception as exc:
         raise _unavailable(exc) from exc
 

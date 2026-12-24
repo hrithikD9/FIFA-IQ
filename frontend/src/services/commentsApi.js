@@ -20,5 +20,11 @@ export const unlikeComment = (id) => authenticatedFetch(`/comments/${id}/like`, 
 
 export const reportComment = (id) => authenticatedFetch(`/comments/${id}/report`, { method: 'POST' })
 
+/** Admins only: { comments }, the hidden ones first, then the latest reported. */
+export const fetchReportedComments = (signal) => authenticatedFetch('/admin/comments/reported', { signal })
+
+/** Admins only: keep a comment. Clears its reports, and shows it again if it was hidden. */
+export const clearCommentReports = (id) => authenticatedFetch(`/admin/comments/${id}/reports`, { method: 'DELETE' })
+
 /** Admins only: delete anyone's comment. */
 export const removeComment = (id) => authenticatedFetch(`/admin/comments/${id}`, { method: 'DELETE' })

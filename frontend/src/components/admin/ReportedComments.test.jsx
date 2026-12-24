@@ -1,0 +1,135 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../services/api'
+import { clearCommentReports, removeComment } from '../../services/commentsApi'
+import { localDateTime } from '../../utils/time'
+import ReportedComments from './ReportedComments'
+
+vi.mock('../../services/commentsApi', () => ({ clearCommentReports: vi.fn(), removeComment: vi.fn() }))
+
+const FIRST = '2026-12-24T09:00:00Z'
+const LAST = '2026-12-24T11:30:00Z'
+const comment = (id, extra = {}) => ({
+    id, external_match_id: 7, match: { home: 'Barça', away: 'Real Sociedad' }, body: `Comment ${id}`, author_name: `Fan ${id}`,
+    reports: 1, hidden: false, first_reported_at: FIRST, last_reported_at: LAST, ...extra,
+})
+const query = (comments, extra = {}) => ({ data: { comments }, error: null, loading: false, reload: vi.fn(), ...extra })
+const page = (q) => (
+    <MemoryRouter>
+        <ReportedComments query={q} />
+    </MemoryRouter>
+)
+const panel = () => screen.getByRole('region', { name: 'Reported comments' })
+const rows = () => within(panel()).queryAllByRole('listitem')
+const button = (row, name) => within(row).getByRole('button', { name })
+const KEEP = /^Keep and clear reports: comment by /
+const REMOVE = /^Remove comment by /
+
+beforeEach(() => {
+    vi.resetAllMocks()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+})
+afterEach(() => vi.restoreAllMocks())
+
+describe('Reported comments', () => {
+    it('shows the text, author, match, reports and times, with a badge on the title', () => {
+        render(page(query([comment(3, { hidden: true, reports: 3 }), comment(2, { reports: 2 }), comment(1, { body: 'খুব খারাপ', match: null })])))
+        const [hidden, two, one] = rows()
+        expect(within(hidden).getByText('Hidden (3 reports)')).toBeTruthy()
+        expect(within(hidden).getByText('Comment 3')).toBeTruthy()
+        expect(within(hidden).getByText('Fan 3')).toBeTruthy()
+        expect(within(hidden).getByRole('link', { name: 'Barça vs Real Sociedad →' }).getAttribute('href')).toBe('/results/7#comment-3')
+        expect(hidden.textContent).toContain(`First reported ${localDateTime(FIRST)} · Last reported ${localDateTime(LAST)}`)
+        expect(within(two).getByText('2 reports')).toBeTruthy()
+        expect(within(two).queryByText(/Hidden/)).toBeNull()
+        expect(within(one).getByText('1 report')).toBeTruthy()
+        expect(within(one).getByText('খুব খারাপ').lang).toBe('bn')
+        expect(within(one).getByRole('link', { name: 'Match 7 →' })).toBeTruthy()
+        expect(within(panel()).getByText('to review').parentElement.textContent).toBe('3 to review')
+    })
+
+    it('says when there are none, without a badge', () => {
+        render(page(query([])))
+        expect(within(panel()).getByText('No reported comments.')).toBeTruthy()
+        expect(within(panel()).queryByText('to review')).toBeNull()
+    })
+
+    it('removes a comment after asking, and moves focus into the panel', async () => {
+        removeComment.mockResolvedValue(null)
+        render(page(query([comment(2), comment(1)])))
+        await userEvent.click(button(rows()[0], REMOVE))
+        expect(window.confirm).toHaveBeenCalledWith('Remove this comment for everyone? This can’t be undone.')
+        expect(removeComment).toHaveBeenCalledWith(2)
+        await waitFor(() => expect(rows()).toHaveLength(1))
+        expect(within(rows()[0]).getByText('Comment 1')).toBeTruthy()
+        expect(within(panel()).getByText('to review').parentElement.textContent).toBe('1 to review')
+        expect(within(panel()).getByRole('status').textContent).toBe('Comment removed.')
+        expect(document.activeElement).not.toBe(document.body)
+        expect(panel().contains(document.activeElement)).toBe(true)
+        expect(clearCommentReports).not.toHaveBeenCalled()
+    })
+
+    it('does nothing when the question is answered with no', async () => {
+        window.confirm.mockReturnValue(false)
+        render(page(query([comment(2)])))
+        await userEvent.click(button(rows()[0], REMOVE))
+        expect(removeComment).not.toHaveBeenCalled()
+        expect(rows()).toHaveLength(1)
+        expect(button(rows()[0], REMOVE).disabled).toBe(false)
+    })
+
+    it('keeps a comment and clears its reports, without asking', async () => {
+        clearCommentReports.mockResolvedValue(null)
+        render(page(query([comment(2)])))
+        await userEvent.click(button(rows()[0], KEEP))
+        expect(clearCommentReports).toHaveBeenCalledWith(2)
+        expect(window.confirm).not.toHaveBeenCalled()
+        expect(await within(panel()).findByText('No reported comments.')).toBeTruthy()
+        expect(removeComment).not.toHaveBeenCalled()
+    })
+
+    it('keeps the row and says why when it fails; the buttons wait meanwhile', async () => {
+        let refuse
+        clearCommentReports.mockReturnValue(new Promise((_, reject) => (refuse = reject)))
+        render(page(query([comment(2)])))
+        await userEvent.click(button(rows()[0], KEEP))
+        expect(button(rows()[0], KEEP).disabled && button(rows()[0], REMOVE).disabled).toBe(true)
+        const link = within(rows()[0]).getByRole('link')
+        link.focus()
+        link.blur() // focus is nowhere, as in a browser when a button is disabled
+        refuse(new ApiError('Busy', 503, { detail: 'Comments are unavailable.' }))
+        expect((await within(rows()[0]).findByRole('alert')).textContent).toBe('Comments are unavailable.')
+        expect(button(rows()[0], KEEP).disabled).toBe(false)
+        await waitFor(() => expect(document.activeElement).toBe(button(rows()[0], KEEP)))
+    })
+
+    it('drops a comment that somebody else removed already', async () => {
+        removeComment.mockRejectedValue(new ApiError('Gone', 404, { detail: 'That comment is no longer there.' }))
+        render(page(query([comment(2)])))
+        await userEvent.click(button(rows()[0], REMOVE))
+        expect(await within(panel()).findByText('No reported comments.')).toBeTruthy()
+    })
+
+    it('shows a kept comment again when it is reported again', async () => {
+        clearCommentReports.mockResolvedValue(null)
+        const view = render(page(query([comment(2)])))
+        await userEvent.click(button(rows()[0], KEEP))
+        await waitFor(() => expect(rows()).toHaveLength(0))
+        view.rerender(page(query([comment(2)]))) // "Refresh"
+        expect(rows()).toHaveLength(1)
+    })
+
+    it('loads, and offers another try when loading failed', async () => {
+        const view = render(page(query(null, { data: null, loading: true })))
+        expect(within(panel()).getByText('Loading reported comments…')).toBeTruthy()
+        const failed = query(null, { data: null, error: new Error('Comments are unavailable.') })
+        view.rerender(page(failed))
+        expect(within(panel()).getByText("Couldn't load reported comments")).toBeTruthy()
+        await userEvent.click(within(panel()).getByRole('button', { name: /Try again/ }))
+        expect(failed.reload).toHaveBeenCalled()
+    })
+})

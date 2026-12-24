@@ -50,6 +50,11 @@ def is_admin(user: dict[str, Any]) -> bool:
     return bool(app_meta.get("is_admin") or app_meta.get("role") == "admin")
 
 
+def can_moderate(user: dict[str, Any]) -> bool:
+    """Who may handle reported comments and see hidden ones. The only place that decides it."""
+    return is_admin(user)
+
+
 # -- photos ------------------------------------------------------------------------------
 def avatar_prefix(user_id: str) -> str:
     """Public link prefix of a user's own avatar folder in this project's storage."""

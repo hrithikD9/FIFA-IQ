@@ -211,8 +211,8 @@ export const DangerZone = () => {
         <Card className="flex flex-col gap-5 border-fi-loss/40 p-5 sm:p-6">
             <SectionTitle icon={TriangleAlert} tone="danger" title="Danger zone" subtitle="Delete your account" />
             <p className="max-w-xl text-sm leading-relaxed text-fi-muted">
-                This permanently deletes your login, profile and photo, saved predictions, follows, notifications and league picks. It can’t
-                be undone.
+                This permanently deletes your login, profile and photo, saved predictions, follows, notifications, league picks, and your
+                match comments, likes and reports. It can’t be undone.
             </p>
             {user?.isAdmin ? (
                 <Alert tone="info">Admin accounts can’t be deleted here. Ask another admin to remove your admin role first.</Alert>
