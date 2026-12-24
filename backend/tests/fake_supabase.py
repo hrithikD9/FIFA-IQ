@@ -125,6 +125,9 @@ class FakeQuery:
             row.setdefault("reply_count", 0)
             row.setdefault("edited_at", None)
             row.setdefault("hidden_at", None)
+        if self.name == "moderation_log":  # nullable columns in supabase_moderation_log.sql
+            for column in ("comment_id", "external_match_id", "comment_text", "muted_until"):
+                row.setdefault(column, None)
         if self.name == "matches":  # column defaults in supabase_schema.sql
             row.setdefault("match_date", row["created_at"])
             row.setdefault("status", "scheduled")

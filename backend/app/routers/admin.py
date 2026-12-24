@@ -4,15 +4,16 @@ import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, cast
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
-from app.core.security import get_current_user
+from app.core.security import forget_user, get_current_user
 from app.database import supabase
 from app.models.team import Team
-from app.services import comments, jobs, league, moderation, profiles
+from app.services import comments, jobs, league, moderation, profiles, roles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
@@ -416,7 +417,7 @@ def verify_moderator(current_user: dict[str, Any] = Depends(get_current_user)) -
     """Only people who may handle comments and reports: see profiles.can_moderate."""
     if not profiles.can_moderate(current_user):
         logger.warning(f"Moderation access denied for user_id: {current_user.get('id')}")
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required.")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Moderator privileges required.")
     return current_user
 
 
@@ -429,12 +430,19 @@ def _comments_unavailable(exc: Exception) -> HTTPException:
     )
 
 
+def _not_your_own() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN, detail="You can't moderate your own comments. Another moderator or an admin decides."
+    )
+
+
 @router.get("/comments/reported", status_code=status.HTTP_200_OK)
 async def get_reported_comments(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
     """Up to 100 reported comments: hidden ones first, then the latest reported. `match` has the
-    two team names, or is null when football data can't give them. A reply has a `parent_id`."""
+    two team names, or is null when football data can't give them. A reply has a `parent_id`. Moderators
+    who aren't admins don't get their own comments."""
     try:
-        rows = await run_in_threadpool(comments.reported)
+        rows = await run_in_threadpool(comments.reported, moderator)
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
     svc = get_football_service()
@@ -456,7 +464,9 @@ async def get_reported_comments(moderator: dict[str, Any] = Depends(verify_moder
 def remove_comment(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
     """Remove anyone's comment, with its replies, likes and reports."""
     try:
-        removed = comments.remove(comment_id, moderator["id"])
+        removed = comments.remove(comment_id, moderator)
+    except comments.OwnComment as exc:
+        raise _not_your_own() from exc
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
     if not removed:
@@ -468,15 +478,18 @@ def remove_comment(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] 
 def clear_comment_reports(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
     """Keep a reported comment: clears its reports, which also shows it again if it was hidden. It can be reported again."""
     try:
-        comments.clear_reports(comment_id, moderator["id"])
+        comments.clear_reports(comment_id, moderator)
+    except comments.OwnComment as exc:
+        raise _not_your_own() from exc
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
 
 
 @router.get("/moderation-log", status_code=status.HTTP_200_OK)
 def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
-    """The latest 200 moderation actions, newest first. `actor` did it, `target` wrote the comment:
-    name and email, or null when that account is gone. The comment's text goes with its author's account."""
+    """The latest 200 moderation actions, newest first. `actor` did it, `target` wrote the comment or got the role:
+    name and email, or null when that account is gone. The comment's text goes with its author's account.
+    A role change has a `target` but no comment."""
     try:
         rows = moderation.latest()
         users = {u.get("id"): user_row(u, 0) for u in _list_all_users()} if rows else {}
@@ -493,3 +506,38 @@ def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> di
 
     keep = ("id", "created_at", "action", "external_match_id", "comment_text")
     return {"entries": [{**{k: r[k] for k in keep}, "actor": person(r["actor_id"]), "target": person(r["target_user_id"])} for r in rows]}
+
+
+# ---------------------------------------------------------------------------
+# Moderators
+# ---------------------------------------------------------------------------
+def _set_moderator(admin: dict[str, Any], user_id: UUID, on: bool) -> dict[str, Any]:
+    try:
+        return {"role": roles.set_moderator(admin["id"], str(user_id), on)}
+    except roles.RoleError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except roles.NoSuchUser as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That account is no longer there.") from exc
+    except roles.NotAnAdmin as exc:
+        forget_user(admin["id"])
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required.") from exc
+    except Exception as exc:
+        logger.error(f"Admin Router Error (roles): {exc}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="The role couldn't be changed right now. Please try again."
+        ) from exc
+    finally:
+        forget_user(str(user_id))  # the new role counts from their next request
+
+
+@router.put("/users/{user_id}/moderator", status_code=status.HTTP_200_OK)
+def make_moderator(user_id: UUID, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Let someone moderate comments. Refused (409) for yourself, for admins and for someone who is muted.
+    Returns their `role`; doing it twice changes nothing."""
+    return _set_moderator(admin, user_id, True)
+
+
+@router.delete("/users/{user_id}/moderator", status_code=status.HTTP_200_OK)
+def remove_moderator(user_id: UUID, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Take the moderator role away again. Refused (409) for yourself and for admins. Returns their `role`."""
+    return _set_moderator(admin, user_id, False)

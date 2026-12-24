@@ -11,7 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
-from app.services import comments, like_notifications, profiles, reply_notifications
+from app.services import comments, like_notifications, reply_notifications
 from app.services.football import get_football_service
 from app.services.providers import ProviderError
 
@@ -80,7 +80,7 @@ async def list_comments(
     """The two most liked comments, the first `limit` in the chosen order, and the total. Without replies,
     but with each comment's `reply_count`. `can_moderate`: whether you may remove other people's comments."""
     try:
-        return await run_in_threadpool(comments.listing, match_id, current_user["id"], sort, limit, profiles.can_moderate(current_user))
+        return await run_in_threadpool(comments.listing, match_id, current_user, sort, limit)
     except Exception as exc:
         raise _unavailable(exc) from exc
 
@@ -89,7 +89,7 @@ async def list_comments(
 async def list_replies(comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     """The latest 200 replies to a comment, oldest first, and the total."""
     try:
-        return await run_in_threadpool(comments.replies, comment_id, current_user["id"], profiles.can_moderate(current_user))
+        return await run_in_threadpool(comments.replies, comment_id, current_user)
     except comments.NoSuchComment as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_GONE) from exc
     except Exception as exc:

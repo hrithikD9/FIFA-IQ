@@ -58,6 +58,12 @@ async def get_profile(current_user: dict[str, Any] = Depends(get_current_user)) 
     return profiles.view(current_user, row)
 
 
+@router.get("/role", status_code=status.HTTP_200_OK)
+async def get_role(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """Your role (`admin`, `moderator` or `user`) and whether you may moderate comments. The app shows its moderator tools from this."""
+    return {"role": profiles.role(current_user), "can_moderate": profiles.can_moderate(current_user)}
+
+
 @router.patch("/", status_code=status.HTTP_200_OK)
 async def update_profile(body: ProfileUpdate, current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     changes = body.model_dump(exclude_unset=True)

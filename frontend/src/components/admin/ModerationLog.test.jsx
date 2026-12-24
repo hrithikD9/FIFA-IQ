@@ -43,6 +43,18 @@ describe('Moderation log', () => {
         expect(panel().getByRole('link', { name: 'Open the match →' }).getAttribute('href')).toBe('/results/7')
     })
 
+    it.each([
+        ['make_moderator', 'gave the moderator role to'],
+        ['remove_moderator', 'took the moderator role from'],
+    ])('shows a role change without a text or match (%s)', (action, words) => {
+        show([entry(1, { action, external_match_id: null, comment_text: null })])
+        const [first, second, ...rest] = rows()[0].querySelectorAll('p')
+        expect(first.textContent).toBe(`Ada Admin (ada@x.io) ${words} Fan One (fan@x.io)`)
+        expect(second.textContent).toBe(localDateTime(AT))
+        expect(rest).toEqual([])
+        expect(panel().queryByRole('link')).toBeNull()
+    })
+
     it('uses the email for someone without a name, and names nobody whose account is gone', () => {
         show([entry(2, { actor: { name: null, email: 'ada@x.io' } }), entry(1, { target: null, comment_text: null })])
         const [first, second] = rows()
