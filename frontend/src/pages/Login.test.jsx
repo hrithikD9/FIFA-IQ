@@ -74,7 +74,7 @@ describe('Login', () => {
         const signInWithGoogle = vi.fn().mockRejectedValue(new Error('Unsupported provider: provider is not enabled'))
         renderLogin({ signIn: vi.fn(), signInWithGoogle })
         await userEvent.click(screen.getByRole('button', { name: /continue with google/i }))
-        expect((await screen.findByRole('alert')).textContent).toBe('Google sign-in isn’t available right now. Please try again, or sign in with your email.')
+        expect((await screen.findByRole('alert')).textContent).toBe('Google sign-in isn’t available right now. Please try again, or use your email.')
     })
 
     it.each([
@@ -93,7 +93,7 @@ describe('Login', () => {
     it.each([
         ['/welcome?error=access_denied&error_description=The+user+denied+the+request', 'Google sign-in was cancelled. You can try again, or sign in with your email.'],
         ['/welcome#error=access_denied&error_description=The+user+denied+the+request', 'Google sign-in was cancelled. You can try again, or sign in with your email.'],
-        ['/welcome?error=server_error&error_code=unexpected_failure&error_description=Unable+to+exchange+external+code', 'Google sign-in isn’t available right now. Please try again, or sign in with your email.'],
+        ['/welcome?error=server_error&error_code=unexpected_failure&error_description=Unable+to+exchange+external+code', 'Google sign-in isn’t available right now. Please try again, or use your email.'],
     ])('explains a return from Google without signing in (%s)', async (entry, text) => {
         const signIn = vi.fn().mockResolvedValue({ data: { user: { app_metadata: {} } }, error: null })
         renderLogin({ user: null, loading: false, signIn }, entry)

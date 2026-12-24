@@ -11,7 +11,7 @@ import {
 } from '../components/onboarding/WizardSteps'
 import { useAuth } from '../context/useAuth'
 import { teamRef } from '../utils/onboarding'
-import { ACCOUNT_STEP_KINDS, authErrorKind, signUpErrorMessage } from '../utils/authErrors'
+import { ACCOUNT_STEP_KINDS, authErrorKind, googleErrorMessage, signUpErrorMessage } from '../utils/authErrors'
 import { useApi } from '../hooks/useApi'
 import { fetchTeams } from '../services/teamApi'
 import { isStrongPassword, isValidEmail } from '../utils/password'
@@ -46,7 +46,7 @@ const AccountStep = ({ account, setAccount, onNext, error }) => {
             {googleError && <Alert>{googleError}</Alert>}
             <button
                 type="button"
-                onClick={() => signInWithGoogle().catch((err) => setGoogleError(err?.message || 'Google sign-up is not available right now.'))}
+                onClick={() => signInWithGoogle().catch((err) => setGoogleError(googleErrorMessage(err)))}
                 className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-fi-border bg-fi-surface font-semibold text-fi-strong hover:border-fi-accent/50"
             >
                 <GoogleIcon /> Sign up with Google
