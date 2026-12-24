@@ -13,7 +13,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **Legends**: Lionel Messi as the GOAT and a Hall of Fame of 181 other male legends, searchable and filterable by decade, nation and position, each with a detail page. Built offline by `backend/scripts/legends_import.py` from Wikidata (CC0), Wikipedia (CC BY-SA 4.0) and freely licensed Wikimedia Commons photos; the app never calls them per request. Every text and photo is credited; see [`backend/data/legends/ATTRIBUTION.md`](backend/data/legends/ATTRIBUTION.md).
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
-- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health.
+- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments, muted users, a moderation log and who is a moderator.
 
 > **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
@@ -52,9 +52,24 @@ Signed-in users comment on a match's scorecard, reply to comments, like other pe
 
 Replies are one level deep and sit closed under their comment ("View 3 replies"). Answering a reply adds to the same thread and starts the text with "@Name", which can be changed. Replies follow the same rules as comments: 500 characters, the word filter, the posting limit, likes, reports and hiding. The comment's author is told about replies, and so is the author of a reply that was answered ("Replies to my comments" turns both off). Only comments count in the section's total and can become top fan comments. Deleting a comment deletes its replies.
 
-A comment with **3 or more reports is hidden** from everyone except its author until an admin decides. A hidden comment hides its replies too. Admins see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. Both are recorded in the "Moderation log" on `/admin`: who did it, when, whose comment it was and its text. Moderators have the "Reported comments" panel on `/moderation`, linked in the sidebar for them and for admins. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py`: admins and moderators. Moderators can't decide on their own comments, and never see emails or user ids.
+A comment with **3 or more reports is hidden** from everyone except its author until an admin or moderator decides. A hidden comment hides its replies too. Admins and moderators see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. Both are recorded in the moderation log. Moderators have the "Reported comments" panel on `/moderation`, linked in the sidebar for them and for admins. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py`: admins and moderators. Moderators can't decide on their own comments, and never see emails or user ids.
 
-Admins and moderators can **mute** the author of a comment for 1 hour, 24 hours or 7 days, with the "Mute" button on other people's comments and in the "Reported comments" panel. A muted person can't post or edit comments and replies, and sees under the text box about how long it still takes; likes, reports and deleting still work. Muting again replaces the mute. Admins and moderators can't be muted. The "Muted users" panel on `/admin` and `/moderation` shows who is muted and until when, and **End mute** ends it early. Mutes and their ends are in the moderation log.
+### Admins and moderators
+
+| | Moderator | Admin |
+|---|---|---|
+| Remove or keep reported comments, see hidden ones | yes, except their own | yes |
+| Mute people and end mutes | yes | yes |
+| Where | `/moderation` | `/moderation` and `/admin` |
+| See the moderation log and emails | no | yes |
+| Make and remove moderators | no | yes |
+| Everything else on `/admin` | no | yes |
+
+**Moderators** are made and removed on `/admin`, in the Role column of the "Users" table; the "Moderators" filter lists them. The change counts from their next request, and a page they already have open shows it after a reload. Nobody can change their own role or an admin's there, and someone who is muted can't become a moderator. **Admins** are made only with SQL ([Make an admin](#5-make-an-admin)), so a stolen admin session can't create more of them.
+
+**Mutes** stop the author of a comment from posting and editing comments and replies for 1 hour, 24 hours or 7 days, with the "Mute" button on other people's comments and in the "Reported comments" panel. A muted person sees under the text box about how long it still takes; likes, reports and deleting still work. Muting again replaces the mute. Admins and moderators can't be muted. The "Muted users" panel on `/admin` and `/moderation` shows who is muted and until when, and **End mute** ends it early.
+
+**The moderation log** on `/admin` shows the latest 200 entries: comments removed or kept, mutes and their early ends, and role changes, with who did it, when and to whom. It keeps the text of the comment, until its author deletes their account.
 
 ## In numbers
 
@@ -63,7 +78,7 @@ Counted from the code on 25 December 2026:
 | What | Count |
 |---|---|
 | Backend tests | 1,063, in 45 files |
-| Frontend tests | 765, in 91 files |
+| Frontend tests | 774, in 93 files |
 | Database test scripts | 14 |
 | API endpoints | 83 (80 under `/api/v1`) |
 | SQL migration files | 19 |
@@ -207,15 +222,36 @@ Open <http://localhost:5173>. For Google sign-in and email links to come back to
 
 ### 5. Make an admin
 
-Admin access comes from server-controlled metadata. In the Supabase SQL editor:
+Roles are in Supabase Auth's `app_metadata`, which users can't change themselves. Sign up in the app first. Then run this in the Supabase SQL editor, with your email in the third line:
 
 ```sql
 update auth.users
-set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'::jsonb
-where email = '<your email>';
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "admin"}'::jsonb
+where email = lower('you@example.com')
+returning email, raw_app_meta_data ->> 'role' as role;
 ```
 
-Sign out and back in for it to take effect. Admins see `/admin`; regular users see `/dashboard`.
+It should answer with one row: your email and `admin`. No row means that no account has that email. Sign out and back in for it to take effect. Admins see `/admin`; regular users see `/dashboard`.
+
+To see all admins and moderators:
+
+```sql
+select email, case when raw_app_meta_data ->> 'role' = 'admin' or raw_app_meta_data ->> 'is_admin' = 'true' then 'admin' else 'moderator' end as role
+from auth.users
+where raw_app_meta_data ->> 'role' in ('admin', 'moderator') or raw_app_meta_data ->> 'is_admin' = 'true'
+order by role, email;
+```
+
+To take the admin role away again (`is_admin` is an older way to mark admins):
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data - 'role' - 'is_admin'
+where email = lower('you@example.com')
+returning email, raw_app_meta_data ->> 'role' as role;
+```
+
+The answer should have an empty `role`. The server stops accepting them as an admin within a minute.
 
 ## Prediction model
 

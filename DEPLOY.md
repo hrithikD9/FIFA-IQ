@@ -158,7 +158,7 @@ from pg_indexes
 where schemaname = 'public' and indexname in ('idx_match_comments_replies', 'idx_match_comments_reply_to');
 ```
 
-A comment or reply is hidden at its third report; a hidden comment's replies are hidden with it. Someone who already has the scorecard open keeps seeing it until the comments load again (a refresh, or returning to the tab); in the same way, a comment an admin keeps comes back at the next load. Hidden comments wait in the "Reported comments" panel on `/admin`.
+A comment or reply is hidden at its third report; a hidden comment's replies are hidden with it. Someone who already has the scorecard open keeps seeing it until the comments load again (a refresh, or returning to the tab); in the same way, a comment an admin keeps comes back at the next load. Hidden comments wait in the "Reported comments" panel on `/admin` and `/moderation`.
 
 ### Moderation log and mutes
 
@@ -188,12 +188,29 @@ where relnamespace = 'public'::regnamespace and relname in ('moderation_log', 'u
   and has_table_privilege('service_role', oid, 'update') and has_table_privilege('service_role', oid, 'delete');
 ```
 
+- **The log** has every comment removed or kept, every mute and early end, and every role change. The action isn't done if the log can't be written. It is never cleaned up by itself; `/admin` shows the latest 200 entries. When someone deletes their account, their name and the text of their comments go from the log.
+- **Mutes** end by themselves; there is no job to run. The row of an ended mute stays in `user_mutes` until the person is muted again or deletes their account, and does nothing.
+
+### Admins and moderators
+
+Roles need no table and no setting: they are in Supabase Auth's `app_metadata`. To make the first admin, sign up in the app, then run this in the Supabase SQL editor with that email in the third line:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "admin"}'::jsonb
+where email = lower('you@example.com')
+returning email, raw_app_meta_data ->> 'role' as role;
+```
+
+It should answer with one row: the email and `admin`. Sign out and back in to see `/admin`. Moderators are made there, in the "Users" table, without SQL. What each role may do, and the SQL to list or remove admins: [README](README.md#admins-and-moderators).
+
 ## 4. Order
 
 1. Deploy the backend and check `/health`.
 2. Deploy the frontend with `VITE_API_BASE_URL` pointing at it.
 3. Put the Vercel URL into the backend's `ALLOWED_ORIGINS` (Render redeploys) and into the Supabase URL configuration.
 4. Set up custom SMTP and test it, then turn on "Confirm email".
+5. Sign up and make yourself an admin (section 3, "Admins and moderators").
 
 ## 5. Render free: the server sleeps
 

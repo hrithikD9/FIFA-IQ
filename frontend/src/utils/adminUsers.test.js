@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { nextSort, pageOf, providerLabel, searchUsers, sortUsers } from './adminUsers'
 
 const users = [
-    { id: 'a', full_name: 'Zoe', email: 'zoe@x.io', is_admin: false, provider: 'google', created_at: '2026-11-01T00:00:00Z', last_sign_in_at: null, prediction_count: 2 },
-    { id: 'b', full_name: null, email: 'anon@x.io', is_admin: true, provider: 'email', created_at: '2026-12-01T00:00:00Z', last_sign_in_at: '2026-12-10T00:00:00Z', prediction_count: 9 },
-    { id: 'c', full_name: 'Ana', email: 'ana@x.io', is_admin: false, provider: null, created_at: '2026-10-01T00:00:00Z', last_sign_in_at: '2026-12-12T00:00:00Z', prediction_count: 2 },
+    { id: 'a', full_name: 'Zoe', email: 'zoe@x.io', role: 'user', provider: 'google', created_at: '2026-11-01T00:00:00Z', last_sign_in_at: null, prediction_count: 2 },
+    { id: 'b', full_name: null, email: 'anon@x.io', role: 'admin', provider: 'email', created_at: '2026-12-01T00:00:00Z', last_sign_in_at: '2026-12-10T00:00:00Z', prediction_count: 9 },
+    { id: 'c', full_name: 'Ana', email: 'ana@x.io', role: 'moderator', provider: null, created_at: '2026-10-01T00:00:00Z', last_sign_in_at: '2026-12-12T00:00:00Z', prediction_count: 2 },
 ]
 const ids = (rows) => rows.map((u) => u.id).join('')
 
@@ -20,6 +20,7 @@ describe('admin users helpers', () => {
         expect(ids(sortUsers(users, { key: 'last_sign_in', dir: 'desc' }))).toBe('cba')
         expect(ids(sortUsers(users, { key: 'last_sign_in', dir: 'asc' }))).toBe('bca')
         expect(ids(sortUsers(users, { key: 'predictions', dir: 'desc' }))).toBe('bac') // ties keep their order
+        expect(ids(sortUsers(users, { key: 'role', dir: 'asc' }))).toBe('bca') // admin, moderator, user
         expect(ids(sortUsers(users, { key: 'provider', dir: 'asc' }))).toBe('bac') // "—" (none) last
     })
 
