@@ -4,12 +4,14 @@ export const USERS_PAGE_SIZE = 25
 
 export const PROVIDER_LABELS = { email: 'Email', google: 'Google' }
 
+export const ROLE_LABELS = { admin: 'Admin', moderator: 'Moderator', user: 'User' }
+
 export const providerLabel = (provider) => (provider ? (PROVIDER_LABELS[provider] ?? provider) : '—')
 
 // Columns that can be sorted; `first` is the direction of the first click.
 export const USER_COLUMNS = [
     { key: 'name', label: 'User', first: 'asc', value: (u) => (u.full_name || u.email || '').toLowerCase() },
-    { key: 'role', label: 'Role', first: 'asc', value: (u) => (u.is_admin ? 'admin' : 'user') },
+    { key: 'role', label: 'Role', first: 'asc', value: (u) => u.role },
     { key: 'provider', label: 'Provider', first: 'asc', value: (u) => providerLabel(u.provider).toLowerCase() },
     { key: 'joined', label: 'Joined', first: 'desc', value: (u) => u.created_at && Date.parse(u.created_at) },
     { key: 'last_sign_in', label: 'Last sign-in', first: 'desc', value: (u) => u.last_sign_in_at && Date.parse(u.last_sign_in_at) },

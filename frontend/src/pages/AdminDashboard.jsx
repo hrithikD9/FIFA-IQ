@@ -300,7 +300,7 @@ const AdminDashboard = () => {
 
             <Panel title="Users" subtitle={users.data ? `${num(users.data.total)} registered` : 'Registered accounts'}>
                 <PanelState query={users} label="users" skeleton="h-56">
-                    {(data) => <UsersTable users={data.users} />}
+                    {(data) => <UsersTable users={data.users} onRoleChanged={moderationLog.reload} />}
                 </PanelState>
             </Panel>
 

@@ -30,7 +30,7 @@ const users = Array.from({ length: 58 }, (_, i) => {
         email: `${first}.${last}${i}@example.com`.toLowerCase(),
         full_name: i % 9 === 4 ? null : `${first} ${last}`,
         avatar_url: null,
-        is_admin: false,
+        role: i === 2 || i === 11 ? 'moderator' : 'user',
         provider: i % 3 === 0 ? 'email' : 'google',
         created_at: iso(24 * (2 + i * 1.6)),
         last_sign_in_at: i % 11 === 7 ? null : iso(3 + i * 5.5),
@@ -45,7 +45,7 @@ export const USERS = {
             email: ADMIN_USER.email,
             full_name: 'Demo Admin',
             avatar_url: null,
-            is_admin: true,
+            role: 'admin',
             provider: 'email',
             created_at: ADMIN_USER.created_at,
             last_sign_in_at: ADMIN_USER.last_sign_in_at,
@@ -134,6 +134,42 @@ export const MODEL_SUMMARY = {
     evaluation: { dataset_matches: 50093 },
 }
 
+const reported = (id, author, hoursAgo, fields) => ({
+    id,
+    external_match_id: 7,
+    parent_id: null,
+    reply_count: 0,
+    match: { home: 'Barça', away: 'Real Sociedad' },
+    author_name: users[author].full_name,
+    is_mine: false,
+    first_reported_at: iso(hoursAgo + 2),
+    last_reported_at: iso(hoursAgo),
+    ...fields,
+})
+
+export const REPORTED = {
+    comments: [
+        reported(31, 7, 1.5, { hidden: true, reports: 3, body: 'Sample comment with an insult, reported three times.' }),
+        reported(28, 14, 6, { hidden: false, reports: 1, parent_id: 25, body: 'Sample reply that someone reported once.' }),
+    ],
+}
+
+export const MUTES = {
+    mutes: [{ id: 3, name: users[9].full_name, email: users[9].email, created_at: iso(4), muted_until: iso(-20) }],
+}
+
+const person = (i) => ({ name: users[i].full_name, email: users[i].email })
+const admin = { name: 'Demo Admin', email: ADMIN_USER.email }
+const text = 'Sample comment with rude words.'
+
+export const MODERATION_LOG = {
+    entries: [
+        { id: 4, created_at: iso(4), action: 'mute', external_match_id: 7, comment_text: text, muted_until: iso(-20), actor: person(2), target: person(9) },
+        { id: 3, created_at: iso(4.1), action: 'remove_comment', external_match_id: 7, comment_text: text, muted_until: null, actor: person(2), target: person(9) },
+        { id: 2, created_at: iso(50), action: 'make_moderator', external_match_id: null, comment_text: null, muted_until: null, actor: admin, target: person(2) },
+    ],
+}
+
 /** Responses by API path (after /api/v1). Anything else gets a 404 and is reported. */
 export const ROUTES = {
     'GET /admin/overview': OVERVIEW,
@@ -141,6 +177,11 @@ export const ROUTES = {
     'GET /admin/api-usage': API_USAGE,
     'GET /admin/jobs': JOBS,
     'GET /admin/league': LEAGUE,
+    'GET /admin/comments/reported': REPORTED,
+    'GET /admin/mutes': MUTES,
+    'GET /admin/moderation-log': MODERATION_LOG,
+    'GET /notifications/preferences': { prefs: {} },
+    'GET /profile/role': { role: 'admin', can_moderate: true },
     'GET /predictions/model-check': MODEL_CHECK,
     'GET /predictions/summary': MODEL_SUMMARY,
     'GET /status': { demo: false },

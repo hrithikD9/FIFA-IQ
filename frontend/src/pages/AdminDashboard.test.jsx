@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
     fetchModelSummary: vi.fn(),
     fetchReportedComments: vi.fn(),
     fetchModerationLog: vi.fn(),
+    setModerator: vi.fn(),
     clearCommentReports: vi.fn(),
     muteAuthor: vi.fn(),
     fetchMutes: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock('../services/dashboardApi', () => ({
     fetchAdminJobs: api.fetchAdminJobs,
     fetchAdminLeague: api.fetchAdminLeague,
     fetchModerationLog: api.fetchModerationLog,
+    setModerator: api.setModerator,
 }))
 vi.mock('../services/commentsApi', () => ({
     fetchReportedComments: api.fetchReportedComments,
@@ -58,7 +60,7 @@ const USERS = Array.from({ length: 30 }, (_, i) => ({
     email: `fan${i}@x.io`,
     full_name: i === 3 ? 'Zara Ahmed' : `Fan ${i}`,
     avatar_url: null,
-    is_admin: i === 0,
+    role: i === 0 ? 'admin' : 'user',
     provider: i % 2 ? 'google' : 'email',
     created_at: new Date(Date.UTC(2026, 10, 30 - i)).toISOString(),
     last_sign_in_at: i === 5 ? null : '2026-12-13T08:15:00Z',
@@ -249,6 +251,23 @@ describe('Admin dashboard', () => {
         fireEvent.click(end)
         expect(await within(log).findByText(/ended the mute of/)).toBeTruthy()
         expect(within(muted).getByText('Nobody is muted.')).toBeTruthy()
+    })
+
+    it('makes a moderator, and the log shows it at once', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        api.setModerator.mockResolvedValue({ role: 'moderator' })
+        renderPage()
+        const users = panel('Users')
+        const button = await within(users).findByRole('button', { name: 'Make moderator: Zara Ahmed' })
+        const person = { name: 'Zara Ahmed', email: 'fan3@x.io' }
+        api.fetchModerationLog.mockResolvedValue({
+            entries: [{ id: 1, created_at: '2026-12-25T09:00:00Z', action: 'make_moderator', external_match_id: null, comment_text: null, actor: person, target: person }],
+        })
+        const loads = api.fetchAdminUsers.mock.calls.length
+        fireEvent.click(button)
+        expect(await within(panel('Moderation log')).findByText(/gave the moderator role to/)).toBeTruthy()
+        expect(within(users).getByRole('button', { name: 'Remove moderator: Zara Ahmed' })).toBeTruthy()
+        expect(api.fetchAdminUsers).toHaveBeenCalledTimes(loads)
     })
 
     it('gives the chart a text alternative', async () => {

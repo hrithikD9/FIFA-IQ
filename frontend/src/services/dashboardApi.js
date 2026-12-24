@@ -16,3 +16,6 @@ export const fetchAdminLeague = (signal) => authenticatedFetch('/admin/league', 
 
 /** { entries }: the latest 200 moderation actions, newest first. */
 export const fetchModerationLog = (signal) => authenticatedFetch('/admin/moderation-log', { signal })
+
+/** Make someone a moderator (`on`) or an ordinary user again. Returns { role }. */
+export const setModerator = (userId, on) => authenticatedFetch(`/admin/users/${userId}/moderator`, { method: on ? 'PUT' : 'DELETE' })
