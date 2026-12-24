@@ -332,7 +332,7 @@ const UserDashboard = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 min-[1320px]:grid-cols-2">
                 <MatchListCard
                     title="Upcoming fixtures"
                     subtitle={`${LEAGUE_NAMES[league]}, Champions League & international · next 7 days`}
