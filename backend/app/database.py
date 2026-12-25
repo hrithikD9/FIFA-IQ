@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from supabase import Client, create_client
 
 from app.core.demo import demo_database, demo_mode
+from app.core.retry_reads import retry_reads
 
 load_dotenv()
 
@@ -39,7 +40,10 @@ def init_supabase_client() -> Client:
         supabase_key = _get_env_key()
 
     try:
-        return create_client(supabase_url, supabase_key)
+        client = create_client(supabase_url, supabase_key)
+        retry_reads(client.postgrest.session)
+        retry_reads(client.auth._http_client)  # the sign-in check of every request
+        return client
     except Exception as exc:
         logger.exception("Failed to initialize Supabase client")
         raise SupabaseConfigError("Could not initialize Supabase client") from exc
