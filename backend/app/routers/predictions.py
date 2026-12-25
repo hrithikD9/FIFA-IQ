@@ -266,13 +266,13 @@ def _as_of(home: str, away: str, kickoff: datetime | None) -> Any:
     return context(home, away, kickoff)[0] if context else kickoff.date()
 
 
-def _predict(request: Any) -> dict[str, Any]:
+def _predict(request: Any, kickoff: datetime | None) -> dict[str, Any]:
     return get_predictor().predict(
         request.home_team,
         request.away_team,
         neutral=request.neutral,
         match_type=request.match_type,
-        as_of=_as_of(request.home_team, request.away_team, request.kickoff_utc),
+        as_of=_as_of(request.home_team, request.away_team, kickoff),
     )
 
 
@@ -369,7 +369,7 @@ async def compute_prediction(
     """Compute outcome probabilities for two teams. Writes nothing to the database."""
     _same_team(request.home_team, request.away_team)
     try:
-        result = _predict(request)
+        result = _predict(request, request.kickoff_utc)
     except UnsupportedTeamError as exc:
         raise _unsupported(exc) from exc
 
@@ -439,8 +439,9 @@ async def save_prediction(
 
     When `external_match_id` is given, the prediction is linked to that real
     fixture (re-saving it replaces the user's earlier prediction for it) and
-    graded automatically once it finishes. Its teams must be the fixture's.
-    Otherwise every save is a new row.
+    graded automatically once it finishes. Its teams must be the fixture's, and
+    the kick-off time is the fixture's too, not `kickoff_utc`: after kick-off the
+    model only gets data from before the match. Otherwise every save is a new row.
     """
     if not save_limiter.allow(current_user["id"]):
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many saves at once. Try again in a minute.")
@@ -456,8 +457,9 @@ async def save_prediction(
 
 def _save(request: PredictionSaveRequest, match: dict[str, Any] | None, current_user: dict[str, Any]) -> Prediction:
     """Compute and store a prediction; `match` is the real fixture it is for, if any."""
+    kickoff = datetime.fromisoformat(match["utc_date"].replace("Z", "+00:00")) if match else request.kickoff_utc
     try:
-        result = _predict(request)
+        result = _predict(request, kickoff)
     except UnsupportedTeamError as exc:
         raise _unsupported(exc) from exc
     if match is not None:

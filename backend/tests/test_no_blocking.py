@@ -15,7 +15,7 @@ from tests.fake_supabase import FakeSupabase
 
 class Fixtures:
     async def match(self, match_id):
-        return {"status": "scheduled", "score": {}, "home_team": {"name": "Spain"}, "away_team": {"name": "France"}}
+        return {"status": "scheduled", "utc_date": "2027-06-01T18:00:00Z", "score": {}, "home_team": {"name": "Spain"}, "away_team": {"name": "France"}}
 
 
 @pytest.fixture
