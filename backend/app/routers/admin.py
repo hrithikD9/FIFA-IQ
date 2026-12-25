@@ -228,7 +228,7 @@ def get_jobs(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, An
             detail="Job status is unavailable. Run backend/supabase_notifications.sql in Supabase.",
         ) from exc
 
-    # The league refresh runs inside the notifier, or on demand (admin button, script).
+    # The league refresh runs inside the notifier, or on demand (POST /admin/league/refresh, script).
     enabled = {jobs.WARMUP: warmup_enabled(), jobs.NOTIFIER: notifier_enabled(), jobs.LEAGUE: notifier_enabled()}
     out = []
     for name in jobs.JOBS:
