@@ -1,15 +1,20 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import time
 from typing import Any, cast
 
+import httpx
 import jwt
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from supabase_auth.errors import AuthRetryableError
 
 from app.database import supabase
+
+logger = logging.getLogger(__name__)
 
 security = HTTPBearer(auto_error=False)
 _user_cache: dict[str, tuple[float, dict[str, Any]]] = {}
@@ -52,6 +57,15 @@ def forget_user(user_id: str) -> None:
         _user_cache.pop(key, None)
 
 
+def _no_answer(exc: Exception) -> bool:
+    """Whether Supabase couldn't say if the token is valid: not reached, too slow, too busy or a server error."""
+    if isinstance(exc, (httpx.RequestError, AuthRetryableError)):
+        return True
+    # The library raises its own errors while handling httpx's, and doesn't always keep the status.
+    refusal = exc.__context__
+    return isinstance(refusal, httpx.HTTPStatusError) and (refusal.response.status_code >= 500 or refusal.response.status_code == 429)
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ) -> dict[str, Any]:
@@ -82,6 +96,12 @@ def get_current_user(
     except HTTPException:
         raise
     except Exception as exc:
+        if _no_answer(exc):  # not a 401: the browser would try to renew a session that may be fine
+            logger.warning("Sign-in check failed (%s: %s)", type(exc).__name__, exc)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="We couldn't check your sign-in right now. Please try again in a moment.",
+            ) from exc
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication credentials",
