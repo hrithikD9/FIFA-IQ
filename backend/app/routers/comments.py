@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.core.rate_limit import RateLimiter
-from app.core.security import get_current_user
+from app.core.security import forget_user, get_current_user
 from app.services import comments, like_notifications, moderation, reply_notifications
 from app.services.football import get_football_service
 from app.services.providers import ProviderError
@@ -164,6 +164,18 @@ async def delete_comment(comment_id: int = Path(..., ge=1), current_user: dict[s
         raise _unavailable(exc) from exc
     if not deleted:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_NOT_YOURS)
+
+
+@router.put("/my-club", status_code=status.HTTP_204_NO_CONTENT, responses=_TOO_MANY)
+async def update_my_club(current_user: dict[str, Any] = Depends(get_current_user)) -> None:
+    """Show your favourite club on your earlier comments, after changing it. Takes no input: the club comes from your account."""
+    if not edit_limiter.allow(current_user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many edits at once. Try again in a minute.")
+    forget_user(current_user["id"])  # so the next comment has the new club too
+    try:
+        await run_in_threadpool(comments.update_club, current_user["id"])
+    except Exception as exc:
+        raise _unavailable(exc) from exc
 
 
 async def _set_like(user: dict[str, Any], comment_id: int, liked: bool) -> dict[str, Any]:

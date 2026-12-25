@@ -160,11 +160,16 @@ def get_or_create(user: dict[str, Any]) -> dict[str, Any]:
 
 
 def view(user: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
+    """`leaderboard_shown_as`: the name other players see while the user is on the leaderboard.
+    `leaderboard_fallback`: the one they would see without a leaderboard name."""
     meta = user.get("user_metadata") or {}
+    own_name = metadata_name(meta)
     return {
         "full_name": meta.get("full_name") or row.get("full_name"),
         "bio": row.get("bio"),
         "leaderboard_name": row.get("leaderboard_name"),
+        "leaderboard_shown_as": shown_name(user["id"], row.get("leaderboard_name") or own_name),
+        "leaderboard_fallback": shown_name(user["id"], own_name),
         "show_on_leaderboard": row.get("show_on_leaderboard") is not False,
         "custom_avatar_url": custom_avatar(user),
         "avatar_url": avatar_url(user),
@@ -185,7 +190,10 @@ def update(user: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
     if "bio" in changes:
         columns["bio"] = clean_bio(changes["bio"])
     if "leaderboard_name" in changes:
-        columns["leaderboard_name"] = clean_text(changes["leaderboard_name"], LEADERBOARD_NAME_LIMITS, "Leaderboard name")
+        name = clean_text(changes["leaderboard_name"], LEADERBOARD_NAME_LIMITS, "Leaderboard name")
+        if name is not None and is_refused(name):
+            raise ProfileError("That leaderboard name isn't allowed. Please choose another.")
+        columns["leaderboard_name"] = name
     if "show_on_leaderboard" in changes:
         columns["show_on_leaderboard"] = bool(changes["show_on_leaderboard"])
     if "custom_avatar_url" in changes:
@@ -212,7 +220,7 @@ def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None) -> di
         return {"name": ANONYMOUS, "avatar_url": None}
     meta = user.get("user_metadata") or {}
     name = row.get("leaderboard_name") or metadata_name(meta)
-    if name is not None and (impersonates_model(name) or is_blocked(name)):
+    if name is not None and is_refused(name):
         name = None
     return {"name": name, "avatar_url": avatar_url(user)}
 
@@ -235,6 +243,16 @@ _RESERVED_NAMES = {"fifaiq", "fifaiqmodel"}  # the app and the league's model pl
 def impersonates_model(name: str) -> bool:
     """True for "FIFA-IQ model", "fifa iq MODEL 🤖" and the like: case, spaces, punctuation and symbols ignored."""
     return "".join(c for c in name.casefold() if c.isalnum()) in _RESERVED_NAMES
+
+
+def is_refused(name: str) -> bool:
+    """A name other people must not see: the app's own, or one with a blocked word."""
+    return impersonates_model(name) or is_blocked(name)
+
+
+def shown_name(user_id: str, name: str | None) -> str:
+    """The name other people see: a neutral one if there is none or it is refused; never the email."""
+    return f"Fan {user_id[:4]}" if name is None or is_refused(name) else name
 
 
 def profiles_by_id() -> dict[str, dict[str, Any]]:

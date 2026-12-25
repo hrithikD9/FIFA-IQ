@@ -36,12 +36,12 @@ class DeleteAccount(BaseModel):
     confirm: Literal["DELETE"]
 
 
-async def _update_comments(user_id: str, profile: dict[str, Any]) -> None:
+async def _update_comments(user: dict[str, Any], profile: dict[str, Any]) -> None:
     """Show the new name or photo on the user's comments. The profile is already saved, so a failure is only logged."""
     try:
-        await run_in_threadpool(comments.update_author, user_id, profile)
+        await run_in_threadpool(comments.update_author, user, profile)
     except Exception as exc:
-        logger.warning("Comments keep the old name or photo of user %s: %r", user_id, exc)
+        logger.warning("Comments keep the old name or photo of user %s: %r", user["id"], exc)
 
 
 def _unavailable(exc: Exception) -> HTTPException:
@@ -78,7 +78,7 @@ async def update_profile(body: ProfileUpdate, current_user: dict[str, Any] = Dep
     forget_user(current_user["id"])  # the next request sees the new metadata
     league.forget_names()  # the leaderboard shows the new name and visibility at once
     if changes.keys() & {"full_name", "custom_avatar_url"}:
-        await _update_comments(current_user["id"], result)
+        await _update_comments(current_user, result)
     return result
 
 
@@ -91,7 +91,7 @@ async def remove_avatar(current_user: dict[str, Any] = Depends(get_current_user)
         raise _unavailable(exc) from exc
     forget_user(current_user["id"])
     league.forget_names()
-    await _update_comments(current_user["id"], result)
+    await _update_comments(current_user, result)
     return result
 
 

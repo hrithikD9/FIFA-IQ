@@ -7,9 +7,11 @@ A reply is a comment with a `parent_id` (supabase_comment_replies.sql), one leve
 database keeps `reply_count` and deletes a comment's replies with it. Its count includes hidden
 replies; the answers here leave out those the user can't see (supabase_comment_privacy.sql).
 
-The author's name, photo and fan tag are stored with each comment, because a Realtime
-event carries only that row. Column names are the same here and in Realtime events, which
-carry only _FIELDS and `external_match_id`: never whose comment it is, or that it is hidden.
+The author's name, photo, favourite club and fan tag are stored with each comment, because a
+Realtime event carries only that row. Of the club only its id (supabase_comment_club.sql): the
+app looks up its name and crest in our team list, never in what a user saved. Column names are
+the same here and in Realtime events, which carry only _FIELDS and `external_match_id`: never
+whose comment it is, or that it is hidden.
 
 Synchronous Supabase calls: use through run_in_threadpool.
 """
@@ -23,7 +25,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable, Literal
 
 from app.database import supabase
-from app.services import moderation, profiles
+from app.services import moderation, profiles, roles
 from app.services.paging import all_rows
 from app.services.word_filter import is_blocked
 
@@ -32,7 +34,7 @@ TOP = 2
 MAX_REPORTED = 100
 MAX_REPLIES = 200
 Sort = Literal["newest", "liked"]
-_FIELDS = ("id", "parent_id", "body", "author_name", "author_avatar", "fan_team_id", "like_count", "reply_count", "created_at", "edited_at")
+_FIELDS = ("id", "parent_id", "body", "author_name", "author_avatar", "author_club_id", "fan_team_id", "like_count", "reply_count", "created_at", "edited_at")
 
 
 class CommentError(ValueError):
@@ -68,9 +70,7 @@ def clean_body(text: str) -> str:
 
 
 def _author(user_id: str, name: str | None, avatar: str | None) -> dict[str, Any]:
-    if name is None or profiles.impersonates_model(name) or is_blocked(name):
-        name = f"Fan {user_id[:4]}"  # as on the leaderboard; never the email
-    return {"author_name": name, "author_avatar": avatar}
+    return {"author_name": profiles.shown_name(user_id, name), "author_avatar": avatar}
 
 
 def display_name(user: dict[str, Any]) -> str:
@@ -78,11 +78,19 @@ def display_name(user: dict[str, Any]) -> str:
     return _author(user["id"], profiles.metadata_name(user.get("user_metadata") or {}), None)["author_name"]
 
 
+def _favourite(user: dict[str, Any], kind: Literal["club", "national_team"]) -> int | None:
+    """The id of the user's favourite. From user_metadata, which users can set to anything: only a number that fits the column."""
+    found: Any = user.get("user_metadata")
+    for key in ("favorites", kind, "id"):
+        found = found.get(key) if isinstance(found, dict) else None
+    return found if type(found) is int and 0 < found < 2**63 else None
+
+
 def _fan_team(user: dict[str, Any], match: dict[str, Any]) -> int | None:
     """The team in this match the user supports: their favourite, else the one followed first."""
-    kind = "national_team" if match.get("is_international") else "club"
+    kind: Literal["club", "national_team"] = "national_team" if match.get("is_international") else "club"
     teams = [t["id"] for t in (match.get("home_team"), match.get("away_team")) if t and t.get("id")]
-    favourite = (((user.get("user_metadata") or {}).get("favorites") or {}).get(kind) or {}).get("id")
+    favourite = _favourite(user, kind)
     if favourite in teams:
         return favourite
     rows = (
@@ -196,6 +204,7 @@ def create(user: dict[str, Any], match: dict[str, Any], body: str, reply_to: int
         "external_match_id": match["id"],
         "user_id": user["id"],
         "body": body,
+        "author_club_id": _favourite(user, "club"),
         "fan_team_id": _fan_team(user, match),
         **_author(user["id"], name, profiles.avatar_url(user)),
         **thread,
@@ -220,10 +229,16 @@ def delete(user_id: str, comment_id: int) -> bool:
     return bool(supabase.table("match_comments").delete().eq("id", comment_id).eq("user_id", user_id).execute().data)
 
 
-def update_author(user_id: str, profile: dict[str, Any]) -> None:
-    """Show a changed name or photo on the user's earlier comments. `profile` is profiles.view()."""
-    author = _author(user_id, profiles.metadata_name(profile), profile["avatar_url"])
-    supabase.table("match_comments").update(author).eq("user_id", user_id).execute()
+def update_author(user: dict[str, Any], profile: dict[str, Any]) -> None:
+    """Show a changed name or photo, and the favourite club, on the user's earlier comments. `profile` is profiles.view()."""
+    author = _author(user["id"], profiles.metadata_name(profile), profile["avatar_url"])
+    supabase.table("match_comments").update({**author, "author_club_id": _favourite(user, "club")}).eq("user_id", user["id"]).execute()
+
+
+def update_club(user_id: str) -> None:
+    """Show the user's favourite club on their earlier comments, as their account has it now."""
+    club = _favourite(roles.account(user_id) or {}, "club")
+    supabase.table("match_comments").update({"author_club_id": club}).eq("user_id", user_id).execute()
 
 
 # -- likes and reports ---------------------------------------------------------------------

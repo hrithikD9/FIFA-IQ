@@ -2,11 +2,20 @@
 -- Run in the Supabase SQL editor after supabase_browser_access.sql. Safe to re-run; deletes no rows.
 
 -- 1. Browsers read only the columns the app shows. Not user_id, hidden_at or reply_to_id.
---    Realtime leaves out columns a user has no right to.
+--    Realtime leaves out columns a user has no right to. author_club_id comes with a later file
+--    (supabase_comment_club.sql), so it is granted only where it exists.
 revoke all on public.match_comments from anon, authenticated;
-grant select (id, external_match_id, parent_id, body, author_name, author_avatar, fan_team_id,
-              like_count, reply_count, created_at, edited_at)
-    on public.match_comments to authenticated;
+do $$
+begin
+    execute (
+        select format('grant select (%s) on public.match_comments to authenticated', string_agg(quote_ident(attname), ', '))
+        from pg_attribute
+        where attrelid = 'public.match_comments'::regclass and attname in (
+            'id', 'external_match_id', 'parent_id', 'body', 'author_name', 'author_avatar', 'author_club_id', 'fan_team_id',
+            'like_count', 'reply_count', 'created_at', 'edited_at')
+    );
+end;
+$$;
 
 -- 2. Whether the signed-in user can see a comment. A function, because a policy can't query its
 --    own table; in a schema the API doesn't expose.

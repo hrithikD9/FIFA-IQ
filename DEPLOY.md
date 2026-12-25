@@ -199,7 +199,7 @@ To check it, run this. Every row should say `OK`:
 
 ```sql
 select case when string_agg(attname, ', ' order by attname) =
-    'author_avatar, author_name, body, created_at, edited_at, external_match_id, fan_team_id, id, like_count, parent_id, reply_count'
+    'author_avatar, author_club_id, author_name, body, created_at, edited_at, external_match_id, fan_team_id, id, like_count, parent_id, reply_count'
     then 'OK' else 'WRONG' end as result,
     'columns a signed-in user can read: ' || coalesce(string_agg(attname, ', ' order by attname), 'none') as what
 from pg_attribute
@@ -265,6 +265,45 @@ union all
 select case when bool_and(has_table_privilege('service_role', 'public.notifications', p)) then 'OK' else 'WRONG' end,
     'the backend can still read, add, change and delete'
 from unnest(array['select', 'insert', 'update', 'delete']) p;
+```
+
+### The author's club on comments
+
+Run `backend/supabase_comment_club.sql` after `backend/supabase_notifications_dismissed.sql`, **before** deploying a backend that uses it: without it, nobody can post a comment. It is safe to re-run, and so are `backend/supabase_match_comments.sql` and `backend/supabase_comment_privacy.sql` after it: they don't close the new column. The check query in "Comment privacy" above expects this file too.
+
+Each comment keeps the football-data.org id of its author's favourite club. Only the id: never a name or an image link from the user's account. Older comments get it when their author changes their club, name or photo.
+
+To check it, run this. Every row should say `OK`:
+
+```sql
+select case when count(*) = 1 then 'OK' else 'WRONG' end as result, 'column author_club_id is there' as what
+from information_schema.columns
+where table_schema = 'public' and table_name = 'match_comments' and column_name = 'author_club_id'
+  and data_type = 'bigint' and is_nullable = 'YES'
+union all
+select case when string_agg(attname, ', ' order by attname) =
+    'author_avatar, author_club_id, author_name, body, created_at, edited_at, external_match_id, fan_team_id, id, like_count, parent_id, reply_count'
+    then 'OK' else 'WRONG' end,
+    'columns a signed-in user can read: ' || coalesce(string_agg(attname, ', ' order by attname), 'none')
+from pg_attribute
+where attrelid = 'public.match_comments'::regclass and attnum > 0 and not attisdropped
+  and has_column_privilege('authenticated', attrelid, attnum, 'select')
+union all
+select case when has_any_column_privilege('anon', 'public.match_comments', 'select, insert, update')
+              or has_any_column_privilege('authenticated', 'public.match_comments', 'insert, update')
+              or has_table_privilege('authenticated', 'public.match_comments', 'delete')
+    then 'WRONG' else 'OK' end, 'visitors read nothing, users write nothing'
+union all
+select case when count(*) = 1 then 'OK' else 'WRONG' end, 'the backend can read and write it'
+from pg_attribute
+where attrelid = 'public.match_comments'::regclass and attname = 'author_club_id' and not attisdropped
+  and has_column_privilege('service_role', attrelid, attnum, 'select')
+  and has_column_privilege('service_role', attrelid, attnum, 'insert')
+  and has_column_privilege('service_role', attrelid, attnum, 'update')
+union all
+select case when count(*) = 1 then 'OK' else 'WRONG' end, 'comments are still in Realtime'
+from pg_publication_tables
+where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'match_comments';
 ```
 
 ### An old `feedback` table

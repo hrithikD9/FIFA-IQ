@@ -1,5 +1,7 @@
 """Match comments: read, post, edit, delete, the word filter, the rate limits, names, fan tags,
-likes, reports and removal by admins."""
+the author's club, likes, reports and removal by admins."""
+
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,7 +12,7 @@ from app.core.security import get_current_user
 from app.main import app
 from app.routers import admin as admin_router
 from app.routers import comments as comments_router
-from app.services import account_notices, comments, like_notifications, moderation, notifier, profiles, reply_notifications
+from app.services import account_notices, comments, like_notifications, moderation, notifier, profiles, reply_notifications, roles
 from app.services.providers import ProviderNotFound, ProviderRateLimited
 from tests.fake_supabase import FakeQuery, FakeSupabase
 
@@ -100,7 +102,7 @@ class CommentsDatabase(FakeSupabase):
 @pytest.fixture
 def db(monkeypatch):
     fake = CommentsDatabase()
-    for module in (comments, profiles, like_notifications, reply_notifications, account_notices, notifier, moderation):
+    for module in (comments, profiles, like_notifications, reply_notifications, account_notices, notifier, moderation, roles):
         monkeypatch.setattr(module, "supabase", fake)
     for router in (comments_router, admin_router):
         monkeypatch.setattr(router, "get_football_service", lambda: Football())
@@ -159,7 +161,7 @@ def test_control_characters_postgres_refuses_are_removed(db):
 
 
 def test_unknown_fields_are_refused(db):
-    for extra in ({"author_name": "Messi"}, {"fan_team_id": 81}, {"like_count": 99}, {"user_id": BEN["id"]}):
+    for extra in ({"author_name": "Messi"}, {"fan_team_id": 81}, {"author_club_id": 81}, {"like_count": 99}, {"user_id": BEN["id"]}):
         assert as_user(ANA).post(URL, json={"body": "Hi", **extra}).status_code == 422
 
 
@@ -275,12 +277,92 @@ def test_the_tag_is_fixed_when_posted(db):
     assert as_user(ANA).patch(f"/api/v1/comments/{comment_id}", json={"body": "Edited"}).json()["fan_team_id"] == 81
 
 
+# -- the author's club ---------------------------------------------------------------------
+def test_comments_and_replies_carry_the_authors_favourite_club(db):
+    parent = post(with_favourites(ANA, club=57)).json()  # also a club that isn't playing
+    reply = as_user(with_favourites(BEN, club=81)).post(URL, json={"body": "No", "reply_to": parent["id"]}).json()
+    assert (parent["author_club_id"], reply["author_club_id"]) == (57, 81)
+    page = as_user(BEN).get(URL).json()
+    replies = as_user(ANA).get(f"/api/v1/comments/{parent['id']}/replies").json()
+    assert [c["author_club_id"] for c in page["comments"] + page["top"]] == [57] * len(page["comments"] + page["top"])
+    assert [r["author_club_id"] for r in replies["replies"]] == [81]
+
+
+def test_followed_clubs_and_the_national_team_stay_private(db):
+    db.tables["follows"] = follow(ANA, 81)
+    comment = post(with_favourites(ANA, national_team=760)).json()
+    assert (comment["author_club_id"], comment["fan_team_id"]) == (None, 81)
+
+
+def test_only_the_clubs_id_is_taken_from_the_account(db):
+    user = with_favourites(ANA, club=81)
+    user["user_metadata"]["favorites"]["club"] |= {"name": "Evil FC", "crest": "https://evil.example/x.png"}
+    resp = post(user)
+    assert resp.json()["author_club_id"] == 81 and "vil" not in resp.text
+    assert "vil" not in str(db.tables["match_comments"])
+
+
+BROKEN = ["x", ["x"], {"club": "x"}, {"club": [81]}] + [
+    {"club": {"id": i}} for i in ("81", "https://evil.example/x.png", True, 81.5, 0, -1, 2**63, {"id": 81}, None)
+]
+
+
+@pytest.mark.parametrize("favorites", BROKEN)
+def test_a_broken_favourite_is_no_club(db, favorites):
+    resp = post({**ANA, "user_metadata": {"full_name": "Ana", "favorites": favorites}})
+    assert resp.status_code == 201 and resp.json()["author_club_id"] is None
+
+
+def with_account(db, user):
+    """Supabase Auth has this as Ana's account."""
+    db.auth = SimpleNamespace(admin=SimpleNamespace(get_user_by_id=lambda uid: SimpleNamespace(user=SimpleNamespace(model_dump=lambda: {ANA["id"]: user}[uid]))))
+
+
+def clubs(db):
+    return [c["author_club_id"] for c in db.tables["match_comments"]]
+
+
+def test_a_changed_club_shows_on_your_earlier_comments_only(db, monkeypatch):
+    forgotten = []
+    monkeypatch.setattr(comments_router, "forget_user", forgotten.append)
+    old = with_favourites(ANA, club=57)
+    first = post(old).json()["id"]
+    post(with_favourites(BEN, club=57))
+    as_user(old).post(URL, json={"body": "Me again", "reply_to": first})
+    db.tables["match_comments"].append({**db.tables["match_comments"][0], "id": 99, "external_match_id": 8, "reply_count": 0, "author_club_id": None})
+    before = [{**c, "author_club_id": None} for c in db.tables["match_comments"]]
+
+    with_account(db, with_favourites(ANA, club=81))  # `old` is what the backend still remembers
+    resp = as_user(old).put("/api/v1/comments/my-club")
+    assert (resp.status_code, resp.content) == (204, b"")
+    assert clubs(db) == [81, 57, 81, 81]
+    assert forgotten == [ANA["id"]]  # the next comment has the new club too
+    assert [{**c, "author_club_id": None} for c in db.tables["match_comments"]] == before  # nothing else, and not an edit
+
+    with_account(db, ANA)
+    assert as_user(old).put("/api/v1/comments/my-club").status_code == 204
+    assert clubs(db) == [None, 57, None, None]
+
+
+def test_the_club_cannot_be_sent(db):
+    post()
+    with_account(db, with_favourites(ANA, club=81))
+    assert as_user(ANA).put("/api/v1/comments/my-club?club=57", json={"author_club_id": 57, "id": 57}).status_code == 204
+    assert clubs(db) == [81]
+
+
+def test_club_changes_are_limited(db, monkeypatch):
+    with_account(db, ANA)
+    monkeypatch.setattr(comments_router, "edit_limiter", RateLimiter(1, 60))
+    assert [as_user(ANA).put("/api/v1/comments/my-club").status_code for _ in range(2)] == [204, 429]
+
+
 # -- reading -------------------------------------------------------------------------------
 def seed(db, *likes, match_id=7, user=BEN):
     rows = db.tables.setdefault("match_comments", [])
     for n in likes:
         rows.append({"id": len(rows) + 1, "external_match_id": match_id, "user_id": user["id"], "body": f"c{len(rows) + 1}",
-                     "author_name": "Ben", "author_avatar": None, "fan_team_id": None, "like_count": n, "reply_count": 0,
+                     "author_name": "Ben", "author_avatar": None, "author_club_id": None, "fan_team_id": None, "like_count": n, "reply_count": 0,
                      "created_at": "2026-12-24T10:00:00+00:00", "edited_at": None, "hidden_at": None})  # fmt: skip
 
 
@@ -583,7 +665,7 @@ def test_the_api_docs_list_the_refusals():
     paths = app.openapi()["paths"]
     comment = "/api/v1/comments/{comment_id}"
     limited = [("/api/v1/comments/matches/{match_id}", "post"), (comment, "patch"), (f"{comment}/like", "put"),
-               (f"{comment}/like", "delete"), (f"{comment}/report", "post")]  # fmt: skip
+               (f"{comment}/like", "delete"), (f"{comment}/report", "post"), ("/api/v1/comments/my-club", "put")]  # fmt: skip
     for path, method in limited:
         assert "429" in paths[path][method]["responses"], (path, method)
     for path, method in limited[:2]:
@@ -599,6 +681,7 @@ CALLS = [
     ("post", URL, {"body": "Hi", "reply_to": 1}),
     ("patch", "/api/v1/comments/1", {"body": "Hi"}),
     ("delete", "/api/v1/comments/1", None),
+    ("put", "/api/v1/comments/my-club", None),
     ("put", "/api/v1/comments/1/like", None),
     ("delete", "/api/v1/comments/1/like", None),
     ("post", "/api/v1/comments/1/report", None),
@@ -617,6 +700,7 @@ def test_everything_needs_sign_in(method, path, body):
 
 @pytest.mark.parametrize("method,path,body", CALLS)
 def test_a_database_failure_gives_a_friendly_message(db, method, path, body):
+    with_account(db, ANA)
     db.fail = 'relation "public.match_comments" does not exist'
     resp = as_user(ANA).request(method, path, json=body)
     assert resp.status_code == 503

@@ -119,13 +119,14 @@ class FakeQuery:
         if self.name == "notifications":
             row.setdefault("read_at", None)
             row.setdefault("dismissed_at", None)
-        if self.name == "match_comments":  # column defaults in supabase_match_comments.sql and the two after it
+        if self.name == "match_comments":  # column defaults in supabase_match_comments.sql and the later comment files
             row.setdefault("like_count", 0)
             row.setdefault("parent_id", None)
             row.setdefault("reply_to_id", None)
             row.setdefault("reply_count", 0)
             row.setdefault("edited_at", None)
             row.setdefault("hidden_at", None)
+            row.setdefault("author_club_id", None)
         if self.name == "moderation_log":  # nullable columns in supabase_moderation_log.sql
             for column in ("comment_id", "external_match_id", "comment_text", "muted_until"):
                 row.setdefault(column, None)
