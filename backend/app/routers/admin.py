@@ -30,12 +30,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 def verify_admin_user(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     """Enforce admin access using server-controlled Supabase app metadata."""
-    app_metadata = current_user.get("app_metadata")
-    is_admin = isinstance(app_metadata, dict) and bool(
-        app_metadata.get("is_admin") or app_metadata.get("role") == "admin"
-    )
-
-    if not is_admin:
+    if not profiles.is_admin(current_user):
         logger.warning(f"Admin access denied for user_id: {current_user.get('id')}")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

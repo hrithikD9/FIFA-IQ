@@ -6,13 +6,13 @@ import ResendConfirmation from '../components/auth/ResendConfirmation'
 import { useAuth } from '../context/useAuth'
 import { authErrorKind, googleErrorMessage, googleReturnMessage, linkErrorFrom, signInErrorMessage } from '../utils/authErrors'
 import { isValidEmail } from '../utils/password'
+import { isAdmin } from '../utils/roles'
 
 /** Where to go after signing in: the page that sent the user here, else their home. */
 const destination = (location, user) => {
     const from = location.state?.from
     if (from?.pathname && !['/login', '/signup'].includes(from.pathname)) return `${from.pathname}${from.search ?? ''}`
-    const meta = user?.app_metadata ?? {}
-    return meta.is_admin || meta.role === 'admin' ? '/admin' : '/dashboard'
+    return isAdmin(user?.app_metadata) ? '/admin' : '/dashboard'
 }
 
 /** Supabase sends otp_expired for a link that is too old or was already used. */

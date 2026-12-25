@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { AuthContextObject } from './useAuth'
 import { supabase } from '../services/supabaseClient'
 import { avatarFor, customAvatar } from '../utils/avatar'
+import { isAdmin } from '../utils/roles'
 
 const mapAuthUser = (authUser) => {
     if (!authUser) {
@@ -13,10 +14,7 @@ const mapAuthUser = (authUser) => {
 
     // Admin status must come only from server-controlled app metadata. User
     // metadata is writable by the account owner and cannot grant privileges.
-    const isAdmin = Boolean(
-        appMetadata.is_admin ||
-        appMetadata.role === 'admin'
-    )
+    const admin = isAdmin(appMetadata)
 
     // Resolve a display name from common metadata keys used across the auth flows.
     const fullName =
@@ -48,8 +46,8 @@ const mapAuthUser = (authUser) => {
         fullName,
         name: fullName,
         firstName,
-        isAdmin,
-        role: isAdmin ? 'admin' : 'user',
+        isAdmin: admin,
+        role: admin ? 'admin' : 'user',
         favorites: userMetadata.favorites ?? null,
         favoriteClub,
         favoriteNation,
@@ -60,7 +58,7 @@ const mapAuthUser = (authUser) => {
         createdAt: authUser.created_at ?? null,
         // Every non-admin account picks a club and a national team (sign-up wizard,
         // or /welcome for Google sign-ups and accounts created before the wizard).
-        needsOnboarding: !isAdmin && !(favoriteClub && favoriteNation),
+        needsOnboarding: !admin && !(favoriteClub && favoriteNation),
     }
 }
 

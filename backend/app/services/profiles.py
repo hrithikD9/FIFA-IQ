@@ -47,8 +47,9 @@ USER_TABLES = (
 
 
 def is_admin(user: dict[str, Any]) -> bool:
-    app_meta = user.get("app_metadata") or {}
-    return bool(app_meta.get("is_admin") or app_meta.get("role") == "admin")
+    """Only from app_metadata, which users can't change. The only place that decides it."""
+    app_meta = user.get("app_metadata")
+    return isinstance(app_meta, dict) and bool(app_meta.get("is_admin") or app_meta.get("role") == "admin")
 
 
 def role(user: dict[str, Any]) -> Literal["admin", "moderator", "user"]:
