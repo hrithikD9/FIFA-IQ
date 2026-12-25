@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 from app.database import supabase
 from app.services.paging import all_rows
 from app.services.table_guard import MISSING_TABLE_CODES
+from app.services.word_filter import is_blocked
 
 logger = logging.getLogger(__name__)
 
@@ -205,13 +206,15 @@ def update(user: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
 # -- leaderboard --------------------------------------------------------------------------
 def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None) -> dict[str, Any]:
     """Name and photo other players see; anonymous with no photo if they are hidden, or if it isn't known
-    whether they are (no `row`)."""
+    whether they are (no `row`). A name that can't be shown is None ("Fan ab12"), by the rules for comment names."""
     row = row or {}
     if row.get("show_on_leaderboard") is not True:
         return {"name": ANONYMOUS, "avatar_url": None}
     meta = user.get("user_metadata") or {}
     name = row.get("leaderboard_name") or metadata_name(meta)
-    return {"name": None if name is None or impersonates_model(name) else name, "avatar_url": avatar_url(user)}
+    if name is not None and (impersonates_model(name) or is_blocked(name)):
+        name = None
+    return {"name": name, "avatar_url": avatar_url(user)}
 
 
 def metadata_name(meta: dict[str, Any]) -> str | None:

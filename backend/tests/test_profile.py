@@ -214,6 +214,8 @@ def test_leaderboard_uses_the_public_name_photo_and_privacy_switch(db):
         ({"full_name": "fifa iq MODEL 🤖"}, None),
         ({"full_name": "FIFA_IQ"}, None),
         ({"full_name": "FIFA-IQ fan Leo"}, "FIFA-IQ fan Leo"),  # only the names themselves are reserved
+        ({"full_name": "Fuck You"}, None),  # the comments' word filter
+        ({"full_name": "Scunthorpe Fan"}, "Scunthorpe Fan"),  # whole words only
     ],
 )
 def test_leaderboard_name_from_user_metadata_is_checked(meta, shown):
@@ -224,6 +226,13 @@ def test_leaderboard_name_from_user_metadata_is_checked(meta, shown):
 def test_a_leaderboard_name_impersonating_the_model_is_not_shown():
     user = {"id": "u1", "user_metadata": {"full_name": "Leo Fan"}}
     assert profiles.leaderboard_identity(user, {**SHOWN, "leaderboard_name": "FIFA-IQ Model"})["name"] is None
+
+
+def test_a_blocked_leaderboard_name_shows_the_same_fallback_as_on_comments(db):
+    db.tables["profiles"] = [{"id": "u1", **SHOWN, "leaderboard_name": "Fuck You"}]
+    assert board_name(db) == ("Fan u1", GOOGLE)  # not their full name, Ana
+    rude = {**ANA, "user_metadata": {**ANA["user_metadata"], "full_name": "Fuck You"}}
+    assert comments.display_name(rude) == "Fan u1"
 
 
 def board_name(db, user=ANA):
