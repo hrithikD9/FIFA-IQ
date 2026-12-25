@@ -1,8 +1,9 @@
 /**
  * Profile photos: which photo to show, upload checks and the square crop.
- * Mirrors backend/app/services/profiles.py: an uploaded photo is used only if its
- * link points into the user's own folder of this project's avatars bucket
- * (user_metadata can be edited by its owner, so the link is checked when shown).
+ * Mirrors backend/app/services/profiles.py: the copy the backend made (its link doesn't
+ * name the user), or until there is one the upload itself, only if its link points into
+ * the user's own folder of this project's avatars bucket (user_metadata can be edited by
+ * its owner, so the link is checked when shown).
  */
 
 export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -15,8 +16,9 @@ const projectUrl = () => String(import.meta.env.VITE_SUPABASE_URL ?? '').replace
 /** Public link prefix of a user's own avatar folder. */
 export const avatarFolderUrl = (userId) => `${projectUrl()}/storage/v1/object/public/avatars/${userId}/`
 
-/** The uploaded photo, only if it lives in this user's own folder; otherwise null. */
-export const customAvatar = (userId, meta) => {
+/** The user's own photo: the backend's copy (app_metadata, which users can't change), else the upload if it lives in their own folder. */
+export const customAvatar = (userId, meta, appMeta) => {
+    if (appMeta?.photo?.file) return `${projectUrl()}/storage/v1/object/public/avatars/${appMeta.photo.file}`
     const url = meta?.custom_avatar_url
     if (typeof url !== 'string' || !userId) return null
     const prefix = avatarFolderUrl(userId)
@@ -46,7 +48,7 @@ export const googleAvatar = (meta, appMeta) => {
 }
 
 /** Photo to show: uploaded, then Google's, else null (initials). */
-export const avatarFor = (userId, meta, appMeta) => customAvatar(userId, meta) ?? googleAvatar(meta, appMeta)
+export const avatarFor = (userId, meta, appMeta) => customAvatar(userId, meta, appMeta) ?? googleAvatar(meta, appMeta)
 
 /** Why a chosen file can't be used, or '' if it can. */
 export const avatarFileError = (file) => {

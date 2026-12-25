@@ -47,6 +47,13 @@ describe('profile photo priority', () => {
         }
         expect(customAvatar('u1', { custom_avatar_url: OWN })).toBe(OWN)
     })
+
+    it('shows the backend’s copy, whose link doesn’t name the user, once there is one', () => {
+        const photo = { file: 'shown/abc123' }
+        expect(avatarFor('u1', { custom_avatar_url: OWN, avatar_url: GOOGLE }, { ...google, photo })).toBe(`${FOLDER}/shown/abc123`)
+        expect(customAvatar('u1', {}, { photo })).toBe(`${FOLDER}/shown/abc123`) // the upload is deleted after a week
+        expect(customAvatar('u1', { photo })).toBeNull() // user_metadata is the user's own to change
+    })
 })
 
 describe('photo checks and crop', () => {

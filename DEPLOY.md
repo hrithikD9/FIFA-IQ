@@ -40,6 +40,7 @@ Keep it to **one worker**: don't add `--workers`, and don't set `WEB_CONCURRENCY
 | `FOOTBALL_DATA_RATE_LIMIT` | optional | Default 9 a minute |
 | `FOOTBALL_WARMUP`, `FOOTBALL_WARMUP_INTERVAL_SECONDS`, `FOOTBALL_WARMUP_SPACING_SECONDS` | optional | Cache warm-up (on by default) |
 | `NOTIFIER`, `NOTIFIER_INTERVAL_SECONDS`, `NOTIFIER_SPACING_SECONDS`, `NOTIFIER_START_DELAY_SECONDS`, `NOTIFIER_INTL_URL` | optional | Notifications job (on by default) |
+| `PHOTO_LINKS` | optional | Hourly photo job (on by default); 0 pauses it. See "Profile photos" |
 | `MEMORY_LOG_INTERVAL_SECONDS` | optional | Default 600: logs `Memory: rss … MB` every 10 minutes; 0 turns it off |
 | `DEMO_MODE`, `DEMO_SUPABASE_URL`, `DEMO_SUPABASE_SERVICE_ROLE_KEY` 🔒 | no | Frozen demo snapshot only. Leave unset in production. |
 
@@ -306,6 +307,17 @@ from pg_publication_tables
 where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'match_comments';
 ```
 
+### Profile photos
+
+Nothing to run. A photo is uploaded to `avatars/<user id>/`; the backend copies it to `avatars/shown/<a name nobody can guess>` and shows that copy, so its link doesn't say whose it is. The storage policies already keep browsers out of `shown/`.
+
+Photos from before this get their copy from a job that starts two minutes after a deploy and then runs every hour, 10 photos at a time with a 30-second break. For each photo it copies the file, checks that the new link opens, saves it in the account, and then updates the person's comments. The upload is deleted a week later, after checking again. If a step fails, the old photo stays and the next run tries again.
+
+- **Progress:** `/admin`, "Background jobs", "Photo links": how many photos have the new link, how many failed, and how many can't because their file is gone. The Render log has the same, in lines that start with `Photo links:`, and the reason for each failure.
+- **Pause:** set `PHOTO_LINKS=0` on Render. Nothing more is copied or deleted by the job, and it carries on from the same place when you remove the setting. Photos that people save meanwhile still get the new kind of link at once.
+- **Undo:** put the previous version back, within a week of the first run; it uses the uploads, which are still there. If you need longer, pause first: then no upload is deleted. Later than that, people whose upload is gone show their Google photo or initials until this version is back.
+- **Deleting an account by hand in Supabase:** delete the person's folder in Storage and the file named in `raw_app_meta_data -> 'photo' ->> 'file'` too. "Delete account" in the app does both.
+
 ### An old `feedback` table
 
 The live database has a `feedback` table from early in the project. No SQL file creates it and the app doesn't use it, so a new database doesn't have it and doesn't need it. `backend/supabase_browser_access.sql` closes it to browsers where it exists and keeps its rows. When someone deletes their account, their rows in it are deleted too.
@@ -345,6 +357,7 @@ A free service stops after **15 minutes without incoming requests**. The next re
 | Club Elo (league model) | Kept in memory, lost on sleep | Rebuilt by the notifier about a minute after wake (from cached seasons). |
 | Daily international results download (model data + national-team results) | Doesn't run | Its "last run" time is stored in Supabase, but the downloaded CSV is saved on Render's disk, which is reset on every restart and redeploy. After a wake the model serves the committed dataset until the next daily download, up to 24 h later. |
 | Rate limits (football API, Wikipedia, 20 AI answers per user per hour) | n/a | In memory: they restart from zero on every wake. |
+| Photo links | Stops | Starts 2 min after wake, then every hour, from where it was. |
 | Admin dashboard job status | Shows the last run before the sleep | Updated by the next run |
 
 To keep it awake, an uptime monitor (e.g. UptimeRobot) can ping `/health` every 10 minutes. Running all month uses about 744 of the 750 free instance hours, so that only works for one free service.

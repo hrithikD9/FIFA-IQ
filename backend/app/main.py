@@ -17,6 +17,7 @@ from app.services import legends as legends_service
 from app.services.club_wiki import close_wiki
 from app.services.football import FootballService, close_football_service, get_football_service
 from app.services.notifier import notifier_enabled, notifier_loop
+from app.services.photos import photo_links_enabled, photo_links_loop
 from app.services.providers import close_wikipedia_http
 from app.services.warmup import warmup_enabled, warmup_loop
 
@@ -66,6 +67,8 @@ async def lifespan(app: FastAPI):
         tasks.append(asyncio.create_task(warmup_loop(get_football_service())))
     if notifier_enabled():
         tasks.append(asyncio.create_task(notifier_loop(get_football_service())))
+    if photo_links_enabled():
+        tasks.append(asyncio.create_task(photo_links_loop()))
     yield
     for task in tasks:
         task.cancel()
