@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
 import { useRealtimeChannel } from '../hooks/useRealtimeChannel'
 import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
-import { TOAST_MS, browserPopupsWanted, browserSupport, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
+import { TOAST_MS, brief, browserPopupsWanted, browserSupport, isNotice, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
 import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
 import { AuthContextObject } from './useAuth'
@@ -34,6 +34,7 @@ export const NotificationsProvider = ({ children }) => {
     const [wanted, setWanted] = useState(browserPopupsWanted)
     const [toastsOn, setToastsOn] = useState(toastsWanted)
     const [prefs, setPrefs] = useState(null) // notification types; null until loaded
+    const [notice, setNotice] = useState(null) // the one open in the box (NotificationBell shows it)
     const newestSeen = useRef(null) // highest id already known; null until the first load
     const popups = useRef(false)
     const toasts = useRef(toastsOn)
@@ -62,6 +63,26 @@ export const NotificationsProvider = ({ children }) => {
         if (toasts.current && sound.current) playToastSound(kind)
     }, [])
 
+    const markRead = useCallback(async (ids) => {
+        const now = new Date().toISOString()
+        const set = new Set(ids)
+        setItems((list) => list.map((n) => (set.has(n.id) && !n.read_at ? { ...n, read_at: now } : n)))
+        try {
+            const body = await markNotificationsRead(ids)
+            setUnread(body?.unread ?? 0)
+        } catch {
+            // Stays unread on the server; the next refresh shows the true state.
+        }
+    }, [])
+
+    const openNotice = useCallback(
+        (n) => {
+            if (!n.read_at) markRead([n.id])
+            setNotice(n)
+        },
+        [markRead],
+    )
+
     const popup = useCallback(
         (n) => {
             try {
@@ -72,14 +93,15 @@ export const NotificationsProvider = ({ children }) => {
                 })
                 note.onclick = () => {
                     window.focus()
-                    if (n.link) navigate(n.link)
+                    if (isNotice(n)) openNotice(n)
+                    else if (n.link) navigate(n.link)
                     note.close()
                 }
             } catch {
                 // Some browsers only allow notifications from a service worker; the bell still works.
             }
         },
-        [navigate],
+        [navigate, openNotice],
     )
 
     // An in-app toast while the tab is visible; returns true when the row needs no browser
@@ -89,17 +111,17 @@ export const NotificationsProvider = ({ children }) => {
             if (!toastApi || !toasts.current || document.visibilityState !== 'visible') return false
             if (claimToast(rowToastKeys(n))) {
                 toastApi.push({
-                    type: 'info',
+                    type: n.kind === 'announcement' ? 'announcement' : 'info',
                     title: n.title,
-                    message: n.body || undefined,
+                    message: (isNotice(n) && n.body ? brief(n.body) : n.body) || undefined,
                     duration: TOAST_MS,
-                    onOpen: n.link ? () => navigate(n.link) : undefined,
+                    onOpen: isNotice(n) ? () => openNotice(n) : n.link ? () => navigate(n.link) : undefined,
                 })
                 chime('soft')
             }
             return true
         },
-        [toastApi, navigate, chime],
+        [toastApi, navigate, chime, openNotice],
     )
 
     const announce = useCallback(
@@ -182,18 +204,6 @@ export const NotificationsProvider = ({ children }) => {
         return () => controller.abort()
     }, [])
 
-    const markRead = useCallback(async (ids) => {
-        const now = new Date().toISOString()
-        const set = new Set(ids)
-        setItems((list) => list.map((n) => (set.has(n.id) && !n.read_at ? { ...n, read_at: now } : n)))
-        try {
-            const body = await markNotificationsRead(ids)
-            setUnread(body?.unread ?? 0)
-        } catch {
-            // Stays unread on the server; the next refresh shows the true state.
-        }
-    }, [])
-
     const markAllRead = useCallback(async () => {
         const now = new Date().toISOString()
         setItems((list) => list.map((n) => (n.read_at ? n : { ...n, read_at: now })))
@@ -268,6 +278,9 @@ export const NotificationsProvider = ({ children }) => {
             markRead,
             markAllRead,
             remove,
+            notice,
+            openNotice,
+            closeNotice: () => setNotice(null),
             browser: { permission, enabled: wanted && permission === 'granted' },
             setBrowserEnabled,
             toasts: { enabled: toastsOn },
@@ -279,7 +292,7 @@ export const NotificationsProvider = ({ children }) => {
             prefs,
             setPrefs,
         }),
-        [status, items, unread, load, markRead, markAllRead, remove, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, soundOn, setSoundEnabled, chime, alert, prefs],
+        [status, items, unread, load, markRead, markAllRead, remove, notice, openNotice, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, soundOn, setSoundEnabled, chime, alert, prefs],
     )
 
     return <NotificationsContextObject.Provider value={value}>{children}</NotificationsContextObject.Provider>

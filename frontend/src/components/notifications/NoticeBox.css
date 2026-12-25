@@ -1,0 +1,23 @@
+/* The soft glow around NoticeBox.jsx. The box sets --notice-glow. */
+.notice-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+        0 0 0 1px var(--notice-glow),
+        0 0 36px 4px color-mix(in srgb, var(--notice-glow) 60%, transparent);
+    animation: notice-glow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes notice-glow {
+    from {
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notice-box::before {
+        animation: none;
+    }
+}

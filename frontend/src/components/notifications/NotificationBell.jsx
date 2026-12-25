@@ -2,15 +2,18 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bell, CheckCheck, Settings } from 'lucide-react'
 import { useNotifications } from '../../context/useNotifications'
+import { isNotice } from '../../utils/notifications'
+import NoticeBox from './NoticeBox'
 import NotificationItem from './NotificationItem'
 
 const PREVIEW = 6
 
-/** Header bell: unread badge and a dropdown with the latest notifications. */
+/** Header bell: unread badge and a dropdown with the latest notifications. Also shows the notice box, wherever it was opened from. */
 const NotificationBell = () => {
-    const { status, items, unread, markRead, markAllRead } = useNotifications()
+    const { status, items, unread, markRead, markAllRead, notice, openNotice, closeNotice } = useNotifications()
     const [open, setOpen] = useState(false)
     const ref = useRef(null)
+    const button = useRef(null)
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -25,11 +28,22 @@ const NotificationBell = () => {
         }
     }, [open])
 
+    // After the notice box closes, the browser puts the focus back where it was. If that is gone (a toast, or a
+    // row of the closed dropdown), the bell gets it.
+    useEffect(() => {
+        if (!notice) return undefined
+        const bell = button.current
+        return () => {
+            if (document.activeElement === document.body) bell.focus()
+        }
+    }, [notice])
+
     if (status === 'unavailable') return null
 
     const openItem = (n) => {
-        if (!n.read_at) markRead([n.id])
         setOpen(false)
+        if (isNotice(n)) return openNotice(n)
+        if (!n.read_at) markRead([n.id])
         if (n.link) navigate(n.link)
     }
 
@@ -37,6 +51,7 @@ const NotificationBell = () => {
     return (
         <div ref={ref} className="relative">
             <button
+                ref={button}
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 data-tour="notifications"
@@ -104,6 +119,8 @@ const NotificationBell = () => {
                     </div>
                 </div>
             )}
+
+            {notice && <NoticeBox notice={notice} onClose={closeNotice} />}
         </div>
     )
 }

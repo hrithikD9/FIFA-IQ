@@ -1,7 +1,7 @@
 import React from 'react'
 import { X } from 'lucide-react'
 import { formatKickoff, formatMatchDate, timeAgo } from '../../utils/football'
-import { kindMeta } from '../../utils/notifications'
+import { isNotice, kindMeta } from '../../utils/notifications'
 
 /** One notification: icon or crest, title, body, time and an unread dot. */
 const NotificationItem = ({ n, onOpen, onRemove, compact = false }) => {
@@ -31,7 +31,7 @@ const NotificationItem = ({ n, onOpen, onRemove, compact = false }) => {
                 </span>
                 <span className="min-w-0 flex-1">
                     <span className={`block text-sm leading-snug ${unread ? 'font-semibold text-fi-strong' : 'text-fi-text'}`}>{n.title}</span>
-                    {n.body && <span className="mt-0.5 block text-[13px] leading-snug text-fi-muted">{n.body}</span>}
+                    {n.body && <span className={`mt-0.5 text-[13px] leading-snug text-fi-muted ${isNotice(n) ? 'line-clamp-2' : 'block'}`}>{n.body}</span>}
                     <span className="mt-1 block text-xs text-fi-muted">
                         {kickoff && (
                             <span className="font-semibold text-fi-accent-light">
