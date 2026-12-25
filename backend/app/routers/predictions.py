@@ -22,6 +22,7 @@ from app.models.prediction import (
 from app.models.team import Team
 from app.services.football import get_football_service
 from app.services.grading import grade, summarize
+from app.services.paging import all_rows
 from app.services.predictor import BASELINE_TEAM_METRICS, UnsupportedTeamError, get_predictor
 from app.services.providers import ProviderError
 
@@ -84,21 +85,17 @@ def get_all_predictions(
 
 def _history_rows(user_id: str) -> list[dict[str, Any]]:
     """The user's predictions, newest first, with their match and team rows (database reads only)."""
-    predictions_res = (
-        supabase.table("predictions")
-        .select("*")
-        .eq("user_id", user_id)
-        .order("created_at", desc=True)
-        .execute()
+    prediction_rows = all_rows(
+        lambda: supabase.table("predictions").select("*").eq("user_id", user_id).order("created_at", desc=True).order("id")
     )
-    prediction_rows = cast(list[dict[str, Any]], predictions_res.data or [])
 
     if not prediction_rows:
         return []
 
     match_ids = sorted({row["match_id"] for row in prediction_rows if row.get("match_id") is not None})
-    matches_res = supabase.table("matches").select("*").in_("id", match_ids).execute()
-    match_rows = cast(list[dict[str, Any]], matches_res.data or [])
+    match_rows: list[dict[str, Any]] = []
+    for i in range(0, len(match_ids), 100):
+        match_rows += supabase.table("matches").select("*").in_("id", match_ids[i : i + 100]).execute().data or []
     matches_by_id = {row["id"]: row for row in match_rows}
 
     team_ids = sorted(

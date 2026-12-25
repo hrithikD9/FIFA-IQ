@@ -25,6 +25,7 @@ from app.database import supabase
 from app.ml.club_elo import ClubElo, ClubMatch, likely_score
 from app.services import jobs
 from app.services.grading import OUTCOMES, grade, predicted_outcome, split_percents
+from app.services.paging import all_rows
 from app.services.predictor import UnsupportedTeamError, get_predictor
 from app.services.providers import ProviderError, ProviderRateLimited
 
@@ -267,16 +268,15 @@ def grade_matches(finished: dict[int, dict[str, Any]], now: datetime) -> list[di
     """Score ungraded user and model picks for finished matches. Returns the graded user picks."""
     graded_users: list[dict[str, Any]] = []
     ids = [i for i, m in finished.items() if (m.get("competition") or {}).get("code") in LEAGUE_COMPETITIONS]
-    for table in ("league_picks", "league_model_picks"):
+    for table, key in (("league_picks", "id"), ("league_model_picks", "external_match_id")):
         for chunk in _chunks(ids):
-            rows = supabase.table(table).select("*").in_("external_match_id", chunk).is_("graded_at", "null").execute().data or []
+            rows = all_rows(lambda: supabase.table(table).select("*").in_("external_match_id", chunk).is_("graded_at", "null").order(key))
             for r in rows:
                 m = finished[r["external_match_id"]]
                 pts = points(r["pick"], r.get("home_goals"), r.get("away_goals"), m)
                 if pts is None:
                     continue
                 update = {"points": pts, "result_home": m["score"]["home"], "result_away": m["score"]["away"], "graded_at": now.isoformat()}
-                key = "id" if table == "league_picks" else "external_match_id"
                 supabase.table(table).update(update).eq(key, r[key]).execute()
                 if table == "league_picks":
                     graded_users.append({**r, **update})
@@ -293,20 +293,26 @@ def forget_names() -> None:
 
 def _display_names() -> dict[str, dict[str, Any]]:
     """User id -> {name, avatar_url} other players see (leaderboard name or full name,
-    never the email; "Anonymous fan" and no photo when hidden). Cached briefly."""
+    never the email; "Anonymous fan" and no photo when hidden, or when the settings can't be loaded). Cached briefly."""
     if time.monotonic() - _names["at"] > NAMES_TTL_SECONDS:
         from app.routers.admin import _list_all_users
         from app.services import profiles
 
-        rows = profiles.profiles_by_id()
-        _names["by_id"] = {u["id"]: profiles.leaderboard_identity(u, rows.get(u["id"])) for u in _list_all_users()}
+        users = _list_all_users()
+        try:
+            rows = profiles.profiles_by_id()
+        except Exception as exc:
+            logger.warning("League: names hidden, the profile settings couldn't be loaded (%r)", exc)
+            return {u["id"]: profiles.leaderboard_identity(u, None) for u in users}  # not kept: tried again next time
+        _names["by_id"] = {u["id"]: profiles.leaderboard_identity(u, rows.get(u["id"])) for u in users}
         _names["at"] = time.monotonic()
     return _names["by_id"]
 
 
 def leaderboard(user_id: str, now: datetime) -> dict[str, Any]:
     season, rnd = season_start(now), round_start(now)
-    rows = supabase.rpc("league_leaderboard", {"season_start": season.isoformat(), "round_start": rnd.isoformat()}).execute().data or []
+    params = {"season_start": season.isoformat(), "round_start": rnd.isoformat()}
+    rows = all_rows(lambda: supabase.rpc("league_leaderboard", params).order("user_id"))
     names = _display_names()
     entries = []
     for r in rows:

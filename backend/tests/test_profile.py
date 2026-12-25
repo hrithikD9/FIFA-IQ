@@ -20,6 +20,7 @@ GOOGLE = "https://lh3.googleusercontent.com/a/photo"
 ANA = {"id": "u1", "email": "ana@x.io", "user_metadata": {"full_name": "Ana", "avatar_url": GOOGLE},
        "app_metadata": {"provider": "google", "providers": ["google"]}}
 BEN = {"id": "u2", "email": "ben@x.io", "user_metadata": {"full_name": "Ben"}, "app_metadata": {}}
+SHOWN = {"show_on_leaderboard": True}
 
 
 class MissingTable(Exception):
@@ -124,9 +125,9 @@ def test_github_account_shows_its_upload_then_initials(db):
               "app_metadata": {"provider": "github", "providers": ["github"]}}  # fmt: skip
     uploaded = {**github, "user_metadata": {**github["user_metadata"], "custom_avatar_url": OWN}}
     assert profiles.avatar_url(uploaded) == OWN
-    assert profiles.leaderboard_identity(uploaded, {})["avatar_url"] == OWN
+    assert profiles.leaderboard_identity(uploaded, SHOWN)["avatar_url"] == OWN
     assert profiles.avatar_url(github) is None  # initials
-    assert profiles.leaderboard_identity(github, {})["avatar_url"] is None
+    assert profiles.leaderboard_identity(github, SHOWN)["avatar_url"] is None
 
 
 # -- read and update ---------------------------------------------------------------------
@@ -217,18 +218,49 @@ def test_leaderboard_uses_the_public_name_photo_and_privacy_switch(db):
 )
 def test_leaderboard_name_from_user_metadata_is_checked(meta, shown):
     """user_metadata can be set by the user directly, bypassing the profile form's checks."""
-    assert profiles.leaderboard_identity({"id": "u1", "user_metadata": meta}, {})["name"] == shown
+    assert profiles.leaderboard_identity({"id": "u1", "user_metadata": meta}, SHOWN)["name"] == shown
 
 
 def test_a_leaderboard_name_impersonating_the_model_is_not_shown():
     user = {"id": "u1", "user_metadata": {"full_name": "Leo Fan"}}
-    assert profiles.leaderboard_identity(user, {"leaderboard_name": "FIFA-IQ Model"})["name"] is None
+    assert profiles.leaderboard_identity(user, {**SHOWN, "leaderboard_name": "FIFA-IQ Model"})["name"] is None
+
+
+def board_name(db, user=ANA):
+    db.tables["league_picks"] = graded_picks("u1", [1] * 10, 1, NOW - timedelta(days=20))
+    (entry,) = as_user(user).get("/api/v1/league/leaderboard").json()["ranked"]
+    return entry["name"], entry["avatar_url"]
+
+
+@pytest.mark.parametrize("rows", [[], [{"id": "u1"}], [{"id": "u1", "show_on_leaderboard": None}], [{"id": "u2", **SHOWN}]])
+def test_a_missing_profile_or_setting_hides_the_name(db, rows):
+    db.tables["profiles"] = rows
+    assert board_name(db) == ("Anonymous fan", None)
+
+
+def test_names_are_hidden_while_the_settings_cannot_be_loaded(db, monkeypatch):
+    db.tables["profiles"] = [{"id": "u1", **SHOWN}]
+    load = profiles.profiles_by_id
+
+    def fail():
+        raise RuntimeError("Server disconnected")
+
+    monkeypatch.setattr(profiles, "profiles_by_id", fail)
+    assert board_name(db) == ("Anonymous fan", None)
+    monkeypatch.setattr(profiles, "profiles_by_id", load)
+    assert board_name(db) == ("Ana", GOOGLE)  # tried again at once, not after the 10 minutes names are kept
+
+
+def test_names_are_hidden_without_the_profiles_table(db):
+    db.missing_tables = {"profiles"}
+    assert board_name(db) == ("Anonymous fan", None)
 
 
 def test_an_unchecked_name_shows_as_fan_on_the_board(db):
     old = NOW - timedelta(days=20)
     db.tables["league_picks"] = graded_picks("u1", [1] * 10, 1, old)
     db.users = [{**ANA, "user_metadata": {**ANA["user_metadata"], "full_name": "FIFA-IQ model"}}, BEN]
+    db.tables["profiles"] = [{"id": "u1", **SHOWN}]
     names = [e["name"] for e in as_user(ANA).get("/api/v1/league/leaderboard").json()["ranked"]]
     assert names == ["Fan u1"]  # not "FIFA-IQ model": the model has no picks here, so nobody may use its name
 

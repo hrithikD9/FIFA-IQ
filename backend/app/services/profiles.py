@@ -17,6 +17,7 @@ from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from app.database import supabase
+from app.services.paging import all_rows
 from app.services.table_guard import MISSING_TABLE_CODES
 
 logger = logging.getLogger(__name__)
@@ -202,9 +203,10 @@ def update(user: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
 
 # -- leaderboard --------------------------------------------------------------------------
 def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None) -> dict[str, Any]:
-    """Name and photo other players see; hidden players are anonymous with no photo."""
+    """Name and photo other players see; anonymous with no photo if they are hidden, or if it isn't known
+    whether they are (no `row`)."""
     row = row or {}
-    if row.get("show_on_leaderboard") is False:
+    if row.get("show_on_leaderboard") is not True:
         return {"name": ANONYMOUS, "avatar_url": None}
     meta = user.get("user_metadata") or {}
     name = row.get("leaderboard_name") or metadata_name(meta)
@@ -233,10 +235,10 @@ def impersonates_model(name: str) -> bool:
 
 def profiles_by_id() -> dict[str, dict[str, Any]]:
     try:
-        rows = supabase.table("profiles").select(PROFILE_COLUMNS).limit(10000).execute().data or []
+        rows = all_rows(lambda: supabase.table("profiles").select(PROFILE_COLUMNS).order("id"))
     except Exception as exc:
         if getattr(exc, "code", None) in MISSING_TABLE_CODES:
-            return {}  # supabase_profiles.sql not run yet: everyone shown with their name
+            return {}  # supabase_profiles.sql not run yet: everyone is anonymous
         raise
     return {r["id"]: r for r in rows}
 

@@ -15,6 +15,7 @@ from app.database import supabase
 from app.services import comments
 from app.services.like_notifications import teams_text, title
 from app.services.notifier import Notifier
+from app.services.paging import all_rows
 
 logger = logging.getLogger(__name__)
 
@@ -51,8 +52,11 @@ def _deliver(reply_id: int, author: str, column: str, comment_id: int, teams: st
         if last and not unread and last["data"]["from"] <= reply_id <= last["data"]["to"]:
             return  # was already in the one they read
         since = min(last["data"]["from"], reply_id) if unread else reply_id
-        rows = supabase.table("match_comments").select(_COLUMNS).eq(column, comment_id).gte("id", since).is_("hidden_at", "null")
-        replies = [r for r in rows.order("id", desc=True).execute().data if r["user_id"] != author]
+        rows = all_rows(
+            lambda: supabase.table("match_comments").select(_COLUMNS).eq(column, comment_id).gte("id", since)
+            .is_("hidden_at", "null").order("id", desc=True)
+        )  # fmt: skip
+        replies = [r for r in rows if r["user_id"] != author]
         if not replies:
             return  # deleted meanwhile
         newest = replies[0]

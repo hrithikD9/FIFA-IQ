@@ -196,6 +196,7 @@ def ensure_fans(count: int) -> list[str]:
     for n in range(1, count + 1):
         attrs = demo_fan(n)
         uid = by_email.get(attrs["email"]) or supabase.auth.admin.create_user(attrs).user.id
+        supabase.table("profiles").upsert({"id": str(uid)}, on_conflict="id", ignore_duplicates=True).execute()  # else the league hides their name
         ids.append(str(uid))
     return ids
 

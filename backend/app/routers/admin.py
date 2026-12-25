@@ -18,6 +18,7 @@ from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
 from app.services.notifier import notifier_enabled
+from app.services.paging import all_rows
 from app.services.providers import ProviderError
 from app.services.warmup import warmup_enabled
 
@@ -377,10 +378,8 @@ def get_league_stats(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict
     now = datetime.now(timezone.utc)
     season, rnd = league.season_start(now), league.round_start(now)
     try:
-        rows = cast(
-            list[dict[str, Any]],
-            supabase.rpc("league_leaderboard", {"season_start": season.isoformat(), "round_start": rnd.isoformat()}).execute().data or [],
-        )
+        params = {"season_start": season.isoformat(), "round_start": rnd.isoformat()}
+        rows = all_rows(lambda: supabase.rpc("league_leaderboard", params).order("user_id"))
         week = (
             supabase.table("league_picks").select("id", count="exact")
             .gte("kickoff", rnd.isoformat()).lt("kickoff", (rnd + timedelta(days=7)).isoformat())

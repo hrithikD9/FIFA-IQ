@@ -47,6 +47,7 @@ from app.services.football import CATALOG_LEAGUES, FootballService
 from app.services import league
 from app.services.grading import OUTCOMES, grade, split_percents
 from app.services.on_this_day import _matches_by_day
+from app.services.paging import all_rows
 from app.services.predictor import refresh_model_data
 from app.services.providers import NotInDemoSnapshot, ProviderError, ProviderRateLimited
 
@@ -352,17 +353,7 @@ class Notifier:
         self.issues: list[str] = []  # what went wrong in the last run, for the admin dashboard
 
     def _load_follows(self) -> list[dict[str, Any]]:
-        rows, start, page = [], 0, 1000
-        while True:
-            resp = (
-                supabase.table("follows").select("user_id, entity_type, entity_id, name, crest")
-                .order("id").range(start, start + page - 1).execute()
-            )
-            batch = resp.data or []
-            rows += batch
-            if len(batch) < page:
-                return rows
-            start += page
+        return all_rows(lambda: supabase.table("follows").select("user_id, entity_type, entity_id, name, crest").order("id"))
 
     @staticmethod
     def _load_prefs(user_ids: list[str]) -> dict[str, dict[str, bool]]:
@@ -390,12 +381,11 @@ class Notifier:
     def _predictions_for(self, match_ids: list[int]) -> list[dict[str, Any]]:
         rows = []
         for chunk in _chunks(match_ids, 100):
-            resp = (
-                supabase.table("predictions")
+            rows += all_rows(
+                lambda: supabase.table("predictions")
                 .select("id, user_id, win_prob_home, draw_prob, win_prob_away, external_match_id")
-                .in_("external_match_id", chunk).execute()
-            )
-            rows += resp.data or []
+                .in_("external_match_id", chunk).order("id")
+            )  # fmt: skip
         return rows
 
     def _delete_old(self, now: datetime) -> None:
