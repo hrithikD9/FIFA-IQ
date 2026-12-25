@@ -33,9 +33,8 @@ drop policy if exists "follows_select_own" on public.follows;
 create policy "follows_select_own" on public.follows
     for select to authenticated using (auth.uid() = user_id);
 
+-- No insert policy: follows are added by the backend, which keeps the limit of 200.
 drop policy if exists "follows_insert_own" on public.follows;
-create policy "follows_insert_own" on public.follows
-    for insert to authenticated with check (auth.uid() = user_id);
 
 drop policy if exists "follows_delete_own" on public.follows;
 create policy "follows_delete_own" on public.follows

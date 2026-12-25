@@ -266,6 +266,19 @@ def _as_of(home: str, away: str, kickoff: datetime | None) -> Any:
     return context(home, away, kickoff)[0] if context else kickoff.date()
 
 
+def _saved_before_kick_off(row: dict[str, Any], match: dict[str, Any], kickoff: datetime) -> bool:
+    """Whether the match has started and `row` was first saved before that, so it can't be replaced.
+
+    Judged on the fixture's current kick-off: a match moved to a later date is open again until
+    then. A postponed or cancelled match hasn't started, although its old kick-off may be past.
+    """
+    status_ = match["status"]
+    started = status_ in ("live", "halftime", "suspended", "finished") or (
+        status_ == "scheduled" and kickoff <= datetime.now(timezone.utc)
+    )
+    return started and datetime.fromisoformat(row["created_at"]) < kickoff
+
+
 def _predict(request: Any, kickoff: datetime | None) -> dict[str, Any]:
     return get_predictor().predict(
         request.home_team,
@@ -438,10 +451,11 @@ async def save_prediction(
     """Recompute with the current model and persist for the authenticated user.
 
     When `external_match_id` is given, the prediction is linked to that real
-    fixture (re-saving it replaces the user's earlier prediction for it) and
-    graded automatically once it finishes. Its teams must be the fixture's, and
-    the kick-off time is the fixture's too, not `kickoff_utc`: after kick-off the
-    model only gets data from before the match. Otherwise every save is a new row.
+    fixture (re-saving it replaces the user's earlier prediction for it, but
+    after kick-off one saved before it is kept: 409) and graded automatically
+    once it finishes. Its teams must be the fixture's, and the kick-off time is
+    the fixture's too, not `kickoff_utc`: after kick-off the model only gets data
+    from before the match. Otherwise every save is a new row.
     """
     if not save_limiter.allow(current_user["id"]):
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many saves at once. Try again in a minute.")
@@ -465,7 +479,20 @@ def _save(request: PredictionSaveRequest, match: dict[str, Any] | None, current_
     if match is not None:
         _check_fixture(match, result["home_team"], result["away_team"])
 
+    ext = request.external_match_id
     try:
+        existing: list[dict[str, Any]] = []
+        if match is not None:
+            existing = (
+                supabase.table("predictions").select("id, created_at")
+                .eq("user_id", current_user["id"]).eq("external_match_id", ext).limit(1).execute()
+            ).data or []
+            if existing and _saved_before_kick_off(existing[0], match, kickoff):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This match has kicked off, so the prediction you saved before kick-off can't be changed. It's still on your dashboard.",
+                )
+
         home_team = _fetch_or_create_team(result["home_team"])
         away_team = _fetch_or_create_team(result["away_team"])
 
@@ -477,19 +504,14 @@ def _save(request: PredictionSaveRequest, match: dict[str, Any] | None, current_
             "underdog_insight": result["insight"],
             "model_version": result["model"]["version"],
         }
-        ext = request.external_match_id
         if ext is None:
             payload["match_id"] = _create_match(home_team.id, away_team.id).id
             prediction_response = supabase.table("predictions").insert(payload).execute()
         else:
             payload["external_match_id"] = ext
             # Saved before one-row-per-fixture existed (shared per-pairing match row): update it in place.
-            existing = (
-                supabase.table("predictions").select("id")
-                .eq("user_id", current_user["id"]).eq("external_match_id", ext).limit(1).execute()
-            )
-            if existing.data:
-                prediction_response = supabase.table("predictions").update(payload).eq("id", existing.data[0]["id"]).execute()
+            if existing:
+                prediction_response = supabase.table("predictions").update(payload).eq("id", existing[0]["id"]).execute()
             else:
                 payload["match_id"] = _create_match(home_team.id, away_team.id, ext).id
                 prediction_response = (

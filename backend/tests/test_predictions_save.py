@@ -1,5 +1,7 @@
 """Saving predictions: one row per real fixture, and manual saves never overwrite each other."""
 
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -200,6 +202,94 @@ def test_before_kick_off_the_latest_data_is_used_whatever_the_browser_says(db, f
 def test_a_manual_prediction_keeps_its_own_time(db, model, sent, as_of):
     save({**FINAL, "external_match_id": None, "kickoff_utc": sent})
     assert saved(db) == model(as_of)
+
+
+# -- a prediction saved before kick-off can't be replaced after it ----------------------------
+KEPT = "This match has kicked off, so the prediction you saved before kick-off can't be changed. It's still on your dashboard."
+
+
+def hours(n):
+    return (datetime.now(timezone.utc) + timedelta(hours=n)).isoformat()
+
+
+def match_now(fixtures, status, kick_off):
+    fixtures.by_id[101] = {**fixture("Spain", "France"), "status": status, "utc_date": hours(kick_off).replace("+00:00", "Z")}
+
+
+def saved_at(db, when, user_id="u1"):
+    """A prediction this user first saved at `when`, unlike anything the model would give."""
+    row = {"id": 700, "user_id": user_id, "match_id": 900, "external_match_id": 101, "created_at": when, "model_version": "old",
+           "win_prob_home": 0.2, "draw_prob": 0.3, "win_prob_away": 0.5, "underdog_insight": "The old one."}  # fmt: skip
+    db.tables["predictions"] = [dict(row)]
+    return row
+
+
+# "scheduled" an hour after kick-off: the free data is late. "live" an hour before: it started early.
+@pytest.mark.parametrize("status, kick_off", [("live", -1), ("halftime", -1), ("suspended", -1), ("finished", -30), ("scheduled", -1),
+                                              ("live", 1)])  # fmt: skip
+@pytest.mark.parametrize("sent", [{}, {"kickoff_utc": "2030-01-01T00:00:00Z"}])
+def test_after_kick_off_a_prediction_saved_before_it_is_kept(db, fixtures, status, kick_off, sent):
+    match_now(fixtures, status, kick_off)
+    row = saved_at(db, hours(-48))
+    resp = post({"external_match_id": 101, "neutral": True, **sent})
+    assert resp.status_code == 409 and resp.json()["detail"] == KEPT
+    assert db.tables["predictions"] == [row]
+    assert not db.tables.get("teams") and not db.tables.get("matches")  # nothing else written either
+
+
+@pytest.mark.parametrize("sent", [{}, {"kickoff_utc": "2010-01-01T00:00:00Z"}])
+def test_before_kick_off_it_can_still_be_replaced(db, fixtures, sent):
+    match_now(fixtures, "scheduled", 1)
+    saved_at(db, hours(-48))
+    save({"external_match_id": 101, **sent})
+    (row,) = db.tables["predictions"]
+    assert row["id"] == 700 and row["win_prob_home"] != 0.2
+
+
+@pytest.mark.parametrize("status", ["live", "finished", "scheduled"])
+def test_a_first_save_after_kick_off_is_allowed_and_can_be_replaced(db, fixtures, status):
+    match_now(fixtures, status, -3)
+    save({"external_match_id": 101})
+    db.tables["predictions"][0].update(created_at=hours(-1), win_prob_home=0.2)
+    save({"external_match_id": 101})
+    (row,) = db.tables["predictions"]
+    assert row["win_prob_home"] != 0.2
+
+
+def test_a_match_moved_to_a_later_date_is_open_until_the_new_kick_off(db, fixtures):
+    saved_at(db, hours(-72))
+    match_now(fixtures, "scheduled", -48)
+    assert post({"external_match_id": 101}).status_code == 409
+    match_now(fixtures, "postponed", -48)  # not played yet; the provider still has the old date
+    save({"external_match_id": 101})
+    row = saved_at(db, hours(-24))  # after the old kick-off, before the new one
+    match_now(fixtures, "scheduled", 24)
+    save({"external_match_id": 101})
+    assert db.tables["predictions"] != [row]
+    row = saved_at(db, hours(-24))
+    match_now(fixtures, "live", -1)
+    assert post({"external_match_id": 101}).status_code == 409
+    assert db.tables["predictions"] == [row]
+
+
+def test_a_cancelled_match_never_kicked_off(db, fixtures):
+    saved_at(db, hours(-72))
+    match_now(fixtures, "cancelled", -48)
+    save({"external_match_id": 101})
+
+
+def test_someone_elses_earlier_prediction_does_not_block_yours(db, fixtures):
+    match_now(fixtures, "live", -1)
+    row = saved_at(db, hours(-48), user_id="u2")
+    save({"external_match_id": 101})
+    assert row in db.tables["predictions"] and len(db.tables["predictions"]) == 2
+
+
+def test_manual_predictions_are_never_refused(db):
+    save({"kickoff_utc": "2010-01-01T00:00:00Z"})
+    db.tables["predictions"][0]["created_at"] = "2009-01-01T00:00:00+00:00"
+    save({"kickoff_utc": "2010-01-01T00:00:00Z"})
+    assert len(db.tables["predictions"]) == 2
 
 
 # -- one row per fixture ---------------------------------------------------------------

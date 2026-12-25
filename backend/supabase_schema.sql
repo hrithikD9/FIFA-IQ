@@ -117,23 +117,10 @@ for select
 to authenticated
 using (auth.uid() = user_id);
 
--- User-scoped write policies: an authenticated user may only insert, update, or
--- delete prediction rows they own (auth.uid() = user_id). Each statement is
--- preceded by DROP POLICY IF EXISTS so re-running this script is fully idempotent.
+-- The only write a browser may do: deleting your own predictions. Inserting and updating go
+-- through the backend, so there is no policy for them (older databases had two).
 drop policy if exists "predictions_insert_own" on public.predictions;
-create policy "predictions_insert_own"
-on public.predictions
-for insert
-to authenticated
-with check (auth.role() = 'authenticated' and auth.uid() = user_id);
-
 drop policy if exists "predictions_update_own" on public.predictions;
-create policy "predictions_update_own"
-on public.predictions
-for update
-to authenticated
-using (auth.uid() = user_id)
-with check (auth.uid() = user_id);
 
 drop policy if exists "predictions_delete_own" on public.predictions;
 create policy "predictions_delete_own"
