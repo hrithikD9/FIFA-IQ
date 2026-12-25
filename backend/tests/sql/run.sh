@@ -14,7 +14,7 @@ for f in supabase_schema supabase_football_api supabase_predictions_grading supa
          supabase_admin_stats supabase_league supabase_league_fairness \
          supabase_avatars supabase_profiles supabase_ai_answers supabase_club_ai supabase_legends \
          supabase_match_comments supabase_comment_moderation supabase_comment_replies \
-         supabase_moderation_log; do
+         supabase_moderation_log supabase_browser_access; do
     run "$backend/$f.sql"
 done
 # Demo-only seed functions: applied here only so test_demo_seed.sql can test them.

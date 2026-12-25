@@ -1,6 +1,7 @@
 import asyncio
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -124,12 +125,16 @@ CSV = """date,home_team,away_team,home_score,away_score,tournament,city,country,
 """
 
 
+# As FootballService.national_teams() returns it.
+DIRECTORY = {n.lower(): {"id": i, "name": n} for n, i in [("Spain", 760), ("Bosnia-Herzegovina", 1977), ("Japan", 766)]}
+
+
 def test_intl_results_from_dataset():
     names = national_team_names([
         {"entity_type": "national_team", "entity_id": 760, "name": "Spain"},
         {"entity_type": "national_team", "entity_id": 1977, "name": "Bosnia-Herzegovina"},
-        {"entity_type": "club", "entity_id": 81, "name": "FC Barcelona"},
-    ])
+        {"entity_type": "club", "entity_id": 766, "name": "A club with Japan's id"},
+    ], DIRECTORY)
     assert names == {"spain": 760, "bosnia and herzegovina": 1977}
     [event] = intl_result_events(CSV, names, date(2026, 12, 2))  # old, unfollowed, Euro-covered and unplayed rows skipped
     assert event.title == "FT: Bosnia and Herzegovina 1–1 Spain"
@@ -170,6 +175,9 @@ class FakeService:
         if code not in self._scorers:
             raise ProviderRateLimited("busy")
         return {"scorers": self._scorers[code]}
+
+    async def national_teams(self):
+        return DIRECTORY
 
 
 @pytest.fixture
@@ -214,6 +222,79 @@ def test_run_once_delivers_once_and_tracks_state(db, monkeypatch):
     titles = [n["title"] for n in db.tables["notifications"]]
     assert len(titles) == len(set(n["dedupe_key"] for n in db.tables["notifications"])) == 5
     assert "FC Barcelona up to 1st in La Liga" in titles and "Raphinha scored" in titles
+
+
+@pytest.mark.parametrize("bad", [[1], "x", 5, True, None])
+def test_one_users_broken_settings_do_not_stop_everyone(db, bad):
+    db.tables["follows"] = [
+        {"id": i, "user_id": u, "entity_type": "club", "entity_id": 81, "name": "FC Barcelona", "crest": None}
+        for i, u in enumerate(["broken", "quiet", "fan"], 1)
+    ]
+    db.tables["notification_prefs"] = [{"user_id": "broken", "prefs": bad}, {"user_id": "quiet", "prefs": {"result": False}}]
+    svc = FakeService([match(4, "finished", score={"home": 2, "away": 1, "winner": "home"})])
+    asyncio.run(Notifier(svc, spacing_seconds=0).run_once(NOW))
+    assert sorted(n["user_id"] for n in db.tables["notifications"]) == ["broken", "fan"]  # unreadable settings: all on
+
+
+def test_a_made_up_follow_cannot_take_over_a_national_team(db, monkeypatch):
+    db.tables["follows"] = [
+        {"id": 1, "user_id": "fan", "entity_type": "national_team", "entity_id": 760, "name": "Spain", "crest": None},
+        {"id": 2, "user_id": "prankster", "entity_type": "national_team", "entity_id": 999, "name": "Spain", "crest": None},
+        {"id": 3, "user_id": "japan-fan", "entity_type": "national_team", "entity_id": 766, "name": "Spain", "crest": None},
+    ]
+    monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: CSV + "2026-12-02,Spain,Peru,3,1,Friendly,Madrid,Spain,FALSE\n"))
+    asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
+    sent = {(n["user_id"], n["dedupe_key"]) for n in db.tables["notifications"]}
+    assert ("fan", "intl:2026-12-02:spain:peru") in sent
+    assert not [u for u, _ in sent if u == "prankster"]
+    assert {k for u, k in sent if u == "japan-fan"} == {"intl:2026-12-01:brazil:japan"}
+
+
+def test_national_teams_unavailable_is_reported_and_sent_the_next_day(db, monkeypatch):
+    class NoDirectory(FakeService):
+        async def national_teams(self):
+            return {}
+
+    db.tables["follows"] = [{"id": 1, "user_id": "fan", "entity_type": "national_team", "entity_id": 766, "name": "Japan", "crest": None}]
+    notifier = Notifier(NoDirectory([]), spacing_seconds=0)
+    asyncio.run(notifier.run_once(NOW))
+    assert notifier.issues == ["international results not sent (national teams unavailable)"]
+    assert not db.tables.get("notifications")
+    monkeypatch.setitem(league._club, "built_at", NOW + timedelta(hours=21))
+    asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW + timedelta(hours=21)))
+    assert [n["dedupe_key"] for n in db.tables["notifications"]] == ["intl:2026-12-01:brazil:japan"]
+
+
+def test_changes_are_sent_by_the_next_run_if_saving_them_fails(db, monkeypatch):
+    db.tables["follows"] = [
+        {"id": 1, "user_id": "fan", "entity_type": "club", "entity_id": 81, "name": "FC Barcelona", "crest": None},
+        {"id": 2, "user_id": "fan", "entity_type": "player", "entity_id": 1, "name": "Raphinha", "crest": None},
+        {"id": 3, "user_id": "fan", "entity_type": "national_team", "entity_id": 766, "name": "Japan", "crest": None},
+    ]
+    svc = FakeService(
+        [], standings={"PD": table((1, 86, "Real Madrid CF", 15, 36), (2, 81, "FC Barcelona", 15, 34))},
+        scorers={"PD": [scorer(1, "Raphinha", 8, 4)]},
+    )
+    notifier = Notifier(svc, spacing_seconds=0)
+    asyncio.run(notifier.run_once(NOW - timedelta(days=5)))  # records positions and tallies; no recent results yet
+    db.tables["notifications"] = []
+    svc._standings["PD"] = table((1, 81, "FC Barcelona", 16, 37), (2, 86, "Real Madrid CF", 16, 36))
+    svc._scorers["PD"] = [scorer(1, "Raphinha", 9, 4)]
+
+    save = Notifier._insert
+
+    def dropped(rows):
+        raise httpx.RemoteProtocolError("Server disconnected")
+
+    monkeypatch.setattr(Notifier, "_insert", staticmethod(dropped))
+    with pytest.raises(httpx.RemoteProtocolError):
+        asyncio.run(notifier.run_once(NOW))
+    monkeypatch.setattr(Notifier, "_insert", staticmethod(save))
+    asyncio.run(notifier.run_once(NOW))
+    asyncio.run(notifier.run_once(NOW))  # and only once
+    assert sorted(n["dedupe_key"] for n in db.tables["notifications"]) == [
+        "intl:2026-12-01:brazil:japan", "pos:PD:81:16:1", "scorer:PD:1:9:4",
+    ]  # fmt: skip
 
 
 def test_run_once_skips_daily_download_until_due(db, monkeypatch):
@@ -314,6 +395,15 @@ def test_preferences_default_on_and_merge(db):
     assert client.put("/api/v1/notifications/preferences", json={"prefs": {"player": False}}).json()["prefs"]["player"] is False
     assert client.put("/api/v1/notifications/preferences", json={"prefs": {"result": False}}).json()["prefs"]["player"] is False
     assert client.put("/api/v1/notifications/preferences", json={"prefs": {"spam": True}}).status_code == 422
+
+
+def test_preferences_that_are_not_an_object_count_as_all_on(db):
+    db.tables["notification_prefs"] = [{"user_id": "fan", "prefs": [1]}]
+    client = client_for()
+    resp = client.get("/api/v1/notifications/preferences")
+    assert resp.status_code == 200 and all(resp.json()["prefs"].values())
+    assert client.put("/api/v1/notifications/preferences", json={"prefs": {"player": False}}).json()["prefs"]["player"] is False
+    assert db.tables["notification_prefs"][0]["prefs"]["player"] is False
 
 
 def test_test_notification(db):

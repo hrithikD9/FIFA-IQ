@@ -329,14 +329,12 @@ def fan_out(
     return list(rows.values())
 
 
-def national_team_names(follows: list[dict[str, Any]]) -> dict[str, int]:
-    """Lower-case results-dataset name -> football-data id, for followed national teams."""
-    out = {}
-    for f in follows:
-        if f["entity_type"] == "national_team" and f.get("name"):
-            name = f["name"].lower()
-            out[DATASET_ALIASES.get(name, name)] = int(f["entity_id"])
-    return out
+def national_team_names(follows: list[dict[str, Any]], directory: dict[str, dict[str, Any]]) -> dict[str, int]:
+    """Lower-case results-dataset name -> football-data id, for followed national teams. The names
+    come from the provider's `directory` (FootballService.national_teams): a follow's own name is
+    whatever its user sent, and must not decide which team other followers hear about."""
+    followed = {int(f["entity_id"]) for f in follows if f["entity_type"] == "national_team"}
+    return {DATASET_ALIASES.get(name, name): team["id"] for name, team in directory.items() if team.get("id") in followed}
 
 
 # -- I/O -----------------------------------------------------------------------
@@ -371,7 +369,8 @@ class Notifier:
         prefs: dict[str, dict[str, bool]] = {}
         for chunk in _chunks(user_ids, 200):
             resp = supabase.table("notification_prefs").select("user_id, prefs").in_("user_id", chunk).execute()
-            prefs.update({r["user_id"]: r.get("prefs") or {} for r in resp.data or []})
+            # Anything but an object counts as "all on": one bad row must not stop everyone's notifications.
+            prefs.update({r["user_id"]: r["prefs"] if isinstance(r.get("prefs"), dict) else {} for r in resp.data or []})
         return prefs
 
     def _get_state(self, key: str) -> Any:
@@ -442,6 +441,8 @@ class Notifier:
         self.issues = []
         follows = await run_in_threadpool(self._load_follows)
         events: list[Event] = []
+        # Saved only after the notifications are: if a run fails before that, the next one finds the same changes.
+        state: dict[str, Any] = {}
 
         # Matches: yesterday..tomorrow (the same request the cache warm-up makes).
         finished: dict[int, dict[str, Any]] = {}
@@ -491,7 +492,7 @@ class Notifier:
                     previous = await run_in_threadpool(self._get_state, f"standings:{code}")
                     found, current = standings_events(code, standings, previous)
                     events += found
-                    await run_in_threadpool(self._set_state, f"standings:{code}", current)
+                    state[f"standings:{code}"] = current
             if "player" in types:
                 for code in SCORER_COMPETITIONS:
                     await self._pause()
@@ -503,14 +504,19 @@ class Notifier:
                     previous = await run_in_threadpool(self._get_state, f"scorers:{code}")
                     found, current = scorer_events(code, scorers, previous)
                     events += found
-                    await run_in_threadpool(self._set_state, f"scorers:{code}", current)
+                    state[f"scorers:{code}"] = current
 
         # Daily: international results dataset (followers' results + the model's data),
         # clean-up of old notifications, API logs and cache.
         daily = await run_in_threadpool(self._get_state, "daily") or {}
         last = _parse_utc(daily.get("checked_at"))
         if last is None or now - last >= INTL_REFRESH:
-            names = national_team_names(follows)
+            names = {}
+            if any(f["entity_type"] == "national_team" for f in follows):
+                await self._pause()
+                names = national_team_names(follows, await self.svc.national_teams())
+                if not names:  # tomorrow's update looks back far enough to include today's results
+                    self.issues.append("international results not sent (national teams unavailable)")
             done = True
             try:
                 text = await run_in_threadpool(self._download_intl)
@@ -524,7 +530,7 @@ class Notifier:
                 await run_in_threadpool(self._refresh_model_data, text)
             if done:
                 await run_in_threadpool(self._delete_old, now)
-                await run_in_threadpool(self._set_state, "daily", {"checked_at": now.isoformat()})
+                state["daily"] = {"checked_at": now.isoformat()}
 
         if events:
             user_ids = sorted({f["user_id"] for f in follows} | {u for e in events for u in e.user_ids})
@@ -533,6 +539,8 @@ class Notifier:
             if rows:
                 await run_in_threadpool(self._insert, rows)
             stats = {"events": len(events), "rows": len(rows)}
+        for key, value in state.items():
+            await run_in_threadpool(self._set_state, key, value)
         return stats
 
 
