@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, AlertTriangle, CheckCircle2, FlaskConical, RefreshCw, Server, Trophy } from 'lucide-react'
 import DailyBars from '../components/admin/DailyBars'
@@ -9,6 +9,7 @@ import ModerationLog from '../components/admin/ModerationLog'
 import MutedUsers from '../components/admin/MutedUsers'
 import { Panel, PanelState } from '../components/admin/Panel'
 import ReportedComments from '../components/admin/ReportedComments'
+import SendNotice from '../components/admin/SendNotice'
 import UsersTable from '../components/admin/UsersTable'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import { Button, Card, EmptyState, ErrorState, Inset, Nation, Pill, Skeleton } from '../components/football/ui'
@@ -191,10 +192,15 @@ const AdminDashboard = () => {
     const reported = useApi('admin-reported-comments', (signal) => fetchReportedComments(signal))
     const mutes = useApi('admin-mutes', (signal) => fetchMutes(signal))
     const moderationLog = useApi('admin-moderation-log', (signal) => fetchModerationLog(signal))
+    const [roles, setRoles] = useState(() => new Map()) // changed in the users table, by loaded row; "Refresh" brings new rows
     const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, mutes, moderationLog]
 
     const refresh = () => queries.forEach((q) => q.reload())
     const muteChanged = () => [reported, mutes, moderationLog].forEach((q) => q.reload())
+    const roleChanged = (row, role) => {
+        setRoles((map) => new Map(map).set(row, role))
+        moderationLog.reload()
+    }
     const busy = queries.some((q) => q.loading)
 
     const o = overview.data
@@ -290,11 +296,13 @@ const AdminDashboard = () => {
 
             <MutedUsers query={mutes} onChanged={muteChanged} />
 
+            <SendNotice query={users} roles={roles} onSent={moderationLog.reload} />
+
             <ModerationLog query={moderationLog} />
 
             <Panel title="Users" subtitle={users.data ? `${num(users.data.total)} registered` : 'Registered accounts'}>
                 <PanelState query={users} label="users" skeleton="h-56">
-                    {(data) => <UsersTable users={data.users} onRoleChanged={moderationLog.reload} />}
+                    {(data) => <UsersTable users={data.users} onRoleChanged={roleChanged} />}
                 </PanelState>
             </Panel>
 

@@ -91,7 +91,7 @@ const RoleCell = ({ user: u, onChange }) => {
     )
 }
 
-/** Search, filter, sort and page the registered users (25 a page), and make or remove moderators. `onRoleChanged` runs after each change. */
+/** Search, filter, sort and page the registered users (25 a page), and make or remove moderators. `onRoleChanged(row, role)` runs after each change. */
 const UsersTable = ({ users: loaded, onRoleChanged }) => {
     const [filter, setFilter] = useState('all')
     const [query, setQuery] = useState('')
@@ -122,7 +122,7 @@ const UsersTable = ({ users: loaded, onRoleChanged }) => {
         const row = loaded.find((u) => u.id === user.id)
         setChanged((map) => new Map(map).set(row, role))
         setMessage(`${user.full_name || user.email} is ${role === 'moderator' ? 'now' : 'no longer'} a moderator.`)
-        onRoleChanged?.()
+        onRoleChanged?.(row, role)
     }
 
     return (

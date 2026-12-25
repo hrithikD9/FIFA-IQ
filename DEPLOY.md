@@ -188,7 +188,7 @@ where relnamespace = 'public'::regnamespace and relname in ('moderation_log', 'u
   and has_table_privilege('service_role', oid, 'update') and has_table_privilege('service_role', oid, 'delete');
 ```
 
-- **The log** has every comment removed or kept, every mute, changed mute and early end, and every role change. The action isn't done if the log can't be written. It is never cleaned up by itself; `/admin` shows the latest 200 entries. When someone deletes their account, their name and the text of their comments go from the log.
+- **The log** has every comment removed or kept, every mute, changed mute and early end, every role change and every announcement. The action isn't done if the log can't be written. It is never cleaned up by itself; `/admin` shows the latest 200 entries. When someone deletes their account, their name and the text of their comments go from the log.
 - **Mutes** end by themselves; there is no job to run. The row of an ended mute stays in `user_mutes` until the person is muted again or deletes their account, and does nothing.
 
 ### Admins and moderators

@@ -105,6 +105,15 @@ def test_moderators_and_others_may_not(people, db, by):
     assert notes(db) == log(db) == []
 
 
+@pytest.mark.parametrize("by", [MOD_ID, FAN_ID])
+def test_the_route_itself_refuses_everyone_but_admins(people, monkeypatch, by):
+    """Not only the second check, in announcements.send."""
+    asked = []
+    monkeypatch.setattr(announcements, "send", lambda *args: asked.append(args))
+    assert send(people, by).status_code == 403
+    assert asked == []
+
+
 def test_it_needs_sign_in(db):
     app.dependency_overrides.clear()
     assert TestClient(app).post(SEND, json={"audience": "everyone", **TEXT}).status_code == 401

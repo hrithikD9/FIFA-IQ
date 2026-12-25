@@ -13,7 +13,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **Legends**: Lionel Messi as the GOAT and a Hall of Fame of 181 other male legends, searchable and filterable by decade, nation and position, each with a detail page. Built offline by `backend/scripts/legends_import.py` from Wikidata (CC0), Wikipedia (CC BY-SA 4.0) and freely licensed Wikimedia Commons photos; the app never calls them per request. Every text and photo is credited; see [`backend/data/legends/ATTRIBUTION.md`](backend/data/legends/ATTRIBUTION.md).
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
-- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments, muted users, a moderation log and who is a moderator.
+- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments, muted users, a form to send notices, a moderation log and who is a moderator.
 
 > **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
@@ -63,6 +63,7 @@ A comment with **3 or more reports is hidden** from everyone except its author u
 | Where | `/moderation` | `/moderation` and `/admin` |
 | See the moderation log and emails | no | yes |
 | Make and remove moderators | no | yes |
+| Send announcements | no | yes |
 | Everything else on `/admin` | no | yes |
 
 **Moderators** are made and removed on `/admin`, in the Role column of the "Users" table; the "Moderators" filter lists them. The change counts from their next request, and a page they already have open shows it after a reload. Nobody can change their own role or an admin's there, and someone who is muted can't become a moderator. **Admins** are made only with SQL ([Make an admin](#5-make-an-admin)), so a stolen admin session can't create more of them.
@@ -74,7 +75,25 @@ A comment with **3 or more reports is hidden** from everyone except its author u
 
 Only moderators and admins are told who is muted.
 
-**The moderation log** on `/admin` shows the latest 200 entries: comments removed or kept, mutes (also changed ones) and their early ends, and role changes, with who did it, when and to whom. It keeps the text of the comment, until its author deletes their account.
+**The moderation log** on `/admin` shows the latest 200 entries: comments removed or kept, mutes (also changed ones), their early ends, role changes and announcements, with who did it, when and to whom. It keeps the text of the comment, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
+
+### Account notices and announcements
+
+Both arrive as a toast and in the bell. Clicking one opens a message box with the whole text. They have no switch in the notification settings; the "Pop-up notifications" switch still decides about the toast.
+
+**Account notices** are sent by the app when a moderator or admin:
+
+- makes someone a moderator, or takes the role away
+- mutes someone (with how long, until when, and the start of the comment), changes the time, or unmutes them
+- removes someone's comment or reply (with the match and the start of the text)
+
+They never say who did it. If a notice can't be sent, the action still counts and the failure is in the backend's log. Nobody is told about a comment that reports have hidden, reports that were cleared, a mute that ran out, or replies that went with a removed comment. Admins get no notice about removing their own comment.
+
+**Announcements** are written by an admin in the "Send notice" panel on `/admin`, and are amber with a megaphone. They go to everyone, to the moderators (including admins) or to one user, found by name or email. The title can have 80 characters and the message 500, as plain text. "Preview" shows the real message box; "Send notice" first asks, with the number of people. People don't see which admin sent it.
+
+- The same announcement again within 10 minutes reaches nobody twice, unless they deleted the first one. So it is safe to try again after an error.
+- A sent announcement can't be taken back, and people who sign up later don't get it.
+- Notices are deleted after 60 days, like all notifications.
 
 ## In numbers
 
@@ -82,8 +101,8 @@ Counted from the code on 25 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,082, in 45 files |
-| Frontend tests | 787, in 93 files |
+| Backend tests | 1,150, in 47 files |
+| Frontend tests | 824, in 95 files |
 | Database test scripts | 14 |
 | API endpoints | 85 (82 under `/api/v1`) |
 | SQL migration files | 19 |

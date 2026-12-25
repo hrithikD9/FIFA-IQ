@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
     fetchReportedComments: vi.fn(),
     fetchModerationLog: vi.fn(),
     setModerator: vi.fn(),
+    sendAnnouncement: vi.fn(),
     clearCommentReports: vi.fn(),
     muteAuthor: vi.fn(),
     fetchMutes: vi.fn(),
@@ -30,6 +31,7 @@ vi.mock('../services/dashboardApi', () => ({
     fetchAdminLeague: api.fetchAdminLeague,
     fetchModerationLog: api.fetchModerationLog,
     setModerator: api.setModerator,
+    sendAnnouncement: api.sendAnnouncement,
 }))
 vi.mock('../services/commentsApi', () => ({
     fetchReportedComments: api.fetchReportedComments,
@@ -281,6 +283,29 @@ describe('Admin dashboard', () => {
         expect(await within(panel('Moderation log')).findByText(/gave the moderator role to/)).toBeTruthy()
         expect(within(users).getByRole('button', { name: 'Remove moderator: Zara Ahmed' })).toBeTruthy()
         expect(api.fetchAdminUsers).toHaveBeenCalledTimes(loads)
+    })
+
+    it('sends a notice with the head count of now, and the log shows it at once', async () => {
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+        api.setModerator.mockResolvedValue({ role: 'moderator' })
+        api.sendAnnouncement.mockResolvedValue({ people: 2, already_sent: false })
+        renderPage()
+        const notice = within(panel('Send notice'))
+        fireEvent.click(await notice.findByRole('radio', { name: 'Moderators' }))
+        expect(notice.getByText('1 person, including admins')).toBeTruthy()
+        fireEvent.click(within(panel('Users')).getByRole('button', { name: 'Make moderator: Zara Ahmed' }))
+        expect(await notice.findByText('2 people, including admins')).toBeTruthy()
+
+        const person = { name: 'Ada', email: 'ada@x.io' }
+        api.fetchModerationLog.mockResolvedValue({
+            entries: [{ id: 1, created_at: '2026-12-25T09:00:00Z', action: 'announce_moderators', external_match_id: null, comment_text: 'Hi\n\nAll', actor: person, target: null }],
+        })
+        fireEvent.change(notice.getByRole('textbox', { name: 'Title' }), { target: { value: 'Hi' } })
+        fireEvent.change(notice.getByRole('textbox', { name: 'Message' }), { target: { value: 'All' } })
+        fireEvent.click(notice.getByRole('button', { name: 'Send notice' }))
+        expect(confirm).toHaveBeenLastCalledWith('Send to the moderators and admins (2 people)?')
+        expect(await within(panel('Moderation log')).findByText(/sent an announcement to the moderators and admins/)).toBeTruthy()
+        expect(notice.getByText('Sent to 2 people.')).toBeTruthy()
     })
 
     it('gives the chart a text alternative', async () => {
