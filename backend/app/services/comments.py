@@ -24,6 +24,7 @@ from typing import Any, Callable, Literal
 
 from app.database import supabase
 from app.services import moderation, profiles
+from app.services.paging import all_rows
 from app.services.word_filter import is_blocked
 
 MAX_BODY = 500
@@ -120,14 +121,14 @@ def _shown(rows: list[dict[str, Any]], user: dict[str, Any]) -> dict[int, dict[s
     liked = {r["comment_id"] for r in likes}
     views = {i: view(r, user_id, i in liked) for i, r in by_id.items()}
     if any(r.get("parent_id") is None for r in rows):
-        found = [] if moderator else supabase.table("match_comments").select("parent_id, user_id").in_("parent_id", ids).not_.is_("hidden_at", "null").execute().data
+        found = [] if moderator else all_rows(lambda: supabase.table("match_comments").select("parent_id, user_id").in_("parent_id", ids).not_.is_("hidden_at", "null").order("id"))
         left_out = Counter(r["parent_id"] for r in found if r["user_id"] != user_id)
         for i, v in views.items():
             v["replies_left_out"] = left_out[i]
             v["reply_count"] = max(0, v["reply_count"] - left_out[i])
     if moderator:
         hidden = [i for i, r in by_id.items() if r["hidden_at"] and profiles.can_decide_on(user, r["user_id"])]
-        found = supabase.table("comment_reports").select("comment_id").in_("comment_id", hidden).execute().data if hidden else []
+        found = all_rows(lambda: supabase.table("comment_reports").select("comment_id").in_("comment_id", hidden).order("comment_id").order("reporter_id")) if hidden else []
         counts = Counter(r["comment_id"] for r in found)
         muted = moderation.author_mutes()
         for i, v in views.items():
@@ -261,7 +262,7 @@ def report(user: dict[str, Any], comment_id: int) -> None:
 def reported(user: dict[str, Any]) -> list[dict[str, Any]]:
     """The reported comments this moderator may decide on: hidden ones first, then the latest reported.
     `author_mute`: see moderation.author_mutes, None if not muted. Never who reported them."""
-    rows = supabase.table("comment_reports").select("comment_id, created_at").order("created_at", desc=True).limit(1000).execute().data
+    rows = all_rows(lambda: supabase.table("comment_reports").select("comment_id, created_at").order("created_at", desc=True).order("comment_id").order("reporter_id"))
     reports: dict[int, dict[str, Any]] = {}
     for r in rows:  # latest first
         entry = reports.setdefault(r["comment_id"], {"reports": 0, "last_reported_at": r["created_at"]})

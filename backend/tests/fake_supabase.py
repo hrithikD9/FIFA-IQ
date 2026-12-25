@@ -143,7 +143,7 @@ class FakeQuery:
             found = [r for r in rows if self._match(r)]
             total = len(found)
             for col, desc in reversed(self.order_by):
-                found.sort(key=lambda r: r.get(col) or 0, reverse=desc)
+                found.sort(key=lambda r: (r.get(col) is None, r.get(col) or 0), reverse=desc)  # nulls as in Postgres: last, first if desc
             if self.window:
                 found = found[self.window[0] : self.window[1] + 1]
             if self.limit_n is not None:
@@ -177,6 +177,22 @@ class FakeQuery:
         return SimpleNamespace(data=out, count=None)
 
 
+class FakeCall(FakeQuery):
+    """A database function: rows can be sorted and paged, and are capped like a table's. One json value isn't."""
+
+    def __init__(self, db: "FakeSupabase", call: Callable[[], Any]) -> None:
+        super().__init__(db, "rpc")
+        self.call = call
+
+    def execute(self) -> SimpleNamespace:
+        result = self.call()
+        if not isinstance(result, list):
+            self.db.note_thread()
+            return SimpleNamespace(data=result, count=None)
+        self.db.tables["rpc"] = result
+        return super().execute()
+
+
 class FakeSupabase:
     def __init__(self) -> None:
         self.tables: dict[str, list[dict[str, Any]]] = {}
@@ -186,13 +202,12 @@ class FakeSupabase:
         self.functions: dict[str, Callable[[dict[str, list[dict[str, Any]]], dict[str, Any]], Any]] = dict(SQL_FUNCTIONS)
 
     def rpc(self, name: str, params: dict[str, Any] | None = None) -> SimpleNamespace:
-        def execute() -> SimpleNamespace:
-            self.note_thread()
+        def call() -> Any:
             if self.fail or name not in self.functions:
                 raise RuntimeError(self.fail or f"function {name} does not exist")
-            return SimpleNamespace(data=self.functions[name](self.tables, params or {}), count=None)
+            return self.functions[name](self.tables, params or {})
 
-        return SimpleNamespace(execute=execute)
+        return FakeCall(self, call)
 
     def note_thread(self) -> None:
         try:

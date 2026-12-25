@@ -41,6 +41,14 @@ def no_wikipedia_photos(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_kept_accounts():
+    """The admin pages' user list isn't kept from one test to the next."""
+    from app.services import account_list
+
+    account_list.forget()
+
+
+@pytest.fixture(autouse=True)
 def job_status_db(monkeypatch):
     """Background-job status goes to an in-memory table, never a real Supabase project."""
     from app.services import jobs

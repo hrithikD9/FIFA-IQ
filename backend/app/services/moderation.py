@@ -12,6 +12,7 @@ from postgrest.exceptions import APIError
 from supabase_auth.errors import AuthApiError
 
 from app.database import supabase
+from app.services.paging import all_rows
 
 LATEST = 200
 
@@ -48,7 +49,7 @@ def latest() -> list[dict[str, Any]]:
 def current_mutes() -> list[dict[str, Any]]:
     """The mutes that haven't ended, the first to end first."""
     now = datetime.now(timezone.utc).isoformat()
-    return supabase.table("user_mutes").select("*").gte("muted_until", now).order("muted_until").execute().data
+    return all_rows(lambda: supabase.table("user_mutes").select("*").gte("muted_until", now).order("muted_until").order("id"))
 
 
 def author_mutes() -> dict[str, dict[str, Any]]:

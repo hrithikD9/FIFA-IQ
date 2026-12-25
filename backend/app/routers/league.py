@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core import rate_limit
 from app.core.security import get_current_user
 from app.ml.club_elo import outcome_of
-from app.services import league
+from app.services import league, profiles
 from app.services.football import get_football_service
 from app.services.notifier import deliver_to_users, league_events
 from app.services.providers import ProviderError
@@ -127,6 +127,10 @@ async def save_league_pick(request: PickRequest, current_user: dict[str, Any] = 
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Picks are locked: this match has kicked off.") from exc
     except Exception as exc:
         raise _unavailable(exc, "pick save") from exc
+    try:  # without this row (made when they first open their profile) the leaderboard hides their name
+        await run_in_threadpool(profiles.get_or_create, current_user)
+    except Exception as exc:
+        logger.warning("League: no profile row for a player (%r)", exc)
     return {"external_match_id": match["id"], **league.pick_view(row)}
 
 

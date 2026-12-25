@@ -139,6 +139,25 @@ def test_pick_is_saved_then_changed_before_kickoff(db):
     assert client().get("/api/v1/league/fixtures").json()["fixtures"][0]["you"]["pick"] == "home"
 
 
+def test_a_players_name_shows_without_opening_their_profile_first(db):
+    c = client()
+    db.tables["profiles"] = [{"id": "u2-abcdef", "show_on_leaderboard": False}]
+    assert c.post("/api/v1/league/picks", json={"external_match_id": 1, "pick": "home"}).status_code == 200
+    assert client("u2-abcdef").post("/api/v1/league/picks", json={"external_match_id": 1, "pick": "home"}).status_code == 200
+    assert {r["id"]: r["show_on_leaderboard"] for r in db.tables["profiles"]} == {"u1": True, "u2-abcdef": False}  # a choice is kept
+    names = sorted(e["name"] for e in client().get("/api/v1/league/leaderboard").json()["unranked"] if not e["is_model"])
+    assert names == ["Ana", "Anonymous fan"]
+
+
+def test_a_pick_is_saved_even_if_the_profile_row_is_not(db, monkeypatch):
+    def fail(user):
+        raise RuntimeError("Server disconnected")
+
+    monkeypatch.setattr(profiles_module, "get_or_create", fail)
+    assert client().post("/api/v1/league/picks", json={"external_match_id": 1, "pick": "home"}).status_code == 200
+    assert len(db.tables["league_picks"]) == 1
+
+
 @pytest.mark.parametrize("match_id", [2, 3])
 def test_picks_lock_at_kickoff(db, match_id):
     resp = client().post("/api/v1/league/picks", json={"external_match_id": match_id, "pick": "home"})
@@ -275,6 +294,7 @@ def test_leaderboard_ranks_by_points_per_pick_after_ten_graded_picks(db):
         + graded_picks("u2-abcdef", [3, 0], 50, old)  # 1.5 per pick, but only 2 graded: not ranked yet
     )
     db.tables["league_model_picks"] = [model_row(200 + i, "home", 1, 0, when=old, points=1 if i % 2 else 0) for i in range(30)]
+    db.tables["profiles"] = [{"id": u["id"], "show_on_leaderboard": True} for u in USERS]
     board = client().get("/api/v1/league/leaderboard").json()
     assert [(e["name"], e["points_per_pick"], e["points"], e["picks"], e["rank"]) for e in board["ranked"]] == [
         ("Ana", 1.0, 10, 10, 1),
