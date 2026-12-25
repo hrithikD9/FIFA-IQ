@@ -97,13 +97,13 @@ They never say who did it. If a notice can't be sent, the action still counts an
 
 ## In numbers
 
-Counted from the code on 25 December 2026:
+Counted from the code on 26 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,297, in 51 files |
-| Frontend tests | 830, in 96 files |
-| Database test scripts | 17 |
+| Backend tests | 1,318, in 51 files |
+| Frontend tests | 831, in 96 files |
+| Database test scripts | 17, plus the re-run check |
 | API endpoints | 85 (82 under `/api/v1`) |
 | SQL migration files | 22 |
 | Database tables | 27 |
@@ -315,7 +315,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup) and deleted notifications, and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, run each one again to check that none brings back access a later one removed, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup) and deleted notifications, and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
@@ -376,4 +376,4 @@ football-data.org's free plan allows **10 requests per minute**, has **delayed**
 
 - Keep `.env` files out of version control (they are git-ignored).
 - The service role key bypasses database row-level security, so it must only ever be used by the backend.
-- All football endpoints require a signed-in user, so anonymous traffic cannot use up the API quota.
+- Everything under `/api/v1/football` requires a signed-in user. Four public endpoints (under `/api/v1`) also use football-data.org: `/teams/catalog` and `/teams/catalog/{team_id}/squad` for choosing favourites at sign-up, and `/home/highlights` and `/predictions/summary` for the homepage. They answer from the cache and call the API only when the saved copy has expired, so repeating a request costs nothing. The squad endpoint accepts only clubs in the catalogue, which limits it to about one call per club a day. The other public endpoints (history, legends, the two old `/teams` ones, `/` and `/health`) never call it.

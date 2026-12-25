@@ -267,6 +267,10 @@ select case when bool_and(has_table_privilege('service_role', 'public.notificati
 from unnest(array['select', 'insert', 'update', 'delete']) p;
 ```
 
+### An old `feedback` table
+
+The live database has a `feedback` table from early in the project. No SQL file creates it and the app doesn't use it, so a new database doesn't have it and doesn't need it. `backend/supabase_browser_access.sql` closes it to browsers where it exists and keeps its rows. When someone deletes their account, their rows in it are deleted too.
+
 ### Admins and moderators
 
 Roles need no table and no setting: they are in Supabase Auth's `app_metadata`. To make the first admin, sign up in the app, then run this in the Supabase SQL editor with that email in the third line:

@@ -36,7 +36,7 @@ create table if not exists public.notifier_state (
 );
 
 alter table public.notifications enable row level security;
-alter table public.notification_prefs enable row level security;
+alter table public.notification_prefs enable row level security; -- backend only: no policies
 alter table public.notifier_state enable row level security; -- backend only: no policies
 
 -- Reading only: marking as read and deleting go through the backend (supabase_notifications_dismissed.sql).
@@ -45,8 +45,6 @@ create policy "notifications_select_own" on public.notifications
     for select to authenticated using (auth.uid() = user_id);
 
 drop policy if exists "notification_prefs_own" on public.notification_prefs;
-create policy "notification_prefs_own" on public.notification_prefs
-    for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- Realtime: new notification rows reach the user's open tabs at once (the app falls back to
 -- polling every minute without it). Supabase checks the select policy above for each
