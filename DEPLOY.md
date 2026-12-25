@@ -126,7 +126,7 @@ Without it, notifications still arrive, up to a minute later, and other people's
 
 ### Match comments
 
-Run `backend/supabase_match_comments.sql`, then `backend/supabase_comment_moderation.sql`, then `backend/supabase_comment_replies.sql`, **before** deploying the backend. Without the second and third files the backend can't read comments, and the comments section shows an error; the rest of the site keeps working. All three are safe to re-run.
+Run `backend/supabase_match_comments.sql`, then `backend/supabase_comment_moderation.sql`, then `backend/supabase_comment_replies.sql`, **before** deploying the backend. Without the second and third files the backend can't read comments, and the comments section shows an error; the rest of the site keeps working. All three are safe to re-run. `backend/supabase_comment_privacy.sql` comes after all other files (see below).
 
 To check that reported comments get hidden, run this in the SQL editor. It should return `hidden_at column`, `hiding policy` and `reports trigger`:
 
@@ -190,6 +190,46 @@ where relnamespace = 'public'::regnamespace and relname in ('moderation_log', 'u
 
 - **The log** has every comment removed or kept, every mute, changed mute and early end, every role change and every announcement. The action isn't done if the log can't be written. It is never cleaned up by itself; `/admin` shows the latest 200 entries. When someone deletes their account, their name and the text of their comments go from the log.
 - **Mutes** end by themselves; there is no job to run. The row of an ended mute stays in `user_mutes` until the person is muted again or deletes their account, and does nothing.
+
+### Comment privacy
+
+Run `backend/supabase_comment_privacy.sql` after `backend/supabase_browser_access.sql`, **before** deploying a backend that uses it. It is safe to re-run, and so are the older comment files after it: they don't undo it. Signed-in browsers can then read only the comment columns the app shows, directly and in live updates: not `user_id`, `hidden_at` or `reply_to_id`. Hiding a comment also hides its replies there, and its author gets no live update about it.
+
+To check it, run this. Every row should say `OK`:
+
+```sql
+select case when string_agg(attname, ', ' order by attname) =
+    'author_avatar, author_name, body, created_at, edited_at, external_match_id, fan_team_id, id, like_count, parent_id, reply_count'
+    then 'OK' else 'WRONG' end as result,
+    'columns a signed-in user can read: ' || coalesce(string_agg(attname, ', ' order by attname), 'none') as what
+from pg_attribute
+where attrelid = 'public.match_comments'::regclass and attnum > 0 and not attisdropped
+  and has_column_privilege('authenticated', attrelid, attnum, 'select')
+union all
+select case when has_any_column_privilege('anon', 'public.match_comments', 'select, insert, update')
+              or has_any_column_privilege('authenticated', 'public.match_comments', 'insert, update')
+              or has_table_privilege('authenticated', 'public.match_comments', 'delete')
+    then 'WRONG' else 'OK' end, 'visitors read nothing, users write nothing'
+union all
+select case when relrowsecurity then 'OK' else 'WRONG' end, 'row-level security is on'
+from pg_class where oid = 'public.match_comments'::regclass
+union all
+select case when count(*) = 1 then 'OK' else 'WRONG' end, 'policy hides replies of hidden comments'
+from pg_policies
+where schemaname = 'public' and tablename = 'match_comments' and policyname = 'match_comments_hide_reported'
+  and permissive = 'RESTRICTIVE' and qual like '%comment_visible%'
+union all
+select case when count(*) = 2 then 'OK' else 'WRONG' end, 'no other policies on the table (2 expected, found ' || count(*) || ')'
+from pg_policies where schemaname = 'public' and tablename = 'match_comments'
+union all
+select case when count(*) = 0 then 'OK' else 'WRONG' end, 'comments with a wrong reply count: ' || count(*)
+from public.match_comments c
+where c.reply_count <> (select count(*) from public.match_comments r where r.parent_id = c.id)
+union all
+select case when count(*) = 1 then 'OK' else 'WRONG' end, 'table is still in Realtime'
+from pg_publication_tables
+where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'match_comments';
+```
 
 ### Admins and moderators
 

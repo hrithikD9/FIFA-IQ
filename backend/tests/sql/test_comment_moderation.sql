@@ -15,11 +15,12 @@ $$;
 create function pg_temp.hidden() returns bigint[] language sql as $$
     select coalesce(array_agg(id order by id desc), '{}') from public.match_comments where external_match_id = -20 and hidden_at is not null
 $$;
-/** How many of the three comments this signed-in user can read. */
+/** How many of the three comments this signed-in user can read through the API. */
 create function pg_temp.readable(reader int) returns bigint language plpgsql as $$
 declare n bigint;
 begin
     perform set_config('request.jwt.claim.sub', 'd0000000-0000-0000-0000-00000000000' || reader, true);
+    perform set_config('request.method', 'GET', true); -- as the API does (supabase_comment_privacy.sql)
     set local role authenticated;
     select count(*) into n from public.match_comments where external_match_id = -20;
     reset role;

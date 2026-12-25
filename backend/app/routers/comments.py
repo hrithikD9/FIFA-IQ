@@ -147,7 +147,7 @@ async def edit_comment(
     if not edit_limiter.allow(current_user["id"]):
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many edits at once. Try again in a minute.")
     try:
-        saved = await run_in_threadpool(comments.edit, current_user["id"], comment_id, body)
+        saved = await run_in_threadpool(comments.edit, current_user, comment_id, body)
     except Exception as exc:
         raise _unavailable(exc) from exc
     if saved is None:
@@ -166,11 +166,11 @@ async def delete_comment(comment_id: int = Path(..., ge=1), current_user: dict[s
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_NOT_YOURS)
 
 
-async def _set_like(user_id: str, comment_id: int, liked: bool) -> dict[str, Any]:
-    if not like_limiter.allow(user_id):
+async def _set_like(user: dict[str, Any], comment_id: int, liked: bool) -> dict[str, Any]:
+    if not like_limiter.allow(user["id"]):
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many likes at once. Try again in a minute.")
     try:
-        return await run_in_threadpool(comments.set_like, user_id, comment_id, liked)
+        return await run_in_threadpool(comments.set_like, user, comment_id, liked)
     except comments.OwnComment as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can't like your own comment.") from exc
     except comments.NoSuchComment as exc:
@@ -188,7 +188,7 @@ async def like_comment(
     after: BackgroundTasks, comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)
 ) -> dict[str, Any]:
     """Like someone else's comment. Liking it again changes nothing. The author gets a notification."""
-    result = await _set_like(current_user["id"], comment_id, True)
+    result = await _set_like(current_user, comment_id, True)
     after.add_task(like_notifications.notify, get_football_service(), comment_id, current_user)
     return result
 
@@ -196,7 +196,7 @@ async def like_comment(
 @router.delete("/{comment_id}/like", status_code=status.HTTP_200_OK, responses=_TOO_MANY)
 async def unlike_comment(comment_id: int = Path(..., ge=1), current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     """Take your like back."""
-    return await _set_like(current_user["id"], comment_id, False)
+    return await _set_like(current_user, comment_id, False)
 
 
 @router.post("/{comment_id}/report", status_code=status.HTTP_204_NO_CONTENT, responses=_TOO_MANY)
@@ -205,7 +205,7 @@ async def report_comment(comment_id: int = Path(..., ge=1), current_user: dict[s
     if not report_limiter.allow(current_user["id"]):
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many reports at once. Try again in a minute.")
     try:
-        await run_in_threadpool(comments.report, current_user["id"], comment_id)
+        await run_in_threadpool(comments.report, current_user, comment_id)
     except comments.NoSuchComment as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_GONE) from exc
     except Exception as exc:

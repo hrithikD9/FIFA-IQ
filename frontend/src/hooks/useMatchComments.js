@@ -25,6 +25,7 @@ export function useMatchComments(matchId, supabase, userId) {
     const [done, setDone] = useState({ query: null, error: null }) // the last finished load
     const [reported, setReported] = useState(() => new Set()) // ids; the server doesn't say which were reported before
     const changes = useRef(0) // the user's own changes so far
+    const posted = useRef(new Set()) // ids of the user's comments and replies from this tab
     const liking = useRef(new Set()) // ids with a like or unlike on its way
     const arrived = useRef(null) // Realtime changes since the current load began; null when none is running
     const arrivedReplies = useRef(new Map()) // the same for each thread being loaded, by comment id
@@ -40,7 +41,7 @@ export function useMatchComments(matchId, supabase, userId) {
                 if (changes.current !== before) return setQuery((q) => ({ ...q }))
                 // The answer may be older than what arrived meanwhile.
                 const loaded = { sort: query.sort, top: body.top, comments: body.comments, total: body.total, canModerate: Boolean(body.can_moderate), mutedUntil: body.muted_until }
-                const latest = arrived.current.reduce((d, payload) => applyChange(d, payload, userId), loaded)
+                const latest = arrived.current.reduce((d, payload) => applyChange(d, payload, posted.current), loaded)
                 setData((d) => ({ ...latest, threads: d?.threads ?? {} }))
                 arrived.current = null
                 setDone({ query, error: null })
@@ -73,7 +74,7 @@ export function useMatchComments(matchId, supabase, userId) {
         let result, count
         try {
             const body = await fetchReplies(id)
-            const replies = since.reduce((list, payload) => applyToReplies(list, id, payload, userId), body.replies)
+            const replies = since.reduce((list, payload) => applyToReplies(list, id, payload, posted.current), body.replies)
             result = { replies, capped: body.total > body.replies.length }
             count = body.total + replies.length - body.replies.length
         } catch (error) {
@@ -112,7 +113,7 @@ export function useMatchComments(matchId, supabase, userId) {
         (payload) => {
             arrived.current?.push(payload)
             for (const since of arrivedReplies.current.values()) since.push(payload)
-            setData((d) => d && applyChange(d, payload, userId))
+            setData((d) => d && applyChange(d, payload, posted.current))
             if (data && !arrived.current && needsReload(data, payload)) refresh()
         },
         refreshAll,
@@ -150,7 +151,8 @@ export function useMatchComments(matchId, supabase, userId) {
 
     const post = async (body) => {
         const saved = await send(postComment(matchId, body))
-        // Realtime may have brought it already.
+        posted.current.add(saved.id)
+        // Realtime may have brought it already, without saying that it is the user's own.
         change((d) => ({ comments: [saved, ...d.comments.filter((c) => c.id !== saved.id)], total: d.total + (isKnown(d, saved.id) ? 0 : 1) }))
         if (!data) reload()
         return saved
@@ -159,12 +161,14 @@ export function useMatchComments(matchId, supabase, userId) {
     /** Answer a comment or a reply. Its thread opens, or loads again, with the new reply in it. */
     const reply = async (id, body) => {
         const saved = await send(postComment(matchId, body, id))
+        posted.current.add(saved.id)
         const parent = saved.parent_id
         change(({ threads }) => {
             const replies = threads[parent]?.replies
-            // Closed, or Realtime has brought it already.
-            if (!replies || replies.some((r) => r.id === saved.id)) return {}
-            return { threads: { ...threads, [parent]: { ...threads[parent], replies: [...replies, saved] } } }
+            if (!replies) return {} // closed
+            // As above: it may be there already.
+            const others = replies.filter((r) => r.id !== saved.id)
+            return { threads: { ...threads, [parent]: { ...threads[parent], replies: [...others, saved].sort((a, b) => a.id - b.id) } } }
         })
         openThread(parent)
         return saved

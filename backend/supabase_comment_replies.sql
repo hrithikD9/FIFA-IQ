@@ -13,7 +13,7 @@ alter table public.match_comments
 alter table public.match_comments
     add column if not exists reply_to_id bigint references public.match_comments (id) on delete set null;
 
--- Replies that aren't hidden; kept by a trigger. Always 0 on a reply.
+-- All replies, also hidden ones; kept by a trigger. Always 0 on a reply.
 alter table public.match_comments
     add column if not exists reply_count integer not null default 0 check (reply_count >= 0);
 
@@ -59,20 +59,18 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-    change integer := 0;
 begin
-    if tg_op <> 'DELETE' and new.hidden_at is null then change := change + 1; end if;
-    if tg_op <> 'INSERT' and old.hidden_at is null then change := change - 1; end if;
-    if change <> 0 then
-        update public.match_comments set reply_count = reply_count + change where id = coalesce(new.parent_id, old.parent_id);
+    if tg_op = 'INSERT' then
+        update public.match_comments set reply_count = reply_count + 1 where id = new.parent_id;
+    else
+        update public.match_comments set reply_count = reply_count - 1 where id = old.parent_id;
     end if;
     return null;
 end;
 $$;
 
 drop trigger if exists match_comments_count_replies on public.match_comments;
-create trigger match_comments_count_replies after insert or delete or update of hidden_at on public.match_comments
+create trigger match_comments_count_replies after insert or delete on public.match_comments
     for each row execute function public.match_comments_count_replies();
 
 revoke execute on function public.match_comments_check_reply() from public, anon, authenticated;

@@ -187,6 +187,35 @@ def test_a_reply_hidden_at_its_third_report(db, parent):
         assert "hidden" not in text and "report" not in text
 
 
+def test_the_count_leaves_out_hidden_replies_you_cant_see(db, parent):
+    bad = [reply(u, parent).json()["id"] for u in (BEN, BEN, CAM)]
+    reply(DEV, parent)
+    for i in bad:
+        row(db, i)["hidden_at"] = "2026-12-25T12:00:00+00:00"
+    assert row(db, parent)["reply_count"] == 4  # the database counts them all
+    counts = {u["id"]: (c["reply_count"], c["replies_left_out"]) for u in (ANA, BEN, CAM, ADMIN) for c in listed(u)["comments"]}
+    # Realtime sends 4 to everyone; what is left out turns it into the user's own count.
+    assert counts == {ANA["id"]: (1, 3), BEN["id"]: (3, 1), CAM["id"]: (2, 2), ADMIN["id"]: (4, 0)}
+    for user in (ANA, BEN, CAM, ADMIN):
+        assert replies(user, parent).json()["total"] == counts[user["id"]][0]
+
+
+def test_editing_gives_the_same_count_as_the_list(db, parent):
+    reply(BEN, parent)
+    hide(reply(CAM, parent).json()["id"])
+    edited = as_user(ANA).patch(f"/api/v1/comments/{parent}", json={"body": "New"}).json()
+    assert edited == listed(ANA)["comments"][0] and (edited["reply_count"], edited["replies_left_out"]) == (1, 1)
+
+
+@pytest.mark.parametrize("method,path", [("PUT", "like"), ("DELETE", "like"), ("POST", "report")])
+def test_nobody_can_like_or_report_a_reply_under_a_hidden_comment(db, parent, method, path):
+    answer = reply(DEV, parent).json()["id"]
+    hide(parent)
+    resp = as_user(BEN).request(method, f"/api/v1/comments/{answer}/{path}")
+    assert resp.status_code == 404 and resp.json()["detail"] == GONE
+    assert as_user(ANA).request(method, f"/api/v1/comments/{answer}/{path}").status_code in (200, 204)  # its author sees the thread
+
+
 def test_answering_what_you_cant_see(db, parent):
     bad = reply(ANA, parent).json()["id"]
     hide(bad)

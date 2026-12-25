@@ -1,5 +1,5 @@
 -- FIFA-IQ: replies to match comments (supabase_comment_replies.sql).
--- One level only and within one match; reply_count leaves out hidden replies; deleting a comment
+-- One level only and within one match; reply_count counts hidden replies too; deleting a comment
 -- deletes its replies; likes, reports, hiding and access work on a reply as on a comment.
 -- Runs in CI (backend/tests/sql/run.sh). Rolled back; fails with "TEST FAILED".
 
@@ -28,11 +28,12 @@ begin
 exception when others then return sqlstate;
 end;
 $$;
-/** How many comments and replies on the match this signed-in user can read. */
+/** How many comments and replies on the match this signed-in user can read through the API. */
 create function pg_temp.readable(reader int) returns bigint language plpgsql as $$
 declare n bigint;
 begin
     perform set_config('request.jwt.claim.sub', pg_temp.fan(reader)::text, true);
+    perform set_config('request.method', 'GET', true); -- as the API does (supabase_comment_privacy.sql)
     set local role authenticated;
     select count(*) into n from public.match_comments where external_match_id = -30;
     reset role;
@@ -71,12 +72,12 @@ insert into public.comment_likes (comment_id, user_id) values (-3, pg_temp.fan(1
 select pg_temp.report(-3) \g /dev/null
 select pg_temp.check_that(
     (select like_count = 1 and hidden_at is not null from public.match_comments where id = -3), 'a reply isn''t liked or hidden like a comment') \g /dev/null
-select pg_temp.check_that(pg_temp.replies(-1) = 2, 'a hidden reply is counted') \g /dev/null
+select pg_temp.check_that(pg_temp.replies(-1) = 3, 'hiding a reply changes reply_count, which its author can see') \g /dev/null
 reset role;
 select pg_temp.check_that(pg_temp.readable(2) = 6, 'the author can''t read their hidden reply') \g /dev/null
 select pg_temp.check_that(pg_temp.readable(3) = 5, 'another user can read a hidden reply') \g /dev/null
 delete from public.comment_reports where comment_id = -3;
-select pg_temp.check_that(pg_temp.replies(-1) = 3, 'a reply shown again is not counted') \g /dev/null
+select pg_temp.check_that(pg_temp.replies(-1) = 3, 'showing a reply again changes reply_count') \g /dev/null
 
 -- Running the files again changes nothing.
 select pg_temp.report(-3) \g /dev/null
@@ -84,14 +85,14 @@ create temp table constraints_before as select conname from pg_constraint where 
 \ir ../../supabase_match_comments.sql
 \ir ../../supabase_comment_moderation.sql
 \ir ../../supabase_comment_replies.sql
-select pg_temp.check_that(pg_temp.replies(-1) = 2, 'running the files again changes reply_count') \g /dev/null
+select pg_temp.check_that(pg_temp.replies(-1) = 3, 'running the files again changes reply_count') \g /dev/null
 select pg_temp.check_that(
     (select count(*) from pg_constraint where conrelid = 'public.match_comments'::regclass) = (select count(*) from constraints_before),
     'running the files again adds constraints') \g /dev/null
 
--- A deleted hidden reply isn't taken off the count twice, and an answer to it stays.
+-- A deleted hidden reply is taken off the count, and an answer to it stays.
 delete from public.match_comments where id = -3;
-select pg_temp.check_that(pg_temp.replies(-1) = 2, 'deleting a hidden reply changes reply_count') \g /dev/null
+select pg_temp.check_that(pg_temp.replies(-1) = 2, 'deleting a hidden reply doesn''t change reply_count') \g /dev/null
 select pg_temp.check_that(
     (select parent_id = -1 and reply_to_id is null from public.match_comments where id = -4), 'an answer to a deleted reply is wrong or gone') \g /dev/null
 
