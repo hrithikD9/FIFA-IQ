@@ -30,7 +30,7 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 # Team rows created on save carry the baseline ratings in their xg_avg /
-# possession_avg columns (kept for the admin teams view).
+# possession_avg columns.
 INTERNATIONAL_TEAM_METRICS: dict[str, dict[str, Any]] = {
     key: {"league": "International", "xg_avg": m["xg_avg"], "possession_avg": m["possession_avg"]}
     for key, m in BASELINE_TEAM_METRICS.items()
@@ -56,31 +56,6 @@ def _validate_match(payload: dict[str, Any]) -> Match:
 
 def _validate_prediction(payload: dict[str, Any]) -> Prediction:
     return Prediction.model_validate(payload)
-
-
-@router.get("/", response_model=list[Prediction], status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
-def get_all_predictions(
-    current_user: dict[str, Any] = Depends(get_current_user),
-) -> list[Prediction]:
-    """Fetch only predictions owned by the authenticated user."""
-    try:
-        response = (
-            supabase.table("predictions")
-            .select("*")
-            .eq("user_id", current_user["id"])
-            .order("match_id")
-            .execute()
-        )
-        prediction_rows = cast(list[dict[str, Any]], response.data or [])
-        return [_validate_prediction(row) for row in prediction_rows]
-    except HTTPException:
-        raise
-    except Exception as exc:
-        logger.error(f"Predictions Router Error: {exc}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Something went wrong on the server. Please try again.",
-        ) from exc
 
 
 def _history_rows(user_id: str) -> list[dict[str, Any]]:

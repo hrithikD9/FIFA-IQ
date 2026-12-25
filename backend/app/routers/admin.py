@@ -12,7 +12,6 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
-from app.models.team import Team
 from app.services import account_list, account_notices, announcements, comments, jobs, league, moderation, mutes, profiles, roles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
@@ -49,127 +48,6 @@ def verify_admin_user(current_user: dict[str, Any] = Depends(get_current_user)) 
 # ---------------------------------------------------------------------------
 # Schemas
 # ---------------------------------------------------------------------------
-class TeamMetricsUpdate(BaseModel):
-    """Payload of updatable team attributes. All fields are optional so a PATCH-like
-    PUT updates only what is provided. Only columns that exist in
-    supabase_schema.sql are accepted; unknown keys are rejected (extra="forbid").
-    """
-
-    model_config = ConfigDict(extra="forbid")
-
-    name: str | None = Field(default=None, min_length=1)
-    league: str | None = None
-    logo_url: str | None = None
-    xg_avg: float | None = Field(default=None, ge=0)
-    possession_avg: float | None = Field(default=None, ge=0, le=100)
-
-
-class AdminTelemetry(BaseModel):
-    total_predictions: int
-    total_teams: int
-    total_matches: int
-    recent_predictions: list[dict[str, Any]]
-
-
-# ---------------------------------------------------------------------------
-# Endpoints
-# ---------------------------------------------------------------------------
-@router.get("/teams", response_model=list[Team], status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
-def list_all_teams(admin: dict[str, Any] = Depends(verify_admin_user)) -> list[Team]:
-    """Return all national teams and their metrics (admin only)."""
-    try:
-        response = supabase.table("teams").select("*").order("name").execute()
-        return [Team.model_validate(row) for row in response.data or []]
-    except HTTPException:
-        raise
-    except Exception as exc:
-        logger.error(f"Admin Router Error (list teams): {exc}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Something went wrong on the server. Please try again.",
-        ) from exc
-
-
-@router.put("/teams/{team_id}", response_model=Team, status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
-def update_team_metrics(
-    team_id: int,
-    payload: TeamMetricsUpdate,
-    admin: dict[str, Any] = Depends(verify_admin_user),
-) -> Team:
-    """Update team attributes (name, league, logo_url, xg_avg, possession_avg).
-
-    Only fields present in the request body are written; omitted fields are left
-    unchanged. Returns 404 if the team does not exist.
-    """
-    updates = payload.model_dump(exclude_unset=True)
-
-    if not updates:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="No fields provided to update.",
-        )
-
-    try:
-        response = (
-            supabase.table("teams")
-            .update(updates)
-            .eq("id", team_id)
-            .execute()
-        )
-
-        rows = response.data or []
-        if not rows:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Team with id {team_id} not found.",
-            )
-
-        return Team.model_validate(rows[0])
-    except HTTPException:
-        raise
-    except Exception as exc:
-        logger.error(f"Admin Router Error (update team {team_id}): {exc}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Something went wrong on the server. Please try again.",
-        ) from exc
-
-
-@router.get("/telemetry", response_model=AdminTelemetry, status_code=status.HTTP_200_OK, tags=["Legacy (deprecated)"], deprecated=True)
-def get_admin_telemetry(admin: dict[str, Any] = Depends(verify_admin_user)) -> AdminTelemetry:
-    """Return total prediction counts and recent system activity (admin only)."""
-    try:
-        # count="exact" returns the true row count; a plain select stops at 1,000 rows.
-        predictions_resp = supabase.table("predictions").select("id", count="exact").limit(1).execute()
-        teams_resp = supabase.table("teams").select("id", count="exact").limit(1).execute()
-        matches_resp = supabase.table("matches").select("id", count="exact").limit(1).execute()
-
-        recent_resp = (
-            supabase.table("predictions")
-            .select("id, match_id, user_id, win_prob_home, win_prob_away, draw_prob, created_at")
-            .order("created_at", desc=True)
-            .limit(10)
-            .execute()
-        )
-
-        recent_rows = cast(list[dict[str, Any]], recent_resp.data or [])
-
-        return AdminTelemetry(
-            total_predictions=predictions_resp.count or 0,
-            total_teams=teams_resp.count or 0,
-            total_matches=matches_resp.count or 0,
-            recent_predictions=recent_rows,
-        )
-    except HTTPException:
-        raise
-    except Exception as exc:
-        logger.error(f"Admin Router Error (telemetry): {exc}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Something went wrong on the server. Please try again.",
-        ) from exc
-
-
 class ProviderUsage(BaseModel):
     provider: str
     requests_24h: int

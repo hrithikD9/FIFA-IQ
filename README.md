@@ -104,7 +104,7 @@ Counted from the code on 26 December 2026:
 | Backend tests | 1,318, in 51 files |
 | Frontend tests | 831, in 96 files |
 | Database test scripts | 17, plus the re-run check |
-| API endpoints | 85 (82 under `/api/v1`) |
+| API endpoints | 79 (76 under `/api/v1`) |
 | SQL migration files | 22 |
 | Database tables | 27 |
 | Frontend pages | 24 |
@@ -376,4 +376,4 @@ football-data.org's free plan allows **10 requests per minute**, has **delayed**
 
 - Keep `.env` files out of version control (they are git-ignored).
 - The service role key bypasses database row-level security, so it must only ever be used by the backend.
-- Everything under `/api/v1/football` requires a signed-in user. Four public endpoints (under `/api/v1`) also use football-data.org: `/teams/catalog` and `/teams/catalog/{team_id}/squad` for choosing favourites at sign-up, and `/home/highlights` and `/predictions/summary` for the homepage. They answer from the cache and call the API only when the saved copy has expired, so repeating a request costs nothing. The squad endpoint accepts only clubs in the catalogue, which limits it to about one call per club a day. The other public endpoints (history, legends, the two old `/teams` ones, `/` and `/health`) never call it.
+- Everything under `/api/v1/football` requires a signed-in user. Four public endpoints (under `/api/v1`) also use football-data.org: `/teams/catalog` and `/teams/catalog/{team_id}/squad` for choosing favourites at sign-up, and `/home/highlights` and `/predictions/summary` for the homepage. They answer from the cache and call the API only when the saved copy has expired, so repeating a request costs nothing. The squad endpoint accepts only clubs in the catalogue, which limits it to about one call per club a day. The other public endpoints (history, legends, `/` and `/health`) never call it.
