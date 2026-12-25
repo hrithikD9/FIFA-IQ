@@ -165,8 +165,11 @@ const person = (i) => ({ name: users[i].full_name, email: users[i].email })
 const admin = { name: 'Demo Admin', email: ADMIN_USER.email }
 const text = 'Sample comment with rude words.'
 
+const announcement = 'Planned maintenance tonight\n\nFIFA-IQ will be down from 23:00 to 23:30. Your predictions and comments are safe.'
+
 export const MODERATION_LOG = {
     entries: [
+        { id: 5, created_at: iso(2), action: 'announce_everyone', external_match_id: null, comment_text: announcement, muted_until: null, actor: admin, target: null },
         { id: 4, created_at: iso(4), action: 'mute', external_match_id: 7, comment_text: text, muted_until: iso(-20), actor: person(2), target: person(9) },
         { id: 3, created_at: iso(4.1), action: 'remove_comment', external_match_id: 7, comment_text: text, muted_until: null, actor: person(2), target: person(9) },
         { id: 2, created_at: iso(50), action: 'make_moderator', external_match_id: null, comment_text: null, muted_until: null, actor: admin, target: person(2) },

@@ -19,3 +19,6 @@ export const fetchModerationLog = (signal) => authenticatedFetch('/admin/moderat
 
 /** Make someone a moderator (`on`) or an ordinary user again. Returns { role }. */
 export const setModerator = (userId, on) => authenticatedFetch(`/admin/users/${userId}/moderator`, { method: on ? 'PUT' : 'DELETE' })
+
+/** Send { audience: "everyone" | "moderators" | "user", user_id (only for "user"), title, message }. Returns { people, already_sent }. */
+export const sendAnnouncement = (announcement) => authenticatedFetch('/admin/announcements', { method: 'POST', body: JSON.stringify(announcement) })
