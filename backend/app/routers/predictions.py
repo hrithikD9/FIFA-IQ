@@ -204,13 +204,16 @@ def _fetch_or_create_team(name: str) -> Team:
 
 def _create_match(home_team_id: int, away_team_id: int, external_match_id: int | None = None) -> Match:
     """A match row for a prediction: one per real fixture (keyed on its football-data id),
-    else a new row for every manual prediction, so saved predictions never overwrite each other."""
+    else a new row for every manual prediction, so saved predictions never overwrite each other.
+    A fixture's row is shared by everyone who predicted it, so an existing one is never changed."""
     row: dict[str, Any] = {"home_team_id": home_team_id, "away_team_id": away_team_id}
     if external_match_id is None:
         created = supabase.table("matches").insert(row).execute()
     else:
         row["external_match_id"] = external_match_id
-        created = supabase.table("matches").upsert(row, on_conflict="external_match_id").execute()
+        created = supabase.table("matches").upsert(row, on_conflict="external_match_id", ignore_duplicates=True).execute()
+        if not created.data:  # already there
+            created = supabase.table("matches").select("*").eq("external_match_id", external_match_id).limit(1).execute()
     created_rows = cast(list[dict[str, Any]], created.data or [])
 
     if not created_rows:
@@ -234,6 +237,22 @@ def _same_team(home: str, away: str) -> None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Home and away teams must be different.",
+        )
+
+
+def _check_fixture(match: dict[str, Any], home: str, away: str) -> None:
+    """Refuse a prediction whose teams (the model's spelling) aren't the fixture's, in the same order."""
+    predictor = get_predictor()
+    names = [(match.get(side) or {}).get("name") for side in ("home_team", "away_team")]
+    if not all(names):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="This fixture's teams aren't known yet. Try again once they are.",
+        )
+    if [predictor.canonical_name(n) if predictor.supports(n) else None for n in names] != [home, away]:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"This fixture is {names[0]} vs {names[1]}. Open the prediction from the fixture again to save it.",
         )
 
 
@@ -410,8 +429,12 @@ def what_if_prediction(request: WhatIfRequest, current_user: dict[str, Any] = De
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
 
 
+SAVES_PER_MINUTE = 30
+save_limiter = RateLimiter(SAVES_PER_MINUTE, 60)
+
+
 @router.post("/save", response_model=Prediction, status_code=status.HTTP_201_CREATED)
-def save_prediction(
+async def save_prediction(
     request: PredictionSaveRequest,
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> Prediction:
@@ -419,13 +442,29 @@ def save_prediction(
 
     When `external_match_id` is given, the prediction is linked to that real
     fixture (re-saving it replaces the user's earlier prediction for it) and
-    graded automatically once it finishes. Otherwise every save is a new row.
+    graded automatically once it finishes. Its teams must be the fixture's.
+    Otherwise every save is a new row.
     """
+    if not save_limiter.allow(current_user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many saves at once. Try again in a minute.")
     _same_team(request.home_team, request.away_team)
+    match = None
+    if request.external_match_id is not None:
+        try:
+            match = await get_football_service().match(request.external_match_id)
+        except ProviderError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc
+    return await run_in_threadpool(_save, request, match, current_user)
+
+
+def _save(request: PredictionSaveRequest, match: dict[str, Any] | None, current_user: dict[str, Any]) -> Prediction:
+    """Compute and store a prediction; `match` is the real fixture it is for, if any."""
     try:
         result = _predict(request)
     except UnsupportedTeamError as exc:
         raise _unsupported(exc) from exc
+    if match is not None:
+        _check_fixture(match, result["home_team"], result["away_team"])
 
     try:
         home_team = _fetch_or_create_team(result["home_team"])

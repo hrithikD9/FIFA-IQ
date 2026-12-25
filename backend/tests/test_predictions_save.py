@@ -3,32 +3,148 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
 from app.main import app
 from app.routers import predictions as predictions_router
-from app.services.providers import ProviderError
+from app.services.providers import ProviderError, ProviderNotFound, ProviderRateLimited
 from tests.fake_supabase import FakeSupabase
 
 
-class NoFixtures:
+def fixture(home, away):
+    return {"status": "scheduled", "utc_date": "2027-06-01T18:00:00Z", "score": {},
+            "home_team": home and {"name": home}, "away_team": away and {"name": away}}  # fmt: skip
+
+
+class Fixtures:
+    """The real fixtures: 101 and 202 are Spain vs France."""
+
+    def __init__(self):
+        self.by_id = {101: fixture("Spain", "France"), 202: fixture("Spain", "France")}
+        self.error = None
+
     async def match(self, match_id):
-        raise ProviderError()
+        if self.error:
+            raise self.error
+        if match_id not in self.by_id:
+            raise ProviderNotFound()
+        return self.by_id[match_id]
 
 
 @pytest.fixture
-def db(monkeypatch):
+def fixtures():
+    return Fixtures()
+
+
+@pytest.fixture
+def db(monkeypatch, fixtures):
     fake = FakeSupabase()
     monkeypatch.setattr(predictions_router, "supabase", fake)
-    monkeypatch.setattr(predictions_router, "get_football_service", lambda: NoFixtures())
-    app.dependency_overrides[get_current_user] = lambda: {"id": "u1", "app_metadata": {}}
+    monkeypatch.setattr(predictions_router, "get_football_service", lambda: fixtures)
+    monkeypatch.setattr(predictions_router, "save_limiter", RateLimiter(predictions_router.SAVES_PER_MINUTE, 60))
+    sign_in("u1")
     yield fake
     app.dependency_overrides.clear()
 
 
+def sign_in(user_id):
+    app.dependency_overrides[get_current_user] = lambda: {"id": user_id, "app_metadata": {}}
+
+
+def post(body):
+    return TestClient(app).post("/api/v1/predictions/save", json={"home_team": "Spain", "away_team": "France", **body})
+
+
 def save(body):
-    resp = TestClient(app).post("/api/v1/predictions/save", json={"home_team": "Spain", "away_team": "France", **body})
+    resp = post(body)
     assert resp.status_code == 201, resp.text
     return resp.json()
+
+
+def history_teams():
+    history = TestClient(app).get("/api/v1/predictions/history").json()
+    return [(h["home_team"]["name"], h["away_team"]["name"]) for h in history]
+
+
+# -- other people's predictions --------------------------------------------------------
+
+
+def test_another_user_cannot_change_the_teams_in_your_history(db):
+    save({"external_match_id": 101})
+    assert history_teams() == [("Spain", "France")]
+    sign_in("u2")
+    resp = post({"home_team": "Argentina", "away_team": "England", "external_match_id": 101})
+    sign_in("u1")
+    assert history_teams() == [("Spain", "France")]
+    assert resp.status_code == 422
+    assert resp.json()["detail"] == "This fixture is Spain vs France. Open the prediction from the fixture again to save it."
+    assert [p["user_id"] for p in db.tables["predictions"]] == ["u1"]  # nothing saved for u2
+
+
+def test_an_existing_match_row_is_never_changed(db):
+    before = {"id": 900, "home_team_id": 7, "away_team_id": 8, "external_match_id": 101,
+              "match_date": "2026-01-01T00:00:00+00:00", "status": "finished"}  # fmt: skip
+    db.tables["matches"] = [dict(before)]
+    assert save({"external_match_id": 101})["match_id"] == 900
+    assert db.tables["matches"] == [before]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"home_team": "France", "away_team": "Spain"},  # the other way round
+        {"away_team": "Germany"},  # one team right
+    ],
+)
+def test_teams_must_be_the_fixtures_teams_in_order(db, body):
+    assert post({**body, "external_match_id": 101}).status_code == 422
+    assert not db.tables.get("predictions") and not db.tables.get("matches") and not db.tables.get("teams")
+
+
+@pytest.mark.parametrize("home, away", [(None, None), ("Spain", None), ("FC Barcelona", "Real Madrid CF")])
+def test_a_fixture_without_these_teams_is_refused(db, fixtures, home, away):
+    fixtures.by_id[303] = fixture(home, away)
+    resp = post({"external_match_id": 303})
+    assert resp.status_code == 422 and "None" not in resp.json()["detail"]
+    assert not db.tables.get("predictions") and not db.tables.get("matches")
+
+
+@pytest.mark.parametrize("error, status", [(ProviderNotFound(), 404), (ProviderRateLimited(), 503), (ProviderError(), 502)])
+def test_a_fixture_that_cannot_be_checked_is_not_saved(db, fixtures, error, status):
+    fixtures.error = error
+    resp = post({"external_match_id": 101})
+    assert resp.status_code == status and resp.json()["detail"] == error.public_message
+    assert not db.tables.get("predictions") and not db.tables.get("matches")
+
+
+def test_a_manual_prediction_needs_no_fixture(db, fixtures):
+    fixtures.error = ProviderError()
+    save({"home_team": "Argentina", "away_team": "England"})
+    assert db.tables["predictions"][0].get("external_match_id") is None
+
+
+def test_the_fixtures_own_spelling_is_recognised(db, fixtures, monkeypatch):
+    from app.ml.dl_predictor import DeepLearningPredictor
+
+    predictor = DeepLearningPredictor()
+    monkeypatch.setattr(predictions_router, "get_predictor", lambda: predictor)
+    fixtures.by_id[404] = fixture("Czechia", "Cape Verde Islands")  # football-data's names
+    save({"home_team": "Czech Republic", "away_team": "Cape Verde", "external_match_id": 404})
+    assert history_teams() == [("Czech Republic", "Cape Verde")]
+
+
+def test_saving_is_rate_limited_per_user(db, monkeypatch):
+    assert predictions_router.save_limiter.limit == 30
+    monkeypatch.setattr(predictions_router, "save_limiter", RateLimiter(2, 60))
+    save({}), save({})
+    resp = post({})
+    assert resp.status_code == 429 and resp.json()["detail"] == "Too many saves at once. Try again in a minute."
+    assert len(db.tables["predictions"]) == 2
+    sign_in("u2")
+    save({})  # someone else isn't affected
+
+
+# -- one row per fixture ---------------------------------------------------------------
 
 
 def test_two_fixtures_of_the_same_pairing_keep_two_rows(db):
