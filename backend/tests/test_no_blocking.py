@@ -10,13 +10,12 @@ from app.main import app
 from app.routers import admin as admin_router
 from app.routers import predictions as predictions_router
 from app.routers import teams as teams_router
-from app.services.providers import ProviderError
 from tests.fake_supabase import FakeSupabase
 
 
-class NoFixtures:
+class Fixtures:
     async def match(self, match_id):
-        raise ProviderError()
+        return {"status": "scheduled", "score": {}, "home_team": {"name": "Spain"}, "away_team": {"name": "France"}}
 
 
 @pytest.fixture
@@ -31,7 +30,7 @@ def fake(monkeypatch):
     db.auth = SimpleNamespace(admin=SimpleNamespace(list_users=list_users))
     for router in (admin_router, predictions_router, teams_router):
         monkeypatch.setattr(router, "supabase", db)
-    monkeypatch.setattr(predictions_router, "get_football_service", lambda: NoFixtures())
+    monkeypatch.setattr(predictions_router, "get_football_service", lambda: Fixtures())
     app.dependency_overrides[get_current_user] = lambda: {"id": "u1", "app_metadata": {"role": "admin"}}
     yield db
     app.dependency_overrides.clear()
