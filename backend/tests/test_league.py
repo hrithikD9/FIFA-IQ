@@ -17,7 +17,7 @@ from app.services import league
 from app.services import notifier as notifier_module
 from app.services import profiles as profiles_module
 from app.services.notifier import Notifier
-from app.services.providers import ProviderNotFound
+from app.services.providers import ProviderError, ProviderNotFound
 from tests.fake_supabase import FakeSupabase
 
 NOW = datetime.now(timezone.utc)
@@ -78,6 +78,9 @@ def db(monkeypatch):
     monkeypatch.setitem(league._club, "built_at", NOW)
     monkeypatch.setitem(league._names, "at", float("-inf"))
     monkeypatch.setattr(league_router, "_recent_picks", defaultdict(deque))
+    monkeypatch.setitem(league_router._late, "at", float("-inf"))
+    monkeypatch.setattr(league_router, "_late_grading", asyncio.Lock())
+    monkeypatch.setattr(league, "_no_result", {})
     svc = FakeService([OPEN, KICKED_OFF, LIVE, OTHER_LEAGUE])
     monkeypatch.setattr(league_router, "get_football_service", lambda: svc)
     yield fake
@@ -334,6 +337,109 @@ def test_late_grading_skips_matches_that_have_not_finished(db, monkeypatch):
     db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", when=NOW - timedelta(hours=3))]
     client().get("/api/v1/league/me")
     assert db.tables["league_picks"][0]["points"] is None
+
+
+def ungraded(db, monkeypatch, *matches, picks=1):
+    """These matches, each with `picks` ungraded picks. Returns the service, which notes the matches it is asked for."""
+
+    class Service(FakeService):
+        asked: list[int] = []
+
+        async def match(self, match_id):
+            self.asked.append(match_id)
+            return await super().match(match_id)
+
+    svc = Service(matches)
+    svc.asked = []
+    monkeypatch.setattr(league_router, "get_football_service", lambda: svc)
+    db.tables["league_picks"] = [pick_row(100 * m["id"] + i, f"p{i}", m["id"], "home", when=league.kickoff(m)) for m in matches for i in range(picks)]
+    return svc
+
+
+def is_graded(db):
+    return sorted({r["external_match_id"] for r in db.tables["league_picks"] if r["graded_at"]})
+
+
+def days_ago(match_id, days, status="finished", **changes):
+    score = {"home": 2, "away": 1, "winner": "home"} if status == "finished" else {}
+    return {**fixture(match_id, NOW - timedelta(days=days), status=status, score=score), **changes}
+
+
+def test_a_postponed_match_with_many_picks_does_not_block_an_older_one(db, monkeypatch):
+    ungraded(db, monkeypatch, days_ago(9, 3), days_ago(20, 1, "postponed"), picks=10)
+    client().get("/api/v1/league/leaderboard")
+    assert is_graded(db) == [9]
+    assert all(r["points"] == 1 for r in db.tables["league_picks"] if r["external_match_id"] == 9)
+
+
+@pytest.mark.parametrize("status", ["postponed", "cancelled", "suspended"])
+def test_many_matches_without_a_result_do_not_block_an_older_one(db, monkeypatch, status):
+    stuck = [days_ago(20 + i, 1, status) for i in range(league.LATE_GRADE_LIMIT)]
+    svc = ungraded(db, monkeypatch, days_ago(9, 3), *stuck)
+    assert asyncio.run(league.grade_late(svc, NOW)) == [] and len(svc.asked) == league.LATE_GRADE_LIMIT
+    svc.asked.clear()
+    asyncio.run(league.grade_late(svc, NOW + timedelta(minutes=1)))
+    assert is_graded(db) == [9] and svc.asked == [9]  # the others aren't asked for again
+
+
+@pytest.mark.parametrize("change", [
+    {"status": "scheduled", "utc_date": (NOW + timedelta(days=5)).isoformat()},  # moved to a new date
+    {"status": "finished", "score": {"home": None, "away": None, "winner": None}},
+    None,  # not known to the provider any more
+])  # fmt: skip
+def test_a_match_that_was_moved_or_has_no_score_is_left_for_a_while_and_then_graded(db, monkeypatch, change):
+    svc = ungraded(db, monkeypatch, days_ago(20, 1))
+    played = svc.by_id.pop(20)
+    if change:
+        svc.by_id[20] = {**played, **change}
+    for minutes in (0, 5):
+        asyncio.run(league.grade_late(svc, NOW + timedelta(minutes=minutes)))
+    assert svc.asked == [20] and is_graded(db) == []
+    svc.by_id[20] = played
+    asyncio.run(league.grade_late(svc, NOW + league.NO_RESULT_RETRY))
+    assert is_graded(db) == [20]
+
+
+@pytest.mark.parametrize("status", ["live", "halftime", "scheduled"])  # scheduled: the free data is late
+def test_a_match_that_may_finish_soon_is_asked_for_again(db, monkeypatch, status):
+    svc = ungraded(db, monkeypatch, days_ago(20, 0.125, status))
+    for _ in range(2):
+        asyncio.run(league.grade_late(svc, NOW))
+    assert svc.asked == [20, 20]
+
+
+def test_an_outage_does_not_put_a_match_aside(db, monkeypatch):
+    svc = ungraded(db, monkeypatch, days_ago(9, 1))
+    match = svc.match
+
+    async def down(match_id):
+        raise ProviderError()
+
+    monkeypatch.setattr(svc, "match", down)
+    asyncio.run(league.grade_late(svc, NOW))
+    monkeypatch.setattr(svc, "match", match)
+    asyncio.run(league.grade_late(svc, NOW))
+    assert is_graded(db) == [9]
+
+
+def test_one_page_visit_grades_once_and_both_answers_have_the_result(db, monkeypatch):
+    svc = ungraded(db, monkeypatch, days_ago(9, 1), days_ago(20, 1, "live"))
+    user = {"id": "p0"}
+
+    async def visit():  # the page asks for both at the same moment
+        return await asyncio.gather(league_router.league_leaderboard(user), league_router.league_me(user))
+
+    async def visits():
+        board, _ = await visit()
+        assert sorted(svc.asked) == [9, 20]
+        assert board["unranked"][0]["points"] == 1
+        await visit()  # a moment later
+        assert sorted(svc.asked) == [9, 20]
+        league_router._late["at"] -= league_router.LATE_GRADE_EVERY_SECONDS
+        await visit()
+        assert sorted(svc.asked) == [9, 20, 20]
+
+    asyncio.run(visits())
 
 
 def test_admin_refresh_builds_club_elo_and_records_model_picks(db, job_status_db, monkeypatch):
