@@ -2,22 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { applyChange, applyToReplies, needsReload } from './liveComments'
 
 const c = (id, like_count = 0, extra = {}) => ({ id, body: `Comment ${id}`, like_count, is_mine: false, liked_by_me: false, ...extra })
-const row = (id, like_count = 0, extra = {}) => ({ id, external_match_id: 7, user_id: 'other', body: `Comment ${id}`, like_count, ...extra })
+const row = (id, like_count = 0, extra = {}) => ({ id, external_match_id: 7, body: `Comment ${id}`, like_count, ...extra })
 const data = (sort, comments, { top = [], total = comments.length } = {}) => ({ sort, top, comments, total })
 const insert = (r) => ({ eventType: 'INSERT', new: r, old: {} })
 const update = (r) => ({ eventType: 'UPDATE', new: r, old: { id: r.id } })
 const remove = (id) => ({ eventType: 'DELETE', new: {}, old: { id } })
 const ids = (d) => d.comments.map((x) => x.id)
-const apply = (d, ...changes) => changes.reduce((x, change) => applyChange(x, change, 'me'), d)
+const MINE = new Set([50, 60]) // the ids posted in this tab
+const apply = (d, ...changes) => changes.reduce((x, change) => applyChange(x, change, MINE), d)
 
 describe('a new comment', () => {
-    it('goes on top of the newest, without the user’s id', () => {
+    it('goes on top of the newest, and is the user’s own only if it was posted in this tab', () => {
         const d = apply(data('newest', [c(2), c(1)]), insert(row(3)))
         expect(ids(d)).toEqual([3, 2, 1])
         expect(d.total).toBe(3)
         expect(d.comments[0]).toMatchObject({ body: 'Comment 3', is_mine: false, liked_by_me: false })
-        expect(JSON.stringify(d)).not.toContain('user_id')
-        expect(apply(d, insert(row(4, 0, { user_id: 'me' }))).comments[0].is_mine).toBe(true) // from another tab
+        expect(apply(d, insert(row(50))).comments[0].is_mine).toBe(true)
     })
 
     it('counts once, however often it arrives, and ids may arrive out of order', () => {
@@ -45,7 +45,6 @@ describe('a changed comment', () => {
         const d = apply(data('newest', [c(2), c(1, 3, { liked_by_me: true })]), update(row(1, 4, { body: 'New text', edited_at: 'now' })))
         expect(ids(d)).toEqual([2, 1])
         expect(d.comments[1]).toMatchObject({ like_count: 4, liked_by_me: true, body: 'New text', edited_at: 'now' })
-        expect(d.comments[1]).not.toHaveProperty('user_id')
     })
 
     it('moves among the most liked, and never drops out of the list', () => {
@@ -58,6 +57,15 @@ describe('a changed comment', () => {
         const changed = row(1, 4)
         delete changed.body
         expect(apply(data('newest', [c(1, 3)]), update(changed)).comments[0].body).toBe('Comment 1')
+    })
+
+    it('counts only the replies the user can see: Realtime counts them all', () => {
+        const before = data('newest', [c(2, 0, { reply_count: 1, replies_left_out: 2 }), c(1, 0, { reply_count: 3 })])
+        const counts = (d) => d.comments.map((x) => x.reply_count)
+        const d = apply(before, update(row(2, 1, { reply_count: 4 })), update(row(1, 1, { reply_count: 4 })))
+        expect(counts(d)).toEqual([2, 4])
+        expect(counts(apply(d, update(row(2, 1, { reply_count: 5 }))))).toEqual([3, 4])
+        expect(counts(apply(d, update(row(2, 1, { reply_count: 1 }))))).toEqual([0, 4]) // hidden ones were deleted
     })
 
     it('is ignored if we don’t have it, unless likes bring it into view', () => {
@@ -105,12 +113,11 @@ describe('a reply', () => {
     })
 
     it('goes into its open thread, oldest first and once', () => {
-        const next = apply(d, insert(reply(9, 1, { user_id: 'me' })), insert(reply(6, 1)), insert(reply(9, 1)), insert(reply(10, 2)))
-        expect(thread(next, 1)).toEqual([5, 6, 8, 9])
+        const next = apply(d, insert(reply(60, 1)), insert(reply(6, 1)), insert(reply(60, 1)), insert(reply(10, 2)))
+        expect(thread(next, 1)).toEqual([5, 6, 8, 60])
         expect(next.threads[1].replies.map((x) => x.is_mine)).toEqual([false, false, false, true])
-        expect(JSON.stringify(next)).not.toContain('user_id')
         expect(next.threads[2].replies).toBeNull() // still loading
-        expect(applyToReplies([r(5, 1)], 1, insert(reply(6, 2)), 'me')).toHaveLength(1)
+        expect(applyToReplies([r(5, 1)], 1, insert(reply(6, 2)), MINE)).toHaveLength(1)
     })
 
     it('changes in place, also while your own like is on its way', () => {

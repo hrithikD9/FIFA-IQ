@@ -43,7 +43,7 @@ class CommentsQuery(FakeQuery):
     """What supabase_match_comments.sql does itself: foreign keys, no like on your own comment,
     like counts, and removing a deleted comment's likes and reports. And hiding a comment at its
     third report until all are cleared (supabase_comment_moderation.sql). And replies: one level,
-    on the same match, counted, and deleted with their comment (supabase_comment_replies.sql)."""
+    on the same match, counted (also hidden ones), and deleted with their comment (supabase_comment_replies.sql)."""
 
     def execute(self):
         rows = self.db.tables.setdefault("match_comments", [])
@@ -77,7 +77,7 @@ class CommentsQuery(FakeQuery):
                     c["hidden_at"] = None if n == 0 else c.get("hidden_at") or ("2026-12-24T12:00:00+00:00" if n >= 3 else None)
         if self.op != "select":
             for c in self.db.tables["match_comments"]:
-                c["reply_count"] = sum(r.get("parent_id") == c["id"] and not r["hidden_at"] for r in self.db.tables["match_comments"])
+                c["reply_count"] = sum(r.get("parent_id") == c["id"] for r in self.db.tables["match_comments"])
         return result
 
     @staticmethod
@@ -280,7 +280,7 @@ def seed(db, *likes, match_id=7, user=BEN):
     rows = db.tables.setdefault("match_comments", [])
     for n in likes:
         rows.append({"id": len(rows) + 1, "external_match_id": match_id, "user_id": user["id"], "body": f"c{len(rows) + 1}",
-                     "author_name": "Ben", "author_avatar": None, "fan_team_id": None, "like_count": n,
+                     "author_name": "Ben", "author_avatar": None, "fan_team_id": None, "like_count": n, "reply_count": 0,
                      "created_at": "2026-12-24T10:00:00+00:00", "edited_at": None, "hidden_at": None})  # fmt: skip
 
 
@@ -500,6 +500,22 @@ def test_admins_see_the_mark_and_the_author_is_not_told(db):
         assert {c["id"]: c["hidden_reports"] for c in body[part]} == {bad: 3, good: None}
     for text in (as_user(ANA).get(URL).text, as_user(BEN).get(URL).text):
         assert "hidden" not in text and "report" not in text
+
+
+@pytest.mark.parametrize("method,path", [("PUT", "like"), ("DELETE", "like"), ("POST", "report")])
+def test_nobody_can_like_or_report_a_comment_they_cant_see(db, method, path):
+    bad = post(ANA, body="Bad").json()["id"]
+    like(BEN, bad)
+    hide(bad)
+    before = {t: list(db.tables[t]) for t in ("comment_likes", "comment_reports")}
+    resp = as_user(BEN).request(method, f"/api/v1/comments/{bad}/{path}")
+    assert resp.status_code == 404 and resp.json()["detail"] == "That comment is no longer there."
+    assert {t: db.tables[t] for t in before} == before and db.loop_calls == 0
+    # Moderators can: they see it. Its author gets the same answers as for a comment that isn't hidden.
+    good = post(ANA, body="Good").json()["id"]
+    assert as_user(ADMIN).request(method, f"/api/v1/comments/{bad}/{path}").status_code in (200, 204)
+    of_author = [as_user(ANA).request(method, f"/api/v1/comments/{i}/{path}") for i in (bad, good)]
+    assert of_author[0].status_code == of_author[1].status_code != 404
 
 
 def test_clearing_the_reports_shows_it_again(db):

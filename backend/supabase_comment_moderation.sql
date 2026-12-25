@@ -9,10 +9,19 @@ alter table public.match_comments add column if not exists hidden_at timestamptz
 
 -- Browsers can read comments directly (Realtime needs it), so the database has to hide them
 -- too. Restrictive: it narrows the "signed-in users read comments" policy, also if
--- supabase_match_comments.sql is run again later.
-drop policy if exists "match_comments_hide_reported" on public.match_comments;
-create policy "match_comments_hide_reported" on public.match_comments
-    as restrictive for select to authenticated using (hidden_at is null or user_id = auth.uid());
+-- supabase_match_comments.sql is run again later. Not if it exists: supabase_comment_privacy.sql
+-- has a stricter one, which running this file again must not undo.
+do $$
+begin
+    if not exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'match_comments' and policyname = 'match_comments_hide_reported'
+    ) then
+        create policy "match_comments_hide_reported" on public.match_comments
+            as restrictive for select to authenticated using (hidden_at is null or user_id = auth.uid());
+    end if;
+end;
+$$;
 
 -- The third report hides the comment. It is visible again once all its reports are cleared.
 -- Security definer: deleting a login in Supabase Auth also deletes the user's reports, and

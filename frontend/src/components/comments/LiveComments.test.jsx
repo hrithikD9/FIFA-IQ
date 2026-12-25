@@ -23,7 +23,7 @@ const comment = (id, extra = {}) => ({
 })
 /** The database row Realtime sends. */
 const row = (id, extra = {}) => {
-    const full = { ...comment(id), external_match_id: 7, user_id: 'secret-user-id', ...extra }
+    const full = { ...comment(id), external_match_id: 7, ...extra }
     delete full.is_mine
     delete full.liked_by_me
     return full
@@ -118,14 +118,14 @@ describe('the channel', () => {
 })
 
 describe('changes by other people', () => {
-    it('a new comment shows on top at once, in the count and the strip too, and never the user’s id', async () => {
+    it('a new comment shows on top at once, in the count and the strip too, without an Edit button', async () => {
         await show()
         await send('INSERT', row(3, { fan_team_id: 81 }))
         expect(texts()).toEqual(['Comment 3', 'Comment 2', 'Comment 1'])
         expect(total()).toBe('All fan comments · 3')
         expect(texts(screen.getByRole('region', { name: 'Top fan comments' }))).toEqual(['Comment 3', 'Comment 2'])
         expect(screen.getByRole('button', { name: 'See all (3) fan comments' })).toBeTruthy()
-        expect(document.documentElement.outerHTML).not.toContain('secret-user-id')
+        expect(screen.queryByRole('button', { name: 'Edit your comment' })).toBeNull()
         expect(fetchComments).toHaveBeenCalledTimes(1)
     })
 
@@ -203,13 +203,27 @@ describe('your own changes, which also come back through Realtime', () => {
         postComment.mockReturnValue(new Promise((resolve) => (answer = resolve)))
         await show()
         await write()
-        const event = () => send('INSERT', row(3, { body: 'Visca!', user_id: USER.id }))
+        const event = () => send('INSERT', row(3, { body: 'Visca!' }))
         if (when === 'before') await event()
         await act(async () => answer(mine))
         if (when === 'after') await event()
         expect(texts()).toEqual(['Visca!', 'Comment 2', 'Comment 1'])
         expect(total()).toBe('All fan comments · 3')
         expect(within(list()).getAllByRole('button', { name: 'Edit your comment' })).toHaveLength(1)
+    })
+
+    it('a comment from this tab is known as the user’s own, also when the loaded list doesn’t have it yet', async () => {
+        postComment.mockResolvedValue(mine)
+        await show()
+        await write()
+        await userEvent.click(screen.getByRole('radio', { name: 'Most liked' })) // an answer without it
+        await waitFor(() => expect(texts()).toEqual(['Comment 2', 'Comment 1']))
+        await send('INSERT', row(3, { body: 'Visca!' }))
+        await send('INSERT', row(4))
+        expect(texts()).toEqual(['Comment 4', 'Visca!', 'Comment 2', 'Comment 1'])
+        const [other, own] = within(list()).getAllByRole('listitem')
+        expect(within(own).getByRole('button', { name: 'Edit your comment' })).toBeTruthy()
+        expect(within(other).queryByRole('button', { name: 'Edit your comment' })).toBeNull()
     })
 
     it('a deleted comment is counted once', async () => {

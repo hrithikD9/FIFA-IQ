@@ -28,8 +28,8 @@ const comment = (id, extra = {}) => ({
 })
 const reply = (id, parent_id = 1, extra = {}) => comment(id, { parent_id, body: `Reply ${id}`, ...extra })
 /** The database row Realtime sends. */
-const row = (full, user_id = 'secret-user-id') => {
-    const sent = { ...full, external_match_id: 7, user_id }
+const row = (full) => {
+    const sent = { ...full, external_match_id: 7 }
     delete sent.is_mine
     delete sent.liked_by_me
     return sent
@@ -319,7 +319,7 @@ describe('writing a reply', () => {
         fetchReplies.mockReturnValue(new Promise(() => {})) // the open thread shows it without waiting
         await userEvent.click(button('Post reply'))
         expect(postComment.mock.calls).toEqual([[7, '@Fan 5 no way', 5]])
-        await send('INSERT', row(mine(9), USER.id)) // Realtime, a moment later
+        await send('INSERT', row(mine(9))) // Realtime, a moment later
         expect(texts()).toEqual(['Reply 5', 'Reply 8', 'Reply 9'])
         expect(document.activeElement).toBe(item('Reply 9'))
     })
@@ -360,11 +360,12 @@ describe('writing a reply', () => {
         await userEvent.click(button('Reply to comment by Fan 1'))
         await userEvent.type(box('Fan 1'), 'Quick')
         await userEvent.click(button('Post reply'))
-        await send('INSERT', row(mine(9), USER.id))
+        await send('INSERT', row(mine(9)))
         await send('UPDATE', row(comment(1, { reply_count: 3 })))
         fetchReplies.mockReturnValue(new Promise(() => {})) // so loading again can't tidy up
         await wait.resolve(mine(9))
         expect(texts()).toEqual(['Reply 5', 'Reply 8', 'Reply 9'])
+        expect(within(item('Reply 9')).getByRole('button', { name: 'Edit your reply' })).toBeTruthy() // Realtime didn't say it is ours
         expect(document.activeElement).toBe(item('Reply 9'))
         await userEvent.click(button(/^Hide replies/))
         expect(button(VIEW).textContent).toBe('View 3 replies')
@@ -391,6 +392,25 @@ describe('writing a reply', () => {
 })
 
 describe('live changes', () => {
+    it('a like doesn’t bring hidden replies back into the count', async () => {
+        fetchComments.mockResolvedValue(page([comment(1, { reply_count: 2, replies_left_out: 1 })]))
+        await show()
+        await send('UPDATE', row(comment(1, { like_count: 1, reply_count: 3 }))) // the database counts them all
+        expect(button(VIEW).textContent).toBe('View 2 replies')
+    })
+
+    it('your own reply from this tab is known as yours, also when the loaded thread doesn’t have it yet', async () => {
+        postComment.mockResolvedValue(reply(9, 1, { is_mine: true }))
+        await show()
+        await userEvent.click(button('Reply to comment by Fan 1'))
+        await userEvent.type(within(item('Comment 1')).getByRole('textbox'), 'Quick')
+        await userEvent.click(button('Post reply'))
+        await waitFor(() => expect(texts()).toEqual(['Reply 5', 'Reply 8'])) // an answer without it
+        await send('INSERT', row(reply(9)))
+        expect(within(item('Reply 9')).getByRole('button', { name: 'Edit your reply' })).toBeTruthy()
+        expect(within(item('Reply 8')).queryByRole('button', { name: 'Edit your reply' })).toBeNull()
+    })
+
     it('a new reply appears in the open thread, and never in the list, the strip or the total', async () => {
         await show()
         await open()
@@ -401,7 +421,6 @@ describe('live changes', () => {
         expect(screen.getAllByText('Reply 9')).toHaveLength(1)
         await userEvent.click(button(/^Hide replies/))
         expect(button(VIEW).textContent).toBe('View 3 replies')
-        expect(document.body.innerHTML).not.toContain('secret-user-id')
     })
 
     it('the first reply brings the button to a comment without any', async () => {

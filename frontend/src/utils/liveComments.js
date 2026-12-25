@@ -9,13 +9,16 @@ const FIELDS = [
     'id', 'parent_id', 'body', 'author_name', 'author_avatar', 'fan_team_id', 'like_count', 'reply_count', 'created_at', 'edited_at',
 ]
 
-/** The row without `user_id`. Realtime leaves out long texts that didn't change. */
+/** The fields we show. Realtime leaves out long texts that didn't change. */
 const pick = (row) => Object.fromEntries(FIELDS.filter((k) => row[k] !== undefined).map((k) => [k, row[k]]))
 
-const added = (row, userId) => ({ ...pick(row), is_mine: row.user_id === userId, liked_by_me: false })
+/** Realtime doesn't say whose comment it is. `mine`: the ids posted in this tab; for others the next load says it. */
+const added = (row, mine) => ({ ...pick(row), is_mine: mine.has(row.id), liked_by_me: false })
 
 const changed = (before, row) => {
     const comment = { ...before, ...pick(row) }
+    // Realtime counts the replies this user can't see too.
+    comment.reply_count = Math.max(0, row.reply_count - (before.replies_left_out ?? 0))
     // Our own like is on its way: what to go back to if it is refused.
     if (before.likes_before !== undefined) comment.likes_before = comment.like_count
     return comment
@@ -34,21 +37,21 @@ const place = ({ sort, comments, total }, comment) => {
     return listed || comments.length >= total ? [...others, comment] : others
 }
 
-/** The replies to comment `parentId`, oldest first, after one Realtime change. */
-export const applyToReplies = (replies, parentId, { eventType, new: row, old }, userId) => {
+/** The replies to comment `parentId`, oldest first, after one Realtime change. `mine`: as above. */
+export const applyToReplies = (replies, parentId, { eventType, new: row, old }, mine) => {
     if (eventType === 'INSERT') {
         if (row?.parent_id !== parentId || replies.some((r) => r.id === row.id)) return replies
-        return [...replies, added(row, userId)].sort((a, b) => a.id - b.id)
+        return [...replies, added(row, mine)].sort((a, b) => a.id - b.id)
     }
     const before = replies.find((r) => r.id === (eventType === 'DELETE' ? old : row)?.id)
     if (!before) return replies
     return eventType === 'DELETE' ? replies.filter((r) => r !== before) : replies.map((r) => (r === before ? changed(r, row) : r))
 }
 
-const applyToThreads = (data, payload, userId) => {
+const applyToThreads = (data, payload, mine) => {
     for (const [key, thread] of Object.entries(data.threads ?? {})) {
         const parentId = Number(key)
-        const replies = thread.replies && applyToReplies(thread.replies, parentId, payload, userId)
+        const replies = thread.replies && applyToReplies(thread.replies, parentId, payload, mine)
         if (replies === thread.replies) continue
         const next = { ...data, threads: { ...data.threads, [key]: { ...thread, replies } } }
         if (payload.eventType !== 'DELETE') return next
@@ -60,12 +63,12 @@ const applyToThreads = (data, payload, userId) => {
 }
 
 /** The data after one Realtime change. Changes seen before, and to comments we don't have, change nothing. */
-export const applyChange = (data, payload, userId) => {
+export const applyChange = (data, payload, mine) => {
     const { eventType, new: row, old } = payload
-    if (row?.parent_id || (eventType === 'DELETE' && !isKnown(data, old?.id))) return applyToThreads(data, payload, userId)
+    if (row?.parent_id || (eventType === 'DELETE' && !isKnown(data, old?.id))) return applyToThreads(data, payload, mine)
     if (eventType === 'INSERT') {
         if (!row?.id || isKnown(data, row.id)) return data
-        const comment = added(row, userId)
+        const comment = added(row, mine)
         return { ...data, top: [...data.top, comment], comments: place(data, comment), total: data.total + 1 }
     }
     if (eventType === 'UPDATE') {

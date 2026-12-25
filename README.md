@@ -52,7 +52,7 @@ Signed-in users comment on a match's scorecard, reply to comments, like other pe
 
 Replies are one level deep and sit closed under their comment ("View 3 replies"). Answering a reply adds to the same thread and starts the text with "@Name", which can be changed. Replies follow the same rules as comments: 500 characters, the word filter, the posting limit, likes, reports and hiding. The comment's author is told about replies, and so is the author of a reply that was answered ("Replies to my comments" turns both off). Only comments count in the section's total and can become top fan comments. Deleting a comment deletes its replies.
 
-A comment with **3 or more reports is hidden** from everyone except its author until an admin or moderator decides. A hidden comment hides its replies too. Admins and moderators see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. Both are recorded in the moderation log. Moderators have the "Reported comments" panel on `/moderation`, linked in the sidebar for them and for admins. The author isn't told that a comment was reported or hidden. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py`: admins and moderators. Moderators can't decide on their own comments, and never see emails or user ids.
+A comment with **3 or more reports is hidden** from everyone except its author until an admin or moderator decides. A hidden comment hides its replies too. Admins and moderators see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. Both are recorded in the moderation log. Moderators have the "Reported comments" panel on `/moderation`, linked in the sidebar for them and for admins. The author isn't told that a comment was reported or hidden. Nobody can like or report a comment they can't see, and the number of replies leaves out hidden ones, except for their author, admins and moderators. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py`: admins and moderators. Moderators can't decide on their own comments, and never see emails or user ids.
 
 ### Admins and moderators
 
@@ -101,9 +101,9 @@ Counted from the code on 25 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,187, in 48 files |
-| Frontend tests | 824, in 95 files |
-| Database test scripts | 15 |
+| Backend tests | 1,195, in 48 files |
+| Frontend tests | 828, in 95 files |
+| Database test scripts | 16 |
 | API endpoints | 85 (82 under `/api/v1`) |
 | SQL migration files | 20 |
 | Database tables | 27 |
@@ -153,6 +153,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 18. `backend/supabase_comment_replies.sql`: replies to match comments, one level deep (`match_comments.parent_id`, `reply_to_id` and `reply_count`, and two triggers); no new access policies. Deleting a comment deletes its replies. **Run it before deploying a backend that uses it**
 19. `backend/supabase_moderation_log.sql`: who did what to which comment or user (`moderation_log`) and short mutes (`user_mutes`), both backend only. Deleting an account erases its text and mute. **Run it before deploying a backend that uses it**: without it, admins can't remove or keep comments
 20. `backend/supabase_browser_access.sql`: removes old access policies some databases still have (public read and open inserts on `predictions`, among others) and the browser's write access to `teams`, `matches`, `predictions`, `profiles`, `notification_prefs` and an unused `feedback` table. Only deleting your own predictions stays
+21. `backend/supabase_comment_privacy.sql`: browsers can read only the comment columns the app shows, not whose comment it is or whether it is hidden; a hidden comment's replies are hidden with it, and hiding sends its author no live update. `reply_count` now counts hidden replies too; the backend leaves out those a user can't see. **Run it before deploying a backend that uses it**: without it, reply counts are too low where a reply is hidden
 
 ### 3. Backend
 
@@ -313,7 +314,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, likes, reports, hiding, replies, cleanup) and the moderation log and mutes (access, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup) and the moderation log and mutes (access, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
@@ -338,7 +339,7 @@ The script starts the dev server with fake Supabase and API addresses, signs in 
 `DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
 
 1. Create a second free Supabase project for the demo.
-2. In its SQL editor, run the twenty migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+2. In its SQL editor, run the twenty-one migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
 3. Add to `backend/.env` (or export):
 
    ```env
