@@ -66,7 +66,8 @@ def _list(user_id: str, limit: int, unread_only: bool) -> list[dict[str, Any]]:
 
 def _prefs(user_id: str) -> dict[str, bool]:
     resp = supabase.table("notification_prefs").select("prefs").eq("user_id", user_id).limit(1).execute()
-    saved = (resp.data or [{}])[0].get("prefs") or {}
+    saved = (resp.data or [{}])[0].get("prefs")
+    saved = saved if isinstance(saved, dict) else {}
     return {**DEFAULT_PREFS, **{k: bool(v) for k, v in saved.items() if k in KINDS}}
 
 

@@ -1,6 +1,6 @@
 -- FIFA-IQ: row-level security on the per-user tables a signed-in browser can reach:
 -- notifications, follows, predictions and notification_prefs (supabase_schema.sql,
--- supabase_follows.sql, supabase_notifications.sql, supabase_security_policies.sql).
+-- supabase_follows.sql, supabase_notifications.sql, supabase_security_policies.sql, supabase_browser_access.sql).
 -- User A must never read, change or delete user B's rows, and may write only what the policies allow.
 -- Runs in CI (backend/tests/sql/run.sh). Rolled back; fails loudly with "TEST FAILED".
 
@@ -45,9 +45,6 @@ begin
     if (select count(*) from public.predictions) <> 1 or exists (select 1 from public.predictions where user_id = b) then
         raise exception 'TEST FAILED: a user can read another user''s predictions' using errcode = 'TF001';
     end if;
-    if exists (select 1 from public.notification_prefs where user_id = b) then
-        raise exception 'TEST FAILED: a user can read another user''s notification settings' using errcode = 'TF001';
-    end if;
 
     -- notifications: mark your own as read (read_at only); nothing else, and nobody else's.
     update public.notifications set read_at = now() where user_id = a;
@@ -88,9 +85,10 @@ begin
     begin insert into public.predictions (match_id, user_id, win_prob_home, draw_prob, win_prob_away) values (990001, a, 1, 0, 0);
     exception when insufficient_privilege then refused := true; end;
     if not refused then raise exception 'TEST FAILED: a user inserted a prediction from the browser' using errcode = 'TF001'; end if;
-    update public.predictions set win_prob_home = 0.9, draw_prob = 0.05, win_prob_away = 0.05 where user_id = a;
-    get diagnostics n = row_count;
-    if n <> 0 then raise exception 'TEST FAILED: a user changed their prediction''s probabilities' using errcode = 'TF001'; end if;
+    refused := false;
+    begin update public.predictions set win_prob_home = 0.9, draw_prob = 0.05, win_prob_away = 0.05 where user_id = a;
+    exception when insufficient_privilege then refused := true; end;
+    if not refused then raise exception 'TEST FAILED: a user changed their prediction''s probabilities' using errcode = 'TF001'; end if;
     delete from public.predictions where user_id = b;
     get diagnostics n = row_count;
     if n <> 0 then raise exception 'TEST FAILED: a user deleted another user''s prediction' using errcode = 'TF001'; end if;
@@ -98,21 +96,15 @@ begin
     get diagnostics n = row_count;
     if n <> 1 then raise exception 'TEST FAILED: a user can''t delete their own prediction' using errcode = 'TF001'; end if;
 
-    -- notification_prefs: your own row only.
-    insert into public.notification_prefs (user_id, prefs) values (a, '{"results": false}');
-    update public.notification_prefs set prefs = '{"results": true}' where user_id = a;
-    get diagnostics n = row_count;
-    if n <> 1 then raise exception 'TEST FAILED: a user can''t change their own notification settings' using errcode = 'TF001'; end if;
-    update public.notification_prefs set prefs = '{}' where user_id = b;
-    get diagnostics n = row_count;
-    if n <> 0 then raise exception 'TEST FAILED: a user changed another user''s notification settings' using errcode = 'TF001'; end if;
+    -- notification_prefs: backend only, your own row included.
     refused := false;
-    begin insert into public.notification_prefs (user_id, prefs) values (b, '{}');
+    begin perform 1 from public.notification_prefs;
     exception when insufficient_privilege then refused := true; end;
-    if not refused then raise exception 'TEST FAILED: a user wrote another user''s notification settings' using errcode = 'TF001'; end if;
-    delete from public.notification_prefs where user_id = b;
-    get diagnostics n = row_count;
-    if n <> 0 then raise exception 'TEST FAILED: a user deleted another user''s notification settings' using errcode = 'TF001'; end if;
+    if not refused then raise exception 'TEST FAILED: a user read notification settings from the browser' using errcode = 'TF001'; end if;
+    refused := false;
+    begin insert into public.notification_prefs (user_id, prefs) values (a, '[1]');
+    exception when insufficient_privilege then refused := true; end;
+    if not refused then raise exception 'TEST FAILED: a user wrote notification settings from the browser' using errcode = 'TF001'; end if;
 
     raise notice 'RLS tests on per-user tables passed.';
 end;
@@ -126,7 +118,7 @@ select set_config('request.jwt.claim.role', 'anon', true);
 do $$
 begin
     if (select count(*) from public.notifications) + (select count(*) from public.follows)
-       + (select count(*) from public.predictions) + (select count(*) from public.notification_prefs) <> 0 then
+       + (select count(*) from public.predictions) <> 0 then
         raise exception 'TEST FAILED: a signed-out visitor can read per-user rows' using errcode = 'TF001';
     end if;
 end;
