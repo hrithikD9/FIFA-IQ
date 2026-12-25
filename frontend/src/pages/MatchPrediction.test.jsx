@@ -5,11 +5,11 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import MatchPrediction, { ModelBadge } from './MatchPrediction'
 
-const api = vi.hoisted(() => ({ computePrediction: vi.fn() }))
+const api = vi.hoisted(() => ({ computePrediction: vi.fn(), savePrediction: vi.fn() }))
 vi.mock('../services/predictionApi', () => ({
     fetchModel: vi.fn(async () => ({ teams: ['Brazil', 'Spain'], team_info: {}, data_up_to: '2026-11-17', data_from: '1872-11-30' })),
     computePrediction: api.computePrediction,
-    savePrediction: vi.fn(),
+    savePrediction: api.savePrediction,
     whatIfPrediction: vi.fn(),
     fetchModelCheck: vi.fn(() => new Promise(() => {})),
 }))
@@ -68,5 +68,16 @@ describe('What if? on the prediction page', () => {
         await predict('baseline')
         await screen.findByText('Spain carry the higher rating.')
         expect(screen.queryByRole('region', { name: 'What if? Hypothetical scenario' })).toBeNull()
+    })
+})
+
+describe('A save the server refuses', () => {
+    it('shows its reason, and not "Saved"', async () => {
+        const reason = "This match has kicked off, so the prediction you saved before kick-off can't be changed."
+        api.savePrediction.mockRejectedValueOnce(new Error(reason))
+        await predict('baseline')
+        fireEvent.click(await screen.findByRole('button', { name: 'Save to my dashboard' }))
+        expect(await screen.findByText(reason)).toBeTruthy()
+        expect(screen.queryByText('Saved')).toBeNull()
     })
 })
