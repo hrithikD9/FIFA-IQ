@@ -12,7 +12,8 @@ follow the clubs, national teams and players involved:
 * prediction      - a saved prediction for a real fixture was graded
 
 (comment_like and comment_reply, the other kinds, are created when a comment is liked or
-answered: like_notifications.py and reply_notifications.py. `account` has no setting: account_notices.py.)
+answered: like_notifications.py and reply_notifications.py. `account` and `announcement`
+have no setting: account_notices.py and announcements.py.)
 
 Once a day it also downloads the international results dataset used by the
 model, which covers friendlies and qualifiers that the free football API lacks

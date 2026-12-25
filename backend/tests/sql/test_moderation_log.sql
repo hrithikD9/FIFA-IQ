@@ -33,6 +33,11 @@ insert into public.moderation_log (actor_id, action, target_user_id, comment_id,
     (pg_temp.fan(1), 'remove_comment', pg_temp.fan(2), -1, -40, 'Rude words', null),
     (pg_temp.fan(1), 'mute', pg_temp.fan(3), -2, -40, 'Other words', now() + interval '1 day'),
     (pg_temp.fan(2), 'keep_comment', pg_temp.fan(3), -3, -40, 'Fine words', null);
+-- Announcements by fan 2: to everyone, and to fan 3. And one to fan 2.
+insert into public.moderation_log (actor_id, action, target_user_id, comment_text) values
+    (pg_temp.fan(2), 'announce_everyone', null, 'To all'),
+    (pg_temp.fan(2), 'announce_user', pg_temp.fan(3), 'To fan 3'),
+    (pg_temp.fan(1), 'announce_user', pg_temp.fan(2), 'To fan 2');
 insert into public.user_mutes (user_id, muted_until) values (pg_temp.fan(2), now() + interval '1 hour'), (pg_temp.fan(3), now() + interval '1 day');
 delete from public.match_comments where id = -1;
 select pg_temp.check_that((select comment_text from public.moderation_log where comment_id = -1) = 'Rude words', 'the entry went with its comment') \g /dev/null
@@ -78,6 +83,13 @@ select pg_temp.check_that(
     (select actor_id is null and target_user_id = pg_temp.fan(3) and comment_text = 'Fine words' from public.moderation_log where comment_id = -3),
     'a moderator''s deleted login changed more than who did it') \g /dev/null
 select pg_temp.check_that((select comment_text from public.moderation_log where comment_id = -2) = 'Other words', 'someone else''s text was erased') \g /dev/null
+select pg_temp.check_that(
+    (select array_agg(comment_text order by id) from public.moderation_log where action like 'announce_%' and actor_id is null)
+        = array['To all', 'To fan 3'],
+    'the text of an announcement went with its sender') \g /dev/null
+select pg_temp.check_that(
+    (select comment_text is null from public.moderation_log where action = 'announce_user' and actor_id = pg_temp.fan(1)),
+    'the text of an announcement to one person outlived their account') \g /dev/null
 select pg_temp.check_that(
     (select array_agg(user_id) from public.user_mutes where user_id in (pg_temp.fan(2), pg_temp.fan(3))) = array[pg_temp.fan(3)],
     'the wrong mutes are left') \g /dev/null

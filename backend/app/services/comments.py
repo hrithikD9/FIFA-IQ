@@ -44,12 +44,18 @@ class OwnComment(Exception):
     """Refused: a like on the user's own comment (by the database), or a moderator's decision about it."""
 
 
-def clean_body(text: str) -> str:
-    """The comment as it is saved. Raises CommentError if it is empty, too long or has a blocked word."""
+def tidy(text: str) -> str:
+    """Without control characters and long gaps; empty if there is nothing visible in it."""
     text = text.replace("\r\n", "\n")
     text = "".join(c for c in text if c == "\n" or unicodedata.category(c) != "Cc")  # control characters; Postgres refuses NUL
     text = re.sub(r"\n{3,}", "\n\n", text.strip())
-    if not any(unicodedata.category(c)[0] not in "ZC" for c in text):  # nothing visible
+    return text if any(unicodedata.category(c)[0] not in "ZC" for c in text) else ""
+
+
+def clean_body(text: str) -> str:
+    """The comment as it is saved. Raises CommentError if it is empty, too long or has a blocked word."""
+    text = tidy(text)
+    if not text:
         raise CommentError("Write a comment first.")
     if len(text) > MAX_BODY:
         raise CommentError(f"Comments can be at most {MAX_BODY} characters.")
