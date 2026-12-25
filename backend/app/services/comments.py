@@ -235,6 +235,17 @@ def update_author(user: dict[str, Any], profile: dict[str, Any]) -> None:
     supabase.table("match_comments").update({**author, "author_club_id": _favourite(user, "club")}).eq("user_id", user["id"]).execute()
 
 
+def update_photo(user_id: str, avatar: str | None) -> None:
+    supabase.table("match_comments").update({"author_avatar": avatar}).eq("user_id", user_id).execute()
+
+
+def authors_with_upload_links() -> set[str]:
+    """Whose comments still show a photo by a link with their user id in it."""
+    any_id = "-".join("_" * n for n in (8, 4, 4, 4, 12))  # LIKE: "_" is any one character
+    rows = all_rows(lambda: supabase.table("match_comments").select("id, user_id").like("author_avatar", f"%/{profiles.AVATAR_BUCKET}/{any_id}/%").order("id"))
+    return {r["user_id"] for r in rows}
+
+
 def update_club(user_id: str) -> None:
     """Show the user's favourite club on their earlier comments, as their account has it now."""
     club = _favourite(roles.account(user_id) or {}, "club")

@@ -85,7 +85,6 @@ async def update_profile(body: ProfileUpdate, current_user: dict[str, Any] = Dep
 @router.delete("/avatar", status_code=status.HTTP_200_OK)
 async def remove_avatar(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     try:
-        await run_in_threadpool(profiles.remove_avatar_files, current_user["id"])
         result = await run_in_threadpool(profiles.update, current_user, {"custom_avatar_url": None})
     except Exception as exc:
         raise _unavailable(exc) from exc

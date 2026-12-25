@@ -18,6 +18,7 @@ from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
 from app.services.notifier import notifier_enabled
 from app.services.paging import all_rows
+from app.services.photos import photo_links_enabled
 from app.services.providers import ProviderError
 from app.services.warmup import warmup_enabled
 
@@ -213,7 +214,7 @@ async def refresh_league(admin: dict[str, Any] = Depends(verify_admin_user)) -> 
 # ---------------------------------------------------------------------------
 # Dashboard: background jobs + Fan vs AI League
 # ---------------------------------------------------------------------------
-_JOB_LABELS = {jobs.WARMUP: "Cache warm-up", jobs.NOTIFIER: "Notifier", jobs.LEAGUE: "League refresh"}
+_JOB_LABELS = {jobs.WARMUP: "Cache warm-up", jobs.NOTIFIER: "Notifier", jobs.LEAGUE: "League refresh", jobs.PHOTOS: "Photo links"}
 
 
 @router.get("/jobs", status_code=status.HTTP_200_OK)
@@ -229,7 +230,8 @@ def get_jobs(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, An
         ) from exc
 
     # The league refresh runs inside the notifier, or on demand (POST /admin/league/refresh, script).
-    enabled = {jobs.WARMUP: warmup_enabled(), jobs.NOTIFIER: notifier_enabled(), jobs.LEAGUE: notifier_enabled()}
+    enabled = {jobs.WARMUP: warmup_enabled(), jobs.NOTIFIER: notifier_enabled(), jobs.LEAGUE: notifier_enabled(),
+               jobs.PHOTOS: photo_links_enabled()}  # fmt: skip
     out = []
     for name in jobs.JOBS:
         run = runs.get(name) or {}

@@ -17,6 +17,7 @@ os.environ.setdefault("PREDICTION_MODEL", "baseline")
 # Background jobs never run in tests.
 os.environ["FOOTBALL_WARMUP"] = "0"
 os.environ["NOTIFIER"] = "0"
+os.environ["PHOTO_LINKS"] = "0"
 # AI: dummy keys set before app.database runs load_dotenv() (which never overrides),
 # so a real key from backend/.env can't reach a test. Real AI calls are blocked below.
 os.environ["AI_PROVIDER"] = "gemini"

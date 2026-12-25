@@ -3,8 +3,9 @@
 The display name and custom photo live in Supabase Auth's user_metadata (shown
 across the app); bio and the public leaderboard settings live in
 public.profiles (supabase_profiles.sql), which only this backend writes.
-user_metadata can also be changed by the user directly, so a custom photo link
-is checked every time it is shown (``custom_avatar``), not only when saved.
+user_metadata can also be changed by the user directly, so the link of an upload
+is checked every time it is used (``uploaded_photo``), not only when saved.
+Other people see a copy of it, whose link doesn't name the user: photos.py.
 
 Synchronous Supabase calls: use through run_in_threadpool.
 """
@@ -24,6 +25,7 @@ from app.services.word_filter import is_blocked
 logger = logging.getLogger(__name__)
 
 AVATAR_BUCKET = "avatars"
+SHOWN_FOLDER = "shown/"  # in that bucket; only this backend can write there
 ANONYMOUS = "Anonymous fan"
 FULL_NAME_LIMITS = (2, 60)
 LEADERBOARD_NAME_LIMITS = (2, 30)
@@ -72,12 +74,27 @@ def can_decide_on(user: dict[str, Any], author_id: str) -> bool:
 # -- photos ------------------------------------------------------------------------------
 def avatar_prefix(user_id: str) -> str:
     """Public link prefix of a user's own avatar folder in this project's storage."""
+    return photo_link(f"{user_id}/")
+
+
+def photo_link(file: str) -> str:
     base = str(getattr(supabase, "supabase_url", "") or "").rstrip("/")
-    return f"{base}/storage/v1/object/public/{AVATAR_BUCKET}/{user_id}/"
+    return f"{base}/storage/v1/object/public/{AVATAR_BUCKET}/{file}"
+
+
+def shown_photo(user: dict[str, Any]) -> dict[str, Any]:
+    """The copy of the user's photo that is shown (see photos.py), or {}. From app_metadata, which users can't change."""
+    return (user.get("app_metadata") or {}).get("photo") or {}
 
 
 def custom_avatar(user: dict[str, Any]) -> str | None:
-    """The user's uploaded photo, only if the link points into their own avatar folder."""
+    """The user's own photo: the copy without their id in the link, or the upload itself until it is copied."""
+    photo = shown_photo(user)
+    return photo_link(photo["file"]) if photo else uploaded_photo(user)
+
+
+def uploaded_photo(user: dict[str, Any]) -> str | None:
+    """The photo as the user uploaded it, only if the link points into their own avatar folder."""
     url = (user.get("user_metadata") or {}).get("custom_avatar_url")
     if not isinstance(url, str) or not user.get("id"):
         return None
@@ -111,13 +128,6 @@ def google_avatar(user: dict[str, Any]) -> str | None:
 def avatar_url(user: dict[str, Any]) -> str | None:
     """Photo to show: the custom upload, then Google's, else None (initials)."""
     return custom_avatar(user) or google_avatar(user)
-
-
-def remove_avatar_files(user_id: str) -> None:
-    bucket = supabase.storage.from_(AVATAR_BUCKET)
-    files = bucket.list(user_id) or []
-    if files:
-        bucket.remove([f"{user_id}/{f['name']}" for f in files])
 
 
 # -- validation ----------------------------------------------------------------------------
@@ -198,9 +208,13 @@ def update(user: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
         columns["show_on_leaderboard"] = bool(changes["show_on_leaderboard"])
     if "custom_avatar_url" in changes:
         url = changes["custom_avatar_url"]
-        if url is not None and custom_avatar({"id": uid, "user_metadata": {"custom_avatar_url": url}}) is None:
+        if url is not None and uploaded_photo({"id": uid, "user_metadata": {"custom_avatar_url": url}}) is None:
             raise ProfileError("That photo link isn't in your own photo folder.")
-        metadata["custom_avatar_url"] = url  # None removes it
+        from app.services import photos
+
+        # Before the rest, so that nothing is saved if this fails. None removes the photo and its files.
+        saved = photos.remove_photo(uid) if url is None else photos.set_photo(uid, url)
+        user = {**user, **{key: saved.get(key) for key in ("user_metadata", "app_metadata")}}
 
     if columns:
         supabase.table("profiles").update({**columns, "updated_at": datetime.now(timezone.utc).isoformat()}).eq("id", uid).execute()
@@ -278,5 +292,8 @@ def delete_account(user: dict[str, Any]) -> None:
             if getattr(exc, "code", None) in MISSING_TABLE_CODES:
                 continue  # an optional table this project doesn't have
             raise
-    remove_avatar_files(uid)
-    supabase.auth.admin.delete_user(uid)
+    from app.services import photos, roles
+
+    with photos.lock:  # the hourly run can't add a copy in between
+        photos.remove_files(roles.account(uid) or user)
+        supabase.auth.admin.delete_user(uid)

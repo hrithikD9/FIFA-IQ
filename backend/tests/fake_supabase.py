@@ -58,7 +58,7 @@ class FakeQuery:
         return self
 
     def like(self, col: str, pattern: str) -> "FakeQuery":
-        regex = re.compile(".*".join(re.escape(part) for part in pattern.split("%")), re.DOTALL)
+        regex = re.compile("".join({"%": ".*", "_": "."}.get(c, re.escape(c)) for c in pattern), re.DOTALL)
         self.filters.append(lambda r: regex.fullmatch(str(r.get(col) or "")) is not None)
         return self
 

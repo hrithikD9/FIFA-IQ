@@ -51,9 +51,9 @@ const mapAuthUser = (authUser) => {
         favorites: userMetadata.favorites ?? null,
         favoriteClub,
         favoriteNation,
-        // Uploaded photo (only from the user's own folder), then Google's, else initials.
+        // Uploaded photo (the backend's copy, or from the user's own folder), then Google's, else initials.
         avatarUrl: avatarFor(authUser.id, userMetadata, appMetadata),
-        customAvatarUrl: customAvatar(authUser.id, userMetadata),
+        customAvatarUrl: customAvatar(authUser.id, userMetadata, appMetadata),
         provider: appMetadata.provider ?? 'email',
         createdAt: authUser.created_at ?? null,
         // Every non-admin account picks a club and a national team (sign-up wizard,

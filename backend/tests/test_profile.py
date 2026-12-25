@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from app.core.security import get_current_user
 from app.main import app
 from app.routers import admin as admin_router
-from app.services import comments, league, profiles
+from app.services import comments, league, photos, profiles, roles
 from tests.fake_supabase import FakeSupabase
 from tests.test_league import NOW, graded_picks
 
@@ -37,6 +37,7 @@ class FakeProject(FakeSupabase):
         self.users = users
         self.metadata_updates: list[tuple[str, dict]] = []
         self.deleted_users: list[str] = []
+        self.supabase_key = "test-key"
         self.files = {"u1": [{"name": "avatar.webp"}], "u2": [{"name": "avatar.webp"}]}
         self.removed: list[str] = []
         self.missing_tables: set[str] = set()
@@ -45,10 +46,17 @@ class FakeProject(FakeSupabase):
                 list_users=lambda page, per_page: self.users if page == 1 else [],
                 update_user_by_id=lambda uid, attrs: self.metadata_updates.append((uid, attrs["user_metadata"])),
                 delete_user=lambda uid: self.deleted_users.append(uid),
+                get_user_by_id=self.get_user,
             )
         )
-        bucket = SimpleNamespace(list=lambda folder: self.files.get(folder, []), remove=lambda paths: self.removed.extend(paths))
+        bucket = SimpleNamespace(list=lambda folder, options=None: self.files.get(folder, []), remove=lambda paths: self.removed.extend(paths),
+                                 copy=lambda source, target: self.copies.append(target))  # fmt: skip
+        self.copies: list[str] = []
         self.storage = SimpleNamespace(from_=lambda name: bucket)
+
+    def get_user(self, uid):
+        user = next(u for u in self.users if u["id"] == uid)
+        return SimpleNamespace(user=SimpleNamespace(model_dump=lambda: user))
 
     def table(self, name):
         if name in self.missing_tables:
@@ -61,11 +69,16 @@ class FakeProject(FakeSupabase):
 @pytest.fixture
 def db(monkeypatch):
     fake = FakeProject([ANA, BEN])
-    for module in (profiles, league, comments, admin_router):
+    for module in (profiles, league, comments, admin_router, photos, roles):
         monkeypatch.setattr(module, "supabase", fake)
+    monkeypatch.setattr(photos, "_opens", lambda file: file in fake.copies)
     monkeypatch.setitem(league._names, "at", float("-inf"))
     yield fake
     app.dependency_overrides.clear()
+
+
+def shown_link(db):
+    return f"{PROJECT}/storage/v1/object/public/avatars/{db.copies[-1]}"
 
 
 def as_user(user):
@@ -172,8 +185,8 @@ def test_saving_details_updates_metadata_and_the_profile_row(db):
     assert resp.status_code == 200
     body = resp.json()
     assert (body["full_name"], body["bio"], body["leaderboard_name"], body["custom_avatar_url"], body["avatar_url"]) == (
-        "Ana Lopez", "Culer since 1999", "AnaL", OWN, OWN)  # fmt: skip
-    assert db.metadata_updates == [("u1", {"full_name": "Ana Lopez", "custom_avatar_url": OWN})]
+        "Ana Lopez", "Culer since 1999", "AnaL", shown_link(db), shown_link(db))  # fmt: skip
+    assert db.metadata_updates == [("u1", {"custom_avatar_url": OWN}), ("u1", {"full_name": "Ana Lopez"})]
     row = db.tables["profiles"][0]
     assert (row["full_name"], row["bio"], row["leaderboard_name"]) == ("Ana Lopez", "Culer since 1999", "AnaL")
     assert "google" not in str(db.metadata_updates)  # Google's avatar_url is never touched
@@ -371,7 +384,7 @@ def test_a_new_name_shows_on_your_earlier_comments_only(commented):
 
 def test_a_new_or_removed_photo_shows_on_your_earlier_comments(commented):
     assert as_user(ANA).patch("/api/v1/profile/", json={"custom_avatar_url": OWN}).status_code == 200
-    assert shown(commented)[0] == ("Ana", OWN)
+    assert shown(commented)[0] == ("Ana", shown_link(commented))
     assert as_user(ANA).delete("/api/v1/profile/avatar").status_code == 200
     assert shown(commented) == [("Ana", GOOGLE), ("Ana", GOOGLE), ("Ben", "old.png")]
 

@@ -103,8 +103,8 @@ Counted from the code on 26 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,356, in 51 files |
-| Frontend tests | 864, in 98 files |
+| Backend tests | 1,400, in 52 files |
+| Frontend tests | 865, in 98 files |
 | Database test scripts | 17, plus the re-run check |
 | API endpoints | 80 (77 under `/api/v1`) |
 | SQL migration files | 23 |
@@ -145,7 +145,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 8. `backend/supabase_admin_stats.sql`: admin dashboard counts computed in the database (not capped at 1,000 rows)
 9. `backend/supabase_league.sql`: Fan vs AI prediction league (picks locked at kick-off, leaderboard)
 10. `backend/supabase_league_fairness.sql`: "You vs the model", scored only on the matches you picked
-11. `backend/supabase_avatars.sql`: the public-read `avatars` storage bucket; each user can write only under `avatars/<their id>/`
+11. `backend/supabase_avatars.sql`: the public-read `avatars` storage bucket; each user can write only under `avatars/<their id>/`, and only the backend under `avatars/shown/`, the copies people see
 12. `backend/supabase_profiles.sql`: documents the existing `profiles` table and adds bio, public leaderboard name and visibility (only the backend writes it; `profiles.role` is never used for permissions)
 13. `backend/supabase_ai_answers.sql`: the `ai_answers` cache for "Ask the match" (backend only; the browser can't read or write it)
 14. `backend/supabase_club_ai.sql`: "Ask about the club": verified Wikipedia page per club (`club_wiki_pages`) and the answer cache (`club_ai_answers`), both backend only
@@ -174,6 +174,7 @@ ALLOWED_ORIGINS=http://localhost:5173           # comma-separated allowed origin
 FOOTBALL_WARMUP=1                               # background cache warm-up (0 to disable)
 NOTIFIER=1                                      # background notifications for followers (0 to disable)
 NOTIFIER_INTERVAL_SECONDS=300                   # how often the notifier runs
+PHOTO_LINKS=1                                   # gives profile photos links without the user id (0 to pause; see DEPLOY.md)
 MEMORY_LOG_INTERVAL_SECONDS=600                 # log the process memory (RSS) this often; 0 to disable
 AI_PROVIDER=gemini                              # "Ask the match": gemini (default) or anthropic
 GEMINI_API_KEY=<Google AI Studio key>           # server only
