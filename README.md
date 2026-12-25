@@ -91,7 +91,7 @@ They never say who did it. If a notice can't be sent, the action still counts an
 
 **Announcements** are written by an admin in the "Send notice" panel on `/admin`, and are amber with a megaphone. They go to everyone, to the moderators (including admins) or to one user, found by name or email. The title can have 80 characters and the message 500, as plain text. "Preview" shows the real message box; "Send notice" first asks, with the number of people. People don't see which admin sent it.
 
-- The same announcement again within 10 minutes reaches nobody twice, unless they deleted the first one. So it is safe to try again after an error.
+- The same announcement again within 10 minutes reaches nobody twice, also if they deleted the first one. So it is safe to try again after an error.
 - A sent announcement can't be taken back, and people who sign up later don't get it.
 - Notices are deleted after 60 days, like all notifications.
 
@@ -101,11 +101,11 @@ Counted from the code on 25 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,195, in 48 files |
+| Backend tests | 1,201, in 48 files |
 | Frontend tests | 828, in 95 files |
-| Database test scripts | 16 |
+| Database test scripts | 17 |
 | API endpoints | 85 (82 under `/api/v1`) |
-| SQL migration files | 20 |
+| SQL migration files | 22 |
 | Database tables | 27 |
 | Frontend pages | 24 |
 
@@ -139,7 +139,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 4. `backend/supabase_follows.sql`: followed clubs, national teams and players
 5. `backend/supabase_notifications.sql`: notifications, notification settings and notifier state; also turns on Realtime for new notifications (run it again on a project set up before live toasts were added)
 6. `backend/supabase_predictions_fix.sql`: one match row per real fixture, so saved predictions never overwrite each other
-7. `backend/supabase_security_policies.sql`: removes browser write access the app doesn't use (predictions, follows) and limits notification updates to `read_at`
+7. `backend/supabase_security_policies.sql`: removes browser write access the app doesn't use (predictions, follows, notifications)
 8. `backend/supabase_admin_stats.sql`: admin dashboard counts computed in the database (not capped at 1,000 rows)
 9. `backend/supabase_league.sql`: Fan vs AI prediction league (picks locked at kick-off, leaderboard)
 10. `backend/supabase_league_fairness.sql`: "You vs the model", scored only on the matches you picked
@@ -154,6 +154,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 19. `backend/supabase_moderation_log.sql`: who did what to which comment or user (`moderation_log`) and short mutes (`user_mutes`), both backend only. Deleting an account erases its text and mute. **Run it before deploying a backend that uses it**: without it, admins can't remove or keep comments
 20. `backend/supabase_browser_access.sql`: removes old access policies some databases still have (public read and open inserts on `predictions`, among others) and the browser's write access to `teams`, `matches`, `predictions`, `profiles`, `notification_prefs` and an unused `feedback` table. Only deleting your own predictions stays
 21. `backend/supabase_comment_privacy.sql`: browsers can read only the comment columns the app shows, not whose comment it is or whether it is hidden; a hidden comment's replies are hidden with it, and hiding sends its author no live update. `reply_count` now counts hidden replies too; the backend leaves out those a user can't see. **Run it before deploying a backend that uses it**: without it, reply counts are too low where a reply is hidden
+22. `backend/supabase_notifications_dismissed.sql`: a deleted notification is marked (`notifications.dismissed_at`) instead of removed, so the notifier doesn't send it again; the clean-up removes it 60 days after it was sent. Browsers can only read their own notifications. **Run it before deploying a backend that uses it**: without it, notifications don't load
 
 ### 3. Backend
 
@@ -314,7 +315,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup) and the moderation log and mutes (access, cleanup), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup) and deleted notifications, and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
@@ -339,7 +340,7 @@ The script starts the dev server with fake Supabase and API addresses, signs in 
 `DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
 
 1. Create a second free Supabase project for the demo.
-2. In its SQL editor, run the twenty-one migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+2. In its SQL editor, run the twenty-two migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
 3. Add to `backend/.env` (or export):
 
    ```env

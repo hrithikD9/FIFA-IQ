@@ -1,6 +1,7 @@
 -- FIFA-IQ: row-level security on the per-user tables a signed-in browser can reach:
 -- notifications, follows, predictions and notification_prefs (supabase_schema.sql,
--- supabase_follows.sql, supabase_notifications.sql, supabase_security_policies.sql, supabase_browser_access.sql).
+-- supabase_follows.sql, supabase_notifications.sql, supabase_security_policies.sql, supabase_browser_access.sql,
+-- supabase_notifications_dismissed.sql).
 -- User A must never read, change or delete user B's rows, and may write only what the policies allow.
 -- Runs in CI (backend/tests/sql/run.sh). Rolled back; fails loudly with "TEST FAILED".
 
@@ -46,24 +47,19 @@ begin
         raise exception 'TEST FAILED: a user can read another user''s predictions' using errcode = 'TF001';
     end if;
 
-    -- notifications: mark your own as read (read_at only); nothing else, and nobody else's.
-    update public.notifications set read_at = now() where user_id = a;
-    get diagnostics n = row_count;
-    if n <> 1 then raise exception 'TEST FAILED: a user can''t mark their own notification read' using errcode = 'TF001'; end if;
-    update public.notifications set read_at = now() where user_id = b;
-    get diagnostics n = row_count;
-    if n <> 0 then raise exception 'TEST FAILED: a user marked another user''s notification read' using errcode = 'TF001'; end if;
+    -- notifications: reading only; marking as read and deleting go through the backend.
     refused := false;
-    begin update public.notifications set title = 'changed' where user_id = a;
+    begin update public.notifications set read_at = now() where user_id = a;
     exception when insufficient_privilege then refused := true; end;
-    if not refused then raise exception 'TEST FAILED: a user changed a notification''s text' using errcode = 'TF001'; end if;
+    if not refused then raise exception 'TEST FAILED: a user changed a notification from the browser' using errcode = 'TF001'; end if;
     refused := false;
     begin insert into public.notifications (user_id, kind, title, dedupe_key) values (a, 'system', 'Fake', 'rls-fake');
     exception when insufficient_privilege then refused := true; end;
     if not refused then raise exception 'TEST FAILED: a user created a notification' using errcode = 'TF001'; end if;
-    delete from public.notifications where user_id = b;
-    get diagnostics n = row_count;
-    if n <> 0 then raise exception 'TEST FAILED: a user deleted another user''s notification' using errcode = 'TF001'; end if;
+    refused := false;
+    begin delete from public.notifications where user_id = a;
+    exception when insufficient_privilege then refused := true; end;
+    if not refused then raise exception 'TEST FAILED: a user deleted a notification from the browser' using errcode = 'TF001'; end if;
 
     -- follows: no browser inserts (the backend enforces the follow limit); delete only your own.
     refused := false;

@@ -2,6 +2,9 @@
 
 Notifications are created by the background notifier (app/services/notifier.py).
 The backend uses the service-role key, so every query filters by the user's id.
+
+A deleted notification is only marked (`dismissed_at`, supabase_notifications_dismissed.sql) and
+never shown again. Its row stays until the notifier's clean-up, so the same event isn't sent twice.
 """
 
 from __future__ import annotations
@@ -51,13 +54,13 @@ def _db_error(exc: Exception) -> HTTPException:
 def _unread_count(user_id: str) -> int:
     resp = (
         supabase.table("notifications").select("id", count="exact")
-        .eq("user_id", user_id).is_("read_at", "null").limit(1).execute()
+        .eq("user_id", user_id).is_("read_at", "null").is_("dismissed_at", "null").limit(1).execute()
     )
     return int(resp.count or 0)
 
 
 def _list(user_id: str, limit: int, unread_only: bool) -> list[dict[str, Any]]:
-    query = supabase.table("notifications").select(_COLUMNS).eq("user_id", user_id)
+    query = supabase.table("notifications").select(_COLUMNS).eq("user_id", user_id).is_("dismissed_at", "null")
     if unread_only:
         query = query.is_("read_at", "null")
     resp = query.order("created_at", desc=True).order("id", desc=True).limit(limit).execute()
@@ -113,9 +116,12 @@ async def delete_notification(
     notification_id: int = Path(..., ge=1),
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> None:
+    now = datetime.now(timezone.utc).isoformat()
+    # Also read: likes and replies are added to an unread notification, and must start a new one after this.
+    dismissed = {"dismissed_at": now, "read_at": now}
     try:
         await run_in_threadpool(
-            lambda: supabase.table("notifications").delete()
+            lambda: supabase.table("notifications").update(dismissed)
             .eq("user_id", current_user["id"]).eq("id", notification_id).execute()
         )
     except Exception as exc:

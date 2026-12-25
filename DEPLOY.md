@@ -231,6 +231,42 @@ from pg_publication_tables
 where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'match_comments';
 ```
 
+### Deleted notifications
+
+Run `backend/supabase_notifications_dismissed.sql` after `backend/supabase_comment_privacy.sql`, **before** deploying a backend that uses it: without it, the bell and the notifications page can't load. It is safe to re-run, and so are `backend/supabase_notifications.sql` and `backend/supabase_security_policies.sql` after it: they don't give browsers write access back.
+
+A deleted notification stays in the table with `dismissed_at` set, is never shown again, and is removed 60 days after it was sent.
+
+To check it, run this. Every row should say `OK`:
+
+```sql
+select case when count(*) = 1 then 'OK' else 'WRONG' end as result, 'column dismissed_at is there' as what
+from information_schema.columns
+where table_schema = 'public' and table_name = 'notifications' and column_name = 'dismissed_at'
+  and data_type = 'timestamp with time zone' and is_nullable = 'YES'
+union all
+select case when has_any_column_privilege(r, 'public.notifications', 'insert, update')
+              or has_table_privilege(r, 'public.notifications', 'delete, truncate')
+    then 'WRONG' else 'OK' end, 'browsers can''t write, change or delete: ' || r
+from unnest(array['anon', 'authenticated']) r
+union all
+select case when relrowsecurity then 'OK' else 'WRONG' end, 'row-level security is on'
+from pg_class where oid = 'public.notifications'::regclass
+union all
+select case when count(*) = 1 and bool_and(policyname = 'notifications_select_own' and cmd = 'SELECT' and roles = '{authenticated}' and qual like '%auth.uid()%user_id%')
+    then 'OK' else 'WRONG' end, 'only policy: read your own. Found: ' || coalesce(string_agg(policyname, ', '), 'none')
+from pg_policies where schemaname = 'public' and tablename = 'notifications'
+union all
+select case when has_table_privilege('authenticated', 'public.notifications', 'select') and exists (
+        select 1 from pg_publication_tables
+        where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'notifications')
+    then 'OK' else 'WRONG' end, 'live notifications still work (readable, and in Realtime)'
+union all
+select case when bool_and(has_table_privilege('service_role', 'public.notifications', p)) then 'OK' else 'WRONG' end,
+    'the backend can still read, add, change and delete'
+from unnest(array['select', 'insert', 'update', 'delete']) p;
+```
+
 ### Admins and moderators
 
 Roles need no table and no setting: they are in Supabase Auth's `app_metadata`. To make the first admin, sign up in the app, then run this in the Supabase SQL editor with that email in the third line:

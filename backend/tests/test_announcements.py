@@ -179,6 +179,18 @@ def test_the_same_again_reaches_nobody_twice(people, db, audience):
     assert len(notes(db)) == count and len(log(db)) == 1
 
 
+def test_a_deleted_one_doesnt_come_back_but_the_next_one_arrives(people, db):
+    def shown():
+        return as_user(people[FAN_ID]).get("/api/v1/notifications/").json()["notifications"]
+
+    send(people)
+    as_user(people[FAN_ID]).delete(f"/api/v1/notifications/{shown()[0]['id']}")
+    assert send(people).json()["already_sent"] is True
+    assert shown() == []
+    send(people, title="Other")
+    assert [n["title"] for n in shown()] == ["Other"]
+
+
 def test_after_ten_minutes_it_is_a_new_one(people, db):
     send(people)
     for minutes, count in ((9, 1), (11, 2)):

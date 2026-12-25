@@ -39,17 +39,10 @@ alter table public.notifications enable row level security;
 alter table public.notification_prefs enable row level security;
 alter table public.notifier_state enable row level security; -- backend only: no policies
 
+-- Reading only: marking as read and deleting go through the backend (supabase_notifications_dismissed.sql).
 drop policy if exists "notifications_select_own" on public.notifications;
 create policy "notifications_select_own" on public.notifications
     for select to authenticated using (auth.uid() = user_id);
-
-drop policy if exists "notifications_update_own" on public.notifications;
-create policy "notifications_update_own" on public.notifications
-    for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
-
-drop policy if exists "notifications_delete_own" on public.notifications;
-create policy "notifications_delete_own" on public.notifications
-    for delete to authenticated using (auth.uid() = user_id);
 
 drop policy if exists "notification_prefs_own" on public.notification_prefs;
 create policy "notification_prefs_own" on public.notification_prefs
