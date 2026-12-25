@@ -66,6 +66,8 @@ INTL_LOOKBACK_DAYS = 3
 INTL_REFRESH = timedelta(hours=20)
 # Already covered (live) by football-data.org, so not repeated from the dataset.
 INTL_SKIP_TOURNAMENTS = {"FIFA World Cup", "UEFA Euro"}
+GRADED_KEY = "league:graded"  # in notifier_state: people were told about the picks graded up to this time
+GRADED_OVERLAP = timedelta(minutes=15)  # longer than grading takes: the League page grades too, at the same time
 RETENTION_DAYS = 60
 API_DATA_RETENTION_DAYS = 30  # api_request_logs rows, and api_cache rows this long past expiry
 
@@ -461,7 +463,12 @@ class Notifier:
         try:
             await run_in_threadpool(league.ensure_model_picks, matches, now)
             if finished:
-                events += league_events(await run_in_threadpool(league.grade_matches, finished, now))
+                await run_in_threadpool(league.grade_matches, finished, now)
+            # Not only the picks graded now: an earlier run, or the League page, may have failed to tell someone.
+            told = _parse_utc(await run_in_threadpool(self._get_state, GRADED_KEY)) or now - timedelta(days=1)
+            told = max(told, now - timedelta(days=RETENTION_DAYS - 1))  # older ones may have been told and cleaned up
+            events += league_events(await run_in_threadpool(league.graded_since, told - GRADED_OVERLAP))
+            state[GRADED_KEY] = now.isoformat()
         except Exception as exc:  # tables from supabase_league.sql may not exist
             logger.warning("Notifier: prediction league step failed (%s)", exc)
             league_state, league_detail = "failed", f"Model picks or grading failed ({type(exc).__name__})"

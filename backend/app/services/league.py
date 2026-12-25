@@ -284,6 +284,11 @@ def grade_matches(finished: dict[int, dict[str, Any]], now: datetime) -> list[di
     return graded_users
 
 
+def graded_since(when: datetime) -> list[dict[str, Any]]:
+    """The user picks graded from this time on."""
+    return all_rows(lambda: supabase.table("league_picks").select("*").gte("graded_at", when.isoformat()).order("id"))
+
+
 _names: dict[str, Any] = {"at": 0.0, "by_id": {}}
 
 
