@@ -6,6 +6,7 @@ import NotificationSettings from '../components/notifications/NotificationSettin
 import PageTour from '../components/tour/PageTour'
 import { Button, Card, EmptyState, Pill, Segmented, Skeleton } from '../components/football/ui'
 import { useNotifications } from '../context/useNotifications'
+import { isNotice } from '../utils/notifications'
 
 const FILTERS = [
     { value: 'all', label: 'All' },
@@ -14,7 +15,7 @@ const FILTERS = [
 
 /** All notifications, with filters and notification settings. */
 const Notifications = () => {
-    const { status, items, unread, markRead, markAllRead, remove, refresh } = useNotifications()
+    const { status, items, unread, markRead, markAllRead, remove, refresh, openNotice } = useNotifications()
     const [filter, setFilter] = useState('all')
     const navigate = useNavigate()
     const location = useLocation()
@@ -25,6 +26,7 @@ const Notifications = () => {
 
     const shown = filter === 'unread' ? items.filter((n) => !n.read_at) : items
     const open = (n) => {
+        if (isNotice(n)) return openNotice(n)
         if (!n.read_at) markRead([n.id])
         if (n.link) navigate(n.link)
     }

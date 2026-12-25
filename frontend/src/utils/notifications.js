@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, CalendarClock, Heart, ListOrdered, Reply, Sparkles, Trophy, UserRound } from 'lucide-react'
+import { AlertTriangle, Bell, CalendarClock, Heart, ListOrdered, Megaphone, Reply, Shield, Sparkles, Trophy, UserRound } from 'lucide-react'
 
 /** Notification kinds: label for settings, icon and tone for the list. */
 export const KIND_META = {
@@ -10,12 +10,25 @@ export const KIND_META = {
     prediction: { label: 'Prediction results', hint: 'When a prediction you saved is graded', icon: Sparkles, tone: 'text-fi-accent-light bg-fi-accent/10' },
     comment_like: { label: 'Likes on my comments', hint: 'When someone likes your comment', icon: Heart, tone: 'text-fi-live bg-fi-live/10' },
     comment_reply: { label: 'Replies to my comments', hint: 'When someone replies to your comment', icon: Reply, tone: 'text-fi-accent bg-fi-accent/10' },
+    account: { label: 'Your account', hint: '', icon: Shield, tone: 'text-fi-accent bg-fi-accent/10' },
+    announcement: { label: 'Announcement', hint: '', icon: Megaphone, tone: 'text-[#11152A] bg-amber-400' },
     system: { label: 'FIFA-IQ', hint: '', icon: Bell, tone: 'text-fi-text bg-fi-strong/[0.06]' },
 }
 
 export const PREF_KINDS = ['match_reminder', 'result', 'schedule_change', 'standings', 'player', 'prediction', 'comment_like', 'comment_reply']
 
 export const kindMeta = (kind) => KIND_META[kind] ?? KIND_META.system
+
+/** Notices open in a box (NoticeBox.jsx) instead of leading to a page. They are always on: no switch in the settings. */
+export const isNotice = (n) => n.kind === 'account' || n.kind === 'announcement'
+
+const BRIEF = 120
+
+/** The start of a long message, for a toast. */
+export const brief = (text) => {
+    const chars = [...text] // whole characters, so an emoji isn't cut in half
+    return chars.length > BRIEF ? `${chars.slice(0, BRIEF).join('').trimEnd()}…` : text
+}
 
 const BROWSER_KEY = 'fi-browser-notifications'
 
