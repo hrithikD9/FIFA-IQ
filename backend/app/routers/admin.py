@@ -6,14 +6,14 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
 from app.models.team import Team
-from app.services import comments, jobs, league, moderation, mutes, profiles, roles
+from app.services import account_notices, comments, jobs, league, moderation, mutes, profiles, roles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
@@ -462,8 +462,10 @@ async def get_reported_comments(moderator: dict[str, Any] = Depends(verify_moder
 
 
 @router.delete("/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
-def remove_comment(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
-    """Remove anyone's comment, with its replies, likes and reports."""
+def remove_comment(
+    after: BackgroundTasks, comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)
+) -> None:
+    """Remove anyone's comment, with its replies, likes and reports. Its author gets a notice."""
     try:
         removed = comments.remove(comment_id, moderator)
     except comments.OwnComment as exc:
@@ -472,6 +474,8 @@ def remove_comment(comment_id: int = Path(..., ge=1), moderator: dict[str, Any] 
         raise _comments_unavailable(exc) from exc
     if not removed:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That comment is no longer there.")
+    if removed["user_id"] != moderator["id"]:
+        after.add_task(account_notices.removed, get_football_service(), removed)
     logger.info("Moderator %s removed comment %s", moderator.get("id"), comment_id)
 
 
@@ -494,18 +498,23 @@ class MuteIn(BaseModel):
 
 @router.put("/comments/{comment_id}/mute", status_code=status.HTTP_200_OK)
 def mute_author(
-    request: MuteIn, comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)
+    request: MuteIn, after: BackgroundTasks, comment_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)
 ) -> dict[str, Any]:
     """Stop the comment's author from posting and editing comments for a while, from now. It replaces any mute they
-    have. Refused (409) for yourself, admins and moderators. Returns the mute's `id` and `muted_until`."""
+    have. Refused (409) for yourself, admins and moderators. The author gets a notice. Returns the mute's `id` and `muted_until`."""
     try:
-        return mutes.mute(moderator, comment_id, request.hours)
+        done = mutes.mute(moderator, comment_id, request.hours)
     except mutes.MuteError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except comments.NoSuchComment as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That comment is no longer there.") from exc
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
+    if done["before"]:
+        after.add_task(account_notices.mute_changed, done["comment"]["user_id"], request.hours, done["muted_until"])
+    else:
+        after.add_task(account_notices.muted, done["comment"], request.hours, done["muted_until"])
+    return {"id": done["id"], "muted_until": done["muted_until"]}
 
 
 @router.get("/mutes", status_code=status.HTTP_200_OK)
@@ -530,26 +539,30 @@ def _mute_over() -> HTTPException:
 
 
 @router.patch("/mutes/{mute_id}", status_code=status.HTTP_200_OK)
-def change_mute(request: MuteIn, mute_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
-    """Let a mute last this long from now instead. Returns its `id` and `muted_until`."""
+def change_mute(
+    request: MuteIn, after: BackgroundTasks, mute_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)
+) -> dict[str, Any]:
+    """Let a mute last this long from now instead. The muted person gets a notice. Returns its `id` and `muted_until`."""
     try:
-        until = mutes.change(moderator["id"], mute_id, request.hours)
+        mute = mutes.change(moderator["id"], mute_id, request.hours)
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
-    if until is None:
+    if mute is None:
         raise _mute_over()
-    return {"id": mute_id, "muted_until": until}
+    after.add_task(account_notices.mute_changed, mute["user_id"], request.hours, mute["muted_until"])
+    return {"id": mute_id, "muted_until": mute["muted_until"]}
 
 
 @router.delete("/mutes/{mute_id}", status_code=status.HTTP_204_NO_CONTENT)
-def end_mute(mute_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
-    """End a mute early."""
+def end_mute(after: BackgroundTasks, mute_id: int = Path(..., ge=1), moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
+    """End a mute early. The person gets a notice."""
     try:
-        ended = mutes.end(moderator["id"], mute_id)
+        mute = mutes.end(moderator["id"], mute_id)
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
-    if not ended:
+    if mute is None:
         raise _mute_over()
+    after.add_task(account_notices.unmuted, mute["user_id"])
 
 
 @router.get("/moderation-log", status_code=status.HTTP_200_OK)
@@ -578,9 +591,9 @@ def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> di
 # ---------------------------------------------------------------------------
 # Moderators
 # ---------------------------------------------------------------------------
-def _set_moderator(admin: dict[str, Any], user_id: UUID, on: bool) -> dict[str, Any]:
+def _set_moderator(admin: dict[str, Any], user_id: UUID, on: bool, after: BackgroundTasks) -> dict[str, Any]:
     try:
-        return {"role": roles.set_moderator(admin["id"], str(user_id), on)}
+        changed = roles.set_moderator(admin["id"], str(user_id), on)
     except roles.RoleError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except roles.NoSuchUser as exc:
@@ -595,16 +608,19 @@ def _set_moderator(admin: dict[str, Any], user_id: UUID, on: bool) -> dict[str, 
         ) from exc
     finally:
         forget_user(str(user_id))  # the new role counts from their next request
+    if changed:
+        after.add_task(account_notices.role_changed, str(user_id), on)
+    return {"role": "moderator" if on else "user"}
 
 
 @router.put("/users/{user_id}/moderator", status_code=status.HTTP_200_OK)
-def make_moderator(user_id: UUID, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+def make_moderator(user_id: UUID, after: BackgroundTasks, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """Let someone moderate comments. Refused (409) for yourself, for admins and for someone who is muted.
-    Returns their `role`; doing it twice changes nothing."""
-    return _set_moderator(admin, user_id, True)
+    They get a notice. Returns their `role`; doing it twice changes nothing."""
+    return _set_moderator(admin, user_id, True, after)
 
 
 @router.delete("/users/{user_id}/moderator", status_code=status.HTTP_200_OK)
-def remove_moderator(user_id: UUID, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
-    """Take the moderator role away again. Refused (409) for yourself and for admins. Returns their `role`."""
-    return _set_moderator(admin, user_id, False)
+def remove_moderator(user_id: UUID, after: BackgroundTasks, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Take the moderator role away again. Refused (409) for yourself and for admins. They get a notice. Returns their `role`."""
+    return _set_moderator(admin, user_id, False, after)

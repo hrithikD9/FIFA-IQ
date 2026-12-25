@@ -109,6 +109,7 @@ describe('NoticeBox', () => {
         expect(within(dialog).getByText(label)).toBeTruthy()
         const text = document.getElementById(dialog.getAttribute('aria-describedby'))
         expect(text.querySelector('p').textContent).toBe(n.body) // all of it
+        expect(text.textContent).not.toContain('Paused until')
         expect(text.querySelector('time').textContent).toBe(localDateTime(n.created_at))
         expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Got it' }))
         expect(document.body.style.overflow).toBe('hidden')
@@ -120,6 +121,15 @@ describe('NoticeBox', () => {
         expect(screen.queryByRole('dialog')).toBeNull()
         expect(document.activeElement).toBe(bell())
         expect(document.body.style.overflow).toBe('')
+    })
+
+    it('says until when a pause lasts, in the reader’s own time', async () => {
+        serve({ ...account, data: { muted_until: '2026-12-26T18:30:00+00:00' } })
+        renderApp('/notifications')
+        await userEvent.click(await screen.findByRole('button', { name: /^You can comment again/ }))
+        const until = within(box(account.title)).getByText(/^Paused until/)
+        expect(until.textContent).toBe(`Paused until ${localDateTime('2026-12-26T18:30:00Z')}`)
+        expect(document.getElementById(box(account.title).getAttribute('aria-describedby')).contains(until)).toBe(true)
     })
 
     it('opens from the notifications page, also when already read, and leaves the focus where the browser put it', async () => {

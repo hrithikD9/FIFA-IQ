@@ -23,7 +23,7 @@ def _now() -> datetime:
 
 def mute(moderator: dict[str, Any], comment_id: int, hours: int) -> dict[str, Any]:
     """Mute the comment's author from now, instead of any mute they have, and log it. Returns the mute's `id` and
-    `muted_until`. Raises NoSuchComment."""
+    `muted_until`, the `comment`, and whether they were muted `before`. Raises NoSuchComment."""
     comment = comments.stored(comment_id)
     author_id = comment["user_id"]
     if author_id == moderator["id"]:
@@ -33,6 +33,7 @@ def mute(moderator: dict[str, Any], comment_id: int, hours: int) -> dict[str, An
         raise comments.NoSuchComment()
     if profiles.can_moderate(author):
         raise MuteError("This person is an admin or a moderator, so they can't be muted.")
+    before = moderation.is_muted(author_id)
     now = _now()
     until = (now + timedelta(hours=hours)).isoformat()
     mute_row = {"user_id": author_id, "created_at": now.isoformat(), "muted_until": until}
@@ -48,11 +49,11 @@ def mute(moderator: dict[str, Any], comment_id: int, hours: int) -> dict[str, An
         {**comments.log_columns(comment), "muted_until": until},
         save,
     )
-    return {"id": saved[0]["id"], "muted_until": until}
+    return {"id": saved[0]["id"], "muted_until": until, "comment": comment, "before": before}
 
 
-def change(moderator_id: str, mute_id: int, hours: int) -> str | None:
-    """Let a mute last this long from now instead, and log it as a mute. Returns when it ends, or None if there is
+def change(moderator_id: str, mute_id: int, hours: int) -> dict[str, Any] | None:
+    """Let a mute last this long from now instead, and log it as a mute. Returns the mute, or None if there is
     no such mute, or it is over."""
     rows = [m for m in moderation.current_mutes() if m["id"] == mute_id]
     if not rows:
@@ -66,15 +67,18 @@ def change(moderator_id: str, mute_id: int, hours: int) -> str | None:
         {"target_user_id": rows[0]["user_id"], "muted_until": until},
         lambda: supabase.table("user_mutes").update(changes).eq("id", mute_id).execute().data,
     )
-    return until if done else None
+    return {**rows[0], **changes} if done else None
 
 
-def end(moderator_id: str, mute_id: int) -> bool:
-    """End a mute now, and log it. False if there is no such mute, or it is over."""
+def end(moderator_id: str, mute_id: int) -> dict[str, Any] | None:
+    """End a mute now, and log it. Returns the mute, or None if there is no such mute, or it is over."""
     rows = [m for m in moderation.current_mutes() if m["id"] == mute_id]
-    return bool(rows) and moderation.logged(
+    if not rows:
+        return None
+    done = moderation.logged(
         moderator_id,
         "unmute",
         {"target_user_id": rows[0]["user_id"]},
         lambda: supabase.table("user_mutes").delete().eq("id", mute_id).execute().data,
     )
+    return rows[0] if done else None

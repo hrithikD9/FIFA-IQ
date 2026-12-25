@@ -52,6 +52,11 @@ const NoticeBox = ({ notice: n, onClose }) => {
                                 {n.body}
                             </p>
                         )}
+                        {n.data?.muted_until && (
+                            <p className="text-[15px] font-semibold text-fi-strong">
+                                Paused until <LocalTime iso={n.data.muted_until} />
+                            </p>
+                        )}
                         <LocalTime iso={n.created_at} className="text-xs text-fi-muted" />
                     </div>
                 </div>
