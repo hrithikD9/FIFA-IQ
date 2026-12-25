@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
 from app.models.team import Team
-from app.services import account_notices, announcements, comments, jobs, league, moderation, mutes, profiles, roles
+from app.services import account_list, account_notices, announcements, comments, jobs, league, moderation, mutes, profiles, roles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
@@ -296,7 +296,7 @@ def _enrich_predictions(rows: list[dict[str, Any]], users_by_id: dict[str, dict[
 def get_admin_overview(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """User and prediction KPIs, a 14-day prediction trend and the latest predictions."""
     try:
-        raw_users = _list_all_users()
+        raw_users = account_list.everyone(_list_all_users)
         rows_by_id = {u.get("id"): user_row(u, 0) for u in raw_users}
         overview = build_overview(raw_users, datetime.now(timezone.utc))
         overview["predictions"] = supabase.rpc("admin_prediction_summary", {"trend_days": 14}).execute().data
@@ -314,7 +314,7 @@ def get_admin_overview(admin: dict[str, Any] = Depends(verify_admin_user)) -> di
 def list_users(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """Registered users with role, sign-in activity and prediction counts, newest first."""
     try:
-        raw_users = _list_all_users()
+        raw_users = account_list.everyone(_list_all_users)
         counts = cast(dict[str, int], supabase.rpc("admin_prediction_counts_by_user").execute().data or {})
         users = [user_row(u, counts.get(u.get("id"), 0)) for u in raw_users]
         users.sort(key=lambda u: u["created_at"] or "", reverse=True)
@@ -521,7 +521,7 @@ def get_mutes(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str
     """Who is muted now, the first to end first, with the name their comments show. Admins also get the `email`."""
     try:
         rows = moderation.current_mutes()
-        users = {u.get("id"): u for u in _list_all_users()} if rows else {}
+        users = account_list.by_id([r["user_id"] for r in rows], _list_all_users) if rows else {}
     except Exception as exc:
         raise _comments_unavailable(exc) from exc
     admin = profiles.is_admin(moderator)
@@ -572,7 +572,8 @@ def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> di
     An announcement's `comment_text` is its title, an empty line and its message; `target` only if it was for one person."""
     try:
         rows = moderation.latest()
-        users = {u.get("id"): user_row(u, 0) for u in _list_all_users()} if rows else {}
+        people = account_list.by_id([i for r in rows for i in (r["actor_id"], r["target_user_id"])], _list_all_users) if rows else {}
+        users = {i: user_row(u, 0) for i, u in people.items()}
     except Exception as exc:
         logger.error(f"Admin Router Error (moderation log): {exc}", exc_info=True)
         raise HTTPException(

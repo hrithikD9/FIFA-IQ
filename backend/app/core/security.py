@@ -13,6 +13,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from supabase_auth.errors import AuthRetryableError
 
 from app.database import supabase
+from app.services import account_list
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +53,8 @@ def _cache_user(token: str, user: dict[str, Any]) -> None:
 
 
 def forget_user(user_id: str) -> None:
-    """Drop cached identities of a user, so the next request sees their changes (or deletion)."""
+    """Drop cached identities of a user, so the next request sees their changes (or deletion). And the admin pages' user list."""
+    account_list.forget()
     for key in [k for k, (_, u) in _user_cache.items() if u.get("id") == user_id]:
         _user_cache.pop(key, None)
 
