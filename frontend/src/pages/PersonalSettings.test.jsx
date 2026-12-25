@@ -53,7 +53,7 @@ const makeUser = (extra = {}) => ({
 let auth
 let follows
 
-const PROFILE = { full_name: 'Leo Fan', bio: null, leaderboard_name: null, show_on_leaderboard: true, custom_avatar_url: null, avatar_url: null }
+const PROFILE = { full_name: 'Leo Fan', bio: null, leaderboard_name: null, show_on_leaderboard: true, leaderboard_shown_as: 'Leo Fan', leaderboard_fallback: 'Leo Fan', custom_avatar_url: null, avatar_url: null }
 const OWN_PHOTO = 'http://localhost:54321/storage/v1/object/public/avatars/u1/avatar.webp?v=1'
 
 const renderAt = (path, user = makeUser()) => {
@@ -198,6 +198,29 @@ describe('Profile page', () => {
         await userEvent.type(screen.getByLabelText('Public leaderboard name'), 'eoF')
         await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
         expect(updateProfile).toHaveBeenCalledWith({ leaderboard_name: 'LeoF' })
+    })
+
+    it('shows the name others really see, from the server', async () => {
+        fetchProfile.mockResolvedValue({ ...PROFILE, leaderboard_name: 'Rude', leaderboard_shown_as: 'Fan u1', leaderboard_fallback: 'Fan u1' })
+        renderAt('/profile?tab=league')
+        const name = await screen.findByLabelText('Public leaderboard name')
+        const preview = () => screen.getByText(/^Others see you as/).textContent
+        expect(name.value).toBe('Rude')
+        expect(preview()).toBe('Others see you as Fan u1')
+        await userEvent.clear(name)
+        expect(preview()).toBe('Others see you as Fan u1')
+        await userEvent.type(name, 'LeoF')
+        expect(preview()).toBe('Others see you as LeoF')
+    })
+
+    it('says why a leaderboard name was refused, and keeps it in the box', async () => {
+        const reason = "That leaderboard name isn't allowed. Please choose another."
+        updateProfile.mockRejectedValueOnce(new Error(reason))
+        renderAt('/profile?tab=league')
+        await userEvent.type(await screen.findByLabelText('Public leaderboard name'), 'Rude')
+        await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+        expect(await screen.findByText(reason)).toBeTruthy()
+        expect(screen.getByLabelText('Public leaderboard name').value).toBe('Rude')
     })
 
     it('warns before leaving a section with unsaved changes', async () => {

@@ -68,9 +68,7 @@ def clean_body(text: str) -> str:
 
 
 def _author(user_id: str, name: str | None, avatar: str | None) -> dict[str, Any]:
-    if name is None or profiles.impersonates_model(name) or is_blocked(name):
-        name = f"Fan {user_id[:4]}"  # as on the leaderboard; never the email
-    return {"author_name": name, "author_avatar": avatar}
+    return {"author_name": profiles.shown_name(user_id, name), "author_avatar": avatar}
 
 
 def display_name(user: dict[str, Any]) -> str:

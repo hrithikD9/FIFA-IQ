@@ -121,8 +121,10 @@ export const LeagueSettings = ({ profile, onDirty }) => {
     const shown = edits.show_on_leaderboard ?? profile.data?.show_on_leaderboard ?? true
     const dirty = Object.keys(edits).length > 0
     const error = nameError(name, LEADERBOARD_NAME_LIMITS, 'Leaderboard name', false)
-    const fallback = profile.data?.full_name || user?.fullName || 'your display name'
-    const preview = shown ? squash(name) || fallback : ANONYMOUS
+    // What others see comes from the server: it hides names with words that aren't allowed.
+    const fallback = profile.data?.leaderboard_fallback || user?.fullName || 'your display name'
+    const saved = edits.leaderboard_name == null && profile.data?.leaderboard_shown_as
+    const preview = shown ? saved || squash(name) || fallback : ANONYMOUS
 
     useEffect(() => onDirty(dirty), [dirty, onDirty])
 

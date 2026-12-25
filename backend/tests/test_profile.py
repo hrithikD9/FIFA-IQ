@@ -21,6 +21,7 @@ ANA = {"id": "u1", "email": "ana@x.io", "user_metadata": {"full_name": "Ana", "a
        "app_metadata": {"provider": "google", "providers": ["google"]}}
 BEN = {"id": "u2", "email": "ben@x.io", "user_metadata": {"full_name": "Ben"}, "app_metadata": {}}
 SHOWN = {"show_on_leaderboard": True}
+NOT_ALLOWED = "That leaderboard name isn't allowed. Please choose another."
 
 
 class MissingTable(Exception):
@@ -134,7 +135,7 @@ def test_github_account_shows_its_upload_then_initials(db):
 def test_first_read_creates_the_missing_profile_row(db):
     body = as_user(ANA).get("/api/v1/profile/").json()
     assert body == {"full_name": "Ana", "bio": None, "leaderboard_name": None, "show_on_leaderboard": True,
-                    "custom_avatar_url": None, "avatar_url": GOOGLE}  # fmt: skip
+                    "leaderboard_shown_as": "Ana", "leaderboard_fallback": "Ana", "custom_avatar_url": None, "avatar_url": GOOGLE}  # fmt: skip
     assert [r["id"] for r in db.tables["profiles"]] == ["u1"]
 
 
@@ -147,6 +148,8 @@ def test_first_read_creates_the_missing_profile_row(db):
         ({"bio": "x" * 161}, "Bio must be at most 160 characters."),
         ({"leaderboard_name": "A"}, "Leaderboard name must be 2–30 characters."),
         ({"leaderboard_name": "x" * 31}, "Leaderboard name must be 2–30 characters."),
+        ({"leaderboard_name": "Fuck You"}, NOT_ALLOWED),
+        ({"leaderboard_name": " fifa-iq   MODEL "}, NOT_ALLOWED),
         ({"custom_avatar_url": f"{PROJECT}/storage/v1/object/public/avatars/u2/avatar.webp"}, "That photo link isn't in your own photo folder."),
     ],
 )
@@ -154,6 +157,7 @@ def test_invalid_changes_are_refused_by_the_server(db, change, message):
     resp = as_user(ANA).patch("/api/v1/profile/", json=change)
     assert resp.status_code == 422 and resp.json()["detail"] == message
     assert db.metadata_updates == []
+    assert not any(db.tables["profiles"][0][column] for column in change if column in ("bio", "leaderboard_name"))
 
 
 def test_unknown_or_empty_updates_are_refused(db):
@@ -233,6 +237,27 @@ def test_a_blocked_leaderboard_name_shows_the_same_fallback_as_on_comments(db):
     assert board_name(db) == ("Fan u1", GOOGLE)  # not their full name, Ana
     rude = {**ANA, "user_metadata": {**ANA["user_metadata"], "full_name": "Fuck You"}}
     assert comments.display_name(rude) == "Fan u1"
+
+
+@pytest.mark.parametrize("full_name, leaderboard_name, shown_as, fallback", [
+    ("Ana", None, "Ana", "Ana"), ("Ana", "AnaL", "AnaL", "Ana"),
+    ("Ana", "Fuck You", "Fan u1", "Ana"),  # saved before such names were refused
+    ("Fuck You", None, "Fan u1", "Fan u1"), ("FIFA-IQ model", "AnaL", "AnaL", "Fan u1"), ("A", None, "Fan u1", "Fan u1"),
+])  # fmt: skip
+def test_your_profile_says_what_the_leaderboard_shows(db, full_name, leaderboard_name, shown_as, fallback):
+    user = {**ANA, "user_metadata": {**ANA["user_metadata"], "full_name": full_name}}
+    db.users = [user, BEN]
+    db.tables["profiles"] = [{"id": "u1", **SHOWN, "leaderboard_name": leaderboard_name}]
+    profile = as_user(user).get("/api/v1/profile/").json()
+    assert (profile["leaderboard_shown_as"], profile["leaderboard_fallback"]) == (shown_as, fallback)
+    assert board_name(db, user)[0] == shown_as
+    as_user(user).patch("/api/v1/profile/", json={"leaderboard_name": ""})
+    assert board_name(db, user)[0] == fallback
+
+
+def test_an_old_refused_name_does_not_block_other_changes(db):
+    db.tables["profiles"] = [{"id": "u1", **SHOWN, "leaderboard_name": "Fuck You"}]
+    assert as_user(ANA).patch("/api/v1/profile/", json={"show_on_leaderboard": False}).status_code == 200
 
 
 def board_name(db, user=ANA):
