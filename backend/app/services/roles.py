@@ -37,8 +37,8 @@ def account(user_id: str) -> dict[str, Any] | None:
     return user.model_dump()
 
 
-def set_moderator(admin_id: str, user_id: str, on: bool) -> str:
-    """Make someone a moderator or an ordinary user again, and log it. Returns their role."""
+def set_moderator(admin_id: str, user_id: str, on: bool) -> bool:
+    """Make someone a moderator or an ordinary user again, and log it. False if they already were."""
     # Asked again: the signed-in identity may be up to a minute old.
     if not profiles.is_admin(account(admin_id) or {}):
         raise NotAnAdmin()
@@ -49,9 +49,8 @@ def set_moderator(admin_id: str, user_id: str, on: bool) -> str:
         raise NoSuchUser()
     if profiles.is_admin(user):
         raise RoleError("This person is an admin. That role can't be changed here.")
-    wanted = "moderator" if on else "user"
-    if profiles.role(user) == wanted:
-        return wanted
+    if profiles.can_moderate(user) == on:
+        return False
     if on and moderation.is_muted(user_id):
         raise RoleError("This person is muted. Wait until the mute ends, or end it first.")
     # Supabase merges app_metadata by key, and None deletes a key: nothing else in it changes.
@@ -62,4 +61,4 @@ def set_moderator(admin_id: str, user_id: str, on: bool) -> str:
         {"target_user_id": user_id},
         lambda: supabase.auth.admin.update_user_by_id(user_id, change),
     )
-    return wanted
+    return True

@@ -287,19 +287,20 @@ def log_columns(comment: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _moderate(user: dict[str, Any], verb: str, comment_id: int, act: Callable[[], Any]) -> bool:
-    """Do it and log it. False if there is no such comment, or nothing to do. Raises OwnComment."""
+def _moderate(user: dict[str, Any], verb: str, comment_id: int, act: Callable[[], Any]) -> dict[str, Any] | None:
+    """Do it and log it. Returns the comment as it was; None if there is no such comment, or nothing to do. Raises OwnComment."""
     try:
         comment = stored(comment_id)
     except NoSuchComment:
-        return False
+        return None
     if not profiles.can_decide_on(user, comment["user_id"]):
         raise OwnComment()
-    return moderation.logged(user["id"], f"{verb}_{'reply' if comment['parent_id'] else 'comment'}", log_columns(comment), act)
+    done = moderation.logged(user["id"], f"{verb}_{'reply' if comment['parent_id'] else 'comment'}", log_columns(comment), act)
+    return comment if done else None
 
 
-def remove(comment_id: int, user: dict[str, Any]) -> bool:
-    """Delete anyone's comment, with its replies, likes and reports. False if there is no such comment."""
+def remove(comment_id: int, user: dict[str, Any]) -> dict[str, Any] | None:
+    """Delete anyone's comment, with its replies, likes and reports. Returns it as it was; None if there is no such comment."""
     return _moderate(user, "remove", comment_id, lambda: supabase.table("match_comments").delete().eq("id", comment_id).execute().data)
 
 
