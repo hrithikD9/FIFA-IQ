@@ -18,7 +18,11 @@ const ACTIONS = {
     remove_moderator: 'took the moderator role from',
     mute: 'muted',
     unmute: 'ended the mute of',
+    announce_everyone: 'sent an announcement to everyone',
+    announce_moderators: 'sent an announcement to the moderators and admins',
+    announce_user: 'sent an announcement to',
 }
+const TO_A_GROUP = ['announce_everyone', 'announce_moderators']
 
 /** Names aren't unique, so the email is there too. `person` is null when the account is gone. */
 const Person = ({ person }) => (
@@ -28,11 +32,12 @@ const Person = ({ person }) => (
     </>
 )
 
-/** A role change and the end of a mute have no match and no text. */
+/** A role change and the end of a mute have no match and no text; an announcement has a text but no match. */
 const Entry = ({ entry: e }) => (
     <Inset className="flex flex-col gap-2 p-4">
         <p className="text-sm leading-relaxed break-words text-fi-text">
-            <Person person={e.actor} /> {ACTIONS[e.action] ?? e.action} <Person person={e.target} />
+            <Person person={e.actor} /> {ACTIONS[e.action] ?? e.action}
+            {!TO_A_GROUP.includes(e.action) && <> <Person person={e.target} /></>}
             {e.muted_until && (
                 <>
                     {' until '}
@@ -40,7 +45,7 @@ const Entry = ({ entry: e }) => (
                 </>
             )}
         </p>
-        {e.external_match_id == null ? null : e.comment_text ? (
+        {e.external_match_id == null && !e.action.startsWith('announce_') ? null : e.comment_text ? (
             <blockquote lang={textLang(e.comment_text)} className="border-l-2 border-fi-border pl-3 text-sm leading-relaxed break-words whitespace-pre-line text-fi-text">
                 {e.comment_text}
             </blockquote>
@@ -93,9 +98,9 @@ const Entries = ({ entries }) => {
     )
 }
 
-/** Admin panel: who removed or kept which comment, muted someone or changed a role, and when. `query` is the useApi query of the log. */
+/** Admin panel: who removed or kept which comment, muted someone, changed a role or sent an announcement, and when. `query` is the useApi query of the log. */
 const ModerationLog = ({ query }) => (
-    <Panel title="Moderation log" subtitle="Decisions about comments, mutes and roles · the latest 200">
+    <Panel title="Moderation log" subtitle="Decisions about comments, mutes and roles, and announcements · the latest 200">
         <PanelState query={query} label="the moderation log">
             {(data) => <Entries entries={data.entries} />}
         </PanelState>

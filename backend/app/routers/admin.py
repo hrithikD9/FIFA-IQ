@@ -7,13 +7,13 @@ from typing import Any, Literal, cast
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, status
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
 from app.models.team import Team
-from app.services import account_notices, comments, jobs, league, moderation, mutes, profiles, roles
+from app.services import account_notices, announcements, comments, jobs, league, moderation, mutes, profiles, roles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
@@ -569,7 +569,8 @@ def end_mute(after: BackgroundTasks, mute_id: int = Path(..., ge=1), moderator: 
 def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """The latest 200 moderation actions, newest first. `actor` did it, `target` wrote the comment or got the role:
     name and email, or null when that account is gone. The comment's text goes with its author's account.
-    A role change, the end of a mute and a changed mute have a `target` but no comment; a mute has `muted_until`."""
+    A role change, the end of a mute and a changed mute have a `target` but no comment; a mute has `muted_until`.
+    An announcement's `comment_text` is its title, an empty line and its message; `target` only if it was for one person."""
     try:
         rows = moderation.latest()
         users = {u.get("id"): user_row(u, 0) for u in _list_all_users()} if rows else {}
@@ -624,3 +625,44 @@ def make_moderator(user_id: UUID, after: BackgroundTasks, admin: dict[str, Any] 
 def remove_moderator(user_id: UUID, after: BackgroundTasks, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """Take the moderator role away again. Refused (409) for yourself and for admins. They get a notice. Returns their `role`."""
     return _set_moderator(admin, user_id, False, after)
+
+
+# ---------------------------------------------------------------------------
+# Announcements
+# ---------------------------------------------------------------------------
+class AnnouncementIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    audience: announcements.Audience = Field(..., description="`moderators` includes admins.")
+    user_id: UUID | None = Field(default=None, description="Only for the audience `user`.")
+    title: str = Field(..., description=f"Up to {announcements.MAX_TITLE} characters, plain text.")
+    message: str = Field(..., description=f"Up to {announcements.MAX_MESSAGE} characters, plain text.")
+
+    @model_validator(mode="after")
+    def one_person_or_a_group(self) -> AnnouncementIn:
+        if (self.audience == "user") != (self.user_id is not None):
+            raise ValueError("Give a user_id for the audience `user`, and only then.")
+        return self
+
+
+@router.post("/announcements", status_code=status.HTTP_201_CREATED)
+def send_announcement(request: AnnouncementIn, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Send a notice to everyone, to all moderators and admins, or to one person. Returns how many `people` it is for.
+    The same announcement again within 10 minutes is `already_sent`: nobody gets it twice."""
+    user_id = str(request.user_id) if request.user_id else None
+    try:
+        sent = announcements.send(admin["id"], request.audience, user_id, request.title, request.message, _list_all_users)
+    except announcements.AnnouncementError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    except roles.NoSuchUser as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That account is no longer there.") from exc
+    except roles.NotAnAdmin as exc:
+        forget_user(admin["id"])
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required.") from exc
+    except Exception as exc:
+        logger.error(f"Admin Router Error (announcements): {exc}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The announcement couldn't be sent right now. Please try again: nobody gets it twice.",
+        ) from exc
+    return sent

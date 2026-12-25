@@ -68,6 +68,24 @@ describe('Moderation log', () => {
         expect(within(muted).getByText('Text 1')).toBeTruthy()
     })
 
+    it.each([
+        ['announce_everyone', 'sent an announcement to everyone'],
+        ['announce_moderators', 'sent an announcement to the moderators and admins'],
+        ['announce_user', 'sent an announcement to Fan One (fan@x.io)'],
+    ])('shows an announcement with its text, without a match (%s)', (action, words) => {
+        const text = 'Maintenance tonight\n\nBack at 23:30.'
+        show([entry(1, { action, external_match_id: null, comment_text: text, ...(action !== 'announce_user' && { target: null }) })])
+        expect(rows()[0].querySelector('p').textContent).toBe(`Ada Admin (ada@x.io) ${words}`)
+        expect(rows()[0].querySelector('blockquote').textContent).toBe(text)
+        expect(panel().queryByRole('link')).toBeNull()
+    })
+
+    it('says when the text of an announcement went with the account it was for', () => {
+        show([entry(1, { action: 'announce_user', external_match_id: null, comment_text: null, target: null })])
+        expect(rows()[0].querySelector('p').textContent).toBe('Ada Admin (ada@x.io) sent an announcement to a deleted account')
+        expect(panel().getByText('The text was erased with the account.')).toBeTruthy()
+    })
+
     it('uses the email for someone without a name, and names nobody whose account is gone', () => {
         show([entry(2, { actor: { name: null, email: 'ada@x.io' } }), entry(1, { target: null, comment_text: null })])
         const [first, second] = rows()
