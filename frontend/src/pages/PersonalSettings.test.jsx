@@ -8,11 +8,12 @@ import { ToastProvider } from '../components/ToastContext'
 import { AuthContextObject } from '../context/useAuth'
 import { FollowsContextObject } from '../context/useFollows'
 import PersonalSettings from './PersonalSettings'
-import { deleteAccount, fetchProfile, removeAvatar, updateProfile, uploadAvatar } from '../services/profileApi'
+import { deleteAccount, fetchProfile, fetchRole, removeAvatar, updateProfile, uploadAvatar } from '../services/profileApi'
 
 vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // tested on its own
 vi.mock('../services/profileApi', () => ({
     fetchProfile: vi.fn(),
+    fetchRole: vi.fn(),
     updateProfile: vi.fn(),
     removeAvatar: vi.fn(),
     deleteAccount: vi.fn(),
@@ -84,6 +85,7 @@ const renderAt = (path, user = makeUser()) => {
 beforeEach(() => {
     vi.clearAllMocks()
     fetchProfile.mockResolvedValue(PROFILE)
+    fetchRole.mockResolvedValue({ role: 'user', can_moderate: false })
     updateProfile.mockImplementation(async (changes) => ({ ...PROFILE, ...changes }))
     removeAvatar.mockResolvedValue({ ...PROFILE })
     deleteAccount.mockResolvedValue({ deleted: true })
@@ -291,6 +293,24 @@ describe('Profile page', () => {
         await userEvent.click(await screen.findByRole('button', { name: 'Replay tours' }))
         expect(await screen.findByText('dashboard page')).toBeTruthy()
         await waitFor(() => expect(auth.supabase.auth.updateUser).toHaveBeenCalledWith({ data: { onboarding_tours: { round: 2 } } }))
+    })
+
+    it.each([
+        ['Moderator', { role: 'moderator', can_moderate: true }, false],
+        ['Member', { role: 'user', can_moderate: false }, false],
+        ['Admin', { role: 'admin', can_moderate: true }, true],
+    ])('says %s beside the name, from the role', async (label, role, isAdmin) => {
+        fetchRole.mockResolvedValue(role)
+        renderAt('/profile', makeUser({ isAdmin }))
+        expect(await screen.findByText(label, { exact: true })).toBeTruthy()
+        for (const other of ['Admin', 'Moderator', 'Member'].filter((l) => l !== label)) expect(screen.queryByText(other, { exact: true })).toBeNull()
+    })
+
+    it('says Member when the role can’t be loaded', async () => {
+        fetchRole.mockRejectedValue(new Error('Busy'))
+        renderAt('/profile')
+        await screen.findByLabelText('Display name')
+        expect(screen.getByText('Member', { exact: true })).toBeTruthy()
     })
 
     it('has no Replay tours button for admins, who have no tours', async () => {

@@ -40,6 +40,11 @@ def test_every_row_once(n):
     assert [r["id"] for r in paging.all_rows(lambda: db.table("t").select("*").order("id"))] == list(range(n))
 
 
+def test_chunks_hold_every_item_once():
+    assert list(paging.chunks([1, 2, 3, 4, 5], 2)) == [[1, 2], [3, 4], [5]] and list(paging.chunks([])) == []
+    assert [len(c) for c in paging.chunks(list(range(250)))] == [100, 100, 50]
+
+
 def test_the_requests_for_a_table_and_for_a_function(monkeypatch):
     """With the real client: each page is a request with its own offset, sorted, and a function keeps its parameters."""
     sent = []

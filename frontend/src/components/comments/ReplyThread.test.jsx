@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, configure, render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,9 +11,6 @@ import CommentsSection from './CommentsSection'
 import TopCommentsSlot from './TopCommentsSlot'
 
 // Replies under a comment: opening them, their buttons, writing one, live changes and links to one.
-
-// How long waitFor() and findBy...() wait at most. The usual second is too short on a very busy computer.
-configure({ asyncUtilTimeout: 4000 })
 
 vi.mock('../../services/commentsApi', () => ({
     fetchComments: vi.fn(), fetchReplies: vi.fn(), postComment: vi.fn(), editComment: vi.fn(), deleteComment: vi.fn(), removeComment: vi.fn(),

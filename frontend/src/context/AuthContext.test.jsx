@@ -214,3 +214,17 @@ describe('confirmation emails', () => {
         view.unmount()
     })
 })
+
+describe('who is an admin', () => {
+    it.each([
+        ['app_metadata, set by the server', { app_metadata: { role: 'admin' }, user_metadata: {} }, true],
+        ['not user_metadata, which users can change', { app_metadata: {}, user_metadata: { role: 'admin', is_admin: true } }, false],
+        ['not a moderator', { app_metadata: { role: 'moderator' }, user_metadata: {} }, false],
+    ])('%s', async (_, meta, admin) => {
+        signIn({ id: 'u1', email: 'fan@example.com', ...meta })
+        mount()
+        await waitFor(() => expect(shown()).not.toBe('loading'))
+        expect(auth.user.isAdmin).toBe(admin)
+        expect(auth.user.needsOnboarding).toBe(!admin)
+    })
+})

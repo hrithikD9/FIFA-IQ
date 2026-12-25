@@ -85,6 +85,14 @@ def test_the_role_comes_from_app_metadata(app_metadata, role):
     app.dependency_overrides.clear()
 
 
+def test_broken_app_metadata_never_makes_an_admin():
+    for broken in ("admin", ["is_admin"], 1):
+        user = {"id": "x", "app_metadata": broken}
+        assert profiles.is_admin(user) is False
+        assert as_user(user).get("/api/v1/admin/overview").status_code == 403
+    app.dependency_overrides.clear()
+
+
 def test_the_role_needs_sign_in():
     assert TestClient(app).get("/api/v1/profile/role").status_code == 401
 

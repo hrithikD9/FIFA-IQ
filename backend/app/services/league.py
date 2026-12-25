@@ -25,7 +25,7 @@ from app.database import supabase
 from app.ml.club_elo import ClubElo, ClubMatch, likely_score
 from app.services import jobs
 from app.services.grading import OUTCOMES, grade, predicted_outcome, split_percents
-from app.services.paging import all_rows
+from app.services.paging import all_rows, chunks
 from app.services.predictor import UnsupportedTeamError, get_predictor
 from app.services.providers import ProviderError, ProviderNotFound, ProviderRateLimited
 
@@ -214,21 +214,16 @@ def _fixture_columns(match: dict[str, Any]) -> dict[str, Any]:
 
 
 # -- database (synchronous: call through run_in_threadpool) ---------------------------------
-def _chunks(items: list[Any], size: int = 100) -> Iterable[list[Any]]:
-    for i in range(0, len(items), size):
-        yield items[i : i + size]
-
-
 def model_picks_for(match_ids: list[int]) -> dict[int, dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    for chunk in _chunks(match_ids):
+    for chunk in chunks(match_ids):
         rows += supabase.table("league_model_picks").select("*").in_("external_match_id", chunk).execute().data or []
     return {r["external_match_id"]: r for r in rows}
 
 
 def user_picks_for(user_id: str, match_ids: list[int]) -> dict[int, dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    for chunk in _chunks(match_ids):
+    for chunk in chunks(match_ids):
         rows += (
             supabase.table("league_picks").select("*").eq("user_id", user_id).in_("external_match_id", chunk).execute().data
             or []
@@ -270,7 +265,7 @@ def grade_matches(finished: dict[int, dict[str, Any]], now: datetime) -> list[di
     graded_users: list[dict[str, Any]] = []
     ids = [i for i, m in finished.items() if (m.get("competition") or {}).get("code") in LEAGUE_COMPETITIONS]
     for table, key in (("league_picks", "id"), ("league_model_picks", "external_match_id")):
-        for chunk in _chunks(ids):
+        for chunk in chunks(ids):
             rows = all_rows(lambda: supabase.table(table).select("*").in_("external_match_id", chunk).is_("graded_at", "null").order(key))
             for r in rows:
                 m = finished[r["external_match_id"]]

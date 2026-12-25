@@ -30,9 +30,6 @@ export const addDays = (date, days) => {
     return next
 }
 
-export const formatDayShort = (date) =>
-    date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
-
 export const formatKickoff = (utc) =>
     new Date(utc).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
 

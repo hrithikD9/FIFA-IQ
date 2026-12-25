@@ -3,8 +3,6 @@
 
 export const ELO_SHIFT = { min: -100, max: 100, step: 25 }
 
-export const FORM_MODES = ['current', 'date', 'home_year', 'away_year']
-
 export const initialScenario = (base) => ({
     venue: base.neutral ? 'neutral' : 'home',
     matchType: base.matchType,

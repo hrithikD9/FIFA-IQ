@@ -14,6 +14,7 @@ import { useToast } from '../components/useToast'
 import { useAuth } from '../context/useAuth'
 import { useFollows } from '../context/useFollows'
 import { useApi } from '../hooks/useApi'
+import { useRole } from '../hooks/useRole'
 import { LEAVE_MESSAGE, useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { fetchProfile } from '../services/profileApi'
 import { fetchTeams } from '../services/teamApi'
@@ -238,6 +239,7 @@ const PersonalSettings = () => {
     const tab = TABS.some((t) => t.value === asked) ? asked : 'profile'
     const shared = { user, supabase, refreshUser, toast }
     const profile = useApi('profile', (signal) => fetchProfile(signal))
+    const moderator = useRole().data?.role === 'moderator'
     const [dirty, setDirty] = useState({})
     const markDirty = useCallback((section, value) => setDirty((d) => (d[section] === value ? d : { ...d, [section]: value })), [])
     const onProfileDirty = useCallback((value) => markDirty('profile', value), [markDirty])
@@ -277,7 +279,7 @@ const PersonalSettings = () => {
                 <div className="relative flex min-w-0 flex-1 flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-4xl">{displayName}</h1>
-                        <Pill tone={user?.isAdmin ? 'accent' : 'neutral'}>{user?.isAdmin ? 'Admin' : 'Member'}</Pill>
+                        <Pill tone={user?.isAdmin ? 'accent' : 'neutral'}>{user?.isAdmin ? 'Admin' : moderator ? 'Moderator' : 'Member'}</Pill>
                         {user?.provider === 'google' && <Pill>Google account</Pill>}
                     </div>
                     <p className="text-[15px] text-fi-muted">

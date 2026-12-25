@@ -47,7 +47,7 @@ from app.services.football import CATALOG_LEAGUES, FootballService
 from app.services import league
 from app.services.grading import OUTCOMES, grade, split_percents
 from app.services.on_this_day import _matches_by_day
-from app.services.paging import all_rows
+from app.services.paging import all_rows, chunks
 from app.services.predictor import refresh_model_data
 from app.services.providers import NotInDemoSnapshot, ProviderError, ProviderRateLimited
 
@@ -343,11 +343,6 @@ def national_team_names(follows: list[dict[str, Any]], directory: dict[str, dict
 # -- I/O -----------------------------------------------------------------------
 
 
-def _chunks(items: list[Any], size: int) -> Iterable[list[Any]]:
-    for i in range(0, len(items), size):
-        yield items[i : i + size]
-
-
 class Notifier:
     def __init__(self, svc: FootballService, spacing_seconds: float = 6.0) -> None:
         self.svc = svc
@@ -360,7 +355,7 @@ class Notifier:
     @staticmethod
     def _load_prefs(user_ids: list[str]) -> dict[str, dict[str, bool]]:
         prefs: dict[str, dict[str, bool]] = {}
-        for chunk in _chunks(user_ids, 200):
+        for chunk in chunks(user_ids, 200):
             resp = supabase.table("notification_prefs").select("user_id, prefs").in_("user_id", chunk).execute()
             # Anything but an object counts as "all on": one bad row must not stop everyone's notifications.
             prefs.update({r["user_id"]: r["prefs"] if isinstance(r.get("prefs"), dict) else {} for r in resp.data or []})
@@ -377,12 +372,12 @@ class Notifier:
 
     @staticmethod
     def _insert(rows: list[dict[str, Any]]) -> None:
-        for chunk in _chunks(rows, 500):
+        for chunk in chunks(rows, 500):
             supabase.table("notifications").upsert(chunk, on_conflict="user_id,dedupe_key", ignore_duplicates=True).execute()
 
     def _predictions_for(self, match_ids: list[int]) -> list[dict[str, Any]]:
         rows = []
-        for chunk in _chunks(match_ids, 100):
+        for chunk in chunks(match_ids, 100):
             rows += all_rows(
                 lambda: supabase.table("predictions")
                 .select("id, user_id, win_prob_home, draw_prob, win_prob_away, external_match_id")

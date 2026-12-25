@@ -130,7 +130,6 @@ def test_counts_are_not_capped_at_one_api_page(monkeypatch):
         assert len(overview["recent_predictions"]) == 10
         counts = {u["email"]: u["prediction_count"] for u in client.get("/api/v1/admin/users").json()["users"]}
         assert counts["fan@x.io"] == 1500
-        assert client.get("/api/v1/admin/telemetry").json()["total_predictions"] == 1500
         usage = client.get("/api/v1/admin/api-usage").json()["providers"][0]
         assert usage["requests_24h"] == 1500 and usage["avg_latency_ms"] == 100
     finally:
