@@ -13,8 +13,6 @@ drop policy if exists "predictions_insert_own" on public.predictions;
 drop policy if exists "predictions_update_own" on public.predictions;
 drop policy if exists "follows_insert_own" on public.follows;
 
--- Notifications: users may still update their own rows (policy
--- notifications_update_own), but only the read_at column. Revoking the table
--- privilege also removes column privileges, so revoke first, then grant the column.
-revoke update on public.notifications from anon, authenticated;
-grant update (read_at) on public.notifications to authenticated;
+-- Notifications: browsers only read them (see also supabase_notifications_dismissed.sql).
+-- Revoking the table privilege also removes an earlier one on the read_at column.
+revoke insert, update, delete, truncate on public.notifications from anon, authenticated;

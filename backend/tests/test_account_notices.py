@@ -95,6 +95,14 @@ def test_a_mute_after_an_ended_one_is_a_new_one(people, db):
     assert titles(people) == ["Your commenting is paused"] * 2
 
 
+def test_a_deleted_notice_doesnt_stop_the_next(people, db):
+    mute_id = mute(people, post(people[FAN_ID]).json()["id"]).json()["id"]
+    as_user(people[FAN_ID]).delete(f"/api/v1/notifications/{inbox(people)[0]['id']}")
+    assert titles(people) == []
+    as_user(people[MOD_ID]).delete(f"{MUTES}/{mute_id}")
+    assert titles(people) == ["You can comment again"]
+
+
 def test_an_unmute(people, db):
     mute_id = mute(people, post(people[FAN_ID]).json()["id"]).json()["id"]
     assert as_user(people[MOD_ID]).delete(f"{MUTES}/{mute_id}").status_code == 204

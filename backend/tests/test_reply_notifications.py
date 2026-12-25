@@ -122,9 +122,11 @@ def test_deleted_and_hidden_replies_are_not_counted(db, parent):
 
 def test_a_deleted_notification_doesnt_stop_the_next(db, parent):
     answer(BEN, parent)
-    as_user(ANA).delete(f"/api/v1/notifications/{inbox()['notifications'][0]['id']}")
-    answer(CAM, parent)
-    assert titles() == [f"Cam replied to your comment{ON}"]
+    for user, name in ((CAM, "Cam"), (DEV, "Dev")):
+        as_user(ANA).delete(f"/api/v1/notifications/{inbox()['notifications'][0]['id']}")
+        assert inbox() == {"notifications": [], "unread": 0}
+        answer(user, parent)
+        assert titles() == [f"{name} replied to your comment{ON}"] and inbox()["unread"] == 1  # without those before
 
 
 def test_each_comment_has_its_own_apart_from_likes(db, parent):

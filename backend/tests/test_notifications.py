@@ -337,6 +337,17 @@ def test_daily_step_clears_old_api_logs_and_long_expired_cache(db):
     assert [r["cache_key"] for r in db.tables["api_cache"]] == ["b"]
 
 
+def test_daily_step_clears_notifications_after_60_days_also_deleted_ones(db):
+    old, recent = "2026-10-03T00:00:00+00:00", "2026-10-05T00:00:00+00:00"  # 60 days before NOW is 2026-10-04
+    marked = {"read_at": recent, "dismissed_at": recent}  # the day it was sent counts, not the day it was deleted
+    db.tables["notifications"] = [
+        {"id": 1, "created_at": old}, {"id": 2, "created_at": old, **marked},
+        {"id": 3, "created_at": recent}, {"id": 4, "created_at": recent, **marked},
+    ]  # fmt: skip
+    asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
+    assert [r["id"] for r in db.tables["notifications"]] == [3, 4]
+
+
 def test_daily_step_completes_without_the_api_tables(db, monkeypatch):
     plain_table = db.table
 
@@ -386,6 +397,37 @@ def test_list_and_mark_read(db):
     assert client.delete("/api/v1/notifications/1").status_code == 204
     assert client_for("other").delete("/api/v1/notifications/2").status_code == 204  # not theirs: no effect
     assert len(client_for("fan").get("/api/v1/notifications/").json()["notifications"]) == 2
+
+
+def test_a_deleted_one_is_never_shown_or_counted_again(db):
+    seed(db)
+    client = client_for()
+    assert client.delete("/api/v1/notifications/3").status_code == 204
+    for path, titles in (("", ["n2", "n1"]), ("?limit=2", ["n2", "n1"]), ("?unread_only=true", ["n2", "n1"])):
+        body = client.get(f"/api/v1/notifications/{path}").json()
+        assert [n["title"] for n in body["notifications"]] == titles and body["unread"] == 2
+    assert client.post("/api/v1/notifications/read", json={"ids": [3]}).json() == {"unread": 2}
+    db.tables["notifications"][2]["read_at"] = None  # not counted, whatever read_at says
+    assert client.get("/api/v1/notifications/").json()["unread"] == 2
+    # Only marked, and only this one.
+    assert [bool(n.get("dismissed_at")) for n in db.tables["notifications"]] == [False, False, True, False]
+    assert client.delete("/api/v1/notifications/3").status_code == 204  # again, e.g. from another tab
+    assert "dismissed_at" not in client.get("/api/v1/notifications/").text and db.loop_calls == 0
+
+
+def test_the_notifier_doesnt_send_a_deleted_one_again(db):
+    db.tables["follows"] = [{"id": 1, "user_id": "fan", "entity_type": "club", "entity_id": 81, "name": "FC Barcelona", "crest": None}]
+    svc = FakeService([match(4, "live")])
+    asyncio.run(Notifier(svc, spacing_seconds=0).run_once(NOW))
+    client = client_for()
+    [kickoff] = client.get("/api/v1/notifications/").json()["notifications"]
+    client.delete(f"/api/v1/notifications/{kickoff['id']}")
+    asyncio.run(Notifier(svc, spacing_seconds=0).run_once(NOW + timedelta(minutes=5)))
+    assert client.get("/api/v1/notifications/").json() == {"notifications": [], "unread": 0}
+    # The next thing that happens in the match is sent.
+    svc = FakeService([match(4, "finished", score={"home": 2, "away": 1, "winner": "home"})])
+    asyncio.run(Notifier(svc, spacing_seconds=0).run_once(NOW + timedelta(hours=2)))
+    assert [n["title"] for n in client.get("/api/v1/notifications/").json()["notifications"]] == ["FT: Barça 2–1 Real Madrid"]
 
 
 def test_preferences_default_on_and_merge(db):

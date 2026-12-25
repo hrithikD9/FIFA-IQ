@@ -77,9 +77,20 @@ def test_after_reading_the_next_like_starts_a_new_one(db):
 def test_a_deleted_notification_doesnt_stop_the_next(db):
     comment_id = post(ANA).json()["id"]
     like(BEN, comment_id)
+    for liker, name in ((CAM, "Cam"), (DEV, "Dev")):
+        as_user(ANA).delete(f"/api/v1/notifications/{inbox()['notifications'][0]['id']}")
+        assert inbox() == {"notifications": [], "unread": 0}
+        like(liker, comment_id)
+        assert titles() == [f"{name} liked your comment{ON}"] and inbox()["unread"] == 1  # without those before
+
+
+def test_unlike_and_like_again_doesnt_bring_a_deleted_one_back(db):
+    comment_id = post(ANA).json()["id"]
+    like(BEN, comment_id)
     as_user(ANA).delete(f"/api/v1/notifications/{inbox()['notifications'][0]['id']}")
-    like(CAM, comment_id)
-    assert titles() == [f"Cam liked your comment{ON}"]
+    for method in ("DELETE", "PUT"):
+        like(BEN, comment_id, method)
+    assert titles() == []
 
 
 def test_each_comment_has_its_own(db):
