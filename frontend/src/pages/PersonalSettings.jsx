@@ -16,6 +16,7 @@ import { useFollows } from '../context/useFollows'
 import { useApi } from '../hooks/useApi'
 import { useRole } from '../hooks/useRole'
 import { LEAVE_MESSAGE, useUnsavedChanges } from '../hooks/useUnsavedChanges'
+import { updateMyClub } from '../services/commentsApi'
 import { fetchProfile } from '../services/profileApi'
 import { fetchTeams } from '../services/teamApi'
 import { teamRef } from '../utils/onboarding'
@@ -81,6 +82,8 @@ const Favourites = ({ user, supabase, refreshUser, toast }) => {
             const favorites = { ...(user?.favorites ?? {}), [isClub ? 'club' : 'national_team']: ref }
             const { error: updateError } = await supabase.auth.updateUser({ data: { favorites } })
             if (updateError) throw updateError
+            // The club is saved, whatever happens here; the next change of club, name or photo does it too.
+            if (isClub) updateMyClub().catch(() => {})
             await refreshUser()
             try {
                 await ensure({
@@ -142,7 +145,8 @@ const Favourites = ({ user, supabase, refreshUser, toast }) => {
             )}
             {!editing && (
                 <p className="text-xs text-fi-muted">
-                    A new favourite is followed automatically. Your old one stays in{' '}
+                    Your club’s logo shows next to your name on your match comments. A new favourite is followed automatically. Your old
+                    one stays in{' '}
                     <Link to="/profile?tab=football" className="font-semibold text-fi-link hover:text-fi-accent-light">
                         Following
                     </Link>{' '}

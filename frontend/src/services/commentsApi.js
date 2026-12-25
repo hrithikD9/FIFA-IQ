@@ -24,6 +24,9 @@ export const unlikeComment = (id) => authenticatedFetch(`/comments/${id}/like`, 
 
 export const reportComment = (id) => authenticatedFetch(`/comments/${id}/report`, { method: 'POST' })
 
+/** Show the favourite club the user has now on their earlier comments too. */
+export const updateMyClub = () => authenticatedFetch('/comments/my-club', { method: 'PUT' })
+
 /** Admins only: { comments }, the hidden ones first, then the latest reported. */
 export const fetchReportedComments = (signal) => authenticatedFetch('/admin/comments/reported', { signal })
 

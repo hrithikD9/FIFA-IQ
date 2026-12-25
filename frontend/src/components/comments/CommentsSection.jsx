@@ -5,6 +5,7 @@ import { AuthContextObject } from '../../context/useAuth'
 import { useMatchComments } from '../../hooks/useMatchComments'
 import { commentError, commenterName, rememberStripHeight, stripHeight } from '../../utils/comments'
 import { Button, Card, ErrorState, Eyebrow, PlayerAvatar, Segmented, Skeleton } from '../football/ui'
+import ClubLogo from './ClubLogo'
 import CommentForm from './CommentForm'
 import CommentItem from './CommentItem'
 import ReplyThread from './ReplyThread'
@@ -219,8 +220,12 @@ const Section = ({ match, user, supabase }) => {
                     placeholder="What did you think of the game?"
                     note={
                         <>
-                            Posting as <strong className="font-semibold text-fi-strong">{name}</strong> · Be respectful. Comments are checked for abuse
-                            and spam, and can be reported.
+                            Posting as{' '}
+                            <strong className="font-semibold text-fi-strong has-[img]:inline-block has-[img]:max-w-full has-[img]:pr-6">
+                                {name}
+                                <ClubLogo id={user.favoriteClub?.id} />
+                            </strong>{' '}
+                            · Be respectful. Comments are checked for abuse and spam, and can be reported.
                         </>
                     }
                     submitLabel="Post comment"

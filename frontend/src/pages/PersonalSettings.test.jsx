@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +8,7 @@ import { ToastProvider } from '../components/ToastContext'
 import { AuthContextObject } from '../context/useAuth'
 import { FollowsContextObject } from '../context/useFollows'
 import PersonalSettings from './PersonalSettings'
+import { updateMyClub } from '../services/commentsApi'
 import { deleteAccount, fetchProfile, fetchRole, removeAvatar, updateProfile, uploadAvatar } from '../services/profileApi'
 
 vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // tested on its own
@@ -19,6 +20,8 @@ vi.mock('../services/profileApi', () => ({
     deleteAccount: vi.fn(),
     uploadAvatar: vi.fn(),
 }))
+
+vi.mock('../services/commentsApi', () => ({ updateMyClub: vi.fn() }))
 
 vi.mock('../services/teamApi', () => ({
     fetchTeams: vi.fn(async () => [
@@ -90,6 +93,7 @@ beforeEach(() => {
     removeAvatar.mockResolvedValue({ ...PROFILE })
     deleteAccount.mockResolvedValue({ deleted: true })
     uploadAvatar.mockResolvedValue(OWN_PHOTO)
+    updateMyClub.mockResolvedValue(null)
 })
 
 describe('Profile page', () => {
@@ -276,6 +280,51 @@ describe('Profile page', () => {
             meta: { league: 'Premier League' },
         })
         expect(await screen.findByText('Arsenal FC is now your club.')).toBeTruthy()
+    })
+
+    const change = async (at, team, save) => {
+        renderAt('/profile?tab=favourites')
+        await userEvent.click(screen.getAllByRole('button', { name: /change/i })[at])
+        await userEvent.click(await screen.findByRole('radio', { name: team }))
+        await userEvent.click(screen.getByRole('button', { name: save }))
+    }
+
+    it('says that the club shows on comments, and puts a new one on the earlier ones once it is saved', async () => {
+        let saved
+        renderAt('/profile?tab=favourites')
+        auth.supabase.auth.updateUser.mockReturnValue(new Promise((resolve) => (saved = resolve)))
+        expect(screen.getByText(/Your club’s logo shows next to your name on your match comments\./)).toBeTruthy()
+        await userEvent.click(screen.getAllByRole('button', { name: /change/i })[0])
+        await userEvent.click(await screen.findByRole('radio', { name: /arsenal/i }))
+        await userEvent.click(screen.getByRole('button', { name: /save club/i }))
+        expect(updateMyClub).not.toHaveBeenCalled()
+        saved({ error: null })
+        expect(await screen.findByText('Arsenal FC is now your club.')).toBeTruthy()
+        expect(updateMyClub).toHaveBeenCalledTimes(1)
+    })
+
+    it('saves the club also when the earlier comments can’t be updated, or take long', async () => {
+        updateMyClub.mockRejectedValueOnce(new Error('down')).mockReturnValueOnce(new Promise(() => {}))
+        await change(0, /arsenal/i, /save club/i)
+        expect(await screen.findByText('Arsenal FC is now your club.')).toBeTruthy()
+        expect(screen.queryByRole('alert')).toBeNull()
+        cleanup()
+        await change(0, /arsenal/i, /save club/i)
+        expect(await screen.findByText('Arsenal FC is now your club.')).toBeTruthy()
+        expect(updateMyClub).toHaveBeenCalledTimes(2)
+    })
+
+    it('leaves comments alone when the club wasn’t saved, and for a new national team', async () => {
+        await change(1, /argentina/i, /save national team/i)
+        expect(await screen.findByText('Argentina is now your national team.')).toBeTruthy()
+        cleanup()
+        renderAt('/profile?tab=favourites')
+        auth.supabase.auth.updateUser.mockResolvedValue({ error: new Error('No connection') })
+        await userEvent.click(screen.getAllByRole('button', { name: /change/i })[0])
+        await userEvent.click(await screen.findByRole('radio', { name: /arsenal/i }))
+        await userEvent.click(screen.getByRole('button', { name: /save club/i }))
+        expect(await screen.findByText('No connection')).toBeTruthy()
+        expect(updateMyClub).not.toHaveBeenCalled()
     })
 
     it('can cancel changing the national team', async () => {

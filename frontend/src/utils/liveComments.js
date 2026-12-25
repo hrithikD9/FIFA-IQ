@@ -6,7 +6,7 @@ import { byLikes, topComments } from './comments'
 // they have loaded. The rest is about top-level comments only.
 
 const FIELDS = [
-    'id', 'parent_id', 'body', 'author_name', 'author_avatar', 'fan_team_id', 'like_count', 'reply_count', 'created_at', 'edited_at',
+    'id', 'parent_id', 'body', 'author_name', 'author_avatar', 'author_club_id', 'fan_team_id', 'like_count', 'reply_count', 'created_at', 'edited_at',
 ]
 
 /** The fields we show. Realtime leaves out long texts that didn't change. */

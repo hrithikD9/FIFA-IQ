@@ -4,6 +4,7 @@ import { fanTag, textLang } from '../../utils/comments'
 import { timeAgo } from '../../utils/football'
 import { localDateTime } from '../../utils/time'
 import { Pill, PlayerAvatar } from '../football/ui'
+import ClubLogo from './ClubLogo'
 import CommentActions from './CommentActions'
 import CommentForm from './CommentForm'
 import HiddenPill from './HiddenPill'
@@ -31,7 +32,10 @@ const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, m
             <PlayerAvatar name={comment.author_name} photoUrl={comment.author_avatar} size="sm" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 text-sm font-semibold break-words text-fi-strong">{comment.author_name}</span>
+                    <span className="min-w-0 text-sm font-semibold break-words text-fi-strong has-[img]:pr-6">
+                        {comment.author_name}
+                        <ClubLogo id={comment.author_club_id} />
+                    </span>
                     <Pill tone={tag.tone}>{tag.label}</Pill>
                     {comment.hidden_reports != null && <HiddenPill reports={comment.hidden_reports} />}
                     <span className="text-xs text-fi-muted">
