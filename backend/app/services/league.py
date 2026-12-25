@@ -27,7 +27,7 @@ from app.services import jobs
 from app.services.grading import OUTCOMES, grade, predicted_outcome, split_percents
 from app.services.paging import all_rows
 from app.services.predictor import UnsupportedTeamError, get_predictor
-from app.services.providers import ProviderError, ProviderRateLimited
+from app.services.providers import ProviderError, ProviderNotFound, ProviderRateLimited
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,8 @@ MODEL_NAME = "FIFA-IQ model"
 NAMES_TTL_SECONDS = 600
 MIN_GRADED_TO_RANK = 10
 LATE_GRADE_AFTER = timedelta(hours=2)  # a match this long after kick-off has usually finished
-LATE_GRADE_LIMIT = 10  # matches checked per standings request
+LATE_GRADE_LIMIT = 10  # matches checked at a time
+NO_RESULT_RETRY = timedelta(hours=6)  # when to look again at a match that was postponed, cancelled or moved
 REFRESH_SPACING_SECONDS = 6.5  # on-demand refresh: stay under football-data's 10 requests a minute
 
 
@@ -283,6 +284,11 @@ def grade_matches(finished: dict[int, dict[str, Any]], now: datetime) -> list[di
     return graded_users
 
 
+def graded_since(when: datetime) -> list[dict[str, Any]]:
+    """The user picks graded from this time on."""
+    return all_rows(lambda: supabase.table("league_picks").select("*").gte("graded_at", when.isoformat()).order("id"))
+
+
 _names: dict[str, Any] = {"at": 0.0, "by_id": {}}
 
 
@@ -357,17 +363,23 @@ def head_to_head(user_id: str, now: datetime) -> dict[str, int]:
     return {"matches": int(row.get("matches") or 0), "you": int(row.get("user_points") or 0), "model": int(row.get("model_points") or 0)}
 
 
+_no_result: dict[int, datetime] = {}  # match id -> when to look at it again
+
+
 def ungraded_match_ids(now: datetime) -> list[int]:
-    """Recent matches that should be over but still have ungraded picks."""
+    """The latest matches that should be over but still have ungraded picks, without those known to have no result."""
     cutoff = (now - LATE_GRADE_AFTER).isoformat()
-    ids: set[int] = set()
-    for table in ("league_picks", "league_model_picks"):
-        rows = (
-            supabase.table(table).select("external_match_id").is_("graded_at", "null").lt("kickoff", cutoff)
-            .order("kickoff", desc=True).limit(LATE_GRADE_LIMIT).execute().data or []
-        )  # fmt: skip
-        ids |= {r["external_match_id"] for r in rows}
-    return sorted(ids)[:LATE_GRADE_LIMIT]
+    kickoffs: dict[int, str] = {}
+    for table, key in (("league_picks", "id"), ("league_model_picks", "external_match_id")):
+        rows = all_rows(lambda: supabase.table(table).select("external_match_id, kickoff").is_("graded_at", "null").lt("kickoff", cutoff).order(key))
+        kickoffs |= {r["external_match_id"]: r["kickoff"] for r in rows}
+    waiting = [i for i in kickoffs if i not in _no_result or _no_result[i] <= now]
+    return sorted(waiting, key=lambda i: (kickoffs[i], i), reverse=True)[:LATE_GRADE_LIMIT]
+
+
+def _may_finish_soon(match: dict[str, Any], now: datetime) -> bool:
+    """False if it was postponed, cancelled, moved to another day, or ended without a score."""
+    return match.get("status") in ("live", "halftime") or (match.get("status") == "scheduled" and kickoff(match) <= now)
 
 
 async def grade_late(svc: Any, now: datetime) -> list[dict[str, Any]]:
@@ -379,10 +391,15 @@ async def grade_late(svc: Any, now: datetime) -> list[dict[str, Any]]:
     for mid in await run_in_threadpool(ungraded_match_ids, now):
         try:
             match = await svc.match(mid)
+        except ProviderNotFound:
+            _no_result[mid] = now + NO_RESULT_RETRY
+            continue
         except ProviderError:
             continue
-        if match.get("status") == "finished":
+        if points("home", None, None, match) is not None:
             finished[mid] = match
+        elif not _may_finish_soon(match, now):
+            _no_result[mid] = now + NO_RESULT_RETRY
     return await run_in_threadpool(grade_matches, finished, now) if finished else []
 
 

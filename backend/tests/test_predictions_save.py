@@ -144,6 +144,64 @@ def test_saving_is_rate_limited_per_user(db, monkeypatch):
     save({})  # someone else isn't affected
 
 
+# -- the kick-off time is the fixture's, never the browser's -------------------------------
+FINAL = {"home_team": "Spain", "away_team": "Argentina", "neutral": True, "match_type": "world_cup", "external_match_id": 505}
+
+
+@pytest.fixture(scope="module")
+def predictor():
+    from app.ml.dl_predictor import DeepLearningPredictor
+
+    return DeepLearningPredictor()
+
+
+@pytest.fixture
+def model(fixtures, predictor, monkeypatch):
+    """The real model, and the 2026 final: played on 19 July, and its result is in the model's data."""
+    monkeypatch.setattr(predictions_router, "get_predictor", lambda: predictor)
+    fixtures.by_id[505] = {**fixture("Spain", "Argentina"), "status": "finished", "utc_date": "2026-07-19T19:00:00Z",
+                           "score": {"home": 1, "away": 0, "winner": "home"}}  # fmt: skip
+
+    def expected(as_of):
+        p = predictor.predict("Spain", "Argentina", neutral=True, match_type="world_cup", as_of=as_of)
+        return [p["home_win"], p["draw"], p["away_win"]]
+
+    return expected
+
+
+def saved(db):
+    (row,) = db.tables["predictions"]
+    return [row["win_prob_home"], row["draw_prob"], row["win_prob_away"]]
+
+
+@pytest.mark.parametrize("sent", [{}, {"kickoff_utc": None}, {"kickoff_utc": "2030-01-01T00:00:00Z"}, {"kickoff_utc": "2026-08-30T00:00:00Z"},
+                                  {"kickoff_utc": "2010-01-01T00:00:00Z"}])  # fmt: skip
+@pytest.mark.parametrize("status", ["finished", "live", "scheduled"])  # scheduled: the free data is late
+def test_after_kick_off_the_model_only_gets_data_from_before_the_match(db, fixtures, model, sent, status):
+    assert model("2026-07-19") != model(None)  # the result would change the prediction
+    fixtures.by_id[505]["status"] = status
+    save({**FINAL, **sent})
+    assert saved(db) == model("2026-07-19")
+
+
+def test_saving_again_after_kick_off_still_uses_data_from_before_it(db, model):
+    save(FINAL)
+    save({**FINAL, "kickoff_utc": "2030-01-01T00:00:00Z"})
+    assert saved(db) == model("2026-07-19")
+
+
+def test_before_kick_off_the_latest_data_is_used_whatever_the_browser_says(db, fixtures, model):
+    fixtures.by_id[505] = fixture("Spain", "Argentina")  # to be played
+    save({**FINAL, "kickoff_utc": "2010-01-01T00:00:00Z"})
+    assert saved(db) == model(None)
+
+
+@pytest.mark.parametrize("sent, as_of", [(None, None), ("2026-07-19T19:00:00Z", "2026-07-19")])
+def test_a_manual_prediction_keeps_its_own_time(db, model, sent, as_of):
+    save({**FINAL, "external_match_id": None, "kickoff_utc": sent})
+    assert saved(db) == model(as_of)
+
+
 # -- one row per fixture ---------------------------------------------------------------
 
 

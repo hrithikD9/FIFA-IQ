@@ -17,7 +17,7 @@ from app.services import league
 from app.services import notifier as notifier_module
 from app.services import profiles as profiles_module
 from app.services.notifier import Notifier
-from app.services.providers import ProviderNotFound
+from app.services.providers import ProviderError, ProviderNotFound
 from tests.fake_supabase import FakeSupabase
 
 NOW = datetime.now(timezone.utc)
@@ -78,6 +78,9 @@ def db(monkeypatch):
     monkeypatch.setitem(league._club, "built_at", NOW)
     monkeypatch.setitem(league._names, "at", float("-inf"))
     monkeypatch.setattr(league_router, "_recent_picks", defaultdict(deque))
+    monkeypatch.setitem(league_router._late, "at", float("-inf"))
+    monkeypatch.setattr(league_router, "_late_grading", asyncio.Lock())
+    monkeypatch.setattr(league, "_no_result", {})
     svc = FakeService([OPEN, KICKED_OFF, LIVE, OTHER_LEAGUE])
     monkeypatch.setattr(league_router, "get_football_service", lambda: svc)
     yield fake
@@ -275,6 +278,126 @@ def test_notifier_grades_picks_and_tells_the_user(db, monkeypatch):
     assert sum(1 for n in db.tables["notifications"] if n["dedupe_key"].startswith("league:")) == 2
 
 
+# -- "Your pick was graded" isn't lost --------------------------------------------------------------
+@pytest.fixture
+def notifier(db, monkeypatch):
+    monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    monkeypatch.setitem(league._club, "built_at", NOW + timedelta(days=365))
+    db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", 2, 1), pick_row(2, "u2-abcdef", 9, "away")]
+    return Notifier(NotifierService([FINISHED]), spacing_seconds=0)
+
+
+def told(db):
+    return sorted(n["user_id"] for n in db.tables.get("notifications", []) if n["dedupe_key"].startswith("league:"))
+
+
+def breaks(monkeypatch):
+    """Saving notifications fails. Returns what makes it work again."""
+    save = Notifier._insert
+
+    def dropped(rows):
+        raise RuntimeError("Server disconnected")
+
+    monkeypatch.setattr(Notifier, "_insert", staticmethod(dropped))
+    return lambda: monkeypatch.setattr(Notifier, "_insert", staticmethod(save))
+
+
+def run_at(notifier, **later):
+    return asyncio.run(notifier.run_once(NOW + timedelta(**later)))
+
+
+def test_a_later_run_tells_people_if_saving_the_notification_failed(db, notifier, monkeypatch):
+    repair = breaks(monkeypatch)
+    for minutes in (0, 60):
+        with pytest.raises(RuntimeError):
+            run_at(notifier, minutes=minutes)
+    assert all(r["graded_at"] for r in db.tables["league_picks"]) and told(db) == []
+    repair()
+    notifier.svc.by_id.clear()  # hours later: the match isn't in the list any more
+    for hours in (20, 20.1, 21, 40):
+        run_at(notifier, hours=hours)
+        assert told(db) == ["u1", "u2-abcdef"]
+
+
+def test_the_notifier_tells_people_if_the_league_page_could_not(db, notifier, monkeypatch):
+    run_at(notifier, hours=-1)  # a normal run before it, so there is a time to count from
+    db.tables["league_picks"] = [pick_row(3, "u1", 9, "home", 2, 1, when=NOW - timedelta(hours=3))]
+    monkeypatch.setattr(league_router, "get_football_service", lambda: notifier.svc)
+    repair = breaks(monkeypatch)
+    db.tables["notifications"] = []
+    assert client().get("/api/v1/league/leaderboard").status_code == 200
+    assert db.tables["league_picks"][0]["points"] == 3 and told(db) == []
+    repair()
+    for minutes in (5, 10, 60):
+        run_at(notifier, minutes=minutes)
+        assert told(db) == ["u1"]
+
+
+def test_people_told_by_the_league_page_are_not_told_again(db, notifier, monkeypatch):
+    db.tables["league_picks"] = [pick_row(3, "u1", 9, "home", 2, 1, when=NOW - timedelta(hours=3))]
+    monkeypatch.setattr(league_router, "get_football_service", lambda: notifier.svc)
+    client().get("/api/v1/league/leaderboard")
+    assert told(db) == ["u1"]
+    db.tables["notifications"][0]["dismissed_at"] = NOW.isoformat()  # and deleted by them
+    run_at(notifier, minutes=1)
+    assert told(db) == ["u1"] and db.tables["notifications"][0]["dismissed_at"]
+
+
+def test_people_are_told_if_grading_stopped_halfway(db, notifier, monkeypatch):
+    real, calls = FakeSupabase.table, []
+
+    def table(self, name):
+        query = real(self, name)
+        if name == "league_picks":
+            update = query.update
+
+            def once(values):
+                calls.append(values)
+                if len(calls) == 2:
+                    raise RuntimeError("Server disconnected")
+                return update(values)
+
+            query.update = once
+        return query
+
+    monkeypatch.setattr(FakeSupabase, "table", table)
+    run_at(notifier)
+    assert [bool(r["graded_at"]) for r in db.tables["league_picks"]] == [True, False]
+    run_at(notifier, minutes=5)
+    assert told(db) == ["u1", "u2-abcdef"]
+
+
+@pytest.mark.parametrize("graded, next_run", [
+    (timedelta(minutes=-2), timedelta(minutes=5)),  # the page began before the last run, and saved after it
+    (timedelta(days=1), timedelta(days=3)),  # the notifier was off for days
+])  # fmt: skip
+def test_picks_graded_around_or_long_before_a_run_are_told(db, notifier, graded, next_run):
+    run_at(notifier)
+    db.tables["notifications"], notifier.svc.by_id = [], {}
+    late = {"points": 0, "result_home": 1, "result_away": 1, "graded_at": (NOW + graded).isoformat()}
+    db.tables["league_picks"] = [{**pick_row(3, "u1", 9, "home"), **late}]
+    asyncio.run(notifier.run_once(NOW + next_run))
+    assert told(db) == ["u1"]
+
+
+def test_old_gradings_are_not_told_again_after_their_notifications_were_cleaned_up(db, notifier):
+    run_at(notifier)
+    assert told(db) == ["u1", "u2-abcdef"]
+    db.tables["notifications"] = []  # the clean-up after 60 days
+    notifier.svc.by_id.clear()
+    run_at(notifier, days=61)
+    assert told(db) == []
+
+
+def test_the_first_run_looks_back_one_day(db, notifier):
+    notifier.svc.by_id.clear()
+    for row, hours in zip(db.tables["league_picks"], (30, 20)):
+        row |= {"points": 0, "result_home": 1, "result_away": 1, "graded_at": (NOW - timedelta(hours=hours)).isoformat()}
+    run_at(notifier)
+    assert told(db) == ["u2-abcdef"]
+
+
 def test_notifier_records_the_models_pick_before_kickoff(db, monkeypatch):
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
     monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
@@ -334,6 +457,109 @@ def test_late_grading_skips_matches_that_have_not_finished(db, monkeypatch):
     db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", when=NOW - timedelta(hours=3))]
     client().get("/api/v1/league/me")
     assert db.tables["league_picks"][0]["points"] is None
+
+
+def ungraded(db, monkeypatch, *matches, picks=1):
+    """These matches, each with `picks` ungraded picks. Returns the service, which notes the matches it is asked for."""
+
+    class Service(FakeService):
+        asked: list[int] = []
+
+        async def match(self, match_id):
+            self.asked.append(match_id)
+            return await super().match(match_id)
+
+    svc = Service(matches)
+    svc.asked = []
+    monkeypatch.setattr(league_router, "get_football_service", lambda: svc)
+    db.tables["league_picks"] = [pick_row(100 * m["id"] + i, f"p{i}", m["id"], "home", when=league.kickoff(m)) for m in matches for i in range(picks)]
+    return svc
+
+
+def is_graded(db):
+    return sorted({r["external_match_id"] for r in db.tables["league_picks"] if r["graded_at"]})
+
+
+def days_ago(match_id, days, status="finished", **changes):
+    score = {"home": 2, "away": 1, "winner": "home"} if status == "finished" else {}
+    return {**fixture(match_id, NOW - timedelta(days=days), status=status, score=score), **changes}
+
+
+def test_a_postponed_match_with_many_picks_does_not_block_an_older_one(db, monkeypatch):
+    ungraded(db, monkeypatch, days_ago(9, 3), days_ago(20, 1, "postponed"), picks=10)
+    client().get("/api/v1/league/leaderboard")
+    assert is_graded(db) == [9]
+    assert all(r["points"] == 1 for r in db.tables["league_picks"] if r["external_match_id"] == 9)
+
+
+@pytest.mark.parametrize("status", ["postponed", "cancelled", "suspended"])
+def test_many_matches_without_a_result_do_not_block_an_older_one(db, monkeypatch, status):
+    stuck = [days_ago(20 + i, 1, status) for i in range(league.LATE_GRADE_LIMIT)]
+    svc = ungraded(db, monkeypatch, days_ago(9, 3), *stuck)
+    assert asyncio.run(league.grade_late(svc, NOW)) == [] and len(svc.asked) == league.LATE_GRADE_LIMIT
+    svc.asked.clear()
+    asyncio.run(league.grade_late(svc, NOW + timedelta(minutes=1)))
+    assert is_graded(db) == [9] and svc.asked == [9]  # the others aren't asked for again
+
+
+@pytest.mark.parametrize("change", [
+    {"status": "scheduled", "utc_date": (NOW + timedelta(days=5)).isoformat()},  # moved to a new date
+    {"status": "finished", "score": {"home": None, "away": None, "winner": None}},
+    None,  # not known to the provider any more
+])  # fmt: skip
+def test_a_match_that_was_moved_or_has_no_score_is_left_for_a_while_and_then_graded(db, monkeypatch, change):
+    svc = ungraded(db, monkeypatch, days_ago(20, 1))
+    played = svc.by_id.pop(20)
+    if change:
+        svc.by_id[20] = {**played, **change}
+    for minutes in (0, 5):
+        asyncio.run(league.grade_late(svc, NOW + timedelta(minutes=minutes)))
+    assert svc.asked == [20] and is_graded(db) == []
+    svc.by_id[20] = played
+    asyncio.run(league.grade_late(svc, NOW + league.NO_RESULT_RETRY))
+    assert is_graded(db) == [20]
+
+
+@pytest.mark.parametrize("status", ["live", "halftime", "scheduled"])  # scheduled: the free data is late
+def test_a_match_that_may_finish_soon_is_asked_for_again(db, monkeypatch, status):
+    svc = ungraded(db, monkeypatch, days_ago(20, 0.125, status))
+    for _ in range(2):
+        asyncio.run(league.grade_late(svc, NOW))
+    assert svc.asked == [20, 20]
+
+
+def test_an_outage_does_not_put_a_match_aside(db, monkeypatch):
+    svc = ungraded(db, monkeypatch, days_ago(9, 1))
+    match = svc.match
+
+    async def down(match_id):
+        raise ProviderError()
+
+    monkeypatch.setattr(svc, "match", down)
+    asyncio.run(league.grade_late(svc, NOW))
+    monkeypatch.setattr(svc, "match", match)
+    asyncio.run(league.grade_late(svc, NOW))
+    assert is_graded(db) == [9]
+
+
+def test_one_page_visit_grades_once_and_both_answers_have_the_result(db, monkeypatch):
+    svc = ungraded(db, monkeypatch, days_ago(9, 1), days_ago(20, 1, "live"))
+    user = {"id": "p0"}
+
+    async def visit():  # the page asks for both at the same moment
+        return await asyncio.gather(league_router.league_me(user), league_router.league_leaderboard(user))
+
+    async def visits():
+        _, board = await visit()  # it came second: the other one graded
+        assert sorted(svc.asked) == [9, 20]
+        assert board["unranked"][0]["points"] == 1
+        await visit()  # a moment later
+        assert sorted(svc.asked) == [9, 20]
+        league_router._late["at"] -= league_router.LATE_GRADE_EVERY_SECONDS
+        await visit()
+        assert sorted(svc.asked) == [9, 20, 20]
+
+    asyncio.run(visits())
 
 
 def test_admin_refresh_builds_club_elo_and_records_model_picks(db, job_status_db, monkeypatch):

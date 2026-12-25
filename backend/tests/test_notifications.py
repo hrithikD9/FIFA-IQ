@@ -325,7 +325,7 @@ def test_rejected_dataset_does_not_stop_the_daily_step(db, monkeypatch):
 
     monkeypatch.setattr(notifier_module, "refresh_model_data", reject)
     asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
-    assert db.tables["notifier_state"][0]["key"] == "daily"
+    assert "daily" in [r["key"] for r in db.tables["notifier_state"]]
 
 
 def test_daily_step_clears_old_api_logs_and_long_expired_cache(db):
@@ -358,7 +358,7 @@ def test_daily_step_completes_without_the_api_tables(db, monkeypatch):
 
     monkeypatch.setattr(db, "table", table)
     asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
-    assert db.tables["notifier_state"][0]["key"] == "daily"
+    assert "daily" in [r["key"] for r in db.tables["notifier_state"]]
 
 
 # -- API ----------------------------------------------------------------------------

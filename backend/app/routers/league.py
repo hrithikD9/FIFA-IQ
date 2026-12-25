@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
@@ -24,6 +26,9 @@ logger = logging.getLogger(__name__)
 
 PICKS_PER_MINUTE = 30
 _recent_picks: dict[str, deque[float]] = defaultdict(deque)
+LATE_GRADE_EVERY_SECONDS = 30
+_late_grading = asyncio.Lock()
+_late: dict[str, float] = {"at": float("-inf")}
 _UNAVAILABLE = "The prediction league isn't available right now. Please try again in a moment."
 
 
@@ -136,13 +141,18 @@ async def save_league_pick(request: PickRequest, current_user: dict[str, Any] = 
 
 async def _grade_late(now: datetime) -> None:
     """Grade finished matches the notifier hasn't reached yet, and tell those users.
-    Best effort: the notifier grades them too, so a failure here never fails the page."""
-    try:
-        graded = await league.grade_late(get_football_service(), now)
-        if graded:
-            await run_in_threadpool(deliver_to_users, league_events(graded))
-    except Exception as exc:
-        logger.warning("League late grading failed: %r", exc, exc_info=exc)
+    Best effort: the notifier grades them too, so a failure here never fails the page.
+    The page asks for two things at once: one of them grades, and the other waits for it."""
+    async with _late_grading:
+        if time.monotonic() - _late["at"] < LATE_GRADE_EVERY_SECONDS:
+            return
+        try:
+            graded = await league.grade_late(get_football_service(), now)
+            if graded:
+                await run_in_threadpool(deliver_to_users, league_events(graded))
+        except Exception as exc:
+            logger.warning("League late grading failed: %r", exc, exc_info=exc)
+        _late["at"] = time.monotonic()
 
 
 @router.get("/leaderboard", status_code=status.HTTP_200_OK)

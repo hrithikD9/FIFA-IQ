@@ -61,8 +61,7 @@ class PredictionSaveRequest(BaseModel):
     away_team: str = Field(..., min_length=1, max_length=80)
     neutral: bool = False
     match_type: MatchType = "friendly"
-    # Kick-off of the real fixture, if any. For a match already played, the model
-    # uses only data from before it, so the result cannot leak into the forecast.
+    # Only for a manual prediction; with external_match_id the server uses the fixture's own.
     kickoff_utc: datetime | None = None
     # football-data.org match id when the prediction is for a real fixture; enables grading.
     external_match_id: int | None = Field(default=None, ge=1)
