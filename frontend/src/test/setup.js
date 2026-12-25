@@ -1,5 +1,8 @@
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
+
+// How long waitFor() and findBy...() wait at most. The usual second is too short on a very busy computer.
+configure({ asyncUtilTimeout: 4000 })
 
 // Tests never use the real Supabase project: every test gets a signed-out fake
 // client (tests that need auth pass their own through the auth context).

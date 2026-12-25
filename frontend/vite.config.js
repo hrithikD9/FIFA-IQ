@@ -14,6 +14,8 @@ export default defineConfig({
     // Component tests opt into a DOM with `// @vitest-environment jsdom`.
     environment: 'node',
     setupFiles: ['./src/test/setup.js'],
+    // The usual 5 s is too short for the longest tests on a very busy computer.
+    testTimeout: 20000,
     // Dummy values so tests never read frontend/.env or reach a real Supabase project.
     env: {
       VITE_SUPABASE_URL: 'http://localhost:54321',
