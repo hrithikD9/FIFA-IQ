@@ -98,14 +98,14 @@ revoke all on public.match_comments from anon, authenticated;
 revoke all on public.comment_likes from anon, authenticated;
 revoke all on public.comment_reports from anon, authenticated;
 -- Only the columns the app shows. Later files add some of them, so the first run grants fewer;
--- supabase_comment_privacy.sql grants them all.
+-- those files grant the rest. The same list is in supabase_comment_privacy.sql.
 do $$
 begin
     execute (
         select format('grant select (%s) on public.match_comments to authenticated', string_agg(quote_ident(attname), ', '))
         from pg_attribute
         where attrelid = 'public.match_comments'::regclass and attname in (
-            'id', 'external_match_id', 'parent_id', 'body', 'author_name', 'author_avatar', 'fan_team_id',
+            'id', 'external_match_id', 'parent_id', 'body', 'author_name', 'author_avatar', 'author_club_id', 'fan_team_id',
             'like_count', 'reply_count', 'created_at', 'edited_at')
     );
 end;

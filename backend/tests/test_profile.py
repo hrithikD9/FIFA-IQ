@@ -376,6 +376,14 @@ def test_a_new_or_removed_photo_shows_on_your_earlier_comments(commented):
     assert shown(commented) == [("Ana", GOOGLE), ("Ana", GOOGLE), ("Ben", "old.png")]
 
 
+@pytest.mark.parametrize("change", [("patch", "", {"full_name": "Ana Maria"}), ("patch", "", {"custom_avatar_url": OWN}), ("delete", "avatar", None)])
+def test_with_a_new_name_or_photo_they_get_your_club_too(commented, change):
+    method, path, body = change
+    fan = {**ANA, "user_metadata": {**ANA["user_metadata"], "favorites": {"club": {"id": 81, "name": "FC Barcelona"}}}}
+    assert as_user(fan).request(method, f"/api/v1/profile/{path}", json=body).status_code == 200
+    assert [r.get("author_club_id") for r in commented.tables["match_comments"]] == [81, 81, None]
+
+
 def test_a_name_that_is_not_allowed_in_comments_becomes_a_neutral_one(commented):
     assert as_user(ANA).patch("/api/v1/profile/", json={"full_name": "Fuck You"}).status_code == 200
     assert shown(commented)[0][0] == "Fan u1"

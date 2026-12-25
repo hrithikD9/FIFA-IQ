@@ -55,7 +55,7 @@ begin
         (select array_agg(attname::text order by attname) from pg_attribute
          where attrelid = 'public.match_comments'::regclass and attnum > 0 and not attisdropped
            and has_column_privilege('authenticated', attrelid, attnum, 'select'))
-        = '{author_avatar,author_name,body,created_at,edited_at,external_match_id,fan_team_id,id,like_count,parent_id,reply_count}',
+        = '{author_avatar,author_club_id,author_name,body,created_at,edited_at,external_match_id,fan_team_id,id,like_count,parent_id,reply_count}',
         at || ': a signed-in user can read other columns than those shown');
     perform pg_temp.check_that(
         pg_temp.error_as('authenticated', 'select user_id from public.match_comments') = '42501'
@@ -102,6 +102,20 @@ select pg_temp.check_all('after supabase_match_comments.sql') \g /dev/null
 select pg_temp.check_all('after supabase_comment_moderation.sql') \g /dev/null
 \ir ../../supabase_comment_replies.sql
 select pg_temp.check_all('after supabase_comment_replies.sql') \g /dev/null
+
+\ir ../../supabase_comment_club.sql
+select pg_temp.check_all('after supabase_comment_club.sql') \g /dev/null
+
+-- A live comment carries its author's club; only the backend sets it.
+update public.match_comments set author_club_id = 81 where id = -2;
+select set_config('request.jwt.claim.sub', pg_temp.fan(3)::text, true) \g /dev/null
+set local role authenticated;
+select author_club_id = 81 as ok from public.match_comments where id = -2 \gset
+reset role;
+select pg_temp.check_that(:'ok'::boolean, 'a signed-in user can''t read the author''s club') \g /dev/null
+select pg_temp.check_that(
+    pg_temp.error_as('authenticated', 'update public.match_comments set author_club_id = 57') = '42501'
+    and pg_temp.error_as('anon', 'select author_club_id from public.match_comments') = '42501', 'a browser can set the club, or a visitor read it') \g /dev/null
 
 -- The backend still reads everything.
 select pg_temp.check_that(
