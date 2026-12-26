@@ -159,7 +159,7 @@ def test_the_photo_links_job_is_on_the_panel(admin_client, job_status_db, monkey
     jobs.record(jobs.PHOTOS, "degraded", "3 of 5 photos have the new link; 2 failed", NOW)
     for enabled, state in [(True, "degraded"), (False, "off")]:  # paused: its last numbers stay
         monkeypatch.setattr(admin_router, "photo_links_enabled", lambda enabled=enabled: enabled)
-        job = admin_client.get("/api/v1/admin/jobs").json()["jobs"][-1]
+        job = admin_client.get("/api/v1/admin/jobs").json()["jobs"][-2]
         assert (job["name"], job["label"], job["state"]) == ("photo_links", "Photo links", state)
         assert job["detail"] == "3 of 5 photos have the new link; 2 failed"
 
@@ -171,7 +171,7 @@ def test_disabled_jobs_show_off(admin_client, job_status_db, monkeypatch):
     monkeypatch.setattr(admin_router, "notifier_enabled", lambda: False)
     jobs.record(jobs.WARMUP, "ok", "All 12 steps succeeded", NOW)
     states = {j["name"]: j["state"] for j in admin_client.get("/api/v1/admin/jobs").json()["jobs"]}
-    assert states == {"warmup": "off", "notifier": "off", "league_refresh": "off", "photo_links": "off"}
+    assert states == {"warmup": "off", "notifier": "off", "league_refresh": "off", "photo_links": "off", "community_cleanup": "never"}
     # A manual league refresh still shows while the notifier is off.
     jobs.record(jobs.LEAGUE, "ok", "Manual refresh", NOW)
     states = {j["name"]: j["state"] for j in admin_client.get("/api/v1/admin/jobs").json()["jobs"]}

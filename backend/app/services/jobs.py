@@ -16,8 +16,8 @@ from app.database import supabase
 
 logger = logging.getLogger(__name__)
 
-WARMUP, NOTIFIER, LEAGUE, PHOTOS = "warmup", "notifier", "league_refresh", "photo_links"
-JOBS = (WARMUP, NOTIFIER, LEAGUE, PHOTOS)
+WARMUP, NOTIFIER, LEAGUE, PHOTOS, COMMUNITY = "warmup", "notifier", "league_refresh", "photo_links", "community_cleanup"
+JOBS = (WARMUP, NOTIFIER, LEAGUE, PHOTOS, COMMUNITY)
 STATES = ("ok", "degraded", "failed")
 
 

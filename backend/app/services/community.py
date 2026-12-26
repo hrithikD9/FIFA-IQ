@@ -36,10 +36,11 @@ logger = logging.getLogger(__name__)
 
 MAX_BODY = 300
 PAGE = 50
+KEPT_DAYS = 30  # the same as in chat_page and chat_clean_up
 MAX_FOUND = 20
 Emoji = Literal["ball", "fire", "clap", "laugh", "wow"]
 VisibleTo = Literal["admins", "moderators", "everyone"]
-_SEEN_BY: dict[str, tuple[str, ...]] = {"admins": ("admin",), "moderators": ("admin", "moderator"), "everyone": ("admin", "moderator", "user")}
+SEEN_BY: dict[str, tuple[str, ...]] = {"admins": ("admin",), "moderators": ("admin", "moderator"), "everyone": ("admin", "moderator", "user")}
 
 
 class MessageError(ValueError):
@@ -64,7 +65,7 @@ def visible_to() -> VisibleTo:
 
 
 def can_see(user: dict[str, Any]) -> bool:
-    return profiles.is_admin(user) or profiles.role(user) in _SEEN_BY[visible_to()]
+    return profiles.is_admin(user) or profiles.role(user) in SEEN_BY[visible_to()]
 
 
 def set_visible_to(admin_id: str, value: VisibleTo) -> None:
