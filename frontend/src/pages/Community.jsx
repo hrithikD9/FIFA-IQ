@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { EmptyState, Skeleton } from '../components/football/ui'
 import Room from '../components/community/Room'
 import RoomList from '../components/community/RoomList'
+import { useNotifications } from '../context/useNotifications'
 import { useTeam } from '../hooks/useClub'
 import { useRooms } from '../hooks/useRooms'
 import { joinRoom, openClubRoom } from '../services/communityApi'
@@ -27,6 +28,18 @@ const Community = () => {
     const { state } = useLocation()
     const cameBack = Boolean(!roomId && !wide && state?.opened)
     const openId = roomId ? Number(roomId) : wide ? query.rooms?.find((r) => r.kind === 'general')?.id : undefined
+
+    // An admin decided a request of theirs: its notice is here before the next check of the rooms.
+    const { status, items } = useNotifications()
+    const notice = items.reduce((newest, n) => (n.kind === 'account' ? Math.max(newest, n.id) : newest), 0)
+    const seenNotice = useRef(null) // the newest one already known; null until they are loaded
+    const waiting = query.requests.length > 0
+    const { refresh } = query
+    useEffect(() => {
+        if (status !== 'ready') return
+        if (waiting && seenNotice.current !== null && notice > seenNotice.current) refresh()
+        seenNotice.current = Math.max(seenNotice.current ?? 0, notice)
+    }, [status, notice, waiting, refresh])
 
     useEffect(() => {
         if (cameBack) heading.current?.focus()

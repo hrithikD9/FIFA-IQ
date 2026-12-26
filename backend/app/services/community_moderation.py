@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Literal
 
 from app.database import supabase
-from app.services import account_list, comments, community, community_live, community_online, community_requests, moderation, mutes, profiles
+from app.services import account_list, comments, community, community_live, community_online, moderation, mutes, profiles
 from app.services.community import NoSuchMessage, NoSuchRoom, Refused
 from app.services.paging import all_rows
 
@@ -37,8 +37,8 @@ def room_name(room: dict[str, Any], clubs: dict[int, str]) -> str:
 
 
 def overview(clubs: dict[int, str], load_accounts: Callable[[], list[dict[str, Any]]]) -> dict[str, Any]:
-    """Who can see Community, how many `people` that is for each choice, every room (General, matches, then the
-    busiest clubs), and the clubs that people ask for."""
+    """Who can see Community, how many `people` that is for each choice, and every room (General, matches, then the
+    busiest clubs)."""
     week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
     rows = all_rows(lambda: supabase.rpc("chat_room_list", {}).order("id"))
     # Counted in the database: one number per room.
@@ -62,7 +62,6 @@ def overview(clubs: dict[int, str], load_accounts: Callable[[], list[dict[str, A
         "visible_to": community.visible_to(),
         "people": {choice: sum(roles[role] for role in seen_by) for choice, seen_by in community.SEEN_BY.items()},
         "rooms": rooms,
-        "requests": community_requests.overview(),
     }
 
 

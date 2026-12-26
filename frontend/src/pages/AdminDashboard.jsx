@@ -18,8 +18,9 @@ import UsersTable from '../components/admin/UsersTable'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import { Button, Card, EmptyState, ErrorState, Inset, Nation, Pill, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
+import { useFreshApi } from '../hooks/useFreshApi'
 import { fetchHiddenProfiles, fetchMutes, fetchReportedComments } from '../services/commentsApi'
-import { fetchCommunity, fetchReportedMessages } from '../services/communityApi'
+import { fetchCommunity, fetchCommunityRequests, fetchReportedMessages } from '../services/communityApi'
 import { fetchAdminJobs, fetchAdminLeague, fetchAdminOverview, fetchAdminUsers, fetchApiUsage, fetchModerationLog } from '../services/dashboardApi'
 import { fetchModelCheck } from '../services/predictionApi'
 import { fetchModelSummary } from '../services/publicApi'
@@ -195,18 +196,23 @@ const AdminDashboard = () => {
     const jobs = useApi('admin-jobs', (signal) => fetchAdminJobs(signal))
     const leagueStats = useApi('admin-league', (signal) => fetchAdminLeague(signal))
     const reported = useApi('admin-reported-comments', (signal) => fetchReportedComments(signal))
-    const messages = useApi('admin-reported-messages', (signal) => fetchReportedMessages(signal))
+    const messages = useFreshApi('admin-reported-messages', (signal) => fetchReportedMessages(signal), 'messages', 'id')
     const mutes = useApi('admin-mutes', (signal) => fetchMutes(signal))
     const hiddenProfiles = useApi('admin-hidden-profiles', (signal) => fetchHiddenProfiles(signal))
     const community = useApi('admin-community', (signal) => fetchCommunity(signal))
+    const requests = useFreshApi('admin-community-requests', (signal) => fetchCommunityRequests(signal), 'requests', 'key')
     const moderationLog = useApi('admin-moderation-log', (signal) => fetchModerationLog(signal))
     const [roles, setRoles] = useState(() => new Map()) // changed in the users table, by loaded row; "Refresh" brings new rows
-    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, messages, mutes, hiddenProfiles, community, moderationLog]
+    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, messages, mutes, hiddenProfiles, community, requests, moderationLog]
 
     const refresh = () => queries.forEach((q) => q.reload())
     const muteChanged = () => [reported, messages, mutes, moderationLog].forEach((q) => q.reload())
     const profileChanged = () => [reported, messages, hiddenProfiles, moderationLog].forEach((q) => q.reload())
     const communityChanged = () => [community, moderationLog].forEach((q) => q.reload())
+    const requestDecided = () => {
+        requests.reload()
+        communityChanged() // it lists the new room
+    }
     const roleChanged = (row, role) => {
         setRoles((map) => new Map(map).set(row, role))
         communityChanged() // it says how many moderators there are
@@ -312,7 +318,7 @@ const AdminDashboard = () => {
 
             <CommunityPanel query={community} onChanged={communityChanged} />
 
-            <RequestedCommunities query={community} onChanged={communityChanged} />
+            <RequestedCommunities query={requests} onChanged={requestDecided} />
 
             <SendNotice query={users} roles={roles} onSent={moderationLog.reload} />
 
