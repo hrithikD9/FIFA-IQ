@@ -352,6 +352,14 @@ def test_a_failed_notice_changes_nothing_for_the_admin(db, monkeypatch, caplog):
     assert decide().status_code == 200 and decisions(db) == ["approved"] and "nobody was told" in caplog.text
 
 
+def test_only_admins_see_the_requests_and_the_overview_doesnt_repeat_them(db):
+    ask(ANA)
+    for user in (ANA, MO):
+        assert said(as_user(user).get(f"{ADMIN}/requests")) == (403, "Admin privileges required.")
+    assert [r["name"] for r in requested()] == ["Mohammedan SC"]
+    assert "requests" not in as_user(ADA).get(ADMIN).json()
+
+
 def test_no_id_or_email_and_never_who_asked(db):
     texts = [ask(user).text for user in (ANA, BEN)] + [as_user(ANA).get(URL).text, as_user(ADA).get(f"{ADMIN}/requests").text, decide().text]
     for text in texts:

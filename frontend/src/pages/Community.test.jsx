@@ -1073,6 +1073,81 @@ describe('requesting a community', () => {
         expect(api.takeRequestBack).toHaveBeenCalledTimes(2)
     })
 
+    describe('when an admin decides', () => {
+        const notice = (id, kind = 'account') => ({ id, kind, title: 'x', body: 'y' })
+        const show = (status, items) => (
+            <NotificationsContextObject.Provider value={{ status, items }}>
+                <MemoryRouter initialEntries={['/community']}>
+                    <Routes>
+                        <Route path="/community/:roomId?" element={<Community />} />
+                    </Routes>
+                </MemoryRouter>
+            </NotificationsContextObject.Provider>
+        )
+        const start = async (status, items) => {
+            const { rerender } = render(show(status, items))
+            await wait(1)
+            await wait(1)
+            return async (...next) => {
+                rerender(show(...next))
+                await wait(1)
+            }
+        }
+        const times = () => api.fetchRooms.mock.calls.length
+
+        it('updates the requests and the rooms as soon as the notice is there', async () => {
+            serve(asked(5, 'Dhaka XI'), asked(4, 'Mohammedan SC'))
+            const next = await start('ready', [notice(8)])
+            expect(times()).toBe(1)
+            const dhaka = room(9, { name: 'Dhaka XI', members: 1 })
+            api.fetchRooms.mockResolvedValue({ rooms: [general, barca, bayern, dhaka], requests: [asked(4, 'Mohammedan SC')] })
+            await next('ready', [notice(9), notice(8)])
+            expect(times()).toBe(2)
+            expect(screen.queryByRole('button', { name: 'Take back your request for Dhaka XI' })).toBeNull()
+            expect(screen.getByRole('button', { name: 'Take back your request for Mohammedan SC' })).toBeTruthy()
+            expect(screen.getByRole('button', { name: 'Join Dhaka XI' })).toBeTruthy()
+            await next('ready', [notice(9)]) // one deleted, or read: nothing new
+            expect(times()).toBe(2)
+        })
+
+        it('not for the notices that were there, nor for other notifications', async () => {
+            serve(asked(5, 'Dhaka XI'))
+            const next = await start('loading', [])
+            await next('ready', [notice(8)])
+            await next('ready', [notice(9, 'goal'), notice(8)])
+            expect(times()).toBe(1)
+        })
+
+        it('not without an open request', async () => {
+            const next = await start('ready', [])
+            await next('ready', [notice(8)])
+            expect(times()).toBe(1)
+        })
+
+        it('no longer says that a decided request waits for an admin', async () => {
+            const next = await start('ready', [])
+            await press(opener())
+            api.requestRoom.mockImplementation(async (name) => {
+                serve(asked(5, name))
+                return { request: asked(5, name), rooms: [] }
+            })
+            await request('Dhaka XI')
+            expect(status()).toContain('You asked for Dhaka XI')
+            serve()
+            await next('ready', [notice(8)])
+            expect(status()).toBe('')
+        })
+
+        it('says that a request was sent even if the list can’t be loaded', async () => {
+            await start('ready', [])
+            await press(opener())
+            api.requestRoom.mockResolvedValue({ request: asked(5, 'Dhaka XI'), rooms: [] })
+            api.fetchRooms.mockRejectedValue(refused(503, 'Later'))
+            await request('Dhaka XI')
+            expect(status()).toContain('You asked for Dhaka XI')
+        })
+    })
+
     it('is there when a search finds no club, with the name filled in, and not when it finds one', async () => {
         await open()
         api.searchRooms.mockResolvedValue({ rooms: [bayern] })

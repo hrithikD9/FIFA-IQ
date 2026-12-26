@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminDashboard from './AdminDashboard'
@@ -24,6 +24,7 @@ const api = vi.hoisted(() => ({
     changeMute: vi.fn(),
     fetchReportedMessages: vi.fn(),
     fetchCommunity: vi.fn(),
+    fetchCommunityRequests: vi.fn(),
     setCommunityVisibility: vi.fn(),
     setRoomState: vi.fn(),
     decideRequest: vi.fn(),
@@ -57,6 +58,7 @@ vi.mock('../services/communityApi', () => ({
     fetchReportedMessages: api.fetchReportedMessages,
     removeMessage: api.removeMessage,
     fetchCommunity: api.fetchCommunity,
+    fetchCommunityRequests: api.fetchCommunityRequests,
     setCommunityVisibility: api.setCommunityVisibility,
     setRoomState: api.setRoomState,
     decideRequest: api.decideRequest,
@@ -128,6 +130,7 @@ const renderPage = () =>
 const panel = (name) => screen.getByRole('region', { name })
 
 beforeEach(() => {
+    vi.clearAllMocks()
     api.fetchAdminOverview.mockResolvedValue(OVERVIEW)
     api.fetchAdminUsers.mockResolvedValue({ users: USERS, total: USERS.length })
     api.fetchApiUsage.mockResolvedValue({ window_hours: 24, providers: [], recent_errors: [] })
@@ -139,6 +142,7 @@ beforeEach(() => {
     api.fetchMutes.mockResolvedValue({ mutes: [] })
     api.fetchReportedMessages.mockResolvedValue({ messages: [] })
     api.fetchCommunity.mockResolvedValue(community('admins'))
+    api.fetchCommunityRequests.mockResolvedValue({ requests: [] })
     api.fetchHiddenProfiles.mockResolvedValue({ profiles: [] })
     api.fetchModelSummary.mockResolvedValue({ data_up_to: '2026-12-02', evaluation: { dataset_matches: 49215 } })
 })
@@ -299,11 +303,13 @@ describe('Admin dashboard', () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true)
         api.decideRequest.mockResolvedValue({ room_id: 9 })
         const asked = { key: 'dhaka xi', name: 'Dhaka XI', other_names: [], people: 1, first_asked_at: '2026-12-26T09:00:00Z', last_asked_at: '2026-12-26T09:00:00Z' }
-        api.fetchCommunity.mockResolvedValue({ ...community('everyone'), requests: [asked] })
+        api.fetchCommunity.mockResolvedValue(community('everyone'))
+        api.fetchCommunityRequests.mockResolvedValue({ requests: [asked] })
         renderPage()
         const approve = await within(panel('Requested communities')).findByRole('button', { name: 'Approve Dhaka XI' })
         const loaded = community('everyone')
-        api.fetchCommunity.mockResolvedValue({ ...loaded, rooms: [...loaded.rooms, { ...GENERAL, id: 9, kind: 'club', name: 'Dhaka XI', members: 0 }], requests: [] })
+        api.fetchCommunity.mockResolvedValue({ ...loaded, rooms: [...loaded.rooms, { ...GENERAL, id: 9, kind: 'club', name: 'Dhaka XI', members: 0 }] })
+        api.fetchCommunityRequests.mockResolvedValue({ requests: [] })
         api.fetchModerationLog.mockResolvedValue({
             entries: [{ id: 1, created_at: '2026-12-27T09:00:00Z', action: 'request_approved', external_match_id: null, comment_text: null, room_name: 'Dhaka XI', actor: { name: 'Ada', email: 'ada@x.io' }, target: null }],
         })
@@ -311,6 +317,26 @@ describe('Admin dashboard', () => {
         expect(await within(panel('Moderation log')).findByText(/approved the request for a Community room/)).toBeTruthy()
         expect(await within(panel('Community')).findByText('Dhaka XI')).toBeTruthy()
         expect(within(panel('Community')).getByText('DX')).toBeTruthy()
+        expect(await within(panel('Requested communities')).findByText('Nobody is waiting for a room.')).toBeTruthy()
+        expect(api.fetchReportedMessages).toHaveBeenCalledTimes(1)
+    })
+
+    it('brings new requests and reported messages by itself, and loads nothing else again', async () => {
+        vi.useFakeTimers()
+        try {
+            renderPage()
+            await act(() => vi.advanceTimersByTimeAsync(1000))
+            const message = { id: 7, body: 'Bad words', author_name: 'Cat', reports: 1, hidden: false, room_id: 1, room_name: 'General', is_mine: false, author_public_id: null, author_mute: null, author_hidden: false, first_reported_at: '2026-12-26T09:00:00Z', last_reported_at: '2026-12-26T09:00:00Z' }
+            api.fetchReportedMessages.mockResolvedValue({ messages: [message] })
+            api.fetchCommunityRequests.mockResolvedValue({ requests: [{ key: 'dhaka xi', name: 'Dhaka XI', other_names: [], people: 1, first_asked_at: '2026-12-26T09:00:00Z', last_asked_at: '2026-12-26T09:00:00Z' }] })
+            await act(() => vi.advanceTimersByTimeAsync(60_000))
+            expect(within(panel('Reported messages')).getByText('Bad words')).toBeTruthy()
+            expect(within(panel('Requested communities')).getByRole('heading', { name: 'Dhaka XI' })).toBeTruthy()
+            const twice = Object.entries(api).filter(([, f]) => f.mock.calls.length > 1).map(([name]) => name)
+            expect(twice).toEqual(['fetchReportedMessages', 'fetchCommunityRequests'])
+        } finally {
+            vi.useRealTimers()
+        }
     })
 
     it('counts a new moderator among those who can see Community', async () => {

@@ -39,8 +39,8 @@ describe('Requested communities on /admin', () => {
         expect(field('আবাহনী').value).toBe('আবাহনী')
     })
 
-    it.each([['nobody asks', []], ['an older backend’s answer', undefined]])('says so when %s', (_, requests) => {
-        render(<RequestedCommunities query={query(requests)} />)
+    it('says so when nobody asks', () => {
+        render(<RequestedCommunities query={query([])} />)
         expect(panel().getByText('Nobody is waiting for a room.')).toBeTruthy()
     })
 
