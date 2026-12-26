@@ -106,7 +106,7 @@ def test_the_leaderboard_shows_an_anonymous_row(people, db, leaderboard_name, sh
     now = datetime.now(timezone.utc).isoformat()
     db.tables["league_picks"] = [{"id": 1, "user_id": FAN_ID, "external_match_id": 7, "kickoff": now, "graded_at": now, "created_at": now, "points": 3}]
     db.table("profiles").update({"leaderboard_name": leaderboard_name}).eq("id", FAN_ID).execute()
-    before = (shown, PHOTO, public_id(db, FAN_ID))
+    before = (shown, None, None) if leaderboard_name else (shown, PHOTO, public_id(db, FAN_ID))
     assert on_board(db) == before
     set_hidden(people, db, "PUT")
     # At once. Not "Fan 0000", the name on their comments: that would tell whose leaderboard name it was.

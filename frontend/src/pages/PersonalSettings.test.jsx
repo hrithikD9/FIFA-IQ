@@ -10,6 +10,7 @@ import { FollowsContextObject } from '../context/useFollows'
 import PersonalSettings from './PersonalSettings'
 import { updateMyClub } from '../services/commentsApi'
 import { deleteAccount, fetchProfile, fetchRole, removeAvatar, updateProfile, uploadAvatar } from '../services/profileApi'
+import { PUBLIC_PROFILE } from '../utils/profile'
 
 vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // tested on its own
 vi.mock('../services/profileApi', () => ({
@@ -215,6 +216,20 @@ describe('Profile page', () => {
         expect(preview()).toBe('Others see you as Fan u1')
         await userEvent.type(name, 'LeoF')
         expect(preview()).toBe('Others see you as LeoF')
+    })
+
+    it('says that the profile is public, and that another leaderboard name isn’t linked to it', async () => {
+        renderAt('/profile', { ...makeUser(), avatarUrl: 'https://p/leo.webp' })
+        expect(await screen.findByText(PUBLIC_PROFILE)).toBeTruthy()
+        await userEvent.click(screen.getByRole('radio', { name: 'League' }))
+        const photo = () => screen.getByText(/^Others see you as/).previousSibling.querySelector('img')
+        expect(photo().getAttribute('src')).toBe('https://p/leo.webp')
+        expect(screen.getByText('Your leaderboard name and photo are visible to other signed-in users.')).toBeTruthy()
+        await userEvent.type(screen.getByLabelText('Public leaderboard name'), 'LF')
+        expect(photo()).toBeNull()
+        expect(screen.getByText(/your row has no photo and isn’t linked to your profile/)).toBeTruthy()
+        await userEvent.click(screen.getByRole('switch', { name: 'Show me on the public leaderboard' }))
+        expect(photo()).toBeNull()
     })
 
     it('says why a leaderboard name was refused, and keeps it in the box', async () => {

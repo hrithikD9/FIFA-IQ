@@ -15,6 +15,7 @@ import { ACCOUNT_STEP_KINDS, authErrorKind, googleErrorMessage, signUpErrorMessa
 import { useApi } from '../hooks/useApi'
 import { fetchTeams } from '../services/teamApi'
 import { isStrongPassword, isValidEmail } from '../utils/password'
+import { PUBLIC_PROFILE } from '../utils/profile'
 
 // ---------------------------------------------------------------------------
 // Steps
@@ -59,6 +60,7 @@ const AccountStep = ({ account, setAccount, onNext, error }) => {
             <PasswordField label="Password" autoComplete="new-password" value={account.password} onChange={set('password')} />
             <PasswordRules password={account.password} />
             <PasswordField label="Confirm password" autoComplete="new-password" value={account.confirm} onChange={set('confirm')} error={account.confirm && problems.confirm} />
+            <p className="text-xs leading-relaxed text-fi-muted">{PUBLIC_PROFILE}</p>
             <SubmitButton>
                 Continue <ArrowRight className="size-4" aria-hidden="true" />
             </SubmitButton>

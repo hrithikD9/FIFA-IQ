@@ -1,15 +1,15 @@
 """Fan cards: what one user may see of another (supabase_fan_card.sql).
 
-A card is opened from a comment, by the comment's id, or from the leaderboard, by the person's public id.
-It never says whose id is whose: no user id, and no public id either. A public id on a card opened from a
-comment would let anyone collect all comments by someone whose card is private.
+Every card is public to signed-in users. It is opened from a comment, by the comment's id, or from the
+leaderboard, by the person's public id. It has no user id, and a public id only for moderators, to hide the profile.
 
 The database finds the person and counts; this decides what is shown:
 
-    your own card    everything
-    a public card    the same
-    a private card   photo, name and club. Private is the default: only card_public = true opens a card
-    a hidden one     looks private, with a neutral name and no photo
+    a card                                         everything
+    off the leaderboard, or under another name     no league numbers: they would tell which row is theirs
+    a profile hidden by a moderator                a neutral name and the club, nothing else; its owner still sees all
+
+A public id opens a card only while the leaderboard gives it out (profiles.leaderboard_identity).
 
 Synchronous Supabase calls: use through run_in_threadpool.
 """
@@ -67,32 +67,29 @@ def card(viewer: dict[str, Any], now: datetime, public_id: str | None = None, co
     user = {"id": found["user_id"], "user_metadata": found["user_metadata"], "app_metadata": found["app_metadata"]}
     row = found["profile"] or {}
     is_you = user["id"] == viewer["id"]
-    private = found["hidden"] or row.get("card_public") is not True
-    on_board = profiles.leaderboard_identity(user, row)
+    if public_id is not None and not is_you and profiles.leaderboard_identity(user, row)["public_id"] is None:
+        raise NoSuchFan()  # an id kept from before they left the leaderboard or took another name
+    role = profiles.role(user)
     shown = {
         "is_you": is_you,
-        "private": row.get("card_public") is not True if is_you else private,  # you aren't told that you are hidden
         "name": comments.display_name(user),
         "avatar_url": _photo(user),
         "club_id": comments.favourite(user, "club"),
     }
-    if private and not is_you:
-        if public_id is not None:
-            if on_board["public_id"] is None:  # an id kept from before they left the leaderboard
-                raise NoSuchFan()
-            shown["name"] = on_board["name"]  # the name it was opened by, not the one on their comments
-        if found["hidden"]:
-            # By a public id the name of their leaderboard row: the one on their comments would tell whose row it is.
-            neutral = profiles.shown_name(user["id"], None) if public_id is None else profiles.ANONYMOUS
-            shown |= {"name": neutral, "avatar_url": None}
-        return shown
-    role = profiles.role(user)
+    if profiles.can_moderate(viewer) and role == "user":
+        fan_id = row.get("public_id") or profiles.public_ids({user["id"]}).get(user["id"])
+        shown["moderation"] = {"public_id": fan_id, "hidden": found["hidden"]}
+    if found["hidden"] and not is_you:  # you aren't told on your card that you are hidden
+        # By a public id the name of their leaderboard row: the one on their comments would tell whose row it is.
+        neutral = profiles.shown_name(user["id"], None) if public_id is None else profiles.ANONYMOUS
+        return {**shown, "name": neutral, "avatar_url": None}
+    in_league = row.get("show_on_leaderboard") is True and not profiles.has_other_leaderboard_name(user, row)
     return {
         **shown,
         "national_team_id": comments.favourite(user, "national_team"),
         "member_since": found["created_at"][:7],
         "badge": None if role == "user" else role,
-        "league": _league(user["id"], found["versus_ai"], now) if row.get("show_on_leaderboard") is True else None,
+        "league": _league(user["id"], found["versus_ai"], now) if in_league else None,
         "comments": {
             "total": found["comments"],
             "likes": found["likes"],

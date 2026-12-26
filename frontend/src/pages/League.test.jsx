@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import League from './League'
@@ -20,6 +20,9 @@ vi.mock('../services/leagueApi', () => (Object.assign(api, {
     saveLeaguePick: vi.fn(),
 })))
 
+// The card itself is tested in components/fans/FanCard.test.jsx.
+vi.mock('../components/fans/FanCard', () => ({ default: ({ onProfileChanged }) => <button onClick={onProfileChanged}>Profile changed</button> }))
+
 const renderLeague = () =>
     render(
         <MemoryRouter>
@@ -37,6 +40,16 @@ describe('League page', () => {
         ).toBeTruthy()
         expect(await screen.findByText(/on the 3 matches you picked: you 5 points, the model 2/)).toBeTruthy()
         expect(screen.queryByText('Leaderboard includes sample demo players.')).toBeNull()
+    })
+
+    it('reads the leaderboard again after a profile was hidden on a fan card', async () => {
+        const ana = { name: 'Ana', public_id: 'p1', rank: 1, points_per_pick: 1, points: 10, round_points: 0, graded: 10, picks: 10 }
+        api.fetchLeaderboard.mockResolvedValueOnce({ season_start: '2026-08-01', min_graded: 10, ranked: [ana], unranked: [] })
+        renderLeague()
+        fireEvent.click(await screen.findByRole('button', { name: 'Ana' }))
+        api.fetchLeaderboard.mockResolvedValueOnce({ season_start: '2026-08-01', min_graded: 10, ranked: [{ ...ana, name: 'Anonymous fan', public_id: null }], unranked: [] })
+        fireEvent.click(screen.getByRole('button', { name: 'Profile changed' }))
+        expect(await screen.findByText('Anonymous fan')).toBeTruthy()
     })
 
     it('says the leaderboard includes sample players in demo mode', async () => {

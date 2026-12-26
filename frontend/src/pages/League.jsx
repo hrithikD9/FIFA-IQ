@@ -97,7 +97,7 @@ const League = () => {
                 ) : board.loading && !board.data ? (
                     <Skeleton className="h-60" />
                 ) : (
-                    <Leaderboard ranked={board.data?.ranked} unranked={board.data?.unranked} minGraded={board.data?.min_graded} />
+                    <Leaderboard ranked={board.data?.ranked} unranked={board.data?.unranked} minGraded={board.data?.min_graded} onProfileChanged={board.reload} />
                 )}
             </section>
 

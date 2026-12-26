@@ -8,7 +8,7 @@ import { Button, Card, ErrorState, PlayerAvatar, Skeleton, Switch } from '../foo
 import { useToast } from '../useToast'
 import { useAuth } from '../../context/useAuth'
 import { deleteAccount, updateProfile } from '../../services/profileApi'
-import { ANONYMOUS, BIO_MAX, LEADERBOARD_NAME_LIMITS, NAME_LIMITS, bioError, nameError, squash } from '../../utils/profile'
+import { ANONYMOUS, BIO_MAX, LEADERBOARD_NAME_LIMITS, NAME_LIMITS, PUBLIC_PROFILE, bioError, nameError, squash } from '../../utils/profile'
 
 const SaveRow = ({ dirty, saving, invalid, onDiscard }) => (
     <div className="flex items-center gap-3">
@@ -67,6 +67,7 @@ export const ProfileDetails = ({ profile, onDirty }) => {
     return (
         <Card className="flex flex-col gap-6 p-5 sm:p-6">
             <SectionTitle icon={UserRound} title="Profile" subtitle="Your photo and name are shown across FIFA-IQ" />
+            <p className="max-w-xl text-sm leading-relaxed text-fi-muted">{PUBLIC_PROFILE}</p>
             <AvatarEditor onDirty={setPhotoDirty} />
             <form onSubmit={save} noValidate className="flex max-w-xl flex-col gap-4 border-t border-fi-border pt-6">
                 <TextField
@@ -125,6 +126,7 @@ export const LeagueSettings = ({ profile, onDirty }) => {
     const fallback = profile.data?.leaderboard_fallback || user?.fullName || 'your display name'
     const saved = edits.leaderboard_name == null && profile.data?.leaderboard_shown_as
     const preview = shown ? saved || squash(name) || fallback : ANONYMOUS
+    const otherName = shown && preview !== fallback // then the server leaves out the photo, and the league numbers on the fan card
 
     useEffect(() => onDirty(dirty), [dirty, onDirty])
 
@@ -169,10 +171,14 @@ export const LeagueSettings = ({ profile, onDirty }) => {
                             onChange={(on) => setEdits({ ...edits, show_on_leaderboard: on })}
                         />
                     </div>
-                    <p className="text-xs text-fi-muted">Your leaderboard name and photo are visible to other signed-in users.</p>
+                    <p className="text-xs text-fi-muted">
+                        {otherName
+                            ? 'With another name, your row has no photo and isn’t linked to your profile. Your profile then shows no league results.'
+                            : 'Your leaderboard name and photo are visible to other signed-in users.'}
+                    </p>
                 </div>
                 <div className="flex items-center gap-3 rounded-xl border border-fi-border px-4 py-3">
-                    <PlayerAvatar name={preview} photoUrl={shown ? user?.avatarUrl : null} size="xs" />
+                    <PlayerAvatar name={preview} photoUrl={shown && !otherName ? user?.avatarUrl : null} size="xs" />
                     <p className="min-w-0 text-sm text-fi-muted">
                         Others see you as <span className="font-semibold text-fi-strong">{preview}</span>
                     </p>

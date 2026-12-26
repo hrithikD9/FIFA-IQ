@@ -88,6 +88,10 @@ afterEach(() => {
     vi.unstubAllGlobals()
 })
 
+/** The buttons on a comment, without its name and photo, which open the fan card. */
+const words = (text, where) =>
+    within(row(text, where)).getAllByRole('button').filter((b) => b.getAttribute('aria-haspopup') !== 'dialog').map((b) => b.textContent)
+
 describe('the "Top fan comments" strip', () => {
     it('shows the two most liked between the score card and the two columns', async () => {
         fetchComments.mockResolvedValue(
@@ -115,7 +119,6 @@ describe('the "Top fan comments" strip', () => {
     })
 
     it('has only the Like button on its comments, also for moderators; the full list has the others', async () => {
-        const words = (text, where) => within(row(text, where)).getAllByRole('button').map((b) => b.textContent)
         fetchComments.mockResolvedValue(moderated([comment(2, { like_count: 1 }), comment(1, { is_mine: true })]))
         await show()
         expect(words('Comment 2', strip())).toEqual(['1 like'])
@@ -407,7 +410,7 @@ describe('Remove, for moderators', () => {
         await show()
         expect(within(list()).getAllByRole('button', { name: /^Remove comment by/ })).toHaveLength(2)
         // On a moderator's own comment: Delete, as for everyone.
-        expect(within(row('Comment 2')).getAllByRole('button').map((b) => b.textContent)).toEqual(['4', 'Reply', 'Edit', 'Delete'])
+        expect(words('Comment 2', list())).toEqual(['4', 'Reply', 'Edit', 'Delete'])
         await userEvent.click(button(row('Comment 3'), 'Remove comment by Fan 3'))
         expect(confirm).toHaveBeenCalledWith('Remove this comment for everyone? This can’t be undone.')
         expect(removeComment).not.toHaveBeenCalled()

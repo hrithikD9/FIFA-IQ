@@ -118,7 +118,6 @@ class FakeQuery:
             row.setdefault("leaderboard_name", None)
             row.setdefault("show_on_leaderboard", True)
             row.setdefault("public_id", str(uuid.uuid4()))  # supabase_fan_card.sql
-            row.setdefault("card_public", None)
         if self.name == "notifications":
             row.setdefault("read_at", None)
             row.setdefault("dismissed_at", None)
