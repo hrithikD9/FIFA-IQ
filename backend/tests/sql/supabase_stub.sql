@@ -76,3 +76,24 @@ begin
     return _parts[1:array_length(_parts, 1) - 1];
 end;
 $$;
+
+-- Supabase Realtime: just enough for the policies on private channels. Realtime asks them by reading and writing
+-- a row in this table as the signed-in user, with the channel's name in realtime.topic.
+create schema if not exists realtime;
+grant usage on schema realtime to anon, authenticated, service_role;
+
+create table if not exists realtime.messages (
+    id uuid primary key default gen_random_uuid(),
+    topic text not null,
+    extension text not null,
+    payload jsonb,
+    event text,
+    private boolean default false,
+    inserted_at timestamp not null default now()
+);
+alter table realtime.messages enable row level security;
+grant select, insert, update on realtime.messages to anon, authenticated, service_role;
+
+create or replace function realtime.topic() returns text
+language sql stable
+as $$ select nullif(current_setting('realtime.topic', true), '') $$;
