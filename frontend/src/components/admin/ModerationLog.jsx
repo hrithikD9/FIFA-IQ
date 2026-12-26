@@ -34,6 +34,8 @@ const FOR_ALL = {
     room_read_only: 'made a Community room read-only:',
     room_open: 'opened a Community room again:',
     room_closed: 'closed a Community room:',
+    request_approved: 'approved the request for a Community room:',
+    request_declined: 'declined the request for a Community room:',
 }
 
 /** Names aren't unique, so the email is there too. `person` is null when the account is gone. */
@@ -61,7 +63,9 @@ const Entry = ({ entry: e }) => (
             {e.room_name && (
                 <>
                     {e.action in FOR_ALL ? ' ' : `${e.muted_until ? ', for a message' : ''} in the Community room `}
-                    <span className="font-semibold text-fi-strong">{e.room_name}</span>
+                    <span lang={textLang(e.room_name)} className="font-semibold text-fi-strong">
+                        {e.room_name}
+                    </span>
                 </>
             )}
         </p>
@@ -118,7 +122,7 @@ const Entries = ({ entries }) => {
     )
 }
 
-/** Admin panel: who removed or kept which comment or message, muted someone, hid a profile, changed a role or a room, or sent an announcement, and when. `query` is the useApi query of the log. */
+/** Admin panel: who removed or kept which comment or message, muted someone, hid a profile, changed a role or a room, decided on a requested room, or sent an announcement, and when. `query` is the useApi query of the log. */
 const ModerationLog = ({ query }) => (
     <Panel title="Moderation log" subtitle="Decisions about comments, Community, mutes, profiles and roles, and announcements · the latest 200">
         <PanelState query={query} label="the moderation log">

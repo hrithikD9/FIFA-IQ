@@ -13,7 +13,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **Legends**: Lionel Messi as the GOAT and a Hall of Fame of 181 other male legends, searchable and filterable by decade, nation and position, each with a detail page. Built offline by `backend/scripts/legends_import.py` from Wikidata (CC0), Wikipedia (CC BY-SA 4.0) and freely licensed Wikimedia Commons photos; the app never calls them per request. Every text and photo is credited; see [`backend/data/legends/ATTRIBUTION.md`](backend/data/legends/ATTRIBUTION.md).
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
-- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments and messages, muted users, hidden profiles, who can see Community and its rooms, a form to send notices, a moderation log and who is a moderator.
+- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments and messages, muted users, hidden profiles, who can see Community, its rooms and the clubs people ask a room for, a form to send notices, a moderation log and who is a moderator.
 
 > **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
@@ -86,11 +86,12 @@ It never shows an email or user id, other follows, mutes, reports, or hidden and
 | Make a Community room read-only, or open it again | yes | yes |
 | Close a room, or open a closed one | no | yes |
 | Change who can see Community | no | yes |
+| Approve or decline a requested room | no | yes |
 | Everything else on `/admin` | no | yes |
 
 **Moderators** are made and removed on `/admin`, in the Role column of the "Users" table; the "Moderators" filter lists them. The change counts from their next request, and a page they already have open shows it after a reload. Nobody can change their own role or an admin's there, and someone who is muted, or whose profile is hidden, can't become a moderator. **Admins** are made only with SQL ([Make an admin](#5-make-an-admin)), so a stolen admin session can't create more of them.
 
-**Mutes** stop someone from posting and editing comments and replies, and from writing and reacting in Community, for 1 hour, 24 hours or 7 days. They see under the text box about how long it still takes; likes, reports and deleting still work. Admins and moderators can't be muted.
+**Mutes** stop someone from posting and editing comments and replies, and from writing, reacting and requesting a room in Community, for 1 hour, 24 hours or 7 days. They see under the text box about how long it still takes; likes, reports and deleting still work. Admins and moderators can't be muted.
 
 - **On a scorecard**, in "All fan comments", moderators and admins have a red "Mute" button on other people's comments, which asks first. While the author is muted, all their comments show a green "Unmute" instead, which works at once.
 - **On `/moderation` and `/admin`**, the "Reported comments" panel has the same buttons and shows "Muted · 3 hours left". The "Muted users" panel lists who is muted and for how long still, with "Unmute" and "Change time" (1 hour, 24 hours or 7 days from now, instead of the time left).
@@ -105,7 +106,7 @@ Only moderators and admins are told who is muted.
 - **Where**: "Hide profile" on their fan card and in the "Reported comments" and "Reported messages" panels, which asks first, and the "Hidden profiles" panel with the real name and "Show profile again". Both panels are on `/moderation` and `/admin`. You can't hide yourself, moderators or admins.
 - Notifications that were sent before keep the name they were sent with.
 
-**The moderation log** on `/admin` shows the latest 200 entries: comments and messages removed or kept, mutes (also changed ones), their early ends, profiles hidden and shown again, role changes, announcements, rooms made read-only, closed or opened again, and who can see Community, with who did it, when and to whom. Entries about a message or a room name the room. It keeps the text of the comment or message, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
+**The moderation log** on `/admin` shows the latest 200 entries: comments and messages removed or kept, mutes (also changed ones), their early ends, profiles hidden and shown again, role changes, announcements, rooms made read-only, closed or opened again, requested rooms approved or declined, and who can see Community, with who did it, when and to whom. Entries about a message or a room name the room. It keeps the text of the comment or message, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
 
 ### Account notices and announcements
 
@@ -118,6 +119,7 @@ Both arrive as a toast and in the bell. Clicking one opens a message box with th
 - removes someone's comment or reply (with the match and the start of the text)
 - removes someone's message in Community (with the room and the start of the text)
 - hides someone's profile, or shows it again
+- approves the room that someone asked for (with a link to it), or declines it
 
 They never say who did it. If a notice can't be sent, the action still counts and the failure is in the backend's log. Nobody is told about a comment or message that reports have hidden, reports that were cleared, a mute that ran out, or replies that went with a removed comment. Admins get no notice about removing their own comment or message.
 
@@ -129,7 +131,7 @@ They never say who did it. If a notice can't be sent, the action still counts an
 
 ### Community (chat rooms)
 
-Being built: the rooms, reactions, reports, moderators' tools and the panel on `/admin` are there. Only admins can use it until an admin changes that on `/admin`. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
+Being built: the rooms, reactions, reports, requests for rooms, moderators' tools and the panels on `/admin` are there. Only admins can use it until an admin changes that on `/admin`. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
 
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
@@ -138,12 +140,13 @@ Being built: the rooms, reactions, reports, moderators' tools and the panel on `
 - **Moderation** follows the rules for comments. The shield on a message has "Remove" and "Mute"; the "Reported messages" panel on `/moderation` and `/admin` shows the message, its room, its author and how many reported it, never who, with "Keep" and "Hide profile" too. The shield at the top of a room makes it read-only or opens it again, and lets admins close it. Everyone in the room sees these changes live.
 - **Fan cards**: a name or photo opens the same card as on comments, where moderators can hide the profile.
 - **On `/admin`** (admins only), the "Community" panel sets who can see it: admins, moderators and admins, or everyone. It first asks, with the number of users who get or lose access; the change counts at once. It also lists every room with its members, people online, messages in the last 7 days and state, to make it read-only, close it or open it again. The busiest clubs come first, and with more than 10 rooms there is a search.
+- **Requests**: at the end of the list, and when a search finds nothing, people can ask for a room for a club that isn't in the team list. If the club has a room or is in the list, they are offered that room instead. One open request per person and club, at most 3 new ones a day, with the word filter; not while muted. They see their open requests and can take them back. The "Requested communities" panel on `/admin` shows each club once with how many people asked and when, never who. An admin can correct the name and approve it, or decline; both ask first. Nobody is put into the new room. "FC Barcelona", "barcelona" and "F.C. Barcelona" are the same club; "Barcelona SC" isn't.
 - **Clean-up**: messages are deleted after 30 days, and match rooms 24 hours after they end. A reported message there stays until a moderator decides, at most those 30 days. The job runs a minute after the server starts and then every hour while it is awake; "Background jobs" on `/admin` shows its last run and what it deleted. What is too old is never loaded, even if the job hasn't run.
-- **The page**: `/community` lists General, the user's club rooms, their favourite club's room, and rooms with members; the search finds every other club. Each room wears its club's colours (`frontend/src/components/community/roomLook.js`), checked for readable text in dark and light.
+- **The page**: `/community` lists General, the user's club rooms, their favourite club's room, and rooms with members; the search finds every other club. Each room wears its club's colours (`frontend/src/components/community/roomLook.js`), checked for readable text in dark and light. A requested club has the site's colours and its initials.
 - **Live**: the backend sends new messages and numbers of reactions together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
-How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
 
 ## In numbers
 
@@ -151,10 +154,10 @@ Counted from the code on 27 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,631, in 57 files |
-| Frontend tests | 1,055, in 108 files |
+| Backend tests | 1,695, in 58 files |
+| Frontend tests | 1,076, in 109 files |
 | Database test scripts | 20, plus the re-run check |
-| API endpoints | 103 (100 under `/api/v1`) |
+| API endpoints | 106 (103 under `/api/v1`) |
 | SQL migration files | 26 |
 | Database tables | 36 |
 | Frontend pages | 25 |

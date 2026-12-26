@@ -4,9 +4,11 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
 import { useApi } from '../../hooks/useApi'
 import { searchRooms } from '../../services/communityApi'
+import { textLang } from '../../utils/comments'
 import { ErrorState, Skeleton } from '../football/ui'
 import ActionButton from './ActionButton'
 import Online from './Online'
+import RequestRoom from './RequestRoom'
 import RoomLogo from './RoomLogo'
 import { roomLook } from './roomLook'
 import { useRoomClub } from './useRoomClub'
@@ -25,9 +27,11 @@ const RoomRow = ({ room, open, onOpen, onJoin }) => {
     const { club, name } = useRoomClub(room)
     const inside = (
         <>
-            <RoomLogo club={club} general={room.kind === 'general'} />
+            <RoomLogo club={club} general={room.kind === 'general'} name={room.name} />
             <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold break-words text-fi-strong">{name}</span>
+                <span lang={textLang(name)} className="block text-[15px] font-semibold break-words text-fi-strong">
+                    {name}
+                </span>
                 <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-fi-muted">
                     <Online count={room.online} />
                     <span>
@@ -92,7 +96,7 @@ const Loading = ({ children }) => (
     </div>
 )
 
-const Found = ({ text, ...rest }) => {
+const Found = ({ text, request, ...rest }) => {
     const { data, error, loading, reload } = useApi(`community-search:${text}`, (signal) => searchRooms(text, signal))
     if (error) return <ErrorState title="Couldn't search" error={error} onRetry={reload} />
     if (loading) return <Loading>Searching…</Loading>
@@ -101,7 +105,7 @@ const Found = ({ text, ...rest }) => {
             <p role="status" className={data.rooms.length ? 'sr-only' : 'px-2 text-sm text-fi-muted'}>
                 {data.rooms.length ? `${data.rooms.length} found` : `No club found for “${text}”.`}
             </p>
-            {data.rooms.length > 0 && <Rooms title="Clubs found" rooms={data.rooms} {...rest} />}
+            {data.rooms.length > 0 ? <Rooms title="Clubs found" rooms={data.rooms} {...rest} /> : request}
         </>
     )
 }
@@ -112,6 +116,7 @@ const RoomList = ({ query, openId, onOpen, onJoin, heading }) => {
     const searchId = useId()
     const [typed, setTyped] = useState('')
     const [text, setText] = useState('')
+    const [joins, setJoins] = useState(0)
     const wanted = typed.trim()
 
     useEffect(() => {
@@ -119,7 +124,7 @@ const RoomList = ({ query, openId, onOpen, onJoin, heading }) => {
         return () => clearTimeout(timer)
     }, [wanted])
 
-    const { rooms, error, refresh } = query
+    const { rooms, requests, error, refresh } = query
     const clubs = (rooms ?? []).filter((r) => r.kind === 'club')
     const joined = clubs.filter((r) => r.joined)
     const isFavourite = (r) => r.club_id != null && r.club_id === user?.favoriteClub?.id
@@ -132,8 +137,12 @@ const RoomList = ({ query, openId, onOpen, onJoin, heading }) => {
             await onJoin(room)
             setTyped('')
             setText('')
+            setJoins((n) => n + 1) // also closes the request form that may have offered this room
         },
     }
+    const request = (startName) => (
+        <RequestRoom key={joins} asked={requests} startName={startName} offer={(found) => <Rooms title="Its room" rooms={found} {...actions} />} onChanged={refresh} />
+    )
 
     return (
         <div className="flex h-full flex-col gap-5 overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
@@ -162,13 +171,14 @@ const RoomList = ({ query, openId, onOpen, onJoin, heading }) => {
                 </div>
             </div>
             {wanted && text ? (
-                <Found key={text} text={text} {...actions} />
+                <Found key={text} text={text} request={request(text)} {...actions} />
             ) : rooms ? (
                 <>
                     <Rooms title="Your rooms" note={`${joined.length} of ${MOST} club rooms`} rooms={[...rooms.filter((r) => r.kind === 'general'), ...joined]} {...actions} />
                     {favourite.length > 0 && <Rooms title="Your favourite club" rooms={favourite} {...actions} />}
                     {others.length > 0 && <Rooms title="Other clubs" rooms={others} {...actions} />}
-                    <p className="px-2 text-xs text-fi-muted">Every other club has a room too: find it with the search.</p>
+                    <p className="px-2 text-xs text-fi-muted">Every other club in our list has a room too: find it with the search.</p>
+                    {request()}
                 </>
             ) : error ? (
                 <ErrorState title="Couldn't load the rooms" error={error} onRetry={refresh} />

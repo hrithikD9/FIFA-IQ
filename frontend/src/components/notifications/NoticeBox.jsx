@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { textLang } from '../../utils/comments'
 import { kindMeta } from '../../utils/notifications'
 import LocalTime from '../admin/LocalTime'
@@ -56,6 +57,11 @@ const NoticeBox = ({ notice: n, onClose }) => {
                             <p className="text-[15px] font-semibold text-fi-strong">
                                 Paused until <LocalTime iso={n.data.muted_until} />
                             </p>
+                        )}
+                        {n.data?.room_id && (
+                            <Link to={`/community/${n.data.room_id}`} onClick={() => dialog.current.close()} className="inline-flex min-h-11 items-center self-start text-[15px] font-semibold text-fi-link hover:text-fi-accent-light">
+                                Go to the room →
+                            </Link>
                         )}
                         <LocalTime iso={n.created_at} className="text-xs text-fi-muted" />
                     </div>

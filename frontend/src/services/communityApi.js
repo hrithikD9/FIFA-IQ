@@ -2,7 +2,7 @@ import { authenticatedFetch } from './api'
 
 // Community (chat rooms). Every request answers 404 to people who may not see it.
 
-/** { rooms }: General, the user's rooms, their favourite club's, and rooms with members. Asking also counts the user as online for two minutes. */
+/** { rooms, requests }: General, the user's rooms, their favourite club's, and rooms with members; and their own open requests, { id, name, created_at }. Asking also counts the user as online for two minutes. */
 export const fetchRooms = () => authenticatedFetch('/community')
 
 /** { rooms }: up to 20 club rooms by name. An `id` of null: the club has no room yet, see openClubRoom. */
@@ -10,6 +10,11 @@ export const searchRooms = (text, signal) => authenticatedFetch(`/community?sear
 
 /** The room of a club in our team list. It is made if it isn't there yet; nobody joins it. */
 export const openClubRoom = (clubId) => authenticatedFetch(`/community/clubs/${clubId}`, { method: 'POST' })
+
+/** Ask for a room for a club: { request, rooms }. If the club has a room already, `request` is null and `rooms` has it, as in searchRooms. */
+export const requestRoom = (name) => authenticatedFetch('/community/requests', { method: 'POST', body: JSON.stringify({ name }) })
+
+export const takeRequestBack = (id) => authenticatedFetch(`/community/requests/${id}`, { method: 'DELETE' })
 
 /** Join a club room, at most 3. */
 export const joinRoom = (id) => authenticatedFetch(`/community/rooms/${id}/membership`, { method: 'PUT' })
@@ -31,11 +36,14 @@ export const removeReaction = reaction('DELETE')
 /** Report someone else's message to the moderators. */
 export const reportMessage = (id) => authenticatedFetch(`/community/messages/${id}/report`, { method: 'POST' })
 
-/** Admins only: { visible_to, people, rooms }. `people`: how many can see Community, for each choice of who can. */
+/** Admins only: { visible_to, people, rooms, requests }. `people`: how many can see Community, for each choice of who can. `requests`: each club that people ask for. */
 export const fetchCommunity = (signal) => authenticatedFetch('/admin/community', { signal })
 
 /** Admins only: who can see Community: "admins", "moderators" (and admins) or "everyone". */
 export const setCommunityVisibility = (visibleTo) => authenticatedFetch('/admin/community', { method: 'PUT', body: JSON.stringify({ visible_to: visibleTo }) })
+
+/** Admins only: "approved" or "declined", for everyone who asks for the club with this `key`. `name`: what the new room is called. */
+export const decideRequest = (key, decision, name) => authenticatedFetch('/admin/community/requests', { method: 'PUT', body: JSON.stringify({ key, decision, name }) })
 
 /** Moderators only: { messages }, the hidden ones first, then the latest reported. */
 export const fetchReportedMessages = (signal) => authenticatedFetch('/admin/community/reported', { signal })

@@ -1,4 +1,5 @@
-"""Moderating Community (see services/community_moderation.py), for moderators and admins who can see it; the overview is for admins."""
+"""Moderating Community (see services/community_moderation.py), for moderators and admins who can see it; the overview and
+the requests for rooms are for admins."""
 
 from __future__ import annotations
 
@@ -9,10 +10,11 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
+from app.core.security import forget_user
 from app.routers import admin
 from app.routers.admin import MuteIn, verify_admin_user, verify_moderator
 from app.routers.community import Id, _clubs, _error, community_user
-from app.services import account_notices, community_moderation, mutes
+from app.services import account_notices, community_moderation, community_requests, mutes, roles
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -49,11 +51,40 @@ def _refused(exc: Exception) -> HTTPException:
 @router.get("", status_code=status.HTTP_200_OK, dependencies=[Depends(verify_admin_user)])
 async def get_community(clubs: Clubs) -> dict[str, Any]:
     """Admins only: who can see Community (`visible_to`, change it with PUT), how many `people` that is for each choice, and every
-    room but match rooms that are over. `members` is null where everyone is in it, and `online` in the first minute after a start."""
+    room but match rooms that are over. `members` is null where everyone is in it, and `online` in the first minute after a start.
+    `requests`: each club that people ask for, with its `key` (see PUT /requests) and how many asked and when, never who."""
     try:
         return await run_in_threadpool(community_moderation.overview, clubs, admin._list_all_users)
     except Exception as exc:
         raise _refused(exc) from exc
+
+
+class DecisionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    key: str = Field(..., max_length=500, description="The club's `key` in the overview.")
+    decision: community_requests.Decision
+    name: str | None = Field(None, max_length=4 * community_requests.MAX_NAME, description="To approve: what the room is called, if not `name` in the overview.")
+
+
+@router.put("/requests", status_code=status.HTTP_200_OK)
+async def decide_requests(request: DecisionIn, after: BackgroundTasks, admin_user: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Admins only: approve or decline all requests for a club. Approving makes its room and returns the `room_id`; nobody is
+    put into it. If a club of that name has a room or is in our team list, nothing changes (409). Everyone who asked gets a notice."""
+    try:
+        name = community_requests.clean_name(request.name) if request.name is not None else None
+        done = await run_in_threadpool(community_requests.decide, admin_user["id"], request.key, request.decision, name, await _clubs())
+    except community_requests.BadName as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    except community_requests.NoSuchRequest as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nobody asks for this club any more, or another admin has decided.") from exc
+    except roles.NotAnAdmin as exc:
+        forget_user(admin_user["id"])
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required.") from exc
+    except Exception as exc:
+        raise _refused(exc) from exc
+    after.add_task(community_requests.tell, done, admin._list_all_users)
+    return {"room_id": done["room_id"]}
 
 
 @router.get("/reported", status_code=status.HTTP_200_OK)

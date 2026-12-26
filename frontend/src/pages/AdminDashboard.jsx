@@ -12,6 +12,7 @@ import MutedUsers from '../components/admin/MutedUsers'
 import { Panel, PanelState } from '../components/admin/Panel'
 import ReportedComments from '../components/admin/ReportedComments'
 import ReportedMessages from '../components/admin/ReportedMessages'
+import RequestedCommunities from '../components/admin/RequestedCommunities'
 import SendNotice from '../components/admin/SendNotice'
 import UsersTable from '../components/admin/UsersTable'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
@@ -310,6 +311,8 @@ const AdminDashboard = () => {
             <HiddenProfiles query={hiddenProfiles} onChanged={profileChanged} />
 
             <CommunityPanel query={community} onChanged={communityChanged} />
+
+            <RequestedCommunities query={community} onChanged={communityChanged} />
 
             <SendNotice query={users} roles={roles} onSent={moderationLog.reload} />
 

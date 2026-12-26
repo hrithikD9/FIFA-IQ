@@ -26,6 +26,7 @@ const api = vi.hoisted(() => ({
     fetchCommunity: vi.fn(),
     setCommunityVisibility: vi.fn(),
     setRoomState: vi.fn(),
+    decideRequest: vi.fn(),
     removeMessage: vi.fn(),
     fetchHiddenProfiles: vi.fn(),
     hideProfile: vi.fn(),
@@ -58,6 +59,7 @@ vi.mock('../services/communityApi', () => ({
     fetchCommunity: api.fetchCommunity,
     setCommunityVisibility: api.setCommunityVisibility,
     setRoomState: api.setRoomState,
+    decideRequest: api.decideRequest,
 }))
 vi.mock('../services/predictionApi', () => ({ fetchModelCheck: api.fetchModelCheck }))
 vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary }))
@@ -291,6 +293,24 @@ describe('Admin dashboard', () => {
         fireEvent.click(within(rooms).getByRole('button', { name: 'Make read-only' }))
         expect(await within(log).findByText(/made a Community room read-only/)).toBeTruthy()
         expect(await within(rooms).findByText('Read-only')).toBeTruthy()
+    })
+
+    it('shows a requested club’s new room, and the decision in the log, at once', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        api.decideRequest.mockResolvedValue({ room_id: 9 })
+        const asked = { key: 'dhaka xi', name: 'Dhaka XI', other_names: [], people: 1, first_asked_at: '2026-12-26T09:00:00Z', last_asked_at: '2026-12-26T09:00:00Z' }
+        api.fetchCommunity.mockResolvedValue({ ...community('everyone'), requests: [asked] })
+        renderPage()
+        const approve = await within(panel('Requested communities')).findByRole('button', { name: 'Approve Dhaka XI' })
+        const loaded = community('everyone')
+        api.fetchCommunity.mockResolvedValue({ ...loaded, rooms: [...loaded.rooms, { ...GENERAL, id: 9, kind: 'club', name: 'Dhaka XI', members: 0 }], requests: [] })
+        api.fetchModerationLog.mockResolvedValue({
+            entries: [{ id: 1, created_at: '2026-12-27T09:00:00Z', action: 'request_approved', external_match_id: null, comment_text: null, room_name: 'Dhaka XI', actor: { name: 'Ada', email: 'ada@x.io' }, target: null }],
+        })
+        fireEvent.click(approve)
+        expect(await within(panel('Moderation log')).findByText(/approved the request for a Community room/)).toBeTruthy()
+        expect(await within(panel('Community')).findByText('Dhaka XI')).toBeTruthy()
+        expect(within(panel('Community')).getByText('DX')).toBeTruthy()
     })
 
     it('counts a new moderator among those who can see Community', async () => {

@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTeam } from '../../hooks/useClub'
 import { setCommunityVisibility } from '../../services/communityApi'
-import { SMALL_BUTTON, commentError } from '../../utils/comments'
+import { SMALL_BUTTON, commentError, textLang } from '../../utils/comments'
 import { fold } from '../../utils/flags'
 import RoomLogo from '../community/RoomLogo'
 import RoomTools from '../community/RoomTools'
@@ -76,9 +76,11 @@ const RoomRow = ({ room, onChanged }) => {
         <li>
             <Inset className="flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
                 <div className="flex min-w-0 flex-1 basis-52 items-center gap-3">
-                    <RoomLogo club={club} general={room.kind === 'general'} />
+                    <RoomLogo club={club} general={room.kind === 'general'} name={room.club_id == null ? room.name : null} />
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                        <p className="font-semibold break-words text-fi-strong">{room.name}</p>
+                        <p lang={textLang(room.name)} className="font-semibold break-words text-fi-strong">
+                            {room.name}
+                        </p>
                         <Pill tone={tone}>{label}</Pill>
                     </div>
                 </div>

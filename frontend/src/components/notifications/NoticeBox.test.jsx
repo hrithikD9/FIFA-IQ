@@ -95,6 +95,20 @@ afterEach(() => {
 })
 
 describe('NoticeBox', () => {
+    it('links to the new room if a request for one was approved, and closes', async () => {
+        const n = { ...account, title: 'Your Community room is open', body: 'The room “Dhaka XI” is open now.', data: { room_id: 12 } }
+        serve(n)
+        renderApp()
+        await userEvent.click(await screen.findByRole('button', { name: 'Notifications, 1 unread' }))
+        await userEvent.click(within(box('Notifications')).getByText(n.title))
+        const link = within(box(n.title)).getByRole('link', { name: 'Go to the room →' })
+        expect(link.getAttribute('href')).toBe('/community/12')
+        expect(document.activeElement.textContent).toBe('Got it')
+        await userEvent.click(link)
+        expect(screen.queryByRole('dialog')).toBeNull()
+        expect(screen.queryByText('dashboard')).toBeNull()
+    })
+
     it.each([
         ['Announcement', announcement],
         ['Your account', account],
@@ -110,6 +124,7 @@ describe('NoticeBox', () => {
         const text = document.getElementById(dialog.getAttribute('aria-describedby'))
         expect(text.querySelector('p').textContent).toBe(n.body) // all of it
         expect(text.textContent).not.toContain('Paused until')
+        expect(within(dialog).queryByRole('link')).toBeNull()
         expect(text.querySelector('time').textContent).toBe(localDateTime(n.created_at))
         expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Got it' }))
         expect(document.body.style.overflow).toBe('hidden')
