@@ -1,0 +1,49 @@
+import { CLUB_OVERRIDES, MODES, clubTheme, contrast, mix, parseClubColours } from '../../utils/clubTheme'
+
+// Only for chat rooms: club pages and fan cards keep the club's usual colours.
+const ROOM_COLOURS = {
+    81: { band: ['#A50044', '#004D98'], soft: '#004D98', accent: { light: '#A50044' } }, // Barcelona: garnet on soft blue
+    5: { band: ['#DC052D', '#FFFFFF'], soft: '#DC052D' }, // Bayern: red on pale red, no blue
+}
+const SITE = { accent: { dark: '#A9B4FF', light: '#4A56D0' }, soft: '#4A56D0' } // fi-accent, for General and clubs without colours
+const MUTED = { dark: '#9AA1B5', light: '#596178' } // fi-muted (index.css), the weakest text in a room
+const SOFTNESS = { dark: { page: 0.2, bubble: 0.3 }, light: { page: 0.07, bubble: 0.13 } } // how much of the colour
+const AA = 4.5
+
+/** `amount` of the colour in the card's, or less if the text on it would be hard to read. */
+const soften = (colour, mode, amount) => {
+    const soft = mix(MODES[mode].surface, colour, amount)
+    return amount <= 0 || contrast(MUTED[mode], soft) >= AA ? soft : soften(colour, mode, Math.max(amount - 0.02, 0))
+}
+
+/** The colour, moved away from the backgrounds until it is readable on them. */
+const readableOn = (colour, mode, backgrounds, step = 0) => {
+    const text = mix(colour, MODES[mode].away, step)
+    return step >= 1 || backgrounds.every((b) => contrast(text, b) >= AA) ? text : readableOn(colour, mode, backgrounds, step + 0.05)
+}
+
+/**
+ * Props for everything that wears a club's colours in Community: the club page's accent for buttons and the user's own messages,
+ * and for each theme --room-<theme>-page (behind the messages), -bubble (others' messages), -name (their names) and -band (stripes).
+ * Without a club, or if its colours aren't known: the site's colours.
+ */
+export const roomLook = (club) => {
+    const theme = club && clubTheme(club)
+    const own = theme && ROOM_COLOURS[club.id]
+    const band = own?.band ?? (theme ? (CLUB_OVERRIDES[club.id]?.colours ?? parseClubColours(club.club_colors)) : null)
+    const vars = {}
+    for (const mode of ['dark', 'light']) {
+        if (own?.accent?.[mode]) theme[`--club-${mode}-accent`] = own.accent[mode]
+        const accent = theme?.[`--club-${mode}-accent`] ?? SITE.accent[mode]
+        const soft = own?.soft ?? (theme ? accent : SITE.soft)
+        const page = soften(soft, mode, SOFTNESS[mode].page)
+        const bubble = soften(soft, mode, SOFTNESS[mode].bubble)
+        const stripes = band ?? [accent]
+        const width = 100 / stripes.length
+        vars[`--room-${mode}-page`] = page
+        vars[`--room-${mode}-bubble`] = bubble
+        vars[`--room-${mode}-name`] = readableOn(accent, mode, [page, bubble])
+        vars[`--room-${mode}-band`] = `linear-gradient(90deg, ${stripes.map((c, i) => `${c} ${i * width}% ${(i + 1) * width}%`).join(', ')})`
+    }
+    return { style: { ...theme, ...vars }, ...(theme && { 'data-club-theme': 'on' }) }
+}

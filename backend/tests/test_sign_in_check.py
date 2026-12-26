@@ -73,7 +73,7 @@ def test_no_token_or_one_that_cant_be_sent_gets_a_401(ask, server):  # noqa: F81
 
 def test_an_outage_ends_with_the_next_good_answer(ask, server):  # noqa: F811
     assert ask(httpx.ReadTimeout("slow")).status_code == 503
-    assert ask(httpx.Response(200, json=USER)).json() == {"role": "user", "can_moderate": False}
+    assert ask(httpx.Response(200, json=USER)).json() == {"role": "user", "can_moderate": False, "community": False}
     # Someone checked less than a minute ago isn't asked about again; anybody else is.
     assert ask(httpx.ReadTimeout("slow")).status_code == 200 and server.calls == []
     assert ask(httpx.ReadTimeout("slow"), token=f"{TOKEN}x").status_code == 503

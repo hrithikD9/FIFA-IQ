@@ -29,6 +29,7 @@ const NAV = [
     { to: '/history', label: 'Football History' },
     { to: '/legends', label: 'Legends', tour: 'nav-legends' },
 ]
+const COMMUNITY = { to: '/community', label: 'Community' }
 const MODERATION = { to: '/moderation', label: 'Moderation' }
 
 const DESKTOP_QUERY = '(min-width: 1024px)'
@@ -65,7 +66,7 @@ const saveDocked = (on) => {
 }
 
 /** Brand, page links and the data-source note; shared by the docked sidebar and the drawer. */
-const SidebarContent = ({ liveCount, isAdmin, canModerate, user, onNavigate }) => (
+const SidebarContent = ({ liveCount, isAdmin, role, user, onNavigate }) => (
     <>
         <div className="flex items-center gap-3 px-2">
             <span className="grid size-10 place-items-center rounded-xl bg-fi-accent font-display text-sm font-bold text-fi-on-accent">
@@ -78,7 +79,7 @@ const SidebarContent = ({ liveCount, isAdmin, canModerate, user, onNavigate }) =
         </div>
 
         <nav aria-label="Main" className="mt-8 flex flex-col gap-1">
-            {(canModerate ? [...NAV, MODERATION] : NAV).map((item) => (
+            {[...NAV, role?.community && COMMUNITY, role?.can_moderate && MODERATION].filter(Boolean).map((item) => (
                 <NavLink
                     key={item.to}
                     to={item.to === '/dashboard' && isAdmin ? '/admin' : item.to}
@@ -209,7 +210,7 @@ const AppShell = () => {
     const location = useLocation()
     const live = useLiveMatches() // the Live badge and the live-score toasts
     const liveCount = live?.matches.length ?? 0
-    const canModerate = Boolean(useRole().data?.can_moderate)
+    const role = useRole().data
     const isDesktop = useIsDesktop()
     const [docked, setDocked] = useState(readDocked)
     const [drawerOpen, setDrawerOpen] = useState(false)
@@ -292,7 +293,7 @@ const AppShell = () => {
                         id="app-sidebar"
                         className="sticky top-[calc(77px+env(safe-area-inset-top))] h-[calc(100dvh-77px-env(safe-area-inset-top))] w-60 shrink-0 overflow-y-auto border-r border-fi-border px-4 py-6 [scrollbar-color:#232838_transparent] [scrollbar-width:thin]"
                     >
-                        <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} canModerate={canModerate} user={user} />
+                        <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} role={role} user={user} />
                     </aside>
                 )}
                 <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8">
@@ -304,7 +305,7 @@ const AppShell = () => {
 
             {drawerMode && (
                 <Drawer open={drawerOpen} onClose={closeDrawer}>
-                    <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} canModerate={canModerate} user={user} onNavigate={closeDrawer} />
+                    <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} role={role} user={user} onNavigate={closeDrawer} />
                 </Drawer>
             )}
         </div>

@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
-from app.services import comments, league, profiles
+from app.services import comments, community, league, profiles
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -60,8 +60,14 @@ async def get_profile(current_user: dict[str, Any] = Depends(get_current_user)) 
 
 @router.get("/role", status_code=status.HTTP_200_OK)
 async def get_role(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    """Your role (`admin`, `moderator` or `user`) and whether you may moderate comments. The app shows its moderator tools from this."""
-    return {"role": profiles.role(current_user), "can_moderate": profiles.can_moderate(current_user)}
+    """Your role (`admin`, `moderator` or `user`), whether you may moderate comments, and whether you can see Community.
+    The app shows its moderator tools and the Community page from this."""
+    try:
+        sees_community = await run_in_threadpool(community.can_see, current_user)
+    except Exception as exc:  # the roles still count
+        logger.warning("Who can see Community isn't known (%s: %s)", type(exc).__name__, exc)
+        sees_community = False
+    return {"role": profiles.role(current_user), "can_moderate": profiles.can_moderate(current_user), "community": sees_community}
 
 
 @router.patch("/", status_code=status.HTTP_200_OK)

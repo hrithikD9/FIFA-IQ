@@ -125,14 +125,15 @@ They never say who did it. If a notice can't be sent, the action still counts an
 
 ### Community (chat rooms)
 
-Being built: the backend is there, the page isn't yet. Only admins can use it until an admin changes that; everyone else gets the same "not available" answer to every request.
+Being built: the page is there; reactions, reports and the panel on `/admin` come next. Only admins can use it until an admin changes that. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
 
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
-- **Live**: the backend sends new messages together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. If Realtime is down, open pages find them within a minute.
+- **The page**: `/community` lists General, the user's club rooms, their favourite club's room, and rooms with members; the search finds every other club. Each room wears its club's colours (`frontend/src/components/community/roomLook.js`), checked for readable text in dark and light.
+- **Live**: the backend sends new messages together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
-How it works: `backend/app/services/community.py`, `community_live.py` and `community_online.py`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+How it works: `backend/app/services/community.py`, `community_live.py` and `community_online.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
 
 ## In numbers
 
@@ -140,13 +141,13 @@ Counted from the code on 26 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,564, in 55 files |
-| Frontend tests | 914, in 102 files |
+| Backend tests | 1,569, in 55 files |
+| Frontend tests | 973, in 106 files |
 | Database test scripts | 19, plus the re-run check |
 | API endpoints | 93 (90 under `/api/v1`) |
 | SQL migration files | 25 |
 | Database tables | 36 |
-| Frontend pages | 24 |
+| Frontend pages | 25 |
 
 ## Project structure
 

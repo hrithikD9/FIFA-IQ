@@ -81,7 +81,7 @@ def test_the_role_comes_from_app_metadata(app_metadata, role):
     # user_metadata can be edited by its owner, so it never gives a role.
     user = {"id": "x", "app_metadata": app_metadata, "user_metadata": {"role": "admin", "is_admin": True}}
     assert profiles.role(user) == role and profiles.can_moderate(user) is (role != "user")
-    assert as_user(user).get("/api/v1/profile/role").json() == {"role": role, "can_moderate": role != "user"}
+    assert as_user(user).get("/api/v1/profile/role").json() == {"role": role, "can_moderate": role != "user", "community": role == "admin"}
     app.dependency_overrides.clear()
 
 
@@ -187,7 +187,7 @@ def test_a_role_counts_from_the_next_request(accounts, db, monkeypatch):
     assert call(FAN_ID, "GET", REPORTED).status_code == 403
     assert call(ADMIN_ID, "PUT", url(FAN_ID)).status_code == 200
     assert call(FAN_ID, "GET", REPORTED).status_code == 200
-    assert call(FAN_ID, "GET", "/api/v1/profile/role").json() == {"role": "moderator", "can_moderate": True}
+    assert call(FAN_ID, "GET", "/api/v1/profile/role").json() == {"role": "moderator", "can_moderate": True, "community": False}
     assert call(ADMIN_ID, "DELETE", url(FAN_ID)).status_code == 200
     assert call(FAN_ID, "GET", REPORTED).status_code == 403
 
