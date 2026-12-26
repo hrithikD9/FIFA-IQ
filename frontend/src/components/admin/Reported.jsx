@@ -89,7 +89,7 @@ const ReportedRow = ({ kind, item: c, onAction, onMuteChanged, onProfileChanged 
  *   where(c)            links to where it was written
  *   remove(id), keep(id), and muteFrom(c): the props that tell MuteControls whom to mute
  *
- * `query` is the useApi query of them; `onHandled` runs after each decision, `onMuteChanged` after muting or unmuting someone and
+ * `query` is the useApi or useFreshApi query of them; `onHandled` runs after each decision, `onMuteChanged` after muting or unmuting someone and
  * `onProfileChanged` after hiding or showing their profile: both load the list again too, as others can be by the same person.
  */
 const Reported = ({ kind, query, onHandled, onMuteChanged, onProfileChanged }) => {
@@ -145,7 +145,7 @@ const Reported = ({ kind, query, onHandled, onMuteChanged, onProfileChanged }) =
             <p role="status" className="sr-only">
                 {message}
             </p>
-            <div ref={body} tabIndex={-1}>
+            <div ref={body} tabIndex={-1} data-list={kind.list}>
                 <PanelState query={query} label={title.toLowerCase()}>
                     {() =>
                         rows.length === 0 ? (
@@ -153,7 +153,7 @@ const Reported = ({ kind, query, onHandled, onMuteChanged, onProfileChanged }) =
                         ) : (
                             <ul aria-label={title} className="flex flex-col gap-4">
                                 {rows.map((c) => (
-                                    <li key={c.id}>
+                                    <li key={c.id} data-row={c.id}>
                                         <ReportedRow
                                             kind={kind}
                                             item={{ ...c, ...changes.get(c) }}

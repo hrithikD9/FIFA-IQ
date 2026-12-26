@@ -36,11 +36,14 @@ export const removeReaction = reaction('DELETE')
 /** Report someone else's message to the moderators. */
 export const reportMessage = (id) => authenticatedFetch(`/community/messages/${id}/report`, { method: 'POST' })
 
-/** Admins only: { visible_to, people, rooms, requests }. `people`: how many can see Community, for each choice of who can. `requests`: each club that people ask for. */
+/** Admins only: { visible_to, people, rooms }. `people`: how many can see Community, for each choice of who can. */
 export const fetchCommunity = (signal) => authenticatedFetch('/admin/community', { signal })
 
 /** Admins only: who can see Community: "admins", "moderators" (and admins) or "everyone". */
 export const setCommunityVisibility = (visibleTo) => authenticatedFetch('/admin/community', { method: 'PUT', body: JSON.stringify({ visible_to: visibleTo }) })
+
+/** Admins only: { requests }: each club that people ask a room for, those wanted by most first. */
+export const fetchCommunityRequests = (signal) => authenticatedFetch('/admin/community/requests', { signal })
 
 /** Admins only: "approved" or "declined", for everyone who asks for the club with this `key`. `name`: what the new room is called. */
 export const decideRequest = (key, decision, name) => authenticatedFetch('/admin/community/requests', { method: 'PUT', body: JSON.stringify({ key, decision, name }) })
