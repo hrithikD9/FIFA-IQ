@@ -580,6 +580,10 @@ describe('reactions', () => {
         await live({ messages: [], removed: [], reactions: { 10: { fire: 2 } } })
         await act(async () => answer({ room: general, messages: [message(10, 'Ana', 'Hello')], more: false, muted_until: null }))
         expect(chips()).toEqual(['Fire: 2'])
+        api.fetchMessages.mockResolvedValue({ room: general, messages: [message(10, 'Ana', 'Hello', { reactions: { fire: 3 }, my_reactions: ['fire'] })], more: false, muted_until: null })
+        await live({}, 'moved') // a later load knows better
+        await wait(1100)
+        expect(chips()).toEqual(['Fire: 3 (mine)'])
     })
 
     it('only numbers on my own message', async () => {
@@ -622,14 +626,16 @@ describe('reactions', () => {
         expect(toggle()).toBeNull()
     })
 
-    it('a message that is gone goes here too', async () => {
+    it('a message that is gone goes here too, also far up', async () => {
+        messages[1] = Array.from({ length: 70 }, (_, i) => message(i + 1, 'Ana', `Text ${i + 1}`))
         await open()
         await joined()
-        messages[1] = []
+        await press('Older messages')
+        messages[1] = messages[1].filter((m) => m.id !== 5)
         api.addReaction.mockRejectedValue(refused(404, 'That message is no longer there.'))
-        await press(toggle())
+        await press(toggle(5))
         await press('Wow')
-        expect(shown()).toEqual([])
+        expect([shown().length, shown().includes(5)]).toEqual([69, false])
     })
 
     it('works with the keyboard: Escape closes the choice, and the focus never gets lost', async () => {

@@ -22,7 +22,7 @@ const dayName = (iso, now) => {
 
 const timeOf = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
 
-const SIDE_BUTTON = 'relative grid size-8 shrink-0 place-items-center rounded-lg text-fi-muted after:absolute after:-inset-1'
+const SIDE_BUTTON = 'grid size-8 shrink-0 place-items-center rounded-lg'
 
 const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onOpenCard }) => {
     const { id, body, created_at: at, author_name: author, is_mine: mine } = message
@@ -52,7 +52,7 @@ const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onO
                         onClick={() => run('Delete this message? This can’t be undone.', onDelete)}
                         disabled={busy}
                         aria-label={`Delete your message from ${timeOf(at)}`}
-                        className={`${SIDE_BUTTON} hover:text-fi-loss disabled:opacity-50`}
+                        className={`${SIDE_BUTTON} text-fi-muted hover:text-fi-loss disabled:opacity-50`}
                     >
                         <Trash2 className="size-4" aria-hidden="true" />
                     </button>
@@ -70,9 +70,10 @@ const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onO
                         {mine ? (
                             <span className="text-[13px] font-semibold">You</span>
                         ) : (
+                            // `after`: on a phone its bigger tap area stays around the name, away from the reactions above.
                             <FanName
                                 onOpen={onOpenCard}
-                                className="min-w-0 text-[13px] font-semibold break-words text-(--room-light-name) has-[img]:pr-6 dark:text-(--room-dark-name)"
+                                className="after:size-auto after:transform-none min-w-0 text-[13px] font-semibold break-words text-(--room-light-name) has-[img]:pr-6 dark:text-(--room-dark-name)"
                             >
                                 {author}
                                 <ClubLogo id={message.author_club_id} />
@@ -95,7 +96,7 @@ const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onO
                         aria-disabled={reported || busy || undefined}
                         aria-label={`${reportText} message by ${author}`}
                         title={reportText}
-                        className={`${SIDE_BUTTON} ${reported ? 'text-fi-loss' : 'hover:text-fi-loss'} ${busy ? 'opacity-50' : ''}`}
+                        className={`${SIDE_BUTTON} ${reported ? 'text-fi-loss' : 'text-fi-muted hover:text-fi-loss'} ${busy ? 'opacity-50' : ''}`}
                     >
                         <Flag className={`size-4 ${reported ? 'fill-current' : ''}`} aria-hidden="true" />
                     </button>

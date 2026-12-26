@@ -3,9 +3,9 @@ import { SmilePlus, X } from 'lucide-react'
 import { commentError } from '../../utils/comments'
 import { REACTIONS } from './reactionList'
 
-// 32 px high, and a little more for a finger, without moving anything.
+// 32 px high, and a little more for a finger, up to the next button: the usual 44 px (index.css) would cover it.
 const BUTTON =
-    'relative inline-flex h-8 shrink-0 items-center justify-center rounded-lg border text-fi-text after:absolute after:-inset-x-0.5 after:-inset-y-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-fi-accent-light'
+    'relative inline-flex h-8 shrink-0 items-center justify-center rounded-lg border text-fi-text after:absolute after:-inset-x-0.5 after:-inset-y-1 after:size-auto after:transform-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-fi-accent-light'
 const PLAIN = 'border-fi-border bg-fi-surface hover:border-fi-accent/60'
 const GIVEN = 'border-fi-accent bg-fi-accent/15 font-semibold'
 
