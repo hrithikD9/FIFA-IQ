@@ -363,7 +363,7 @@ Realtime asks the policy when a browser joins a channel and when its sign-in is 
 
 **Who can see it** is set with `PUT /api/v1/admin/community` (`admins`, `moderators` or `everyone`); the panel on `/admin` comes later. Each change is in the moderation log.
 
-**Live messages** need no setting. In the Render log, each one that was sent is a line with `/realtime/v1/api/broadcast "HTTP/1.1 202 Accepted"`; a line that starts with `WARNING app.services.community_live: Community:` says why one wasn't. Supabase also answers 202 when it drops a private message, so the log alone doesn't prove that it arrived.
+**Live messages** need no setting. To see them in the Render log, search for `Community:`. `Community: sent live to 1 room(s): update. Realtime answered 202` is one that was sent; a warning says why one wasn't. Supabase also answers 202 when it drops a private message, so the log alone doesn't prove that it arrived: open the same room in two browsers. Each should say "Live" under the room's name, and a message from one should show in the other within about 2 seconds.
 
 To check the database, run this. Every row should say `OK`; "who can see Community" says `CHANGED` once an admin has opened it to more people:
 

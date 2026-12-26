@@ -1,0 +1,203 @@
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowDown, Trash2 } from 'lucide-react'
+import { useNow } from '../../hooks/useNow'
+import { SMALL_BUTTON, commentError, textLang } from '../../utils/comments'
+import { localDate, localDateTime } from '../../utils/time'
+import ClubLogo from '../comments/ClubLogo'
+import { Button, PlayerAvatar } from '../football/ui'
+import ActionButton from './ActionButton'
+
+const NEAR_PX = 40 // this close to the end still counts as being there
+
+const dayName = (iso, now) => {
+    const day = localDate(iso)
+    if (day === localDate(now)) return 'Today'
+    return day === localDate(now - 24 * 3600_000) ? 'Yesterday' : day
+}
+
+const timeOf = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+
+const Message = ({ message, onDelete }) => {
+    const { id, body, created_at: at, author_name: author, is_mine: mine } = message
+    const [busy, setBusy] = useState(false)
+    const [failure, setFailure] = useState('')
+
+    const remove = async () => {
+        if (!window.confirm('Delete this message? This can’t be undone.')) return
+        setBusy(true)
+        setFailure('')
+        try {
+            await onDelete(id)
+        } catch (error) {
+            setFailure(commentError(error))
+            setBusy(false)
+        }
+    }
+
+    return (
+        <li data-id={id} className={`flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
+            <div className={`flex max-w-[min(100%,38rem)] items-end gap-2 ${mine ? 'pl-6' : 'pr-6'}`}>
+                {mine ? (
+                    <button
+                        type="button"
+                        onClick={remove}
+                        disabled={busy}
+                        aria-label={`Delete your message from ${timeOf(at)}`}
+                        className="grid size-8 shrink-0 place-items-center rounded-lg text-fi-muted hover:text-fi-loss disabled:opacity-50"
+                    >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                    </button>
+                ) : (
+                    <PlayerAvatar name={author} photoUrl={message.author_avatar} size="xs" />
+                )}
+                <div
+                    className={`min-w-0 rounded-2xl px-3.5 py-2 ${
+                        mine
+                            ? 'rounded-br-sm bg-fi-accent text-fi-on-accent'
+                            : 'rounded-bl-sm border border-fi-border bg-(--room-light-bubble) text-fi-text dark:bg-(--room-dark-bubble)'
+                    }`}
+                >
+                    <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
+                        <span className={`min-w-0 text-[13px] font-semibold break-words has-[img]:pr-6 ${mine ? '' : 'text-(--room-light-name) dark:text-(--room-dark-name)'}`}>
+                            {mine ? 'You' : author}
+                            {!mine && <ClubLogo id={message.author_club_id} />}
+                        </span>
+                        <time dateTime={at} title={localDateTime(at)} className={mine ? '' : 'text-fi-muted'}>
+                            {timeOf(at)}
+                        </time>
+                    </p>
+                    <p lang={textLang(body)} className="mt-0.5 text-[15px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">
+                        {body}
+                    </p>
+                </div>
+            </div>
+            {failure && (
+                <p role="alert" className="text-[13px] text-fi-loss">
+                    {failure}
+                </p>
+            )}
+        </li>
+    )
+}
+
+/**
+ * The messages, in a box that scrolls by itself. At the end it follows new messages. Further up, what the user is reading stays
+ * where it is, whatever is added or deleted above and below, and a button tells how many are new.
+ */
+const RoomMessages = ({ label, messages, more, opened, onOlder, onDelete, children }) => {
+    const now = useNow()
+    const box = useRef(null)
+    const list = useRef(null)
+    const place = useRef({ atEnd: true, rows: [] }) // the messages on screen and below, and how far each is from the top of the box
+    const [atEnd, setAtEnd] = useState(true)
+    const [seen, setSeen] = useState(opened) // the newest message when the user was last at the end
+
+    const newest = messages.at(-1)?.id ?? 0
+    if (atEnd && seen !== newest) setSeen(newest)
+    const news = messages.filter((m) => m.id > seen && !m.is_mine).length
+    const latest = messages.findLast((m) => m.id > opened && !m.is_mine)
+
+    const remember = useCallback(() => {
+        const { scrollHeight, scrollTop, clientHeight } = box.current
+        const top = box.current.getBoundingClientRect().top
+        const rows = [...list.current.querySelectorAll('[data-id]')].map((el) => ({ id: el.dataset.id, ...edges(el, top) }))
+        const end = scrollHeight - scrollTop - clientHeight <= NEAR_PX
+        place.current = { atEnd: end, rows: rows.filter((r) => r.bottom > 0) }
+        setAtEnd(end)
+    }, [])
+
+    const toEnd = useCallback(() => {
+        box.current.scrollTop = box.current.scrollHeight
+        remember()
+    }, [remember])
+
+    // Before the browser paints: stay at the end, or put the first message that is still there back where it was.
+    useLayoutEffect(() => {
+        if (place.current.atEnd) return toEnd()
+        const top = box.current.getBoundingClientRect().top
+        for (const row of place.current.rows) {
+            const el = list.current.querySelector(`[data-id="${row.id}"]`)
+            if (!el) continue
+            box.current.scrollTop += edges(el, top).top - row.top
+            break
+        }
+        remember()
+    }, [messages, toEnd, remember])
+
+    // The user's own new message is always shown.
+    const mine = messages.findLast((m) => m.is_mine && m.arrival)?.id ?? 0
+    const shown = useRef(0)
+    useLayoutEffect(() => {
+        if (mine > shown.current) toEnd()
+        shown.current = Math.max(shown.current, mine)
+    }, [mine, toEnd])
+
+    // The box gets smaller when a phone's keyboard opens or the text box grows. A layout effect: it ends before the box is gone.
+    useLayoutEffect(() => {
+        if (!window.ResizeObserver) return undefined
+        const sizes = new ResizeObserver(() => place.current.atEnd && toEnd())
+        sizes.observe(box.current)
+        sizes.observe(list.current)
+        return () => sizes.disconnect()
+    }, [toEnd])
+
+    return (
+        <div className="relative min-h-0 flex-1">
+            <div
+                ref={box}
+                role="region"
+                aria-label={label}
+                tabIndex={0}
+                onScroll={remember}
+                className="h-full overflow-y-auto overscroll-contain px-3 py-4 [overflow-anchor:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fi-accent sm:px-6"
+            >
+                <div ref={list} className="flex min-h-full flex-col gap-3">
+                    {more && (
+                        <div className="flex flex-wrap justify-center gap-2 text-center">
+                            <ActionButton
+                                className={SMALL_BUTTON}
+                                busyText="Loading…"
+                                onAction={async () => {
+                                    await onOlder()
+                                    box.current?.focus({ preventScroll: true }) // the button may be gone, or far above
+                                }}
+                            >
+                                Older messages
+                            </ActionButton>
+                        </div>
+                    )}
+                    {children}
+                    <ol className="flex flex-col gap-3">
+                        {messages.map((m, i) => {
+                            const day = dayName(m.created_at, now)
+                            const newDay = i === 0 || day !== dayName(messages[i - 1].created_at, now)
+                            return (
+                                <React.Fragment key={m.id}>
+                                    {newDay && <li className="py-1 text-center text-xs font-semibold text-fi-muted">{day}</li>}
+                                    <Message message={m} onDelete={onDelete} />
+                                </React.Fragment>
+                            )
+                        })}
+                    </ol>
+                </div>
+            </div>
+            {!atEnd && (
+                <Button onClick={toEnd} className="absolute! right-4 bottom-3 rounded-full! shadow-lg">
+                    <ArrowDown className="size-4" aria-hidden="true" />
+                    {news ? `${news} new ${news === 1 ? 'message' : 'messages'}` : 'Latest messages'}
+                </Button>
+            )}
+            {/* Only new messages are read out, not the older ones that are loaded. */}
+            <p role="status" lang={latest && textLang(latest.body)} className="sr-only">
+                {latest && `${latest.author_name}: ${latest.body}`}
+            </p>
+        </div>
+    )
+}
+
+function edges(el, top) {
+    const rect = el.getBoundingClientRect()
+    return { top: rect.top - top, bottom: rect.bottom - top }
+}
+
+export default RoomMessages

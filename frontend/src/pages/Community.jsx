@@ -1,0 +1,75 @@
+import React, { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { EmptyState, Skeleton } from '../components/football/ui'
+import Room from '../components/community/Room'
+import RoomList from '../components/community/RoomList'
+import { useTeam } from '../hooks/useClub'
+import { useRooms } from '../hooks/useRooms'
+import { joinRoom, openClubRoom } from '../services/communityApi'
+
+const WIDE = '(min-width: 1024px)' // the list and the room side by side
+
+const subscribe = (onChange) => {
+    const query = window.matchMedia?.(WIDE)
+    query?.addEventListener('change', onChange)
+    return () => query?.removeEventListener('change', onChange)
+}
+const isWide = () => window.matchMedia?.(WIDE).matches ?? true
+
+/** /community and /community/<room>: the rooms, and the open one. On small screens one of the two at a time; on wide ones General is open first. */
+const Community = () => {
+    const { roomId } = useParams()
+    const navigate = useNavigate()
+    const query = useRooms()
+    useTeam(0) // asks for our team list at once, so that the clubs' names are there with the rooms
+    const wide = useSyncExternalStore(subscribe, isWide)
+    const heading = useRef(null)
+    const { state } = useLocation()
+    const cameBack = Boolean(!roomId && !wide && state?.opened)
+    const openId = roomId ? Number(roomId) : wide ? query.rooms?.find((r) => r.kind === 'general')?.id : undefined
+
+    useEffect(() => {
+        if (cameBack) heading.current?.focus()
+    }, [cameBack])
+
+    if (query.unavailable) {
+        return (
+            <EmptyState as="h1" title="Community isn’t available">
+                It isn’t open to you right now.
+            </EmptyState>
+        )
+    }
+
+    const open = async (room) => {
+        const { id } = await openClubRoom(room.club_id)
+        navigate(`/community/${id}`, { state: { opened: true } })
+    }
+    const join = async (room) => {
+        const id = room.id ?? (await openClubRoom(room.club_id)).id
+        await joinRoom(id)
+        navigate(`/community/${id}`, { state: { opened: true } })
+        await query.refresh()
+    }
+
+    return (
+        // Phones: from edge to edge, and exactly as high as the screen below the top bar (without the keyboard), so the message box is always in view.
+        <div className="flex h-[calc(100dvh-77px-env(safe-area-inset-top))] overflow-hidden bg-fi-surface max-lg:-mx-4 max-lg:-mt-6 max-lg:-mb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:max-lg:-mx-8 lg:h-[calc(100dvh-77px-3rem)] lg:rounded-2xl lg:border lg:border-fi-border">
+            {(wide || !roomId) && (
+                <div className="min-w-0 flex-1 lg:max-w-72 lg:border-r lg:border-fi-border xl:max-w-80">
+                    <RoomList query={query} openId={openId} onOpen={open} onJoin={join} heading={heading} />
+                </div>
+            )}
+            {(wide || roomId) && (
+                <div className="min-w-0 flex-1 lg:flex-[2]">
+                    {openId != null ? (
+                        <Room key={openId} id={openId} row={query.rooms?.find((r) => r.id === openId)} checks={query.checks} onChanged={query.refresh} single={!wide} />
+                    ) : (
+                        !query.error && <Skeleton className="m-4 h-64" />
+                    )}
+                </div>
+            )}
+        </div>
+    )
+}
+
+export default Community

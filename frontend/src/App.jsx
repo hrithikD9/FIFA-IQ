@@ -9,6 +9,7 @@ import ResetPassword from './pages/ResetPassword'
 import UserDashboard from './pages/UserDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import Moderation from './pages/Moderation'
+import Community from './pages/Community'
 import LegacyTimelinePage from './pages/LegacyTimelinePage'
 import Legends from './pages/Legends'
 import LegendDetails from './pages/LegendDetails'
@@ -16,6 +17,7 @@ import PersonalSettings from './pages/PersonalSettings'
 import AdminGuard from './components/AdminGuard'
 import UserGuard from './components/UserGuard'
 import ModeratorGuard from './components/ModeratorGuard'
+import CommunityGuard from './components/CommunityGuard'
 import ProtectedRoute from './components/ProtectedRoute'
 import GuestRoute from './components/GuestRoute'
 import AppShell from './components/shell/AppShell'
@@ -69,6 +71,8 @@ function App() {
           <Route path='/admin' element={<AdminGuard><AdminDashboard /></AdminGuard>}/>
           {/* Moderators and admins, as the server says (others are sent to /dashboard). */}
           <Route path='/moderation' element={<ModeratorGuard><Moderation /></ModeratorGuard>}/>
+          {/* Only for people who can see Community, as the server says (for others the page doesn't exist). */}
+          <Route path='/community/:roomId?' element={<CommunityGuard><Community /></CommunityGuard>}/>
           <Route path='/profile' element={<PersonalSettings />}/>
           <Route path='/notifications' element={<Notifications />}/>
           <Route path='/predict' element={<MatchPrediction />}/>

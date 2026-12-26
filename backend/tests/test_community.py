@@ -330,6 +330,21 @@ def test_only_the_three_stages(db, body):
     assert as_user(ADA).put(SETTING, json=body).status_code == 422
 
 
+@pytest.mark.parametrize("stage,seen_by", [("admins", "Ada"), ("moderators", "Ada Mo"), ("everyone", "Ada Mo Ana")])
+def test_the_role_answer_says_who_can_see_it(db, stage, seen_by):
+    """The app shows the menu item and the page from this, without asking Community."""
+    db.tables["chat_settings"][0]["visible_to"] = stage
+    for user in (ADA, MO, ANA):
+        assert as_user(user).get("/api/v1/profile/role").json()["community"] is (user["user_metadata"]["full_name"] in seen_by.split())
+
+
+def test_the_roles_count_even_if_who_can_see_it_isnt_known(db, caplog):
+    db.fail = "database down"
+    assert as_user(MO).get("/api/v1/profile/role").json() == {"role": "moderator", "can_moderate": True, "community": False}
+    assert as_user(ADA).get("/api/v1/profile/role").json()["community"] is True  # admins always can
+    assert "isn't known" in caplog.text
+
+
 def test_if_who_can_see_it_isnt_known_nobody_gets_in(db):
     db.fail = "database down"
     for path in ("", "/rooms/1/messages", "/rooms/999/messages"):
@@ -795,6 +810,15 @@ def test_a_live_message(db, realtime):
     assert realtime.sent == [{"topic": channel(db, GENERAL), "event": "update", "payload": {"messages": [answer], "removed": []}, "private": True}]
     (request,) = realtime.requests
     assert str(request.url) == f"{PROJECT}/realtime/v1/api/broadcast" and request.headers["apikey"] == "service-key"
+
+
+def test_the_log_says_what_was_sent_live_but_not_the_words(db, realtime, caplog):
+    caplog.set_level("INFO", "app.services.community_live")
+    post(ANA, "Private words")
+    community_live.flush()
+    (line,) = [r.message for r in caplog.records if r.name == "app.services.community_live"]
+    assert line == "Community: sent live to 1 room(s): update. Realtime answered 202"
+    assert channel(db, GENERAL) not in line and "Private" not in line
 
 
 def test_messages_are_sent_together_one_broadcast_per_room(db, realtime):

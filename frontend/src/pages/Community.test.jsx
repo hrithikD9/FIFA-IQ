@@ -1,0 +1,491 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import CommunityGuard from '../components/CommunityGuard'
+import Community from './Community'
+
+const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage'].map((k) => [k, vi.fn()])))
+vi.mock('../services/communityApi', () => api)
+const role = vi.hoisted(() => ({ fetch: vi.fn() }))
+vi.mock('../services/profileApi', () => ({ fetchRole: role.fetch }))
+const CLUBS = vi.hoisted(() => [
+    { id: 81, name: 'FC Barcelona', short_name: 'Barça', league: 'La Liga', logo_url: 'https://crests.test/81.png' },
+    { id: 5, name: 'FC Bayern München', short_name: 'Bayern', league: 'Bundesliga', logo_url: 'https://crests.test/5.png' },
+])
+vi.mock('../services/teamApi', () => ({ fetchTeams: vi.fn(async () => CLUBS) }))
+const auth = vi.hoisted(() => ({ value: null }))
+vi.mock('../context/useAuth', () => ({ useAuth: () => auth.value }))
+
+const refused = (status, detail) => Object.assign(new Error(detail), { status, body: { detail } })
+const NOT_AVAILABLE = refused(404, "Community isn't available.")
+const room = (id, extra) => ({ id, kind: 'club', state: 'open', club_id: null, name: null, joined: false, channel: null, members: 2, online: 4, last_message_id: null, ...extra })
+let general, barca, bayern, messages, muted, channels, wide
+
+const message = (id, author, body, extra) => ({ id, body, author_name: author, author_avatar: null, author_club_id: null, created_at: new Date(Date.now() - 60_000).toISOString(), is_mine: false, ...extra })
+const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
+
+beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-12-26T12:00:00Z') })
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    wide = true
+    window.matchMedia = (query) => ({ matches: query.includes('min-width') && wide, addEventListener: () => {}, removeEventListener: () => {} })
+    channels = []
+    auth.value = {
+        user: { id: 'abcd1234', fullName: 'Me', favoriteClub: { id: 81 } },
+        supabase: {
+            realtime: { setAuth: async () => {} },
+            removeChannel: vi.fn(async (ch) => channels.splice(channels.indexOf(ch), 1)),
+            channel: (topic) => {
+                const ch = { topic, events: {}, on: (_, { event }, cb) => Object.assign(ch, { events: { ...ch.events, [event]: cb } }), subscribe: (cb) => Object.assign(ch, { status: cb }) }
+                channels.push(ch)
+                return ch
+            },
+        },
+    }
+    general = room(1, { kind: 'general', joined: false, channel: 'room:g', members: null, online: 12 })
+    barca = room(2, { club_id: 81, joined: true, channel: 'room:b', online: 3 })
+    bayern = room(3, { club_id: 5, members: 7 })
+    messages = { 1: [message(10, 'Ana', 'Hello all')], 2: [], 3: [message(20, 'Ben', 'Servus')] }
+    muted = null
+    Object.values(api).forEach((f) => f.mockReset())
+    api.fetchRooms.mockImplementation(async () => ({ rooms: [general, barca, bayern].map((r) => ({ ...r, last_message_id: messages[r.id].at(-1)?.id ?? null })) }))
+    api.fetchMessages.mockImplementation(async (id, before = Infinity) => {
+        const found = [general, barca, bayern].find((r) => r.id === id)
+        if (!found) throw refused(id ? 404 : 422, "That room isn't there.")
+        if (found.state === 'closed') throw refused(409, 'This room is closed.')
+        const page = messages[id].filter((m) => m.id < before).slice(-50)
+        return { room: { ...found }, messages: page.toReversed(), more: page.length === 50, muted_until: muted }
+    })
+    role.fetch.mockReset()
+    role.fetch.mockResolvedValue({ role: 'admin', can_moderate: true, community: true })
+})
+afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+})
+
+const open = async (path = '/community') => {
+    render(
+        <MemoryRouter initialEntries={[path]}>
+            <Routes>
+                <Route path="/community/:roomId?" element={<CommunityGuard><Community /></CommunityGuard>} />
+            </Routes>
+        </MemoryRouter>,
+    )
+    await wait(1)
+    await wait(1)
+}
+const joined = async (i = -1) => {
+    await act(async () => channels.at(i).status('SUBSCRIBED'))
+    await wait(1)
+}
+const live = (payload, event = 'update') => act(async () => channels.at(-1).events[event]({ payload }))
+const press = async (name) => {
+    await act(async () => fireEvent.click(typeof name === 'string' || name instanceof RegExp ? screen.getByRole('button', { name }) : name))
+    await wait(1)
+}
+const box = () => screen.queryByRole('textbox', { name: /^Message to/ })
+const type = (text) => fireEvent.change(box(), { target: { value: text } })
+const send = async (text) => {
+    type(text)
+    await press('Send')
+}
+const shown = () => [...document.querySelectorAll('[data-id]')].map((el) => Number(el.dataset.id))
+
+describe('who may see it', () => {
+    it.each([['a fan', { community: false }], ['an older backend’s answer', {}]])('for %s the page isn’t there, and nothing is asked', async (_, answer) => {
+        role.fetch.mockResolvedValue({ role: 'user', can_moderate: false, ...answer })
+        await open('/community/2')
+        expect(screen.getByRole('heading', { name: 'Page not found' })).toBeTruthy()
+        for (const call of Object.values(api)) expect(call).not.toHaveBeenCalled()
+        expect(channels).toHaveLength(0)
+    })
+
+    it('says so, and stops asking, when it is closed to them meanwhile', async () => {
+        await open()
+        await joined()
+        api.fetchRooms.mockRejectedValue(NOT_AVAILABLE)
+        api.fetchMessages.mockRejectedValue(NOT_AVAILABLE)
+        await live({}, 'moved')
+        await wait(2000)
+        expect(screen.getByRole('heading', { name: 'Community isn’t available' })).toBeTruthy()
+        expect(channels).toHaveLength(0)
+        const calls = api.fetchRooms.mock.calls.length
+        await wait(300_000)
+        expect(api.fetchRooms).toHaveBeenCalledTimes(calls)
+    })
+})
+
+describe('the rooms', () => {
+    it('shows mine with how many of 3, and the others with Join; General is open', async () => {
+        await open()
+        const mine = screen.getByRole('region', { name: 'Your rooms' })
+        expect(within(mine).getAllByRole('link').map((a) => a.textContent)).toEqual(['General12 online· everyone', 'Barça3 online· joined'])
+        expect(within(mine).getByText('1 of 3 club rooms')).toBeTruthy()
+        expect(screen.getAllByRole('button', { name: /^Join/ }).map((b) => b.getAttribute('aria-label'))).toEqual(['Join Bayern'])
+        expect(within(mine).getByRole('link', { name: /General/ }).getAttribute('aria-current')).toBe('page')
+        expect(within(screen.getByRole('region', { name: 'Other clubs' })).getByRole('link').textContent).toBe('Bayern4 online· 7 members')
+        expect(screen.getByRole('heading', { name: 'General', level: 2 })).toBeTruthy()
+        expect([...document.querySelectorAll('li img')].map((i) => i.getAttribute('src'))).toEqual(CLUBS.map((c) => c.logo_url))
+    })
+
+    it('shows no number while it isn’t known', async () => {
+        for (const r of [general, barca, bayern]) r.online = null
+        await open()
+        expect(screen.queryByText(/online/)).toBeNull()
+    })
+
+    it('has my favourite club in its own place until I join', async () => {
+        Object.assign(barca, { id: null, joined: false, channel: null, members: 0 })
+        messages.null = []
+        await open()
+        const favourite = screen.getByRole('region', { name: 'Your favourite club' })
+        expect(within(favourite).getByText('· no members yet')).toBeTruthy()
+        api.openClubRoom.mockImplementation(async () => Object.assign(barca, { id: 2 }))
+        api.joinRoom.mockImplementation(async () => Object.assign(barca, { joined: true, channel: 'room:b', members: 1 }))
+        await press('Join Barça')
+        expect([api.openClubRoom.mock.calls, api.joinRoom.mock.calls]).toEqual([[[81]], [[2]]])
+        expect(screen.queryByRole('region', { name: 'Your favourite club' })).toBeNull()
+        expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Barça', level: 2 }))
+    })
+
+    it('says why I can’t join a fourth', async () => {
+        await open()
+        api.joinRoom.mockRejectedValue(refused(409, 'You can be in 3 club rooms. Leave one to join this one.'))
+        await press('Join Bayern')
+        expect(screen.getByRole('alert').textContent).toBe('You can be in 3 club rooms. Leave one to join this one.')
+        expect(screen.getByRole('heading', { name: 'General', level: 2 })).toBeTruthy()
+    })
+
+    it('finds any other club, and opens its room without joining', async () => {
+        await open()
+        api.searchRooms.mockResolvedValue({ rooms: [{ ...bayern, id: null, members: 0 }] })
+        fireEvent.change(screen.getByRole('searchbox', { name: 'Find a club' }), { target: { value: ' bay' } })
+        await wait(200)
+        expect(api.searchRooms).not.toHaveBeenCalled()
+        await wait(200)
+        expect(api.searchRooms).toHaveBeenCalledWith('bay', expect.anything())
+        api.openClubRoom.mockResolvedValue(bayern)
+        await press(within(screen.getByRole('region', { name: 'Clubs found' })).getByRole('button', { name: /^Bayern/ }))
+        expect(screen.getByRole('heading', { name: 'Bayern', level: 2 })).toBeTruthy()
+        expect(api.joinRoom).not.toHaveBeenCalled()
+
+        api.searchRooms.mockResolvedValue({ rooms: [] })
+        fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzz' } })
+        await wait(400)
+        expect(screen.getByText('No club found for “zzz”.')).toBeTruthy()
+    })
+
+    it('says that it couldn’t load, and tries again', async () => {
+        const works = api.fetchRooms.getMockImplementation()
+        api.fetchRooms.mockRejectedValue(refused(503, 'x'))
+        await open()
+        expect(screen.getByText("Couldn't load the rooms")).toBeTruthy()
+        api.fetchRooms.mockImplementation(works)
+        await press('Try again')
+        expect(screen.getByText('Your rooms')).toBeTruthy()
+    })
+
+    it('asks once a minute, only while the tab is visible', async () => {
+        await open()
+        await joined()
+        await wait(120_000)
+        expect(api.fetchRooms).toHaveBeenCalledTimes(3)
+        const loads = api.fetchMessages.mock.calls.length
+        const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+        document.dispatchEvent(new Event('visibilitychange'))
+        await wait(600_000)
+        expect(api.fetchRooms).toHaveBeenCalledTimes(3)
+        visible.mockRestore()
+        document.dispatchEvent(new Event('visibilitychange'))
+        await wait(1)
+        expect(api.fetchRooms).toHaveBeenCalledTimes(4)
+        expect(api.fetchMessages).toHaveBeenCalledTimes(loads) // live, and nothing was missed
+    })
+})
+
+describe('on a phone', () => {
+    it('shows the list first, without listening to a room; then the room, with a way back', async () => {
+        wide = false
+        await open()
+        expect(channels).toHaveLength(0)
+        expect(screen.queryByRole('heading', { name: 'General' })).toBeNull()
+        expect(document.querySelector('[aria-current]')).toBeNull()
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: /Barça/ })))
+        await wait(1)
+        expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Barça', level: 1 }))
+        expect(screen.queryByText('Your rooms')).toBeNull()
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Back to the rooms' })))
+        expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Community', level: 1 }))
+        expect(channels).toHaveLength(0)
+    })
+})
+
+describe('a room', () => {
+    it('loads the messages again once it is listening, so that none is missed in between', async () => {
+        await open()
+        expect(shown()).toEqual([10])
+        expect(screen.getByText('Connecting…')).toBeTruthy()
+        messages[1].push(message(11, 'Ben', 'In between'))
+        await joined()
+        expect(shown()).toEqual([10, 11])
+        expect(screen.getByText('Live')).toBeTruthy()
+    })
+
+    it('shows live messages once, says who wrote them, and removes deleted ones', async () => {
+        await open()
+        await joined()
+        expect(screen.getAllByRole('status').at(-1).textContent).toBe('') // what was there isn't read out
+        await live({ messages: [message(11, 'Ben', 'নতুন বার্তা', { is_mine: undefined })], removed: [] })
+        await live({ messages: [message(11, 'Ben', 'নতুন বার্তা', { is_mine: undefined })], removed: [] })
+        expect(shown()).toEqual([10, 11])
+        const status = screen.getAllByRole('status').at(-1)
+        expect([status.textContent, status.getAttribute('lang')]).toEqual(['Ben: নতুন বার্তা', 'bn'])
+        await live({ messages: [], removed: [10] })
+        expect(shown()).toEqual([11])
+    })
+
+    it('asks the server about a live message with my own name: it may be from another tab', async () => {
+        await open()
+        await joined()
+        messages[1].push(message(11, 'Me', 'From my phone', { is_mine: true }))
+        await live({ messages: [message(11, 'Me', 'From my phone', { is_mine: undefined })], removed: [] })
+        await wait(1)
+        expect(screen.getByText('You')).toBeTruthy()
+    })
+
+    it('follows the room to its new channel, without missing a message', async () => {
+        await open('/community/2')
+        await joined()
+        barca.channel = 'room:new'
+        await live({}, 'moved')
+        await wait(1100)
+        expect(channels.map((c) => c.topic)).toEqual(['room:new'])
+        messages[2].push(message(30, 'Ben', 'While it moved'))
+        await joined()
+        expect(shown()).toEqual([30])
+    })
+
+    it('finds a new channel, a new message and a change of the room with the check once a minute', async () => {
+        await open('/community/2')
+        await joined()
+        messages[2].push(message(30, 'Ben', 'Was lost'))
+        await wait(60_000)
+        expect(shown()).toEqual([30])
+        barca.channel = 'room:new'
+        await wait(60_000)
+        expect(channels.map((c) => c.topic)).toEqual(['room:new'])
+        await joined()
+        barca.state = 'read_only'
+        await wait(60_000)
+        expect(box()).toBeNull()
+    })
+
+    it('without Realtime says so, and shows new messages within a minute', async () => {
+        await open('/community/2')
+        await act(async () => channels[0].status('CHANNEL_ERROR'))
+        expect(screen.getByText(/^Not live right now/)).toBeTruthy()
+        auth.value.supabase.channel = () => ({ on() { return this }, subscribe() {} })
+        messages[2].push(message(29, 'Ben', 'Deleted soon'), message(30, 'Ben', 'By the minute'))
+        await wait(60_000)
+        expect(shown()).toEqual([29, 30])
+        messages[2].shift()
+        await wait(60_000)
+        expect(shown()).toEqual([30])
+    })
+
+    it('loads what is missing after a long time without the channel', async () => {
+        const many = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => message(from + i, 'Ben', `#${from + i}`))
+        messages[2] = many(1, 50)
+        await open('/community/2')
+        await joined()
+        messages[2].push(...many(51, 180))
+        await act(async () => channels[0].status('CLOSED'))
+        await wait(2100)
+        await joined()
+        await wait(10)
+        expect(shown()).toEqual(messages[2].map((m) => m.id))
+    })
+
+    it('closes the gap later if the load after joining fails', async () => {
+        messages[2] = [message(1, 'Ben', 'a')]
+        await open('/community/2')
+        messages[2].push(message(2, 'Ben', 'missed'))
+        api.fetchMessages.mockRejectedValueOnce(refused(503, 'Not now.'))
+        await joined()
+        messages[2].push(message(3, 'Ben', 'live'))
+        await live({ messages: [messages[2][2]], removed: [] })
+        expect(shown()).toEqual([1, 3])
+        await wait(60_000)
+        expect(shown()).toEqual([1, 2, 3])
+    })
+
+    it('loads older messages when asked', async () => {
+        messages[2] = Array.from({ length: 70 }, (_, i) => message(i + 1, 'Ben', `#${i + 1}`))
+        await open('/community/2')
+        expect(shown()[0]).toBe(21)
+        await press('Older messages')
+        expect(api.fetchMessages).toHaveBeenLastCalledWith(2, 21)
+        expect(shown()).toHaveLength(70)
+        expect(screen.queryByRole('button', { name: 'Older messages' })).toBeNull()
+        expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Messages in Barça' }))
+    })
+
+    it('has the day, the time, and the full date for each message', async () => {
+        messages[1] = [message(8, 'Ana', 'a', { created_at: '2026-12-20T12:00:00Z' }), message(9, 'Ana', 'b', { created_at: '2026-12-25T12:00:00Z' }), message(10, 'Ana', 'c')]
+        await open()
+        const days = [...document.querySelectorAll('ol > li:not([data-id])')].map((li) => li.textContent)
+        expect([days.length, ...days.slice(1)]).toEqual([3, 'Yesterday', 'Today'])
+        expect(days[0]).toMatch(/2026/)
+        const time = document.querySelector('[data-id="8"] time')
+        expect([time.dateTime, time.title]).toEqual(['2026-12-20T12:00:00Z', expect.stringMatching(/2026/)])
+        expect(time.textContent).toMatch(/\d{1,2}:\d{2}/)
+    })
+
+    it('deletes my own message after asking, and nobody else’s', async () => {
+        messages[1].push(message(11, 'Me', 'Oops', { is_mine: true }))
+        await open()
+        expect(screen.getAllByRole('button', { name: /Delete/ })).toHaveLength(1)
+        window.confirm.mockReturnValueOnce(false)
+        await press(/Delete your message/)
+        expect(api.deleteMessage).not.toHaveBeenCalled()
+        api.deleteMessage.mockRejectedValueOnce(refused(503, 'Not now.'))
+        await press(/Delete your message/)
+        expect(screen.getByRole('alert').textContent).toBe('Not now.')
+        api.deleteMessage.mockRejectedValueOnce(refused(404, 'gone')) // already deleted in another tab
+        await press(/Delete your message/)
+        expect(api.deleteMessage).toHaveBeenLastCalledWith(11)
+        expect(shown()).toEqual([10])
+    })
+})
+
+describe('the message box', () => {
+    it('sends with the button and with Enter, not while composing a word or with Shift', async () => {
+        api.postMessage.mockImplementation(async (id, body) => message(50 + api.postMessage.mock.calls.length, 'Me', body, { is_mine: true }))
+        await open()
+        await joined()
+        await send('  Hi  ')
+        expect(api.postMessage).toHaveBeenLastCalledWith(1, 'Hi')
+        expect([box().value, shown()]).toEqual(['', [10, 51]])
+        type('আমি')
+        expect(box().getAttribute('lang')).toBe('bn')
+        fireEvent.keyDown(box(), { key: 'Enter', isComposing: true })
+        fireEvent.keyDown(box(), { key: 'Enter', shiftKey: true })
+        expect(api.postMessage).toHaveBeenCalledTimes(1)
+        await act(async () => fireEvent.keyDown(box(), { key: 'Enter' }))
+        expect(shown()).toEqual([10, 51, 52])
+    })
+
+    it('counts as the server does, and refuses more than 300', async () => {
+        await open()
+        type(' ' + '😀'.repeat(300))
+        expect([screen.getByText('300/300'), screen.getByRole('button', { name: 'Send' }).disabled]).toEqual([expect.anything(), false])
+        type('a'.repeat(301))
+        expect(screen.getByRole('alert').textContent).toBe('Messages can be at most 300 characters.')
+        expect([box().getAttribute('aria-invalid'), screen.getByRole('button', { name: 'Send' }).disabled]).toEqual(['true', true])
+        fireEvent.keyDown(box(), { key: 'Enter' })
+        expect(api.postMessage).not.toHaveBeenCalled()
+    })
+
+    it.each([
+        [refused(429, 'You can send one message every 3 seconds.'), 'You can send one message every 3 seconds.'],
+        [new TypeError('Failed to fetch'), 'We couldn’t reach the server. Check your connection and try again.'],
+    ])('says why it wasn’t sent, and keeps the text (%s)', async (error, text) => {
+        await open()
+        api.postMessage.mockRejectedValue(error)
+        await send('Hello')
+        expect([screen.getByRole('alert').textContent, box().value]).toEqual([text, 'Hello'])
+    })
+
+    it('keeps what I write while the last message is on its way', async () => {
+        let answer
+        api.postMessage.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+        await open()
+        await send('One')
+        type('One and two')
+        await act(async () => answer(message(51, 'Me', 'One', { is_mine: true })))
+        expect(box().value).toBe('One and two')
+    })
+
+    it('can’t be used while I am muted, also if that happens now', async () => {
+        await open()
+        muted = new Date(Date.now() + 3600_000).toISOString()
+        api.postMessage.mockRejectedValue(refused(403, 'A moderator has paused your commenting.'))
+        await send('Hello')
+        expect([box().readOnly, screen.getByRole('button', { name: 'Send' }).disabled]).toEqual([true, true])
+        expect(screen.getByText(/paused your commenting. You can post again in about 1 hour/)).toBeTruthy()
+    })
+})
+
+describe('states of a room', () => {
+    it('empty', async () => {
+        await open('/community/2')
+        expect(screen.getByText('No messages yet')).toBeTruthy()
+        expect(box()).toBeTruthy()
+    })
+
+    it('not joined: messages and "Join" instead of the box, not live; joining and leaving', async () => {
+        await open('/community/3')
+        expect([shown(), box(), channels.length]).toEqual([[20], null, 0])
+        expect(screen.getByText('Not live until you join')).toBeTruthy()
+        api.joinRoom.mockImplementation(async () => Object.assign(bayern, { joined: true, channel: 'room:y' }))
+        await press(screen.getAllByRole('button', { name: 'Join Bayern' }).at(-1))
+        expect(document.activeElement).toBe(box())
+        expect(channels.map((c) => c.topic)).toEqual(['room:y'])
+        expect(screen.getByText('2 of 3 club rooms')).toBeTruthy()
+        api.leaveRoom.mockImplementation(async () => Object.assign(bayern, { joined: false, channel: null }))
+        await press('Leave Bayern')
+        expect([api.leaveRoom.mock.calls, box(), channels.length]).toEqual([[[3]], null, 0])
+        expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Bayern', level: 2 }))
+    })
+
+    it('read-only', async () => {
+        barca.state = 'read_only'
+        await open('/community/2')
+        expect(screen.getByText(/read-only right now: you can read it/)).toBeTruthy()
+        expect(box()).toBeNull()
+    })
+
+    it('closed while I am in it: it can only be left', async () => {
+        await open('/community/2')
+        barca.state = 'closed'
+        api.postMessage.mockRejectedValue(refused(409, 'This room is closed.'))
+        await send('Hello')
+        expect(screen.getByText('This room is closed')).toBeTruthy()
+        expect([box(), channels.length]).toEqual([null, 0])
+        expect(screen.getByRole('button', { name: 'Leave Barça' })).toBeTruthy()
+    })
+
+    it.each(['99', 'abc'])('not there (%s)', async (id) => {
+        await open(`/community/${id}`)
+        expect(screen.getByText('That room isn’t there')).toBeTruthy()
+        expect(screen.getByText('Your rooms')).toBeTruthy()
+        await wait(120_000)
+        expect(api.fetchMessages).toHaveBeenCalledTimes(1)
+    })
+
+    it('loading, then an error with "Try again"', async () => {
+        const works = api.fetchMessages.getMockImplementation()
+        let fail
+        api.fetchMessages.mockImplementation(() => new Promise((_, reject) => (fail = reject)))
+        await open('/community/2')
+        expect(screen.getByText('Loading the messages…')).toBeTruthy()
+        await act(async () => fail(refused(503, 'Not now.')))
+        expect(screen.getByText("Couldn't load the messages")).toBeTruthy()
+        api.fetchMessages.mockImplementation(works)
+        await press('Try again')
+        expect(screen.getByText('No messages yet')).toBeTruthy()
+    })
+
+    it('a failed quiet reload changes nothing on the page', async () => {
+        await open()
+        await joined()
+        api.fetchMessages.mockRejectedValue(refused(503, 'Not now.'))
+        await live({}, 'moved')
+        await wait(2000)
+        expect([shown(), screen.queryByRole('alert')]).toEqual([[10], null])
+    })
+})

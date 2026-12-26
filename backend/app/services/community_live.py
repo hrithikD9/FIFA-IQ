@@ -60,7 +60,8 @@ def _broadcast(events: list[tuple[str, str, dict[str, Any]]]) -> None:
     messages = [{"topic": topic(channel), "event": event, "payload": payload, "private": True} for channel, event, payload in events]
     url = f"{str(supabase.supabase_url).rstrip('/')}/realtime/v1/api/broadcast"
     try:
-        _http.post(url, headers={"apikey": supabase.supabase_key}, json={"messages": messages}).raise_for_status()
+        answer = _http.post(url, headers={"apikey": supabase.supabase_key}, json={"messages": messages}).raise_for_status()
+        logger.info("Community: sent live to %d room(s): %s. Realtime answered %d", len(messages), ", ".join(sorted({m["event"] for m in messages})), answer.status_code)
     except httpx.HTTPStatusError as exc:
         logger.warning("Community: Realtime refused live messages (%d: %s)", exc.response.status_code, exc.response.text[:200])
     except httpx.HTTPError as exc:

@@ -180,6 +180,23 @@ describe('AppShell Moderation link', () => {
     })
 })
 
+describe('AppShell Community link', () => {
+    it.each([
+        ['who can see it', { role: 'user', can_moderate: false, community: true }, ['Legends', 'Community']],
+        ['a moderator who can see it', { role: 'moderator', can_moderate: true, community: true }, ['Community', 'Moderation']],
+        ['a moderator who can’t', { role: 'moderator', can_moderate: true, community: false }, ['Legends', 'Moderation']],
+        ['everyone else', { role: 'user', can_moderate: false, community: false }, ['Football History', 'Legends']],
+    ])('for %s', async (_, answer, last) => {
+        role.fetch.mockResolvedValue(answer)
+        renderAt('/fixtures')
+        await act(async () => {})
+        const links = [...screen.getByRole('navigation', { name: 'Main' }).querySelectorAll('a')]
+        expect(links.slice(-2).map((a) => a.textContent)).toEqual(last)
+        expect(links.some((a) => a.getAttribute('href') === '/community')).toBe(answer.community)
+        expect(role.fetch).toHaveBeenCalledTimes(1)
+    })
+})
+
 describe('AppShell demo badge', () => {
     it('shows "Demo data" only when the backend serves the demo snapshot', async () => {
         setDesktop(true)
