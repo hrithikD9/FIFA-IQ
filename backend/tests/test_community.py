@@ -63,7 +63,16 @@ def database_error(code, message):
 
 
 class ChatQuery(FakeQuery):
-    """What supabase_community.sql does itself: the rules for joining, and new channels for rooms."""
+    """What supabase_community.sql does itself: the rules for joining, and new channels for rooms. And one kind of question
+    about two tables: rooms with the number of their messages since a time."""
+
+    counted_since = None
+
+    def gte(self, col, val):
+        if col == "chat_messages.created_at":
+            self.counted_since = val
+            return self
+        return super().gte(col, val)
 
     def execute(self):
         t = self.db.tables
@@ -99,6 +108,10 @@ class ChatQuery(FakeQuery):
             self.db.move({m["room_id"] for m in result.data})
         if t["chat_settings"][0]["visible_to"] != before:
             self.db.move()
+        if self.counted_since:
+            for r in result.data:
+                n = sum(m["room_id"] == r["id"] and m["created_at"] >= self.counted_since for m in t["chat_messages"])
+                r["chat_messages"] = [{"count": n}]
         if self.name == self.db.fail_after:  # it was done, but the answer was lost
             raise httpx.RemoteProtocolError("Server disconnected")
         return result
@@ -107,7 +120,9 @@ class ChatQuery(FakeQuery):
         if self.name == "chat_rooms":
             row = {**room_row(None, "club"), "channel": str(uuid.uuid4()), **row}
             row["id"] = row["id"] or 100 + len(self.db.tables["chat_rooms"])
-        return {"hidden_at": None, **super()._new(row)} if self.name == "chat_messages" else super()._new(row)
+        if self.name == "chat_messages":
+            return super()._new({"hidden_at": None, "created_at": datetime.now(timezone.utc).isoformat(), **row})
+        return super()._new(row)
 
 
 def room_row(room_id, kind, **columns):
@@ -1151,14 +1166,15 @@ def test_the_loop_sends_what_waits_and_then_pauses(db, realtime, monkeypatch):
     assert pauses == [1.0, 0.2, 0.2] and len(realtime.sent) == 1 and db.loop_calls == 0
 
 
-def test_the_loop_runs_while_the_app_does(monkeypatch):
+@pytest.mark.parametrize("loop_name", ["sender_loop", "cleanup_loop"])
+def test_the_loops_run_while_the_app_does(monkeypatch, loop_name):
     running = []
 
     async def loop():
         running.append(True)
         await asyncio.Event().wait()
 
-    monkeypatch.setattr("app.main.sender_loop", loop)
+    monkeypatch.setattr(f"app.main.{loop_name}", loop)
     with TestClient(app) as client:
         assert client.get("/health").status_code == 200
     assert running == [True]

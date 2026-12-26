@@ -1,4 +1,4 @@
-"""Moderating Community (see services/community_moderation.py), for moderators and admins who can see it."""
+"""Moderating Community (see services/community_moderation.py), for moderators and admins who can see it; the overview is for admins."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.routers import admin
-from app.routers.admin import MuteIn, verify_moderator
+from app.routers.admin import MuteIn, verify_admin_user, verify_moderator
 from app.routers.community import Id, _clubs, _error, community_user
 from app.services import account_notices, community_moderation, mutes
 
@@ -44,6 +44,16 @@ def _refused(exc: Exception) -> HTTPException:
     if isinstance(exc, mutes.MuteError):
         return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     return _error(exc)
+
+
+@router.get("", status_code=status.HTTP_200_OK, dependencies=[Depends(verify_admin_user)])
+async def get_community(clubs: Clubs) -> dict[str, Any]:
+    """Admins only: who can see Community (`visible_to`, change it with PUT), how many `people` that is for each choice, and every
+    room but match rooms that are over. `members` is null where everyone is in it, and `online` in the first minute after a start."""
+    try:
+        return await run_in_threadpool(community_moderation.overview, clubs, admin._list_all_users)
+    except Exception as exc:
+        raise _refused(exc) from exc
 
 
 @router.get("/reported", status_code=status.HTTP_200_OK)

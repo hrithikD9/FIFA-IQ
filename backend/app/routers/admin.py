@@ -214,7 +214,8 @@ async def refresh_league(admin: dict[str, Any] = Depends(verify_admin_user)) -> 
 # ---------------------------------------------------------------------------
 # Dashboard: background jobs + Fan vs AI League
 # ---------------------------------------------------------------------------
-_JOB_LABELS = {jobs.WARMUP: "Cache warm-up", jobs.NOTIFIER: "Notifier", jobs.LEAGUE: "League refresh", jobs.PHOTOS: "Photo links"}
+_JOB_LABELS = {jobs.WARMUP: "Cache warm-up", jobs.NOTIFIER: "Notifier", jobs.LEAGUE: "League refresh", jobs.PHOTOS: "Photo links",
+               jobs.COMMUNITY: "Community clean-up"}  # fmt: skip
 
 
 @router.get("/jobs", status_code=status.HTTP_200_OK)
@@ -231,7 +232,7 @@ def get_jobs(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, An
 
     # The league refresh runs inside the notifier, or on demand (POST /admin/league/refresh, script).
     enabled = {jobs.WARMUP: warmup_enabled(), jobs.NOTIFIER: notifier_enabled(), jobs.LEAGUE: notifier_enabled(),
-               jobs.PHOTOS: photo_links_enabled()}  # fmt: skip
+               jobs.PHOTOS: photo_links_enabled(), jobs.COMMUNITY: True}  # fmt: skip
     out = []
     for name in jobs.JOBS:
         run = runs.get(name) or {}

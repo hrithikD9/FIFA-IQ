@@ -15,6 +15,7 @@ from app.core.memory import memory_log_loop, memory_mb
 from app.routers import admin, ask, comments, community, community_moderation, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams
 from app.services import legends as legends_service
 from app.services.club_wiki import close_wiki
+from app.services.community_cleanup import cleanup_loop
 from app.services.community_live import sender_loop
 from app.services.football import FootballService, close_football_service, get_football_service
 from app.services.notifier import notifier_enabled, notifier_loop
@@ -63,7 +64,7 @@ async def lifespan(app: FastAPI):
             "so more workers repeat the jobs and exceed the free-tier limits."
         )
 
-    tasks = [asyncio.create_task(memory_log_loop()), asyncio.create_task(sender_loop())]
+    tasks = [asyncio.create_task(memory_log_loop()), asyncio.create_task(sender_loop()), asyncio.create_task(cleanup_loop())]
     if warmup_enabled():
         tasks.append(asyncio.create_task(warmup_loop(get_football_service())))
     if notifier_enabled():

@@ -1,5 +1,6 @@
 """Moderating Community (community.py), by the rules for comments: moderators decide on other people's messages, not on
 their own; admins on all. Nobody mutes an admin or a moderator. Every action goes into the log with the room's name.
+Also what admins see of Community on /admin.
 
 `clubs` in all functions: the names of the clubs in our team list by id, because their rooms have no name of their own.
 
@@ -8,11 +9,14 @@ Synchronous Supabase calls: use through run_in_threadpool.
 
 from __future__ import annotations
 
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Literal
 
 from app.database import supabase
-from app.services import account_list, comments, community, community_live, moderation, mutes, profiles
+from app.services import account_list, comments, community, community_live, community_online, moderation, mutes, profiles
 from app.services.community import NoSuchMessage, NoSuchRoom, Refused
+from app.services.paging import all_rows
 
 State = Literal["open", "read_only", "closed"]
 
@@ -32,9 +36,43 @@ def room_name(room: dict[str, Any], clubs: dict[int, str]) -> str:
     return room["name"] or clubs.get(room["club_id"]) or "Club room"
 
 
+def overview(clubs: dict[int, str], load_accounts: Callable[[], list[dict[str, Any]]]) -> dict[str, Any]:
+    """Who can see Community, how many `people` that is for each choice, and every room: General, matches, then the busiest clubs."""
+    week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    rows = all_rows(lambda: supabase.rpc("chat_room_list", {}).order("id"))
+    # Counted in the database: one number per room.
+    counted = all_rows(lambda: supabase.table("chat_rooms").select("id, chat_messages(count)").gte("chat_messages.created_at", week_ago).order("id"))
+    messages = {r["id"]: r["chat_messages"][0]["count"] for r in counted}
+    online = community_online.counter()
+    roles = Counter(profiles.role(u) for u in account_list.everyone(load_accounts))
+    rooms = [
+        {
+            **{k: r[k] for k in ("id", "kind", "state", "club_id")},
+            "name": room_name(r, clubs),
+            "members": r["members"] if r["kind"] == "club" else None,
+            "online": online(r),
+            "messages_7d": messages.get(r["id"], 0),
+        }
+        for r in rows
+    ]
+    kinds = ("general", "match", "club")
+    rooms.sort(key=lambda r: (kinds.index(r["kind"]), -r["messages_7d"], -(r["members"] or 0), r["name"]))
+    return {
+        "visible_to": community.visible_to(),
+        "people": {choice: sum(roles[role] for role in seen_by) for choice, seen_by in community.SEEN_BY.items()},
+        "rooms": rooms,
+    }
+
+
 def reported(moderator: dict[str, Any], clubs: dict[int, str], load_accounts: Callable[[], list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """The reported messages this moderator may decide on: see comments.reported_in. With the author's name as others see it."""
-    found = comments.reported_in(moderator, "chat_messages", "chat_reports", "message_id", "user_id")
+    # Too old messages may still be there: the clean-up runs only while the server is awake.
+    oldest = datetime.now(timezone.utc) - timedelta(days=community.KEPT_DAYS)
+    found = [
+        (m, about)
+        for m, about in comments.reported_in(moderator, "chat_messages", "chat_reports", "message_id", "user_id")
+        if datetime.fromisoformat(m["created_at"]) > oldest
+    ]
     if not found:
         return []
     rooms = {r["id"]: r for r in supabase.table("chat_rooms").select("*").in_("id", list({m["room_id"] for m, _ in found})).execute().data}

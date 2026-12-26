@@ -6,8 +6,8 @@ import { EmptyState, Inset } from '../football/ui'
 import LocalTime from './LocalTime'
 import { Panel, PanelState } from './Panel'
 
-/** Panel for moderators and admins: who is muted now, "Unmute" and "Change time". `query` is the useApi query of it; `onChanged` runs after each change. */
-const MutedUsers = ({ query, onChanged }) => {
+/** Panel for moderators and admins: who is muted now, "Unmute" and "Change time". `query` is the useApi query of it; `onChanged` runs after each change. `community`: they may see Community, where a mute counts too. */
+const MutedUsers = ({ query, onChanged, community }) => {
     const now = useNow()
     const [changed, setChanged] = useState(() => new Map()) // mutes changed (or null: ended) here, by loaded row, until the new rows are there
     const [message, setMessage] = useState('') // for screen readers
@@ -25,7 +25,7 @@ const MutedUsers = ({ query, onChanged }) => {
     }
 
     return (
-        <Panel title="Muted users" subtitle="They can’t post or edit comments until the mute ends">
+        <Panel title="Muted users" subtitle={`They can’t post or edit comments${community ? ', or write messages in Community,' : ''} until the mute ends`}>
             <p role="status" className="sr-only">
                 {message}
             </p>

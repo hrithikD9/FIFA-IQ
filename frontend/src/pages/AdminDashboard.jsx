@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, AlertTriangle, CheckCircle2, FlaskConical, RefreshCw, Server, Trophy } from 'lucide-react'
+import CommunityPanel from '../components/admin/CommunityPanel'
 import DailyBars from '../components/admin/DailyBars'
 import HiddenProfiles from '../components/admin/HiddenProfiles'
 import JobsList from '../components/admin/JobsList'
@@ -17,7 +18,7 @@ import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import { Button, Card, EmptyState, ErrorState, Inset, Nation, Pill, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchHiddenProfiles, fetchMutes, fetchReportedComments } from '../services/commentsApi'
-import { fetchReportedMessages } from '../services/communityApi'
+import { fetchCommunity, fetchReportedMessages } from '../services/communityApi'
 import { fetchAdminJobs, fetchAdminLeague, fetchAdminOverview, fetchAdminUsers, fetchApiUsage, fetchModerationLog } from '../services/dashboardApi'
 import { fetchModelCheck } from '../services/predictionApi'
 import { fetchModelSummary } from '../services/publicApi'
@@ -196,16 +197,18 @@ const AdminDashboard = () => {
     const messages = useApi('admin-reported-messages', (signal) => fetchReportedMessages(signal))
     const mutes = useApi('admin-mutes', (signal) => fetchMutes(signal))
     const hiddenProfiles = useApi('admin-hidden-profiles', (signal) => fetchHiddenProfiles(signal))
+    const community = useApi('admin-community', (signal) => fetchCommunity(signal))
     const moderationLog = useApi('admin-moderation-log', (signal) => fetchModerationLog(signal))
     const [roles, setRoles] = useState(() => new Map()) // changed in the users table, by loaded row; "Refresh" brings new rows
-    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, messages, mutes, hiddenProfiles, moderationLog]
+    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, messages, mutes, hiddenProfiles, community, moderationLog]
 
     const refresh = () => queries.forEach((q) => q.reload())
     const muteChanged = () => [reported, messages, mutes, moderationLog].forEach((q) => q.reload())
     const profileChanged = () => [reported, messages, hiddenProfiles, moderationLog].forEach((q) => q.reload())
+    const communityChanged = () => [community, moderationLog].forEach((q) => q.reload())
     const roleChanged = (row, role) => {
         setRoles((map) => new Map(map).set(row, role))
-        moderationLog.reload()
+        communityChanged() // it says how many moderators there are
     }
     const busy = queries.some((q) => q.loading)
 
@@ -302,9 +305,11 @@ const AdminDashboard = () => {
 
             <ReportedMessages query={messages} onHandled={moderationLog.reload} onMuteChanged={muteChanged} onProfileChanged={profileChanged} />
 
-            <MutedUsers query={mutes} onChanged={muteChanged} />
+            <MutedUsers query={mutes} onChanged={muteChanged} community />
 
             <HiddenProfiles query={hiddenProfiles} onChanged={profileChanged} />
+
+            <CommunityPanel query={community} onChanged={communityChanged} />
 
             <SendNotice query={users} roles={roles} onSent={moderationLog.reload} />
 

@@ -3,12 +3,12 @@ import { setRoomState } from '../../services/communityApi'
 import { DANGER_BUTTON, SMALL_BUTTON } from '../../utils/comments'
 import ActionButton from './ActionButton'
 
-/** For moderators: make a room read-only or open it again. Only admins close one or open a closed one. `onChanged` runs after a change; everyone else in the room sees it too. */
+/** For moderators: make a room read-only or open it again. Only admins close one or open a closed one. `onChanged` gets the new state after a change; everyone else in the room sees it too. */
 const RoomTools = ({ id, name, state, isAdmin, onChanged }) => {
     const change = (to, question) => async () => {
         if (!window.confirm(question)) return
         await setRoomState(id, to)
-        await onChanged()
+        await onChanged(to)
     }
     return (
         <div role="group" aria-label={`Moderate the ${name} room`} className="flex flex-wrap items-center gap-2">
