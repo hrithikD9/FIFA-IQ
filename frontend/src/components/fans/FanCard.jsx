@@ -10,6 +10,7 @@ import { pct0 } from '../../utils/football'
 import HideProfile from '../admin/HideProfile'
 import LocalTime from '../admin/LocalTime'
 import { Button, CrestBadge, Eyebrow, Inset, Pill, PlayerAvatar, Skeleton } from '../football/ui'
+import { cardTint } from './cardTint'
 
 const BADGES = { admin: 'Admin', moderator: 'Moderator' }
 
@@ -29,9 +30,9 @@ const Fact = ({ label, value, note }) => (
     </Inset>
 )
 
-const Team = ({ team, crest }) => (
+const Team = ({ team, crest, className }) => (
     <span className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-fi-text">
-        <CrestBadge team={{ name: team.name, tla: team.tla, crest }} size="xs" />
+        <CrestBadge team={{ name: team.name, tla: team.tla, crest }} size="xs" className={className} />
         <span className="min-w-0 break-words">{team.name}</span>
     </span>
 )
@@ -105,7 +106,7 @@ const Comments = ({ comments: c, onOpen }) => (
 const Loading = () => (
     <div role="status" className="flex flex-col gap-4">
         <span className="sr-only">Loading the fan card…</span>
-        <div className="flex items-center gap-4 pr-12">
+        <div className="flex items-center gap-4">
             <Skeleton className="size-20 shrink-0 rounded-full! motion-reduce:animate-none" />
             <Skeleton className="h-12 flex-1 motion-reduce:animate-none" />
         </div>
@@ -148,50 +149,54 @@ const FanCard = ({ commentId, publicId, onClose, onProfileChanged }) => {
             onClose={onClose}
             onClick={(e) => e.target === dialog.current && close()} // beside the card
             onKeyDown={(e) => e.key === 'Escape' && e.stopPropagation()} // closes only this, not what is open behind it
-            style={theme ?? undefined}
+            style={theme ? { ...theme, ...cardTint(club) } : undefined}
             data-club-theme={theme ? 'on' : undefined}
-            className="m-auto w-[calc(100vw-2rem)] max-w-md overflow-hidden rounded-2xl border border-fi-border bg-fi-surface p-0 text-left text-fi-text backdrop:bg-black/65 backdrop:backdrop-blur-[2px] motion-safe:animate-[fadeIn_0.2s_ease-out]"
+            className="m-auto w-[calc(100vw-2rem)] max-w-md overflow-hidden rounded-2xl border border-fi-border bg-fi-surface p-0 text-left [--card-tint:var(--card-light-tint)] dark:[--card-tint:var(--card-dark-tint)] text-fi-text backdrop:bg-black/65 backdrop:backdrop-blur-[2px] motion-safe:animate-[fadeIn_0.2s_ease-out]"
         >
-            <span
-                aria-hidden="true"
-                className={`absolute inset-x-0 top-0 z-10 h-2 ${theme ? 'bg-[linear-gradient(90deg,var(--club-band))]' : 'bg-fi-accent/40'}`}
-            />
-            <button
-                ref={closeButton}
-                type="button"
-                aria-label="Close"
-                onClick={close}
-                className="absolute top-4 right-3 z-10 grid size-11 cursor-pointer place-items-center rounded-xl bg-fi-surface text-fi-muted hover:text-fi-strong focus-visible:outline-2 focus-visible:outline-fi-accent-light"
-            >
-                <X className="size-5" aria-hidden="true" />
-            </button>
-            <div className="flex max-h-[calc(100dvh-4rem)] flex-col gap-5 overflow-y-auto p-5 pt-7 sm:p-6 sm:pt-8">
+            {/* The bar stays; the rest scrolls below it. */}
+            <div className={theme ? 'bg-[linear-gradient(90deg,var(--card-tint))]' : ''}>
+                <span aria-hidden="true" className={`block h-2 ${theme ? 'bg-[linear-gradient(90deg,var(--club-band))]' : 'bg-fi-accent/40'}`} />
+                <button
+                    ref={closeButton}
+                    type="button"
+                    aria-label="Close"
+                    onClick={close}
+                    className={`mr-2 ml-auto grid size-11 cursor-pointer place-items-center rounded-xl hover:text-fi-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fi-accent-light ${theme ? 'text-fi-text' : 'text-fi-muted'}`}
+                >
+                    <X className="size-5" aria-hidden="true" />
+                </button>
+            </div>
+            <div className="flex max-h-[calc(100dvh-4rem-3.25rem)] flex-col gap-5 overflow-y-auto px-5 pb-5 sm:px-6 sm:pb-6">
                 <p role="status" className="sr-only">
                     {message}
                 </p>
                 {fan ? (
                     <>
-                        <div className="flex items-center gap-4 pr-10">
-                            <PlayerAvatar key={fan.avatar_url} name={fan.name} photoUrl={fan.avatar_url} className="size-20! border-2! border-fi-accent! text-2xl!" />
-                            <div className="flex min-w-0 flex-1 flex-col gap-1">
-                                <h2 id="fan-card-title" className="font-display text-xl leading-snug font-bold break-words text-fi-strong">
-                                    {fan.name}
-                                </h2>
-                                {(fan.badge || fan.is_you) && (
-                                    <p className="flex flex-wrap gap-1.5">
-                                        {fan.badge && <Pill tone="accent">{BADGES[fan.badge]}</Pill>}
-                                        {fan.is_you && <Pill>You</Pill>}
-                                    </p>
-                                )}
-                                {fan.member_since && <p className="text-sm text-fi-muted">Member since {monthOf(fan.member_since)}</p>}
+                        <div
+                            className={`-mx-5 flex flex-col gap-5 px-5 sm:-mx-6 sm:px-6 ${theme ? 'bg-[linear-gradient(to_bottom,transparent_25%,var(--color-fi-surface)),linear-gradient(90deg,var(--card-tint))] pb-3' : ''}`}
+                        >
+                            <div className="flex items-center gap-4">
+                                <PlayerAvatar key={fan.avatar_url} name={fan.name} photoUrl={fan.avatar_url} className="size-20! border-2! border-fi-accent! text-2xl!" />
+                                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                    <h2 id="fan-card-title" className="font-display text-xl leading-snug font-bold break-words text-fi-strong">
+                                        {fan.name}
+                                    </h2>
+                                    {(fan.badge || fan.is_you) && (
+                                        <p className="flex flex-wrap gap-1.5">
+                                            {fan.badge && <Pill tone="accent" className={theme ? 'bg-fi-accent! text-fi-on-accent!' : ''}>{BADGES[fan.badge]}</Pill>}
+                                            {fan.is_you && <Pill>You</Pill>}
+                                        </p>
+                                    )}
+                                    {fan.member_since && <p className={`text-sm ${theme ? 'text-fi-text' : 'text-fi-muted'}`}>Member since {monthOf(fan.member_since)}</p>}
+                                </div>
                             </div>
+                            {(club || nation) && (
+                                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                                    {club && <Team team={club} crest={club.logo_url} className="dark:has-[img]:bg-white!" />}
+                                    {nation && <Team team={nation} crest={nation.flag_url} />}
+                                </div>
+                            )}
                         </div>
-                        {(club || nation) && (
-                            <div className="flex flex-wrap gap-x-5 gap-y-2">
-                                {club && <Team team={club} crest={club.logo_url} />}
-                                {nation && <Team team={nation} crest={nation.flag_url} />}
-                            </div>
-                        )}
                         {fan.league && <League league={fan.league} />}
                         {fan.comments ? (
                             <Comments comments={fan.comments} onOpen={close} />
@@ -215,7 +220,7 @@ const FanCard = ({ commentId, publicId, onClose, onProfileChanged }) => {
                     </>
                 ) : (
                     <>
-                        <h2 id="fan-card-title" className={error ? 'pr-12 font-display text-xl font-bold text-fi-strong' : 'sr-only'}>
+                        <h2 id="fan-card-title" className={error ? 'font-display text-xl font-bold text-fi-strong' : 'sr-only'}>
                             Fan card
                         </h2>
                         {error && !loading ? (

@@ -132,12 +132,33 @@ describe('the card', () => {
         await openFrom()
         await waitFor(() => expect(card().dataset.clubTheme).toBe('on'))
         expect(card().style.getPropertyValue('--club-primary')).toBe('#A50044')
+        expect(card().style.getPropertyValue('--card-dark-tint')).toMatch(/^#/)
+        expect(card().innerHTML).toContain('var(--card-tint)')
         fireEvent.click(within(card()).getByRole('button', { name: 'Close' }))
         fetchAuthorCard.mockResolvedValue({ ...FULL, club_id: null, national_team_id: null })
         await openFrom()
         await within(card()).findByRole('heading', { name: 'Ana Maria' })
         expect(card().dataset.clubTheme).toBeUndefined()
+        expect(card().innerHTML).not.toContain('var(--card-tint)')
         expect(within(card()).queryByText('Spain')).toBeNull()
+    })
+
+    it('puts white behind the club’s crest in dark mode, and behind nothing else', async () => {
+        show(item())
+        await openFrom()
+        await within(card()).findByText('FC Barcelona')
+        expect([...card().querySelectorAll('[class*="bg-white"]')].map((e) => [e.className.match(/\S*bg-white\S*/)[0], e.querySelector('img')?.getAttribute('src')])).toEqual([
+            ['dark:has-[img]:bg-white!', 'https://c/81.png'],
+        ])
+    })
+
+    it('keeps the close button in a bar above the part that scrolls', async () => {
+        show(item())
+        await openFrom()
+        const name = await within(card()).findByRole('heading', { name: 'Ana Maria' })
+        const [bar, scrolls] = card().children
+        expect(bar.contains(within(card()).getByRole('button', { name: 'Close' }))).toBe(true)
+        expect(scrolls.contains(name) && scrolls.className.includes('overflow-y-auto')).toBe(true)
     })
 
     it('has no league part when the server sends none, and says when there are no comments', async () => {
