@@ -194,7 +194,9 @@ def test_a_hidden_profile_looks_private_with_a_neutral_name_and_no_photo(ana_pub
     setting(ana_public, ANA, card_public=choice)
     ana_public.tables["hidden_profiles"] = [{"user_id": ANA}]
     hidden = {"is_you": False, "private": True, "name": "Fan 1111", "avatar_url": None, "club_id": 81}
-    assert by_comment(ana_public, CAT, 1).json() == hidden and by_id(ana_public, CAT, ANA).json() == hidden
+    assert by_comment(ana_public, CAT, 1).json() == hidden
+    # By an id kept from the leaderboard: not the name on her comments, which would tell whose "AM" was.
+    assert by_id(ana_public, CAT, ANA).json() == {**hidden, "name": "Anonymous fan"}
     # Their own card doesn't tell them.
     assert by_id(ana_public, ANA, ANA).json() == {**FULL, "is_you": True, "private": choice is not True}
 

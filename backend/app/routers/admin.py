@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
-from app.services import account_list, account_notices, announcements, comments, jobs, league, moderation, mutes, profiles, roles
+from app.services import account_list, account_notices, announcements, comments, hidden_profiles, jobs, league, moderation, mutes, profiles, roles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
@@ -315,7 +315,7 @@ async def get_reported_comments(moderator: dict[str, Any] = Depends(verify_moder
     """Up to 100 reported comments: hidden ones first, then the latest reported. `match` has the
     two team names, or is null when football data can't give them. A reply has a `parent_id`. Moderators
     who aren't admins don't get their own comments. `author_mute` is the `id` and `muted_until` of the author's
-    mute, or null."""
+    mute, or null. `author_public_id` and `author_hidden` are for hiding their profile."""
     try:
         rows = await run_in_threadpool(comments.reported, moderator)
     except Exception as exc:
@@ -393,7 +393,7 @@ def mute_author(
 
 @router.get("/mutes", status_code=status.HTTP_200_OK)
 def get_mutes(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
-    """Who is muted now, the first to end first, with the name their comments show. Admins also get the `email`."""
+    """Who is muted now, the first to end first, with their name (also if their profile is hidden). Admins also get the `email`."""
     try:
         rows = moderation.current_mutes()
         users = account_list.by_id([r["user_id"] for r in rows], _list_all_users) if rows else {}
@@ -439,11 +439,70 @@ def end_mute(after: BackgroundTasks, mute_id: int = Path(..., ge=1), moderator: 
     after.add_task(account_notices.unmuted, mute["user_id"])
 
 
+# ---------------------------------------------------------------------------
+# Hidden profiles
+# ---------------------------------------------------------------------------
+def _profiles_unavailable(exc: Exception) -> HTTPException:
+    logger.error(f"Admin Router Error (hidden profiles): {exc}", exc_info=True)
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Hidden profiles aren't available right now. Please try again in a moment."
+    )
+
+
+@router.get("/profiles/hidden", status_code=status.HTTP_200_OK)
+def get_hidden_profiles(moderator: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
+    """Whose profile is hidden, the latest first: their real `name` and the neutral one others see on their comments
+    (`shown_as`). Admins also get the `email`."""
+    try:
+        rows = hidden_profiles.current()
+        ids = {r["user_id"] for r in rows}
+        users = account_list.by_id(list(ids), _list_all_users) if rows else {}
+        public_ids = profiles.public_ids(ids)
+    except Exception as exc:
+        raise _profiles_unavailable(exc) from exc
+    admin = profiles.is_admin(moderator)
+
+    def view(row: dict[str, Any], user: dict[str, Any]) -> dict[str, Any]:
+        shown = {
+            "public_id": public_ids.get(user["id"]),
+            "name": comments.display_name(user),
+            "shown_as": profiles.shown_name(user["id"], None),
+            "hidden_at": row["created_at"],
+        }
+        return {**shown, "email": user.get("email")} if admin else shown
+
+    return {"profiles": [view(r, users[r["user_id"]]) for r in rows if r["user_id"] in users]}
+
+
+def _set_hidden(moderator: dict[str, Any], public_id: UUID, hidden: bool) -> None:
+    try:
+        hidden_profiles.set_hidden(moderator, str(public_id), hidden)
+    except hidden_profiles.HideError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except hidden_profiles.NoSuchProfile as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That account is no longer there.") from exc
+    except Exception as exc:
+        raise _profiles_unavailable(exc) from exc
+
+
+@router.put("/profiles/{public_id}/hidden", status_code=status.HTTP_204_NO_CONTENT)
+def hide_profile(public_id: UUID, moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
+    """Show others a neutral name and no photo for this person: on their comments, also old ones, the leaderboard and
+    their card. Refused (409) for yourself, admins and moderators. They get a notice. Doing it twice changes nothing."""
+    _set_hidden(moderator, public_id, True)
+
+
+@router.delete("/profiles/{public_id}/hidden", status_code=status.HTTP_204_NO_CONTENT)
+def show_profile(public_id: UUID, moderator: dict[str, Any] = Depends(verify_moderator)) -> None:
+    """Show this person's name and photo again, as their account has them now. They get a notice."""
+    _set_hidden(moderator, public_id, False)
+
+
 @router.get("/moderation-log", status_code=status.HTTP_200_OK)
 def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
     """The latest 200 moderation actions, newest first. `actor` did it, `target` wrote the comment or got the role:
     name and email, or null when that account is gone. The comment's text goes with its author's account.
-    A role change, the end of a mute and a changed mute have a `target` but no comment; a mute has `muted_until`.
+    A role change, a hidden or shown profile, the end of a mute and a changed mute have a `target` but no comment; a mute has `muted_until`.
     An announcement's `comment_text` is its title, an empty line and its message; `target` only if it was for one person."""
     try:
         rows = moderation.latest()
@@ -491,7 +550,7 @@ def _set_moderator(admin: dict[str, Any], user_id: UUID, on: bool, after: Backgr
 
 @router.put("/users/{user_id}/moderator", status_code=status.HTTP_200_OK)
 def make_moderator(user_id: UUID, after: BackgroundTasks, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
-    """Let someone moderate comments. Refused (409) for yourself, for admins and for someone who is muted.
+    """Let someone moderate comments. Refused (409) for yourself, for admins and for someone who is muted or whose profile is hidden.
     They get a notice. Returns their `role`; doing it twice changes nothing."""
     return _set_moderator(admin, user_id, True, after)
 

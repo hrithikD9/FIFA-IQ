@@ -90,6 +90,7 @@ async def notify(svc: FootballService, comment_id: int, liker: dict[str, Any]) -
             teams = teams_text(await svc.match(comment["external_match_id"]))
         except ProviderError:
             teams = ""
-        await run_in_threadpool(_deliver, comment, comments.display_name(liker), teams)
+        name = (await run_in_threadpool(comments.shown_author, liker))["author_name"]
+        await run_in_threadpool(_deliver, comment, name, teams)
     except Exception as exc:
         logger.warning("Like notification failed: %s", exc, exc_info=True)

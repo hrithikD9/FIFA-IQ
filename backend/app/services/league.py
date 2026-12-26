@@ -295,18 +295,18 @@ def forget_names() -> None:
 
 def _display_names() -> dict[str, dict[str, Any]]:
     """User id -> {name, avatar_url, public_id} other players see (leaderboard name or full name,
-    never the email; "Anonymous fan" and no photo when hidden, or when the settings can't be loaded). Cached briefly."""
+    never the email; "Anonymous fan" and no photo when hidden, by themselves or a moderator, or when the settings can't be loaded). Cached briefly."""
     if time.monotonic() - _names["at"] > NAMES_TTL_SECONDS:
         from app.routers.admin import _list_all_users
         from app.services import profiles
 
         users = _list_all_users()
         try:
-            rows = profiles.profiles_by_id()
+            rows, hidden = profiles.profiles_by_id(), profiles.hidden_ids()
         except Exception as exc:
             logger.warning("League: names hidden, the profile settings couldn't be loaded (%r)", exc)
             return {u["id"]: profiles.leaderboard_identity(u, None) for u in users}  # not kept: tried again next time
-        _names["by_id"] = {u["id"]: profiles.leaderboard_identity(u, rows.get(u["id"])) for u in users}
+        _names["by_id"] = {u["id"]: profiles.leaderboard_identity(u, rows.get(u["id"]), u["id"] in hidden) for u in users}
         _names["at"] = time.monotonic()
     return _names["by_id"]
 

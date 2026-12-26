@@ -47,3 +47,12 @@ export const changeMute = (id, hours) => authenticatedFetch(`/admin/mutes/${id}`
 
 /** Moderators only: end a mute early. */
 export const endMute = (id) => authenticatedFetch(`/admin/mutes/${id}`, { method: 'DELETE' })
+
+/** Moderators only: { profiles }, the latest hidden first. Admins also get each `email`. */
+export const fetchHiddenProfiles = (signal) => authenticatedFetch('/admin/profiles/hidden', { signal })
+
+/** Moderators only: show others a neutral name and no photo for this person. `publicId`: never the user's id. */
+export const hideProfile = (publicId) => authenticatedFetch(`/admin/profiles/${publicId}/hidden`, { method: 'PUT' })
+
+/** Moderators only: show the person's name and photo again. */
+export const showProfile = (publicId) => authenticatedFetch(`/admin/profiles/${publicId}/hidden`, { method: 'DELETE' })

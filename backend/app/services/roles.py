@@ -53,6 +53,8 @@ def set_moderator(admin_id: str, user_id: str, on: bool) -> bool:
         return False
     if on and moderation.is_muted(user_id):
         raise RoleError("This person is muted. Wait until the mute ends, or end it first.")
+    if on and profiles.is_hidden(user_id):
+        raise RoleError("This person's profile is hidden. Show it again first.")
     # Supabase merges app_metadata by key, and None deletes a key: nothing else in it changes.
     change = {"app_metadata": {"role": "moderator" if on else None}}
     moderation.logged(

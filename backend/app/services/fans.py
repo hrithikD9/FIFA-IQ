@@ -82,7 +82,9 @@ def card(viewer: dict[str, Any], now: datetime, public_id: str | None = None, co
                 raise NoSuchFan()
             shown["name"] = on_board["name"]  # the name it was opened by, not the one on their comments
         if found["hidden"]:
-            shown |= {"name": profiles.shown_name(user["id"], None), "avatar_url": None}
+            # By a public id the name of their leaderboard row: the one on their comments would tell whose row it is.
+            neutral = profiles.shown_name(user["id"], None) if public_id is None else profiles.ANONYMOUS
+            shown |= {"name": neutral, "avatar_url": None}
         return shown
     role = profiles.role(user)
     return {

@@ -18,7 +18,7 @@ from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from app.database import supabase
-from app.services.paging import all_rows
+from app.services.paging import all_rows, chunks
 from app.services.table_guard import MISSING_TABLE_CODES
 from app.services.word_filter import is_blocked
 
@@ -230,13 +230,36 @@ def update(user: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
     return view({**user, "user_metadata": meta}, row)
 
 
+# -- hidden by a moderator (hidden_profiles.py) ---------------------------------------------
+def is_hidden(user_id: str) -> bool:
+    """Whether a moderator has hidden this person's name and photo from others."""
+    return bool(supabase.table("hidden_profiles").select("user_id").eq("user_id", user_id).limit(1).execute().data)
+
+
+def hidden_ids() -> set[str]:
+    return {r["user_id"] for r in all_rows(lambda: supabase.table("hidden_profiles").select("user_id").order("user_id"))}
+
+
+def public_ids(user_ids: set[str]) -> dict[str, str]:
+    """Each person's public id. Someone who hasn't opened their settings or the league yet has no row: they get one here."""
+    found: list[dict[str, Any]] = []
+    for ids in chunks(sorted(user_ids)):
+        found += supabase.table("profiles").select("id, public_id").in_("id", ids).execute().data
+    missing = user_ids - {r["id"] for r in found}
+    if missing:
+        rows = [{"id": i} for i in sorted(missing)]
+        found += supabase.table("profiles").upsert(rows, on_conflict="id", ignore_duplicates=True).execute().data
+    return {r["id"]: r["public_id"] for r in found}
+
+
 # -- leaderboard --------------------------------------------------------------------------
-def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None) -> dict[str, Any]:
-    """Name and photo other players see; anonymous with no photo if they are hidden, or if it isn't known
-    whether they are (no `row`). A name that can't be shown is None ("Fan ab12"), by the rules for comment names.
-    `public_id`, which opens their card, only with a name: it would tell who an anonymous row is."""
+def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None, hidden: bool = False) -> dict[str, Any]:
+    """Name and photo other players see; anonymous with no photo if they don't want to be shown, or if it isn't known
+    whether they do (no `row`). A name that can't be shown is None ("Fan ab12"), by the rules for comment names.
+    `public_id`, which opens their card, only with a name: it would tell who an anonymous row is.
+    `hidden` by a moderator: anonymous too. The "Fan ab12" of their comments would tell whose leaderboard name it was."""
     row = row or {}
-    if row.get("show_on_leaderboard") is not True:
+    if hidden or row.get("show_on_leaderboard") is not True:
         return {"name": ANONYMOUS, "avatar_url": None, "public_id": None}
     meta = user.get("user_metadata") or {}
     name = row.get("leaderboard_name") or metadata_name(meta)

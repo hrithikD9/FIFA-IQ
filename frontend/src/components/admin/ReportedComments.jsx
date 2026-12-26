@@ -6,11 +6,12 @@ import { commentError, textLang, timeLeft, withReplies } from '../../utils/comme
 import HiddenPill from '../comments/HiddenPill'
 import MuteControls from '../comments/MuteControls'
 import { Button, EmptyState, Inset, Pill } from '../football/ui'
+import HideProfile from './HideProfile'
 import LocalTime from './LocalTime'
 import { Panel, PanelState } from './Panel'
 
-/** One reported comment. `onAction(action)` resolves to an error message, or to nothing when the row is about to go. `onMuteChanged`: see MuteControls. */
-const ReportedComment = ({ comment: c, onAction, onMuteChanged }) => {
+/** One reported comment. `onAction(action)` resolves to an error message, or to nothing when the row is about to go. `onMuteChanged`: see MuteControls. `onProfileChanged`: see HideProfile. */
+const ReportedComment = ({ comment: c, onAction, onMuteChanged, onProfileChanged }) => {
     const muteLeft = timeLeft(c.author_mute?.muted_until, useNow())
     const [busy, setBusy] = useState(null) // 'remove' or 'keep'
     const [failure, setFailure] = useState('')
@@ -47,6 +48,7 @@ const ReportedComment = ({ comment: c, onAction, onMuteChanged }) => {
                     </Pill>
                 )}
                 {muteLeft && <Pill>Muted · {muteLeft} left</Pill>}
+                {c.author_hidden && <Pill>Profile hidden</Pill>}
             </div>
             <p lang={textLang(c.body)} className="text-sm leading-relaxed break-words whitespace-pre-line text-fi-text">
                 {c.body}
@@ -83,16 +85,19 @@ const ReportedComment = ({ comment: c, onAction, onMuteChanged }) => {
                 >
                     {busy === 'remove' ? 'Removing…' : `Remove ${noun}`}
                 </Button>
+                {!c.is_mine && c.author_public_id && (
+                    <HideProfile name={c.author_name} publicId={c.author_public_id} hidden={c.author_hidden} onChanged={onProfileChanged} />
+                )}
                 {!c.is_mine && <MuteControls name={c.author_name} mute={c.author_mute} commentId={c.id} onChanged={onMuteChanged} />}
             </div>
         </Inset>
     )
 }
 
-/** Admin panel: comments people reported, hidden ones first. `query` is the useApi query of them; `onHandled` runs after each decision, `onMuteChanged` after muting or unmuting someone: it loads the comments again too, as others can be by the same person. */
-const ReportedComments = ({ query, onHandled, onMuteChanged }) => {
+/** Admin panel: comments people reported, hidden ones first. `query` is the useApi query of them; `onHandled` runs after each decision, `onMuteChanged` after muting or unmuting someone and `onProfileChanged` after hiding or showing their profile: both load the comments again too, as others can be by the same person. */
+const ReportedComments = ({ query, onHandled, onMuteChanged, onProfileChanged }) => {
     const [handled, setHandled] = useState([]) // rows removed or kept; "Refresh" brings new rows, so a comment reported again shows again
-    const [mutes, setMutes] = useState(() => new Map()) // authors muted (or null) here, by loaded row, until the new rows are there
+    const [changes, setChanges] = useState(() => new Map()) // what changed here for the author, by loaded row, until the new rows are there
     const [message, setMessage] = useState('') // for screen readers
     const body = useRef(null)
     const latest = useRef(query)
@@ -120,10 +125,10 @@ const ReportedComments = ({ query, onHandled, onMuteChanged }) => {
         onHandled?.()
     }
 
-    const muteChanged = (comment, mute, text) => {
-        setMutes((map) => new Map(map).set(comment, mute))
+    const authorChanged = (comment, change, text, tell) => {
+        setChanges((map) => new Map(map).set(comment, { ...map.get(comment), ...change }))
         setMessage(text)
-        onMuteChanged?.()
+        tell?.()
     }
 
     return (
@@ -151,9 +156,10 @@ const ReportedComments = ({ query, onHandled, onMuteChanged }) => {
                                 {rows.map((c) => (
                                     <li key={c.id}>
                                         <ReportedComment
-                                            comment={mutes.has(c) ? { ...c, author_mute: mutes.get(c) } : c}
+                                            comment={{ ...c, ...changes.get(c) }}
                                             onAction={(action) => act(c, action)}
-                                            onMuteChanged={(mute, text) => muteChanged(c, mute, text)}
+                                            onMuteChanged={(mute, text) => authorChanged(c, { author_mute: mute }, text, onMuteChanged)}
+                                            onProfileChanged={(hidden, text) => authorChanged(c, { author_hidden: hidden }, text, onProfileChanged)}
                                         />
                                     </li>
                                 ))}

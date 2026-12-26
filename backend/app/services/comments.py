@@ -70,12 +70,20 @@ def clean_body(text: str) -> str:
 
 
 def _author(user_id: str, name: str | None, avatar: str | None) -> dict[str, Any]:
+    """As others see them: a neutral name and no photo while a moderator hides their profile."""
+    if profiles.is_hidden(user_id):
+        name = avatar = None
     return {"author_name": profiles.shown_name(user_id, name), "author_avatar": avatar}
 
 
+def shown_author(user: dict[str, Any]) -> dict[str, Any]:
+    """The name and photo others see on the user's comments."""
+    return _author(user["id"], profiles.metadata_name(user.get("user_metadata") or {}), profiles.avatar_url(user))
+
+
 def display_name(user: dict[str, Any]) -> str:
-    """The name shown on the user's comments."""
-    return _author(user["id"], profiles.metadata_name(user.get("user_metadata") or {}), None)["author_name"]
+    """The name on the user's comments, also while a moderator hides it from others."""
+    return profiles.shown_name(user["id"], profiles.metadata_name(user.get("user_metadata") or {}))
 
 
 def favourite(user: dict[str, Any], kind: Literal["club", "national_team"]) -> int | None:
@@ -199,14 +207,13 @@ def create(user: dict[str, Any], match: dict[str, Any], body: str, reply_to: int
             raise NoSuchComment()
         # One level: an answer to a reply goes under the same top-level comment.
         thread = {"parent_id": answered["parent_id"], "reply_to_id": reply_to} if answered["parent_id"] else {"parent_id": reply_to}
-    name = profiles.metadata_name(user.get("user_metadata") or {})
     row = {
         "external_match_id": match["id"],
         "user_id": user["id"],
         "body": body,
         "author_club_id": favourite(user, "club"),
         "fan_team_id": _fan_team(user, match),
-        **_author(user["id"], name, profiles.avatar_url(user)),
+        **shown_author(user),
         **thread,
     }
     try:
@@ -235,7 +242,14 @@ def update_author(user: dict[str, Any], profile: dict[str, Any]) -> None:
     supabase.table("match_comments").update({**author, "author_club_id": favourite(user, "club")}).eq("user_id", user["id"]).execute()
 
 
+def refresh_author(user: dict[str, Any]) -> None:
+    """Show the user's name and photo on all their comments as others may see them now. `user` is the account."""
+    supabase.table("match_comments").update(shown_author(user)).eq("user_id", user["id"]).execute()
+
+
 def update_photo(user_id: str, avatar: str | None) -> None:
+    if profiles.is_hidden(user_id):
+        avatar = None
     supabase.table("match_comments").update({"author_avatar": avatar}).eq("user_id", user_id).execute()
 
 
@@ -287,7 +301,8 @@ def report(user: dict[str, Any], comment_id: int) -> None:
 # -- moderators ----------------------------------------------------------------------------------
 def reported(user: dict[str, Any]) -> list[dict[str, Any]]:
     """The reported comments this moderator may decide on: hidden ones first, then the latest reported.
-    `author_mute`: see moderation.author_mutes, None if not muted. Never who reported them."""
+    `author_mute`: see moderation.author_mutes, None if not muted. `author_public_id` is for hiding their profile, and
+    `author_hidden` tells whether it is. Never who reported them."""
     rows = all_rows(lambda: supabase.table("comment_reports").select("comment_id, created_at").order("created_at", desc=True).order("comment_id").order("reporter_id"))
     reports: dict[int, dict[str, Any]] = {}
     for r in rows:  # latest first
@@ -302,11 +317,23 @@ def reported(user: dict[str, Any]) -> list[dict[str, Any]]:
     if others:
         by_id |= {c["id"]: c for c in supabase.table("match_comments").select("*").in_("id", others).execute().data}
     shown = sorted((i for i in reports if i in by_id and profiles.can_decide_on(user, by_id[i]["user_id"])), key=lambda i: by_id[i]["hidden_at"] is None)  # keeps the order within each group
-    muted = moderation.author_mutes() if shown else {}
-    return [
-        {**{k: by_id[i].get(k) for k in ("external_match_id", *_FIELDS)}, "hidden": by_id[i]["hidden_at"] is not None, "is_mine": by_id[i]["user_id"] == user["id"], "author_mute": muted.get(by_id[i]["user_id"]), **reports[i]}
-        for i in shown
-    ]
+    if not shown:
+        return []
+    muted, hidden_authors = moderation.author_mutes(), profiles.hidden_ids()
+    public_ids = profiles.public_ids({by_id[i]["user_id"] for i in shown})
+
+    def entry_of(comment: dict[str, Any]) -> dict[str, Any]:
+        author = comment["user_id"]
+        return {
+            **{k: comment.get(k) for k in ("external_match_id", *_FIELDS)},
+            "hidden": comment["hidden_at"] is not None,
+            "is_mine": author == user["id"],
+            "author_mute": muted.get(author),
+            "author_public_id": public_ids.get(author),
+            "author_hidden": author in hidden_authors,
+        }
+
+    return [{**entry_of(by_id[i]), **reports[i]} for i in shown]
 
 
 def stored(comment_id: int) -> dict[str, Any]:
