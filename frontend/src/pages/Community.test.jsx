@@ -311,16 +311,17 @@ describe('a room', () => {
     })
 
     it('closes the gap later if the load after joining fails', async () => {
-        messages[2] = [message(1, 'Ben', 'a')]
+        const all = Array.from({ length: 121 }, (_, i) => message(i + 1, 'Ben', `#${i + 1}`))
+        messages[2] = all.slice(0, 1)
         await open('/community/2')
-        messages[2].push(message(2, 'Ben', 'missed'))
+        messages[2] = all.slice(0, 120)
         api.fetchMessages.mockRejectedValueOnce(refused(503, 'Not now.'))
         await joined()
-        messages[2].push(message(3, 'Ben', 'live'))
-        await live({ messages: [messages[2][2]], removed: [] })
-        expect(shown()).toEqual([1, 3])
+        messages[2] = all
+        await live({ messages: [all[120]], removed: [] })
+        expect(shown()).toEqual([1, 121])
         await wait(60_000)
-        expect(shown()).toEqual([1, 2, 3])
+        expect(shown()).toEqual(all.map((m) => m.id))
     })
 
     it('loads older messages when asked', async () => {
