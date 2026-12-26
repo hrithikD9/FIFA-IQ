@@ -494,6 +494,21 @@ describe('states of a room', () => {
         expect(said.filter((text) => /isn’t there|not found/.test(text))).toEqual([])
     })
 
+    it('also while the check once a minute is on its way', async () => {
+        await open('/community/2')
+        await joined()
+        const answers = []
+        api.fetchMessages.mockRejectedValue(NOT_AVAILABLE)
+        api.fetchRooms.mockImplementation(() => new Promise((_, reject) => answers.push(reject)))
+        await live({}, 'moved')
+        await wait(60_000)
+        expect(answers).toHaveLength(2)
+        await act(async () => answers[0](NOT_AVAILABLE))
+        expect([screen.getByText('Loading the messages…') != null, screen.queryByText("Couldn't load the messages")]).toEqual([true, null])
+        await act(async () => answers[1](NOT_AVAILABLE))
+        expect(screen.getByRole('heading', { name: 'Community isn’t available' })).toBeTruthy()
+    })
+
     it('a 404 when it can’t be asked whether Community is still there: an error, and "Try again"', async () => {
         await open('/community/2')
         const works = [api.fetchMessages, api.fetchRooms].map((f) => f.getMockImplementation())
