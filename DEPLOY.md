@@ -349,7 +349,7 @@ from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'fa
 
 ### Community (chat rooms)
 
-Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`. It is safe to re-run, and so are the older files after it.
+Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`, then `backend/supabase_community_one_reaction.sql`. Both are safe to re-run, and so are the older files after them.
 
 Browsers can't use its tables. New messages reach them through private Realtime channels, one per room, which only the backend can send to. The policy `chat_listen` on `realtime.messages` decides who may listen:
 
@@ -359,7 +359,7 @@ Browsers can't use its tables. New messages reach them through private Realtime 
 | `moderators` | moderators and admins | moderators and admins | nobody |
 | `everyone` | any signed-in user | members, moderators and admins | nobody |
 
-Realtime asks the policy when a browser joins a channel and when its sign-in is renewed, which can be an hour later (Authentication → Sessions, access token expiry). So the database also moves a room to a new channel, at once, when someone leaves it or deletes their account, when it is closed, and when who can see Community changes (then all rooms). The backend does the same when an admin removes a moderator on `/admin`; a role removed with SQL counts for listening only when the sign-in is renewed. On the old channel it sends one last event, `moved`, without the new name: open pages then ask the backend for the room again. After that the old channel is silent. Leave "Allow public access" in the Realtime settings on: notifications and comments use public channels, and the policies on their tables protect them.
+Realtime asks the policy when a browser joins a channel and when its sign-in is renewed, which can be an hour later (Authentication → Sessions, access token expiry). So the database also moves a room to a new channel, at once, when someone leaves it or deletes their account, when it is closed, and when who can see Community changes (then all rooms). The backend does the same when an admin removes a moderator on `/admin`; a role removed with SQL counts for listening only when the sign-in is renewed. On the old channel it sends one last event, `moved`, without the new name: open pages then ask the backend for the room again. After that the old channel is silent. The backend sends the same event when a room becomes read-only or opens again; the room then keeps its channel. Leave "Allow public access" in the Realtime settings on: notifications and comments use public channels, and the policies on their tables protect them.
 
 **Who can see it** is set with `PUT /api/v1/admin/community` (`admins`, `moderators` or `everyone`); the panel on `/admin` comes later. Each change is in the moderation log.
 
@@ -400,6 +400,10 @@ select case when (select relrowsecurity from pg_class where oid = 'realtime.mess
 union all
 select case when count(*) = 2 then 'OK' else 'WRONG' end, 'moderation log columns (2): ' || count(*)
 from information_schema.columns where table_schema = 'public' and table_name = 'moderation_log' and column_name in ('chat_message_id', 'room_name')
+union all
+select case when count(*) = 1 then 'OK' else 'WRONG' end, 'one reaction per person and message'
+from pg_index where indexrelid = to_regclass('public.chat_reactions_one_each') and indisunique and indisvalid and indpred is null
+    and pg_get_indexdef(indexrelid) like '%(message_id, user_id)'
 union all
 select case when (select count(*) from public.chat_rooms where kind = 'general') = 1 then 'OK' else 'WRONG' end, 'one General room'
 union all
