@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { changeMute, clearCommentReports, endMute, fetchMutes, fetchReplies, likeComment, muteAuthor, postComment, removeComment, reportComment, unlikeComment, updateMyClub } from './commentsApi'
+import { changeMute, clearCommentReports, endMute, fetchHiddenProfiles, fetchMutes, fetchReplies, hideProfile, likeComment, muteAuthor, postComment, removeComment, reportComment, showProfile, unlikeComment, updateMyClub } from './commentsApi'
 import { supabase } from './supabaseClient'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -13,6 +13,9 @@ it.each([
     [clearCommentReports, 'DELETE', '/admin/comments/5/reports'],
     [endMute, 'DELETE', '/admin/mutes/5'],
     [updateMyClub, 'PUT', '/comments/my-club'],
+    [fetchHiddenProfiles, undefined, '/admin/profiles/hidden'],
+    [hideProfile, 'PUT', '/admin/profiles/5/hidden'],
+    [showProfile, 'DELETE', '/admin/profiles/5/hidden'],
 ])('%o uses %s %s', async (call, method, path) => {
     supabase.auth.getSession.mockResolvedValueOnce({ data: { session: { access_token: 'token' } } })
     const fetch = vi.fn(async () => new Response(null, { status: 204 }))

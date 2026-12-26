@@ -22,6 +22,9 @@ const api = vi.hoisted(() => ({
     fetchMutes: vi.fn(),
     endMute: vi.fn(),
     changeMute: vi.fn(),
+    fetchHiddenProfiles: vi.fn(),
+    hideProfile: vi.fn(),
+    showProfile: vi.fn(),
 }))
 vi.mock('../services/dashboardApi', () => ({
     fetchAdminOverview: api.fetchAdminOverview,
@@ -40,6 +43,9 @@ vi.mock('../services/commentsApi', () => ({
     fetchMutes: api.fetchMutes,
     endMute: api.endMute,
     changeMute: api.changeMute,
+    fetchHiddenProfiles: api.fetchHiddenProfiles,
+    hideProfile: api.hideProfile,
+    showProfile: api.showProfile,
 }))
 vi.mock('../services/predictionApi', () => ({ fetchModelCheck: api.fetchModelCheck }))
 vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary }))
@@ -114,6 +120,7 @@ beforeEach(() => {
     api.fetchReportedComments.mockResolvedValue({ comments: [] })
     api.fetchModerationLog.mockResolvedValue({ entries: [] })
     api.fetchMutes.mockResolvedValue({ mutes: [] })
+    api.fetchHiddenProfiles.mockResolvedValue({ profiles: [] })
     api.fetchModelSummary.mockResolvedValue({ data_up_to: '2026-12-02', evaluation: { dataset_matches: 49215 } })
 })
 
@@ -266,6 +273,38 @@ describe('Admin dashboard', () => {
         fireEvent.click(end)
         expect(await within(log).findByText(/ended the mute of/)).toBeTruthy()
         expect(within(muted).getByText('Nobody is muted.')).toBeTruthy()
+    })
+
+    it('hides a profile and shows it again, and the panels follow at once', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        const reported = (author_name, author_hidden) =>
+            api.fetchReportedComments.mockResolvedValue({
+                comments: [{ id: 5, external_match_id: 7, match: null, body: 'Rude', author_name, author_public_id: 'p1', author_hidden, reports: 1, hidden: false }],
+            })
+        const person = { name: 'Ana', email: 'ana@x.io' }
+        const entry = (id, action) => ({ id, created_at: '2026-12-26T09:00:00Z', action, external_match_id: null, comment_text: null, actor: person, target: person })
+        reported('Ana', false)
+        renderPage()
+        const [hidden, log] = [panel('Hidden profiles'), panel('Moderation log')]
+        expect(await within(hidden).findByText('No profile is hidden.')).toBeTruthy()
+        api.hideProfile.mockResolvedValue(null)
+        const button = await within(panel('Reported comments')).findByRole('button', { name: 'Hide Ana’s profile' })
+        reported('Fan ab12', true)
+        api.fetchHiddenProfiles.mockResolvedValue({ profiles: [{ public_id: 'p1', name: 'Ana', shown_as: 'Fan ab12', email: 'ana@x.io', hidden_at: '2026-12-26T09:00:00Z' }] })
+        api.fetchModerationLog.mockResolvedValue({ entries: [entry(1, 'hide_profile')] })
+        fireEvent.click(button)
+        const show = await within(hidden).findByRole('button', { name: 'Show Ana’s profile again' })
+        expect(within(hidden).getByText(/ana@x\.io/)).toBeTruthy()
+        expect(await within(log).findByText(/hid the profile of/)).toBeTruthy()
+
+        api.showProfile.mockResolvedValue(null)
+        reported('Ana', false)
+        api.fetchHiddenProfiles.mockResolvedValue({ profiles: [] })
+        api.fetchModerationLog.mockResolvedValue({ entries: [entry(2, 'show_profile'), entry(1, 'hide_profile')] })
+        fireEvent.click(show)
+        expect(await within(log).findByText(/showed the profile again of/)).toBeTruthy()
+        expect(within(hidden).getByText('No profile is hidden.')).toBeTruthy()
+        expect(await within(panel('Reported comments')).findByRole('button', { name: 'Hide Ana’s profile' })).toBeTruthy()
     })
 
     it('makes a moderator, and the log shows it at once', async () => {

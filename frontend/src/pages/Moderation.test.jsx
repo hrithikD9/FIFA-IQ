@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { AuthContextObject } from '../context/useAuth'
 import { ApiError } from '../services/api'
-import { changeMute, clearCommentReports, endMute, fetchMutes, fetchReportedComments, muteAuthor } from '../services/commentsApi'
+import { changeMute, clearCommentReports, endMute, fetchHiddenProfiles, fetchMutes, fetchReportedComments, hideProfile, muteAuthor, showProfile } from '../services/commentsApi'
 import { fetchRole } from '../services/profileApi'
 
 // The real routes, with the pages around /moderation replaced.
@@ -27,6 +27,7 @@ vi.mock('./UserDashboard', async () => {
 })
 vi.mock('../services/commentsApi', () => ({
     fetchReportedComments: vi.fn(), clearCommentReports: vi.fn(), removeComment: vi.fn(), muteAuthor: vi.fn(), fetchMutes: vi.fn(), changeMute: vi.fn(), endMute: vi.fn(),
+    fetchHiddenProfiles: vi.fn(), hideProfile: vi.fn(), showProfile: vi.fn(),
 }))
 vi.mock('../services/profileApi', () => ({ fetchRole: vi.fn() }))
 
@@ -50,14 +51,15 @@ beforeEach(() => {
     fetchRole.mockResolvedValue({ role: 'moderator', can_moderate: true })
     fetchReportedComments.mockResolvedValue({ comments: [comment(2), comment(1)] })
     fetchMutes.mockResolvedValue({ mutes: [] })
+    fetchHiddenProfiles.mockResolvedValue({ profiles: [] })
 })
 
 describe('/moderation', () => {
-    it('shows moderators the reported comments and who is muted, and nothing else', async () => {
+    it('shows moderators the reported comments, who is muted and whose profile is hidden, and nothing else', async () => {
         open()
         expect(await title()).toBeTruthy()
         expect(await screen.findByText('Comment 2')).toBeTruthy()
-        expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Reported comments', 'Muted users'])
+        expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Reported comments', 'Muted users', 'Hidden profiles'])
         expect(fetchRole).toHaveBeenCalledTimes(1)
     })
 
@@ -141,6 +143,34 @@ describe('/moderation', () => {
         expect(endMute.mock.calls).toEqual([[4]])
         expect(await muted.findByText('Nobody is muted.')).toBeTruthy()
         await waitFor(() => expect(reported.getAllByRole('button', { name: 'Mute Sam' })).toHaveLength(2))
+    })
+
+    it('hide and show a profile: both panels follow the server', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        // Comments 2 and 1 are by the same person; only the server knows.
+        const server = (hidden) => {
+            const author = { author_name: hidden ? 'Fan ab12' : 'Sam', author_public_id: 'p1', author_hidden: hidden }
+            fetchReportedComments.mockResolvedValue({ comments: [2, 1].map((id) => ({ ...comment(id), ...author })) })
+            fetchHiddenProfiles.mockResolvedValue({ profiles: hidden ? [{ public_id: 'p1', name: 'Sam', shown_as: 'Fan ab12', hidden_at: '2026-12-26T09:00:00Z' }] : [] })
+            return null
+        }
+        server(false)
+        open()
+        const hidden = within(await screen.findByRole('region', { name: 'Hidden profiles' }))
+        const reported = within(screen.getByRole('region', { name: 'Reported comments' }))
+        expect(await hidden.findByText('No profile is hidden.')).toBeTruthy()
+
+        const [first] = await reported.findAllByRole('button', { name: 'Hide Sam’s profile' })
+        hideProfile.mockImplementation(async () => server(true))
+        await userEvent.click(first)
+        expect(hideProfile.mock.calls).toEqual([['p1']])
+        await waitFor(() => expect(reported.getAllByRole('button', { name: 'Show Fan ab12’s profile again' })).toHaveLength(2))
+
+        showProfile.mockImplementation(async () => server(false))
+        await userEvent.click(await hidden.findByRole('button', { name: 'Show Sam’s profile again' }))
+        expect(showProfile.mock.calls).toEqual([['p1']])
+        expect(await hidden.findByText('No profile is hidden.')).toBeTruthy()
+        await waitFor(() => expect(reported.getAllByRole('button', { name: 'Hide Sam’s profile' })).toHaveLength(2))
     })
 
     it('says so when the role was taken away meanwhile', async () => {

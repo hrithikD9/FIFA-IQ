@@ -206,7 +206,8 @@ COMMENTS = "/api/v1/admin/comments"
 FOR_MODERATORS = {
     ("GET", REPORTED), ("DELETE", COMMENTS + "/{comment_id}"), ("DELETE", COMMENTS + "/{comment_id}/reports"),
     ("PUT", COMMENTS + "/{comment_id}/mute"), ("GET", "/api/v1/admin/mutes"), ("PATCH", "/api/v1/admin/mutes/{mute_id}"),
-    ("DELETE", "/api/v1/admin/mutes/{mute_id}"),
+    ("DELETE", "/api/v1/admin/mutes/{mute_id}"), ("GET", "/api/v1/admin/profiles/hidden"),
+    ("PUT", "/api/v1/admin/profiles/{public_id}/hidden"), ("DELETE", "/api/v1/admin/profiles/{public_id}/hidden"),
 }  # fmt: skip
 
 

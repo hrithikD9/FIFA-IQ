@@ -5,11 +5,13 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../services/api'
-import { clearCommentReports, endMute, muteAuthor, removeComment } from '../../services/commentsApi'
+import { clearCommentReports, endMute, hideProfile, muteAuthor, removeComment, showProfile } from '../../services/commentsApi'
 import { localDateTime } from '../../utils/time'
 import ReportedComments from './ReportedComments'
 
-vi.mock('../../services/commentsApi', () => ({ clearCommentReports: vi.fn(), endMute: vi.fn(), muteAuthor: vi.fn(), removeComment: vi.fn() }))
+vi.mock('../../services/commentsApi', () => ({
+    clearCommentReports: vi.fn(), endMute: vi.fn(), hideProfile: vi.fn(), muteAuthor: vi.fn(), removeComment: vi.fn(), showProfile: vi.fn(),
+}))
 
 const FIRST = '2026-12-24T09:00:00Z'
 const LAST = '2026-12-24T11:30:00Z'
@@ -174,6 +176,54 @@ describe('Reported comments', () => {
         expect([within(panel()).queryByText(/^Muted/), onMuteChanged.mock.calls.length]).toEqual([null, 1])
         view.rerender(page(muted()))
         expect(button(rows()[0], 'Unmute Fan 2')).toBeTruthy()
+    })
+
+    it('hides the author’s profile after asking, and the comment stays to be decided on', async () => {
+        hideProfile.mockResolvedValue(null)
+        window.confirm.mockReturnValueOnce(false)
+        const [onProfileChanged, onMuteChanged, onHandled] = [vi.fn(), vi.fn(), vi.fn()]
+        const author = { author_public_id: 'p2', author_hidden: false }
+        render(page(query([comment(2, author), comment(1, { ...author, is_mine: true }), comment(3)]), { onProfileChanged, onMuteChanged, onHandled }))
+        for (const row of [rows()[1], rows()[2]]) expect(within(row).queryByRole('button', { name: /profile/ })).toBeNull() // your own, or nobody to hide
+        await userEvent.click(button(rows()[0], 'Hide Fan 2’s profile'))
+        expect(window.confirm).toHaveBeenCalledWith(
+            'Hide Fan 2’s profile? Others then see a neutral name and no photo on all their comments and on the leaderboard, until a moderator shows it again.',
+        )
+        expect(hideProfile).not.toHaveBeenCalled()
+        await userEvent.click(button(rows()[0], 'Hide Fan 2’s profile'))
+        expect(hideProfile.mock.calls).toEqual([['p2']])
+        await waitFor(() => expect(within(panel()).getByRole('status').textContent).toBe('Fan 2’s profile is hidden.'))
+        expect(within(rows()[0]).getByText('Profile hidden')).toBeTruthy()
+        expect(document.activeElement).toBe(button(rows()[0], 'Show Fan 2’s profile again'))
+        expect([rows().length, ...[onProfileChanged, onMuteChanged, onHandled].map((f) => f.mock.calls.length)]).toEqual([3, 1, 0, 0])
+    })
+
+    it('shows a hidden profile again with one click, also after muting the person', async () => {
+        showProfile.mockResolvedValue(null)
+        muteAuthor.mockResolvedValue({ id: 40, muted_until: inHours(1) })
+        const hidden = () => query([comment(2, { author_public_id: 'p2', author_hidden: true })])
+        const view = render(page(hidden()))
+        await userEvent.click(button(rows()[0], 'Mute Fan 2'))
+        await userEvent.click(button(rows()[0], '1 hour'))
+        expect(await within(rows()[0]).findByText('Muted · 1 hour left')).toBeTruthy()
+        window.confirm.mockClear()
+        await userEvent.click(button(rows()[0], 'Show Fan 2’s profile again'))
+        expect(showProfile.mock.calls).toEqual([['p2']])
+        expect(window.confirm).not.toHaveBeenCalled()
+        expect(within(rows()[0]).queryByText('Profile hidden')).toBeNull()
+        expect(within(rows()[0]).getByText('Muted · 1 hour left')).toBeTruthy() // both changes are kept
+        view.rerender(page(hidden())) // newer data wins
+        expect(within(rows()[0]).getByText('Profile hidden')).toBeTruthy()
+    })
+
+    it('says why a profile can’t be hidden', async () => {
+        hideProfile.mockRejectedValue(new ApiError('No', 409, { detail: 'This person is an admin.' }))
+        const onProfileChanged = vi.fn()
+        render(page(query([comment(2, { author_public_id: 'p2', author_hidden: false })]), { onProfileChanged }))
+        await userEvent.click(button(rows()[0], 'Hide Fan 2’s profile'))
+        expect((await within(rows()[0]).findByRole('alert')).textContent).toBe('This person is an admin.')
+        expect(button(rows()[0], 'Hide Fan 2’s profile').textContent).toBe('Hide profile')
+        expect(onProfileChanged).not.toHaveBeenCalled()
     })
 
     it('loads again after a decision if rows arrived meanwhile that may still have the comment', async () => {

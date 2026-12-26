@@ -66,6 +66,15 @@ def unmuted(user_id: str) -> None:
     _send(user_id, "You can comment again", "A moderator has ended the pause on your commenting.")
 
 
+def profile_hidden(user_id: str) -> None:
+    text = "A moderator has hidden your name and photo from other people. They see a neutral name without a photo on your comments and on the leaderboard. Everything else works as before."
+    _send(user_id, "Your profile is hidden", text)
+
+
+def profile_shown(user_id: str) -> None:
+    _send(user_id, "Your profile is visible again", "A moderator has shown your profile again. Other people see your name and photo as before.")
+
+
 async def removed(svc: FootballService, comment: dict[str, Any]) -> None:
     what = _what(comment)
     try:

@@ -46,7 +46,9 @@ describe('Moderation log', () => {
     it.each([
         ['make_moderator', 'gave the moderator role to'],
         ['remove_moderator', 'took the moderator role from'],
-    ])('shows a role change without a text or match (%s)', (action, words) => {
+        ['hide_profile', 'hid the profile of'],
+        ['show_profile', 'showed the profile again of'],
+    ])('shows a role change or a hidden or shown profile without a text or match (%s)', (action, words) => {
         show([entry(1, { action, external_match_id: null, comment_text: null })])
         const [first, second, ...rest] = rows()[0].querySelectorAll('p')
         expect(first.textContent).toBe(`Ada Admin (ada@x.io) ${words} Fan One (fan@x.io)`)

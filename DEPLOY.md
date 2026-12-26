@@ -189,7 +189,7 @@ where relnamespace = 'public'::regnamespace and relname in ('moderation_log', 'u
   and has_table_privilege('service_role', oid, 'update') and has_table_privilege('service_role', oid, 'delete');
 ```
 
-- **The log** has every comment removed or kept, every mute, changed mute and early end, every role change and every announcement. The action isn't done if the log can't be written. It is never cleaned up by itself; `/admin` shows the latest 200 entries. When someone deletes their account, their name and the text of their comments go from the log.
+- **The log** has every comment removed or kept, every mute, changed mute and early end, every hidden or shown profile, every role change and every announcement. The action isn't done if the log can't be written. It is never cleaned up by itself; `/admin` shows the latest 200 entries. When someone deletes their account, their name and the text of their comments go from the log.
 - **Mutes** end by themselves; there is no job to run. The row of an ended mute stays in `user_mutes` until the person is muted again or deletes their account, and does nothing.
 
 ### Comment privacy
@@ -310,6 +310,8 @@ where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'm
 ### Fan cards
 
 Run `backend/supabase_fan_card.sql` after `backend/supabase_comment_club.sql`, **before** deploying a backend that uses it: without it, the profile page doesn't load and the leaderboard hides all names. It is safe to re-run, and so are the older files after it.
+
+Moderators hide profiles with the table `hidden_profiles` from this file; that needs no other SQL.
 
 It makes nobody's card public. `profiles.card_public` is empty until someone chooses, and empty counts as private: others then see only photo, name and club. `profiles.public_id` is what the app uses instead of the user id.
 

@@ -13,7 +13,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **Legends**: Lionel Messi as the GOAT and a Hall of Fame of 181 other male legends, searchable and filterable by decade, nation and position, each with a detail page. Built offline by `backend/scripts/legends_import.py` from Wikidata (CC0), Wikipedia (CC BY-SA 4.0) and freely licensed Wikimedia Commons photos; the app never calls them per request. Every text and photo is credited; see [`backend/data/legends/ATTRIBUTION.md`](backend/data/legends/ATTRIBUTION.md).
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
-- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments, muted users, a form to send notices, a moderation log and who is a moderator.
+- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments, muted users, hidden profiles, a form to send notices, a moderation log and who is a moderator.
 
 > **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
@@ -62,13 +62,14 @@ A comment with **3 or more reports is hidden** from everyone except its author u
 |---|---|---|
 | Remove or keep reported comments, see hidden ones | yes, except their own | yes |
 | Mute and unmute people, change how long | yes | yes |
+| Hide a profile and show it again | yes | yes |
 | Where | `/moderation` | `/moderation` and `/admin` |
 | See the moderation log and emails | no | yes |
 | Make and remove moderators | no | yes |
 | Send announcements | no | yes |
 | Everything else on `/admin` | no | yes |
 
-**Moderators** are made and removed on `/admin`, in the Role column of the "Users" table; the "Moderators" filter lists them. The change counts from their next request, and a page they already have open shows it after a reload. Nobody can change their own role or an admin's there, and someone who is muted can't become a moderator. **Admins** are made only with SQL ([Make an admin](#5-make-an-admin)), so a stolen admin session can't create more of them.
+**Moderators** are made and removed on `/admin`, in the Role column of the "Users" table; the "Moderators" filter lists them. The change counts from their next request, and a page they already have open shows it after a reload. Nobody can change their own role or an admin's there, and someone who is muted, or whose profile is hidden, can't become a moderator. **Admins** are made only with SQL ([Make an admin](#5-make-an-admin)), so a stolen admin session can't create more of them.
 
 **Mutes** stop someone from posting and editing comments and replies for 1 hour, 24 hours or 7 days. They see under the text box about how long it still takes; likes, reports and deleting still work. Admins and moderators can't be muted.
 
@@ -77,7 +78,14 @@ A comment with **3 or more reports is hidden** from everyone except its author u
 
 Only moderators and admins are told who is muted.
 
-**The moderation log** on `/admin` shows the latest 200 entries: comments removed or kept, mutes (also changed ones), their early ends, role changes and announcements, with who did it, when and to whom. It keeps the text of the comment, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
+**Hiding a profile** replaces someone's name and photo for everyone else, until a moderator or admin shows the profile again. It is for a name or photo that shouldn't be seen; it doesn't stop the person from posting (that is a mute).
+
+- **On their comments and replies**, also old ones, the name becomes a neutral one such as "Fan ab12" and the photo goes. On **the leaderboard** their row says "Anonymous fan", like the row of someone who chose not to be shown, so that nobody can tell from the two names which row was theirs. New comments, a changed name and a new photo stay hidden too.
+- **Showing it again** puts back the name and photo their account has at that moment.
+- **Where**: "Hide profile" in the "Reported comments" panel, which asks first, and the "Hidden profiles" panel with the real name and "Show profile again", both on `/moderation` and `/admin`. You can't hide yourself, moderators or admins.
+- Notifications that were sent before keep the name they were sent with.
+
+**The moderation log** on `/admin` shows the latest 200 entries: comments removed or kept, mutes (also changed ones), their early ends, profiles hidden and shown again, role changes and announcements, with who did it, when and to whom. It keeps the text of the comment, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
 
 ### Account notices and announcements
 
@@ -88,6 +96,7 @@ Both arrive as a toast and in the bell. Clicking one opens a message box with th
 - makes someone a moderator, or takes the role away
 - mutes someone (with how long, until when, and the start of the comment), changes the time, or unmutes them
 - removes someone's comment or reply (with the match and the start of the text)
+- hides someone's profile, or shows it again
 
 They never say who did it. If a notice can't be sent, the action still counts and the failure is in the backend's log. Nobody is told about a comment that reports have hidden, reports that were cleared, a mute that ran out, or replies that went with a removed comment. Admins get no notice about removing their own comment.
 
@@ -103,10 +112,10 @@ Counted from the code on 26 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,432, in 53 files |
-| Frontend tests | 865, in 98 files |
+| Backend tests | 1,464, in 54 files |
+| Frontend tests | 880, in 99 files |
 | Database test scripts | 18, plus the re-run check |
-| API endpoints | 82 (79 under `/api/v1`) |
+| API endpoints | 85 (82 under `/api/v1`) |
 | SQL migration files | 24 |
 | Database tables | 28 |
 | Frontend pages | 24 |
