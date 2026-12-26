@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import React, { useEffect } from 'react'
+import React, { useLayoutEffect } from 'react'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from './AuthContext'
@@ -55,7 +55,7 @@ beforeEach(() => {
 let auth
 const Probe = ({ onAuth }) => {
     const value = useAuth()
-    useEffect(() => onAuth(value))
+    useLayoutEffect(() => onAuth(value)) // before a test can see the new text
     return <span data-testid="avatar">{value.loading ? 'loading' : value.user?.avatarUrl ?? 'initials'}</span>
 }
 

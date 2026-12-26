@@ -312,7 +312,7 @@ def _display_names() -> dict[str, dict[str, Any]]:
 
 
 def leaderboard(user_id: str, now: datetime) -> dict[str, Any]:
-    board = _board(now)
+    board = _board(now, _display_names)
     for e in (*board["ranked"], *board["unranked"]):
         e["is_you"] = e.pop("user_id") == user_id
     return board
@@ -322,20 +322,21 @@ _standings: dict[str, Any] = {"at": float("-inf"), "by_id": {}}
 
 
 def standing(user_id: str, now: datetime) -> dict[str, Any] | None:
-    """One player's row of the leaderboard, from a copy kept for STANDINGS_TTL_SECONDS. None without picks this season."""
+    """One player's row of the leaderboard, from a copy kept for STANDINGS_TTL_SECONDS. None without picks this season.
+    Without names: loading everyone's accounts and settings for them made the first fan card slow, and a card has its own."""
     if time.monotonic() - _standings["at"] > STANDINGS_TTL_SECONDS:
-        board = _board(now)
+        board = _board(now, dict)
         _standings["by_id"] = {e["user_id"]: e for e in (*board["ranked"], *board["unranked"])}
         _standings["at"] = time.monotonic()
     return _standings["by_id"].get(user_id)
 
 
-def _board(now: datetime) -> dict[str, Any]:
-    """The leaderboard with user ids, which must not leave the backend."""
+def _board(now: datetime, load_names: Callable[[], dict[str, dict[str, Any]]]) -> dict[str, Any]:
+    """The leaderboard with user ids, which must not leave the backend. No rank depends on a name."""
     season, rnd = season_start(now), round_start(now)
     params = {"season_start": season.isoformat(), "round_start": rnd.isoformat()}
     rows = all_rows(lambda: supabase.rpc("league_leaderboard", params).order("user_id"))
-    names = _display_names()
+    names = load_names()
     entries = []
     for r in rows:
         uid = r.get("user_id")

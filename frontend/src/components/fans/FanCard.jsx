@@ -103,31 +103,39 @@ const Comments = ({ comments: c, onOpen }) => (
     </>
 )
 
-const Loading = () => (
+const BONE = 'border-0! bg-fi-muted/30! motion-reduce:animate-none' // the usual placeholder is the card's own colour
+
+const Loading = ({ header }) => (
     <div role="status" className="flex flex-col gap-4">
         <span className="sr-only">Loading the fan card…</span>
-        <div className="flex items-center gap-4">
-            <Skeleton className="size-20 shrink-0 rounded-full! motion-reduce:animate-none" />
-            <Skeleton className="h-12 flex-1 motion-reduce:animate-none" />
-        </div>
-        <Skeleton className="h-36 motion-reduce:animate-none" />
-        <Skeleton className="h-28 motion-reduce:animate-none" />
+        {header && (
+            <div className="flex items-center gap-4">
+                <Skeleton className={`size-20 shrink-0 rounded-full! ${BONE}`} />
+                <Skeleton className={`h-12 flex-1 ${BONE}`} />
+            </div>
+        )}
+        <Skeleton className={`h-36 ${BONE}`} />
+        <Skeleton className={`h-28 ${BONE}`} />
     </div>
 )
 
 /**
- * Someone's fan card, in a box over the page: of a comment's author (`commentId`) or of someone on the
- * leaderboard (`publicId`). It loads when it is opened. The browser's own modal dialog: Escape closes it, the
- * keyboard stays inside and goes back to the name. `onProfileChanged` runs after a moderator hid or showed the profile.
+ * Someone's fan card, in a box over the page: of a `comment`'s author or of a leaderboard `row`. It loads when it is
+ * opened; until then it shows the name, photo and club that the page shows. The browser's own modal dialog: Escape
+ * closes it, the keyboard stays inside and goes back to the name. `onProfileChanged` runs after a moderator hid or
+ * showed the profile.
  */
-const FanCard = ({ commentId, publicId, onClose, onProfileChanged }) => {
+const FanCard = ({ comment, row, onClose, onProfileChanged }) => {
     const dialog = useRef(null)
     const closeButton = useRef(null)
     const [message, setMessage] = useState('') // for screen readers
-    const { data: fan, error, loading, reload } = useApi(`fan-card-${commentId ?? publicId}`, (signal) =>
-        commentId ? fetchAuthorCard(commentId, signal) : fetchFanCard(publicId, signal),
+    const { data: fan, error, loading, reload } = useApi(`fan-card-${comment ? comment.id : row.public_id}`, (signal) =>
+        comment ? fetchAuthorCard(comment.id, signal) : fetchFanCard(row.public_id, signal),
     )
-    const club = useClub(fan?.club_id)
+    const onPage = comment ? { name: comment.author_name, avatar_url: comment.author_avatar, club_id: comment.author_club_id } : row
+    // Not beside an error, nor after hiding the profile here: the page may still have the old name.
+    const top = fan ?? ((error && !loading) || message ? null : onPage)
+    const club = useClub(top?.club_id)
     const nation = useTeam(fan?.national_team_id)
     const theme = clubTheme(club)
     const close = () => dialog.current.close()
@@ -170,33 +178,40 @@ const FanCard = ({ commentId, publicId, onClose, onProfileChanged }) => {
                 <p role="status" className="sr-only">
                     {message}
                 </p>
+                {top ? (
+                    <div
+                        className={`-mx-5 flex flex-col gap-5 px-5 sm:-mx-6 sm:px-6 ${theme ? 'bg-[linear-gradient(to_bottom,transparent_25%,var(--color-fi-surface)),linear-gradient(90deg,var(--card-tint))] pb-3' : ''}`}
+                    >
+                        <div className="flex items-center gap-4">
+                            <PlayerAvatar key={top.avatar_url} name={top.name} photoUrl={top.avatar_url} className="size-20! border-2! border-fi-accent! text-2xl!" />
+                            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                <h2 id="fan-card-title" className="font-display text-xl leading-snug font-bold break-words text-fi-strong">
+                                    {top.name}
+                                </h2>
+                                {(fan?.badge || fan?.is_you) && (
+                                    <p className="flex flex-wrap gap-1.5">
+                                        {fan.badge && <Pill tone="accent" className={theme ? 'bg-fi-accent! text-fi-on-accent!' : ''}>{BADGES[fan.badge]}</Pill>}
+                                        {fan.is_you && <Pill>You</Pill>}
+                                    </p>
+                                )}
+                                {!fan && <Skeleton className={`h-5 w-40 ${BONE}`} />}
+                                {fan?.member_since && <p className={`text-sm ${theme ? 'text-fi-text' : 'text-fi-muted'}`}>Member since {monthOf(fan.member_since)}</p>}
+                            </div>
+                        </div>
+                        {(club || nation) && (
+                            <div className="flex flex-wrap gap-x-5 gap-y-2">
+                                {club && <Team team={club} crest={club.logo_url} className="dark:has-[img]:bg-white!" />}
+                                {nation && <Team team={nation} crest={nation.flag_url} />}
+                            </div>
+                        )}
+                    </div>
+                ) : (
+                    <h2 id="fan-card-title" className={error ? 'font-display text-xl font-bold text-fi-strong' : 'sr-only'}>
+                        Fan card
+                    </h2>
+                )}
                 {fan ? (
                     <>
-                        <div
-                            className={`-mx-5 flex flex-col gap-5 px-5 sm:-mx-6 sm:px-6 ${theme ? 'bg-[linear-gradient(to_bottom,transparent_25%,var(--color-fi-surface)),linear-gradient(90deg,var(--card-tint))] pb-3' : ''}`}
-                        >
-                            <div className="flex items-center gap-4">
-                                <PlayerAvatar key={fan.avatar_url} name={fan.name} photoUrl={fan.avatar_url} className="size-20! border-2! border-fi-accent! text-2xl!" />
-                                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                                    <h2 id="fan-card-title" className="font-display text-xl leading-snug font-bold break-words text-fi-strong">
-                                        {fan.name}
-                                    </h2>
-                                    {(fan.badge || fan.is_you) && (
-                                        <p className="flex flex-wrap gap-1.5">
-                                            {fan.badge && <Pill tone="accent" className={theme ? 'bg-fi-accent! text-fi-on-accent!' : ''}>{BADGES[fan.badge]}</Pill>}
-                                            {fan.is_you && <Pill>You</Pill>}
-                                        </p>
-                                    )}
-                                    {fan.member_since && <p className={`text-sm ${theme ? 'text-fi-text' : 'text-fi-muted'}`}>Member since {monthOf(fan.member_since)}</p>}
-                                </div>
-                            </div>
-                            {(club || nation) && (
-                                <div className="flex flex-wrap gap-x-5 gap-y-2">
-                                    {club && <Team team={club} crest={club.logo_url} className="dark:has-[img]:bg-white!" />}
-                                    {nation && <Team team={nation} crest={nation.flag_url} />}
-                                </div>
-                            )}
-                        </div>
                         {fan.league && <League league={fan.league} />}
                         {fan.comments ? (
                             <Comments comments={fan.comments} onOpen={close} />
@@ -218,29 +233,22 @@ const FanCard = ({ commentId, publicId, onClose, onProfileChanged }) => {
                             </div>
                         )}
                     </>
-                ) : (
-                    <>
-                        <h2 id="fan-card-title" className={error ? 'font-display text-xl font-bold text-fi-strong' : 'sr-only'}>
-                            Fan card
-                        </h2>
-                        {error && !loading ? (
-                            <div role="alert" className="flex flex-col items-start gap-4">
-                                <p className="text-sm text-fi-text">{commentError(error)}</p>
-                                {error.status !== 404 && (
-                                    <Button
-                                        onClick={() => {
-                                            closeButton.current.focus() // this button goes away
-                                            reload()
-                                        }}
-                                    >
-                                        Try again
-                                    </Button>
-                                )}
-                            </div>
-                        ) : (
-                            <Loading />
+                ) : error && !loading ? (
+                    <div role="alert" className="flex flex-col items-start gap-4">
+                        <p className="text-sm text-fi-text">{commentError(error)}</p>
+                        {error.status !== 404 && (
+                            <Button
+                                onClick={() => {
+                                    closeButton.current.focus() // this button goes away
+                                    reload()
+                                }}
+                            >
+                                Try again
+                            </Button>
                         )}
-                    </>
+                    </div>
+                ) : (
+                    <Loading header={!top} />
                 )}
             </div>
         </dialog>
