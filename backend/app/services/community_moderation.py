@@ -1,0 +1,131 @@
+"""Moderating Community (community.py), by the rules for comments: moderators decide on other people's messages, not on
+their own; admins on all. Nobody mutes an admin or a moderator. Every action goes into the log with the room's name.
+
+`clubs` in all functions: the names of the clubs in our team list by id, because their rooms have no name of their own.
+
+Synchronous Supabase calls: use through run_in_threadpool.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Callable, Literal
+
+from app.database import supabase
+from app.services import account_list, comments, community, community_live, moderation, mutes, profiles
+from app.services.community import NoSuchMessage, NoSuchRoom, Refused
+
+State = Literal["open", "read_only", "closed"]
+
+
+class OwnMessage(Exception):
+    """A moderator can't decide on their own message."""
+
+
+class AdminsOnly(Exception):
+    """Only admins close a room or open a closed one."""
+
+
+def room_name(room: dict[str, Any], clubs: dict[int, str]) -> str:
+    """As the page calls it (useRoomClub.js)."""
+    if room["kind"] == "general":
+        return "General"
+    return room["name"] or clubs.get(room["club_id"]) or "Club room"
+
+
+def reported(moderator: dict[str, Any], clubs: dict[int, str], load_accounts: Callable[[], list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """The reported messages this moderator may decide on: see comments.reported_in. With the author's name as others see it."""
+    found = comments.reported_in(moderator, "chat_messages", "chat_reports", "message_id", "user_id")
+    if not found:
+        return []
+    rooms = {r["id"]: r for r in supabase.table("chat_rooms").select("*").in_("id", list({m["room_id"] for m, _ in found})).execute().data}
+    accounts = account_list.by_id([m["user_id"] for m, _ in found], load_accounts)
+
+    def name(user_id: str, hidden: bool) -> str:
+        return profiles.shown_name(user_id, None) if hidden or user_id not in accounts else comments.display_name(accounts[user_id])
+
+    return [
+        {
+            **{k: m[k] for k in ("id", "room_id", "body", "created_at")},
+            "room_name": room_name(rooms[m["room_id"]], clubs),
+            "author_name": name(m["user_id"], about["author_hidden"]),
+            **about,
+        }
+        for m, about in found
+        if m["room_id"] in rooms
+    ]
+
+
+def _find(message_id: int, clubs: dict[int, str]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Any message, also in a closed room, and what the log keeps of it. Raises NoSuchMessage."""
+    rows = supabase.table("chat_messages").select("*").eq("id", message_id).limit(1).execute().data
+    rooms = supabase.table("chat_rooms").select("*").eq("id", rows[0]["room_id"]).limit(1).execute().data if rows else []
+    if not rooms:
+        raise NoSuchMessage()
+    message = rows[0]
+    about = {"target_user_id": message["user_id"], "chat_message_id": message_id, "room_name": room_name(rooms[0], clubs), "comment_text": message["body"]}
+    return message, about
+
+
+def _decide(moderator: dict[str, Any], action: str, message_id: int, clubs: dict[int, str], act: Callable[[], Any]) -> tuple[dict[str, Any], str, bool]:
+    """Do it and log it. Returns the message as it was, its room's name, and whether there was anything to do."""
+    message, about = _find(message_id, clubs)
+    if not profiles.can_decide_on(moderator, message["user_id"]):
+        raise OwnMessage()
+    return message, about["room_name"], moderation.logged(moderator["id"], action, about, act)
+
+
+def remove(moderator: dict[str, Any], message_id: int, clubs: dict[int, str]) -> tuple[dict[str, Any], str]:
+    """Delete anyone's message, with its reactions and reports; it disappears from open pages. Returns it as it was, and its
+    room's name. Raises NoSuchMessage and OwnMessage."""
+    message, name, done = _decide(
+        moderator, "remove_message", message_id, clubs, lambda: supabase.table("chat_messages").delete().eq("id", message_id).execute().data
+    )
+    if not done:
+        raise NoSuchMessage()
+    community_live.remove(message["room_id"], message_id)
+    return message, name
+
+
+def keep(moderator: dict[str, Any], message_id: int, clubs: dict[int, str]) -> None:
+    """Clear a message's reports. If they had hidden it, everyone sees it again (a database trigger), also on open pages.
+    Raises NoSuchMessage and OwnMessage."""
+    message, _, _ = _decide(
+        moderator, "keep_message", message_id, clubs, lambda: supabase.table("chat_reports").delete().eq("message_id", message_id).execute().data
+    )
+    if message["hidden_at"]:
+        community_live.restore(message["room_id"], message_id)
+
+
+def mute(moderator: dict[str, Any], message_id: int, hours: int, clubs: dict[int, str]) -> dict[str, Any]:
+    """Mute a message's author: see mutes.mute_author. Also returns the `message`. Raises NoSuchMessage and MuteError."""
+    message, about = _find(message_id, clubs)
+    done = mutes.mute_author(moderator, about, hours) if message["user_id"] else None  # null: the app's own
+    if done is None:
+        raise NoSuchMessage()
+    return {**done, "message": message}
+
+
+def set_state(moderator: dict[str, Any], room_id: int, state: State, clubs: dict[int, str]) -> None:
+    """Make a room read-only, open it again, or close it. Open pages hear about it at once. The same state again changes
+    nothing. Raises NoSuchRoom, AdminsOnly, and Refused if someone else changed it at the same moment."""
+    rows = supabase.table("chat_rooms").select("*").eq("id", room_id).limit(1).execute().data
+    if not rows:
+        raise NoSuchRoom()
+    before = rows[0]["state"]
+    if "closed" in (before, state) and not profiles.is_admin(moderator):
+        raise AdminsOnly()
+    if before == state:
+        return
+
+    def act() -> bool:
+        # Only from the state it was in: a moderator can't open a room that an admin has closed meanwhile.
+        change = supabase.table("chat_rooms").update({"state": state}).eq("id", room_id).eq("state", before)
+        return moderation.logged(moderator["id"], f"room_{state}", {"room_name": room_name(rows[0], clubs)}, lambda: change.execute().data)
+
+    if state == "closed":
+        done = community_live.moving(act)  # the database gives it a new channel
+    else:
+        done = act()
+        community_live.changed(room_id)
+    if not done:
+        raise Refused("Someone else changed this room at the same moment. Look at it again.")

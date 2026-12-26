@@ -20,11 +20,21 @@ const ACTIONS = {
     unmute: 'ended the mute of',
     hide_profile: 'hid the profile of',
     show_profile: 'showed the profile again of',
+    announce_user: 'sent an announcement to',
+    remove_message: 'removed a message by',
+    keep_message: 'kept a message and cleared its reports, by',
+}
+/** Actions that aren't about one person. */
+const FOR_ALL = {
     announce_everyone: 'sent an announcement to everyone',
     announce_moderators: 'sent an announcement to the moderators and admins',
-    announce_user: 'sent an announcement to',
+    community_admins: 'made Community visible to admins only',
+    community_moderators: 'made Community visible to moderators and admins only',
+    community_everyone: 'made Community visible to everyone',
+    room_read_only: 'made a Community room read-only:',
+    room_open: 'opened a Community room again:',
+    room_closed: 'closed a Community room:',
 }
-const TO_A_GROUP = ['announce_everyone', 'announce_moderators']
 
 /** Names aren't unique, so the email is there too. `person` is null when the account is gone. */
 const Person = ({ person }) => (
@@ -34,20 +44,28 @@ const Person = ({ person }) => (
     </>
 )
 
-/** A role change, a hidden or shown profile and the end of a mute have no match and no text; an announcement has a text but no match. */
+/** Only what someone wrote has a text: a comment (with its match), a message in Community (with its room), and an announcement. */
+const hasText = (e) => e.external_match_id != null || e.chat_message_id != null || e.action.startsWith('announce_')
+
 const Entry = ({ entry: e }) => (
     <Inset className="flex flex-col gap-2 p-4">
         <p className="text-sm leading-relaxed break-words text-fi-text">
-            <Person person={e.actor} /> {ACTIONS[e.action] ?? e.action}
-            {!TO_A_GROUP.includes(e.action) && <> <Person person={e.target} /></>}
+            <Person person={e.actor} /> {FOR_ALL[e.action] ?? ACTIONS[e.action] ?? e.action}
+            {!(e.action in FOR_ALL) && <> <Person person={e.target} /></>}
             {e.muted_until && (
                 <>
                     {' until '}
                     <LocalTime iso={e.muted_until} />
                 </>
             )}
+            {e.room_name && (
+                <>
+                    {e.action in FOR_ALL ? ' ' : `${e.muted_until ? ', for a message' : ''} in the Community room `}
+                    <span className="font-semibold text-fi-strong">{e.room_name}</span>
+                </>
+            )}
         </p>
-        {e.external_match_id == null && !e.action.startsWith('announce_') ? null : e.comment_text ? (
+        {!hasText(e) ? null : e.comment_text ? (
             <blockquote lang={textLang(e.comment_text)} className="border-l-2 border-fi-border pl-3 text-sm leading-relaxed break-words whitespace-pre-line text-fi-text">
                 {e.comment_text}
             </blockquote>
@@ -100,9 +118,9 @@ const Entries = ({ entries }) => {
     )
 }
 
-/** Admin panel: who removed or kept which comment, muted someone, hid a profile, changed a role or sent an announcement, and when. `query` is the useApi query of the log. */
+/** Admin panel: who removed or kept which comment or message, muted someone, hid a profile, changed a role or a room, or sent an announcement, and when. `query` is the useApi query of the log. */
 const ModerationLog = ({ query }) => (
-    <Panel title="Moderation log" subtitle="Decisions about comments, mutes, profiles and roles, and announcements · the latest 200">
+    <Panel title="Moderation log" subtitle="Decisions about comments, Community, mutes, profiles and roles, and announcements · the latest 200">
         <PanelState query={query} label="the moderation log">
             {(data) => <Entries entries={data.entries} />}
         </PanelState>

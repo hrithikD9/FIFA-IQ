@@ -13,7 +13,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **Legends**: Lionel Messi as the GOAT and a Hall of Fame of 181 other male legends, searchable and filterable by decade, nation and position, each with a detail page. Built offline by `backend/scripts/legends_import.py` from Wikidata (CC0), Wikipedia (CC BY-SA 4.0) and freely licensed Wikimedia Commons photos; the app never calls them per request. Every text and photo is credited; see [`backend/data/legends/ATTRIBUTION.md`](backend/data/legends/ATTRIBUTION.md).
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
-- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments, muted users, hidden profiles, a form to send notices, a moderation log and who is a moderator.
+- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments and messages, muted users, hidden profiles, a form to send notices, a moderation log and who is a moderator.
 
 > **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
@@ -76,13 +76,15 @@ It never shows an email or user id, other follows, mutes, reports, or hidden and
 
 | | Moderator | Admin |
 |---|---|---|
-| Remove or keep reported comments, see hidden ones | yes, except their own | yes |
+| Remove or keep comments and messages, see hidden ones | yes, except their own | yes |
 | Mute and unmute people, change how long | yes | yes |
 | Hide a profile and show it again | yes | yes |
 | Where | `/moderation` | `/moderation` and `/admin` |
 | See the moderation log and emails | no | yes |
 | Make and remove moderators | no | yes |
 | Send announcements | no | yes |
+| Make a Community room read-only, or open it again | yes | yes |
+| Close a room, or open a closed one | no | yes |
 | Change who can see Community | no | yes |
 | Everything else on `/admin` | no | yes |
 
@@ -92,6 +94,7 @@ It never shows an email or user id, other follows, mutes, reports, or hidden and
 
 - **On a scorecard**, in "All fan comments", moderators and admins have a red "Mute" button on other people's comments, which asks first. While the author is muted, all their comments show a green "Unmute" instead, which works at once.
 - **On `/moderation` and `/admin`**, the "Reported comments" panel has the same buttons and shows "Muted · 3 hours left". The "Muted users" panel lists who is muted and for how long still, with "Unmute" and "Change time" (1 hour, 24 hours or 7 days from now, instead of the time left).
+- **In Community**, moderators and admins can mute from a message, in the room and in the "Reported messages" panel.
 
 Only moderators and admins are told who is muted.
 
@@ -99,10 +102,10 @@ Only moderators and admins are told who is muted.
 
 - **On their comments and replies**, also old ones, the name becomes a neutral one such as "Fan ab12" and the photo goes. On **the leaderboard** their row says "Anonymous fan", like the row of someone who chose not to be shown, so that nobody can tell from the two names which row was theirs. New comments, a changed name and a new photo stay hidden too.
 - **Showing it again** puts back the name and photo their account has at that moment.
-- **Where**: "Hide profile" on their fan card and in the "Reported comments" panel, which asks first, and the "Hidden profiles" panel with the real name and "Show profile again". Both panels are on `/moderation` and `/admin`. You can't hide yourself, moderators or admins.
+- **Where**: "Hide profile" on their fan card and in the "Reported comments" and "Reported messages" panels, which asks first, and the "Hidden profiles" panel with the real name and "Show profile again". Both panels are on `/moderation` and `/admin`. You can't hide yourself, moderators or admins.
 - Notifications that were sent before keep the name they were sent with.
 
-**The moderation log** on `/admin` shows the latest 200 entries: comments removed or kept, mutes (also changed ones), their early ends, profiles hidden and shown again, role changes and announcements, with who did it, when and to whom. It keeps the text of the comment, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
+**The moderation log** on `/admin` shows the latest 200 entries: comments and messages removed or kept, mutes (also changed ones), their early ends, profiles hidden and shown again, role changes, announcements, rooms made read-only, closed or opened again, and who can see Community, with who did it, when and to whom. Entries about a message or a room name the room. It keeps the text of the comment or message, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
 
 ### Account notices and announcements
 
@@ -111,11 +114,12 @@ Both arrive as a toast and in the bell. Clicking one opens a message box with th
 **Account notices** are sent by the app when a moderator or admin:
 
 - makes someone a moderator, or takes the role away
-- mutes someone (with how long, until when, and the start of the comment), changes the time, or unmutes them
+- mutes someone (with how long, until when, and the start of the comment or message), changes the time, or unmutes them
 - removes someone's comment or reply (with the match and the start of the text)
+- removes someone's message in Community (with the room and the start of the text)
 - hides someone's profile, or shows it again
 
-They never say who did it. If a notice can't be sent, the action still counts and the failure is in the backend's log. Nobody is told about a comment that reports have hidden, reports that were cleared, a mute that ran out, or replies that went with a removed comment. Admins get no notice about removing their own comment.
+They never say who did it. If a notice can't be sent, the action still counts and the failure is in the backend's log. Nobody is told about a comment or message that reports have hidden, reports that were cleared, a mute that ran out, or replies that went with a removed comment. Admins get no notice about removing their own comment or message.
 
 **Announcements** are written by an admin in the "Send notice" panel on `/admin`, and are amber with a megaphone. They go to everyone, to the moderators (including admins) or to one user, found by name or email. The title can have 80 characters and the message 500, as plain text. "Preview" shows the real message box; "Send notice" first asks, with the number of people. People don't see which admin sent it.
 
@@ -125,18 +129,19 @@ They never say who did it. If a notice can't be sent, the action still counts an
 
 ### Community (chat rooms)
 
-Being built: the rooms, reactions and reports are there; the moderators' tools and the panel on `/admin` come next. Only admins can use it until an admin changes that. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
+Being built: the rooms, reactions, reports and moderators' tools are there; the Community panel on `/admin` comes next. Only admins can use it until an admin changes that. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
 
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
-- **Reactions**: ⚽ 🔥 👏 😂 😮 on other people's messages, one of each per person, only in rooms you are in. The page and the live messages only get numbers, never who reacted.
+- **Reactions**: ⚽ 🔥 👏 😂 😮 on other people's messages, one per person and message, only in rooms you are in. Choosing another one replaces it, the same one takes it back. The page and the live messages only get numbers, never who reacted.
 - **Reports**: once per person. The third one hides a message from everyone but its author, who isn't told, and moderators, who see a mark on it.
+- **Moderation** follows the rules for comments. The shield on a message has "Remove" and "Mute"; the "Reported messages" panel on `/moderation` and `/admin` shows the message, its room, its author and how many reported it, never who, with "Keep" and "Hide profile" too. The shield at the top of a room makes it read-only or opens it again, and lets admins close it. Everyone in the room sees these changes live.
 - **Fan cards**: a name or photo opens the same card as on comments, where moderators can hide the profile.
 - **The page**: `/community` lists General, the user's club rooms, their favourite club's room, and rooms with members; the search finds every other club. Each room wears its club's colours (`frontend/src/components/community/roomLook.js`), checked for readable text in dark and light.
 - **Live**: the backend sends new messages and numbers of reactions together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
-How it works: `backend/app/services/community.py`, `community_live.py` and `community_online.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py` and `community_moderation.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
 
 ## In numbers
 
@@ -144,11 +149,11 @@ Counted from the code on 27 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,581, in 55 files |
-| Frontend tests | 997, in 106 files |
-| Database test scripts | 19, plus the re-run check |
-| API endpoints | 97 (94 under `/api/v1`) |
-| SQL migration files | 25 |
+| Backend tests | 1,613, in 56 files |
+| Frontend tests | 1,031, in 107 files |
+| Database test scripts | 20, plus the re-run check |
+| API endpoints | 102 (99 under `/api/v1`) |
+| SQL migration files | 26 |
 | Database tables | 36 |
 | Frontend pages | 25 |
 
@@ -201,6 +206,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 23. `backend/supabase_comment_club.sql`: the football-data.org id of the author's favourite club on their comments (`match_comments.author_club_id`), which signed-in users can read. **Run it before deploying a backend that uses it**: without it, nobody can post a comment
 24. `backend/supabase_fan_card.sql`: fan cards: a public id on `profiles`, the backend-only table `hidden_profiles`, and `fan_card`, which collects what a card needs. **Run it before deploying a backend that uses it**: without it, the profile page doesn't load and the leaderboard hides all names
 25. `backend/supabase_community.sql`: chat rooms, members, messages, reactions, reports, invitations and requests (`chat_*`), all backend only, and who may listen to a room's private Realtime channel. Everything starts for admins only
+26. `backend/supabase_community_one_reaction.sql`: one reaction per person and message in chat rooms; of several, the newest stays. **Run it before deploying a backend that uses it**: without it, nobody can react
 
 ### 3. Backend
 
@@ -362,7 +368,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, run each one again to check that none brings back access a later one removed, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup), deleted notifications and the chat tables (access, who may listen, limits, reports, clean-up), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, run each one again to check that none brings back access a later one removed, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup), deleted notifications and the chat tables (access, who may listen, limits, one reaction each, reports, clean-up), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
@@ -387,7 +393,7 @@ The script starts the dev server with fake Supabase and API addresses, signs in 
 `DEMO_MODE=1` makes a demo independent of the free tiers: football data, Wikipedia and the results download are served only from a snapshot in `api_cache`, and nothing outside is called. Sign-up, follows, notifications and league picks stay live. A "Demo data" badge shows in the header. Demo mode always uses a **second Supabase project**, never your normal one; the backend refuses to start in demo mode without it.
 
 1. Create a second free Supabase project for the demo.
-2. In its SQL editor, run the twenty-five migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
+2. In its SQL editor, run the twenty-six migrations above in order, then `backend/demo/supabase_demo_seed.sql` (demo project only: never run it in your normal project).
 3. Add to `backend/.env` (or export):
 
    ```env

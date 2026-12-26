@@ -212,7 +212,8 @@ FOR_MODERATORS = {
 
 
 def test_nothing_else_on_the_admin_side_is_for_moderators(db):
-    paths = {(m.upper(), p) for p, methods in app.openapi()["paths"].items() for m in methods if p.startswith("/api/v1/admin/")}
+    # Those under /admin/community/ are for moderators too: see test_community_moderation.py.
+    paths = {(m.upper(), p) for p, methods in app.openapi()["paths"].items() for m in methods if p.startswith("/api/v1/admin/") and "/community/" not in p}
     assert FOR_MODERATORS < paths and len(paths) > 10
     for method, path in (paths - FOR_MODERATORS) | {("GET", "/health/memory")}:
         real = path.replace("{user_id}", FAN_ID).replace("{team_id}", "1")

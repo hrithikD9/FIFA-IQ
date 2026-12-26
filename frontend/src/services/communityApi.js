@@ -16,17 +16,32 @@ export const joinRoom = (id) => authenticatedFetch(`/community/rooms/${id}/membe
 
 export const leaveRoom = (id) => authenticatedFetch(`/community/rooms/${id}/membership`, { method: 'DELETE' })
 
-/** { room, messages, more, muted_until }: the latest messages, or those before the message `before`, newest first. */
+/** { room, messages, more, muted_until }: the latest messages, or those before the message `before`, newest first. Moderators also get each `author_mute`. */
 export const fetchMessages = (roomId, before) => authenticatedFetch(`/community/rooms/${roomId}/messages${before ? `?before=${before}` : ''}`)
 
 export const postMessage = (roomId, body) => authenticatedFetch(`/community/rooms/${roomId}/messages`, { method: 'POST', body: JSON.stringify({ body }) })
 
 export const deleteMessage = (id) => authenticatedFetch(`/community/messages/${id}`, { method: 'DELETE' })
 
-// Reactions to other people's messages; `emoji` is a key of REACTIONS in components/community/reactionList.js. Both answer { id, reactions }.
+// One reaction to each of other people's messages: a new one replaces the one before. `emoji` is a key of REACTIONS in components/community/reactionList.js. Both answer { id, reactions }.
 const reaction = (method) => (id, emoji) => authenticatedFetch(`/community/messages/${id}/reactions/${emoji}`, { method })
 export const addReaction = reaction('PUT')
 export const removeReaction = reaction('DELETE')
 
 /** Report someone else's message to the moderators. */
 export const reportMessage = (id) => authenticatedFetch(`/community/messages/${id}/report`, { method: 'POST' })
+
+/** Moderators only: { messages }, the hidden ones first, then the latest reported. */
+export const fetchReportedMessages = (signal) => authenticatedFetch('/admin/community/reported', { signal })
+
+/** Moderators only: delete someone else's message. */
+export const removeMessage = (id) => authenticatedFetch(`/admin/community/messages/${id}`, { method: 'DELETE' })
+
+/** Moderators only: keep a message. Clears its reports, and shows it again if it was hidden. */
+export const clearMessageReports = (id) => authenticatedFetch(`/admin/community/messages/${id}/reports`, { method: 'DELETE' })
+
+/** Moderators only: stop the message's author from writing for this many hours, here and in the comments. Returns { id, muted_until }. */
+export const muteMessageAuthor = (id, hours) => authenticatedFetch(`/admin/community/messages/${id}/mute`, { method: 'PUT', body: JSON.stringify({ hours }) })
+
+/** Moderators only: make a room "read_only" or "open" again. "closed", and opening a closed room, only by admins. */
+export const setRoomState = (id, state) => authenticatedFetch(`/admin/community/rooms/${id}/state`, { method: 'PUT', body: JSON.stringify({ state }) })

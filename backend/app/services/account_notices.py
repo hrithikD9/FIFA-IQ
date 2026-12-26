@@ -1,4 +1,4 @@
-"""Tells people what a moderator or an admin did to their account or comment: a notification of the kind
+"""Tells people what a moderator or an admin did to their account, comment or Community message: a notification of the kind
 `account`, which the app opens in a box (NoticeBox.jsx). There is no setting to turn it off.
 
 Everything in a notifications row reaches that person's browser, so nothing here may say who did it.
@@ -33,10 +33,10 @@ def _send(user_id: str, title: str, body: str, data: dict[str, Any] | None = Non
         logger.warning("Account notice failed (%s): %s", title, exc, exc_info=True)
 
 
-def _excerpt(comment: dict[str, Any]) -> str:
+def _excerpt(comment: dict[str, Any], what: str) -> str:
     text = " ".join(comment["body"].split())
     short = text if len(text) <= EXCERPT else f"{text[:EXCERPT].rstrip()}…"
-    return f"Your {_what(comment)}: “{short}”"
+    return f"Your {what}: “{short}”"
 
 
 def _what(comment: dict[str, Any]) -> str:
@@ -54,7 +54,12 @@ def role_changed(user_id: str, moderator: bool) -> None:
 def muted(comment: dict[str, Any], hours: int, until: str) -> None:
     """`until` is shown in the box, in the reader's own time zone."""
     text = f"A moderator has paused your commenting for {_LASTS[hours]}. Likes and reports still work."
-    _send(comment["user_id"], "Your commenting is paused", f"{text}\n\n{_excerpt(comment)}", {"muted_until": until})
+    _send(comment["user_id"], "Your commenting is paused", f"{text}\n\n{_excerpt(comment, _what(comment))}", {"muted_until": until})
+
+
+def muted_for_message(message: dict[str, Any], hours: int, until: str) -> None:
+    text = f"A moderator has paused your commenting for {_LASTS[hours]}, also in Community. Reports still work."
+    _send(message["user_id"], "Your commenting is paused", f"{text}\n\n{_excerpt(message, 'message')}", {"muted_until": until})
 
 
 def mute_changed(user_id: str, hours: int, until: str) -> None:
@@ -82,5 +87,10 @@ async def removed(svc: FootballService, comment: dict[str, Any]) -> None:
     except Exception as exc:  # the notice still goes out, without the match
         logger.warning("Account notice: no match name: %s", exc)
         teams = ""
-    text = f"A moderator removed your {what}{teams}.\n\n{_excerpt(comment)}"
+    text = f"A moderator removed your {what}{teams}.\n\n{_excerpt(comment, what)}"
     await run_in_threadpool(_send, comment["user_id"], f"Your {what} was removed", text)
+
+
+def message_removed(message: dict[str, Any], room_name: str) -> None:
+    text = f"A moderator removed your message in {room_name}.\n\n{_excerpt(message, 'message')}"
+    _send(message["user_id"], "Your message was removed", text)

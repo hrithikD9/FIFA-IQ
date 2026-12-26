@@ -1,24 +1,26 @@
 import React, { useId, useRef, useState } from 'react'
 import { useNow } from '../../hooks/useNow'
 import { changeMute, endMute, muteAuthor } from '../../services/commentsApi'
+import { muteMessageAuthor } from '../../services/communityApi'
 import { DANGER_BUTTON, MUTE_LENGTHS, SUCCESS_BUTTON, commentError, timeLeft } from '../../utils/comments'
 import { Button } from '../football/ui'
 
 /**
  * For moderators: "Mute", with the three lengths and a question first, or "Unmute" while `mute` ({ id, muted_until },
- * or null) lasts. With a `commentId` it mutes that comment's author; without one, for the list of muted people, there is
- * also "Change time". `onChanged(mute, message)` runs after each change, with the new mute or null. If the server refuses,
+ * or null) lasts. With a `commentId` or a `messageId` (in Community) it mutes the author; without one, for the list of muted
+ * people, there is also "Change time". `onChanged(mute, message)` runs after each change, with the new mute or null. If the server refuses,
  * the reason shows here. `className` is for the buttons.
  */
-const MuteControls = ({ name, mute, commentId, onChanged, className = '' }) => {
+const MuteControls = ({ name, mute, commentId, messageId, onChanged, className = '' }) => {
     const id = useId()
+    const hasAuthor = Boolean(commentId || messageId)
     const now = useNow()
     const toggle = useRef(null) // the button that opens the lengths
     const [open, setOpen] = useState(false)
     const [busy, setBusy] = useState(null) // 'mute' or 'unmute'
     const [failure, setFailure] = useState('')
-    const muted = !commentId || Boolean(timeLeft(mute?.muted_until, now))
-    const lengthsFor = commentId ? `Mute ${name} for` : `Change ${name}’s mute to`
+    const muted = !hasAuthor || Boolean(timeLeft(mute?.muted_until, now))
+    const lengthsFor = hasAuthor ? `Mute ${name} for` : `Change ${name}’s mute to`
 
     const run = async (action, request, message) => {
         setBusy(action)
@@ -33,13 +35,14 @@ const MuteControls = ({ name, mute, commentId, onChanged, className = '' }) => {
     }
 
     const choose = ({ hours, label }) => {
-        const question = commentId
-            ? `Mute ${name} for ${label}? They can’t post or edit comments until then.`
+        const question = hasAuthor
+            ? `Mute ${name} for ${label}? They can’t ${messageId ? 'write messages or comments' : 'post or edit comments'} until then.`
             : `Change ${name}’s mute to ${label} from now? This replaces the time it has left.`
         if (!window.confirm(question)) return
         toggle.current.focus() // the pressed button goes away
         setOpen(false)
-        run('mute', () => (commentId ? muteAuthor(commentId, hours) : changeMute(mute.id, hours)), `${name} is muted for ${label}.`)
+        const request = () => (messageId ? muteMessageAuthor(messageId, hours) : commentId ? muteAuthor(commentId, hours) : changeMute(mute.id, hours))
+        run('mute', request, `${name} is muted for ${label}.`)
     }
 
     const unmute = () => {
@@ -77,7 +80,7 @@ const MuteControls = ({ name, mute, commentId, onChanged, className = '' }) => {
             {muted ? (
                 <Button
                     key="toggle"
-                    ref={commentId ? toggle : undefined}
+                    ref={hasAuthor ? toggle : undefined}
                     onClick={() => busy || unmute()}
                     aria-disabled={Boolean(busy) || undefined}
                     aria-label={`${busy === 'unmute' ? 'Unmuting' : 'Unmute'} ${name}`}
@@ -90,14 +93,14 @@ const MuteControls = ({ name, mute, commentId, onChanged, className = '' }) => {
                     {busy ? 'Muting…' : 'Mute'}
                 </Button>
             )}
-            {!commentId && (
+            {!hasAuthor && (
                 <Button {...openLengths} aria-label={`${busy === 'mute' ? 'Changing' : 'Change'} time for ${name}`} className={className}>
                     {busy === 'mute' ? 'Changing…' : 'Change time'}
                 </Button>
             )}
-            {open && (!commentId || !muted) && (
+            {open && (!hasAuthor || !muted) && (
                 <div id={id} role="group" aria-label={lengthsFor} className="flex basis-full flex-wrap items-center gap-2">
-                    <span className="text-xs text-fi-muted">{commentId ? 'Mute for' : 'From now'}</span>
+                    <span className="text-xs text-fi-muted">{hasAuthor ? 'Mute for' : 'From now'}</span>
                     {MUTE_LENGTHS.map((length) => (
                         <Button key={length.hours} onClick={() => choose(length)} className={className}>
                             {length.label}

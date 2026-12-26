@@ -503,7 +503,9 @@ def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> di
     """The latest 200 moderation actions, newest first. `actor` did it, `target` wrote the comment or got the role:
     name and email, or null when that account is gone. The comment's text goes with its author's account.
     A role change, a hidden or shown profile, the end of a mute and a changed mute have a `target` but no comment; a mute has `muted_until`.
-    An announcement's `comment_text` is its title, an empty line and its message; `target` only if it was for one person."""
+    An announcement's `comment_text` is its title, an empty line and its message; `target` only if it was for one person.
+    What was done to a Community message has its `chat_message_id`, its text as `comment_text`, and the `room_name`, which a
+    changed room has too."""
     try:
         rows = moderation.latest()
         people = account_list.by_id([i for r in rows for i in (r["actor_id"], r["target_user_id"])], _list_all_users) if rows else {}
@@ -519,7 +521,7 @@ def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> di
         user = users.get(user_id)
         return {"name": user["full_name"], "email": user["email"]} if user else None
 
-    keep = ("id", "created_at", "action", "external_match_id", "comment_text", "muted_until")
+    keep = ("id", "created_at", "action", "external_match_id", "comment_text", "muted_until", "chat_message_id", "room_name")
     return {"entries": [{**{k: r[k] for k in keep}, "actor": person(r["actor_id"]), "target": person(r["target_user_id"])} for r in rows]}
 
 

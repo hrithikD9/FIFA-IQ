@@ -10,12 +10,14 @@ import ModerationLog from '../components/admin/ModerationLog'
 import MutedUsers from '../components/admin/MutedUsers'
 import { Panel, PanelState } from '../components/admin/Panel'
 import ReportedComments from '../components/admin/ReportedComments'
+import ReportedMessages from '../components/admin/ReportedMessages'
 import SendNotice from '../components/admin/SendNotice'
 import UsersTable from '../components/admin/UsersTable'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import { Button, Card, EmptyState, ErrorState, Inset, Nation, Pill, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchHiddenProfiles, fetchMutes, fetchReportedComments } from '../services/commentsApi'
+import { fetchReportedMessages } from '../services/communityApi'
 import { fetchAdminJobs, fetchAdminLeague, fetchAdminOverview, fetchAdminUsers, fetchApiUsage, fetchModerationLog } from '../services/dashboardApi'
 import { fetchModelCheck } from '../services/predictionApi'
 import { fetchModelSummary } from '../services/publicApi'
@@ -191,15 +193,16 @@ const AdminDashboard = () => {
     const jobs = useApi('admin-jobs', (signal) => fetchAdminJobs(signal))
     const leagueStats = useApi('admin-league', (signal) => fetchAdminLeague(signal))
     const reported = useApi('admin-reported-comments', (signal) => fetchReportedComments(signal))
+    const messages = useApi('admin-reported-messages', (signal) => fetchReportedMessages(signal))
     const mutes = useApi('admin-mutes', (signal) => fetchMutes(signal))
     const hiddenProfiles = useApi('admin-hidden-profiles', (signal) => fetchHiddenProfiles(signal))
     const moderationLog = useApi('admin-moderation-log', (signal) => fetchModerationLog(signal))
     const [roles, setRoles] = useState(() => new Map()) // changed in the users table, by loaded row; "Refresh" brings new rows
-    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, mutes, hiddenProfiles, moderationLog]
+    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, messages, mutes, hiddenProfiles, moderationLog]
 
     const refresh = () => queries.forEach((q) => q.reload())
-    const muteChanged = () => [reported, mutes, moderationLog].forEach((q) => q.reload())
-    const profileChanged = () => [reported, hiddenProfiles, moderationLog].forEach((q) => q.reload())
+    const muteChanged = () => [reported, messages, mutes, moderationLog].forEach((q) => q.reload())
+    const profileChanged = () => [reported, messages, hiddenProfiles, moderationLog].forEach((q) => q.reload())
     const roleChanged = (row, role) => {
         setRoles((map) => new Map(map).set(row, role))
         moderationLog.reload()
@@ -296,6 +299,8 @@ const AdminDashboard = () => {
             </div>
 
             <ReportedComments query={reported} onHandled={moderationLog.reload} onMuteChanged={muteChanged} onProfileChanged={profileChanged} />
+
+            <ReportedMessages query={messages} onHandled={moderationLog.reload} onMuteChanged={muteChanged} onProfileChanged={profileChanged} />
 
             <MutedUsers query={mutes} onChanged={muteChanged} />
 

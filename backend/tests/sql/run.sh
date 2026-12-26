@@ -17,6 +17,7 @@ migrations=(
     supabase_match_comments supabase_comment_moderation supabase_comment_replies
     supabase_moderation_log supabase_browser_access supabase_comment_privacy
     supabase_notifications_dismissed supabase_comment_club supabase_fan_card supabase_community
+    supabase_community_one_reaction
 )
 for f in "${migrations[@]}"; do
     run "$backend/$f.sql"

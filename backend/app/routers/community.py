@@ -77,8 +77,8 @@ User = Annotated[dict[str, Any], Depends(community_user)]
 @router.get("", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
 async def list_rooms(user: User, search: Annotated[str | None, Query(max_length=60)] = None) -> dict[str, Any]:
     """The rooms: General, match rooms, and club rooms that you are in, that have members or that are your favourite club's.
-    With `search`: up to 20 club rooms by name instead. An `id` of null: the club has no room yet, see POST /clubs/{club_id}.
-    A club in our team list has a `club_id` and no `name`.
+    Admins also get every closed room. With `search`: up to 20 club rooms by name instead. An `id` of null: the club has no
+    room yet, see POST /clubs/{club_id}. A club in our team list has a `club_id` and no `name`.
 
     Call it once a minute from an open page: it counts you as online for two. `online` is null in the first minute after a
     start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null."""
@@ -145,8 +145,9 @@ async def list_messages(room_id: Id, user: User, before: Annotated[int | None, Q
     `muted_until`: when a moderator's pause on your commenting ends, or null. You needn't be in a club room to read it, but
     without joining there is no `channel`.
 
-    `reactions`: how many people gave each one, never who. `my_reactions`: your own. `hidden_reports`: for moderators, the
-    number of reports on a message that they have hidden from others, else null."""
+    `reactions`: how many people gave each one, never who. `my_reactions`: your own, at most one. For moderators, else null:
+    `hidden_reports`, the number of reports on a message that they have hidden from others, and `author_mute`, the `id` and
+    `muted_until` of the author's mute."""
     try:
         return await run_in_threadpool(community.messages, user, room_id, before)
     except Exception as exc:
@@ -198,8 +199,8 @@ async def _set_reaction(user: dict[str, Any], message_id: int, emoji: community.
 
 @router.put("/messages/{message_id}/reactions/{emoji}", status_code=status.HTTP_200_OK, responses={**_MUTED, **_NO_MESSAGE, **_REFUSED, **_TOO_MANY})
 async def react(message_id: Id, emoji: community.Emoji, user: User) -> dict[str, Any]:
-    """React to someone else's message, with each of the five once. Doing it again changes nothing. Returns the message's
-    `reactions`. In a club room only after joining it."""
+    """React to someone else's message. A person has one reaction per message: this one replaces any other. Doing it again
+    changes nothing. Returns the message's `reactions`. In a club room only after joining it."""
     return await _set_reaction(user, message_id, emoji, True)
 
 
