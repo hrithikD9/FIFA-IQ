@@ -22,3 +22,11 @@ export const fetchMessages = (roomId, before) => authenticatedFetch(`/community/
 export const postMessage = (roomId, body) => authenticatedFetch(`/community/rooms/${roomId}/messages`, { method: 'POST', body: JSON.stringify({ body }) })
 
 export const deleteMessage = (id) => authenticatedFetch(`/community/messages/${id}`, { method: 'DELETE' })
+
+// Reactions to other people's messages; `emoji` is a key of REACTIONS in components/community/reactionList.js. Both answer { id, reactions }.
+const reaction = (method) => (id, emoji) => authenticatedFetch(`/community/messages/${id}/reactions/${emoji}`, { method })
+export const addReaction = reaction('PUT')
+export const removeReaction = reaction('DELETE')
+
+/** Report someone else's message to the moderators. */
+export const reportMessage = (id) => authenticatedFetch(`/community/messages/${id}/report`, { method: 'POST' })

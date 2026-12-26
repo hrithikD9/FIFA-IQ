@@ -1,4 +1,4 @@
-import { CLUB_OVERRIDES, MODES, clubTheme, contrast, mix, parseClubColours } from '../../utils/clubTheme'
+import { CLUB_OVERRIDES, MODES, clubTheme, contrast, luminance, mix, parseClubColours } from '../../utils/clubTheme'
 
 // Only for chat rooms: club pages and fan cards keep the club's usual colours.
 const ROOM_COLOURS = {
@@ -9,6 +9,13 @@ const SITE = { accent: { dark: '#A9B4FF', light: '#4A56D0' }, soft: '#4A56D0' } 
 const MUTED = { dark: '#9AA1B5', light: '#596178' } // fi-muted (index.css), the weakest text in a room
 const SOFTNESS = { dark: { page: 0.2, bubble: 0.3 }, light: { page: 0.07, bubble: 0.13 } } // how much of the colour
 const AA = 4.5
+
+/** How far a colour is from grey: 0 for black, white and grey, 255 for pure red. */
+const chroma = (hex) => {
+    const parts = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+    return Math.max(...parts) - Math.min(...parts)
+}
+const isGrey = (hex) => chroma(hex) < 40 // also silver and cream
 
 /** `amount` of the colour in the card's, or less if the text on it would be hard to read. */
 const soften = (colour, mode, amount) => {
@@ -30,14 +37,17 @@ const readableOn = (colour, mode, backgrounds, step = 0) => {
 export const roomLook = (club) => {
     const theme = club && clubTheme(club)
     const own = theme && ROOM_COLOURS[club.id]
-    const band = own?.band ?? (theme ? (CLUB_OVERRIDES[club.id]?.colours ?? parseClubColours(club.club_colors)) : null)
+    const colours = theme ? (CLUB_OVERRIDES[club.id]?.colours ?? parseClubColours(club.club_colors)) : null
+    const band = own?.band ?? colours
     const vars = {}
     for (const mode of ['dark', 'light']) {
         if (own?.accent?.[mode]) theme[`--club-${mode}-accent`] = own.accent[mode]
         const accent = theme?.[`--club-${mode}-accent`] ?? SITE.accent[mode]
-        const soft = own?.soft ?? (theme ? accent : SITE.soft)
-        const page = soften(soft, mode, SOFTNESS[mode].page)
-        const bubble = soften(soft, mode, SOFTNESS[mode].bubble)
+        // Dortmund's accent on white is black, which would make the room grey: then it is their first real colour, if they have one.
+        const soft = own?.soft ?? (!theme ? SITE.soft : isGrey(accent) ? (colours.find((c) => !isGrey(c)) ?? accent) : accent)
+        const more = mode === 'light' && luminance(soft) > 0.45 ? 2.5 : 1 // a little yellow can't be seen on white
+        const page = soften(soft, mode, SOFTNESS[mode].page * more)
+        const bubble = soften(soft, mode, SOFTNESS[mode].bubble * more)
         const stripes = band ?? [accent]
         const width = 100 / stripes.length
         vars[`--room-${mode}-page`] = page

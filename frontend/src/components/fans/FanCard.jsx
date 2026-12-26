@@ -3,7 +3,7 @@ import { Heart, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../../hooks/useApi'
 import { useClub, useTeam } from '../../hooks/useClub'
-import { fetchAuthorCard, fetchFanCard } from '../../services/fansApi'
+import { fetchAuthorCard, fetchFanCard, fetchMessageAuthorCard } from '../../services/fansApi'
 import { clubTheme } from '../../utils/clubTheme'
 import { commentError, textLang } from '../../utils/comments'
 import { pct0 } from '../../utils/football'
@@ -120,19 +120,20 @@ const Loading = ({ header }) => (
 )
 
 /**
- * Someone's fan card, in a box over the page: of a `comment`'s author or of a leaderboard `row`. It loads when it is
+ * Someone's fan card, in a box over the page: of the author of a `comment` or a Community `message`, or of a leaderboard `row`. It loads when it is
  * opened; until then it shows the name, photo and club that the page shows. The browser's own modal dialog: Escape
  * closes it, the keyboard stays inside and goes back to the name. `onProfileChanged` runs after a moderator hid or
  * showed the profile.
  */
-const FanCard = ({ comment, row, onClose, onProfileChanged }) => {
+const FanCard = ({ comment, message: chatMessage, row, onClose, onProfileChanged }) => {
     const dialog = useRef(null)
     const closeButton = useRef(null)
     const [message, setMessage] = useState('') // for screen readers
-    const { data: fan, error, loading, reload } = useApi(`fan-card-${comment ? comment.id : row.public_id}`, (signal) =>
-        comment ? fetchAuthorCard(comment.id, signal) : fetchFanCard(row.public_id, signal),
+    const written = comment ?? chatMessage
+    const { data: fan, error, loading, reload } = useApi(`fan-card-${comment ? comment.id : chatMessage ? `message-${chatMessage.id}` : row.public_id}`, (signal) =>
+        comment ? fetchAuthorCard(comment.id, signal) : chatMessage ? fetchMessageAuthorCard(chatMessage.id, signal) : fetchFanCard(row.public_id, signal),
     )
-    const onPage = comment ? { name: comment.author_name, avatar_url: comment.author_avatar, club_id: comment.author_club_id } : row
+    const onPage = written ? { name: written.author_name, avatar_url: written.author_avatar, club_id: written.author_club_id } : row
     // Not beside an error, nor after hiding the profile here: the page may still have the old name.
     const top = fan ?? ((error && !loading) || message ? null : onPage)
     const club = useClub(top?.club_id)
