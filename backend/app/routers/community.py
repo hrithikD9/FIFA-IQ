@@ -1,0 +1,176 @@
+"""Community: chat rooms (see services/community.py). Who can see it is set with PUT /admin/community."""
+
+from __future__ import annotations
+
+import logging
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
+
+from app.core.rate_limit import RateLimiter
+from app.core.security import get_current_user
+from app.services import community, moderation
+from app.services.football import get_football_service
+
+router = APIRouter()
+logger = logging.getLogger(__name__)
+
+pace_limiter = RateLimiter(1, 3)  # one message every 3 seconds per user,
+post_limiter = RateLimiter(10, 60)  # and at most 10 a minute
+member_limiter = RateLimiter(12, 600)  # joining and leaving together: everyone in a room reconnects when someone leaves
+
+Id = Annotated[int, Path(ge=1, lt=2**63)]
+
+
+class MessageIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # The real limit is checked after trimming, with a message written for people.
+    body: str = Field(..., max_length=4 * community.MAX_BODY)
+
+
+class Answer(BaseModel):
+    detail: str
+
+
+_NO_ROOM: dict[int | str, dict[str, Any]] = {404: {"model": Answer, "description": "No such room, or Community isn't open to you"}}
+_REFUSED: dict[int | str, dict[str, Any]] = {409: {"model": Answer, "description": "The room is closed or read-only, you aren't in it, or you are in 3 already"}}
+_TOO_MANY: dict[int | str, dict[str, Any]] = {429: {"model": Answer, "description": "Too many requests from this user; try again shortly"}}
+_MUTED: dict[int | str, dict[str, Any]] = {403: {"model": Answer, "description": "A moderator has paused your commenting, which includes messages"}}
+
+
+def _error(exc: Exception) -> HTTPException:
+    """The answer for whatever went wrong in services/community.py."""
+    if isinstance(exc, community.NoSuchRoom):
+        return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That room isn't there.")
+    if isinstance(exc, community.Refused):
+        return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    if isinstance(exc, moderation.Muted):
+        return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
+    logger.error("Community error: %s", exc, exc_info=True)
+    return HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Community isn't available right now. Please try again in a moment.")
+
+
+def community_user(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """Only people who can see Community. Runs before anything about a room is looked up or checked, so everyone else
+    gets this one answer from every route here."""
+    try:
+        allowed = community.can_see(current_user)
+    except Exception as exc:
+        raise _error(exc) from exc
+    if not allowed:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Community isn't available.")
+    return current_user
+
+
+User = Annotated[dict[str, Any], Depends(community_user)]
+
+
+@router.get("", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
+async def list_rooms(user: User, search: Annotated[str | None, Query(max_length=60)] = None) -> dict[str, Any]:
+    """The rooms: General, match rooms, and club rooms that you are in, that have members or that are your favourite club's.
+    With `search`: up to 20 club rooms by name instead. An `id` of null: the club has no room yet, see POST /clubs/{club_id}.
+    A club in our team list has a `club_id` and no `name`.
+
+    Call it once a minute from an open page: it counts you as online for two. `online` is null in the first minute after a
+    start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null."""
+    try:
+        if search is None:
+            rooms = await run_in_threadpool(community.rooms, user)
+        else:
+            rooms = await run_in_threadpool(community.search, user, search, await _clubs())
+    except Exception as exc:
+        raise _error(exc) from exc
+    return {"rooms": rooms}
+
+
+async def _clubs() -> list[dict[str, Any]]:
+    """The clubs in our team list, which also has national teams."""
+    return [t for t in await get_football_service().onboarding_catalog() if t["league"] != "International"]
+
+
+@router.post("/clubs/{club_id}", status_code=status.HTTP_200_OK, responses={**_NO_ROOM, **_REFUSED})
+async def open_club_room(club_id: Id, user: User) -> dict[str, Any]:
+    """The room of a club in our team list; it is made if it doesn't exist yet. You don't join it."""
+    try:
+        try:
+            return await run_in_threadpool(community.club_room, user, club_id)
+        except community.NoSuchRoom:
+            if club_id not in {c["id"] for c in await _clubs()}:
+                raise
+            await run_in_threadpool(community.create_club_room, club_id)
+            return await run_in_threadpool(community.club_room, user, club_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+def _limit_membership(user: dict[str, Any]) -> None:
+    if not member_limiter.allow(user["id"]):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="You joined and left rooms many times. Try again in a few minutes."
+        )
+
+
+@router.put("/rooms/{room_id}/membership", status_code=status.HTTP_200_OK, responses={**_NO_ROOM, **_REFUSED, **_TOO_MANY})
+async def join_room(room_id: Id, user: User) -> dict[str, Any]:
+    """Join a club room, at most 3. Returns the room, with its `channel`. Joining it again changes nothing."""
+    _limit_membership(user)
+    try:
+        return await run_in_threadpool(community.join, user, room_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.delete("/rooms/{room_id}/membership", status_code=status.HTTP_204_NO_CONTENT, responses={**_NO_ROOM, **_TOO_MANY})
+async def leave_room(room_id: Id, user: User) -> None:
+    """Leave a club room. Leaving one you aren't in changes nothing."""
+    _limit_membership(user)
+    try:
+        await run_in_threadpool(community.leave, user["id"], room_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.get("/rooms/{room_id}/messages", status_code=status.HTTP_200_OK, responses={**_NO_ROOM, **_REFUSED})
+async def list_messages(room_id: Id, user: User, before: Annotated[int | None, Query(ge=1, lt=2**63)] = None) -> dict[str, Any]:
+    """The room and its latest 50 messages, or the 50 before a message, newest first. `more`: whether to ask for older ones.
+    `muted_until`: when a moderator's pause on your commenting ends, or null. You needn't be in a club room to read it, but
+    without joining there is no `channel`."""
+    try:
+        return await run_in_threadpool(community.messages, user, room_id, before)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.post("/rooms/{room_id}/messages", status_code=status.HTTP_201_CREATED, responses={**_MUTED, **_NO_ROOM, **_REFUSED, **_TOO_MANY})
+async def post_message(request: MessageIn, room_id: Id, user: User) -> dict[str, Any]:
+    """Write in a room. The word filter and mutes are those of match comments. A refused text doesn't count towards the limits."""
+    try:
+        body = community.clean_body(request.body)
+    except community.MessageError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    try:
+        await run_in_threadpool(moderation.refuse_muted, user["id"])
+    except Exception as exc:
+        raise _error(exc) from exc
+    if not pace_limiter.allow(user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="You can send one message every 3 seconds.")
+    if not post_limiter.allow(user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="You can send 10 messages a minute. Try again in a moment.")
+    try:
+        return await run_in_threadpool(community.post, user, room_id, body)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.delete("/messages/{message_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_NO_ROOM)
+async def delete_message(message_id: Id, user: User) -> None:
+    """Delete your own message."""
+    try:
+        deleted = await run_in_threadpool(community.delete, user["id"], message_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+    if not deleted:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That message wasn't found among yours.")

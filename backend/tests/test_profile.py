@@ -354,6 +354,14 @@ def test_deleting_removes_only_your_data_files_and_login(db):
     assert db.removed == ["u1/avatar.webp"] and db.deleted_users == ["u1"]
 
 
+def test_deleting_takes_you_out_of_community_first(db, monkeypatch):
+    """Open pages must hear about it: see community.delete_person."""
+    steps = []
+    monkeypatch.setattr("app.services.community.delete_person", lambda uid: steps.append((uid, list(db.deleted_users))))
+    assert as_user(ANA).request("DELETE", "/api/v1/profile/", json={"confirm": "DELETE"}).status_code == 200
+    assert steps == [("u1", [])] and db.deleted_users == ["u1"]
+
+
 def test_deleting_forgets_which_likes_were_announced(db):
     db.tables["notifier_state"] = [{"key": k, "value": True} for k in ("like:5:u1", "like:6:u1", "like:5:u2", "daily")]
     assert as_user(ANA).request("DELETE", "/api/v1/profile/", json={"confirm": "DELETE"}).status_code == 200

@@ -83,11 +83,12 @@ It never shows an email or user id, other follows, mutes, reports, or hidden and
 | See the moderation log and emails | no | yes |
 | Make and remove moderators | no | yes |
 | Send announcements | no | yes |
+| Change who can see Community | no | yes |
 | Everything else on `/admin` | no | yes |
 
 **Moderators** are made and removed on `/admin`, in the Role column of the "Users" table; the "Moderators" filter lists them. The change counts from their next request, and a page they already have open shows it after a reload. Nobody can change their own role or an admin's there, and someone who is muted, or whose profile is hidden, can't become a moderator. **Admins** are made only with SQL ([Make an admin](#5-make-an-admin)), so a stolen admin session can't create more of them.
 
-**Mutes** stop someone from posting and editing comments and replies for 1 hour, 24 hours or 7 days. They see under the text box about how long it still takes; likes, reports and deleting still work. Admins and moderators can't be muted.
+**Mutes** stop someone from posting and editing comments and replies, and from writing in Community, for 1 hour, 24 hours or 7 days. They see under the text box about how long it still takes; likes, reports and deleting still work. Admins and moderators can't be muted.
 
 - **On a scorecard**, in "All fan comments", moderators and admins have a red "Mute" button on other people's comments, which asks first. While the author is muted, all their comments show a green "Unmute" instead, which works at once.
 - **On `/moderation` and `/admin`**, the "Reported comments" panel has the same buttons and shows "Muted · 3 hours left". The "Muted users" panel lists who is muted and for how long still, with "Unmute" and "Change time" (1 hour, 24 hours or 7 days from now, instead of the time left).
@@ -122,16 +123,27 @@ They never say who did it. If a notice can't be sent, the action still counts an
 - A sent announcement can't be taken back, and people who sign up later don't get it.
 - Notices are deleted after 60 days, like all notifications.
 
+### Community (chat rooms)
+
+Being built: the backend is there, the page isn't yet. Only admins can use it until an admin changes that; everyone else gets the same "not available" answer to every request.
+
+- **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
+- **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
+- **Live**: the backend sends new messages together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. If Realtime is down, open pages find them within a minute.
+- **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
+
+How it works: `backend/app/services/community.py`, `community_live.py` and `community_online.py`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+
 ## In numbers
 
 Counted from the code on 26 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,466, in 54 files |
+| Backend tests | 1,564, in 55 files |
 | Frontend tests | 914, in 102 files |
 | Database test scripts | 19, plus the re-run check |
-| API endpoints | 85 (82 under `/api/v1`) |
+| API endpoints | 93 (90 under `/api/v1`) |
 | SQL migration files | 25 |
 | Database tables | 36 |
 | Frontend pages | 24 |
@@ -184,7 +196,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 22. `backend/supabase_notifications_dismissed.sql`: a deleted notification is marked (`notifications.dismissed_at`) instead of removed, so the notifier doesn't send it again; the clean-up removes it 60 days after it was sent. Browsers can only read their own notifications. **Run it before deploying a backend that uses it**: without it, notifications don't load
 23. `backend/supabase_comment_club.sql`: the football-data.org id of the author's favourite club on their comments (`match_comments.author_club_id`), which signed-in users can read. **Run it before deploying a backend that uses it**: without it, nobody can post a comment
 24. `backend/supabase_fan_card.sql`: fan cards: a public id on `profiles`, the backend-only table `hidden_profiles`, and `fan_card`, which collects what a card needs. **Run it before deploying a backend that uses it**: without it, the profile page doesn't load and the leaderboard hides all names
-25. `backend/supabase_community.sql`: chat rooms, members, messages, reactions, reports, invitations and requests (`chat_*`), all backend only, and who may listen to a room's private Realtime channel. Nothing uses them yet; everything starts for admins only
+25. `backend/supabase_community.sql`: chat rooms, members, messages, reactions, reports, invitations and requests (`chat_*`), all backend only, and who may listen to a room's private Realtime channel. Everything starts for admins only
 
 ### 3. Backend
 

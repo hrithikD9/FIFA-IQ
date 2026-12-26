@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
-from app.services import account_list, account_notices, announcements, comments, hidden_profiles, jobs, league, moderation, mutes, profiles, roles
+from app.services import account_list, account_notices, announcements, comments, community, hidden_profiles, jobs, league, moderation, mutes, profiles, roles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
@@ -543,6 +543,8 @@ def _set_moderator(admin: dict[str, Any], user_id: UUID, on: bool, after: Backgr
         ) from exc
     finally:
         forget_user(str(user_id))  # the new role counts from their next request
+    if not on:  # also if they had no role: so doing it again helps if this failed
+        after.add_task(community.moderator_removed)
     if changed:
         after.add_task(account_notices.role_changed, str(user_id), on)
     return {"role": "moderator" if on else "user"}
@@ -600,3 +602,28 @@ def send_announcement(request: AnnouncementIn, admin: dict[str, Any] = Depends(v
             detail="The announcement couldn't be sent right now. Please try again: nobody gets it twice.",
         ) from exc
     return sent
+
+
+# ---------------------------------------------------------------------------
+# Community
+# ---------------------------------------------------------------------------
+class CommunityIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    visible_to: community.VisibleTo = Field(..., description="`moderators` includes admins.")
+
+
+@router.put("/community", status_code=status.HTTP_200_OK)
+def set_community_visibility(request: CommunityIn, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Who can see Community. It counts at once, also for people who are listening to a room. Setting the same again changes nothing."""
+    try:
+        community.set_visible_to(admin["id"], request.visible_to)
+    except roles.NotAnAdmin as exc:
+        forget_user(admin["id"])
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required.") from exc
+    except Exception as exc:
+        logger.error(f"Admin Router Error (community): {exc}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Community couldn't be changed right now. Please try again."
+        ) from exc
+    return {"visible_to": request.visible_to}

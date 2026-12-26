@@ -349,7 +349,7 @@ from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'fa
 
 ### Community (chat rooms)
 
-Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`. It is safe to re-run, and so are the older files after it. Nothing uses it yet.
+Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`. It is safe to re-run, and so are the older files after it.
 
 Browsers can't use its tables. New messages reach them through private Realtime channels, one per room, which only the backend can send to. The policy `chat_listen` on `realtime.messages` decides who may listen:
 
@@ -359,9 +359,13 @@ Browsers can't use its tables. New messages reach them through private Realtime 
 | `moderators` | moderators and admins | moderators and admins | nobody |
 | `everyone` | any signed-in user | members, moderators and admins | nobody |
 
-Realtime asks the policy when a browser joins a channel and when its sign-in is renewed, which can be an hour later (Authentication → Sessions, access token expiry). So the database also moves a room to a new channel, at once, when someone leaves it or deletes their account, when it is closed, and when who can see Community changes (then all rooms). Whoever still listens to the old channel hears nothing more. Leave "Allow public access" in the Realtime settings on: notifications and comments use public channels, and the policies on their tables protect them.
+Realtime asks the policy when a browser joins a channel and when its sign-in is renewed, which can be an hour later (Authentication → Sessions, access token expiry). So the database also moves a room to a new channel, at once, when someone leaves it or deletes their account, when it is closed, and when who can see Community changes (then all rooms). The backend does the same when an admin removes a moderator on `/admin`; a role removed with SQL counts for listening only when the sign-in is renewed. On the old channel it sends one last event, `moved`, without the new name: open pages then ask the backend for the room again. After that the old channel is silent. Leave "Allow public access" in the Realtime settings on: notifications and comments use public channels, and the policies on their tables protect them.
 
-To check it, run this. Every row should say `OK`; "who can see Community" says `CHANGED` once an admin has opened it to more people:
+**Who can see it** is set with `PUT /api/v1/admin/community` (`admins`, `moderators` or `everyone`); the panel on `/admin` comes later. Each change is in the moderation log.
+
+**Live messages** need no setting. In the Render log, each one that was sent is a line with `/realtime/v1/api/broadcast "HTTP/1.1 202 Accepted"`; a line that starts with `WARNING app.services.community_live: Community:` says why one wasn't. Supabase also answers 202 when it drops a private message, so the log alone doesn't prove that it arrived.
+
+To check the database, run this. Every row should say `OK`; "who can see Community" says `CHANGED` once an admin has opened it to more people:
 
 ```sql
 with chat as (
