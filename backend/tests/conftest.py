@@ -61,6 +61,26 @@ def job_status_db(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_real_community(monkeypatch):
+    """Community has an empty in-memory database, and no live message leaves a test."""
+    import httpx
+
+    from app.services import community, community_live
+    from tests.fake_supabase import FakeSupabase
+
+    fake = FakeSupabase()
+    fake.functions["chat_move_channels"] = lambda tables, params: None
+    for module in (community, community_live):
+        monkeypatch.setattr(module, "supabase", fake)
+
+    def refuse(request):
+        raise AssertionError("a test tried to send a real live message")
+
+    monkeypatch.setattr(community_live, "_http", httpx.Client(transport=httpx.MockTransport(refuse)))
+    monkeypatch.setattr(community_live, "_waiting", {})
+
+
+@pytest.fixture(autouse=True)
 def no_real_ai_calls(monkeypatch):
     """Any AI request without a test transport fails the test (no network, no quota)."""
     from app.services.ai import base

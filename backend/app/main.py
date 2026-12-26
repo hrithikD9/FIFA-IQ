@@ -12,9 +12,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.demo import demo_mode
 from app.core.memory import memory_log_loop, memory_mb
-from app.routers import admin, ask, comments, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams
+from app.routers import admin, ask, comments, community, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams
 from app.services import legends as legends_service
 from app.services.club_wiki import close_wiki
+from app.services.community_live import sender_loop
 from app.services.football import FootballService, close_football_service, get_football_service
 from app.services.notifier import notifier_enabled, notifier_loop
 from app.services.photos import photo_links_enabled, photo_links_loop
@@ -62,7 +63,7 @@ async def lifespan(app: FastAPI):
             "so more workers repeat the jobs and exceed the free-tier limits."
         )
 
-    tasks = [asyncio.create_task(memory_log_loop())]
+    tasks = [asyncio.create_task(memory_log_loop()), asyncio.create_task(sender_loop())]
     if warmup_enabled():
         tasks.append(asyncio.create_task(warmup_loop(get_football_service())))
     if notifier_enabled():
@@ -103,6 +104,7 @@ app.include_router(ask.router, prefix="/api/v1/ask", tags=["Ask the match"])
 app.include_router(legends.router, prefix="/api/v1/legends", tags=["Legends"])
 app.include_router(comments.router, prefix="/api/v1/comments", tags=["Match comments"])
 app.include_router(fans.router, prefix="/api/v1/fans", tags=["Fan cards"])
+app.include_router(community.router, prefix="/api/v1/community", tags=["Community"])
 
 
 @app.api_route("/health", methods=["GET", "HEAD"], tags=["Status"])

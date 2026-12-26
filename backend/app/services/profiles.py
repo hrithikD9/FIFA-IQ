@@ -45,6 +45,10 @@ USER_TABLES = (
     ("comment_likes", "user_id"),
     ("comment_reports", "reporter_id"),
     ("match_comments", "user_id"),
+    ("chat_reactions", "user_id"),
+    ("chat_reports", "user_id"),
+    ("chat_invites", "user_id"),
+    ("chat_requests", "user_id"),
     ("profiles", "id"),
 )
 
@@ -317,7 +321,10 @@ def profiles_by_id() -> dict[str, dict[str, Any]]:
 # -- account deletion ------------------------------------------------------------------------
 def delete_account(user: dict[str, Any]) -> None:
     """Remove the user's own rows, photos and finally their login. Admins are refused upstream."""
+    from app.services import community, photos, roles
+
     uid = user["id"]
+    community.delete_person(uid)
     for table, column in (*USER_TABLES, ("notifier_state", "key")):
         try:
             rows = supabase.table(table).delete()
@@ -327,8 +334,6 @@ def delete_account(user: dict[str, Any]) -> None:
             if getattr(exc, "code", None) in MISSING_TABLE_CODES:
                 continue  # an optional table this project doesn't have
             raise
-    from app.services import photos, roles
-
     with photos.lock:  # the hourly run can't add a copy in between
         photos.remove_files(roles.account(uid) or user)
         supabase.auth.admin.delete_user(uid)
