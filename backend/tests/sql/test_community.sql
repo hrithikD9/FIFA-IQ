@@ -1,5 +1,5 @@
 -- FIFA-IQ: Community (supabase_community.sql): who can read, join, listen, react and report, and the clean-up.
--- Runs in CI (backend/tests/sql/run.sh). Rolled back; fails loudly with "TEST FAILED".
+-- With supabase_community_one_reaction.sql. Runs in CI (backend/tests/sql/run.sh). Rolled back; fails loudly with "TEST FAILED".
 
 begin;
 
@@ -183,7 +183,7 @@ insert into public.chat_messages (id, room_id, user_id, body) overriding system 
 select -10 + n, pg_temp.room('general'), pg_temp.u(4), 'message ' || n from generate_series(1, 3) n; -- -9, -8, -7
 insert into public.chat_messages (id, room_id, body, data, dedupe_key) overriding system value values (-6, pg_temp.room('general'), 'Kick-off', '{"rooms": [1]}', 'test:kickoff');
 insert into public.chat_reactions (message_id, user_id, emoji) values
-    (-8, pg_temp.u(5), 'ball'), (-8, pg_temp.u(5), 'fire'), (-8, pg_temp.u(6), 'fire'), (-7, pg_temp.u(6), 'wow');
+    (-8, pg_temp.u(5), 'fire'), (-8, pg_temp.u(6), 'fire'), (-8, pg_temp.u(7), 'ball'), (-7, pg_temp.u(6), 'wow');
 reset role;
 select pg_temp.expect(pg_temp.error_as('service_role', statement) = error, 'allowed, or another error: ' || statement || ' -> ' || pg_temp.error_as('service_role', statement))
 from (values
@@ -200,6 +200,7 @@ from (values
     ('23505', format('insert into public.chat_messages (room_id, body, dedupe_key) values (%s, ''Again'', ''test:kickoff'')', pg_temp.room('general'))),
     ('23514', format('insert into public.chat_reactions values (-8, %L, ''heart'')', pg_temp.u(5))),
     ('23505', format('insert into public.chat_reactions values (-8, %L, ''fire'')', pg_temp.u(5))),
+    ('23505', format('insert into public.chat_reactions values (-8, %L, ''clap'')', pg_temp.u(5))),
     ('23503', format('insert into public.chat_reactions values (-99, %L, ''fire'')', pg_temp.u(5)))
 ) t (code, statement) \g /dev/null
 
@@ -219,7 +220,7 @@ select pg_temp.expect(pg_temp.ids(pg_temp.page(3, true)) = '-6 -7 -8 -9', 'moder
 select pg_temp.expect(pg_temp.ids(pg_temp.page(5, false, -6, 1)) = '-7' and pg_temp.ids(pg_temp.page(5, false, -9)) = '', 'older messages, page by page') \g /dev/null
 select pg_temp.expect(public.chat_page(pg_temp.u(5), -1) = '{"messages": [], "authors": {}}', 'an unknown room') \g /dev/null
 select pg_temp.expect(
-    (select m -> 'reactions' = '{"ball": 1, "fire": 2}' and m -> 'mine' = '["ball", "fire"]' and m -> 'reports' = '3'
+    (select m -> 'reactions' = '{"ball": 1, "fire": 2}' and m -> 'mine' = '["fire"]' and m -> 'reports' = '3'
      from jsonb_array_elements(pg_temp.page(5, true) -> 'messages') m where m ->> 'id' = '-8'), 'reactions and reports') \g /dev/null
 select pg_temp.expect(
     (select bool_and(m -> 'reports' = 'null') and bool_or(m -> 'reactions' = '{}' and m -> 'mine' = '[]') from jsonb_array_elements(pg_temp.page(4) -> 'messages') m),

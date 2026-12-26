@@ -124,7 +124,7 @@ def _every_room(user: dict[str, Any]) -> tuple[list[dict[str, Any]], set[int]]:
 
 
 def _shown(rows: list[dict[str, Any]], user: dict[str, Any], joined: set[int]) -> list[dict[str, Any]]:
-    """With the numbers of people. A closed room only for who is in it, to leave it."""
+    """With the numbers of people. A closed room only for who is in it, to leave it, and for admins, to open it again."""
     online = community_online.counter()
     return [
         {
@@ -134,17 +134,18 @@ def _shown(rows: list[dict[str, Any]], user: dict[str, Any], joined: set[int]) -
             "last_message_id": r["last_message_id"],
         }
         for r in rows
-        if r["state"] != "closed" or r["id"] in joined
+        if r["state"] != "closed" or r["id"] in joined or profiles.is_admin(user)
     ]
 
 
 def rooms(user: dict[str, Any]) -> list[dict[str, Any]]:
-    """General, match rooms, and the club rooms that they are in, that have members, or that are their favourite club's."""
+    """General, match rooms, and the club rooms that they are in, that have members, or that are their favourite club's.
+    Closed ones: see _shown."""
     rows, joined = _every_room(user)
     favourite = comments.favourite(user, "club")
     if favourite and not any(r["club_id"] == favourite for r in rows):
         rows.append(_no_room_yet(favourite))
-    shown = [r for r in rows if r["kind"] != "club" or r["members"] or (favourite and r["club_id"] == favourite)]
+    shown = [r for r in rows if r["kind"] != "club" or r["members"] or r["state"] == "closed" or (favourite and r["club_id"] == favourite)]
     return _shown(shown, user, joined)
 
 
@@ -229,11 +230,17 @@ def _message(row: dict[str, Any], author: dict[str, Any]) -> dict[str, Any]:
     return {**{k: row[k] for k in ("id", "body", "created_at")}, "reactions": row.get("reactions", {}), **author}
 
 
-def _own_view(row: dict[str, Any], user: dict[str, Any]) -> dict[str, Any]:
+def _own_view(row: dict[str, Any], user: dict[str, Any], mutes: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     """What only this user gets of a message. `hidden_reports`: the number of reports on a hidden message, for moderators,
-    but not on their own: an author isn't told that a message is hidden."""
+    but not on their own: an author isn't told that a message is hidden. `author_mute`: see moderation.author_mutes(), only
+    for moderators; null for everyone else."""
     told = row["hidden_at"] and profiles.can_decide_on(user, row["user_id"])
-    return {"is_mine": row["user_id"] == user["id"], "my_reactions": row.get("mine", []), "hidden_reports": row["reports"] if told else None}
+    return {
+        "is_mine": row["user_id"] == user["id"],
+        "my_reactions": row.get("mine", []),
+        "hidden_reports": row["reports"] if told else None,
+        "author_mute": (mutes or {}).get(row["user_id"]),
+    }
 
 
 def _writable(room: dict[str, Any], user: dict[str, Any], what: str) -> None:
@@ -248,10 +255,12 @@ def messages(user: dict[str, Any], room_id: int, before: int | None) -> dict[str
     """The room, and its latest messages or those before a message, newest first."""
     row = _open_room("id", room_id)
     joined = row["kind"] == "club" and room_id in _joined(user["id"])
-    params = {"viewer": user["id"], "room": room_id, "moderator": profiles.can_moderate(user), "before": before, "page": PAGE}
+    moderator = profiles.can_moderate(user)
+    params = {"viewer": user["id"], "room": room_id, "moderator": moderator, "before": before, "page": PAGE}
     page = supabase.rpc("chat_page", params).execute().data
     authors = {i: _author({"id": i, **a}, a["hidden"]) for i, a in page["authors"].items()}
-    shown = [{**_message(m, authors[m["user_id"]]), **_own_view(m, user)} for m in page["messages"]]
+    mutes = moderation.author_mutes() if moderator else None
+    shown = [{**_message(m, authors[m["user_id"]]), **_own_view(m, user, mutes)} for m in page["messages"]]
     return {"room": _room(row, user, joined), "messages": shown, "more": len(shown) == PAGE, "muted_until": moderation.muted_until(user["id"])}
 
 
@@ -294,9 +303,10 @@ def _find(user: dict[str, Any], message_id: int) -> tuple[dict[str, Any], dict[s
 
 
 def _add(table: str, row: dict[str, Any], what: str) -> None:
-    """Add a reaction or report; adding it twice changes nothing. The database refuses the user's own messages."""
+    """Add a reaction or report, one per person and message: another reaction replaces the first. The database refuses the
+    user's own messages."""
     try:
-        supabase.table(table).upsert(row, on_conflict=",".join(row), ignore_duplicates=True).execute()
+        supabase.table(table).upsert(row, on_conflict="message_id,user_id").execute()
     except APIError as exc:
         if exc.code == "23503":  # deleted at this moment
             raise NoSuchMessage() from exc
@@ -306,7 +316,8 @@ def _add(table: str, row: dict[str, Any], what: str) -> None:
 
 
 def set_reaction(user: dict[str, Any], message_id: int, emoji: Emoji, on: bool) -> dict[str, Any]:
-    """Give or take back a reaction. Returns the message's numbers of reactions. Taking back is always possible."""
+    """Give a reaction, instead of any other they gave this message, or take it back. Returns the message's numbers of
+    reactions. Taking back is always possible."""
     message, room = _find(user, message_id)
     if on:
         _writable(room, user, "react")

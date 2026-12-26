@@ -129,8 +129,8 @@ class FakeQuery:
             row.setdefault("edited_at", None)
             row.setdefault("hidden_at", None)
             row.setdefault("author_club_id", None)
-        if self.name == "moderation_log":  # nullable columns in supabase_moderation_log.sql
-            for column in ("comment_id", "external_match_id", "comment_text", "muted_until"):
+        if self.name == "moderation_log":  # nullable columns in supabase_moderation_log.sql and supabase_community.sql
+            for column in ("target_user_id", "comment_id", "external_match_id", "comment_text", "muted_until", "chat_message_id", "room_name"):
                 row.setdefault(column, None)
         if self.name == "matches":  # column defaults in supabase_schema.sql
             row.setdefault("match_date", row["created_at"])

@@ -4,11 +4,13 @@ Each room's channel has a secret name, chat_rooms.channel. Supabase checks who m
 the channel, so the database gives the room a new one when someone may no longer listen (supabase_community.sql).
 Two events:
 
-    update   {"messages": [...], "removed": [message ids], "reactions": {message id: {emoji: how many}}}: new messages
-             (without what is only for one person, like `is_mine`), those that are gone, and new numbers of reactions, never
-             whose. A message hidden by reports is in `removed` too: its author and moderators can still load it.
-    moved    {}: the room has a new channel. Ask the backend for the room again; it says which one, if you may listen.
-             It is sent on the old channel, where people who may no longer listen still are: so never the new name.
+    update   {"messages": [...], "removed": [message ids], "restored": [message ids], "reactions": {message id: {emoji: how many}}}:
+             new messages (without what is only for one person, like `is_mine`), those that are gone, those that are back,
+             and new numbers of reactions, never whose. A message hidden by reports is in `removed` too: its author and
+             moderators can still load it. It is in `restored` once a moderator has kept it: load it again.
+    moved    {}: the room has a new channel, or was made read-only or opened again. Ask the backend for the room again; it
+             says which channel, if you may listen. After a move this is sent on the old channel, where people who may no
+             longer listen still are: so never the new name.
 
 Whoever joins a channel should load the messages after joining it, so that none is missed in between.
 
@@ -71,10 +73,10 @@ def _broadcast(events: list[tuple[str, str, dict[str, Any]]]) -> None:
         logger.warning("Community: live messages weren't sent (%s: %s)", type(exc).__name__, exc)
 
 
-# -- new and removed messages, reactions --------------------------------------------------------
+# -- new, removed and restored messages, reactions --------------------------------------------------------
 def _batch(room_id: int) -> dict[str, Any]:
     """What is waiting for this room. Only with the lock. `reactions`: the messages whose reactions changed."""
-    return _waiting.setdefault(room_id, {"messages": [], "removed": [], "reactions": set()})
+    return _waiting.setdefault(room_id, {"messages": [], "removed": [], "restored": [], "reactions": set()})
 
 
 def add(room_id: int, message: dict[str, Any]) -> None:
@@ -89,7 +91,16 @@ def remove(room_id: int, message_id: int) -> None:
         waiting = _batch(room_id)
         waiting["messages"] = [m for m in waiting["messages"] if m["id"] != message_id]
         waiting["reactions"].discard(message_id)
+        waiting["restored"] = [i for i in waiting["restored"] if i != message_id]
         waiting["removed"].append(message_id)
+
+
+def restore(room_id: int, message_id: int) -> None:
+    """Tell the room's listeners shortly that a hidden message can be seen again."""
+    with _waiting_lock:
+        waiting = _batch(room_id)
+        waiting["removed"] = [i for i in waiting["removed"] if i != message_id]
+        waiting["restored"].append(message_id)
 
 
 def reacted(room_id: int, message_id: int) -> None:
@@ -120,8 +131,9 @@ def flush() -> float:
             for room in rooms:
                 waiting = batch[room["id"]]
                 parts = list(chunks(waiting["messages"], MESSAGES_IN_ONE)) or [[]]
-                once = {"removed": waiting["removed"], "reactions": {i: counts[i] for i in waiting["reactions"]}}
-                events += [(room["channel"], "update", {"messages": part, **(once if i == 0 else {"removed": [], "reactions": {}})}) for i, part in enumerate(parts)]
+                once = {**waiting, "reactions": {i: counts[i] for i in waiting["reactions"]}}
+                nothing = {"removed": [], "restored": [], "reactions": {}}
+                events += [(room["channel"], "update", {**(once if i == 0 else nothing), "messages": part}) for i, part in enumerate(parts)]
             _broadcast(events)
     except Exception as exc:
         logger.warning("Community: live messages weren't sent (%s: %s)", type(exc).__name__, exc)
@@ -138,9 +150,19 @@ async def sender_loop() -> None:
         await asyncio.sleep(await run_in_threadpool(flush) if _waiting else IDLE_SECONDS)
 
 
-# -- rooms that move to a new channel ----------------------------------------------------------
+# -- rooms that change or move to a new channel ----------------------------------------------------------
 def _channels() -> dict[int, str]:
     return {r["id"]: r["channel"] for r in all_rows(lambda: supabase.table("chat_rooms").select("id, channel").order("id"))}
+
+
+def changed(room_id: int) -> None:
+    """Tell a room's listeners at once to ask for it again. It keeps its channel. Never raises."""
+    try:
+        with _channel_lock:
+            rooms = supabase.table("chat_rooms").select("channel").eq("id", room_id).execute().data
+            _broadcast([(r["channel"], "moved", {}) for r in rooms])
+    except Exception as exc:
+        logger.warning("Community: a changed room wasn't told (%s: %s)", type(exc).__name__, exc)
 
 
 def moving(act: Callable[[], T]) -> T:

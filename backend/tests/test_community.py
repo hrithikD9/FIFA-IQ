@@ -89,6 +89,12 @@ class ChatQuery(FakeQuery):
             for m in t["chat_messages"]:
                 if not m["hidden_at"] and sum(r["message_id"] == m["id"] for r in t["chat_reports"]) >= 3:
                     m["hidden_at"] = "2026-12-26T00:00:00+00:00"
+        if self.op == "delete" and self.name == "chat_reports":
+            for m in t["chat_messages"]:
+                if m["id"] in {r["message_id"] for r in result.data} - {r["message_id"] for r in t["chat_reports"]}:
+                    m["hidden_at"] = None
+        if self.op == "update" and self.name == "chat_rooms" and self.payload.get("state") == "closed":
+            self.db.move({r["id"] for r in result.data})
         if self.op == "delete" and self.name == "chat_members":
             self.db.move({m["room_id"] for m in result.data})
         if t["chat_settings"][0]["visible_to"] != before:
@@ -433,13 +439,14 @@ def test_only_people_who_may_listen_get_the_channel(db):
         assert rooms(user)[BARCA]["channel"] == read(user, BARCA).json()["room"]["channel"] == channel(db, BARCA)
 
 
-def test_a_closed_room_is_shown_only_to_its_members_and_does_nothing(db):
+def test_a_closed_room_is_shown_only_to_its_members_and_admins_and_does_nothing(db):
     join(ANA)
     db.tables["chat_rooms"][1]["state"] = "closed"
     assert rooms(ANA)[BARCA]["state"] == "closed" and rooms(ANA)[BARCA]["channel"] is None  # to leave it
     fan = {**BEN, "user_metadata": {"favorites": {"club": {"id": 81}}}}
-    assert list(rooms(BEN)) == [GENERAL, "club 57"] and list(rooms(ADA)) == [GENERAL] == list(rooms(fan)) and rooms(BEN, search="barca") == {}
-    for resp in (read(ANA, BARCA), post(ANA, room=BARCA), join(BEN), as_user(BEN).post(f"{URL}/clubs/81")):
+    assert list(rooms(BEN)) == [GENERAL, "club 57"] and list(rooms(fan)) == [GENERAL] == list(rooms(MO)) and rooms(BEN, search="barca") == {}
+    assert list(rooms(ADA)) == [GENERAL, BARCA, CLOSED] and rooms(ADA)[BARCA]["channel"] is None and list(rooms(ADA, search="barca")) == [BARCA]  # to open it again
+    for resp in (read(ANA, BARCA), read(ADA, BARCA), post(ANA, room=BARCA), join(BEN), as_user(BEN).post(f"{URL}/clubs/81")):
         assert (resp.status_code, resp.json()["detail"]) == (409, "This room is closed.")
     assert leave(ANA).status_code == 204 and db.tables["chat_members"] == []
 
@@ -601,7 +608,7 @@ def test_deleting_an_account_removes_their_messages_and_moves_their_rooms(db, re
     assert [m["id"] for m in db.tables["chat_messages"]] == [stays] and [m["user_id"] for m in db.tables["chat_members"]] == [BEN["id"]]
     assert [(m["topic"], m["event"]) for m in realtime.sent] == [(old, "moved")]
     community_live.flush()
-    assert realtime.sent[1]["payload"] == {"messages": [], "removed": [gone], "reactions": {}}
+    assert realtime.sent[1]["payload"] == {"messages": [], "removed": [gone], "restored": [], "reactions": {}}
 
 
 @pytest.mark.parametrize("code, raises", [("PGRST205", False), ("42P01", False), ("57014", True)])
@@ -622,7 +629,7 @@ def test_the_other_tables_are_part_of_your_data():
 
 
 # -- messages --------------------------------------------------------------------------------
-NOTHING_MORE = {"my_reactions": [], "hidden_reports": None}
+NOTHING_MORE = {"my_reactions": [], "hidden_reports": None, "author_mute": None}
 
 
 def test_post_and_read(db):
@@ -738,7 +745,7 @@ def test_you_can_delete_only_your_own_message(db, realtime):
     assert as_user(ANA).delete(f"{URL}/messages/{mine}").status_code == 204
     assert bodies(BEN) == ["His"]
     community_live.flush()
-    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [mine], "reactions": {}}
+    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [mine], "restored": [], "reactions": {}}
 
 
 # -- other people's messages: reactions, reports, fan cards ------------------------------------------
@@ -750,18 +757,21 @@ def one(user, message_id, room=GENERAL):
     return next(m for m in read(user, room).json()["messages"] if m["id"] == message_id)
 
 
-def test_react_and_take_it_back(db):
-    i = post(ANA).json()["id"]
+def test_react_replace_and_take_it_back(db):
+    i, j = post(ANA).json()["id"], post(ANA).json()["id"]
+    react(BEN, j)
     assert react(BEN, i).json() == {"id": i, "reactions": {"ball": 1}}
-    assert react(BEN, i).json()["reactions"] == {"ball": 1}  # one of each per person
-    react(BEN, i, "fire")
-    assert react(CAT, i, "fire").json()["reactions"] == {"ball": 1, "fire": 2}
+    assert react(BEN, i).json()["reactions"] == {"ball": 1}
+    assert react(BEN, i, "wow").json()["reactions"] == {"wow": 1}  # one per person and message: it replaces the first
+    assert react(CAT, i, "fire").json()["reactions"] == {"wow": 1, "fire": 1}
     seen = {u["id"]: (one(u, i)["reactions"], one(u, i)["my_reactions"]) for u in (ANA, BEN, CAT)}
-    assert seen == {ANA["id"]: ({"ball": 1, "fire": 2}, []), BEN["id"]: ({"ball": 1, "fire": 2}, ["ball", "fire"]), CAT["id"]: ({"ball": 1, "fire": 2}, ["fire"])}
-    assert react(BEN, i, "fire", "DELETE").json()["reactions"] == {"ball": 1, "fire": 1}
-    assert react(BEN, i, "clap", "DELETE").json()["reactions"] == {"ball": 1, "fire": 1}  # wasn't there
-    assert one(CAT, i)["my_reactions"] == ["fire"]
+    both = {"wow": 1, "fire": 1}
+    assert seen == {ANA["id"]: (both, []), BEN["id"]: (both, ["wow"]), CAT["id"]: (both, ["fire"])}
+    assert react(BEN, i, "ball", "DELETE").json()["reactions"] == both  # not the one they gave
+    assert react(BEN, i, "wow", "DELETE").json()["reactions"] == {"fire": 1}
+    assert one(CAT, i)["my_reactions"] == ["fire"] and one(BEN, j)["my_reactions"] == ["ball"]
     assert [react(BEN, i, e).status_code for e in ("ball", "fire", "clap", "laugh", "wow", "heart")] == [200] * 5 + [422]
+    assert one(BEN, i)["reactions"] == {"fire": 1, "wow": 1}
     assert db.loop_calls == 0
 
 
@@ -835,7 +845,7 @@ def test_reactions_are_sent_live_with_the_messages_as_numbers(db, realtime):
     community_live.flush()
     (sent,) = realtime.sent
     assert [m["id"] for m in sent["payload"]["messages"]] == [new] and sent["payload"]["removed"] == []
-    assert sent["payload"]["reactions"] == {str(i): {"ball": 2, "wow": 1}, str(j): {}}
+    assert sent["payload"]["reactions"] == {str(i): {"ball": 1, "wow": 1}, str(j): {}}
 
 
 def test_reactions_to_a_message_that_goes_arent_sent(db, realtime):
@@ -843,7 +853,7 @@ def test_reactions_to_a_message_that_goes_arent_sent(db, realtime):
     react(BEN, i)
     as_user(ANA).delete(f"{URL}/messages/{i}")
     community_live.flush()
-    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [i], "reactions": {}}
+    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [i], "restored": [], "reactions": {}}
 
 
 def test_more_reactions_than_one_answer_holds(db):
@@ -861,7 +871,7 @@ def test_the_third_report_hides_a_message_from_everyone_but_its_author_and_moder
     before = one(ANA, i)
     assert report(ADA, i).status_code == 204
     community_live.flush()
-    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [i], "reactions": {}}
+    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [i], "restored": [], "reactions": {}}
     assert bodies(BEN) == [] == bodies(CAT)
     assert one(ANA, i) == before  # its author isn't told
     assert one(MO, i)["hidden_reports"] == 3 == one(ADA, i)["hidden_reports"]
@@ -1020,9 +1030,9 @@ def test_a_live_message(db, realtime):
     answer = post(ANA).json()
     assert realtime.sent == []  # not while the person waits
     community_live.flush()
-    for own in ("is_mine", "my_reactions", "hidden_reports"):  # it is the same one for everybody
+    for own in ("is_mine", "my_reactions", "hidden_reports", "author_mute"):  # it is the same one for everybody
         del answer[own]
-    assert realtime.sent == [{"topic": channel(db, GENERAL), "event": "update", "payload": {"messages": [answer], "removed": [], "reactions": {}}, "private": True}]
+    assert realtime.sent == [{"topic": channel(db, GENERAL), "event": "update", "payload": {"messages": [answer], "removed": [], "restored": [], "reactions": {}}, "private": True}]
     (request,) = realtime.requests
     assert str(request.url) == f"{PROJECT}/realtime/v1/api/broadcast" and request.headers["apikey"] == "service-key"
 
@@ -1055,7 +1065,7 @@ def test_a_message_deleted_before_it_was_sent_is_never_sent(db, realtime):
     i = post(ANA, "Oops").json()["id"]
     as_user(ANA).delete(f"{URL}/messages/{i}")
     community_live.flush()
-    assert [m["payload"] for m in realtime.sent] == [{"messages": [], "removed": [i], "reactions": {}}] and "Oops" not in str([r.content for r in realtime.requests])
+    assert [m["payload"] for m in realtime.sent] == [{"messages": [], "removed": [i], "restored": [], "reactions": {}}] and "Oops" not in str([r.content for r in realtime.requests])
 
 
 def test_after_a_move_messages_go_only_to_the_new_channel(db, realtime):
