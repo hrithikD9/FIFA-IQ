@@ -51,10 +51,19 @@ def _refused(exc: Exception) -> HTTPException:
 @router.get("", status_code=status.HTTP_200_OK, dependencies=[Depends(verify_admin_user)])
 async def get_community(clubs: Clubs) -> dict[str, Any]:
     """Admins only: who can see Community (`visible_to`, change it with PUT), how many `people` that is for each choice, and every
-    room but match rooms that are over. `members` is null where everyone is in it, and `online` in the first minute after a start.
-    `requests`: each club that people ask for, with its `key` (see PUT /requests) and how many asked and when, never who."""
+    room but match rooms that are over. `members` is null where everyone is in it, and `online` in the first minute after a start."""
     try:
         return await run_in_threadpool(community_moderation.overview, clubs, admin._list_all_users)
+    except Exception as exc:
+        raise _refused(exc) from exc
+
+
+@router.get("/requests", status_code=status.HTTP_200_OK, dependencies=[Depends(verify_admin_user)])
+def get_requests() -> dict[str, Any]:
+    """Admins only: each club that people ask a room for, with its `key` (see PUT), and how many asked and when, never who.
+    The admin page asks once a minute, so it is apart from the overview, which is much more work."""
+    try:
+        return {"requests": community_requests.overview()}
     except Exception as exc:
         raise _refused(exc) from exc
 
@@ -62,9 +71,9 @@ async def get_community(clubs: Clubs) -> dict[str, Any]:
 class DecisionIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    key: str = Field(..., max_length=500, description="The club's `key` in the overview.")
+    key: str = Field(..., max_length=500, description="The club's `key` in GET /requests.")
     decision: community_requests.Decision
-    name: str | None = Field(None, max_length=4 * community_requests.MAX_NAME, description="To approve: what the room is called, if not `name` in the overview.")
+    name: str | None = Field(None, max_length=4 * community_requests.MAX_NAME, description="To approve: what the room is called, if not its `name` in GET /requests.")
 
 
 @router.put("/requests", status_code=status.HTTP_200_OK)

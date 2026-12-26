@@ -84,7 +84,7 @@ const Club = ({ club, onDecided }) => {
     )
 }
 
-/** Admin panel: the clubs that people ask a room for, each once, never who asked. `query` is the useApi query of Community; `onChanged` runs after each decision. */
+/** Admin panel: the clubs that people ask a room for, each once, never who asked. `query`: the useFreshApi query of them; `onChanged` runs after each decision. */
 const RequestedCommunities = ({ query, onChanged }) => {
     const [decided, setDecided] = useState(() => new Set()) // by loaded row, until the new rows are there
     const [message, setMessage] = useState('')
@@ -103,18 +103,18 @@ const RequestedCommunities = ({ query, onChanged }) => {
 
     return (
         <Panel title="Requested communities" subtitle="Clubs that people want a chat room for">
-            <div ref={body} tabIndex={-1} className="outline-none">
+            <div ref={body} tabIndex={-1} data-list="requests" className="outline-none">
                 <p role="status" className="text-sm break-words text-fi-win not-empty:mb-4">
                     {message}
                 </p>
                 <PanelState query={query} label="the requests">
                     {(data) => {
-                        const open = (data.requests ?? []).filter((c) => !decided.has(c))
+                        const open = data.requests.filter((c) => !decided.has(c))
                         if (!open.length) return <EmptyState title="Nobody is waiting for a room." />
                         return (
                             <ul aria-label="Requested communities" className="flex flex-col gap-3">
                                 {open.map((c) => (
-                                    <li key={c.key}>
+                                    <li key={c.key} data-row={c.key}>
                                         <Club club={c} onDecided={onDecided} />
                                     </li>
                                 ))}

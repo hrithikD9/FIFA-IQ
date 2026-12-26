@@ -11,7 +11,7 @@ const Name = ({ children }) => <span lang={textLang(children)}>{children}</span>
 /**
  * "Request a community", for a club that isn't in our team list, and the user's own open requests. `asked`: those, from
  * useRooms(). `startName`: what they searched for. `offer(rooms)` shows the rooms of a club that has one already.
- * `onChanged` asks for the requests again.
+ * `onChanged` asks for the requests again, and returns an error or null.
  */
 const RequestRoom = ({ asked, startName = '', offer, onChanged }) => {
     const id = useId()
@@ -22,7 +22,7 @@ const RequestRoom = ({ asked, startName = '', offer, onChanged }) => {
     const [name, setName] = useState(startName)
     const [busy, setBusy] = useState(false)
     const [failure, setFailure] = useState('')
-    const [done, setDone] = useState(null)
+    const [done, setDone] = useState(null) // { text, id }: with an `id`, only while that request is open
     const [rooms, setRooms] = useState([])
 
     useEffect(() => {
@@ -45,10 +45,13 @@ const RequestRoom = ({ asked, startName = '', offer, onChanged }) => {
         try {
             const answer = await requestRoom(name.trim())
             if (answer.request) {
-                await onChanged()
+                const problem = await onChanged()
                 close()
                 setName('')
-                setDone(<>You asked for <Name>{answer.request.name}</Name>. You’ll get a notice when an admin has decided.</>)
+                setDone({
+                    text: <>You asked for <Name>{answer.request.name}</Name>. You’ll get a notice when an admin has decided.</>,
+                    id: problem ? undefined : answer.request.id, // not in `asked` yet
+                })
                 opener.current.focus()
             } else {
                 setRooms(answer.rooms)
@@ -63,7 +66,7 @@ const RequestRoom = ({ asked, startName = '', offer, onChanged }) => {
     const takeBack = async (request) => {
         await takeRequestBack(request.id)
         await onChanged()
-        setDone(<>Your request for <Name>{request.name}</Name> is taken back.</>)
+        setDone({ text: <>Your request for <Name>{request.name}</Name> is taken back.</> })
         section.current?.focus({ preventScroll: true }) // its button is gone
     }
 
@@ -132,7 +135,7 @@ const RequestRoom = ({ asked, startName = '', offer, onChanged }) => {
                 )}
                 {/* Always there, so that screen readers read what comes into it. */}
                 <div role="status" className="text-[13px] break-words text-fi-text not-empty:mt-3">
-                    {rooms.length > 0 ? 'No need to ask: this club has a room already.' : done}
+                    {rooms.length > 0 ? 'No need to ask: this club has a room already.' : (!done?.id || asked.some((r) => r.id === done.id)) && done?.text}
                 </div>
             </div>
             {rooms.length > 0 && <div className="-mx-2">{offer(rooms)}</div>}
