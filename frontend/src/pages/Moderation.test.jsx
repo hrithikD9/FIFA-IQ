@@ -75,6 +75,7 @@ describe('/moderation', () => {
         const panel = within(await screen.findByRole('region', { name: 'Reported messages' }))
         expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Reported comments', 'Reported messages', 'Muted users', 'Hidden profiles'])
         expect(screen.getByText(/^Reported comments and messages, muted users/)).toBeTruthy()
+        expect(screen.getByText('They can’t post or edit comments, or write messages in Community, until the mute ends')).toBeTruthy()
         await userEvent.click(await panel.findByRole('button', { name: 'Keep and clear reports: message by Fan 5' }))
         expect(clearMessageReports.mock.calls).toEqual([[5]])
         fetchReportedMessages.mockResolvedValue({ messages: [message(6)] })

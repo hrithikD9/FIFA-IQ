@@ -42,6 +42,13 @@ describe('Muted users', () => {
         expect(panel().getByText('Nobody is muted.')).toBeTruthy()
     })
 
+    it('mentions Community only to those who can see it', () => {
+        const { rerender } = render(<MutedUsers query={query([])} />)
+        expect(panel().getByText('They can’t post or edit comments until the mute ends')).toBeTruthy()
+        rerender(<MutedUsers query={query([])} community />)
+        expect(panel().getByText('They can’t post or edit comments, or write messages in Community, until the mute ends')).toBeTruthy()
+    })
+
     it('counts down, and a mute that ends by itself goes away', async () => {
         vi.useFakeTimers()
         render(<MutedUsers query={query([mute(1, { muted_until: new Date(Date.now() + 90_000).toISOString() })])} />)

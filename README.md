@@ -13,7 +13,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **Legends**: Lionel Messi as the GOAT and a Hall of Fame of 181 other male legends, searchable and filterable by decade, nation and position, each with a detail page. Built offline by `backend/scripts/legends_import.py` from Wikidata (CC0), Wikipedia (CC BY-SA 4.0) and freely licensed Wikimedia Commons photos; the app never calls them per request. Every text and photo is credited; see [`backend/data/legends/ATTRIBUTION.md`](backend/data/legends/ATTRIBUTION.md).
 - **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
-- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments and messages, muted users, hidden profiles, a form to send notices, a moderation log and who is a moderator.
+- **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments and messages, muted users, hidden profiles, who can see Community and its rooms, a form to send notices, a moderation log and who is a moderator.
 
 > **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
 
@@ -129,7 +129,7 @@ They never say who did it. If a notice can't be sent, the action still counts an
 
 ### Community (chat rooms)
 
-Being built: the rooms, reactions, reports and moderators' tools are there; the Community panel on `/admin` comes next. Only admins can use it until an admin changes that. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
+Being built: the rooms, reactions, reports, moderators' tools and the panel on `/admin` are there. Only admins can use it until an admin changes that on `/admin`. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
 
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
@@ -137,11 +137,13 @@ Being built: the rooms, reactions, reports and moderators' tools are there; the 
 - **Reports**: once per person. The third one hides a message from everyone but its author, who isn't told, and moderators, who see a mark on it.
 - **Moderation** follows the rules for comments. The shield on a message has "Remove" and "Mute"; the "Reported messages" panel on `/moderation` and `/admin` shows the message, its room, its author and how many reported it, never who, with "Keep" and "Hide profile" too. The shield at the top of a room makes it read-only or opens it again, and lets admins close it. Everyone in the room sees these changes live.
 - **Fan cards**: a name or photo opens the same card as on comments, where moderators can hide the profile.
+- **On `/admin`** (admins only), the "Community" panel sets who can see it: admins, moderators and admins, or everyone. It first asks, with the number of users who get or lose access; the change counts at once. It also lists every room with its members, people online, messages in the last 7 days and state, to make it read-only, close it or open it again. The busiest clubs come first, and with more than 10 rooms there is a search.
+- **Clean-up**: messages are deleted after 30 days, and match rooms 24 hours after they end. A reported message there stays until a moderator decides, at most those 30 days. The job runs a minute after the server starts and then every hour while it is awake; "Background jobs" on `/admin` shows its last run and what it deleted. What is too old is never loaded, even if the job hasn't run.
 - **The page**: `/community` lists General, the user's club rooms, their favourite club's room, and rooms with members; the search finds every other club. Each room wears its club's colours (`frontend/src/components/community/roomLook.js`), checked for readable text in dark and light.
 - **Live**: the backend sends new messages and numbers of reactions together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
-How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py` and `community_moderation.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
 
 ## In numbers
 
@@ -152,7 +154,7 @@ Counted from the code on 27 December 2026:
 | Backend tests | 1,613, in 56 files |
 | Frontend tests | 1,031, in 107 files |
 | Database test scripts | 20, plus the re-run check |
-| API endpoints | 102 (99 under `/api/v1`) |
+| API endpoints | 103 (100 under `/api/v1`) |
 | SQL migration files | 26 |
 | Database tables | 36 |
 | Frontend pages | 25 |

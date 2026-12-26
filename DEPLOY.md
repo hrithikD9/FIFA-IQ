@@ -361,7 +361,9 @@ Browsers can't use its tables. New messages reach them through private Realtime 
 
 Realtime asks the policy when a browser joins a channel and when its sign-in is renewed, which can be an hour later (Authentication → Sessions, access token expiry). So the database also moves a room to a new channel, at once, when someone leaves it or deletes their account, when it is closed, and when who can see Community changes (then all rooms). The backend does the same when an admin removes a moderator on `/admin`; a role removed with SQL counts for listening only when the sign-in is renewed. On the old channel it sends one last event, `moved`, without the new name: open pages then ask the backend for the room again. After that the old channel is silent. The backend sends the same event when a room becomes read-only or opens again; the room then keeps its channel. Leave "Allow public access" in the Realtime settings on: notifications and comments use public channels, and the policies on their tables protect them.
 
-**Who can see it** is set with `PUT /api/v1/admin/community` (`admins`, `moderators` or `everyone`); the panel on `/admin` comes later. Each change is in the moderation log.
+**Who can see it** is set in the "Community" panel on `/admin`. Each change is in the moderation log.
+
+**The clean-up** needs no setting. "Community clean-up" under "Background jobs" on `/admin` shows its last run; "Not run yet" is normal in the first minute after the first deploy.
 
 **Live messages** need no setting. To see them in the Render log, search for `Community:`. `Community: sent live to 1 room(s): update. Realtime answered 202` is one that was sent; a warning says why one wasn't. Supabase also answers 202 when it drops a private message, so the log alone doesn't prove that it arrived: open the same room in two browsers. Each should say "Live" under the room's name, and a message from one should show in the other within about 2 seconds.
 

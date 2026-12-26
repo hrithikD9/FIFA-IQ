@@ -38,7 +38,7 @@ const Moderation = () => {
 
             {community && <ReportedMessages query={messages} onMuteChanged={refresh} onProfileChanged={refresh} />}
 
-            <MutedUsers query={mutes} onChanged={refresh} />
+            <MutedUsers query={mutes} onChanged={refresh} community={community} />
 
             <HiddenProfiles query={hidden} onChanged={refresh} />
         </div>

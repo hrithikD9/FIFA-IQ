@@ -345,7 +345,7 @@ const ALIASES = {
     holland: 'Netherlands',
 }
 
-const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+export const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 
 const INDEX = new Map()
 for (const name of [...Object.keys(CODES), ...Object.keys(COMMONS)]) INDEX.set(fold(name), name)

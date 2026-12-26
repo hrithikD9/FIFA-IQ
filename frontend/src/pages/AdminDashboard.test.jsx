@@ -23,6 +23,9 @@ const api = vi.hoisted(() => ({
     endMute: vi.fn(),
     changeMute: vi.fn(),
     fetchReportedMessages: vi.fn(),
+    fetchCommunity: vi.fn(),
+    setCommunityVisibility: vi.fn(),
+    setRoomState: vi.fn(),
     removeMessage: vi.fn(),
     fetchHiddenProfiles: vi.fn(),
     hideProfile: vi.fn(),
@@ -49,7 +52,13 @@ vi.mock('../services/commentsApi', () => ({
     hideProfile: api.hideProfile,
     showProfile: api.showProfile,
 }))
-vi.mock('../services/communityApi', () => ({ fetchReportedMessages: api.fetchReportedMessages, removeMessage: api.removeMessage }))
+vi.mock('../services/communityApi', () => ({
+    fetchReportedMessages: api.fetchReportedMessages,
+    removeMessage: api.removeMessage,
+    fetchCommunity: api.fetchCommunity,
+    setCommunityVisibility: api.setCommunityVisibility,
+    setRoomState: api.setRoomState,
+}))
 vi.mock('../services/predictionApi', () => ({ fetchModelCheck: api.fetchModelCheck }))
 vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary }))
 
@@ -104,6 +113,9 @@ const MODEL_CHECK = {
     competition: { name: '2026 FIFA World Cup' },
 }
 
+const GENERAL = { id: 1, kind: 'general', state: 'open', club_id: null, name: 'General', members: null, online: 0, messages_7d: 3 }
+const community = (visible_to, moderators = 1, state = 'open') => ({ visible_to, people: { admins: 1, moderators, everyone: 30 }, rooms: [{ ...GENERAL, state }] })
+
 const renderPage = () =>
     render(
         <MemoryRouter>
@@ -124,6 +136,7 @@ beforeEach(() => {
     api.fetchModerationLog.mockResolvedValue({ entries: [] })
     api.fetchMutes.mockResolvedValue({ mutes: [] })
     api.fetchReportedMessages.mockResolvedValue({ messages: [] })
+    api.fetchCommunity.mockResolvedValue(community('admins'))
     api.fetchHiddenProfiles.mockResolvedValue({ profiles: [] })
     api.fetchModelSummary.mockResolvedValue({ data_up_to: '2026-12-02', evaluation: { dataset_matches: 49215 } })
 })
@@ -259,6 +272,38 @@ describe('Admin dashboard', () => {
         expect(api.removeMessage.mock.calls).toEqual([[9]])
     })
 
+    it('opens Community and makes a room read-only, and the log shows both at once', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        api.setCommunityVisibility.mockResolvedValue({ visible_to: 'everyone' })
+        api.setRoomState.mockResolvedValue({ state: 'read_only' })
+        renderPage()
+        const [rooms, log] = [panel('Community'), panel('Moderation log')]
+        const entry = (id, action, room_name = null) => ({ id, created_at: '2026-12-27T09:00:00Z', action, external_match_id: null, comment_text: null, room_name, actor: { name: 'Ada', email: 'ada@x.io' }, target: null })
+        const everyone = await within(rooms).findByRole('radio', { name: 'Everyone' })
+        api.fetchCommunity.mockResolvedValue(community('everyone'))
+        api.fetchModerationLog.mockResolvedValue({ entries: [entry(1, 'community_everyone')] })
+        fireEvent.click(everyone)
+        expect(await within(log).findByText(/made Community visible to everyone/)).toBeTruthy()
+        expect(window.confirm).toHaveBeenLastCalledWith('Open Community to everyone? 29 users will get access at once, 30 can see it then.')
+
+        api.fetchCommunity.mockResolvedValue(community('everyone', 1, 'read_only'))
+        api.fetchModerationLog.mockResolvedValue({ entries: [entry(2, 'room_read_only', 'General'), entry(1, 'community_everyone')] })
+        fireEvent.click(within(rooms).getByRole('button', { name: 'Make read-only' }))
+        expect(await within(log).findByText(/made a Community room read-only/)).toBeTruthy()
+        expect(await within(rooms).findByText('Read-only')).toBeTruthy()
+    })
+
+    it('counts a new moderator among those who can see Community', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        api.setModerator.mockResolvedValue({ role: 'moderator' })
+        api.fetchCommunity.mockResolvedValue(community('moderators', 1))
+        renderPage()
+        expect(await within(panel('Community')).findByText('Only moderators and admins can see it: 1 user.')).toBeTruthy()
+        api.fetchCommunity.mockResolvedValue(community('moderators', 2))
+        fireEvent.click((await within(panel('Users')).findAllByRole('button', { name: /^Make moderator/ }))[0])
+        expect(await within(panel('Community')).findByText('Only moderators and admins can see it: 2 users.')).toBeTruthy()
+    })
+
     it('shows a mute, a changed one and its end in the panels at once', async () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true)
         api.fetchReportedComments.mockResolvedValue({
@@ -271,6 +316,7 @@ describe('Admin dashboard', () => {
         renderPage()
         const [muted, log] = [panel('Muted users'), panel('Moderation log')]
         expect(await within(muted).findByText('Nobody is muted.')).toBeTruthy()
+        expect(within(muted).getByText('They can’t post or edit comments, or write messages in Community, until the mute ends')).toBeTruthy()
         const person = { name: 'Ana', email: 'ana@x.io' }
         const entry = (id, action) => ({ id, created_at: '2026-12-25T09:00:00Z', action, external_match_id: null, comment_text: null, actor: person, target: person })
         api.fetchMutes.mockResolvedValue({ mutes: [{ id: 4, name: 'Ana', email: 'ana@x.io', muted_until: until(1) }] })
