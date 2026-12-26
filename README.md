@@ -88,7 +88,7 @@ It never shows an email or user id, other follows, mutes, reports, or hidden and
 
 **Moderators** are made and removed on `/admin`, in the Role column of the "Users" table; the "Moderators" filter lists them. The change counts from their next request, and a page they already have open shows it after a reload. Nobody can change their own role or an admin's there, and someone who is muted, or whose profile is hidden, can't become a moderator. **Admins** are made only with SQL ([Make an admin](#5-make-an-admin)), so a stolen admin session can't create more of them.
 
-**Mutes** stop someone from posting and editing comments and replies, and from writing in Community, for 1 hour, 24 hours or 7 days. They see under the text box about how long it still takes; likes, reports and deleting still work. Admins and moderators can't be muted.
+**Mutes** stop someone from posting and editing comments and replies, and from writing and reacting in Community, for 1 hour, 24 hours or 7 days. They see under the text box about how long it still takes; likes, reports and deleting still work. Admins and moderators can't be muted.
 
 - **On a scorecard**, in "All fan comments", moderators and admins have a red "Mute" button on other people's comments, which asks first. While the author is muted, all their comments show a green "Unmute" instead, which works at once.
 - **On `/moderation` and `/admin`**, the "Reported comments" panel has the same buttons and shows "Muted · 3 hours left". The "Muted users" panel lists who is muted and for how long still, with "Unmute" and "Change time" (1 hour, 24 hours or 7 days from now, instead of the time left).
@@ -125,26 +125,29 @@ They never say who did it. If a notice can't be sent, the action still counts an
 
 ### Community (chat rooms)
 
-Being built: the page is there; reactions, reports and the panel on `/admin` come next. Only admins can use it until an admin changes that. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
+Being built: the rooms, reactions and reports are there; the moderators' tools and the panel on `/admin` come next. Only admins can use it until an admin changes that. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
 
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
+- **Reactions**: ⚽ 🔥 👏 😂 😮 on other people's messages, one of each per person, only in rooms you are in. The page and the live messages only get numbers, never who reacted.
+- **Reports**: once per person. The third one hides a message from everyone but its author, who isn't told, and moderators, who see a mark on it.
+- **Fan cards**: a name or photo opens the same card as on comments, where moderators can hide the profile.
 - **The page**: `/community` lists General, the user's club rooms, their favourite club's room, and rooms with members; the search finds every other club. Each room wears its club's colours (`frontend/src/components/community/roomLook.js`), checked for readable text in dark and light.
-- **Live**: the backend sends new messages together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
+- **Live**: the backend sends new messages and numbers of reactions together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
 How it works: `backend/app/services/community.py`, `community_live.py` and `community_online.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
 
 ## In numbers
 
-Counted from the code on 26 December 2026:
+Counted from the code on 27 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,569, in 55 files |
-| Frontend tests | 973, in 106 files |
+| Backend tests | 1,581, in 55 files |
+| Frontend tests | 997, in 106 files |
 | Database test scripts | 19, plus the re-run check |
-| API endpoints | 93 (90 under `/api/v1`) |
+| API endpoints | 97 (94 under `/api/v1`) |
 | SQL migration files | 25 |
 | Database tables | 36 |
 | Frontend pages | 25 |

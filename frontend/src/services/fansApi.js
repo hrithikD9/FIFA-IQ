@@ -7,3 +7,6 @@ export const fetchAuthorCard = (commentId, signal) => authenticatedFetch(`/comme
 
 /** The card of someone on the leaderboard, by the row's `public_id`. */
 export const fetchFanCard = (publicId, signal) => authenticatedFetch(`/fans/${publicId}`, { signal })
+
+/** The card of a Community message's author. */
+export const fetchMessageAuthorCard = (messageId, signal) => authenticatedFetch(`/community/messages/${messageId}/author`, { signal })

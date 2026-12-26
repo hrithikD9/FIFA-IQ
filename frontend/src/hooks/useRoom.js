@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/useAuth'
-import { deleteMessage, fetchMessages, postMessage } from '../services/communityApi'
+import { addReaction, deleteMessage, fetchMessages, postMessage, removeReaction, reportMessage } from '../services/communityApi'
 import { commenterName } from '../utils/comments'
-import { EMPTY_ROOM, newestId, withChanges, withLatest, withOlder } from '../utils/roomMessages'
+import { EMPTY_ROOM, newestId, withAnswers, withChanges, withLatest, withOlder, withReactions } from '../utils/roomMessages'
+import { useRole } from './useRole'
 import { useRoomChannel } from './useRoomChannel'
 
 const PAGES_AT_ONCE = 5 // to close a gap after a long time without the channel
@@ -12,16 +13,19 @@ const oldestFirst = (page) => ({ ...page, messages: page.messages.toReversed() }
 
 /**
  * One open chat room; mount it again for another. `row` is the room in the once-a-minute list (undefined if it isn't there),
- * `checks` counts that list's answers. `onLost` is called when the server says the room isn't there.
+ * `checks` counts that list's answers. `onLost` is called when the server says the room isn't there: it asks for the list again
+ * and returns an error, or null.
  *
  * Returns the state from utils/roomMessages.js, and `live` (see useRoomChannel), `problem` ('missing', 'closed', an error that left
- * nothing to show, or null), and what the user can do. The messages load at once, and again when the channel is joined, so that
+ * nothing to show, or null), `reported` (the ids the user reported here; the server doesn't say which before), and what the user can do. The messages load at once, and again when the channel is joined, so that
  * none is missed in between. Without the channel they load once a minute.
  */
 export function useRoom(id, row, checks, onLost) {
     const { supabase, user } = useAuth()
     const [state, setState] = useState(EMPTY_ROOM)
     const [problem, setProblem] = useState(null)
+    const [reported, setReported] = useState(() => new Set())
+    const canModerate = Boolean(useRole().data?.can_moderate)
     const loads = useRef({ begun: 0, applied: 0 })
     const arrivals = useRef(0)
     const joinedAt = useRef(null) // the arrivals when the channel was joined, until a load has closed the gap before it
@@ -48,13 +52,17 @@ export function useRoom(id, row, checks, onLost) {
             setProblem(null)
         } catch (error) {
             if (mine < loads.current.applied) return
-            const lost = { 404: 'missing', 422: 'missing', 409: 'closed' }[error?.status] // 422: the address has no room number
+            const lost = [404, 409, 422].includes(error?.status) // 422: the address has no room number
             if (lost) {
                 loads.current.applied = mine
                 setState(EMPTY_ROOM)
             }
-            setProblem(lost ?? error)
-            if (lost === 'missing') now.current.onLost()
+            if (!lost || error.status === 409) return setProblem(lost ? 'closed' : error)
+            // The room or all of Community? Until the list has answered, the page only says that it is loading.
+            setProblem(null)
+            const refused = await now.current.onLost()
+            if (mine < loads.current.applied || refused?.status === 404) return // 404: the page says that Community isn't available
+            setProblem(refused ?? 'missing')
         }
     }, [id])
 
@@ -64,18 +72,39 @@ export function useRoom(id, row, checks, onLost) {
         setState((s) => withChanges(s, added, gone.current, arrival))
     }, [])
 
+    const count = (counts, own) => {
+        const counted = ++arrivals.current
+        setState((s) => withReactions(s, counts, counted, own))
+    }
+
+    // These went for others, but a message hidden by reports stays for its author and for moderators: the server knows.
+    const askAbout = async (ids) => {
+        for (let left = ids.toSorted((a, b) => b - a); left.length; ) {
+            const page = await fetchMessages(id, left[0] + 1)
+            const end = page.more ? page.messages.at(-1).id : 0
+            const there = new Set(page.messages.map((m) => m.id))
+            const asked = left.filter((i) => i >= end)
+            setState((s) => withAnswers(s, page.messages.filter((m) => asked.includes(m.id))))
+            change([], asked.filter((i) => !there.has(i)))
+            left = left.filter((i) => i < end)
+        }
+    }
+
     const live = useRoomChannel(supabase, state.room?.channel, {
         onJoined: () => {
             joinedAt.current ??= arrivals.current
             load()
         },
-        onUpdate: ({ messages = [], removed = [] }) => {
+        onUpdate: ({ messages = [], removed = [], reactions = {} }) => {
             // A live message doesn't say whose it is. One with the user's own name may be from another tab of theirs: the server knows.
             const names = [commenterName(user), `Fan ${user.id.slice(0, 4)}`]
             const known = new Set(state.messages.map((m) => m.id))
+            const unsure = state.messages.filter((m) => (m.is_mine || canModerate) && removed.includes(m.id)).map((m) => m.id)
             const news = messages.filter((m) => !known.has(m.id))
             const others = news.filter((m) => !names.includes(m.author_name))
-            change(others, removed)
+            change(others, removed.filter((i) => !unsure.includes(i)))
+            count(reactions)
+            if (unsure.length) askAbout(unsure).catch(() => {}) // they stay until the next load
             if (others.length < news.length) load()
         },
         onMoved: () => {
@@ -101,7 +130,8 @@ export function useRoom(id, row, checks, onLost) {
             const { room, messages } = state
             if (!room && !problem) return // the first load is still on its way
             if (problem === 'missing' || (problem === 'closed' && row?.state === 'closed')) return
-            const differs = row && room && (['channel', 'state', 'joined'].some((k) => row[k] !== room[k]) || (row.last_message_id ?? 0) !== newestId(messages))
+            const visible = messages.filter((m) => m.hidden_reports == null) // as in the list
+            const differs = row && room && (['channel', 'state', 'joined'].some((k) => row[k] !== room[k]) || (row.last_message_id ?? 0) !== newestId(visible))
             if (live !== 'live' || differs || joinedAt.current !== null) load() // the last: the load after joining failed
         }
     })
@@ -133,10 +163,31 @@ export function useRoom(id, row, checks, onLost) {
         change([], [messageId])
     }
 
+    /** Reacting to or reporting someone else's message. If it isn't there any more, it goes here too. */
+    const about = async (messageId, action) => {
+        try {
+            return await action()
+        } catch (error) {
+            if (error?.status === 404) change([], [messageId])
+            if ([403, 404, 409].includes(error?.status)) load() // as in post
+            throw error
+        }
+    }
+    const react = (messageId, emoji, on) =>
+        about(messageId, async () => {
+            const { reactions } = await (on ? addReaction : removeReaction)(messageId, emoji)
+            count({ [messageId]: reactions }, { emoji, on })
+        })
+    const report = (messageId) =>
+        about(messageId, async () => {
+            await reportMessage(messageId)
+            setReported((ids) => new Set(ids).add(messageId))
+        })
+
     const retry = () => {
         setProblem(null)
         load()
     }
 
-    return { ...state, live, problem: state.room ? null : problem, load, retry, older, post, remove }
+    return { ...state, live, problem: state.room ? null : problem, reported, load, retry, older, post, remove, react, report }
 }

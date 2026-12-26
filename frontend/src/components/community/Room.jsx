@@ -104,7 +104,7 @@ const Room = ({ id, row, checks, onChanged, single }) => {
                         <Skeleton className="h-16 w-1/2 self-end" />
                     </div>
                 ) : (
-                    <RoomMessages label={`Messages in ${name}`} messages={messages} more={chat.more} opened={chat.opened} onOlder={chat.older} onDelete={chat.remove}>
+                    <RoomMessages label={`Messages in ${name}`} chat={chat} canWrite={!preview && room.state === 'open'}>
                         {messages.length === 0 && (
                             <div className="m-auto max-w-xs py-8 text-center">
                                 <p className="font-medium text-fi-text">No messages yet</p>

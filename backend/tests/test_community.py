@@ -5,6 +5,7 @@ import json
 import re
 import threading
 import uuid
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -19,7 +20,8 @@ from app.main import app
 from app.routers import admin as admin_router
 from app.routers import comments as comments_router
 from app.routers import community as community_router
-from app.services import account_notices, comments, community, community_live, community_online, moderation, profiles, roles
+from app.routers import fans as fans_router
+from app.services import account_notices, comments, community, community_live, community_online, fans, league, moderation, profiles, roles
 from tests.fake_supabase import FakeQuery, FakeSupabase
 
 URL = "/api/v1/community"
@@ -74,8 +76,19 @@ class ChatQuery(FakeQuery):
                     raise database_error("P0001", "not joinable: only open club rooms can be joined")
                 if sum(m["user_id"] == new["user_id"] and m["room_id"] != new["room_id"] for m in t["chat_members"]) >= 3:
                     raise database_error("P0001", "too many rooms: at most 3 club rooms per person")
+        if self.op == "upsert" and self.name in ("chat_reactions", "chat_reports") and not self.db.fail:
+            for new in self.payload:
+                message = next((m for m in t["chat_messages"] if m["id"] == new["message_id"]), None)
+                if message is None:
+                    raise database_error("23503", "violates foreign key constraint")
+                if message["user_id"] in (None, new["user_id"]):
+                    raise database_error("P0001", "own message: only for messages by other people")
         before = t["chat_settings"][0]["visible_to"]
         result = super().execute()
+        if self.op == "upsert" and self.name == "chat_reports":
+            for m in t["chat_messages"]:
+                if not m["hidden_at"] and sum(r["message_id"] == m["id"] for r in t["chat_reports"]) >= 3:
+                    m["hidden_at"] = "2026-12-26T00:00:00+00:00"
         if self.op == "delete" and self.name == "chat_members":
             self.db.move({m["room_id"] for m in result.data})
         if t["chat_settings"][0]["visible_to"] != before:
@@ -114,8 +127,10 @@ class ChatDatabase(FakeSupabase):
                 room_row(CLOSED, "club", name="Closed United", name_key="closed united", state="closed"),
                 room_row(EMPTY, "club", name="Empty Rovers", name_key="empty rovers"),
             ],
-            "chat_members": [], "chat_messages": [], "moderation_log": [], "hidden_profiles": [], "user_mutes": [],
+            "chat_members": [], "chat_messages": [], "chat_reactions": [], "chat_reports": [], "moderation_log": [], "hidden_profiles": [], "user_mutes": [],
         }  # fmt: skip
+        self.tables["profiles"] = []
+        self.functions |= {"fan_card": self.fan_card}
         self.functions |= {"chat_room_list": self.room_list, "chat_page": self.page, "chat_move_channels": lambda t, p: self.move()}
         self.auth = SimpleNamespace(admin=SimpleNamespace(get_user_by_id=self.account, update_user_by_id=self.change_account))
 
@@ -156,8 +171,26 @@ class ChatDatabase(FakeSupabase):
         authors = {
             i: {**{k: self.users[i][k] for k in ("user_metadata", "app_metadata")}, "hidden": i in hidden} for i in {m["user_id"] for m in shown}
         }
-        extra = {"data": {}, "reactions": {}, "mine": [], "reports": None}
-        return {"messages": [{k: m[k] for k in ("id", "user_id", "body", "created_at", "hidden_at")} | extra for m in shown], "authors": authors}
+
+        def extra(m):
+            given = [r for r in tables["chat_reactions"] if r["message_id"] == m["id"]]
+            return {
+                "data": {}, "reactions": dict(Counter(r["emoji"] for r in given)),
+                "mine": sorted(r["emoji"] for r in given if r["user_id"] == p["viewer"]),
+                "reports": sum(r["message_id"] == m["id"] for r in tables["chat_reports"]) if p.get("moderator") else None,
+            }  # fmt: skip
+
+        return {"messages": [{k: m[k] for k in ("id", "user_id", "body", "created_at", "hidden_at")} | extra(m) for m in shown], "authors": authors}
+
+    def fan_card(self, tables, p):
+        profile = next((r for r in tables["profiles"] if r["public_id"] == p["fan"]), None)
+        if profile is None:
+            return None
+        user, i = self.users[profile["id"]], profile["id"]
+        return {
+            "user_id": i, "created_at": "2026-03-01T00:00:00+00:00", "user_metadata": user["user_metadata"], "app_metadata": user["app_metadata"], "profile": profile,
+            "hidden": any(h["user_id"] == i for h in tables["hidden_profiles"]), "comments": 0, "likes": 0, "top": None, "latest": [], "versus_ai": {"matches": 0, "beaten": 0},
+        }  # fmt: skip
 
 
 class Football:
@@ -195,12 +228,13 @@ def realtime(monkeypatch):
 @pytest.fixture
 def db(monkeypatch, football, realtime):
     fake = ChatDatabase()
-    for module in (community, community_live, comments, moderation, profiles, roles, account_notices, admin_router):
+    for module in (community, community_live, comments, moderation, profiles, roles, account_notices, admin_router, fans, league):
         monkeypatch.setattr(module, "supabase", fake)
     monkeypatch.setattr(community_online, "_seen", {})
     monkeypatch.setattr(community_online, "_started", community_online.time.monotonic() - 1000)
-    for limiter in ("pace_limiter", "post_limiter", "member_limiter"):  # the real ones have their own tests
+    for limiter in ("pace_limiter", "post_limiter", "member_limiter", "react_limiter", "report_limiter"):  # the real ones have their own tests
         monkeypatch.setattr(community_router, limiter, RateLimiter(1000, 60))
+    monkeypatch.setattr(fans_router, "card_limiter", RateLimiter(1000, 60))
     yield fake
     app.dependency_overrides.clear()
 
@@ -236,6 +270,18 @@ def bodies(user, room=GENERAL, **params):
     return [m["body"] for m in read(user, room, **params).json()["messages"]]
 
 
+def react(user, message_id, emoji="ball", method="PUT"):
+    return as_user(user).request(method, f"{URL}/messages/{message_id}/reactions/{emoji}")
+
+
+def report(user, message_id):
+    return as_user(user).post(f"{URL}/messages/{message_id}/report")
+
+
+def card(user, message_id):
+    return as_user(user).get(f"{URL}/messages/{message_id}/author")
+
+
 def channel(db, room):
     return "room:" + next(r["channel"] for r in db.tables["chat_rooms"] if r["id"] == room)
 
@@ -261,6 +307,8 @@ EVERY_CALL = [
         ("PUT", "membership", None), ("DELETE", "membership", None))),
     *(("POST", f"/clubs/{club}", None) for club in (81, 57, 999, "abc")),
     *(("DELETE", f"/messages/{message}", None) for message in (1, 2, 999, "abc")),
+    *((m, f"/messages/{message}/{what}", None) for message in (1, 2, 999, "abc") for m, what in (
+        ("PUT", "reactions/ball"), ("PUT", "reactions/heart"), ("DELETE", "reactions/ball"), ("POST", "report"), ("GET", "author"))),
 ]  # fmt: skip
 
 
@@ -284,9 +332,10 @@ def test_the_list_of_calls_above_is_complete():
 
     def shape(path):
         path = re.sub(r"/rooms/\w+", "/rooms/{room_id}", path.split("?")[0])
+        path = re.sub(r"/reactions/\w+", "/reactions/{emoji}", path)
         return URL + re.sub(r"/clubs/\w+", "/clubs/{club_id}", re.sub(r"/messages/\w+", "/messages/{message_id}", path))
 
-    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 7
+    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 11
 
 
 @pytest.mark.parametrize("stage, allowed", [("admins", [ADA]), ("moderators", [ADA, MO]), ("everyone", [ADA, MO, ANA])])
@@ -552,7 +601,7 @@ def test_deleting_an_account_removes_their_messages_and_moves_their_rooms(db, re
     assert [m["id"] for m in db.tables["chat_messages"]] == [stays] and [m["user_id"] for m in db.tables["chat_members"]] == [BEN["id"]]
     assert [(m["topic"], m["event"]) for m in realtime.sent] == [(old, "moved")]
     community_live.flush()
-    assert realtime.sent[1]["payload"] == {"messages": [], "removed": [gone]}
+    assert realtime.sent[1]["payload"] == {"messages": [], "removed": [gone], "reactions": {}}
 
 
 @pytest.mark.parametrize("code, raises", [("PGRST205", False), ("42P01", False), ("57014", True)])
@@ -573,12 +622,15 @@ def test_the_other_tables_are_part_of_your_data():
 
 
 # -- messages --------------------------------------------------------------------------------
+NOTHING_MORE = {"my_reactions": [], "hidden_reports": None}
+
+
 def test_post_and_read(db):
     resp = post(ANA, "  দারুণ খেলা!\r\n\n\n\nVisca  ")
     assert resp.status_code == 201
     author = {"author_name": "Ana", "author_avatar": f"{GOOGLE}Ana", "author_club_id": 81}
     created_at = db.tables["chat_messages"][0]["created_at"]
-    assert resp.json() == {"id": 1, "body": "দারুণ খেলা!\n\nVisca", "created_at": created_at, **author, "is_mine": True}
+    assert resp.json() == {"id": 1, "body": "দারুণ খেলা!\n\nVisca", "created_at": created_at, "reactions": {}, **author, **NOTHING_MORE, "is_mine": True}
     post(BEN, "Hi")
     page = read(ANA).json()
     assert page["messages"][1] == resp.json() and [m["is_mine"] for m in page["messages"]] == [False, True]
@@ -652,6 +704,7 @@ def test_one_mute_works_in_both_places(db, monkeypatch):
 
 
 def test_the_real_limits():
+    assert [(x.limit, x.window_seconds) for x in (community_router.react_limiter, community_router.report_limiter)] == [(30, 60), (30, 60)]
     assert [(x.limit, x.window_seconds) for x in (community_router.pace_limiter, community_router.post_limiter)] == [(1, 3), (10, 60)]
 
 
@@ -685,13 +738,168 @@ def test_you_can_delete_only_your_own_message(db, realtime):
     assert as_user(ANA).delete(f"{URL}/messages/{mine}").status_code == 204
     assert bodies(BEN) == ["His"]
     community_live.flush()
-    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [mine]}
+    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [mine], "reactions": {}}
 
 
-def test_a_hidden_message_isnt_shown_to_others(db):
-    post(ANA, "Bad")
-    db.tables["chat_messages"][0]["hidden_at"] = "x"
-    assert bodies(BEN) == [] == bodies(MO) and bodies(ANA) == ["Bad"]
+# -- other people's messages: reactions, reports, fan cards ------------------------------------------
+def answer(resp):
+    return resp.status_code, resp.json()["detail"]
+
+
+def one(user, message_id, room=GENERAL):
+    return next(m for m in read(user, room).json()["messages"] if m["id"] == message_id)
+
+
+def test_react_and_take_it_back(db):
+    i = post(ANA).json()["id"]
+    assert react(BEN, i).json() == {"id": i, "reactions": {"ball": 1}}
+    assert react(BEN, i).json()["reactions"] == {"ball": 1}  # one of each per person
+    react(BEN, i, "fire")
+    assert react(CAT, i, "fire").json()["reactions"] == {"ball": 1, "fire": 2}
+    seen = {u["id"]: (one(u, i)["reactions"], one(u, i)["my_reactions"]) for u in (ANA, BEN, CAT)}
+    assert seen == {ANA["id"]: ({"ball": 1, "fire": 2}, []), BEN["id"]: ({"ball": 1, "fire": 2}, ["ball", "fire"]), CAT["id"]: ({"ball": 1, "fire": 2}, ["fire"])}
+    assert react(BEN, i, "fire", "DELETE").json()["reactions"] == {"ball": 1, "fire": 1}
+    assert react(BEN, i, "clap", "DELETE").json()["reactions"] == {"ball": 1, "fire": 1}  # wasn't there
+    assert one(CAT, i)["my_reactions"] == ["fire"]
+    assert [react(BEN, i, e).status_code for e in ("ball", "fire", "clap", "laugh", "wow", "heart")] == [200] * 5 + [422]
+    assert db.loop_calls == 0
+
+
+def test_not_on_your_own_message_nor_on_one_that_isnt_there(db):
+    i = post(ANA).json()["id"]
+    assert answer(react(ANA, i)) == (409, "You can only react to other people’s messages.")
+    assert answer(report(ANA, i)) == (409, "You can only report other people’s messages.")
+    for call in (react, report, card):
+        assert answer(call(BEN, 999)) == (404, "That message is no longer there.")
+    assert db.tables["chat_reactions"] == [] == db.tables["chat_reports"]
+
+
+def test_a_message_deleted_at_that_moment(db, monkeypatch):
+    i = post(ANA).json()["id"]
+    found = community._find
+
+    def then_deleted(user, message_id):
+        result = found(user, message_id)
+        db.tables["chat_messages"].clear()
+        return result
+
+    monkeypatch.setattr(community, "_find", then_deleted)
+    assert react(BEN, i).status_code == 404
+
+
+def test_where_you_can_react(db):
+    """As for writing: only in rooms you are in, and not while they are read-only. Taking back and reporting always work."""
+    join(BEN)
+    join(CAT)
+    i = post(BEN, room=BARCA).json()["id"]
+    for user in (ANA, MO, ADA):
+        assert answer(react(user, i)) == (409, "Join this room to react in it.")
+    assert react(CAT, i).status_code == 200
+    db.tables["chat_rooms"][1]["state"] = "read_only"
+    assert answer(react(CAT, i, "fire")) == (409, "This room is read-only right now.")
+    assert react(CAT, i, method="DELETE").json()["reactions"] == {}
+    assert report(ANA, i).status_code == 204 and card(ANA, i).status_code == 200
+    db.tables["chat_rooms"][1]["state"] = "closed"
+    for resp in (react(CAT, i), react(CAT, i, method="DELETE"), report(CAT, i), card(CAT, i)):
+        assert answer(resp) == (409, "This room is closed.")
+
+
+def test_a_muted_person_cant_react_but_can_take_back_and_report(db):
+    i = post(ANA).json()["id"]
+    react(BEN, i)
+    mute(db, BEN)
+    assert answer(react(BEN, i, "fire")) == (403, "A moderator has paused your commenting. You can post again in about 3 hours.")
+    assert react(BEN, i, method="DELETE").json()["reactions"] == {} and report(BEN, i).status_code == 204
+
+
+def test_reacting_and_reporting_have_limits(db, monkeypatch):
+    i = post(ANA).json()["id"]
+    monkeypatch.setattr(community_router, "react_limiter", RateLimiter(2, 60))
+    monkeypatch.setattr(community_router, "report_limiter", RateLimiter(1, 60))
+    assert [react(BEN, i).status_code, react(BEN, i, method="DELETE").status_code] == [200, 200]
+    assert answer(react(BEN, i)) == (429, "Too many reactions at once. Try again in a minute.") and react(CAT, i).status_code == 200
+    assert report(BEN, i).status_code == 204
+    assert answer(report(BEN, i)) == (429, "Too many reports at once. Try again in a minute.")
+
+
+def test_reactions_are_sent_live_with_the_messages_as_numbers(db, realtime):
+    i, j = post(ANA).json()["id"], post(BEN).json()["id"]
+    community_live.flush()
+    realtime.sent.clear()
+    react(BEN, i)
+    react(CAT, i)
+    react(CAT, i, "wow")
+    react(CAT, j, "clap")
+    react(CAT, j, "clap", "DELETE")
+    new = post(ANA, "New").json()["id"]
+    community_live.flush()
+    (sent,) = realtime.sent
+    assert [m["id"] for m in sent["payload"]["messages"]] == [new] and sent["payload"]["removed"] == []
+    assert sent["payload"]["reactions"] == {str(i): {"ball": 2, "wow": 1}, str(j): {}}
+
+
+def test_reactions_to_a_message_that_goes_arent_sent(db, realtime):
+    i = post(ANA).json()["id"]
+    react(BEN, i)
+    as_user(ANA).delete(f"{URL}/messages/{i}")
+    community_live.flush()
+    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [i], "reactions": {}}
+
+
+def test_more_reactions_than_one_answer_holds(db):
+    db.tables["chat_reactions"] = [{"message_id": m, "user_id": f"{u:05}", "emoji": "ball"} for m in (1, 2) for u in range(1200)]
+    assert community_live.reaction_counts([1, 2, 3]) == {1: {"ball": 1200}, 2: {"ball": 1200}, 3: {}}
+
+
+def test_the_third_report_hides_a_message_from_everyone_but_its_author_and_moderators(db, realtime):
+    i = post(ANA, "Bad").json()["id"]
+    community_live.flush()
+    for user in (BEN, BEN, BEN, CAT):  # one report per person counts
+        assert report(user, i).status_code == 204
+    community_live.flush()
+    assert bodies(BEN) == ["Bad"] and len(realtime.sent) == 1 and one(MO, i)["hidden_reports"] is None
+    before = one(ANA, i)
+    assert report(ADA, i).status_code == 204
+    community_live.flush()
+    assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [i], "reactions": {}}
+    assert bodies(BEN) == [] == bodies(CAT)
+    assert one(ANA, i) == before  # its author isn't told
+    assert one(MO, i)["hidden_reports"] == 3 == one(ADA, i)["hidden_reports"]
+    for call in (react, report, card):
+        assert answer(call(BEN, i)) == (404, "That message is no longer there.")
+    assert report(MO, i).status_code == 204 and one(MO, i)["hidden_reports"] == 4 and card(MO, i).status_code == 200
+    community_live.flush()
+    assert len(realtime.sent) == 2  # it is gone already
+
+
+def test_a_moderator_isnt_told_that_their_own_message_is_hidden(db):
+    i = post(MO).json()["id"]
+    for user in (ANA, BEN, CAT):
+        report(user, i)
+    assert one(MO, i)["hidden_reports"] is None and one(ADA, i)["hidden_reports"] == 3
+
+
+def test_the_fan_card_of_a_messages_author(db):
+    i = post(ANA).json()["id"]
+    seen = card(BEN, i).json()
+    assert (seen["name"], seen["is_you"], seen["club_id"], seen["member_since"]) == ("Ana", False, 81, "2026-03") and "moderation" not in seen
+    public_id = db.tables["profiles"][0]["public_id"]  # they had no row yet
+    assert card(MO, i).json()["moderation"] == {"public_id": public_id, "hidden": False}
+    assert card(ANA, i).json()["is_you"] is True
+    # Off the leaderboard, or under another name there: as from a comment, it opens and has no league numbers.
+    db.tables["profiles"][0] |= {"show_on_leaderboard": False}
+    assert card(BEN, i).json()["league"] is None
+    db.tables["profiles"][0] |= {"show_on_leaderboard": True, "leaderboard_name": "Someone"}
+    assert "Someone" not in card(BEN, i).text and card(BEN, i).json()["league"] is None
+    hide(db, ANA)
+    assert card(BEN, i).json() == {"is_you": False, "name": "Fan 1111", "avatar_url": None, "club_id": 81}
+    assert card(MO, i).json()["moderation"]["hidden"] is True
+
+
+def test_the_apps_own_message_has_no_fan_card(db):
+    db.tables["chat_messages"].append({"id": 50, "room_id": GENERAL, "user_id": None, "body": None, "created_at": "x", "hidden_at": None})
+    assert answer(card(BEN, 50)) == (404, "That message is no longer there.")
+    assert react(BEN, 50).status_code == 409
 
 
 # -- names, photos, and what is never in an answer ---------------------------------------------------
@@ -746,6 +954,9 @@ def test_no_email_or_user_id_in_any_answer_or_live_message(db, realtime, hidden)
     for user in everyone:
         out += [as_user(user).get(URL), as_user(user).get(URL, params={"search": "fc"}), post(user, room=999)]
         out += [read(user, r) for r in (GENERAL, BARCA, CLOSED, 999)]
+        out += [call(user, m["id"]) for m in db.tables["chat_messages"][:8] for call in (react, card, report)]
+        out += [read(user, r) for r in (GENERAL, BARCA)]
+        community_live.flush()
         out += [as_user(user).delete(f"{URL}/messages/{i}") for i in (1, 999)] + [leave(user, BAYERN)]
     out += [as_user(ADA).put(SETTING, json={"visible_to": s}) for s in ("admins", "everyone")]
     out += [as_user(ANA).delete(f"/api/v1/admin/users/{MO['id']}/moderator"), as_user(ADA).delete(f"/api/v1/admin/users/{MO['id']}/moderator")]
@@ -759,7 +970,10 @@ def test_no_email_or_user_id_in_any_answer_or_live_message(db, realtime, hidden)
         assert not any(u in text for u in PEOPLE), text
         assert "Typed by the user" not in text
     # An id would also be a uuid: the only ones are channel names.
-    uuids = set(re.findall(r"[0-9a-f]{8}-[0-9a-f-]{27}", " ".join(texts)))
+    # And the public ids that moderators get with a fan card, to hide the profile.
+    public_ids = {p["public_id"] for p in db.tables["profiles"]}
+    assert not any(i in r.content.decode() for r in realtime.requests for i in public_ids)
+    uuids = set(re.findall(r"[0-9a-f]{8}-[0-9a-f-]{27}", " ".join(texts))) - public_ids
     named = set(re.findall(r"room:([0-9a-f-]{36})", " ".join(texts)))
     assert uuids == named
 
@@ -806,8 +1020,9 @@ def test_a_live_message(db, realtime):
     answer = post(ANA).json()
     assert realtime.sent == []  # not while the person waits
     community_live.flush()
-    del answer["is_mine"]  # it is the same one for everybody
-    assert realtime.sent == [{"topic": channel(db, GENERAL), "event": "update", "payload": {"messages": [answer], "removed": []}, "private": True}]
+    for own in ("is_mine", "my_reactions", "hidden_reports"):  # it is the same one for everybody
+        del answer[own]
+    assert realtime.sent == [{"topic": channel(db, GENERAL), "event": "update", "payload": {"messages": [answer], "removed": [], "reactions": {}}, "private": True}]
     (request,) = realtime.requests
     assert str(request.url) == f"{PROJECT}/realtime/v1/api/broadcast" and request.headers["apikey"] == "service-key"
 
@@ -840,7 +1055,7 @@ def test_a_message_deleted_before_it_was_sent_is_never_sent(db, realtime):
     i = post(ANA, "Oops").json()["id"]
     as_user(ANA).delete(f"{URL}/messages/{i}")
     community_live.flush()
-    assert [m["payload"] for m in realtime.sent] == [{"messages": [], "removed": [i]}] and "Oops" not in str([r.content for r in realtime.requests])
+    assert [m["payload"] for m in realtime.sent] == [{"messages": [], "removed": [i], "reactions": {}}] and "Oops" not in str([r.content for r in realtime.requests])
 
 
 def test_after_a_move_messages_go_only_to_the_new_channel(db, realtime):
@@ -944,3 +1159,5 @@ def test_the_api_docs_list_the_refusals():
     messages, membership = f"{URL}/rooms/{{room_id}}/messages", f"{URL}/rooms/{{room_id}}/membership"
     assert {"403", "404", "409", "422", "429"} <= set(paths[messages]["post"]["responses"])
     assert {"404", "409", "429"} <= set(paths[membership]["put"]["responses"])
+    reaction, reporting = paths[f"{URL}/messages/{{message_id}}/reactions/{{emoji}}"], paths[f"{URL}/messages/{{message_id}}/report"]
+    assert {"403", "404", "409", "429"} <= set(reaction["put"]["responses"]) and {"404", "409", "429"} <= set(reporting["post"]["responses"])

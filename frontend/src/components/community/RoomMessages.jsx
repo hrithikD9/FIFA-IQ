@@ -1,11 +1,16 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, Trash2 } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { ArrowDown, Flag, Trash2 } from 'lucide-react'
 import { useNow } from '../../hooks/useNow'
-import { SMALL_BUTTON, commentError, textLang } from '../../utils/comments'
+import { SMALL_BUTTON, commentError, mutedText, textLang } from '../../utils/comments'
 import { localDate, localDateTime } from '../../utils/time'
 import ClubLogo from '../comments/ClubLogo'
-import { Button, PlayerAvatar } from '../football/ui'
+import HiddenPill from '../comments/HiddenPill'
+import FanCard from '../fans/FanCard'
+import { FanName, FanPhoto } from '../fans/FanName'
+import { Button } from '../football/ui'
 import ActionButton from './ActionButton'
+import Reactions from './Reactions'
 
 const NEAR_PX = 40 // this close to the end still counts as being there
 
@@ -17,38 +22,42 @@ const dayName = (iso, now) => {
 
 const timeOf = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
 
-const Message = ({ message, onDelete }) => {
+const SIDE_BUTTON = 'grid size-8 shrink-0 place-items-center rounded-lg'
+
+const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onOpenCard }) => {
     const { id, body, created_at: at, author_name: author, is_mine: mine } = message
     const [busy, setBusy] = useState(false)
     const [failure, setFailure] = useState('')
 
-    const remove = async () => {
-        if (!window.confirm('Delete this message? This can’t be undone.')) return
+    const run = async (question, action) => {
+        if (busy || !window.confirm(question)) return
         setBusy(true)
         setFailure('')
         try {
-            await onDelete(id)
+            await action(id)
         } catch (error) {
             setFailure(commentError(error))
+        } finally {
             setBusy(false)
         }
     }
+    const reportText = reported ? 'Reported' : busy ? 'Reporting…' : 'Report'
 
     return (
         <li data-id={id} className={`flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
-            <div className={`flex max-w-[min(100%,38rem)] items-end gap-2 ${mine ? 'pl-6' : 'pr-6'}`}>
+            <div className={`flex max-w-[min(100%,38rem)] items-end gap-2 ${mine ? 'pl-6' : ''}`}>
                 {mine ? (
                     <button
                         type="button"
-                        onClick={remove}
+                        onClick={() => run('Delete this message? This can’t be undone.', onDelete)}
                         disabled={busy}
                         aria-label={`Delete your message from ${timeOf(at)}`}
-                        className="grid size-8 shrink-0 place-items-center rounded-lg text-fi-muted hover:text-fi-loss disabled:opacity-50"
+                        className={`${SIDE_BUTTON} text-fi-muted hover:text-fi-loss disabled:opacity-50`}
                     >
                         <Trash2 className="size-4" aria-hidden="true" />
                     </button>
                 ) : (
-                    <PlayerAvatar name={author} photoUrl={message.author_avatar} size="xs" />
+                    <FanPhoto onOpen={onOpenCard} name={author} photoUrl={message.author_avatar} size="xs" />
                 )}
                 <div
                     className={`min-w-0 rounded-2xl px-3.5 py-2 ${
@@ -58,19 +67,42 @@ const Message = ({ message, onDelete }) => {
                     }`}
                 >
                     <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
-                        <span className={`min-w-0 text-[13px] font-semibold break-words has-[img]:pr-6 ${mine ? '' : 'text-(--room-light-name) dark:text-(--room-dark-name)'}`}>
-                            {mine ? 'You' : author}
-                            {!mine && <ClubLogo id={message.author_club_id} />}
-                        </span>
+                        {mine ? (
+                            <span className="text-[13px] font-semibold">You</span>
+                        ) : (
+                            // `after`: on a phone its bigger tap area stays around the name, away from the reactions above.
+                            <FanName
+                                onOpen={onOpenCard}
+                                className="after:size-auto after:transform-none min-w-0 text-[13px] font-semibold break-words text-(--room-light-name) has-[img]:pr-6 dark:text-(--room-dark-name)"
+                            >
+                                {author}
+                                <ClubLogo id={message.author_club_id} />
+                            </FanName>
+                        )}
                         <time dateTime={at} title={localDateTime(at)} className={mine ? '' : 'text-fi-muted'}>
                             {timeOf(at)}
                         </time>
+                        {message.hidden_reports != null && <HiddenPill reports={message.hidden_reports} />}
                     </p>
                     <p lang={textLang(body)} className="mt-0.5 text-[15px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">
                         {body}
                     </p>
                 </div>
+                {!mine && (
+                    // aria-disabled, not disabled: the keyboard stays on it.
+                    <button
+                        type="button"
+                        onClick={() => !reported && run('Report this message to the moderators?', onReport)}
+                        aria-disabled={reported || busy || undefined}
+                        aria-label={`${reportText} message by ${author}`}
+                        title={reportText}
+                        className={`${SIDE_BUTTON} ${reported ? 'text-fi-loss' : 'text-fi-muted hover:text-fi-loss'} ${busy ? 'opacity-50' : ''}`}
+                    >
+                        <Flag className={`size-4 ${reported ? 'fill-current' : ''}`} aria-hidden="true" />
+                    </button>
+                )}
             </div>
+            <Reactions message={message} canReact={canReact} onReact={onReact} />
             {failure && (
                 <p role="alert" className="text-[13px] text-fi-loss">
                     {failure}
@@ -82,10 +114,14 @@ const Message = ({ message, onDelete }) => {
 
 /**
  * The messages, in a box that scrolls by itself. At the end it follows new messages. Further up, what the user is reading stays
- * where it is, whatever is added or deleted above and below, and a button tells how many are new.
+ * where it is, whatever is added or deleted above and below, and a button tells how many are new. `chat` is useRoom(); `canWrite`:
+ * the user is in the room and it is open. `children`: what to say if there are no messages.
  */
-const RoomMessages = ({ label, messages, more, opened, onOlder, onDelete, children }) => {
+const RoomMessages = ({ label, chat, canWrite, children }) => {
+    const { messages, more, opened, reported } = chat
     const now = useNow()
+    const canReact = canWrite && !mutedText(chat.mutedUntil, now)
+    const [cardOf, setCardOf] = useState(null) // here, not in the message: it stays open if that is deleted
     const box = useRef(null)
     const list = useRef(null)
     const place = useRef({ atEnd: true, rows: [] }) // the messages on screen and below, and how far each is from the top of the box
@@ -158,7 +194,7 @@ const RoomMessages = ({ label, messages, more, opened, onOlder, onDelete, childr
                                 className={SMALL_BUTTON}
                                 busyText="Loading…"
                                 onAction={async () => {
-                                    await onOlder()
+                                    await chat.older()
                                     box.current?.focus({ preventScroll: true }) // the button may be gone, or far above
                                 }}
                             >
@@ -167,14 +203,22 @@ const RoomMessages = ({ label, messages, more, opened, onOlder, onDelete, childr
                         </div>
                     )}
                     {children}
-                    <ol className="flex flex-col gap-3">
+                    <ol className="flex flex-col gap-1.5">
                         {messages.map((m, i) => {
                             const day = dayName(m.created_at, now)
                             const newDay = i === 0 || day !== dayName(messages[i - 1].created_at, now)
                             return (
                                 <React.Fragment key={m.id}>
                                     {newDay && <li className="py-1 text-center text-xs font-semibold text-fi-muted">{day}</li>}
-                                    <Message message={m} onDelete={onDelete} />
+                                    <Message
+                                        message={m}
+                                        reported={reported.has(m.id)}
+                                        canReact={canReact}
+                                        onDelete={chat.remove}
+                                        onReact={chat.react}
+                                        onReport={chat.report}
+                                        onOpenCard={() => setCardOf(m)}
+                                    />
                                 </React.Fragment>
                             )
                         })}
@@ -191,6 +235,8 @@ const RoomMessages = ({ label, messages, more, opened, onOlder, onDelete, childr
             <p role="status" lang={latest && textLang(latest.body)} className="sr-only">
                 {latest && `${latest.author_name}: ${latest.body}`}
             </p>
+            {/* Outside the room, so that it doesn't wear the room's colours. */}
+            {cardOf && createPortal(<FanCard key={cardOf.id} message={cardOf} onClose={() => setCardOf(null)} onProfileChanged={chat.load} />, document.body)}
         </div>
     )
 }

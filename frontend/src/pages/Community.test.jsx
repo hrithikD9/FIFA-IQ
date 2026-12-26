@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CommunityGuard from '../components/CommunityGuard'
 import Community from './Community'
 
-const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage'].map((k) => [k, vi.fn()])))
+const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage'].map((k) => [k, vi.fn()])))
 vi.mock('../services/communityApi', () => api)
 const role = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('../services/profileApi', () => ({ fetchRole: role.fetch }))
@@ -15,6 +15,9 @@ const CLUBS = vi.hoisted(() => [
     { id: 5, name: 'FC Bayern München', short_name: 'Bayern', league: 'Bundesliga', logo_url: 'https://crests.test/5.png' },
 ])
 vi.mock('../services/teamApi', () => ({ fetchTeams: vi.fn(async () => CLUBS) }))
+const card = vi.hoisted(() => ({ fetch: vi.fn() }))
+vi.mock('../services/fansApi', () => ({ fetchMessageAuthorCard: card.fetch }))
+vi.mock('../services/commentsApi', () => ({ hideProfile: vi.fn(), showProfile: vi.fn() }))
 const auth = vi.hoisted(() => ({ value: null }))
 vi.mock('../context/useAuth', () => ({ useAuth: () => auth.value }))
 
@@ -23,7 +26,7 @@ const NOT_AVAILABLE = refused(404, "Community isn't available.")
 const room = (id, extra) => ({ id, kind: 'club', state: 'open', club_id: null, name: null, joined: false, channel: null, members: 2, online: 4, last_message_id: null, ...extra })
 let general, barca, bayern, messages, muted, channels, wide
 
-const message = (id, author, body, extra) => ({ id, body, author_name: author, author_avatar: null, author_club_id: null, created_at: new Date(Date.now() - 60_000).toISOString(), is_mine: false, ...extra })
+const message = (id, author, body, extra) => ({ id, body, author_name: author, author_avatar: null, author_club_id: null, created_at: new Date(Date.now() - 60_000).toISOString(), is_mine: false, reactions: {}, my_reactions: [], hidden_reports: null, ...extra })
 const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 
 beforeEach(() => {
@@ -244,6 +247,7 @@ describe('a room', () => {
         expect(shown()).toEqual([10, 11])
         const status = screen.getAllByRole('status').at(-1)
         expect([status.textContent, status.getAttribute('lang')]).toEqual(['Ben: নতুন বার্তা', 'bn'])
+        messages[1] = []
         await live({ messages: [], removed: [10] })
         expect(shown()).toEqual([11])
     })
@@ -468,6 +472,60 @@ describe('states of a room', () => {
         expect(api.fetchMessages).toHaveBeenCalledTimes(1)
     })
 
+    // As when a moderator is removed: 404 from the room, because all of Community is closed to them.
+    it('a 404 shows only what is true, never "That room isn’t there" for a moment', async () => {
+        await open('/community/2')
+        await joined()
+        let answer
+        api.fetchMessages.mockRejectedValue(NOT_AVAILABLE)
+        api.fetchRooms.mockImplementation(() => new Promise((resolve, reject) => (answer = { resolve, reject })))
+        const said = []
+        const watch = new MutationObserver(() => said.push(document.body.textContent))
+        watch.observe(document.body, { childList: true, subtree: true, characterData: true })
+        await live({}, 'moved')
+        await wait(2000)
+        expect(screen.getByText('Loading the messages…')).toBeTruthy()
+        expect(channels).toHaveLength(0)
+        await act(async () => answer.reject(NOT_AVAILABLE))
+        await wait(1)
+        watch.disconnect()
+        expect(screen.getByRole('heading', { name: 'Community isn’t available' })).toBeTruthy()
+        expect(said.length).toBeGreaterThan(1)
+        expect(said.filter((text) => /isn’t there|not found/.test(text))).toEqual([])
+    })
+
+    it('also while the check once a minute is on its way', async () => {
+        await open('/community/2')
+        await joined()
+        const answers = []
+        api.fetchMessages.mockRejectedValue(NOT_AVAILABLE)
+        api.fetchRooms.mockImplementation(() => new Promise((_, reject) => answers.push(reject)))
+        await live({}, 'moved')
+        await wait(60_000)
+        expect(answers).toHaveLength(2)
+        await act(async () => answers[0](NOT_AVAILABLE))
+        expect([screen.getByText('Loading the messages…') != null, screen.queryByText("Couldn't load the messages")]).toEqual([true, null])
+        await act(async () => answers[1](NOT_AVAILABLE))
+        expect(screen.getByRole('heading', { name: 'Community isn’t available' })).toBeTruthy()
+    })
+
+    it('a 404 when it can’t be asked whether Community is still there: an error, and "Try again"', async () => {
+        await open('/community/2')
+        const works = [api.fetchMessages, api.fetchRooms].map((f) => f.getMockImplementation())
+        api.fetchMessages.mockRejectedValue(NOT_AVAILABLE)
+        api.fetchRooms.mockRejectedValue(refused(503, 'Not now.'))
+        await wait(60_000)
+        barca.channel = 'room:new'
+        await live({}, 'moved')
+        await wait(2000)
+        expect(screen.getByText("Couldn't load the messages")).toBeTruthy()
+        expect(screen.queryByText('That room isn’t there')).toBeNull()
+        api.fetchMessages.mockImplementation(works[0])
+        api.fetchRooms.mockImplementation(works[1])
+        await press('Try again')
+        expect(box()).toBeTruthy()
+    })
+
     it('loading, then an error with "Try again"', async () => {
         const works = api.fetchMessages.getMockImplementation()
         let fail
@@ -489,4 +547,225 @@ describe('states of a room', () => {
         await wait(2000)
         expect([shown(), screen.queryByRole('alert')]).toEqual([[10], null])
     })
+})
+
+describe('reactions', () => {
+    const row = (id = 10) => document.querySelector(`[data-id="${id}"]`)
+    const chips = (id) => [...row(id).querySelectorAll('[data-emoji], [role="img"]')].map((el) => `${el.getAttribute('aria-label')}${el.getAttribute('aria-pressed') === 'true' ? ' (mine)' : ''}`)
+    const toggle = (id) => row(id).querySelector('[aria-expanded]')
+
+    it('gives one from the choice of five, and takes it back with a tap; the row is there from the start', async () => {
+        await open()
+        await joined()
+        expect([chips(), toggle().getAttribute('aria-label')]).toEqual([[], 'React to Ana’s message'])
+        await press(toggle())
+        expect(chips()).toEqual(['Football', 'Fire', 'Clap', 'Laugh', 'Wow'])
+        let answer
+        api.addReaction.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+        await press('Fire')
+        expect(api.addReaction.mock.calls).toEqual([[10, 'fire']])
+        expect([chips(), toggle().getAttribute('aria-expanded')]).toEqual([['Fire: 1 (mine)'], 'false']) // at once
+        await press('Fire: 1') // still on its way
+        expect(api.removeReaction).not.toHaveBeenCalled()
+        await act(async () => answer({ id: 10, reactions: { ball: 4, fire: 3 } }))
+        expect(chips()).toEqual(['Football: 4', 'Fire: 3 (mine)'])
+        api.removeReaction.mockResolvedValue({ id: 10, reactions: { ball: 4, fire: 2 } })
+        await press('Fire: 3')
+        expect(api.removeReaction.mock.calls).toEqual([[10, 'fire']])
+        expect(chips()).toEqual(['Football: 4', 'Fire: 2'])
+    })
+
+    it('shows live numbers, and keeps which are mine', async () => {
+        messages[1] = [message(10, 'Ana', 'Hello', { reactions: { ball: 1 }, my_reactions: ['ball'] })]
+        await open()
+        await joined()
+        await live({ messages: [message(11, 'Ben', 'New')], removed: [], reactions: { 10: { ball: 5, wow: 1 }, 11: { clap: 2 }, 999: { fire: 1 } } })
+        expect([chips(10), chips(11)]).toEqual([['Football: 5 (mine)', 'Wow: 1'], ['Clap: 2']])
+        await live({ messages: [], removed: [], reactions: { 10: {} } })
+        expect(chips(10)).toEqual([])
+    })
+
+    it('a load that began before a live number doesn’t put the old one back', async () => {
+        await open()
+        await joined()
+        let answer
+        api.fetchMessages.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+        await live({}, 'moved')
+        await wait(1100)
+        await live({ messages: [], removed: [], reactions: { 10: { fire: 2 } } })
+        await act(async () => answer({ room: general, messages: [message(10, 'Ana', 'Hello')], more: false, muted_until: null }))
+        expect(chips()).toEqual(['Fire: 2'])
+        api.fetchMessages.mockResolvedValue({ room: general, messages: [message(10, 'Ana', 'Hello', { reactions: { fire: 3 }, my_reactions: ['fire'] })], more: false, muted_until: null })
+        await live({}, 'moved') // a later load knows better
+        await wait(1100)
+        expect(chips()).toEqual(['Fire: 3 (mine)'])
+    })
+
+    it('only numbers on my own message', async () => {
+        messages[1] = [message(10, 'Me', 'Hello', { is_mine: true, reactions: { laugh: 2 } })]
+        await open()
+        expect(chips()).toEqual(['Laugh: 2'])
+        expect([...row().querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual([expect.stringMatching(/^Delete your message/)])
+    })
+
+    it.each([
+        ['muted', () => (muted = '2026-12-26T14:00:00Z')],
+        ['in a room I haven’t joined', () => (barca.joined = false)],
+        ['in a read-only room', () => (barca.state = 'read_only')],
+    ])('%s: I can only take mine back, and still report', async (_, change) => {
+        change()
+        messages[2] = [message(10, 'Ana', 'Hello', { reactions: { ball: 3, fire: 1 }, my_reactions: ['fire'] })]
+        await open('/community/2')
+        expect(toggle()).toBeNull()
+        expect([...row().querySelectorAll('[data-emoji]')].map((b) => b.disabled)).toEqual([true, false])
+        expect(screen.getByRole('button', { name: 'Report message by Ana' })).toBeTruthy()
+    })
+
+    it('says why it failed, and shows it as it was', async () => {
+        await open()
+        await joined()
+        api.addReaction.mockRejectedValue(refused(429, 'Too many reactions at once. Try again in a minute.'))
+        await press(toggle())
+        await press('Wow')
+        expect(within(row()).getByRole('alert').textContent).toBe('Too many reactions at once. Try again in a minute.')
+        expect(chips()).toEqual([])
+    })
+
+    it('if I was muted meanwhile, the page knows then', async () => {
+        await open()
+        await joined()
+        muted = '2026-12-26T14:00:00Z'
+        api.addReaction.mockRejectedValue(refused(403, 'A moderator has paused your commenting.'))
+        await press(toggle())
+        await press('Wow')
+        expect(toggle()).toBeNull()
+    })
+
+    it('a message that is gone goes here too, also far up', async () => {
+        messages[1] = Array.from({ length: 70 }, (_, i) => message(i + 1, 'Ana', `Text ${i + 1}`))
+        await open()
+        await joined()
+        await press('Older messages')
+        messages[1] = messages[1].filter((m) => m.id !== 5)
+        api.addReaction.mockRejectedValue(refused(404, 'That message is no longer there.'))
+        await press(toggle(5))
+        await press('Wow')
+        expect([shown().length, shown().includes(5)]).toEqual([69, false])
+    })
+
+    it('works with the keyboard: Escape closes the choice, and the focus never gets lost', async () => {
+        await open()
+        await joined()
+        toggle().focus()
+        await press(toggle())
+        const clap = screen.getByRole('button', { name: 'Clap' })
+        clap.focus()
+        fireEvent.keyDown(clap, { key: 'Escape' })
+        expect(document.activeElement).toBe(toggle())
+        await press(toggle())
+        api.addReaction.mockResolvedValue({ id: 10, reactions: { clap: 1 } })
+        screen.getByRole('button', { name: 'Clap' }).focus()
+        await press('Clap')
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clap: 1' }))
+        api.removeReaction.mockResolvedValue({ id: 10, reactions: {} })
+        await press('Clap: 1')
+        expect(document.activeElement).toBe(toggle())
+    })
+})
+
+describe('reports', () => {
+    it('asks first, and reports once', async () => {
+        await open()
+        await joined()
+        window.confirm.mockReturnValue(false)
+        await press('Report message by Ana')
+        expect(window.confirm).toHaveBeenCalledWith('Report this message to the moderators?')
+        expect(api.reportMessage).not.toHaveBeenCalled()
+        window.confirm.mockReturnValue(true)
+        await press('Report message by Ana')
+        await press('Reported message by Ana')
+        expect(api.reportMessage.mock.calls).toEqual([[10]])
+    })
+
+    it('a message hidden by reports goes at once for a fan, without a question to the server', async () => {
+        role.fetch.mockResolvedValue({ role: 'user', can_moderate: false, community: true })
+        await open()
+        await joined()
+        const calls = api.fetchMessages.mock.calls.length
+        await live({ messages: [], removed: [10], reactions: {} })
+        expect([shown(), api.fetchMessages.mock.calls.length]).toEqual([[], calls])
+    })
+
+    it('stays for its author, who isn’t told; deleted in another tab, it goes', async () => {
+        role.fetch.mockResolvedValue({ role: 'user', can_moderate: false, community: true })
+        messages[1] = [message(10, 'Me', 'Mine', { is_mine: true }), message(11, 'Me', 'Also mine', { is_mine: true }), message(12, 'Ana', 'Hi')]
+        await open()
+        await joined()
+        const before = row10()
+        messages[1].splice(1, 1)
+        await live({ messages: [], removed: [10, 11, 12], reactions: {} })
+        await wait(1)
+        expect(shown()).toEqual([10])
+        expect(row10()).toBe(before)
+        await live({ messages: [message(13, 'Ana', 'More')], removed: [], reactions: {} })
+        expect(shown()).toEqual([10, 13])
+    })
+    const row10 = () => document.querySelector('[data-id="10"]').textContent
+
+    it('stays for a moderator, marked, also far up; and the check once a minute doesn’t load for it again and again', async () => {
+        messages[1] = Array.from({ length: 70 }, (_, i) => message(i + 1, 'Ana', `Text ${i + 1}`))
+        await open()
+        await joined()
+        await press('Older messages')
+        expect(shown()).toHaveLength(70)
+        messages[1] = messages[1].filter((m) => m.id !== 15).map((m) => (m.id === 5 || m.id === 70 ? { ...m, hidden_reports: 3 } : m))
+        await live({ messages: [], removed: [5, 15, 70], reactions: {} })
+        await wait(1)
+        expect(shown()).toHaveLength(69)
+        expect(screen.getAllByText(/Hidden \(3 reports\)/).map((el) => Number(el.closest('[data-id]').dataset.id))).toEqual([5, 70])
+        const rooms = api.fetchRooms.getMockImplementation()
+        api.fetchRooms.mockImplementation(async () => ({ rooms: (await rooms()).rooms.map((r) => (r.id === 1 ? { ...r, last_message_id: 69 } : r)) }))
+        const calls = api.fetchMessages.mock.calls.length
+        await wait(120_000)
+        expect(api.fetchMessages).toHaveBeenCalledTimes(calls)
+    })
+})
+
+describe('fan cards', () => {
+    beforeEach(() => {
+        window.HTMLDialogElement.prototype.showModal = function showModal() {
+            this.open = true
+        }
+    })
+    afterEach(() => delete window.HTMLDialogElement.prototype.showModal)
+
+    it.each(['Ana', 'Ana’s fan card'])('opens from "%s", without the room’s colours, and stays if the message goes', async (name) => {
+        card.fetch.mockResolvedValue({ is_you: false, name: 'Ana', avatar_url: null, club_id: null })
+        await open('/community/2')
+        expect(card.fetch).not.toHaveBeenCalled()
+        await live({ messages: [message(40, 'Ana', 'Hello')], removed: [], reactions: {} })
+        await press(name)
+        expect(card.fetch.mock.calls[0][0]).toBe(40)
+        const dialog = screen.getByRole('dialog', { name: 'Ana' })
+        expect(dialog.closest('[data-club-theme]')).toBeNull()
+        await live({ messages: [], removed: [40], reactions: {} })
+        await wait(1)
+        expect([shown(), screen.getByRole('dialog')]).toEqual([[], dialog])
+    })
+
+    it('after a moderator hid the profile, the messages have the neutral name', async () => {
+        card.fetch.mockResolvedValue({ is_you: false, name: 'Ana', avatar_url: null, club_id: null, moderation: { public_id: 'p', hidden: false } })
+        await open()
+        await joined()
+        await press('Ana')
+        messages[1] = [message(10, 'Fan 1111', 'Hello all')]
+        await press('Hide Ana’s profile')
+        await wait(1)
+        expect(document.querySelector('[data-id="10"]').textContent).toContain('Fan 1111')
+    })
+})
+
+it('the search box says what it is for', async () => {
+    await open()
+    expect(screen.getByRole('searchbox', { name: 'Find a club' }).placeholder).toBe('Search all clubs')
 })

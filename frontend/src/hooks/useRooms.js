@@ -6,7 +6,8 @@ const EVERY_MS = 60_000
 /**
  * The rooms on the Community page, asked for once a minute while the tab is visible, and at once when it is visible again after
  * longer. Returns { rooms, checks, error, unavailable, refresh }: `rooms` is null until the first answer and stays after an error,
- * `checks` counts the answers. `unavailable`: this person may not see Community (any more).
+ * `checks` counts the answers. `unavailable`: this person may not see Community (any more). `refresh` asks now and returns an
+ * error, or null.
  */
 export function useRooms() {
     const [state, setState] = useState({ rooms: null, checks: 0, error: null, unavailable: false })
@@ -19,10 +20,13 @@ export function useRooms() {
         try {
             const { rooms } = await fetchRooms()
             if (mine === asked.current) setState((s) => ({ rooms, checks: s.checks + 1, error: null, unavailable: false }))
+            return null
         } catch (error) {
-            if (mine !== asked.current) return
-            stopped.current = error?.status === 404
-            setState((s) => (stopped.current ? { ...s, unavailable: true } : { ...s, error }))
+            if (mine === asked.current) {
+                stopped.current = error?.status === 404
+                setState((s) => (stopped.current ? { ...s, unavailable: true } : { ...s, error }))
+            }
+            return error
         }
     }, [])
 

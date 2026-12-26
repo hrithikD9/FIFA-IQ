@@ -33,6 +33,24 @@ describe.each(['dark', 'light'])('a room in %s mode', (mode) => {
     })
 })
 
+const chroma = (hex) => Math.max(...rgb(hex)) - Math.min(...rgb(hex))
+const GREYS = ['black', 'white', 'grey', 'gray', 'silver', 'cream']
+
+it('is never grey if the club has a real colour, in any order', () => {
+    const others = names.filter((n) => !GREYS.includes(n))
+    const mixed = GREYS.flatMap((g) => others.flatMap((c) => [`${g} / ${c}`, `${c} / ${g}`, `white / black / ${c}`, `black / white / ${c}`]))
+    const page = (club_colors, mode) => roomLook({ id: 1, club_colors }).style[`--room-${mode}-page`]
+    const greyInTheDark = GREYS.map((g) => page(`black / ${g}`, 'dark'))
+    expect(mixed.filter((c) => chroma(page(c, 'light')) < 3 || greyInTheDark.includes(page(c, 'dark')))).toEqual([])
+})
+
+it('Dortmund is a soft yellow in light mode; Newcastle and Juventus, only black and white, stay grey', () => {
+    const page = (club) => rgb(roomLook(club).style['--room-light-page'])
+    const [r, g, b] = page({ id: 4 })
+    expect([r > 250, g > 245, b < 225]).toEqual([true, true, true])
+    for (const club of [{ id: 67, club_colors: 'Black / White' }, { id: 109 }]) expect(new Set(page(club)).size).toBe(1)
+})
+
 it('leaves the clubs’ colours on other pages alone, and General in the site’s', () => {
     roomLook({ id: 81 })
     expect(CLUB_OVERRIDES[81].accent).toBe('#D11A5C')

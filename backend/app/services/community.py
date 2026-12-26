@@ -8,7 +8,10 @@ Who can see Community at all is one setting: admins, moderators too, or everyone
 anything else, so that others get the same answer whether a room exists or not.
 
 A message is saved without its author's name and photo: they are looked up each time, so a hidden profile is neutral
-on old messages too. No answer and no live message has a user id or an email. Live messages: community_live.py.
+on old messages too. No answer and no live message has a user id or an email, or says who reacted to or reported a
+message. Live messages: community_live.py.
+
+The database hides a message (`hidden_at`) at its third report. Then only its author, who isn't told, and moderators see it.
 
 Synchronous Supabase calls: use through run_in_threadpool.
 """
@@ -34,6 +37,7 @@ logger = logging.getLogger(__name__)
 MAX_BODY = 300
 PAGE = 50
 MAX_FOUND = 20
+Emoji = Literal["ball", "fire", "clap", "laugh", "wow"]
 VisibleTo = Literal["admins", "moderators", "everyone"]
 _SEEN_BY: dict[str, tuple[str, ...]] = {"admins": ("admin",), "moderators": ("admin", "moderator"), "everyone": ("admin", "moderator", "user")}
 
@@ -44,6 +48,10 @@ class MessageError(ValueError):
 
 class NoSuchRoom(Exception):
     """The room doesn't exist (any more)."""
+
+
+class NoSuchMessage(Exception):
+    """The message doesn't exist (any more), or this person can't see it."""
 
 
 class Refused(Exception):
@@ -217,30 +225,44 @@ def _author(user: dict[str, Any], hidden: bool) -> dict[str, Any]:
 
 
 def _message(row: dict[str, Any], author: dict[str, Any]) -> dict[str, Any]:
-    return {**{k: row[k] for k in ("id", "body", "created_at")}, **author}
+    """What everyone may see of it. A new one has no `reactions` yet."""
+    return {**{k: row[k] for k in ("id", "body", "created_at")}, "reactions": row.get("reactions", {}), **author}
+
+
+def _own_view(row: dict[str, Any], user: dict[str, Any]) -> dict[str, Any]:
+    """What only this user gets of a message. `hidden_reports`: the number of reports on a hidden message, for moderators,
+    but not on their own: an author isn't told that a message is hidden."""
+    told = row["hidden_at"] and profiles.can_decide_on(user, row["user_id"])
+    return {"is_mine": row["user_id"] == user["id"], "my_reactions": row.get("mine", []), "hidden_reports": row["reports"] if told else None}
+
+
+def _writable(room: dict[str, Any], user: dict[str, Any], what: str) -> None:
+    """Raises Refused if this user can't write or react here now."""
+    if room["state"] == "read_only":
+        raise Refused("This room is read-only right now.")
+    if room["kind"] == "club" and room["id"] not in _joined(user["id"]):
+        raise Refused(f"Join this room to {what} in it.")
 
 
 def messages(user: dict[str, Any], room_id: int, before: int | None) -> dict[str, Any]:
     """The room, and its latest messages or those before a message, newest first."""
     row = _open_room("id", room_id)
     joined = row["kind"] == "club" and room_id in _joined(user["id"])
-    page = supabase.rpc("chat_page", {"viewer": user["id"], "room": room_id, "before": before, "page": PAGE}).execute().data
+    params = {"viewer": user["id"], "room": room_id, "moderator": profiles.can_moderate(user), "before": before, "page": PAGE}
+    page = supabase.rpc("chat_page", params).execute().data
     authors = {i: _author({"id": i, **a}, a["hidden"]) for i, a in page["authors"].items()}
-    shown = [{**_message(m, authors[m["user_id"]]), "is_mine": m["user_id"] == user["id"]} for m in page["messages"]]
+    shown = [{**_message(m, authors[m["user_id"]]), **_own_view(m, user)} for m in page["messages"]]
     return {"room": _room(row, user, joined), "messages": shown, "more": len(shown) == PAGE, "muted_until": moderation.muted_until(user["id"])}
 
 
 def post(user: dict[str, Any], room_id: int, body: str) -> dict[str, Any]:
     row = _open_room("id", room_id)
-    if row["state"] == "read_only":
-        raise Refused("This room is read-only right now.")
-    if row["kind"] == "club" and room_id not in _joined(user["id"]):
-        raise Refused("Join this room to write in it.")
+    _writable(row, user, "write")
     author = _author(user, profiles.is_hidden(user["id"]))  # before saving: an error after it would look as if nothing was posted
     saved = supabase.table("chat_messages").insert({"room_id": room_id, "user_id": user["id"], "body": body}).execute().data[0]
     message = _message(saved, author)
     community_live.add(room_id, message)
-    return {**message, "is_mine": True}
+    return {**message, **_own_view(saved, user)}
 
 
 def delete(user_id: str, message_id: int) -> bool:
@@ -260,3 +282,57 @@ def delete_person(user_id: str) -> None:
     except APIError as exc:
         if exc.code not in MISSING_TABLE_CODES:  # a project without supabase_community.sql
             raise
+
+
+# -- other people's messages: reactions, reports, fan cards ------------------------------------------
+def _find(user: dict[str, Any], message_id: int) -> tuple[dict[str, Any], dict[str, Any]]:
+    """A message that this user can see, and its room. Raises NoSuchMessage, or Refused if the room is closed."""
+    rows = supabase.table("chat_messages").select("*").eq("id", message_id).limit(1).execute().data
+    if not rows or (rows[0]["hidden_at"] and rows[0]["user_id"] != user["id"] and not profiles.can_moderate(user)):
+        raise NoSuchMessage()
+    return rows[0], _open_room("id", rows[0]["room_id"])
+
+
+def _add(table: str, row: dict[str, Any], what: str) -> None:
+    """Add a reaction or report; adding it twice changes nothing. The database refuses the user's own messages."""
+    try:
+        supabase.table(table).upsert(row, on_conflict=",".join(row), ignore_duplicates=True).execute()
+    except APIError as exc:
+        if exc.code == "23503":  # deleted at this moment
+            raise NoSuchMessage() from exc
+        if "own message" in (exc.message or ""):
+            raise Refused(f"You can only {what} other people’s messages.") from exc
+        raise
+
+
+def set_reaction(user: dict[str, Any], message_id: int, emoji: Emoji, on: bool) -> dict[str, Any]:
+    """Give or take back a reaction. Returns the message's numbers of reactions. Taking back is always possible."""
+    message, room = _find(user, message_id)
+    if on:
+        _writable(room, user, "react")
+        _add("chat_reactions", {"message_id": message_id, "user_id": user["id"], "emoji": emoji}, "react to")
+    else:
+        supabase.table("chat_reactions").delete().eq("message_id", message_id).eq("user_id", user["id"]).eq("emoji", emoji).execute()
+    counts = community_live.reaction_counts([message_id])[message_id]
+    community_live.reacted(message["room_id"], message_id)
+    return {"id": message_id, "reactions": counts}
+
+
+def report(user: dict[str, Any], message_id: int) -> None:
+    """Also possible without joining the room, and while it is read-only. If this one hides the message, it disappears from
+    open pages; those of its author and of moderators ask for it again and keep it."""
+    message, _ = _find(user, message_id)
+    _add("chat_reports", {"message_id": message_id, "user_id": user["id"]}, "report")
+    if message["hidden_at"]:
+        return
+    rows = supabase.table("chat_messages").select("hidden_at").eq("id", message_id).limit(1).execute().data
+    if rows and rows[0]["hidden_at"]:
+        community_live.remove(message["room_id"], message_id)
+
+
+def author_id(user: dict[str, Any], message_id: int) -> str:
+    """Whose message it is, for their fan card: a user id, never for an answer. Raises NoSuchMessage, also for the app's own."""
+    message, _ = _find(user, message_id)
+    if message["user_id"] is None:
+        raise NoSuchMessage()
+    return message["user_id"]

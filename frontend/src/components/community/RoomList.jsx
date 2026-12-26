@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from 'react'
+import { Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
 import { useApi } from '../../hooks/useApi'
@@ -146,15 +147,19 @@ const RoomList = ({ query, openId, onOpen, onJoin, heading }) => {
                 <label htmlFor={searchId} className="text-[13px] text-fi-muted">
                     Find a club
                 </label>
-                <input
-                    id={searchId}
-                    type="search"
-                    value={typed}
-                    maxLength={60}
-                    autoComplete="off"
-                    onChange={(e) => setTyped(e.target.value)}
-                    className="mt-1 min-h-11 w-full rounded-xl border border-fi-border bg-fi-inset px-3 text-sm text-fi-strong focus:border-fi-accent focus:outline-none"
-                />
+                <div className="relative mt-1">
+                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fi-muted" aria-hidden="true" />
+                    <input
+                        id={searchId}
+                        type="search"
+                        value={typed}
+                        maxLength={60}
+                        autoComplete="off"
+                        placeholder="Search all clubs"
+                        onChange={(e) => setTyped(e.target.value)}
+                        className="min-h-11 w-full rounded-xl border border-fi-border bg-fi-inset pr-3 pl-9 text-sm text-fi-strong placeholder:text-fi-muted focus:border-fi-accent focus:outline-none"
+                    />
+                </div>
             </div>
             {wanted && text ? (
                 <Found key={text} text={text} {...actions} />

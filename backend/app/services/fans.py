@@ -1,6 +1,6 @@
 """Fan cards: what one user may see of another (supabase_fan_card.sql).
 
-Every card is public to signed-in users. It is opened from a comment, by the comment's id, or from the
+Every card is public to signed-in users. It is opened from a comment or a chat message, by its id, or from the
 leaderboard, by the person's public id. It has no user id, and a public id only for moderators, to hide the profile.
 
 The database finds the person and counts; this decides what is shown:
@@ -52,12 +52,15 @@ def _comment(row: dict[str, Any] | None) -> dict[str, Any] | None:
     return {**{k: row[k] for k in ("body", "like_count", "created_at")}, "match_id": row["external_match_id"], "link": comments.link(row)}
 
 
-def card(viewer: dict[str, Any], now: datetime, public_id: str | None = None, comment_id: int | None = None) -> dict[str, Any]:
-    """The card of the person with this public id, or of this comment's author, as `viewer` may see it. Raises NoSuchFan."""
+def card(
+    viewer: dict[str, Any], now: datetime, public_id: str | None = None, comment_id: int | None = None, author_id: str | None = None
+) -> dict[str, Any]:
+    """The card of the person with this public id, or of this comment's author, as `viewer` may see it. Raises NoSuchFan.
+    `author_id`: the user id of a chat message's author. They get the same card as from a comment."""
     params = {
         "viewer": viewer["id"],
         "season_start": league.season_start(now).isoformat(),
-        "fan": public_id,
+        "fan": profiles.public_ids({author_id}).get(author_id) if author_id else public_id,
         "from_comment": comment_id,
         "moderator": profiles.can_moderate(viewer),
     }

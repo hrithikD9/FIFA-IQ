@@ -4,14 +4,16 @@ Each room's channel has a secret name, chat_rooms.channel. Supabase checks who m
 the channel, so the database gives the room a new one when someone may no longer listen (supabase_community.sql).
 Two events:
 
-    update   {"messages": [...], "removed": [message ids]}: new messages (without `is_mine`) and removed ones
+    update   {"messages": [...], "removed": [message ids], "reactions": {message id: {emoji: how many}}}: new messages
+             (without what is only for one person, like `is_mine`), those that are gone, and new numbers of reactions, never
+             whose. A message hidden by reports is in `removed` too: its author and moderators can still load it.
     moved    {}: the room has a new channel. Ask the backend for the room again; it says which one, if you may listen.
              It is sent on the old channel, where people who may no longer listen still are: so never the new name.
 
 Whoever joins a channel should load the messages after joining it, so that none is missed in between.
 
 Supabase allows 100 Realtime messages a second for the whole project, and one broadcast counts once for every listener.
-So new messages are collected and sent together, at most once a second and more slowly with more people online.
+So all changes are collected and sent together, at most once a second and more slowly with more people online.
 
 If Realtime is down or refuses, nothing here fails: open pages compare `last_message_id` once a minute.
 
@@ -23,8 +25,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections import Counter
 from threading import Lock
-from typing import Any, Callable, TypeVar
+from typing import Any, Callable, Iterable, TypeVar
 
 import httpx
 from starlette.concurrency import run_in_threadpool
@@ -44,7 +47,7 @@ MESSAGES_IN_ONE = 50
 ROOMS_AT_ONCE = 40
 
 _http = httpx.Client(timeout=3)
-_waiting: dict[int, dict[str, list[Any]]] = {}  # room id: what is sent next
+_waiting: dict[int, dict[str, Any]] = {}  # room id: what is sent next, see _batch
 _waiting_lock = Lock()
 _channel_lock = Lock()  # nothing is sent while a room moves: it could go to the old channel
 
@@ -68,19 +71,40 @@ def _broadcast(events: list[tuple[str, str, dict[str, Any]]]) -> None:
         logger.warning("Community: live messages weren't sent (%s: %s)", type(exc).__name__, exc)
 
 
-# -- new and removed messages ----------------------------------------------------------------
+# -- new and removed messages, reactions --------------------------------------------------------
+def _batch(room_id: int) -> dict[str, Any]:
+    """What is waiting for this room. Only with the lock. `reactions`: the messages whose reactions changed."""
+    return _waiting.setdefault(room_id, {"messages": [], "removed": [], "reactions": set()})
+
+
 def add(room_id: int, message: dict[str, Any]) -> None:
     """Send a new message to the room's listeners shortly. Everyone gets the same one: nothing in it may be only for its author."""
     with _waiting_lock:
-        _waiting.setdefault(room_id, {"messages": [], "removed": []})["messages"].append(message)
+        _batch(room_id)["messages"].append(message)
 
 
 def remove(room_id: int, message_id: int) -> None:
     """Tell the room's listeners shortly that a message is gone. If it wasn't sent yet, it isn't sent at all."""
     with _waiting_lock:
-        waiting = _waiting.setdefault(room_id, {"messages": [], "removed": []})
+        waiting = _batch(room_id)
         waiting["messages"] = [m for m in waiting["messages"] if m["id"] != message_id]
+        waiting["reactions"].discard(message_id)
         waiting["removed"].append(message_id)
+
+
+def reacted(room_id: int, message_id: int) -> None:
+    """Send the message's new numbers of reactions to the room's listeners shortly. They are counted when they are sent."""
+    with _waiting_lock:
+        _batch(room_id)["reactions"].add(message_id)
+
+
+def reaction_counts(message_ids: Iterable[int]) -> dict[int, dict[str, int]]:
+    """How many people gave each reaction, by message id."""
+    counts: dict[int, Counter[str]] = {i: Counter() for i in message_ids}
+    for ids in chunks(sorted(counts)):
+        for r in all_rows(lambda: supabase.table("chat_reactions").select("message_id, emoji").in_("message_id", ids).order("message_id").order("user_id").order("emoji")):
+            counts[r["message_id"]][r["emoji"]] += 1
+    return {i: dict(c) for i, c in counts.items()}
 
 
 def flush() -> float:
@@ -89,13 +113,15 @@ def flush() -> float:
         batch = dict(_waiting)
         _waiting.clear()
     try:
+        counts = reaction_counts(i for waiting in batch.values() for i in waiting["reactions"])
         with _channel_lock:
             rooms = supabase.table("chat_rooms").select("id, kind, channel").in_("id", list(batch)).execute().data
             events = []
             for room in rooms:
                 waiting = batch[room["id"]]
                 parts = list(chunks(waiting["messages"], MESSAGES_IN_ONE)) or [[]]
-                events += [(room["channel"], "update", {"messages": part, "removed": waiting["removed"] if i == 0 else []}) for i, part in enumerate(parts)]
+                once = {"removed": waiting["removed"], "reactions": {i: counts[i] for i in waiting["reactions"]}}
+                events += [(room["channel"], "update", {"messages": part, **(once if i == 0 else {"removed": [], "reactions": {}})}) for i, part in enumerate(parts)]
             _broadcast(events)
     except Exception as exc:
         logger.warning("Community: live messages weren't sent (%s: %s)", type(exc).__name__, exc)

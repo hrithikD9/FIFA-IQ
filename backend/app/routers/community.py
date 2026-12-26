@@ -11,6 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
+from app.routers.fans import open_card
 from app.services import community, moderation
 from app.services.football import get_football_service
 
@@ -20,6 +21,8 @@ logger = logging.getLogger(__name__)
 pace_limiter = RateLimiter(1, 3)  # one message every 3 seconds per user,
 post_limiter = RateLimiter(10, 60)  # and at most 10 a minute
 member_limiter = RateLimiter(12, 600)  # joining and leaving together: everyone in a room reconnects when someone leaves
+react_limiter = RateLimiter(30, 60)  # giving and taking back together, as likes on comments
+report_limiter = RateLimiter(30, 60)
 
 Id = Annotated[int, Path(ge=1, lt=2**63)]
 
@@ -37,6 +40,7 @@ class Answer(BaseModel):
 
 _NO_ROOM: dict[int | str, dict[str, Any]] = {404: {"model": Answer, "description": "No such room, or Community isn't open to you"}}
 _REFUSED: dict[int | str, dict[str, Any]] = {409: {"model": Answer, "description": "The room is closed or read-only, you aren't in it, or you are in 3 already"}}
+_NO_MESSAGE: dict[int | str, dict[str, Any]] = {404: {"model": Answer, "description": "No such message, or Community isn't open to you"}}
 _TOO_MANY: dict[int | str, dict[str, Any]] = {429: {"model": Answer, "description": "Too many requests from this user; try again shortly"}}
 _MUTED: dict[int | str, dict[str, Any]] = {403: {"model": Answer, "description": "A moderator has paused your commenting, which includes messages"}}
 
@@ -45,6 +49,8 @@ def _error(exc: Exception) -> HTTPException:
     """The answer for whatever went wrong in services/community.py."""
     if isinstance(exc, community.NoSuchRoom):
         return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That room isn't there.")
+    if isinstance(exc, community.NoSuchMessage):
+        return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That message is no longer there.")
     if isinstance(exc, community.Refused):
         return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     if isinstance(exc, moderation.Muted):
@@ -137,7 +143,10 @@ async def leave_room(room_id: Id, user: User) -> None:
 async def list_messages(room_id: Id, user: User, before: Annotated[int | None, Query(ge=1, lt=2**63)] = None) -> dict[str, Any]:
     """The room and its latest 50 messages, or the 50 before a message, newest first. `more`: whether to ask for older ones.
     `muted_until`: when a moderator's pause on your commenting ends, or null. You needn't be in a club room to read it, but
-    without joining there is no `channel`."""
+    without joining there is no `channel`.
+
+    `reactions`: how many people gave each one, never who. `my_reactions`: your own. `hidden_reports`: for moderators, the
+    number of reports on a message that they have hidden from others, else null."""
     try:
         return await run_in_threadpool(community.messages, user, room_id, before)
     except Exception as exc:
@@ -174,3 +183,48 @@ async def delete_message(message_id: Id, user: User) -> None:
         raise _error(exc) from exc
     if not deleted:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That message wasn't found among yours.")
+
+
+async def _set_reaction(user: dict[str, Any], message_id: int, emoji: community.Emoji, on: bool) -> dict[str, Any]:
+    if not react_limiter.allow(user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many reactions at once. Try again in a minute.")
+    try:
+        if on:
+            await run_in_threadpool(moderation.refuse_muted, user["id"])
+        return await run_in_threadpool(community.set_reaction, user, message_id, emoji, on)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.put("/messages/{message_id}/reactions/{emoji}", status_code=status.HTTP_200_OK, responses={**_MUTED, **_NO_MESSAGE, **_REFUSED, **_TOO_MANY})
+async def react(message_id: Id, emoji: community.Emoji, user: User) -> dict[str, Any]:
+    """React to someone else's message, with each of the five once. Doing it again changes nothing. Returns the message's
+    `reactions`. In a club room only after joining it."""
+    return await _set_reaction(user, message_id, emoji, True)
+
+
+@router.delete("/messages/{message_id}/reactions/{emoji}", status_code=status.HTTP_200_OK, responses={**_NO_MESSAGE, **_REFUSED, **_TOO_MANY})
+async def take_reaction_back(message_id: Id, emoji: community.Emoji, user: User) -> dict[str, Any]:
+    """Take your reaction back. Returns the message's `reactions`."""
+    return await _set_reaction(user, message_id, emoji, False)
+
+
+@router.post("/messages/{message_id}/report", status_code=status.HTTP_204_NO_CONTENT, responses={**_NO_MESSAGE, **_REFUSED, **_TOO_MANY})
+async def report_message(message_id: Id, user: User) -> None:
+    """Report someone else's message to the moderators. Reporting it again changes nothing. The third person's report hides it."""
+    if not report_limiter.allow(user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many reports at once. Try again in a minute.")
+    try:
+        await run_in_threadpool(community.report, user, message_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.get("/messages/{message_id}/author", status_code=status.HTTP_200_OK, responses={**_NO_MESSAGE, **_REFUSED, **_TOO_MANY})
+async def message_author(message_id: Id, user: User) -> dict[str, Any]:
+    """The fan card of a message's author (see GET /fans/{public_id})."""
+    try:
+        author = await run_in_threadpool(community.author_id, user, message_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+    return await open_card(user, author_id=author)
