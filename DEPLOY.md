@@ -307,6 +307,44 @@ from pg_publication_tables
 where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'match_comments';
 ```
 
+### Fan cards
+
+Run `backend/supabase_fan_card.sql` after `backend/supabase_comment_club.sql`, **before** deploying a backend that uses it: without it, the profile page doesn't load and the leaderboard hides all names. It is safe to re-run, and so are the older files after it.
+
+It makes nobody's card public. `profiles.card_public` is empty until someone chooses, and empty counts as private: others then see only photo, name and club. `profiles.public_id` is what the app uses instead of the user id.
+
+To check it, run this. Every row should say `OK`:
+
+```sql
+select case when count(*) = 2 then 'OK' else 'WRONG' end as result, 'columns public_id and card_public are there' as what
+from pg_attribute
+where attrelid = 'public.profiles'::regclass and not attisdropped
+  and ((attname = 'public_id' and atttypid = 'uuid'::regtype and attnotnull) or (attname = 'card_public' and atttypid = 'boolean'::regtype))
+union all
+select case when count(*) = 0 then 'OK' else 'WRONG' end, 'accounts without a profile row: ' || count(*)
+from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id)
+union all
+select case when count(*) = 1 then 'OK' else 'WRONG' end, 'each public id is unique'
+from pg_indexes where schemaname = 'public' and indexname = 'idx_profiles_public_id' and indexdef ilike 'create unique%'
+union all
+select case when has_any_column_privilege('anon', 'public.profiles', 'insert, update')
+              or has_any_column_privilege('authenticated', 'public.profiles', 'insert, update')
+              or (select count(*) from pg_policies where schemaname = 'public' and tablename = 'profiles') <> 1
+    then 'WRONG' else 'OK' end, 'people read only their own profile row and write nothing'
+union all
+select case when count(*) = 1 and bool_and(c.relrowsecurity
+              and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')
+              and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete')
+              and has_table_privilege('service_role', c.oid, 'select'))
+    then 'OK' else 'WRONG' end, 'hidden_profiles is for the backend only'
+from pg_class c where c.oid = to_regclass('public.hidden_profiles')
+union all
+select case when count(*) = 1 and bool_and(has_function_privilege('service_role', p.oid, 'execute')
+              and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
+    then 'OK' else 'WRONG' end, 'fan_card is for the backend only'
+from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'fan_card';
+```
+
 ### Profile photos
 
 Nothing to run. A photo is uploaded to `avatars/<user id>/`; the backend copies it to `avatars/shown/<a name nobody can guess>` and shows that copy, so its link doesn't say whose it is. The storage policies already keep browsers out of `shown/`.

@@ -384,7 +384,7 @@ def test_responses_are_cached(client, fakes):
 def test_team_catalog_is_public_and_ordered(fakes):
     fd, _ = fakes
     club = lambda i, name: {"id": i, "name": name, "shortName": name, "tla": name[:3].upper(), "crest": f"https://c/{i}.png"}
-    fd.responses["competitions/PD/teams"] = {"competition": {"name": "Primera Division"}, "teams": [club(78, "Atletico"), club(81, "FC Barcelona")]}
+    fd.responses["competitions/PD/teams"] = {"competition": {"name": "Primera Division"}, "teams": [club(78, "Atletico"), {**club(81, "FC Barcelona"), "clubColors": "Red / Blue"}]}
     fd.responses["competitions/PL/teams"] = {"competition": {"name": "Premier League"}, "teams": [club(57, "Arsenal")]}
     for code in ("BL1", "SA", "FL1"):
         fd.responses[f"competitions/{code}/teams"] = ProviderRateLimited()  # skipped, not fatal
@@ -395,7 +395,8 @@ def test_team_catalog_is_public_and_ordered(fakes):
     rows = TestClient(app).get("/api/v1/teams/catalog").json()
     assert [r["name"] for r in rows] == ["FC Barcelona", "Atletico", "Arsenal", "Argentina", "Spain"]
     assert rows[0]["league"] == "Primera Division" and rows[0]["logo_url"] == "https://c/81.png"
-    assert rows[-1] == {"id": 760, "name": "Spain", "short_name": "Spain", "tla": "ESP", "league": "International", "flag_url": "https://c/760.svg", "logo_url": None}
+    assert rows[-1] == {"id": 760, "name": "Spain", "short_name": "Spain", "tla": "ESP", "league": "International", "flag_url": "https://c/760.svg", "logo_url": None, "club_colors": None}
+    assert [r["club_colors"] for r in rows] == ["Red / Blue", None, None, None, None]  # as sent, or None
 
 
 def test_catalog_squad_only_for_catalog_clubs(fakes):

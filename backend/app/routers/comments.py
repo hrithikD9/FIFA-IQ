@@ -11,6 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.rate_limit import RateLimiter
 from app.core.security import forget_user, get_current_user
+from app.routers.fans import open_card
 from app.services import comments, like_notifications, moderation, reply_notifications
 from app.services.football import get_football_service
 from app.services.providers import ProviderError
@@ -107,6 +108,12 @@ async def list_replies(comment_id: int = Path(..., ge=1), current_user: dict[str
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_GONE) from exc
     except Exception as exc:
         raise _unavailable(exc) from exc
+
+
+@router.get("/{comment_id}/author", status_code=status.HTTP_200_OK, responses=_TOO_MANY)
+async def comment_author(comment_id: int = Path(..., ge=1, lt=2**63), current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """The fan card of a comment's or reply's author (see GET /fans/{public_id}). The same 404 if you can't see the comment."""
+    return await open_card(current_user, comment_id=comment_id)
 
 
 @router.post("/matches/{match_id}", status_code=status.HTTP_201_CREATED, responses={**_MUTED, **_TEXT, **_TOO_MANY})

@@ -1,0 +1,371 @@
+"""Fan cards: the exact fields each viewer gets, what stays private, the one answer for everything
+that can't be opened, the setting, and the public id on the leaderboard."""
+
+import asyncio
+import re
+import uuid
+from datetime import datetime, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.security import get_current_user
+from app.main import app
+from app.routers import admin as admin_router
+from app.routers import comments as comments_router
+from app.routers import fans as fans_router
+from app.services import comments, fans, league, moderation, profiles
+from app.services.api_cache import ApiCache
+from app.services.football import FootballService
+from tests.fake_supabase import FakeSupabase
+
+NOW = datetime.now(timezone.utc)
+STORAGE = "https://proj.supabase.co/storage/v1/object/public/avatars"
+GOOGLE = "https://lh3.googleusercontent.com/a/"
+NOT_AVAILABLE = {"detail": "This profile isn't available."}
+
+
+def uid(n):
+    return f"{n}{n}{n}{n}aaaa-0000-4000-8000-00000000000{n}"
+
+
+ANA, BEN, CAT, DAN = (uid(n) for n in range(1, 5))
+PUBLIC_ID = {u: str(uuid.uuid4()) for u in (ANA, BEN, CAT, DAN)}
+
+
+def person(user_id, name, club=81, **app_metadata):
+    favorites = {"club": {"id": club, "name": "Typed by the user"}, "national_team": {"id": 760}} if club else {}
+    return {
+        "id": user_id, "email": f"{name.lower()}@x.io", "created_at": "2026-03-05T10:00:00+00:00",
+        "user_metadata": {"full_name": name, "avatar_url": f"{GOOGLE}{name}", "email": f"{name.lower()}@x.io", "favorites": favorites},
+        "app_metadata": {"provider": "google", "providers": ["google"], **app_metadata},
+    }  # fmt: skip
+
+
+def fan_card(db):
+    """What supabase_fan_card.sql does; tests/sql/test_fan_card.sql tests the real one."""
+
+    def call(tables, p):
+        rows = {c["id"]: c for c in tables["match_comments"]}
+
+        def seen(c):
+            parent = rows.get(c["parent_id"])
+            return all(x is None or not x["hidden_at"] or x["user_id"] == p["viewer"] for x in (c, parent))
+
+        if p["fan"] is not None:
+            found = next((r["id"] for r in tables["profiles"] if r["public_id"] == p["fan"]), None)
+        else:
+            comment = rows.get(p["from_comment"])
+            found = comment["user_id"] if comment and (p["moderator"] or seen(comment)) else None
+        user = db.users.get(found)
+        if user is None:
+            return None
+        theirs = sorted((c for c in rows.values() if c["user_id"] == found and seen(c)), key=lambda c: -c["id"])
+        shown = [{k: c[k] for k in ("id", "parent_id", "external_match_id", "body", "like_count", "created_at")} for c in theirs]
+        model = {r["external_match_id"]: r["points"] for r in tables["league_model_picks"] if r["graded_at"]}
+        both = [r for r in tables["league_picks"] if r["user_id"] == found and r["graded_at"] and r["external_match_id"] in model]
+        return {
+            "user_id": found, "created_at": user["created_at"], "app_metadata": user["app_metadata"],
+            "user_metadata": {k: v for k, v in user["user_metadata"].items() if k not in ("email", "phone")},
+            "profile": next((r for r in tables["profiles"] if r["id"] == found), None),
+            "hidden": any(h["user_id"] == found for h in tables["hidden_profiles"]),
+            "comments": len(shown), "likes": sum(c["like_count"] for c in shown),
+            "top": max((c for c in shown if c["like_count"]), key=lambda c: (c["like_count"], c["id"]), default=None), "latest": shown[:5],
+            "versus_ai": {"matches": len(both), "beaten": sum(r["points"] > model[r["external_match_id"]] for r in both)},
+        }  # fmt: skip
+
+    return call
+
+
+@pytest.fixture
+def db(monkeypatch):
+    fake = FakeSupabase()
+    fake.supabase_url = "https://proj.supabase.co"
+    fake.users = {ANA: person(ANA, "Ana"), BEN: person(BEN, "Ben"), CAT: person(CAT, "Cat"), DAN: person(DAN, "Dan", club=None)}
+    fake.tables = {"profiles": [], "hidden_profiles": [], "league_picks": [], "league_model_picks": [], "match_comments": []}
+    fake.table("profiles").insert([{"id": u, "public_id": PUBLIC_ID[u], "created_at": "x"} for u in fake.users]).execute()
+    fake.functions["fan_card"] = fan_card(fake)
+    for module in (fans, comments, league, moderation, profiles, admin_router):
+        monkeypatch.setattr(module, "supabase", fake)
+    monkeypatch.setattr(admin_router, "_list_all_users", lambda: list(fake.users.values()))
+    monkeypatch.setitem(league._names, "at", float("-inf"))
+    monkeypatch.setitem(league._standings, "at", float("-inf"))
+    monkeypatch.setattr(fans_router, "get_football_service", lambda: Matches())
+    fans_router.card_limiter.hits.clear()
+    yield fake
+    app.dependency_overrides.clear()
+
+
+class Matches:
+    async def cached_match_name(self, match_id):
+        return {7: "Barça vs Sevilla"}.get(match_id)
+
+
+def setting(db, user_id, **columns):
+    db.table("profiles").update(columns).eq("id", user_id).execute()
+
+
+def write(db, comment_id, user_id, **columns):
+    db.table("match_comments").insert(
+        {"id": comment_id, "user_id": user_id, "external_match_id": 7, "body": f"Comment {comment_id}", "created_at": f"2026-12-0{comment_id}", **columns}
+    ).execute()
+
+
+def picks(db, user_id, points, model=()):
+    """Graded picks this season, and the model's on the first of them."""
+    when = NOW.isoformat()
+    first = 100 * int(user_id[0])
+    db.tables["league_picks"] += [{"id": first + i, "user_id": user_id, "external_match_id": first + i, "kickoff": when, "graded_at": when, "points": p}
+                                  for i, p in enumerate(points)]  # fmt: skip
+    db.tables["league_model_picks"] += [{"external_match_id": first + i, "kickoff": when, "graded_at": when, "points": p} for i, p in enumerate(model)]
+
+
+def get(db, viewer, path):
+    app.dependency_overrides[get_current_user] = lambda: db.users[viewer]
+    return TestClient(app).get(f"/api/v1/{path}")
+
+
+def by_id(db, viewer, whose):
+    return get(db, viewer, f"fans/{PUBLIC_ID[whose]}")
+
+
+def by_comment(db, viewer, comment_id):
+    return get(db, viewer, f"comments/{comment_id}/author")
+
+
+@pytest.fixture
+def ana_public(db):
+    """Ana: a public card, ten graded picks (three better than the model's), two comments and a reply."""
+    setting(db, ANA, card_public=True, leaderboard_name="AM")
+    picks(db, ANA, [3, 1, 1, 0, 0, 1, 1, 1, 1, 1], model=[1, 0, 1, 1, 0, 0])
+    write(db, 1, ANA, like_count=4)
+    write(db, 2, BEN)
+    write(db, 3, ANA, parent_id=2, external_match_id=8, like_count=1)
+    return db
+
+
+FULL = {
+    "is_you": False, "private": False, "name": "Ana", "avatar_url": f"{GOOGLE}Ana", "club_id": 81, "national_team_id": 760,
+    "member_since": "2026-03", "badge": None,
+    "league": {"rank": 1, "points": 10, "graded": 10, "correct": 8, "accuracy": 0.8, "beat_ai": {"times": 3, "matches": 6}},
+    "comments": {
+        "total": 2, "likes": 5,
+        "top": {"body": "Comment 1", "like_count": 4, "created_at": "2026-12-01", "link": "/results/7#comment-1", "match": "Barça vs Sevilla"},
+        "latest": [
+            {"body": "Comment 3", "like_count": 1, "created_at": "2026-12-03", "link": "/results/8#comment-2-reply-3", "match": None},
+            {"body": "Comment 1", "like_count": 4, "created_at": "2026-12-01", "link": "/results/7#comment-1", "match": "Barça vs Sevilla"},
+        ],
+    },
+}  # fmt: skip
+
+
+# -- the exact fields, for each viewer ---------------------------------------------------------
+def test_a_public_card(ana_public):
+    assert by_comment(ana_public, CAT, 1).json() == FULL
+    assert by_comment(ana_public, CAT, 3).json() == FULL  # from a reply
+    assert by_id(ana_public, CAT, ANA).json() == FULL
+    assert ana_public.loop_calls == 0
+
+
+@pytest.mark.parametrize("choice", [None, False])
+def test_a_private_card_shows_only_photo_name_and_club(ana_public, choice):
+    setting(ana_public, ANA, card_public=choice)
+    private = {"is_you": False, "private": True, "name": "Ana", "avatar_url": f"{GOOGLE}Ana", "club_id": 81}
+    assert by_comment(ana_public, CAT, 1).json() == private
+    assert by_id(ana_public, CAT, ANA).json() == {**private, "name": "AM"}  # the leaderboard's name: not whose it is
+    ana_public.users[CAT]["app_metadata"]["role"] = "moderator"
+    assert by_comment(ana_public, CAT, 1).json() == private  # moderators get no more
+
+
+def test_without_a_profile_row_it_is_private(ana_public):
+    ana_public.tables["profiles"] = [r for r in ana_public.tables["profiles"] if r["id"] != ANA]
+    assert by_comment(ana_public, CAT, 1).json()["private"] is True and "league" not in by_comment(ana_public, CAT, 1).json()
+
+
+@pytest.mark.parametrize("choice, private", [(True, False), (False, True), (None, True)])
+def test_your_own_card_is_complete_and_says_if_only_you_see_it(ana_public, choice, private):
+    setting(ana_public, ANA, card_public=choice)
+    for resp in (by_id(ana_public, ANA, ANA), by_comment(ana_public, ANA, 1)):
+        assert resp.json() == {**FULL, "is_you": True, "private": private}
+
+
+@pytest.mark.parametrize("choice", [True, None])
+def test_a_hidden_profile_looks_private_with_a_neutral_name_and_no_photo(ana_public, choice):
+    setting(ana_public, ANA, card_public=choice)
+    ana_public.tables["hidden_profiles"] = [{"user_id": ANA}]
+    hidden = {"is_you": False, "private": True, "name": "Fan 1111", "avatar_url": None, "club_id": 81}
+    assert by_comment(ana_public, CAT, 1).json() == hidden and by_id(ana_public, CAT, ANA).json() == hidden
+    # Their own card doesn't tell them.
+    assert by_id(ana_public, ANA, ANA).json() == {**FULL, "is_you": True, "private": choice is not True}
+
+
+def test_off_the_leaderboard_there_are_no_league_numbers(ana_public):
+    setting(ana_public, ANA, show_on_leaderboard=False)
+    assert by_comment(ana_public, CAT, 1).json() == {**FULL, "league": None}
+    assert by_comment(ana_public, ANA, 1).json()["league"] is None
+    setting(ana_public, DAN, card_public=True)  # someone who never played gets the same
+    write(ana_public, 4, DAN)
+    assert by_comment(ana_public, CAT, 4).json()["league"] is None
+
+
+def test_without_favourites_or_with_made_up_ones(ana_public):
+    setting(ana_public, DAN, card_public=True)
+    write(ana_public, 4, DAN)
+    for favorites in ({}, "x", {"club": {"id": "81"}, "national_team": 5}, {"club": {"id": -1}}):
+        ana_public.users[DAN]["user_metadata"]["favorites"] = favorites
+        card = by_comment(ana_public, CAT, 4).json()
+        assert card["club_id"] is None and card["national_team_id"] is None and card["name"] == "Dan"
+
+
+def test_a_card_without_comments_or_enough_picks(db):
+    setting(db, DAN, card_public=True)
+    picks(db, DAN, [3])
+    card = by_id(db, CAT, DAN).json()
+    assert card["comments"] == {"total": 0, "likes": 0, "top": None, "latest": []}
+    assert card["league"] == {"rank": None, "points": 3, "graded": 1, "correct": 1, "accuracy": 1.0, "beat_ai": {"times": 0, "matches": 0}}
+    db.tables["league_picks"][0] |= {"points": None, "graded_at": None}  # a pick, nothing graded yet
+    league._standings["at"] = float("-inf")
+    assert by_id(db, CAT, DAN).json()["league"]["accuracy"] is None
+
+
+@pytest.mark.parametrize("app_metadata, badge", [({"role": "admin"}, "admin"), ({"role": "moderator"}, "moderator"), ({}, None)])
+def test_the_badge(ana_public, app_metadata, badge):
+    ana_public.users[ANA]["app_metadata"] |= app_metadata
+    assert by_comment(ana_public, CAT, 1).json()["badge"] == badge
+    ana_public.users[ANA]["user_metadata"]["role"] = "admin"  # typed in by the user
+    assert by_comment(ana_public, CAT, 1).json()["badge"] == badge
+
+
+def test_a_refused_name_is_neutral(ana_public):
+    ana_public.users[ANA]["user_metadata"]["full_name"] = "FIFA-IQ model"
+    assert by_comment(ana_public, CAT, 1).json()["name"] == "Fan 1111"
+
+
+def test_hidden_comments_count_only_for_their_author(ana_public):
+    ana_public.table("match_comments").update({"hidden_at": "2026-12-09"}).eq("id", 1).execute()
+    write(ana_public, 5, ANA)
+    assert by_comment(ana_public, CAT, 5).json()["comments"]["total"] == 2
+    mine = by_comment(ana_public, ANA, 5).json()["comments"]
+    assert mine["total"] == 3 and "hidden" not in str(mine)
+
+
+# -- nothing that identifies anyone --------------------------------------------------------------
+@pytest.mark.parametrize("ana", ["public", "private", "hidden", "off the leaderboard", "photo not copied yet"])
+def test_no_email_user_id_or_public_id_in_any_answer(ana_public, ana):
+    db = ana_public
+    setting(db, ANA, card_public=ana != "private", show_on_leaderboard=ana != "off the leaderboard")
+    if ana == "hidden":
+        db.tables["hidden_profiles"] = [{"user_id": ANA}]
+    if ana == "photo not copied yet":
+        db.users[ANA]["user_metadata"]["custom_avatar_url"] = f"{STORAGE}/{ANA}/avatar.webp?v=1"
+        assert by_comment(db, CAT, 1).json()["avatar_url"] is None
+    for viewer in (ANA, CAT):
+        for resp in (by_id(db, viewer, ANA), by_comment(db, viewer, 1), by_comment(db, viewer, 3), by_comment(db, viewer, 2)):
+            assert resp.status_code == 200 and not re.search(r"@|user_id|hidden|[0-9a-f]{8}-[0-9a-f]{4}-", resp.text), resp.text
+
+
+def test_a_copied_photo_is_shown_by_its_new_link(ana_public):
+    ana_public.users[ANA]["app_metadata"]["photo"] = {"file": "shown/abc"}
+    assert by_comment(ana_public, CAT, 1).json()["avatar_url"] == f"{STORAGE}/shown/abc"
+
+
+# -- one answer for everything that can't be opened ------------------------------------------------
+def test_everything_that_cannot_be_opened_gets_the_same_answer(ana_public):
+    db = ana_public
+    write(db, 4, DAN, hidden_at="2026-12-09")
+    write(db, 5, CAT, parent_id=4)  # a reply under a hidden comment
+    setting(db, BEN, show_on_leaderboard=False)  # private, and nowhere to be found by this id any more
+    gone = PUBLIC_ID[DAN]
+    db.tables["profiles"] = [r for r in db.tables["profiles"] if r["id"] != DAN]
+    answers = [get(db, ANA, f"fans/{i}") for i in (uuid.uuid4(), gone, PUBLIC_ID[BEN])]
+    answers += [by_comment(db, ANA, i) for i in (4, 5, 999, 2**63 - 1)]
+    assert {(r.status_code, r.text, tuple(r.headers.items())) for r in answers} == {(404, answers[0].text, tuple(answers[0].headers.items()))}
+    assert answers[0].json() == NOT_AVAILABLE
+    # The hidden comment's author and moderators can still see it, and open its author.
+    assert by_comment(db, DAN, 4).json()["is_you"] and by_comment(db, DAN, 5).status_code == 200
+    db.users[ANA]["app_metadata"]["role"] = "moderator"
+    assert by_comment(db, ANA, 4).json()["name"] == "Dan"
+
+
+def test_you_must_be_signed_in(db):
+    app.dependency_overrides.clear()
+    for path in (f"fans/{PUBLIC_ID[ANA]}", "comments/1/author"):
+        assert TestClient(app).get(f"/api/v1/{path}").status_code == 401
+
+
+def test_thirty_cards_a_minute(ana_public):
+    for i in range(30):
+        assert (by_id(ana_public, CAT, ANA) if i % 2 else by_comment(ana_public, CAT, 1)).status_code == 200
+    assert by_id(ana_public, CAT, ANA).status_code == by_comment(ana_public, CAT, 1).status_code == 429
+    assert by_id(ana_public, BEN, ANA).status_code == 200
+
+
+def test_a_failure_says_nothing_about_its_cause(ana_public):
+    ana_public.fail = f"function fan_card failed for {ANA}"
+    resp = by_comment(ana_public, CAT, 1)
+    assert resp.status_code == 503 and ANA not in resp.text and "fan_card" not in resp.text
+
+
+# -- speed and quota -------------------------------------------------------------------------------
+def test_the_leaderboard_is_counted_once_a_minute(ana_public, monkeypatch):
+    counted, count = [], ana_public.functions["league_leaderboard"]
+    ana_public.functions["league_leaderboard"] = lambda *a: counted.append(1) or count(*a)
+    clock = {"t": 1000.0}
+    monkeypatch.setattr(league.time, "monotonic", lambda: clock["t"])
+    for later in (0, 59, 2):
+        clock["t"] += later
+        assert by_comment(ana_public, CAT, 1).json()["league"]["rank"] == 1
+    assert len(counted) == 2
+
+
+def test_match_names_come_only_from_the_cache():
+    cache = ApiCache()
+    svc = FootballService(cache, fd=None, tsdb=None)  # asking the provider would crash
+    payload = {"id": 7, "status": "FINISHED", "utcDate": "2026-12-01T20:00:00Z", "homeTeam": {"id": 81, "name": "FC Barcelona", "shortName": "Barça"}}
+
+    async def names():
+        await cache.put(svc._fd_key("matches/7"), "fd", {**payload, "awayTeam": {"id": 559, "name": "Sevilla FC"}}, 60)
+        await cache.put(svc._fd_key("matches/8"), "fd", {**payload, "awayTeam": {"id": None, "name": None}}, 60)
+        return [await svc.cached_match_name(i) for i in (7, 8, 9)]
+
+    assert asyncio.run(names()) == ["Barça vs Sevilla FC", None, None]
+
+
+# -- the setting and the leaderboard -----------------------------------------------------------------
+def test_everyone_is_private_until_they_choose(ana_public):
+    db = ana_public
+    setting(db, ANA, card_public=None)
+    mine = get(db, ANA, "profile/").json()
+    assert mine["card_public"] is None and mine["public_id"] == PUBLIC_ID[ANA]
+    app.dependency_overrides[get_current_user] = lambda: db.users[ANA]
+    client = TestClient(app)
+    for choice in (True, False):
+        assert client.patch("/api/v1/profile/", json={"card_public": choice}).json()["card_public"] is choice
+        assert by_comment(db, CAT, 1).json()["private"] is not choice
+        app.dependency_overrides[get_current_user] = lambda: db.users[ANA]
+    assert client.patch("/api/v1/profile/", json={"bio": "Culé"}).json()["card_public"] is False  # other changes leave it
+    assert client.patch("/api/v1/profile/", json={"public_id": str(uuid.uuid4())}).status_code == 422
+
+
+def test_the_leaderboard_has_a_public_id_only_for_people_shown_by_name(db):
+    for user in (ANA, BEN, CAT, DAN):
+        picks(db, user, [1], model=[1])
+    setting(db, BEN, show_on_leaderboard=False)
+    db.users[CAT]["user_metadata"]["full_name"] = "Fuck You"
+    db.tables["profiles"] = [r for r in db.tables["profiles"] if r["id"] != DAN]  # it isn't known if they want to be shown
+    resp = get(db, BEN, "league/leaderboard")
+    rows = resp.json()["unranked"]
+    assert sorted((r["name"], r["public_id"] or "", r["is_you"]) for r in rows) == [
+        ("Ana", PUBLIC_ID[ANA], False), ("Anonymous fan", "", False), ("Anonymous fan", "", True), ("FIFA-IQ model", "", False), ("Fan 3333", "", False),
+    ]  # fmt: skip
+    assert "user_id" not in resp.text and not any(u in resp.text for u in db.users)
+    assert by_id(db, BEN, CAT).status_code == 404  # no name, so no way to open a private card by it
+
+
+def test_the_comment_answers_have_no_public_id(ana_public):
+    app.dependency_overrides[get_current_user] = lambda: ana_public.users[CAT]
+    ana_public.tables["comment_likes"] = []
+    ana_public.tables["user_mutes"] = []
+    text = TestClient(app).get("/api/v1/comments/matches/7").text
+    assert "Comment 1" in text and "public_id" not in text and PUBLIC_ID[ANA] not in text
+    assert comments_router.open_card is fans_router.open_card
