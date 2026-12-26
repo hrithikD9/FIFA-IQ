@@ -21,7 +21,7 @@ from app.routers import admin as admin_router
 from app.routers import comments as comments_router
 from app.routers import community as community_router
 from app.routers import fans as fans_router
-from app.services import account_notices, comments, community, community_live, community_online, fans, league, moderation, profiles, roles
+from app.services import account_notices, comments, community, community_live, community_online, community_requests, fans, league, moderation, profiles, roles
 from tests.fake_supabase import FakeQuery, FakeSupabase
 
 URL = "/api/v1/community"
@@ -92,6 +92,11 @@ class ChatQuery(FakeQuery):
                     raise database_error("23503", "violates foreign key constraint")
                 if message["user_id"] in (None, new["user_id"]):
                     raise database_error("P0001", "own message: only for messages by other people")
+        if self.op == "insert" and not self.db.fail:
+            for new in self.payload:
+                same = [r for r in t[self.name] if self.name in ("chat_rooms", "chat_requests") and r["name_key"] and r["name_key"] == new.get("name_key")]
+                if any(self.name == "chat_rooms" or (r["user_id"] == new["user_id"] and r["decision"] is None) for r in same):
+                    raise database_error("23505", "duplicate key value violates unique constraint")
         before = t["chat_settings"][0]["visible_to"]
         result = super().execute()
         if self.op == "upsert" and self.name == "chat_reports":
@@ -120,6 +125,8 @@ class ChatQuery(FakeQuery):
         if self.name == "chat_rooms":
             row = {**room_row(None, "club"), "channel": str(uuid.uuid4()), **row}
             row["id"] = row["id"] or 100 + len(self.db.tables["chat_rooms"])
+        if self.name == "chat_requests":
+            row = {"decision": None, "created_at": datetime.now(timezone.utc).isoformat(), **row}
         if self.name == "chat_messages":
             return super()._new({"hidden_at": None, "created_at": datetime.now(timezone.utc).isoformat(), **row})
         return super()._new(row)
@@ -149,6 +156,7 @@ class ChatDatabase(FakeSupabase):
                 room_row(EMPTY, "club", name="Empty Rovers", name_key="empty rovers"),
             ],
             "chat_members": [], "chat_messages": [], "chat_reactions": [], "chat_reports": [], "moderation_log": [], "hidden_profiles": [], "user_mutes": [],
+            "chat_requests": [],
         }  # fmt: skip
         self.tables["profiles"] = []
         self.functions |= {"fan_card": self.fan_card}
@@ -249,11 +257,11 @@ def realtime(monkeypatch):
 @pytest.fixture
 def db(monkeypatch, football, realtime):
     fake = ChatDatabase()
-    for module in (community, community_live, comments, moderation, profiles, roles, account_notices, admin_router, fans, league):
+    for module in (community, community_live, community_requests, comments, moderation, profiles, roles, account_notices, admin_router, fans, league):
         monkeypatch.setattr(module, "supabase", fake)
     monkeypatch.setattr(community_online, "_seen", {})
     monkeypatch.setattr(community_online, "_started", community_online.time.monotonic() - 1000)
-    for limiter in ("pace_limiter", "post_limiter", "member_limiter", "react_limiter", "report_limiter"):  # the real ones have their own tests
+    for limiter in ("pace_limiter", "post_limiter", "member_limiter", "react_limiter", "report_limiter", "request_limiter"):  # the real ones have their own tests
         monkeypatch.setattr(community_router, limiter, RateLimiter(1000, 60))
     monkeypatch.setattr(fans_router, "card_limiter", RateLimiter(1000, 60))
     yield fake
@@ -327,6 +335,8 @@ EVERY_CALL = [
         ("GET", "messages", None), ("POST", "messages", {"body": "Hi"}), ("POST", "messages", {"body": "fuck"}), ("POST", "messages", {"wrong": 1}),
         ("PUT", "membership", None), ("DELETE", "membership", None))),
     *(("POST", f"/clubs/{club}", None) for club in (81, 57, 999, "abc")),
+    *(("POST", "/requests", body) for body in ({"name": "Dhaka XI"}, {"name": "Barça"}, {"name": "fuck"}, {"name": ""}, {"wrong": 1})),
+    *(("DELETE", f"/requests/{request}", None) for request in (1, 999, "abc")),
     *(("DELETE", f"/messages/{message}", None) for message in (1, 2, 999, "abc")),
     *((m, f"/messages/{message}/{what}", None) for message in (1, 2, 999, "abc") for m, what in (
         ("PUT", "reactions/ball"), ("PUT", "reactions/heart"), ("DELETE", "reactions/ball"), ("POST", "report"), ("GET", "author"))),
@@ -354,9 +364,10 @@ def test_the_list_of_calls_above_is_complete():
     def shape(path):
         path = re.sub(r"/rooms/\w+", "/rooms/{room_id}", path.split("?")[0])
         path = re.sub(r"/reactions/\w+", "/reactions/{emoji}", path)
+        path = re.sub(r"/requests/\w+", "/requests/{request_id}", path)
         return URL + re.sub(r"/clubs/\w+", "/clubs/{club_id}", re.sub(r"/messages/\w+", "/messages/{message_id}", path))
 
-    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 11
+    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 13
 
 
 @pytest.mark.parametrize("stage, allowed", [("admins", [ADA]), ("moderators", [ADA, MO]), ("everyone", [ADA, MO, ANA])])

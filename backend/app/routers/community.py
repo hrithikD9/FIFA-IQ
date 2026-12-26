@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
 from app.routers.fans import open_card
-from app.services import community, moderation
+from app.services import community, community_requests, moderation
 from app.services.football import get_football_service
 
 router = APIRouter()
@@ -23,6 +23,7 @@ post_limiter = RateLimiter(10, 60)  # and at most 10 a minute
 member_limiter = RateLimiter(12, 600)  # joining and leaving together: everyone in a room reconnects when someone leaves
 react_limiter = RateLimiter(30, 60)  # giving and taking back together, as likes on comments
 report_limiter = RateLimiter(30, 60)
+request_limiter = RateLimiter(10, 600)  # asking for a club and taking it back together; how many are saved a day: community_requests.A_DAY
 
 Id = Annotated[int, Path(ge=1, lt=2**63)]
 
@@ -34,6 +35,12 @@ class MessageIn(BaseModel):
     body: str = Field(..., max_length=4 * community.MAX_BODY)
 
 
+class RequestIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(..., max_length=4 * community_requests.MAX_NAME)  # as above
+
+
 class Answer(BaseModel):
     detail: str
 
@@ -42,6 +49,7 @@ _NO_ROOM: dict[int | str, dict[str, Any]] = {404: {"model": Answer, "description
 _REFUSED: dict[int | str, dict[str, Any]] = {409: {"model": Answer, "description": "The room is closed or read-only, you aren't in it, or you are in 3 already"}}
 _NO_MESSAGE: dict[int | str, dict[str, Any]] = {404: {"model": Answer, "description": "No such message, or Community isn't open to you"}}
 _TOO_MANY: dict[int | str, dict[str, Any]] = {429: {"model": Answer, "description": "Too many requests from this user; try again shortly"}}
+_NO_REQUEST: dict[int | str, dict[str, Any]] = {404: {"model": Answer, "description": "No such request of yours, or Community isn't open to you"}}
 _MUTED: dict[int | str, dict[str, Any]] = {403: {"model": Answer, "description": "A moderator has paused your commenting, which includes messages"}}
 
 
@@ -51,6 +59,11 @@ def _error(exc: Exception) -> HTTPException:
         return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That room isn't there.")
     if isinstance(exc, community.NoSuchMessage):
         return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That message is no longer there.")
+    if isinstance(exc, community_requests.NoSuchRequest):
+        return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That request is no longer there.")
+    if isinstance(exc, community_requests.DailyLimit):
+        detail = f"You can ask for {community_requests.A_DAY} clubs a day. Try again tomorrow."
+        return HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=detail)
     if isinstance(exc, community.Refused):
         return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     if isinstance(exc, moderation.Muted):
@@ -81,15 +94,16 @@ async def list_rooms(user: User, search: Annotated[str | None, Query(max_length=
     room yet, see POST /clubs/{club_id}. A club in our team list has a `club_id` and no `name`.
 
     Call it once a minute from an open page: it counts you as online for two. `online` is null in the first minute after a
-    start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null."""
+    start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null.
+
+    `requests`, without `search`: your own open requests for a room, see POST /requests."""
     try:
-        if search is None:
-            rooms = await run_in_threadpool(community.rooms, user)
-        else:
-            rooms = await run_in_threadpool(community.search, user, search, await _clubs())
+        if search is not None:
+            return {"rooms": await run_in_threadpool(community.search, user, search, await _clubs())}
+        rooms = await run_in_threadpool(community.rooms, user)
+        return {"rooms": rooms, "requests": await run_in_threadpool(community_requests.open_of, user["id"])}
     except Exception as exc:
         raise _error(exc) from exc
-    return {"rooms": rooms}
 
 
 async def _clubs() -> list[dict[str, Any]]:
@@ -108,6 +122,37 @@ async def open_club_room(club_id: Id, user: User) -> dict[str, Any]:
                 raise
             await run_in_threadpool(community.create_club_room, club_id)
             return await run_in_threadpool(community.club_room, user, club_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+def _limit_requests(user: dict[str, Any]) -> None:
+    if not request_limiter.allow(user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many requests at once. Try again in a few minutes.")
+
+
+@router.post("/requests", status_code=status.HTTP_200_OK, responses={**_NO_ROOM, **_REFUSED, **_MUTED, **_TOO_MANY})
+async def request_room(request: RequestIn, user: User) -> dict[str, Any]:
+    """Ask for a room for a club that isn't in our team list. Returns your new `request`. If the club has a room or is in the
+    list, nothing is saved: `request` is null, and `rooms` has it, as in the list of rooms. At most 3 new requests a day."""
+    try:
+        name = community_requests.clean_name(request.name)
+    except community_requests.BadName as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    _limit_requests(user)
+    try:
+        await run_in_threadpool(moderation.refuse_muted, user["id"])
+        return await run_in_threadpool(community_requests.ask, user, name, await _clubs())
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.delete("/requests/{request_id}", status_code=status.HTTP_204_NO_CONTENT, responses={**_NO_REQUEST, **_TOO_MANY})
+async def take_request_back(request_id: Id, user: User) -> None:
+    """Take back your own open request."""
+    _limit_requests(user)
+    try:
+        await run_in_threadpool(community_requests.take_back, user["id"], request_id)
     except Exception as exc:
         raise _error(exc) from exc
 

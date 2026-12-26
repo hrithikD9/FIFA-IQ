@@ -108,6 +108,7 @@ def test_only_moderators_and_only_while_they_can_see_community(db, football):
 
 def test_the_list_of_calls_above_is_complete():
     routes = {(m.upper(), p) for p, methods in app.openapi()["paths"].items() for m in methods if p.startswith(f"{ADMIN}/")}
+    routes.remove(("PUT", f"{ADMIN}/requests"))  # only for admins: test_community_requests.py
     assert routes == {(m, ADMIN + re.sub(r"/rooms/\d+", "/rooms/{room_id}", re.sub(r"/messages/\d+", "/messages/{message_id}", p))) for m, p, _ in CALLS}
 
 

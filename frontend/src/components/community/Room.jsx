@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, Shield } from 'lucide-react'
 import { useRoom } from '../../hooks/useRoom'
 import { joinRoom, leaveRoom } from '../../services/communityApi'
+import { textLang } from '../../utils/comments'
 import { EmptyState, ErrorState, Eyebrow, Skeleton } from '../football/ui'
 import ActionButton from './ActionButton'
 import MessageForm from './MessageForm'
@@ -64,10 +65,10 @@ const Room = ({ id, row, checks, onChanged, single }) => {
                         <ArrowLeft className="size-5" aria-hidden="true" />
                     </Link>
                 )}
-                {room && <RoomLogo club={club} general={room.kind === 'general'} className="size-10 sm:size-14" />}
+                {room && <RoomLogo club={club} general={room.kind === 'general'} name={room.name} className="size-10 sm:size-14" />}
                 <div className="min-w-0 flex-1">
                     {room && <Eyebrow className="hidden sm:block">{isClub ? 'Club room' : 'Everyone’s room'}</Eyebrow>}
-                    <Title ref={heading} tabIndex={-1} className="font-display text-lg leading-tight font-bold break-words text-fi-strong outline-none sm:text-2xl">
+                    <Title ref={heading} tabIndex={-1} lang={textLang(name)} className="font-display text-lg leading-tight font-bold break-words text-fi-strong outline-none sm:text-2xl">
                         {room ? name : problem === 'missing' ? 'Room not found' : 'Room'}
                     </Title>
                     <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-fi-muted">
@@ -143,7 +144,7 @@ const Room = ({ id, row, checks, onChanged, single }) => {
                             <p className="min-w-0 flex-1 basis-48 text-sm text-fi-muted">
                                 {room.state === 'read_only' ? 'This room is read-only right now. Join to get its messages live.' : 'You are reading this room. Join to write and to get its messages live.'}
                             </p>
-                            <ActionButton variant="primary" onAction={join} busyText="Joining…">
+                            <ActionButton variant="primary" onAction={join} busyText="Joining…" className="min-w-0 whitespace-normal! wrap-anywhere">
                                 Join {name}
                             </ActionButton>
                         </div>

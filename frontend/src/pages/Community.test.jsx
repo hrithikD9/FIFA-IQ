@@ -8,7 +8,7 @@ import { NotificationsContextObject } from '../context/useNotifications'
 import { endMute } from '../services/commentsApi'
 import Community from './Community'
 
-const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState'].map((k) => [k, vi.fn()])))
+const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState', 'requestRoom', 'takeRequestBack'].map((k) => [k, vi.fn()])))
 vi.mock('../services/communityApi', () => api)
 const role = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('../services/profileApi', () => ({ fetchRole: role.fetch }))
@@ -1013,4 +1013,144 @@ describe('fan cards', () => {
 it('the search box says what it is for', async () => {
     await open()
     expect(screen.getByRole('searchbox', { name: 'Find a club' }).placeholder).toBe('Search all clubs')
+})
+
+describe('requesting a community', () => {
+    const asked = (id, name) => ({ id, name, created_at: '2026-12-26T11:00:00Z' })
+    const area = () => screen.getByRole('region', { name: 'Request a community' })
+    const status = () => within(area()).getByRole('status').textContent
+    const field = () => screen.queryByRole('textbox', { name: 'Name of the club' })
+    const opener = () => screen.getByRole('button', { name: 'Request a community' })
+    const request = async (name) => {
+        fireEvent.change(field(), { target: { value: name } })
+        await press('Send request')
+    }
+    const search = async (text) => {
+        fireEvent.change(screen.getByRole('searchbox'), { target: { value: text } })
+        await wait(400)
+    }
+    const serve = (...requests) => {
+        const rooms = [general, barca, bayern]
+        api.fetchRooms.mockImplementation(async () => ({ rooms, requests }))
+    }
+
+    it('is at the end of the list; sends the name, and shows the request', async () => {
+        await open()
+        const parts = [...area().parentElement.children]
+        expect(parts.at(-1)).toBe(area())
+        expect(opener().getAttribute('aria-expanded')).toBe('false')
+        await press(opener())
+        expect(document.activeElement).toBe(field())
+        expect(field().getAttribute('maxlength')).toBe('60')
+        api.requestRoom.mockImplementation(async (name) => {
+            serve(asked(5, name))
+            return { request: asked(5, name), rooms: [] }
+        })
+        await request('  মোহামেডান এসসি ')
+        expect(api.requestRoom).toHaveBeenCalledExactlyOnceWith('মোহামেডান এসসি')
+        expect(status()).toBe('You asked for মোহামেডান এসসি. You’ll get a notice when an admin has decided.')
+        expect(field()).toBeNull()
+        expect(document.activeElement).toBe(opener())
+        const mine = within(screen.getByRole('list', { name: 'Your requests' })).getAllByRole('listitem')
+        expect(mine.map((li) => li.textContent)).toEqual(['মোহামেডান এসসিWaiting for an adminTake back'])
+        expect(within(mine[0]).getByText('মোহামেডান এসসি').lang).toBe('bn')
+        await press(opener())
+        expect([field().value, status()]).toEqual(['', ''])
+    })
+
+    it('takes a request back, and says why if it can’t', async () => {
+        serve(asked(5, 'Dhaka XI'), asked(4, 'Mohammedan SC'))
+        await open()
+        api.takeRequestBack.mockRejectedValueOnce(refused(404, 'That request is no longer there.'))
+        await press('Take back your request for Dhaka XI')
+        expect(within(area()).getByRole('alert').textContent).toBe('That request is no longer there.')
+        api.takeRequestBack.mockImplementation(async () => serve(asked(4, 'Mohammedan SC')))
+        await press('Take back your request for Dhaka XI')
+        expect(api.takeRequestBack).toHaveBeenLastCalledWith(5)
+        expect(status()).toBe('Your request for Dhaka XI is taken back.')
+        expect(within(area()).getAllByRole('listitem')).toHaveLength(1)
+        expect(document.activeElement).toBe(area())
+        expect(api.takeRequestBack).toHaveBeenCalledTimes(2)
+    })
+
+    it('is there when a search finds no club, with the name filled in, and not when it finds one', async () => {
+        await open()
+        api.searchRooms.mockResolvedValue({ rooms: [bayern] })
+        await search('bay')
+        expect(screen.queryByRole('region', { name: 'Request a community' })).toBeNull()
+        api.searchRooms.mockResolvedValue({ rooms: [] })
+        await search('Dhaka XI')
+        await press(opener())
+        expect(field().value).toBe('Dhaka XI')
+        await search('Dhaka X')
+        await press(opener())
+        expect(field().value).toBe('Dhaka X')
+    })
+
+    it('offers the room if the club has one, and joining it closes the form', async () => {
+        await open()
+        await press(opener())
+        api.requestRoom.mockResolvedValue({ request: null, rooms: [room(null, { club_id: 5, members: 0, online: 0 })] })
+        await request('Bayern')
+        expect(status()).toBe('No need to ask: this club has a room already.')
+        const found = within(screen.getByRole('region', { name: 'Its room' }))
+        expect(found.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Bayern0 online· no members yet', 'Join Bayern'])
+        fireEvent.change(field(), { target: { value: 'Bayer' } }) // another name: the offer goes
+        expect(screen.queryByRole('region', { name: 'Its room' })).toBeNull()
+        await request('Bayern')
+        api.openClubRoom.mockResolvedValue({ id: 3 })
+        await press(within(screen.getByRole('region', { name: 'Its room' })).getByRole('button', { name: 'Join Bayern' }))
+        expect(api.joinRoom).toHaveBeenCalledWith(3)
+        expect(screen.getByRole('heading', { name: 'Bayern', level: 2 })).toBeTruthy()
+        expect(field()).toBeNull()
+        expect(api.requestRoom).toHaveBeenCalledTimes(2)
+    })
+
+    it.each([
+        ['a muted person', 403, 'A moderator has paused your commenting. You can post again in about 3 hours.'],
+        ['the daily limit', 429, 'You can ask for 3 clubs a day. Try again tomorrow.'],
+        ['a second time', 409, 'You have already asked for this club.'],
+    ])('shows why it was refused, and keeps the name: %s', async (_, code, detail) => {
+        await open()
+        await press(opener())
+        api.requestRoom.mockRejectedValue(refused(code, detail))
+        await request('Dhaka XI')
+        const alert = within(area()).getByRole('alert')
+        expect(alert.textContent).toBe(detail)
+        expect(field().value).toBe('Dhaka XI')
+        expect(field().getAttribute('aria-invalid')).toBe('true')
+        expect(field().getAttribute('aria-describedby').split(' ')).toContain(alert.id)
+        fireEvent.change(field(), { target: { value: 'Dhaka' } })
+        expect(within(area()).queryByRole('alert')).toBeNull()
+    })
+
+    it('doesn’t send an empty name, or the same one twice at once; Cancel closes it', async () => {
+        await open()
+        await press(opener())
+        await request('   ')
+        expect(within(area()).getByRole('alert').textContent).toBe('Write the club’s name first.')
+        expect(api.requestRoom).not.toHaveBeenCalled()
+        let answer
+        api.requestRoom.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+        await request('Dhaka XI')
+        await press('Sending…')
+        expect(api.requestRoom).toHaveBeenCalledTimes(1)
+        await act(async () => answer({ request: null, rooms: [] }))
+        await press('Cancel')
+        expect(field()).toBeNull()
+        expect(document.activeElement).toBe(opener())
+    })
+
+    it('a club that was asked for has its initials, the others their crest or an icon', async () => {
+        const [dhaka, bangla] = [room(4, { name: 'Dhaka Xi United' }), room(5, { name: 'বসুন্ধরা কিংস' })]
+        api.fetchRooms.mockResolvedValue({ rooms: [general, barca, dhaka, bangla] }) // no requests: an older backend
+        api.fetchMessages.mockResolvedValue({ room: bangla, messages: [], more: false, muted_until: null })
+        await open('/community/5')
+        const logos = [...document.querySelectorAll('li [aria-hidden="true"].size-10')].map((el) => el.querySelector('img')?.src ?? (el.textContent || 'icon'))
+        expect(logos).toEqual(['icon', CLUBS[0].logo_url, 'DX', 'বক'])
+        const title = screen.getByRole('heading', { name: 'বসুন্ধরা কিংস', level: 2 })
+        expect(title.lang).toBe('bn')
+        expect(title.closest('header').textContent).toContain('বক')
+        expect(screen.queryByRole('list', { name: 'Your requests' })).toBeNull()
+    })
 })

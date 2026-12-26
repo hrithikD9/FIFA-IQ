@@ -1,4 +1,4 @@
-"""Tells people what a moderator or an admin did to their account, comment or Community message: a notification of the kind
+"""Tells people what a moderator or an admin did to their account, comment, Community message or request for a room: a notification of the kind
 `account`, which the app opens in a box (NoticeBox.jsx). There is no setting to turn it off.
 
 Everything in a notifications row reaches that person's browser, so nothing here may say who did it.
@@ -94,3 +94,13 @@ async def removed(svc: FootballService, comment: dict[str, Any]) -> None:
 def message_removed(message: dict[str, Any], room_name: str) -> None:
     text = f"A moderator removed your message in {room_name}.\n\n{_excerpt(message, 'message')}"
     _send(message["user_id"], "Your message was removed", text)
+
+
+def room_request_decided(user_id: str, asked: str, room_name: str, room_id: int | None) -> None:
+    """`room_id`: the new room, which the box links to; None if the request was declined. `asked`: the name as this person wrote it."""
+    if room_id:
+        text = f"You asked for a room for “{asked}”. The room “{room_name}” is open now. You aren’t in it yet: join it to write there."
+        _send(user_id, "Your Community room is open", text, {"room_id": room_id})
+    else:
+        text = f"You asked for a room for “{asked}”. We won’t open one for now. If you wrote the name in another way, try the search in Community: the club may have a room already."
+        _send(user_id, "About your Community request", text)

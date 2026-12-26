@@ -116,7 +116,7 @@ def _no_room_yet(club_id: int) -> dict[str, Any]:
     return {**empty, "kind": "club", "state": "open", "club_id": club_id, "members": 0}
 
 
-def _every_room(user: dict[str, Any]) -> tuple[list[dict[str, Any]], set[int]]:
+def every_room(user: dict[str, Any]) -> tuple[list[dict[str, Any]], set[int]]:
     """All rows, and the ids of the club rooms this user is in. Counts them as online."""
     rows = all_rows(lambda: supabase.rpc("chat_room_list", {}).order("id"))
     joined = _joined(user["id"])
@@ -124,7 +124,7 @@ def _every_room(user: dict[str, Any]) -> tuple[list[dict[str, Any]], set[int]]:
     return rows, joined
 
 
-def _shown(rows: list[dict[str, Any]], user: dict[str, Any], joined: set[int]) -> list[dict[str, Any]]:
+def as_seen(rows: list[dict[str, Any]], user: dict[str, Any], joined: set[int]) -> list[dict[str, Any]]:
     """With the numbers of people. A closed room only for who is in it, to leave it, and for admins, to open it again."""
     online = community_online.counter()
     return [
@@ -141,26 +141,31 @@ def _shown(rows: list[dict[str, Any]], user: dict[str, Any], joined: set[int]) -
 
 def rooms(user: dict[str, Any]) -> list[dict[str, Any]]:
     """General, match rooms, and the club rooms that they are in, that have members, or that are their favourite club's.
-    Closed ones: see _shown."""
-    rows, joined = _every_room(user)
+    Closed ones: see as_seen()."""
+    rows, joined = every_room(user)
     favourite = comments.favourite(user, "club")
     if favourite and not any(r["club_id"] == favourite for r in rows):
         rows.append(_no_room_yet(favourite))
     shown = [r for r in rows if r["kind"] != "club" or r["members"] or r["state"] == "closed" or (favourite and r["club_id"] == favourite)]
-    return _shown(shown, user, joined)
+    return as_seen(shown, user, joined)
+
+
+def named_rooms(rows: list[dict[str, Any]], clubs: list[dict[str, Any]]) -> list[tuple[dict[str, Any], tuple[str | None, ...]]]:
+    """Every club room with the names it can be found by: the `clubs` of our team list, with or without a room, and the clubs
+    people asked for."""
+    by_club = {r["club_id"]: r for r in rows if r["club_id"]}
+    named: list[Any] = [(by_club.get(c["id"]) or _no_room_yet(c["id"]), (c["name"], c["short_name"], c["tla"])) for c in clubs]
+    return named + [(r, (r["name"],)) for r in rows if r["kind"] == "club" and r["name"]]
 
 
 def search(user: dict[str, Any], text: str, clubs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Club rooms by name: the `clubs` of our team list, with or without a room, and the clubs people asked for."""
+    """Club rooms by name (see named_rooms)."""
     wanted = normalize_name(text)
-    rows, joined = _every_room(user)
+    rows, joined = every_room(user)
     if not wanted:
         return []
-    by_club = {r["club_id"]: r for r in rows if r["club_id"]}
-    named = [(by_club.get(c["id"]) or _no_room_yet(c["id"]), (c["name"], c["short_name"], c["tla"])) for c in clubs]
-    named += [(r, (r["name"],)) for r in rows if r["kind"] == "club" and r["name"]]
-    found = [row for row, names in named if any(wanted in normalize_name(n) for n in names)]
-    return _shown(found, user, joined)[:MAX_FOUND]
+    found = [row for row, names in named_rooms(rows, clubs) if any(wanted in normalize_name(n) for n in names)]
+    return as_seen(found, user, joined)[:MAX_FOUND]
 
 
 def _open_room(column: str, value: int) -> dict[str, Any]:

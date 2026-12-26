@@ -97,11 +97,13 @@ describe('Moderation log', () => {
         ['room_read_only', 'made a Community room read-only: Barça'],
         ['room_open', 'opened a Community room again: Barça'],
         ['room_closed', 'closed a Community room: Barça'],
+        ['request_approved', 'approved the request for a Community room: Barça'],
+        ['request_declined', 'declined the request for a Community room: Barça'],
         ['community_admins', 'made Community visible to admins only'],
         ['community_moderators', 'made Community visible to moderators and admins only'],
         ['community_everyone', 'made Community visible to everyone'],
     ])('shows a changed room, and who can see Community, without a person or text (%s)', (action, words) => {
-        const room_name = action.startsWith('room_') ? 'Barça' : null
+        const room_name = action.startsWith('community_') ? null : 'Barça'
         show([entry(1, { action, external_match_id: null, comment_text: null, target: null, room_name })])
         expect([...rows()[0].querySelectorAll('p')].map((p) => p.textContent)).toEqual([`Ada Admin (ada@x.io) ${words}`, localDateTime(AT)])
     })

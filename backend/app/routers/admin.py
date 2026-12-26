@@ -506,7 +506,7 @@ def get_moderation_log(admin: dict[str, Any] = Depends(verify_admin_user)) -> di
     A role change, a hidden or shown profile, the end of a mute and a changed mute have a `target` but no comment; a mute has `muted_until`.
     An announcement's `comment_text` is its title, an empty line and its message; `target` only if it was for one person.
     What was done to a Community message has its `chat_message_id`, its text as `comment_text`, and the `room_name`, which a
-    changed room has too."""
+    changed room and a decided request for a room have too."""
     try:
         rows = moderation.latest()
         people = account_list.by_id([i for r in rows for i in (r["actor_id"], r["target_user_id"])], _list_all_users) if rows else {}
