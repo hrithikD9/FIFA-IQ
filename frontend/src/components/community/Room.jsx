@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Shield } from 'lucide-react'
 import { useRoom } from '../../hooks/useRoom'
 import { joinRoom, leaveRoom } from '../../services/communityApi'
 import { EmptyState, ErrorState, Eyebrow, Skeleton } from '../football/ui'
@@ -9,6 +9,7 @@ import MessageForm from './MessageForm'
 import Online from './Online'
 import RoomLogo from './RoomLogo'
 import RoomMessages from './RoomMessages'
+import RoomTools from './RoomTools'
 import { roomLook } from './roomLook'
 import { useRoomClub } from './useRoomClub'
 
@@ -21,12 +22,13 @@ const LIVE = {
 /** One room: who and what it is, its messages, and the message box or "Join". `row` and `checks`: see useRoom. `onChanged`: the user joined or left. */
 const Room = ({ id, row, checks, onChanged, single }) => {
     const chat = useRoom(id, row, checks, onChanged)
-    const { live, problem, messages, load } = chat
+    const { live, problem, messages, load, isAdmin } = chat
     const room = chat.room ?? row
     const { club, name } = useRoomClub(room)
     const heading = useRef(null)
     const opened = useLocation().state?.opened
     const [justJoined, setJustJoined] = useState(false)
+    const [tools, setTools] = useState(false)
     const isClub = room?.kind === 'club'
     const preview = isClub && !room.joined
     const Title = single ? 'h1' : 'h2'
@@ -46,6 +48,7 @@ const Room = ({ id, row, checks, onChanged, single }) => {
         heading.current?.focus({ preventScroll: true })
         await Promise.all([load(), onChanged()])
     }
+    const roomTools = (state) => <RoomTools id={id} name={name} state={state} isAdmin={isAdmin} onChanged={() => Promise.all([load(), onChanged()])} />
 
     return (
         <section {...roomLook(club)} aria-label={room ? `${name} room` : 'Room'} className="flex h-full min-w-0 flex-col">
@@ -73,6 +76,18 @@ const Room = ({ id, row, checks, onChanged, single }) => {
                         {live ? <span>{LIVE[live]}</span> : preview && chat.room && <span>Not live until you join</span>}
                     </p>
                 </div>
+                {chat.room && chat.canModerate && (
+                    <button
+                        type="button"
+                        onClick={() => setTools(!tools)}
+                        aria-expanded={tools}
+                        aria-label={`Moderate the ${name} room`}
+                        title="Moderate the room"
+                        className="grid size-10 shrink-0 place-items-center rounded-lg text-fi-muted hover:bg-fi-strong/[0.05] hover:text-fi-strong"
+                    >
+                        <Shield className="size-5" aria-hidden="true" />
+                    </button>
+                )}
                 {isClub && room.joined && (
                     <ActionButton onAction={leave} busyText="Leaving…" aria-label={`Leave ${name}`} className="px-3!">
                         <span>
@@ -80,6 +95,7 @@ const Room = ({ id, row, checks, onChanged, single }) => {
                         </span>
                     </ActionButton>
                 )}
+                {chat.room && chat.canModerate && tools && <div className="basis-full">{roomTools(chat.room.state)}</div>}
             </header>
 
             <div className="relative flex min-h-0 flex-1 flex-col bg-(--room-light-page) dark:bg-(--room-dark-page)">
@@ -91,9 +107,12 @@ const Room = ({ id, row, checks, onChanged, single }) => {
                         Pick another one from the list.
                     </EmptyState>
                 ) : problem === 'closed' ? (
-                    <EmptyState title="This room is closed" className="m-4">
-                        {room?.joined ? 'An admin closed it. It still counts as one of your 3 club rooms until you leave it.' : 'An admin closed it. Pick another one from the list.'}
-                    </EmptyState>
+                    <>
+                        <EmptyState title="This room is closed" className="m-4">
+                            {room?.joined ? 'An admin closed it. It still counts as one of your 3 club rooms until you leave it.' : 'An admin closed it. Pick another one from the list.'}
+                        </EmptyState>
+                        {isAdmin && <div className="mx-auto">{roomTools('closed')}</div>}
+                    </>
                 ) : problem ? (
                     <ErrorState title="Couldn't load the messages" error={problem} onRetry={chat.retry} className="m-4" />
                 ) : !chat.room ? (

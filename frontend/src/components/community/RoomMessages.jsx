@@ -1,11 +1,12 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowDown, Flag, Trash2 } from 'lucide-react'
+import { ArrowDown, Flag, Shield, Trash2 } from 'lucide-react'
 import { useNow } from '../../hooks/useNow'
 import { SMALL_BUTTON, commentError, mutedText, textLang } from '../../utils/comments'
 import { localDate, localDateTime } from '../../utils/time'
 import ClubLogo from '../comments/ClubLogo'
 import HiddenPill from '../comments/HiddenPill'
+import MuteControls from '../comments/MuteControls'
 import FanCard from '../fans/FanCard'
 import { FanName, FanPhoto } from '../fans/FanName'
 import { Button } from '../football/ui'
@@ -24,24 +25,26 @@ const timeOf = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-d
 
 const SIDE_BUTTON = 'grid size-8 shrink-0 place-items-center rounded-lg'
 
-const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onOpenCard }) => {
+/** `onRemove` and `onMuteChanged` (see MuteControls) are only for moderators. */
+const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onOpenCard, onRemove, onMuteChanged }) => {
     const { id, body, created_at: at, author_name: author, is_mine: mine } = message
-    const [busy, setBusy] = useState(false)
+    const [busy, setBusy] = useState(null) // 'delete', 'report' or 'remove'
     const [failure, setFailure] = useState('')
+    const [tools, setTools] = useState(false)
 
-    const run = async (question, action) => {
+    const run = async (name, question, action) => {
         if (busy || !window.confirm(question)) return
-        setBusy(true)
+        setBusy(name)
         setFailure('')
         try {
             await action(id)
         } catch (error) {
             setFailure(commentError(error))
         } finally {
-            setBusy(false)
+            setBusy(null)
         }
     }
-    const reportText = reported ? 'Reported' : busy ? 'Reporting…' : 'Report'
+    const reportText = reported ? 'Reported' : busy === 'report' ? 'Reporting…' : 'Report'
 
     return (
         <li data-id={id} className={`flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
@@ -49,8 +52,8 @@ const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onO
                 {mine ? (
                     <button
                         type="button"
-                        onClick={() => run('Delete this message? This can’t be undone.', onDelete)}
-                        disabled={busy}
+                        onClick={() => run('delete', 'Delete this message? This can’t be undone.', onDelete)}
+                        disabled={Boolean(busy)}
                         aria-label={`Delete your message from ${timeOf(at)}`}
                         className={`${SIDE_BUTTON} text-fi-muted hover:text-fi-loss disabled:opacity-50`}
                     >
@@ -92,8 +95,8 @@ const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onO
                     // aria-disabled, not disabled: the keyboard stays on it.
                     <button
                         type="button"
-                        onClick={() => !reported && run('Report this message to the moderators?', onReport)}
-                        aria-disabled={reported || busy || undefined}
+                        onClick={() => !reported && run('report', 'Report this message to the moderators?', onReport)}
+                        aria-disabled={reported || Boolean(busy) || undefined}
                         aria-label={`${reportText} message by ${author}`}
                         title={reportText}
                         className={`${SIDE_BUTTON} ${reported ? 'text-fi-loss' : 'text-fi-muted hover:text-fi-loss'} ${busy ? 'opacity-50' : ''}`}
@@ -101,7 +104,32 @@ const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onO
                         <Flag className={`size-4 ${reported ? 'fill-current' : ''}`} aria-hidden="true" />
                     </button>
                 )}
+                {!mine && onRemove && (
+                    <button
+                        type="button"
+                        onClick={() => setTools(!tools)}
+                        aria-expanded={tools}
+                        aria-label={`Moderate message by ${author}`}
+                        title="Moderate"
+                        className={`${SIDE_BUTTON} -ml-1 ${tools ? 'text-fi-strong' : 'text-fi-muted hover:text-fi-strong'}`}
+                    >
+                        <Shield className="size-4" aria-hidden="true" />
+                    </button>
+                )}
             </div>
+            {tools && onRemove && (
+                <div role="group" aria-label={`Moderate message by ${author}`} className="ml-10 flex flex-wrap gap-2 py-1">
+                    <Button
+                        onClick={() => run('remove', 'Remove this message for everyone? This can’t be undone.', onRemove)}
+                        disabled={Boolean(busy)}
+                        aria-label={`Remove message by ${author}`}
+                        className={`${SMALL_BUTTON} text-fi-loss!`}
+                    >
+                        {busy === 'remove' ? 'Removing…' : 'Remove'}
+                    </Button>
+                    <MuteControls name={author} mute={message.author_mute} messageId={id} onChanged={(mute) => onMuteChanged(id, mute)} className={SMALL_BUTTON} />
+                </div>
+            )}
             <Reactions message={message} canReact={canReact} onReact={onReact} />
             {failure && (
                 <p role="alert" className="text-[13px] text-fi-loss">
@@ -218,6 +246,8 @@ const RoomMessages = ({ label, chat, canWrite, children }) => {
                                         onReact={chat.react}
                                         onReport={chat.report}
                                         onOpenCard={() => setCardOf(m)}
+                                        onRemove={chat.canModerate ? chat.removeOther : undefined}
+                                        onMuteChanged={chat.authorMuted}
                                     />
                                 </React.Fragment>
                             )

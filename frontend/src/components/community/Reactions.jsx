@@ -12,22 +12,23 @@ const GIVEN = 'border-fi-accent bg-fi-accent/15 font-semibold'
 const keepKeyboard = (e) => e.preventDefault() // a tap leaves the focus in the message box, so a phone's keyboard stays and nothing moves
 
 /**
- * The reactions under a message, in a row that is there from the start: a first reaction doesn't move what is below. On the user's
- * own message only the numbers. On others' messages each is a button to give the same one or take it back, and the first button turns
+ * The reactions under a message, one per person: another one replaces it, the same one again takes it back. They are in a row that is there from the start: a first reaction doesn't move what is below. On the user's
+ * own message only the numbers. On others' messages each is a button to give the same one or take it back; the first button turns
  * the row into the choice of all five. Without `canReact` only the user's own ones can be pressed, to take them back.
  */
 const Reactions = ({ message, canReact, onReact }) => {
-    const { reactions = {}, my_reactions: own = [], is_mine: mine, author_name: author } = message
+    const { reactions = {}, my_reactions: [own = null] = [], is_mine: mine, author_name: author } = message
     const [open, setOpen] = useState(false)
-    const [sending, setSending] = useState({}) // { emoji: on }: shown at once, before the server has answered
+    const [wish, setWish] = useState(null) // { emoji }, null for none: shown at once, before the server has answered
     const [failure, setFailure] = useState('')
     const row = useRef(null)
     const pressed = useRef(null)
+    const wanted = useRef(null) // the last wish, while an earlier one is on its way
+    const chosen = wish ? wish.emoji : own
 
     const all = REACTIONS.map((r) => {
-        const had = own.includes(r.emoji)
-        const has = sending[r.emoji] ?? had
-        return { ...r, has, count: Math.max(0, (reactions[r.emoji] ?? 0) + (has - had)) }
+        const has = r.emoji === chosen
+        return { ...r, has, count: Math.max(0, (reactions[r.emoji] ?? 0) + (has - (r.emoji === own))) }
     })
     const given = all.filter((r) => r.count > 0)
 
@@ -35,21 +36,28 @@ const Reactions = ({ message, canReact, onReact }) => {
     useLayoutEffect(() => {
         if (!pressed.current) return
         if (document.activeElement === document.body) (row.current.querySelector(`[data-emoji="${pressed.current}"], [aria-expanded]`) ?? row.current).focus({ preventScroll: true })
-        if (!Object.keys(sending).length) pressed.current = null
-    }, [sending, open])
+        if (!wish) pressed.current = null
+    }, [wish, open])
 
     const press = async ({ emoji, has }) => {
-        if (emoji in sending) return
+        const busy = wanted.current
+        wanted.current = { emoji: has ? null : emoji }
         pressed.current = emoji
         setOpen(false)
         setFailure('')
-        setSending((s) => ({ ...s, [emoji]: !has }))
+        setWish(wanted.current)
+        if (busy) return // the loop below goes on with this one, so that the last tap counts
         try {
-            await onReact(message.id, emoji, !has)
+            for (let given = own; given !== wanted.current.emoji; ) {
+                const next = wanted.current.emoji
+                await onReact(message.id, next ?? given, next !== null)
+                given = next
+            }
         } catch (error) {
             setFailure(commentError(error))
         } finally {
-            setSending((s) => Object.fromEntries(Object.entries(s).filter(([e]) => e !== emoji)))
+            wanted.current = null
+            setWish(null)
         }
     }
 

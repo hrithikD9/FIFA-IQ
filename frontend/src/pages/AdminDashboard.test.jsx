@@ -22,6 +22,8 @@ const api = vi.hoisted(() => ({
     fetchMutes: vi.fn(),
     endMute: vi.fn(),
     changeMute: vi.fn(),
+    fetchReportedMessages: vi.fn(),
+    removeMessage: vi.fn(),
     fetchHiddenProfiles: vi.fn(),
     hideProfile: vi.fn(),
     showProfile: vi.fn(),
@@ -47,6 +49,7 @@ vi.mock('../services/commentsApi', () => ({
     hideProfile: api.hideProfile,
     showProfile: api.showProfile,
 }))
+vi.mock('../services/communityApi', () => ({ fetchReportedMessages: api.fetchReportedMessages, removeMessage: api.removeMessage }))
 vi.mock('../services/predictionApi', () => ({ fetchModelCheck: api.fetchModelCheck }))
 vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary }))
 
@@ -120,6 +123,7 @@ beforeEach(() => {
     api.fetchReportedComments.mockResolvedValue({ comments: [] })
     api.fetchModerationLog.mockResolvedValue({ entries: [] })
     api.fetchMutes.mockResolvedValue({ mutes: [] })
+    api.fetchReportedMessages.mockResolvedValue({ messages: [] })
     api.fetchHiddenProfiles.mockResolvedValue({ profiles: [] })
     api.fetchModelSummary.mockResolvedValue({ data_up_to: '2026-12-02', evaluation: { dataset_matches: 49215 } })
 })
@@ -237,6 +241,22 @@ describe('Admin dashboard', () => {
         })
         fireEvent.click(await within(panel('Reported comments')).findByRole('button', { name: /^Keep and clear reports/ }))
         expect(await within(log).findByText(/kept a comment and cleared its reports/)).toBeTruthy()
+    })
+
+    it('has the reported messages, and a decision shows in the log at once', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        api.fetchReportedMessages.mockResolvedValue({ messages: [{ id: 9, room_id: 2, room_name: 'Barça', body: 'Rude', author_name: 'Ana', reports: 3, hidden: true }] })
+        api.removeMessage.mockResolvedValue(null)
+        renderPage()
+        const log = panel('Moderation log')
+        expect(await within(log).findByText('Nothing in the log yet.')).toBeTruthy()
+        const person = { name: 'Ada', email: 'ada@x.io' }
+        api.fetchModerationLog.mockResolvedValue({
+            entries: [{ id: 1, created_at: '2026-12-27T09:00:00Z', action: 'remove_message', external_match_id: null, chat_message_id: 9, room_name: 'Barça', comment_text: 'Rude', actor: person, target: person }],
+        })
+        fireEvent.click(await within(panel('Reported messages')).findByRole('button', { name: 'Remove message by Ana' }))
+        expect(await within(log).findByText(/removed a message by/)).toBeTruthy()
+        expect(api.removeMessage.mock.calls).toEqual([[9]])
     })
 
     it('shows a mute, a changed one and its end in the panels at once', async () => {

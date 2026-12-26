@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_ROOM, newestId, withChanges, withLatest, withOlder } from './roomMessages'
+import { EMPTY_ROOM, newestId, withAnswers, withChanges, withLatest, withOlder, withReactions } from './roomMessages'
 
 const NONE = new Set()
 const m = (id, arrival) => ({ id, body: `#${id}`, ...(arrival && { arrival }) })
@@ -54,4 +54,26 @@ it('adds an older page only where it fits', () => {
     const state = opened(range(10, 12), true)
     expect(ids(withOlder(state, answer(range(7, 9)), 10, new Set([8])))).toEqual([7, 9, 10, 11, 12])
     expect(withOlder(state, answer(range(1, 3)), 4, NONE)).toBe(state)
+})
+
+describe('messages as the server shows them now', () => {
+    const state = opened([m(10), m(12)], true)
+
+    it('change where they are, and one that was hidden comes back in its place', () => {
+        const after = withAnswers(state, [{ ...m(12), hidden_reports: 3 }, m(11), m(14)], 4)
+        expect(ids(after)).toEqual([10, 11, 12, 14])
+        expect(after.messages.map((x) => [x.hidden_reports, x.arrival])).toEqual([[undefined, undefined], [undefined, 4], [3, undefined], [undefined, 4]])
+    })
+
+    it('one from an older page that isn’t loaded stays out: it comes with that page', () => {
+        expect(ids(withAnswers(state, [m(3)], 4))).toEqual([10, 12])
+        expect(ids(withAnswers({ ...state, more: false }, [m(3)], 4))).toEqual([3, 10, 12])
+        expect(ids(withAnswers(EMPTY_ROOM, [m(3)], 4))).toEqual([3])
+    })
+})
+
+it('my own reaction replaces the one before, or takes it away', () => {
+    const state = opened([{ ...m(1), reactions: { ball: 1 }, my_reactions: ['ball'] }])
+    const mine = (own) => withReactions(state, { 1: { wow: 1 } }, 1, own).messages[0].my_reactions
+    expect([mine({ emoji: 'wow', on: true }), mine({ emoji: 'ball', on: false }), mine()]).toEqual([['wow'], [], ['ball']])
 })

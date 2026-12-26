@@ -42,10 +42,12 @@ export const withChanges = (state, added, gone, arrival) => {
     return { ...state, messages: [...state.messages.filter((m) => !ids.has(m.id)), ...news].filter((m) => !gone.has(m.id)).sort(byId) }
 }
 
-/** With messages as the server shows them now, only those that are there. */
-export const withAnswers = (state, answers) => {
+/** With messages as the server shows them now. One that isn't there (it was hidden) comes back, unless it is on an older page that isn't loaded. */
+export const withAnswers = (state, answers, arrival) => {
     const byNumber = new Map(answers.map((m) => [m.id, m]))
-    return { ...state, messages: state.messages.map((m) => ({ ...m, ...byNumber.get(m.id) })) }
+    const known = new Set(state.messages.map((m) => m.id))
+    const back = answers.filter((m) => !known.has(m.id) && (!state.more || m.id > state.messages[0]?.id)).map((m) => ({ ...m, arrival }))
+    return { ...state, messages: [...state.messages.map((m) => ({ ...m, ...byNumber.get(m.id) })), ...back].sort(byId) }
 }
 
 /**
@@ -56,7 +58,6 @@ export const withReactions = (state, counts, counted, own) => ({
     ...state,
     messages: state.messages.map((m) => {
         if (!counts[m.id]) return m
-        const others = (m.my_reactions ?? []).filter((e) => e !== own?.emoji)
-        return { ...m, counted, reactions: counts[m.id], my_reactions: own ? (own.on ? [...others, own.emoji] : others) : m.my_reactions }
+        return { ...m, counted, reactions: counts[m.id], my_reactions: own ? (own.on ? [own.emoji] : []) : m.my_reactions }
     }),
 })

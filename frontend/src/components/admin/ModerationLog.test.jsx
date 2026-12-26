@@ -82,6 +82,30 @@ describe('Moderation log', () => {
         expect(panel().queryByRole('link')).toBeNull()
     })
 
+    it.each([
+        [{ action: 'remove_message' }, 'removed a message by Fan One (fan@x.io) in the Community room Barça'],
+        [{ action: 'keep_message' }, 'kept a message and cleared its reports, by Fan One (fan@x.io) in the Community room Barça'],
+        [{ action: 'mute', muted_until: AT }, `muted Fan One (fan@x.io) until ${localDateTime(AT)}, for a message in the Community room Barça`],
+    ])('shows what was done to a message in Community, with its text and room ($action)', (extra, words) => {
+        show([entry(1, { external_match_id: null, chat_message_id: 9, room_name: 'Barça', ...extra })])
+        expect(rows()[0].querySelector('p').textContent).toBe(`Ada Admin (ada@x.io) ${words}`)
+        expect(rows()[0].querySelector('blockquote').textContent).toBe('Text 1')
+        expect(panel().queryByRole('link')).toBeNull()
+    })
+
+    it.each([
+        ['room_read_only', 'made a Community room read-only: Barça'],
+        ['room_open', 'opened a Community room again: Barça'],
+        ['room_closed', 'closed a Community room: Barça'],
+        ['community_admins', 'made Community visible to admins only'],
+        ['community_moderators', 'made Community visible to moderators and admins only'],
+        ['community_everyone', 'made Community visible to everyone'],
+    ])('shows a changed room, and who can see Community, without a person or text (%s)', (action, words) => {
+        const room_name = action.startsWith('room_') ? 'Barça' : null
+        show([entry(1, { action, external_match_id: null, comment_text: null, target: null, room_name })])
+        expect([...rows()[0].querySelectorAll('p')].map((p) => p.textContent)).toEqual([`Ada Admin (ada@x.io) ${words}`, localDateTime(AT)])
+    })
+
     it('says when the text of an announcement went with the account it was for', () => {
         show([entry(1, { action: 'announce_user', external_match_id: null, comment_text: null, target: null })])
         expect(rows()[0].querySelector('p').textContent).toBe('Ada Admin (ada@x.io) sent an announcement to a deleted account')

@@ -10,8 +10,8 @@ const leaving = new Map() // topic: a promise that ends when its old channel is 
  * 'connecting' before that, 'off' after a failure, and null without a `topic`. `handlers`:
  *
  *   onJoined()       joined, also again: messages may have been missed until now
- *   onUpdate(event)  { messages, removed }
- *   onMoved()        the room has a new channel
+ *   onUpdate(event)  { messages, removed, restored, reactions }: see backend/app/services/community_live.py
+ *   onMoved()        the room has a new channel or another state
  *   onRetry()        about to join again after a failure: the room may have moved
  *
  * It joins again as useRealtimeChannel does. That one can't serve here: this topic's name is fixed, and supabase-js

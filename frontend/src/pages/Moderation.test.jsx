@@ -8,6 +8,7 @@ import App from '../App'
 import { AuthContextObject } from '../context/useAuth'
 import { ApiError } from '../services/api'
 import { changeMute, clearCommentReports, endMute, fetchHiddenProfiles, fetchMutes, fetchReportedComments, hideProfile, muteAuthor, showProfile } from '../services/commentsApi'
+import { clearMessageReports, fetchReportedMessages } from '../services/communityApi'
 import { fetchRole } from '../services/profileApi'
 
 // The real routes, with the pages around /moderation replaced.
@@ -29,12 +30,14 @@ vi.mock('../services/commentsApi', () => ({
     fetchReportedComments: vi.fn(), clearCommentReports: vi.fn(), removeComment: vi.fn(), muteAuthor: vi.fn(), fetchMutes: vi.fn(), changeMute: vi.fn(), endMute: vi.fn(),
     fetchHiddenProfiles: vi.fn(), hideProfile: vi.fn(), showProfile: vi.fn(),
 }))
+vi.mock('../services/communityApi', () => ({ fetchReportedMessages: vi.fn(), clearMessageReports: vi.fn() }))
 vi.mock('../services/profileApi', () => ({ fetchRole: vi.fn() }))
 
 const comment = (id) => ({
     id, external_match_id: 7, parent_id: null, match: { home: 'Barça', away: 'Real Sociedad' }, body: `Comment ${id}`, author_name: `Fan ${id}`,
     reports: 1, hidden: false, first_reported_at: '2026-12-24T09:00:00Z', last_reported_at: '2026-12-24T11:30:00Z',
 })
+const message = (id) => ({ ...comment(id), external_match_id: undefined, body: `Message ${id}`, room_id: 2, room_name: 'Barça' })
 const FAN = { id: 'u1', fullName: 'Test Fan', isAdmin: false }
 const open = (user = FAN) =>
     render(
@@ -60,7 +63,23 @@ describe('/moderation', () => {
         expect(await title()).toBeTruthy()
         expect(await screen.findByText('Comment 2')).toBeTruthy()
         expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Reported comments', 'Muted users', 'Hidden profiles'])
-        expect(fetchRole).toHaveBeenCalledTimes(1)
+        expect(fetchReportedMessages).not.toHaveBeenCalled() // they can't see Community (yet)
+        expect(screen.queryByText(/messages/)).toBeNull()
+    })
+
+    it('has the reported messages too for those who can see Community, and "Refresh" loads them again', async () => {
+        fetchRole.mockResolvedValue({ role: 'moderator', can_moderate: true, community: true })
+        fetchReportedMessages.mockResolvedValue({ messages: [message(5)] })
+        clearMessageReports.mockResolvedValue(null)
+        open()
+        const panel = within(await screen.findByRole('region', { name: 'Reported messages' }))
+        expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Reported comments', 'Reported messages', 'Muted users', 'Hidden profiles'])
+        expect(screen.getByText(/^Reported comments and messages, muted users/)).toBeTruthy()
+        await userEvent.click(await panel.findByRole('button', { name: 'Keep and clear reports: message by Fan 5' }))
+        expect(clearMessageReports.mock.calls).toEqual([[5]])
+        fetchReportedMessages.mockResolvedValue({ messages: [message(6)] })
+        await userEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+        expect(await panel.findByText('Message 6')).toBeTruthy()
     })
 
     it('is open to admins too', async () => {
