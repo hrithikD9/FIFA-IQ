@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.core.retry_reads import READ_FUNCTIONS
 from app.core.security import get_current_user
-from app.database import init_supabase_client
+from app.database import CONNECTIONS, init_supabase_client
 from app.main import app
 from app.routers import notifications
 
@@ -111,6 +111,19 @@ def test_the_sign_in_check_is_tried_once_more_but_an_account_change_is_not(serve
     with pytest.raises(Exception, match="Server disconnected"):
         server.client.auth.admin.update_user_by_id(USER["id"], {"user_metadata": {}})
     assert [method for method, _ in server.calls] == ["PUT"]
+
+
+def test_every_client_uses_http_1_so_that_threads_dont_share_a_connection(server):
+    """httpx's HTTP/2 connection isn't safe with threads (app/database.py). What the library sets up otherwise stays."""
+    auth, database, storage = clients = [server.client.auth._http_client, server.client.postgrest.session, server.client.storage.session]
+    for client in clients:
+        pool = client._transport._pool
+        assert (pool._http1, pool._http2, pool._max_connections, pool._keepalive_expiry) == (True, False, CONNECTIONS.max_connections, 30)
+        assert not client._mounts and client.follow_redirects
+    assert len({id(c._transport) for c in clients}) == 3  # slow queries don't hold up the sign-in checks
+    assert [c.timeout.read for c in clients] == [5, 120, 20]
+    assert database.headers["apikey"] == storage.headers["apikey"] == server.client.supabase_key and str(database.base_url).endswith("/rest/v1/")
+    assert server.client.storage.from_("avatars")._client is storage
 
 
 def test_the_notifications_page_survives_a_dropped_connection(server, monkeypatch):
