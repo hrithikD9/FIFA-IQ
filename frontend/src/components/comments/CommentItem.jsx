@@ -103,7 +103,7 @@ const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, m
                 )}
                 {children}
             </div>
-            {cardOpen && <FanCard commentId={comment.id} onClose={() => setCardOpen(false)} />}
+            {cardOpen && <FanCard comment={comment} onClose={() => setCardOpen(false)} />}
         </li>
     )
 }

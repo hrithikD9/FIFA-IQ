@@ -342,6 +342,17 @@ def test_the_leaderboard_is_counted_once_a_minute(ana_public, monkeypatch):
     assert len(counted) == 2
 
 
+def test_a_card_doesnt_load_everyones_name(ana_public, monkeypatch):
+    """That made the first card slow. The leaderboard still loads them."""
+    asked = []
+    monkeypatch.setattr(admin_router, "_list_all_users", lambda: asked.append("accounts") or [])
+    monkeypatch.setattr(profiles, "profiles_by_id", lambda: asked.append("settings") or {})
+    assert by_comment(ana_public, CAT, 1).json()["league"] == FULL["league"]
+    assert asked == []
+    get(ana_public, CAT, "league/leaderboard")
+    assert asked == ["accounts", "settings"]
+
+
 def test_match_names_come_only_from_the_cache():
     cache = ApiCache()
     svc = FootballService(cache, fd=None, tsdb=None)  # asking the provider would crash

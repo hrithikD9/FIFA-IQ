@@ -202,6 +202,44 @@ describe('loading, errors and closing', () => {
         expect(fetchAuthorCard.mock.calls[0][1].aborted).toBe(true)
     })
 
+    it('meanwhile has what the page has: name, photo and club, in its colours', async () => {
+        fetchAuthorCard.mockReturnValue(new Promise(() => {}))
+        show(item(comment(5, { author_club_id: 81 })))
+        await openFrom(/^Fan 5(?!’)/)
+        expect(await within(card()).findByText('FC Barcelona')).toBeTruthy()
+        expect(within(card()).getByRole('heading', { name: 'Fan 5' })).toBeTruthy()
+        expect([...card().querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual(['https://p/f.webp', 'https://c/81.png'])
+        expect(card().dataset.clubTheme).toBe('on')
+        expect(within(card()).getByText('Loading the fan card…')).toBeTruthy()
+        expect(card().textContent).not.toMatch(/Member since|League|nothing more/)
+    })
+
+    it('meanwhile has the name and photo of a leaderboard row', async () => {
+        fetchFanCard.mockReturnValue(new Promise(() => {}))
+        show(<Leaderboard ranked={[row('Ana', { public_id: 'p1', avatar_url: 'https://p/ana.webp' })]} />)
+        await openFrom('Ana')
+        expect(within(card()).getByRole('heading', { name: 'Ana' })).toBeTruthy()
+        expect([...card().querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual(['https://p/ana.webp'])
+    })
+
+    it('of a hidden profile meanwhile has only the neutral name and the club too', async () => {
+        fetchAuthorCard.mockReturnValue(new Promise(() => {}))
+        show(item(comment(5, { author_name: 'Fan ab12', author_avatar: null, author_club_id: 81 })))
+        await openFrom(/^Fan ab12(?!’)/)
+        await within(card()).findByText('FC Barcelona')
+        expect(within(card()).getByRole('heading', { name: 'Fan ab12' })).toBeTruthy()
+        expect([...card().querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual(['https://c/81.png'])
+    })
+
+    it('has placeholders that show on the card and stand still with reduced motion', async () => {
+        fetchAuthorCard.mockReturnValue(new Promise(() => {}))
+        show(item())
+        await openFrom()
+        const bones = [...card().querySelectorAll('[data-loading]')]
+        expect(bones).toHaveLength(3)
+        expect(bones.every((b) => b.className.includes('bg-fi-muted/30!') && b.className.includes('motion-reduce:animate-none'))).toBe(true)
+    })
+
     it('says why it failed, and tries again', async () => {
         fetchAuthorCard.mockRejectedValueOnce(new ApiError('x', 503, { detail: 'Profiles aren’t available right now.' }))
         show(item())
@@ -222,6 +260,8 @@ describe('loading, errors and closing', () => {
         show(item())
         await openFrom()
         expect((await within(card()).findByRole('alert')).textContent).toBe('This profile isn’t available.')
+        expect(within(card()).getByRole('heading').textContent).toBe('Fan card') // no name or photo beside it
+        expect(card().querySelector('img')).toBeNull()
         expect(within(card()).queryByRole('button', { name: 'Try again' })).toBeNull()
     })
 
@@ -279,5 +319,19 @@ describe('for moderators', () => {
         await userEvent.click(again)
         expect(showProfile.mock.calls).toEqual([['p1']])
         expect(await within(card()).findByRole('heading', { name: 'Ana Maria' })).toBeTruthy()
+    })
+
+    it('doesn’t go back to the page’s name if the card fails to load after hiding', async () => {
+        fetchFanCard.mockResolvedValue(moderated(FULL, false))
+        show(<Leaderboard ranked={[row('Ana', { public_id: 'p1' })]} />)
+        await openFrom('Ana')
+        const hide = await within(card()).findByRole('button', { name: 'Hide Ana Maria’s profile' })
+        fetchFanCard.mockRejectedValueOnce(new ApiError('x', 503, { detail: 'Not now.' }))
+        await userEvent.click(hide)
+        const retry = await within(card()).findByRole('button', { name: 'Try again' })
+        fetchFanCard.mockReturnValue(new Promise(() => {}))
+        await userEvent.click(retry)
+        expect(within(card()).getByText('Loading the fan card…')).toBeTruthy()
+        expect(within(card()).getByRole('heading').textContent).toBe('Fan card')
     })
 })

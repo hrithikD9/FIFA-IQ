@@ -49,11 +49,11 @@ const TopComments = ({ comments, total, match, onLike, heading, onWrite, onSeeAl
                     return (
                         <li key={c.id} className="min-w-0">
                             <Inset className="flex h-full gap-3 p-4">
-                                <FanPhoto onOpen={() => setCardOf(c.id)} name={c.author_name} photoUrl={c.author_avatar} size="sm" />
+                                <FanPhoto onOpen={() => setCardOf(c)} name={c.author_name} photoUrl={c.author_avatar} size="sm" />
                                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                         <FanName
-                                            onOpen={() => setCardOf(c.id)}
+                                            onOpen={() => setCardOf(c)}
                                             className="min-w-0 text-sm font-semibold break-words text-fi-strong has-[img]:pr-6"
                                         >
                                             {c.author_name}
@@ -83,7 +83,7 @@ const TopComments = ({ comments, total, match, onLike, heading, onWrite, onSeeAl
                     )
                 })}
             </ul>
-            {cardOf && <FanCard commentId={cardOf} onClose={() => setCardOf(null)} />}
+            {cardOf && <FanCard comment={cardOf} onClose={() => setCardOf(null)} />}
         </Card>
     )
 }

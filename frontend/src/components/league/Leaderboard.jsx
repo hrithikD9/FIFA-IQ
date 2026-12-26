@@ -7,7 +7,7 @@ import { Card, EmptyState, Pill, PlayerAvatar } from '../football/ui'
 const CELL = 'px-2 py-3 sm:px-4'
 const NUM = `${CELL} text-right tabular-nums`
 
-/** `onOpen(publicId)` opens the fan card. Rows without a `public_id` have none: the model, and people who don't want to be linked to their row. */
+/** `onOpen(row)` opens the fan card. Rows without a `public_id` have none: the model, and people who don't want to be linked to their row. */
 const Row = ({ e, onOpen }) => (
     <tr
         data-testid={e.is_you ? 'row-you' : e.is_model ? 'row-model' : undefined}
@@ -19,13 +19,13 @@ const Row = ({ e, onOpen }) => (
                 {!e.is_model && (
                     <span className="hidden sm:inline-flex">
                         {e.public_id ? (
-                            <FanPhoto onOpen={() => onOpen(e.public_id)} name={e.name} photoUrl={e.avatar_url} size="xs" />
+                            <FanPhoto onOpen={() => onOpen(e)} name={e.name} photoUrl={e.avatar_url} size="xs" />
                         ) : (
                             <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />
                         )}
                     </span>
                 )}
-                {e.public_id ? <FanName onOpen={() => onOpen(e.public_id)}>{e.name}</FanName> : e.name}
+                {e.public_id ? <FanName onOpen={() => onOpen(e)}>{e.name}</FanName> : e.name}
                 {e.is_you && <Pill tone="accent">You</Pill>}
                 {e.is_model && <Pill tone="opp">Model</Pill>}
             </span>
@@ -97,7 +97,7 @@ const Leaderboard = ({ ranked = [], unranked = [], minGraded = 10, onProfileChan
                     </table>
                 </Card>
             )}
-            {cardOf && <FanCard publicId={cardOf} onClose={() => setCardOf(null)} onProfileChanged={onProfileChanged} />}
+            {cardOf && <FanCard row={cardOf} onClose={() => setCardOf(null)} onProfileChanged={onProfileChanged} />}
         </div>
     )
 }

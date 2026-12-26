@@ -58,7 +58,7 @@ A comment with **3 or more reports is hidden** from everyone except its author u
 
 ### Fan cards
 
-Clicking a name or photo in the comments, the replies, the top fan comments or the Fan vs AI leaderboard opens that person's fan card, a box over the page. It loads only when it is opened.
+Clicking a name or photo in the comments, the replies, the top fan comments or the Fan vs AI leaderboard opens that person's fan card, a box over the page. It loads only when it is opened, and until then shows the name, photo and club that the page already shows.
 
 **Every fan card is public to signed-in users**; there is no switch to turn it off. Sign-up, the "Complete your profile" page and the profile settings say so. A card shows:
 
@@ -128,8 +128,8 @@ Counted from the code on 26 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,465, in 54 files |
-| Frontend tests | 909, in 102 files |
+| Backend tests | 1,466, in 54 files |
+| Frontend tests | 914, in 102 files |
 | Database test scripts | 18, plus the re-run check |
 | API endpoints | 85 (82 under `/api/v1`) |
 | SQL migration files | 24 |
