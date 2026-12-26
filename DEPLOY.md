@@ -347,6 +347,66 @@ select case when count(*) = 1 and bool_and(has_function_privilege('service_role'
 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'fan_card';
 ```
 
+### Community (chat rooms)
+
+Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`. It is safe to re-run, and so are the older files after it. Nothing uses it yet.
+
+Browsers can't use its tables. New messages reach them through private Realtime channels, one per room, which only the backend can send to. The policy `chat_listen` on `realtime.messages` decides who may listen:
+
+| Who can see Community | General and match rooms | Club rooms | A closed room |
+|---|---|---|---|
+| `admins` (at the start) | admins | admins | nobody |
+| `moderators` | moderators and admins | moderators and admins | nobody |
+| `everyone` | any signed-in user | members, moderators and admins | nobody |
+
+Realtime asks the policy when a browser joins a channel and when its sign-in is renewed, which can be an hour later (Authentication → Sessions, access token expiry). So the database also moves a room to a new channel, at once, when someone leaves it or deletes their account, when it is closed, and when who can see Community changes (then all rooms). Whoever still listens to the old channel hears nothing more. Leave "Allow public access" in the Realtime settings on: notifications and comments use public channels, and the policies on their tables protect them.
+
+To check it, run this. Every row should say `OK`; "who can see Community" says `CHANGED` once an admin has opened it to more people:
+
+```sql
+with chat as (
+    select c.oid, c.relname, c.relrowsecurity from pg_class c
+    where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname in
+        ('chat_settings', 'chat_rooms', 'chat_members', 'chat_messages', 'chat_reactions', 'chat_reports', 'chat_invites', 'chat_requests')
+)
+select case when count(*) = 8 and bool_and(relrowsecurity) then 'OK' else 'WRONG' end as result, 'tables with row-level security (8): ' || count(*) as what
+from chat
+union all
+select case when count(*) = 8 and not bool_or(has_table_privilege(r, oid, 'select, insert, update, delete, truncate')) then 'OK' else 'WRONG' end, 'closed to browsers: ' || r
+from chat, unnest(array['anon', 'authenticated']) r group by r
+union all
+select case when count(*) = 8 and bool_and(has_table_privilege('service_role', oid, 'select') and has_table_privilege('service_role', oid, 'insert')
+              and has_table_privilege('service_role', oid, 'update') and has_table_privilege('service_role', oid, 'delete')) then 'OK' else 'WRONG' end, 'open to the backend'
+from chat
+union all
+select case when count(*) = 5 and bool_and(has_function_privilege('service_role', oid, 'execute') and not has_function_privilege('anon', oid, 'execute')
+              and not has_function_privilege('authenticated', oid, 'execute')) then 'OK' else 'WRONG' end, 'functions for the backend only (5): ' || count(*)
+from pg_proc where pronamespace = 'public'::regnamespace and proname in ('chat_move_channels', 'chat_room_list', 'chat_page', 'chat_club_fans', 'chat_clean_up')
+union all
+select case when count(*) = 7 then 'OK' else 'WRONG' end, 'rules (7 triggers): ' || count(*)
+from pg_trigger where tgenabled <> 'D' and tgname in ('chat_members_check', 'chat_reactions_refuse_own', 'chat_reports_refuse_own', 'chat_reports_hide',
+    'chat_members_left', 'chat_rooms_closed', 'chat_settings_changed')
+union all
+select case when count(*) = 1 and bool_and(cmd = 'SELECT' and roles = '{authenticated}' and qual like '%broadcast%' and qual like '%chat_can_listen%') then 'OK' else 'WRONG' end,
+    'the only policy on private channels: listen where allowed. Found: ' || coalesce(string_agg(policyname, ', '), 'none')
+from pg_policies where schemaname = 'realtime' and tablename = 'messages'
+union all
+select case when (select relrowsecurity from pg_class where oid = 'realtime.messages'::regclass)
+              and has_function_privilege('authenticated', 'private.chat_can_listen(text)', 'execute') then 'OK' else 'WRONG' end, 'private channels ask that policy'
+union all
+select case when count(*) = 2 then 'OK' else 'WRONG' end, 'moderation log columns (2): ' || count(*)
+from information_schema.columns where table_schema = 'public' and table_name = 'moderation_log' and column_name in ('chat_message_id', 'room_name')
+union all
+select case when (select count(*) from public.chat_rooms where kind = 'general') = 1 then 'OK' else 'WRONG' end, 'one General room'
+union all
+select case when string_agg(visible_to, '') = 'admins' then 'OK' else 'CHANGED' end, 'who can see Community (admins at the start): ' || coalesce(string_agg(visible_to, ''), 'nobody')
+from public.chat_settings
+union all
+select case when string_agg(tablename, ', ' order by tablename) = 'match_comments, notifications' then 'OK' else 'WRONG' end,
+    'live tables: only comments and notifications, as before. Found: ' || coalesce(string_agg(tablename, ', ' order by tablename), 'none')
+from pg_publication_tables where pubname = 'supabase_realtime';
+```
+
 ### Profile photos
 
 Nothing to run. A photo is uploaded to `avatars/<user id>/`; the backend copies it to `avatars/shown/<a name nobody can guess>` and shows that copy, so its link doesn't say whose it is. The storage policies already keep browsers out of `shown/`.
