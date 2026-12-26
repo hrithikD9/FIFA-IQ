@@ -313,7 +313,7 @@ Run `backend/supabase_fan_card.sql` after `backend/supabase_comment_club.sql`, *
 
 Moderators hide profiles with the table `hidden_profiles` from this file; that needs no other SQL.
 
-It makes nobody's card public. `profiles.card_public` is empty until someone chooses, and empty counts as private: others then see only photo, name and club. `profiles.public_id` is what the app uses instead of the user id.
+Every fan card is public to signed-in users. The file also adds the column `profiles.card_public`, for a choice between public and private that the app doesn't have: nothing reads it. `profiles.public_id` is what the app uses instead of the user id.
 
 To check it, run this. Every row should say `OK`:
 

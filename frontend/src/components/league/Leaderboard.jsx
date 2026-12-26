@@ -1,11 +1,14 @@
-import React from 'react'
+import React, { useState } from 'react'
+import FanCard from '../fans/FanCard'
+import { FanName, FanPhoto } from '../fans/FanName'
 import { Card, EmptyState, Pill, PlayerAvatar } from '../football/ui'
 
 // Below `sm` the table must fit a 360px screen: tighter cells, short headers, no avatars.
 const CELL = 'px-2 py-3 sm:px-4'
 const NUM = `${CELL} text-right tabular-nums`
 
-const Row = ({ e }) => (
+/** `onOpen(publicId)` opens the fan card. Rows without a `public_id` have none: the model, and people who don't want to be linked to their row. */
+const Row = ({ e, onOpen }) => (
     <tr
         data-testid={e.is_you ? 'row-you' : e.is_model ? 'row-model' : undefined}
         className={`border-t border-fi-border ${e.is_you ? 'bg-fi-accent/10' : e.is_model ? 'bg-fi-opp/10' : ''}`}
@@ -15,10 +18,14 @@ const Row = ({ e }) => (
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-fi-strong [overflow-wrap:anywhere]">
                 {!e.is_model && (
                     <span className="hidden sm:inline-flex">
-                        <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />
+                        {e.public_id ? (
+                            <FanPhoto onOpen={() => onOpen(e.public_id)} name={e.name} photoUrl={e.avatar_url} size="xs" />
+                        ) : (
+                            <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />
+                        )}
                     </span>
                 )}
-                {e.name}
+                {e.public_id ? <FanName onOpen={() => onOpen(e.public_id)}>{e.name}</FanName> : e.name}
                 {e.is_you && <Pill tone="accent">You</Pill>}
                 {e.is_model && <Pill tone="opp">Model</Pill>}
             </span>
@@ -56,9 +63,10 @@ const Head = () => (
 /**
  * Ranked by points per graded pick (the model picks every match, fans pick some),
  * from `minGraded` graded picks; others are listed below as "Not ranked yet".
- * "You" and the FIFA-IQ model are highlighted.
+ * "You" and the FIFA-IQ model are highlighted. `onProfileChanged`: see FanCard.
  */
-const Leaderboard = ({ ranked = [], unranked = [], minGraded = 10 }) => {
+const Leaderboard = ({ ranked = [], unranked = [], minGraded = 10, onProfileChanged }) => {
+    const [cardOf, setCardOf] = useState(null) // whose fan card is open
     if (!ranked.length && !unranked.length) {
         return <EmptyState title="No picks yet">Make the first pick of the season.</EmptyState>
     }
@@ -69,7 +77,7 @@ const Leaderboard = ({ ranked = [], unranked = [], minGraded = 10 }) => {
                     <Head />
                     <tbody>
                         {ranked.map((e) => (
-                            <Row key={e.is_model ? 'model' : `r-${e.name}`} e={e} />
+                            <Row key={e.is_model ? 'model' : `r-${e.name}`} e={e} onOpen={setCardOf} />
                         ))}
                     </tbody>
                 </table>
@@ -83,12 +91,13 @@ const Leaderboard = ({ ranked = [], unranked = [], minGraded = 10 }) => {
                         <Head />
                         <tbody>
                             {unranked.map((e) => (
-                                <Row key={e.is_model ? 'model' : `u-${e.name}`} e={e} />
+                                <Row key={e.is_model ? 'model' : `u-${e.name}`} e={e} onOpen={setCardOf} />
                             ))}
                         </tbody>
                     </table>
                 </Card>
             )}
+            {cardOf && <FanCard publicId={cardOf} onClose={() => setCardOf(null)} onProfileChanged={onProfileChanged} />}
         </div>
     )
 }

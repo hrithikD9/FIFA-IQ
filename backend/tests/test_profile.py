@@ -149,7 +149,7 @@ def test_first_read_creates_the_missing_profile_row(db):
     body = as_user(ANA).get("/api/v1/profile/").json()
     assert body == {"full_name": "Ana", "bio": None, "leaderboard_name": None, "show_on_leaderboard": True,
                     "leaderboard_shown_as": "Ana", "leaderboard_fallback": "Ana", "custom_avatar_url": None, "avatar_url": GOOGLE,
-                    "public_id": db.tables["profiles"][0]["public_id"], "card_public": None}  # fmt: skip
+                    "public_id": db.tables["profiles"][0]["public_id"]}  # fmt: skip
     assert [r["id"] for r in db.tables["profiles"]] == ["u1"]
 
 
@@ -210,13 +210,16 @@ def test_leaderboard_uses_the_public_name_photo_and_privacy_switch(db):
     board = as_user(ANA).get("/api/v1/league/leaderboard").json()  # overrides are app-wide: set the user each time
     by_name = {e["name"]: e for e in board["ranked"]}
     assert set(by_name) >= {"AnaL", "Anonymous fan"}
-    assert by_name["AnaL"]["avatar_url"] == GOOGLE and by_name["AnaL"]["is_you"]
+    assert by_name["AnaL"]["avatar_url"] is None and by_name["AnaL"]["is_you"]  # her photo would tell whose name it is
     assert by_name["Anonymous fan"]["avatar_url"] is None
     assert "Ben" not in str(board) and "ben@x.io" not in str(board)
 
     as_user(BEN).patch("/api/v1/profile/", json={"show_on_leaderboard": True})  # shown again at once
     names = {e["name"] for e in as_user(ANA).get("/api/v1/league/leaderboard").json()["ranked"]}
     assert "Ben" in names
+    as_user(ANA).patch("/api/v1/profile/", json={"leaderboard_name": ""})  # her own name again, with her photo
+    board = as_user(ANA).get("/api/v1/league/leaderboard").json()
+    assert next(e["avatar_url"] for e in board["ranked"] if e["name"] == "Ana") == GOOGLE
 
 
 @pytest.mark.parametrize(
@@ -248,7 +251,7 @@ def test_a_leaderboard_name_impersonating_the_model_is_not_shown():
 
 def test_a_blocked_leaderboard_name_shows_the_same_fallback_as_on_comments(db):
     db.tables["profiles"] = [{"id": "u1", **SHOWN, "leaderboard_name": "Fuck You"}]
-    assert board_name(db) == ("Fan u1", GOOGLE)  # not their full name, Ana
+    assert board_name(db) == ("Fan u1", None)  # not their full name, Ana, nor her photo
     rude = {**ANA, "user_metadata": {**ANA["user_metadata"], "full_name": "Fuck You"}}
     assert comments.display_name(rude) == "Fan u1"
 

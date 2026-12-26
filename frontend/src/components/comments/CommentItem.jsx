@@ -3,7 +3,9 @@ import { useNow } from '../../hooks/useNow'
 import { fanTag, textLang } from '../../utils/comments'
 import { timeAgo } from '../../utils/football'
 import { localDateTime } from '../../utils/time'
-import { Pill, PlayerAvatar } from '../football/ui'
+import FanCard from '../fans/FanCard'
+import { FanName, FanPhoto } from '../fans/FanName'
+import { Pill } from '../football/ui'
 import ClubLogo from './ClubLogo'
 import CommentActions from './CommentActions'
 import CommentForm from './CommentForm'
@@ -20,6 +22,8 @@ const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, m
     const replyButton = useRef(null)
     const replyBox = useRef(null)
     const [replying, setReplying] = useState(false)
+    const [cardOpen, setCardOpen] = useState(false)
+    const openCard = () => setCardOpen(true)
     const tag = fanTag(match, comment.fan_team_id)
 
     const closeEditor = () => {
@@ -29,13 +33,13 @@ const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, m
 
     return (
         <li id={id} tabIndex={-1} className="flex scroll-mt-28 gap-3 rounded-xl border border-fi-border p-4">
-            <PlayerAvatar name={comment.author_name} photoUrl={comment.author_avatar} size="sm" />
+            <FanPhoto onOpen={openCard} name={comment.author_name} photoUrl={comment.author_avatar} size="sm" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 text-sm font-semibold break-words text-fi-strong has-[img]:pr-6">
+                    <FanName onOpen={openCard} className="min-w-0 text-sm font-semibold break-words text-fi-strong has-[img]:pr-6">
                         {comment.author_name}
                         <ClubLogo id={comment.author_club_id} />
-                    </span>
+                    </FanName>
                     <Pill tone={tag.tone}>{tag.label}</Pill>
                     {comment.hidden_reports != null && <HiddenPill reports={comment.hidden_reports} />}
                     <span className="text-xs text-fi-muted">
@@ -99,6 +103,7 @@ const CommentItem = ({ comment, match, id, actions, onReply, onEdit, onDelete, m
                 )}
                 {children}
             </div>
+            {cardOpen && <FanCard commentId={comment.id} onClose={() => setCardOpen(false)} />}
         </li>
     )
 }

@@ -9,6 +9,7 @@ import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
 import { fetchTeams } from '../services/teamApi'
 import { teamRef } from '../utils/onboarding'
+import { PUBLIC_PROFILE } from '../utils/profile'
 
 const STEPS = ['Your details', 'Club', 'National team', 'Players']
 const COPY = [
@@ -121,6 +122,7 @@ const Welcome = () => {
                         error={touched && nameError}
                         hint={isGoogle ? 'From your Google account; change it if you like.' : undefined}
                     />
+                    <p className="text-xs leading-relaxed text-fi-muted">{PUBLIC_PROFILE}</p>
                     <SubmitButton>
                         Continue <ArrowRight className="size-4" aria-hidden="true" />
                     </SubmitButton>

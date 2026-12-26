@@ -45,6 +45,8 @@ async def open_card(viewer: dict[str, Any], **who: Any) -> dict[str, Any]:
 
 @router.get("/{public_id}", status_code=status.HTTP_200_OK)
 async def get_fan(public_id: UUID, current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    """The card of someone on the leaderboard, or your own (your public id is in GET /profile/). A private card has
-    only `name`, `avatar_url` and `club_id`. The same 404 for an unknown id, a deleted account and someone who can't be opened."""
+    """The card of someone on the leaderboard, or your own (your public id is in GET /profile/). `league` is null for
+    people off the leaderboard or under another name there. A profile hidden by a moderator has only `name` and `club_id`.
+    Moderators also get `moderation`, for hiding the profile. The same 404 for an unknown id, a deleted account and
+    someone who can't be opened."""
     return await open_card(current_user, public_id=str(public_id))

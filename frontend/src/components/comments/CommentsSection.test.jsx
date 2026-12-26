@@ -289,7 +289,8 @@ describe('your own comments', () => {
 
     it('have Edit and Delete; other people’s don’t', async () => {
         await show()
-        expect(within(item('My comment')).getAllByRole('button').map((b) => b.textContent)).toEqual(['0', 'Reply', 'Edit', 'Delete']) // 0: likes
+        const actions = within(item('My comment')).getAllByRole('button').filter((b) => b.getAttribute('aria-haspopup') !== 'dialog') // not the name and photo
+        expect(actions.map((b) => b.textContent)).toEqual(['0', 'Reply', 'Edit', 'Delete']) // 0: likes
         for (const text of ['Comment 3', 'Comment 1']) expect(within(item(text)).queryAllByRole('button', { name: /edit|delete/i })).toHaveLength(0)
     })
 

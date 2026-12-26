@@ -56,6 +56,22 @@ Replies are one level deep and sit closed under their comment ("View 3 replies")
 
 A comment with **3 or more reports is hidden** from everyone except its author until an admin or moderator decides. A hidden comment hides its replies too. Admins and moderators see it marked "Hidden (3 reports)". The "Reported comments" panel on `/admin` lists hidden comments first, then the latest reported. **Remove comment** deletes one for everyone; **Keep and clear reports** shows it again. Both are recorded in the moderation log. Moderators have the "Reported comments" panel on `/moderation`, linked in the sidebar for them and for admins. The author isn't told that a comment was reported or hidden. Nobody can like or report a comment they can't see, and the number of replies leaves out hidden ones, except for their author, admins and moderators. Who may do this is decided in one place, `can_moderate` in `backend/app/services/profiles.py`: admins and moderators. Moderators can't decide on their own comments, and never see emails or user ids.
 
+### Fan cards
+
+Clicking a name or photo in the comments, the replies, the top fan comments or the Fan vs AI leaderboard opens that person's fan card, a box over the page. It loads only when it is opened.
+
+**Every fan card is public to signed-in users**; there is no switch to turn it off. Sign-up, the "Complete your profile" page and the profile settings say so. A card shows:
+
+- photo, name, the month they joined, favourite club (the card is in its colours) and national team, and "Moderator" or "Admin"
+- this season's rank, points and accuracy in the Fan vs AI League, and in how many matches they got more points than the model ("Beat the AI")
+- how many comments and replies they wrote and the likes on them, the most liked one and the latest five, each linked to its match
+
+It never shows an email or user id, other follows, mutes, reports, or hidden and deleted comments.
+
+- **Off the leaderboard**: no league numbers on the card.
+- **A leaderboard name that isn't their own name** (even one that differs only in capital letters): the row has no photo and opens no card, and their card has no league numbers, so nothing tells whose row it is.
+- **A hidden profile** shows only the neutral name and the club.
+
 ### Admins and moderators
 
 | | Moderator | Admin |
@@ -82,7 +98,7 @@ Only moderators and admins are told who is muted.
 
 - **On their comments and replies**, also old ones, the name becomes a neutral one such as "Fan ab12" and the photo goes. On **the leaderboard** their row says "Anonymous fan", like the row of someone who chose not to be shown, so that nobody can tell from the two names which row was theirs. New comments, a changed name and a new photo stay hidden too.
 - **Showing it again** puts back the name and photo their account has at that moment.
-- **Where**: "Hide profile" in the "Reported comments" panel, which asks first, and the "Hidden profiles" panel with the real name and "Show profile again", both on `/moderation` and `/admin`. You can't hide yourself, moderators or admins.
+- **Where**: "Hide profile" on their fan card and in the "Reported comments" panel, which asks first, and the "Hidden profiles" panel with the real name and "Show profile again". Both panels are on `/moderation` and `/admin`. You can't hide yourself, moderators or admins.
 - Notifications that were sent before keep the name they were sent with.
 
 **The moderation log** on `/admin` shows the latest 200 entries: comments removed or kept, mutes (also changed ones), their early ends, profiles hidden and shown again, role changes and announcements, with who did it, when and to whom. It keeps the text of the comment, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
@@ -112,8 +128,8 @@ Counted from the code on 26 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,464, in 54 files |
-| Frontend tests | 880, in 99 files |
+| Backend tests | 1,465, in 54 files |
+| Frontend tests | 903, in 101 files |
 | Database test scripts | 18, plus the re-run check |
 | API endpoints | 85 (82 under `/api/v1`) |
 | SQL migration files | 24 |
@@ -167,7 +183,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 21. `backend/supabase_comment_privacy.sql`: browsers can read only the comment columns the app shows, not whose comment it is or whether it is hidden; a hidden comment's replies are hidden with it, and hiding sends its author no live update. `reply_count` now counts hidden replies too; the backend leaves out those a user can't see. **Run it before deploying a backend that uses it**: without it, reply counts are too low where a reply is hidden
 22. `backend/supabase_notifications_dismissed.sql`: a deleted notification is marked (`notifications.dismissed_at`) instead of removed, so the notifier doesn't send it again; the clean-up removes it 60 days after it was sent. Browsers can only read their own notifications. **Run it before deploying a backend that uses it**: without it, notifications don't load
 23. `backend/supabase_comment_club.sql`: the football-data.org id of the author's favourite club on their comments (`match_comments.author_club_id`), which signed-in users can read. **Run it before deploying a backend that uses it**: without it, nobody can post a comment
-24. `backend/supabase_fan_card.sql`: fan cards: a public id and the "public card" choice on `profiles` (nobody is public until they choose), the backend-only table `hidden_profiles`, and `fan_card`, which collects what a card needs. **Run it before deploying a backend that uses it**: without it, the profile page doesn't load and the leaderboard hides all names
+24. `backend/supabase_fan_card.sql`: fan cards: a public id on `profiles`, the backend-only table `hidden_profiles`, and `fan_card`, which collects what a card needs. **Run it before deploying a backend that uses it**: without it, the profile page doesn't load and the leaderboard hides all names
 
 ### 3. Backend
 

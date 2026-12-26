@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthContextObject } from '../context/useAuth'
 import Signup from './Signup'
+import { PUBLIC_PROFILE } from '../utils/profile'
 
 vi.mock('../services/publicApi', () => ({ fetchModelSummary: vi.fn(() => new Promise(() => {})) }))
 vi.mock('../services/teamApi', () => ({
@@ -48,6 +49,12 @@ const walkToPlayers = async () => {
 }
 
 describe('Signup wizard', () => {
+    it('says on the first step that the profile is public, and what it shows', () => {
+        renderSignup(vi.fn())
+        expect(screen.getByText(PUBLIC_PROFILE)).toBeTruthy()
+        expect(PUBLIC_PROFILE).toMatch(/^Your profile is public: .*name, photo, when you joined, favourite club and national team, league results and comments\.$/)
+    })
+
     it('validates the account step before moving on', async () => {
         renderSignup(vi.fn())
         await userEvent.click(screen.getByRole('button', { name: /continue/i }))

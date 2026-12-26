@@ -1,5 +1,5 @@
-"""Fan cards: the exact fields each viewer gets, what stays private, the one answer for everything
-that can't be opened, the setting, and the public id on the leaderboard."""
+"""Fan cards: the exact fields each viewer gets, what is left out, the one answer for everything
+that can't be opened, and what the leaderboard says about whose row it is."""
 
 import asyncio
 import re
@@ -135,8 +135,7 @@ def by_comment(db, viewer, comment_id):
 
 @pytest.fixture
 def ana_public(db):
-    """Ana: a public card, ten graded picks (three better than the model's), two comments and a reply."""
-    setting(db, ANA, card_public=True, leaderboard_name="AM")
+    """Ana: ten graded picks (three better than the model's), two comments and a reply."""
     picks(db, ANA, [3, 1, 1, 0, 0, 1, 1, 1, 1, 1], model=[1, 0, 1, 1, 0, 0])
     write(db, 1, ANA, like_count=4)
     write(db, 2, BEN)
@@ -145,7 +144,7 @@ def ana_public(db):
 
 
 FULL = {
-    "is_you": False, "private": False, "name": "Ana", "avatar_url": f"{GOOGLE}Ana", "club_id": 81, "national_team_id": 760,
+    "is_you": False, "name": "Ana", "avatar_url": f"{GOOGLE}Ana", "club_id": 81, "national_team_id": 760,
     "member_since": "2026-03", "badge": None,
     "league": {"rank": 1, "points": 10, "graded": 10, "correct": 8, "accuracy": 0.8, "beat_ai": {"times": 3, "matches": 6}},
     "comments": {
@@ -160,58 +159,83 @@ FULL = {
 
 
 # -- the exact fields, for each viewer ---------------------------------------------------------
-def test_a_public_card(ana_public):
+def test_a_card(ana_public):
     assert by_comment(ana_public, CAT, 1).json() == FULL
     assert by_comment(ana_public, CAT, 3).json() == FULL  # from a reply
     assert by_id(ana_public, CAT, ANA).json() == FULL
     assert ana_public.loop_calls == 0
 
 
-@pytest.mark.parametrize("choice", [None, False])
-def test_a_private_card_shows_only_photo_name_and_club(ana_public, choice):
-    setting(ana_public, ANA, card_public=choice)
-    private = {"is_you": False, "private": True, "name": "Ana", "avatar_url": f"{GOOGLE}Ana", "club_id": 81}
-    assert by_comment(ana_public, CAT, 1).json() == private
-    assert by_id(ana_public, CAT, ANA).json() == {**private, "name": "AM"}  # the leaderboard's name: not whose it is
-    ana_public.users[CAT]["app_metadata"]["role"] = "moderator"
-    assert by_comment(ana_public, CAT, 1).json() == private  # moderators get no more
-
-
-def test_without_a_profile_row_it_is_private(ana_public):
+def test_without_a_profile_row_there_are_no_league_numbers(ana_public):
     ana_public.tables["profiles"] = [r for r in ana_public.tables["profiles"] if r["id"] != ANA]
-    assert by_comment(ana_public, CAT, 1).json()["private"] is True and "league" not in by_comment(ana_public, CAT, 1).json()
+    assert by_comment(ana_public, CAT, 1).json() == {**FULL, "league": None}  # it isn't known if they want to be shown
 
 
-@pytest.mark.parametrize("choice, private", [(True, False), (False, True), (None, True)])
-def test_your_own_card_is_complete_and_says_if_only_you_see_it(ana_public, choice, private):
-    setting(ana_public, ANA, card_public=choice)
+def test_your_own_card(ana_public):
     for resp in (by_id(ana_public, ANA, ANA), by_comment(ana_public, ANA, 1)):
-        assert resp.json() == {**FULL, "is_you": True, "private": private}
+        assert resp.json() == {**FULL, "is_you": True}
 
 
-@pytest.mark.parametrize("choice", [True, None])
-def test_a_hidden_profile_looks_private_with_a_neutral_name_and_no_photo(ana_public, choice):
-    setting(ana_public, ANA, card_public=choice)
+def test_a_hidden_profile_has_only_a_neutral_name_and_the_club(ana_public):
     ana_public.tables["hidden_profiles"] = [{"user_id": ANA}]
-    hidden = {"is_you": False, "private": True, "name": "Fan 1111", "avatar_url": None, "club_id": 81}
+    hidden = {"is_you": False, "name": "Fan 1111", "avatar_url": None, "club_id": 81}
     assert by_comment(ana_public, CAT, 1).json() == hidden
-    # By an id kept from the leaderboard: not the name on her comments, which would tell whose "AM" was.
+    # By an id kept from the leaderboard: not the name on her comments, which would tell whose row it was.
     assert by_id(ana_public, CAT, ANA).json() == {**hidden, "name": "Anonymous fan"}
     # Their own card doesn't tell them.
-    assert by_id(ana_public, ANA, ANA).json() == {**FULL, "is_you": True, "private": choice is not True}
+    assert by_id(ana_public, ANA, ANA).json() == {**FULL, "is_you": True}
+
+
+@pytest.mark.parametrize("role", ["moderator", "admin"])
+def test_moderators_can_hide_the_profile_from_the_card(ana_public, role):
+    db = ana_public
+    db.users[CAT]["app_metadata"]["role"] = role
+    hide = {"moderation": {"public_id": PUBLIC_ID[ANA], "hidden": False}}
+    assert by_comment(db, CAT, 1).json() == by_id(db, CAT, ANA).json() == {**FULL, **hide}  # and nothing more
+    db.tables["hidden_profiles"] = [{"user_id": ANA}]
+    shown = {"is_you": False, "name": "Fan 1111", "avatar_url": None, "club_id": 81, "moderation": {**hide["moderation"], "hidden": True}}
+    assert by_comment(db, CAT, 1).json() == shown
+    db.tables["profiles"] = [r for r in db.tables["profiles"] if r["id"] != ANA]  # never opened the settings or the league
+    made = by_comment(db, CAT, 1).json()["moderation"]["public_id"]
+    assert made and made == next(r["public_id"] for r in db.tables["profiles"] if r["id"] == ANA)
+    for whose in ("moderator", "admin"):  # they can't be hidden
+        db.users[ANA]["app_metadata"]["role"] = whose
+        assert "moderation" not in by_comment(db, CAT, 1).json()
+    write(db, 4, CAT)
+    assert "moderation" not in by_comment(db, CAT, 4).json()  # nor can you
 
 
 def test_off_the_leaderboard_there_are_no_league_numbers(ana_public):
     setting(ana_public, ANA, show_on_leaderboard=False)
     assert by_comment(ana_public, CAT, 1).json() == {**FULL, "league": None}
     assert by_comment(ana_public, ANA, 1).json()["league"] is None
-    setting(ana_public, DAN, card_public=True)  # someone who never played gets the same
-    write(ana_public, 4, DAN)
+    write(ana_public, 4, DAN)  # someone who never played gets the same
     assert by_comment(ana_public, CAT, 4).json()["league"] is None
 
 
+@pytest.mark.parametrize("name, own", [("AM", False), ("ana", False), ("Fuck You", False), ("Ana", True), (None, True)])
+def test_nothing_links_another_leaderboard_name_to_the_profile(ana_public, name, own):
+    setting(ana_public, ANA, leaderboard_name=name)
+    row = next(r for r in get(ana_public, CAT, "league/leaderboard").json()["ranked"] if not r["is_model"])
+    shown = "Fan 1111" if name == "Fuck You" else name or "Ana"
+    assert (row["name"], row["avatar_url"], row["public_id"]) == (shown, *((f"{GOOGLE}Ana", PUBLIC_ID[ANA]) if own else (None, None)))
+    for viewer in (CAT, ANA):
+        card = by_comment(ana_public, viewer, 1).json()
+        assert card == {**FULL, "is_you": viewer == ANA, "league": FULL["league"] if own else None} and "AM" not in str(card)
+    assert by_id(ana_public, CAT, ANA).status_code == (200 if own else 404)  # an id kept from before
+    assert by_id(ana_public, ANA, ANA).status_code == 200  # your own always opens
+    ana_public.tables["hidden_profiles"] = [{"user_id": ANA}]
+    assert by_id(ana_public, CAT, ANA).status_code == (200 if own else 404)
+
+
+def test_another_name_than_a_refused_one_isnt_linked_either(ana_public):
+    ana_public.users[ANA]["user_metadata"]["full_name"] = "FIFA-IQ model"
+    assert by_comment(ana_public, CAT, 1).json()["league"]["points"] == 10
+    setting(ana_public, ANA, leaderboard_name="AM")
+    assert by_comment(ana_public, CAT, 1).json()["league"] is None
+
+
 def test_without_favourites_or_with_made_up_ones(ana_public):
-    setting(ana_public, DAN, card_public=True)
     write(ana_public, 4, DAN)
     for favorites in ({}, "x", {"club": {"id": "81"}, "national_team": 5}, {"club": {"id": -1}}):
         ana_public.users[DAN]["user_metadata"]["favorites"] = favorites
@@ -220,7 +244,6 @@ def test_without_favourites_or_with_made_up_ones(ana_public):
 
 
 def test_a_card_without_comments_or_enough_picks(db):
-    setting(db, DAN, card_public=True)
     picks(db, DAN, [3])
     card = by_id(db, CAT, DAN).json()
     assert card["comments"] == {"total": 0, "likes": 0, "top": None, "latest": []}
@@ -252,13 +275,12 @@ def test_hidden_comments_count_only_for_their_author(ana_public):
 
 
 # -- nothing that identifies anyone --------------------------------------------------------------
-@pytest.mark.parametrize("ana", ["public", "private", "hidden", "off the leaderboard", "photo not copied yet"])
-def test_no_email_user_id_or_public_id_in_any_answer(ana_public, ana):
+@pytest.mark.parametrize("kind", ["shown", "hidden", "photo not copied yet"])
+def test_no_email_user_id_or_public_id_in_any_answer(ana_public, kind):
     db = ana_public
-    setting(db, ANA, card_public=ana != "private", show_on_leaderboard=ana != "off the leaderboard")
-    if ana == "hidden":
+    if kind == "hidden":
         db.tables["hidden_profiles"] = [{"user_id": ANA}]
-    if ana == "photo not copied yet":
+    if kind == "photo not copied yet":
         db.users[ANA]["user_metadata"]["custom_avatar_url"] = f"{STORAGE}/{ANA}/avatar.webp?v=1"
         assert by_comment(db, CAT, 1).json()["avatar_url"] is None
     for viewer in (ANA, CAT):
@@ -276,7 +298,7 @@ def test_everything_that_cannot_be_opened_gets_the_same_answer(ana_public):
     db = ana_public
     write(db, 4, DAN, hidden_at="2026-12-09")
     write(db, 5, CAT, parent_id=4)  # a reply under a hidden comment
-    setting(db, BEN, show_on_leaderboard=False)  # private, and nowhere to be found by this id any more
+    setting(db, BEN, show_on_leaderboard=False)  # nowhere to be found by this id any more
     gone = PUBLIC_ID[DAN]
     db.tables["profiles"] = [r for r in db.tables["profiles"] if r["id"] != DAN]
     answers = [get(db, ANA, f"fans/{i}") for i in (uuid.uuid4(), gone, PUBLIC_ID[BEN])]
@@ -333,20 +355,13 @@ def test_match_names_come_only_from_the_cache():
     assert asyncio.run(names()) == ["Barça vs Sevilla FC", None, None]
 
 
-# -- the setting and the leaderboard -----------------------------------------------------------------
-def test_everyone_is_private_until_they_choose(ana_public):
-    db = ana_public
-    setting(db, ANA, card_public=None)
+# -- the leaderboard ---------------------------------------------------------------------------------
+def test_your_profile_has_your_public_id_and_no_private_switch(db):
     mine = get(db, ANA, "profile/").json()
-    assert mine["card_public"] is None and mine["public_id"] == PUBLIC_ID[ANA]
+    assert mine["public_id"] == PUBLIC_ID[ANA] and "card_public" not in mine
     app.dependency_overrides[get_current_user] = lambda: db.users[ANA]
-    client = TestClient(app)
-    for choice in (True, False):
-        assert client.patch("/api/v1/profile/", json={"card_public": choice}).json()["card_public"] is choice
-        assert by_comment(db, CAT, 1).json()["private"] is not choice
-        app.dependency_overrides[get_current_user] = lambda: db.users[ANA]
-    assert client.patch("/api/v1/profile/", json={"bio": "Culé"}).json()["card_public"] is False  # other changes leave it
-    assert client.patch("/api/v1/profile/", json={"public_id": str(uuid.uuid4())}).status_code == 422
+    for change in ({"card_public": False}, {"public_id": str(uuid.uuid4())}):
+        assert TestClient(app).patch("/api/v1/profile/", json=change).status_code == 422
 
 
 def test_the_leaderboard_has_a_public_id_only_for_people_shown_by_name(db):
@@ -361,7 +376,7 @@ def test_the_leaderboard_has_a_public_id_only_for_people_shown_by_name(db):
         ("Ana", PUBLIC_ID[ANA], False), ("Anonymous fan", "", False), ("Anonymous fan", "", True), ("FIFA-IQ model", "", False), ("Fan 3333", "", False),
     ]  # fmt: skip
     assert "user_id" not in resp.text and not any(u in resp.text for u in db.users)
-    assert by_id(db, BEN, CAT).status_code == 404  # no name, so no way to open a private card by it
+    assert by_id(db, BEN, CAT).status_code == 404  # no name, so no way to open a card by it
 
 
 def test_the_comment_answers_have_no_public_id(ana_public):

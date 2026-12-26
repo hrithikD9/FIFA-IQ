@@ -1,15 +1,18 @@
-import React, { useEffect, useId, useRef } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { fanTag, rememberStripHeight, textLang } from '../../utils/comments'
-import { Button, Card, Eyebrow, Inset, Pill, PlayerAvatar } from '../football/ui'
+import FanCard from '../fans/FanCard'
+import { FanName, FanPhoto } from '../fans/FanName'
+import { Button, Card, Eyebrow, Inset, Pill } from '../football/ui'
 import ClubLogo from './ClubLogo'
 import CommentActions from './CommentActions'
 import HiddenPill from './HiddenPill'
 
-/** "Top fan comments": the two most liked, under the score card. Like is the only button on them; the full list has the others. */
+/** "Top fan comments": the two most liked, under the score card. Like is the only action on them; the full list has the others. */
 const TopComments = ({ comments, total, match, onLike, heading, onWrite, onSeeAll }) => {
     const id = useId()
     const used = useRef(null) // the comment whose like was pressed last
     const card = useRef(null)
+    const [cardOf, setCardOf] = useState(null) // the comment whose author's fan card is open
     const shown = comments.map((c) => c.id).join()
 
     useEffect(() => rememberStripHeight(match.id, card.current.offsetHeight))
@@ -46,13 +49,16 @@ const TopComments = ({ comments, total, match, onLike, heading, onWrite, onSeeAl
                     return (
                         <li key={c.id} className="min-w-0">
                             <Inset className="flex h-full gap-3 p-4">
-                                <PlayerAvatar name={c.author_name} photoUrl={c.author_avatar} size="sm" />
+                                <FanPhoto onOpen={() => setCardOf(c.id)} name={c.author_name} photoUrl={c.author_avatar} size="sm" />
                                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                        <span className="min-w-0 text-sm font-semibold break-words text-fi-strong has-[img]:pr-6">
+                                        <FanName
+                                            onOpen={() => setCardOf(c.id)}
+                                            className="min-w-0 text-sm font-semibold break-words text-fi-strong has-[img]:pr-6"
+                                        >
                                             {c.author_name}
                                             <ClubLogo id={c.author_club_id} />
-                                        </span>
+                                        </FanName>
                                         <Pill tone={tag.tone}>{tag.label}</Pill>
                                         {c.hidden_reports != null && <HiddenPill reports={c.hidden_reports} />}
                                     </div>
@@ -77,6 +83,7 @@ const TopComments = ({ comments, total, match, onLike, heading, onWrite, onSeeAl
                     )
                 })}
             </ul>
+            {cardOf && <FanCard commentId={cardOf} onClose={() => setCardOf(null)} />}
         </Card>
     )
 }

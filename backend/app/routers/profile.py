@@ -27,7 +27,6 @@ class ProfileUpdate(BaseModel):
     bio: str | None = Field(default=None, max_length=1000)
     leaderboard_name: str | None = Field(default=None, max_length=200)
     show_on_leaderboard: bool | None = None
-    card_public: bool | None = None
     custom_avatar_url: str | None = Field(default=None, max_length=1000)
 
 

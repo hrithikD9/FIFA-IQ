@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import AppShell from '../components/shell/AppShell'
 import { AuthContextObject } from '../context/useAuth'
 import Welcome from './Welcome'
+import { PUBLIC_PROFILE } from '../utils/profile'
 
 vi.mock('../services/publicApi', () => ({
     fetchModelSummary: vi.fn(() => new Promise(() => {})),
@@ -54,6 +55,11 @@ const renderAt = (path, auth) =>
     )
 
 describe('Profile completion', () => {
+    it('says on the first step that the profile is public', async () => {
+        renderAt('/welcome')
+        expect(await screen.findByText(PUBLIC_PROFILE)).toBeTruthy()
+    })
+
     it('sends users without favourites from the app to /welcome, prefilled from Google', async () => {
         renderAt('/dashboard', { user: googleUser })
         expect(await screen.findByText('Complete your profile')).toBeTruthy()

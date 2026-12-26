@@ -30,7 +30,7 @@ ANONYMOUS = "Anonymous fan"
 FULL_NAME_LIMITS = (2, 60)
 LEADERBOARD_NAME_LIMITS = (2, 30)
 BIO_MAX = 160
-PROFILE_COLUMNS = "id, full_name, bio, leaderboard_name, show_on_leaderboard, public_id, card_public"
+PROFILE_COLUMNS = "id, full_name, bio, leaderboard_name, show_on_leaderboard, public_id"
 # Rows that belong to a user, removed when they delete their account (before the
 # auth user, so nothing is left behind if a step fails). feedback references
 # profiles, so it goes first.
@@ -172,7 +172,7 @@ def get_or_create(user: dict[str, Any]) -> dict[str, Any]:
 def view(user: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
     """`leaderboard_shown_as`: the name other players see while the user is on the leaderboard.
     `leaderboard_fallback`: the one they would see without a leaderboard name.
-    `public_id`: for GET /fans/{public_id}. `card_public`: None until the user chooses, which counts as private."""
+    `public_id`: for GET /fans/{public_id}."""
     meta = user.get("user_metadata") or {}
     own_name = metadata_name(meta)
     return {
@@ -183,7 +183,6 @@ def view(user: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
         "leaderboard_fallback": shown_name(user["id"], own_name),
         "show_on_leaderboard": row.get("show_on_leaderboard") is not False,
         "public_id": row.get("public_id"),
-        "card_public": row.get("card_public"),
         "custom_avatar_url": custom_avatar(user),
         "avatar_url": avatar_url(user),
     }
@@ -209,8 +208,6 @@ def update(user: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
         columns["leaderboard_name"] = name
     if "show_on_leaderboard" in changes:
         columns["show_on_leaderboard"] = bool(changes["show_on_leaderboard"])
-    if "card_public" in changes:
-        columns["card_public"] = bool(changes["card_public"])
     if "custom_avatar_url" in changes:
         url = changes["custom_avatar_url"]
         if url is not None and uploaded_photo({"id": uid, "user_metadata": {"custom_avatar_url": url}}) is None:
@@ -253,10 +250,17 @@ def public_ids(user_ids: set[str]) -> dict[str, str]:
 
 
 # -- leaderboard --------------------------------------------------------------------------
+def has_other_leaderboard_name(user: dict[str, Any], row: dict[str, Any]) -> bool:
+    """Whether they play under a name that isn't their own. Then nothing may link that row to their profile."""
+    name = row.get("leaderboard_name")
+    return bool(name) and name != metadata_name(user.get("user_metadata") or {})
+
+
 def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None, hidden: bool = False) -> dict[str, Any]:
     """Name and photo other players see; anonymous with no photo if they don't want to be shown, or if it isn't known
     whether they do (no `row`). A name that can't be shown is None ("Fan ab12"), by the rules for comment names.
-    `public_id`, which opens their card, only with a name: it would tell who an anonymous row is.
+    `public_id`, which opens their card, only with a name: it would tell who an anonymous row is. Neither photo nor
+    `public_id` with another name than their own: both would tell whose it is.
     `hidden` by a moderator: anonymous too. The "Fan ab12" of their comments would tell whose leaderboard name it was."""
     row = row or {}
     if hidden or row.get("show_on_leaderboard") is not True:
@@ -265,6 +269,8 @@ def leaderboard_identity(user: dict[str, Any], row: dict[str, Any] | None, hidde
     name = row.get("leaderboard_name") or metadata_name(meta)
     if name is not None and is_refused(name):
         name = None
+    if has_other_leaderboard_name(user, row):
+        return {"name": name, "avatar_url": None, "public_id": None}
     return {"name": name, "avatar_url": avatar_url(user), "public_id": row.get("public_id") if name else None}
 
 
