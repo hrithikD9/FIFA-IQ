@@ -1,6 +1,7 @@
 import logging
 import os
 
+import httpx
 from dotenv import load_dotenv
 from supabase import Client, create_client
 
@@ -10,6 +11,10 @@ from app.core.retry_reads import retry_reads
 load_dotenv()
 
 logger = logging.getLogger(__name__)
+
+# Small, because each new connection costs a TLS handshake: with Render's 0.1 CPU, more connections make a page slower.
+# Kept for 30 s, so that the next page a person opens needs no new ones.
+CONNECTIONS = httpx.Limits(max_connections=10, max_keepalive_connections=10, keepalive_expiry=30)
 
 
 class SupabaseConfigError(RuntimeError):
@@ -24,6 +29,14 @@ def _get_env_key() -> str:
             "Missing environment variable: SUPABASE_SERVICE_ROLE_KEY or SUPABASE_KEY"
         )
     return key
+
+
+def _one_request_per_connection(client: httpx.Client) -> None:
+    """HTTP/1.1 for a client of the Supabase library, which sends everything over one HTTP/2 connection. Our requests run in
+    threads, and httpx doesn't protect that connection: threads break each other's requests, and Supabase then ends it for
+    all of them (ConnectionTerminated, "Resource temporarily unavailable"). The client keeps its address, headers and timeouts."""
+    client._transport.close()
+    client._transport = httpx.HTTPTransport(limits=CONNECTIONS)
 
 
 def init_supabase_client() -> Client:
@@ -41,6 +54,8 @@ def init_supabase_client() -> Client:
 
     try:
         client = create_client(supabase_url, supabase_key)
+        for http in (client.auth._http_client, client.postgrest.session, client.storage.session):
+            _one_request_per_connection(http)
         retry_reads(client.postgrest.session)
         retry_reads(client.auth._http_client)  # the sign-in check of every request
         return client

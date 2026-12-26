@@ -1,7 +1,7 @@
-"""One more try for reads when the shared connection to Supabase drops.
+"""One more try for reads when a connection to Supabase drops.
 
-All queries share one HTTP/2 connection. When Supabase closes it, every request on it fails at once ("Server
-disconnected", "ConnectionTerminated"); the next one gets a new connection. Writes are never sent again: the first
+Connections are kept open for the next request. When Supabase closes one just as it is used, that request fails
+("Server disconnected"); the next one gets a new connection. Writes are never sent again: the first
 one may have been saved before the answer was lost. Timeouts aren't retried either: that isn't a dropped connection.
 """
 

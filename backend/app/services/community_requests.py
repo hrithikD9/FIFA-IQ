@@ -132,11 +132,6 @@ def overview() -> list[dict[str, Any]]:
     return sorted(found, key=lambda c: (-c["people"], c["first_asked_at"]))
 
 
-def _set(key: str, decision: Decision) -> list[dict[str, Any]]:
-    """Decide all open requests for a club. Returns them: none if another admin was faster."""
-    return supabase.table("chat_requests").update({"decision": decision}).eq("name_key", key).is_("decision", "null").execute().data
-
-
 def decide(admin_id: str, key: str, decision: Decision, name: str | None, clubs: list[dict[str, Any]]) -> dict[str, Any]:
     """Approve or decline everyone's requests for a club, and log it. `name`: what the new room is called, only to approve.
     Returns the decided `requests` and the new `room_id`, or null. Raises NotAnAdmin, NoSuchRequest and Refused."""
