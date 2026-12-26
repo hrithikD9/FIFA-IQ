@@ -78,7 +78,7 @@ def display_name(user: dict[str, Any]) -> str:
     return _author(user["id"], profiles.metadata_name(user.get("user_metadata") or {}), None)["author_name"]
 
 
-def _favourite(user: dict[str, Any], kind: Literal["club", "national_team"]) -> int | None:
+def favourite(user: dict[str, Any], kind: Literal["club", "national_team"]) -> int | None:
     """The id of the user's favourite. From user_metadata, which users can set to anything: only a number that fits the column."""
     found: Any = user.get("user_metadata")
     for key in ("favorites", kind, "id"):
@@ -90,9 +90,9 @@ def _fan_team(user: dict[str, Any], match: dict[str, Any]) -> int | None:
     """The team in this match the user supports: their favourite, else the one followed first."""
     kind: Literal["club", "national_team"] = "national_team" if match.get("is_international") else "club"
     teams = [t["id"] for t in (match.get("home_team"), match.get("away_team")) if t and t.get("id")]
-    favourite = _favourite(user, kind)
-    if favourite in teams:
-        return favourite
+    chosen = favourite(user, kind)
+    if chosen in teams:
+        return chosen
     rows = (
         supabase.table("follows").select("entity_id").eq("user_id", user["id"]).eq("entity_type", kind)
         .in_("entity_id", teams).order("created_at").order("id").limit(1).execute().data
@@ -204,7 +204,7 @@ def create(user: dict[str, Any], match: dict[str, Any], body: str, reply_to: int
         "external_match_id": match["id"],
         "user_id": user["id"],
         "body": body,
-        "author_club_id": _favourite(user, "club"),
+        "author_club_id": favourite(user, "club"),
         "fan_team_id": _fan_team(user, match),
         **_author(user["id"], name, profiles.avatar_url(user)),
         **thread,
@@ -232,7 +232,7 @@ def delete(user_id: str, comment_id: int) -> bool:
 def update_author(user: dict[str, Any], profile: dict[str, Any]) -> None:
     """Show a changed name or photo, and the favourite club, on the user's earlier comments. `profile` is profiles.view()."""
     author = _author(user["id"], profiles.metadata_name(profile), profile["avatar_url"])
-    supabase.table("match_comments").update({**author, "author_club_id": _favourite(user, "club")}).eq("user_id", user["id"]).execute()
+    supabase.table("match_comments").update({**author, "author_club_id": favourite(user, "club")}).eq("user_id", user["id"]).execute()
 
 
 def update_photo(user_id: str, avatar: str | None) -> None:
@@ -248,7 +248,7 @@ def authors_with_upload_links() -> set[str]:
 
 def update_club(user_id: str) -> None:
     """Show the user's favourite club on their earlier comments, as their account has it now."""
-    club = _favourite(roles.account(user_id) or {}, "club")
+    club = favourite(roles.account(user_id) or {}, "club")
     supabase.table("match_comments").update({"author_club_id": club}).eq("user_id", user_id).execute()
 
 

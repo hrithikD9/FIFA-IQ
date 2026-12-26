@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.demo import demo_mode
 from app.core.memory import memory_log_loop, memory_mb
-from app.routers import admin, ask, comments, follows, football, history, home, league, legends, notifications, predictions, profile, teams
+from app.routers import admin, ask, comments, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams
 from app.services import legends as legends_service
 from app.services.club_wiki import close_wiki
 from app.services.football import FootballService, close_football_service, get_football_service
@@ -102,6 +102,7 @@ app.include_router(profile.router, prefix="/api/v1/profile", tags=["Profile"])
 app.include_router(ask.router, prefix="/api/v1/ask", tags=["Ask the match"])
 app.include_router(legends.router, prefix="/api/v1/legends", tags=["Legends"])
 app.include_router(comments.router, prefix="/api/v1/comments", tags=["Match comments"])
+app.include_router(fans.router, prefix="/api/v1/fans", tags=["Fan cards"])
 
 
 @app.api_route("/health", methods=["GET", "HEAD"], tags=["Status"])

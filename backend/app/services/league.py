@@ -39,6 +39,7 @@ CLUB_ELO_REFRESH = timedelta(hours=20)
 CLUB_MODEL = "club-elo-1"
 MODEL_NAME = "FIFA-IQ model"
 NAMES_TTL_SECONDS = 600
+STANDINGS_TTL_SECONDS = 60
 MIN_GRADED_TO_RANK = 10
 LATE_GRADE_AFTER = timedelta(hours=2)  # a match this long after kick-off has usually finished
 LATE_GRADE_LIMIT = 10  # matches checked at a time
@@ -293,7 +294,7 @@ def forget_names() -> None:
 
 
 def _display_names() -> dict[str, dict[str, Any]]:
-    """User id -> {name, avatar_url} other players see (leaderboard name or full name,
+    """User id -> {name, avatar_url, public_id} other players see (leaderboard name or full name,
     never the email; "Anonymous fan" and no photo when hidden, or when the settings can't be loaded). Cached briefly."""
     if time.monotonic() - _names["at"] > NAMES_TTL_SECONDS:
         from app.routers.admin import _list_all_users
@@ -311,6 +312,26 @@ def _display_names() -> dict[str, dict[str, Any]]:
 
 
 def leaderboard(user_id: str, now: datetime) -> dict[str, Any]:
+    board = _board(now)
+    for e in (*board["ranked"], *board["unranked"]):
+        e["is_you"] = e.pop("user_id") == user_id
+    return board
+
+
+_standings: dict[str, Any] = {"at": float("-inf"), "by_id": {}}
+
+
+def standing(user_id: str, now: datetime) -> dict[str, Any] | None:
+    """One player's row of the leaderboard, from a copy kept for STANDINGS_TTL_SECONDS. None without picks this season."""
+    if time.monotonic() - _standings["at"] > STANDINGS_TTL_SECONDS:
+        board = _board(now)
+        _standings["by_id"] = {e["user_id"]: e for e in (*board["ranked"], *board["unranked"])}
+        _standings["at"] = time.monotonic()
+    return _standings["by_id"].get(user_id)
+
+
+def _board(now: datetime) -> dict[str, Any]:
+    """The leaderboard with user ids, which must not leave the backend."""
     season, rnd = season_start(now), round_start(now)
     params = {"season_start": season.isoformat(), "round_start": rnd.isoformat()}
     rows = all_rows(lambda: supabase.rpc("league_leaderboard", params).order("user_id"))
@@ -324,7 +345,8 @@ def leaderboard(user_id: str, now: datetime) -> dict[str, Any]:
                 "name": MODEL_NAME if r["is_model"] else who.get("name") or f"Fan {str(uid)[:4]}",
                 "avatar_url": who.get("avatar_url"),
                 "is_model": bool(r["is_model"]),
-                "is_you": uid == user_id,
+                "public_id": who.get("public_id"),
+                "user_id": uid,
                 **{k: int(r[k]) for k in ("points", "round_points", "exact", "correct", "graded", "picks")},
             }
         )

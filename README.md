@@ -103,12 +103,12 @@ Counted from the code on 26 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,400, in 52 files |
+| Backend tests | 1,432, in 53 files |
 | Frontend tests | 865, in 98 files |
-| Database test scripts | 17, plus the re-run check |
-| API endpoints | 80 (77 under `/api/v1`) |
-| SQL migration files | 23 |
-| Database tables | 27 |
+| Database test scripts | 18, plus the re-run check |
+| API endpoints | 82 (79 under `/api/v1`) |
+| SQL migration files | 24 |
+| Database tables | 28 |
 | Frontend pages | 24 |
 
 ## Project structure
@@ -158,6 +158,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 21. `backend/supabase_comment_privacy.sql`: browsers can read only the comment columns the app shows, not whose comment it is or whether it is hidden; a hidden comment's replies are hidden with it, and hiding sends its author no live update. `reply_count` now counts hidden replies too; the backend leaves out those a user can't see. **Run it before deploying a backend that uses it**: without it, reply counts are too low where a reply is hidden
 22. `backend/supabase_notifications_dismissed.sql`: a deleted notification is marked (`notifications.dismissed_at`) instead of removed, so the notifier doesn't send it again; the clean-up removes it 60 days after it was sent. Browsers can only read their own notifications. **Run it before deploying a backend that uses it**: without it, notifications don't load
 23. `backend/supabase_comment_club.sql`: the football-data.org id of the author's favourite club on their comments (`match_comments.author_club_id`), which signed-in users can read. **Run it before deploying a backend that uses it**: without it, nobody can post a comment
+24. `backend/supabase_fan_card.sql`: fan cards: a public id and the "public card" choice on `profiles` (nobody is public until they choose), the backend-only table `hidden_profiles`, and `fan_card`, which collects what a card needs. **Run it before deploying a backend that uses it**: without it, the profile page doesn't load and the leaderboard hides all names
 
 ### 3. Backend
 

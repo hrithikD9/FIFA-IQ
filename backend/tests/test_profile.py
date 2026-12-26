@@ -148,7 +148,8 @@ def test_github_account_shows_its_upload_then_initials(db):
 def test_first_read_creates_the_missing_profile_row(db):
     body = as_user(ANA).get("/api/v1/profile/").json()
     assert body == {"full_name": "Ana", "bio": None, "leaderboard_name": None, "show_on_leaderboard": True,
-                    "leaderboard_shown_as": "Ana", "leaderboard_fallback": "Ana", "custom_avatar_url": None, "avatar_url": GOOGLE}  # fmt: skip
+                    "leaderboard_shown_as": "Ana", "leaderboard_fallback": "Ana", "custom_avatar_url": None, "avatar_url": GOOGLE,
+                    "public_id": db.tables["profiles"][0]["public_id"], "card_public": None}  # fmt: skip
     assert [r["id"] for r in db.tables["profiles"]] == ["u1"]
 
 

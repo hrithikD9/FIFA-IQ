@@ -500,9 +500,13 @@ class FootballService:
         self._index_at = 0.0
         self._index_lock = asyncio.Lock()
 
-    async def _fd(self, path: str, ttl: Any, params: dict[str, Any] | None = None, remember: bool = True) -> CacheResult:
+    @staticmethod
+    def _fd_key(path: str, params: dict[str, Any] | None = None) -> str:
         query = "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()) if v is not None)
-        key = f"fd:{path}?{query}"
+        return f"fd:{path}?{query}"
+
+    async def _fd(self, path: str, ttl: Any, params: dict[str, Any] | None = None, remember: bool = True) -> CacheResult:
+        key = self._fd_key(path, params)
         return await self.cache.get_or_fetch(key, self.fd.name, ttl, lambda: self.fd.get(path, params), remember=remember)
 
     @staticmethod
@@ -590,6 +594,15 @@ class FootballService:
         res = await self._fd(f"matches/{match_id}", _match_detail_ttl)
         return normalize_match(res.payload)
 
+    async def cached_match_name(self, match_id: int) -> str | None:
+        """ "Barça vs Sevilla", without ever asking the provider: None if the match isn't in the cache."""
+        cached = await self.cache.peek(self._fd_key(f"matches/{match_id}"))
+        if cached is None:
+            return None
+        match = normalize_match(cached.payload)
+        home, away = ((match.get(side) or {}).get("short_name") or (match.get(side) or {}).get("name") for side in ("home_team", "away_team"))
+        return f"{home} vs {away}" if home and away else None
+
     async def national_teams(self) -> dict[str, dict[str, Any]]:
         """Official name, code and flag of national teams, keyed by lower-case name.
 
@@ -643,6 +656,7 @@ class FootballService:
                             "league": league,
                             "flag_url": None,
                             "logo_url": t.get("crest"),
+                            "club_colors": t.get("clubColors"),
                         },
                     )
                 )
@@ -656,6 +670,7 @@ class FootballService:
                 "league": "International",
                 "flag_url": t["crest"],
                 "logo_url": None,
+                "club_colors": None,
             }
             for t in sorted((await self.national_teams()).values(), key=lambda t: t["name"])
             if t.get("id") is not None
