@@ -312,6 +312,17 @@ body {
     }
 }
 
+/* The tick beside "Saved" (components/league/PickCard.jsx) is drawn once: its line is 23 long. */
+@keyframes fi-tick {
+    from {
+        stroke-dashoffset: 24;
+    }
+}
+.fi-tick path {
+    stroke-dasharray: 24;
+    animation: fi-tick 350ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
     /* The carousel's progress fill stays: it is small, and it drives the rotation. */
     .fi-rise,
@@ -321,7 +332,8 @@ body {
     .fi-deck-out,
     .fi-deck-in,
     .fi-hero-pan,
-    .fi-toast-in {
+    .fi-toast-in,
+    .fi-tick path {
         animation: none;
     }
 }

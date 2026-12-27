@@ -346,7 +346,7 @@ export const FurtherReading = ({ articles }) => (
         <ol className="flex flex-col gap-4">
             {articles.map((a, i) => (
                 <li key={a.url} className="flex gap-3">
-                    <span className="font-display text-sm font-bold text-fi-accent/70">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="font-display text-sm font-bold text-fi-accent dark:text-fi-accent/70">{String(i + 1).padStart(2, '0')}</span>
                     <div className="min-w-0">
                         <a
                             href={a.url}

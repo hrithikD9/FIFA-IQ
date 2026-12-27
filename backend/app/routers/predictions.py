@@ -22,6 +22,7 @@ from app.models.prediction import (
 from app.models.team import Team
 from app.services.football import get_football_service
 from app.services.grading import grade, summarize
+from app.services.league import finished_example
 from app.services.paging import all_rows
 from app.services.predictor import BASELINE_TEAM_METRICS, UnsupportedTeamError, get_predictor
 from app.services.providers import ProviderError
@@ -279,7 +280,8 @@ def _data_from(predictor: Any) -> str | None:
 @router.get("/summary", status_code=status.HTTP_200_OK)
 async def model_summary() -> dict[str, Any]:
     """Public model card for the homepage: the active model, how it was tested and
-    one worked example (the latest World Cup final, predicted from pre-match data).
+    worked examples predicted from pre-match data: the latest World Cup final and, with
+    the League's score pick and points, a semi-final.
     Local only: no external API calls."""
     predictor = get_predictor()
     meta = getattr(predictor, "meta", None)
@@ -312,6 +314,9 @@ async def model_summary() -> dict[str, Any]:
             "factors": p["factors"],
             "flags": await _flags([final.home, final.away]),
         }
+    finished = finished_example()
+    if finished:
+        summary["finished_example"] = finished
     summary["evaluation"]["dataset_matches"] = len(predictor.engine.matches)
     return summary
 
