@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import { MessagesSquare } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { isClearSpot } from '../../utils/clearSpot'
@@ -21,7 +21,8 @@ const CommunityButton = () => {
     const corner = useRef(null)
     const [place, setPlace] = useState(null) // one of PLACES, or null: hidden
 
-    useEffect(() => {
+    // A layout effect: its clean-up runs together with the button going away, so no timer looks at one that is gone.
+    useLayoutEffect(() => {
         let now = null
         let still = null
         const scrolled = () => Math.min(Math.max(window.scrollY, 0), document.documentElement.scrollHeight - window.innerHeight) // phones bounce at the ends
