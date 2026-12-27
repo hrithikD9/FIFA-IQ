@@ -56,7 +56,7 @@ from unnest(array['anon', 'authenticated']) who,
          'select public.chat_page(null, 1)', 'select public.chat_club_fans()', 'select public.chat_clean_up()'
      ]) statement \g /dev/null
 select pg_temp.expect(relrowsecurity, relname || ' has no row-level security') from pg_class where relname like 'chat\_%' and relkind = 'r' \g /dev/null
-select pg_temp.expect((select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname like 'chat\_%' and relkind = 'r') = 11, 'eleven tables') \g /dev/null
+select pg_temp.expect((select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname like 'chat\_%' and relkind = 'r') = 12, 'twelve tables') \g /dev/null
 select pg_temp.expect(pg_temp.error_as('service_role', 'select 1 from public.chat_' || t) = 'none', 'the backend can''t read ' || t)
 from unnest(array['settings', 'rooms', 'members', 'messages', 'reactions', 'reports', 'invites', 'requests', 'reads', 'alerts', 'mentions']) t \g /dev/null
 

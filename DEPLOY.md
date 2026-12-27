@@ -349,7 +349,7 @@ from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'fa
 
 ### Community (chat rooms)
 
-Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`, then `backend/supabase_community_one_reaction.sql`, `backend/supabase_community_emoji_unread.sql` and `backend/supabase_community_talking_mentions.sql`. All are safe to re-run, and so are the older files after them. Run a new one before the backend that uses it is deployed: the backend from before works with it too.
+Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`, then `backend/supabase_community_one_reaction.sql`, `backend/supabase_community_emoji_unread.sql`, `backend/supabase_community_talking_mentions.sql` and `backend/supabase_community_match_rooms.sql` (it ends with its own check: every row should say `OK`). All are safe to re-run, and so are the older files after them. Run a new one before the backend that uses it is deployed: the backend from before works with it too.
 
 Browsers can't use its tables. New messages reach them through private Realtime channels, one per room, which only the backend can send to. The policy `chat_listen` on `realtime.messages` decides who may listen:
 
@@ -374,26 +374,27 @@ with chat as (
     select c.oid, c.relname, c.relrowsecurity from pg_class c
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname in
         ('chat_settings', 'chat_rooms', 'chat_members', 'chat_messages', 'chat_reactions', 'chat_reports', 'chat_invites', 'chat_requests', 'chat_reads',
-         'chat_alerts', 'chat_mentions')
+         'chat_alerts', 'chat_mentions', 'chat_match_invites')
 )
-select case when count(*) = 11 and bool_and(relrowsecurity) then 'OK' else 'WRONG' end as result, 'tables with row-level security (11): ' || count(*) as what
+select case when count(*) = 12 and bool_and(relrowsecurity) then 'OK' else 'WRONG' end as result, 'tables with row-level security (12): ' || count(*) as what
 from chat
 union all
-select case when count(*) = 11 and not bool_or(has_table_privilege(r, oid, 'select, insert, update, delete, truncate')) then 'OK' else 'WRONG' end, 'closed to browsers: ' || r
+select case when count(*) = 12 and not bool_or(has_table_privilege(r, oid, 'select, insert, update, delete, truncate')) then 'OK' else 'WRONG' end, 'closed to browsers: ' || r
 from chat, unnest(array['anon', 'authenticated']) r group by r
 union all
-select case when count(*) = 11 and bool_and(has_table_privilege('service_role', oid, 'select') and has_table_privilege('service_role', oid, 'insert')
+select case when count(*) = 12 and bool_and(has_table_privilege('service_role', oid, 'select') and has_table_privilege('service_role', oid, 'insert')
               and has_table_privilege('service_role', oid, 'update') and has_table_privilege('service_role', oid, 'delete')) then 'OK' else 'WRONG' end, 'open to the backend'
 from chat
 union all
-select case when count(*) = 11 and bool_and(has_function_privilege('service_role', oid, 'execute') and not has_function_privilege('anon', oid, 'execute')
-              and not has_function_privilege('authenticated', oid, 'execute')) then 'OK' else 'WRONG' end, 'functions for the backend only (11): ' || count(*)
+select case when count(*) = 16 and bool_and(has_function_privilege('service_role', oid, 'execute') and not has_function_privilege('anon', oid, 'execute')
+              and not has_function_privilege('authenticated', oid, 'execute')) then 'OK' else 'WRONG' end, 'functions for the backend only (16): ' || count(*)
 from pg_proc where pronamespace = 'public'::regnamespace and proname in ('chat_move_channels', 'chat_room_list', 'chat_page', 'chat_club_fans', 'chat_clean_up', 'chat_unread', 'chat_mark_read',
-    'chat_talking', 'chat_writers', 'chat_mentioned', 'chat_post_mentioning')
+    'chat_talking', 'chat_writers', 'chat_mentioned', 'chat_post_mentioning', 'chat_match_question', 'chat_match_answer', 'chat_match_create', 'chat_match_delete', 'chat_match_numbers')
 union all
-select case when count(*) = 10 then 'OK' else 'WRONG' end, 'rules (10 triggers): ' || count(*)
+select case when count(*) = 13 then 'OK' else 'WRONG' end, 'rules (13 triggers): ' || count(*)
 from pg_trigger where tgenabled <> 'D' and tgname in ('chat_members_check', 'chat_reactions_refuse_own', 'chat_reports_refuse_own', 'chat_reports_hide',
-    'chat_members_left', 'chat_members_joined', 'chat_rooms_closed', 'chat_settings_changed', 'chat_mentions_gone', 'chat_mentions_hidden')
+    'chat_members_left', 'chat_members_joined', 'chat_rooms_closed', 'chat_settings_changed', 'chat_mentions_gone', 'chat_mentions_hidden',
+    'chat_match_opened', 'chat_match_changed', 'chat_match_deleted')
 union all
 select case when count(*) = 3 then 'OK' else 'WRONG' end, 'switches for talking, typing and mentions (3): ' || count(*)
 from information_schema.columns where table_schema = 'public' and table_name = 'chat_settings' and column_name in ('talking', 'typing', 'mentions')

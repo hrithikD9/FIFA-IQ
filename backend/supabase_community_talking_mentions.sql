@@ -47,10 +47,11 @@ begin
         cross join lateral (
             select max(m.id) as id from public.chat_messages m
             where m.room_id = r.id and m.id > greatest(told, coalesce(d.last_read_id, 0)) and m.id <= newest
-              and m.hidden_at is null and m.user_id is distinct from viewer and m.created_at > now() - interval '24 hours'
+              and m.hidden_at is null and m.user_id <> viewer and m.created_at > now() - interval '24 hours' -- the app's own have no user
         ) latest
         where latest.id is not null and r.state <> 'closed'
-          and (r.kind = 'general' or exists (select 1 from public.chat_members c where c.room_id = r.id and c.user_id = viewer))
+          and (r.kind = 'general' or (r.kind = 'match' and d.room_id is not null and private.chat_match_over(r.kickoff, r.ended_at) is not true)
+               or exists (select 1 from public.chat_members c where c.room_id = r.id and c.user_id = viewer))
         order by r.kind = 'general' desc, latest.id desc;
     update public.chat_alerts a set last_message_id = newest where a.user_id = viewer;
 end;
