@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { decideRequest } from '../../services/communityApi'
 import { DANGER_BUTTON, SUCCESS_BUTTON, commentError, textLang } from '../../utils/comments'
 import { Button, EmptyState, Inset } from '../football/ui'
+import { useConfirm } from '../useConfirm'
 import LocalTime from './LocalTime'
 import { Panel, PanelState } from './Panel'
 
@@ -14,12 +15,18 @@ const Club = ({ club, onDecided }) => {
     const [busy, setBusy] = useState('')
     const [failure, setFailure] = useState('')
 
+    const called = name.trim()
+    const ask = useConfirm((decision) => {
+        const told = `${club.people === 1 ? 'The person' : `The ${peopleText(club.people)}`} who asked will get a notice.`
+        return decision === 'approved'
+            ? { title: `Open a room for “${called}”?`, text: `${told} Nobody is put into the room.`, action: 'Open room' }
+            : { title: `Decline the request for “${club.name}”?`, text: told, action: 'Decline', danger: true }
+    })
+
     const decide = async (decision) => {
         if (busy) return
-        const called = name.trim()
         if (decision === 'approved' && !called) return setFailure('Write the room’s name first.')
-        const told = `${club.people === 1 ? 'The person' : `The ${peopleText(club.people)}`} who asked will get a notice.`
-        if (!window.confirm(decision === 'approved' ? `Open a room for “${called}”? ${told} Nobody is put into the room.` : `Decline the request for “${club.name}”? ${told}`)) return
+        if (!(await ask(decision))) return
         setBusy(decision)
         setFailure('')
         try {

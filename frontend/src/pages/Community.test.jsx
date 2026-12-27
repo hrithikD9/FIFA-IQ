@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CommunityGuard from '../components/CommunityGuard'
@@ -8,6 +8,7 @@ import { NotificationsContextObject } from '../context/useNotifications'
 import { endMute } from '../services/commentsApi'
 import { forgetUnread, useUnread, wayToUnread } from '../utils/unread'
 import Community from './Community'
+import { asked, confirm, render } from '../test/confirm'
 
 const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState', 'requestRoom', 'takeRequestBack', 'markRead', 'sendTyping', 'fetchPeople'].map((k) => [k, vi.fn()])))
 vi.mock('../services/communityApi', () => api)
@@ -47,7 +48,7 @@ const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2026-12-26T12:00:00Z') })
     vi.spyOn(Math, 'random').mockReturnValue(0.5)
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
     window.HTMLCanvasElement.prototype.getContext = () => null // jsdom can't draw
     wide = true
     window.matchMedia = (query) => ({ matches: query.includes('min-width') && wide, addEventListener: () => {}, removeEventListener: () => {} })
@@ -395,8 +396,9 @@ describe('a room', () => {
         messages[1].push(message(11, 'Me', 'Oops', { is_mine: true }))
         await open()
         expect(screen.getAllByRole('button', { name: /Delete/ })).toHaveLength(1)
-        window.confirm.mockReturnValueOnce(false)
+        confirm.mockReturnValueOnce(false)
         await press(/Delete your message/)
+        expect(asked.at(-1)).toMatchObject({ action: 'Delete', danger: true })
         expect(api.deleteMessage).not.toHaveBeenCalled()
         api.deleteMessage.mockRejectedValueOnce(refused(503, 'Not now.'))
         await press(/Delete your message/)
@@ -991,11 +993,13 @@ describe('reports', () => {
     it('asks first, and reports once', async () => {
         await open()
         await joined()
-        window.confirm.mockReturnValue(false)
+        confirm.mockReturnValue(false)
         await press('Report message by Ana')
-        expect(window.confirm).toHaveBeenCalledWith('Report this message to the moderators?')
+        expect(confirm).toHaveBeenCalledWith('Report this message to the moderators?')
+        expect(asked.at(-1)).toMatchObject({ action: 'Report' })
+        expect(asked.at(-1).danger).toBeFalsy()
         expect(api.reportMessage).not.toHaveBeenCalled()
-        window.confirm.mockReturnValue(true)
+        confirm.mockReturnValue(true)
         await press('Report message by Ana')
         await press('Reported message by Ana')
         expect(api.reportMessage.mock.calls).toEqual([[10]])
@@ -1064,10 +1068,11 @@ describe('moderating', () => {
         await joined()
         expect(tools()).toEqual(['Moderate the General room', 'Moderate message by Ana'])
         await press('Moderate message by Ana')
-        window.confirm.mockReturnValue(false)
+        confirm.mockReturnValue(false)
         await press('Remove message by Ana')
-        expect([window.confirm.mock.calls, api.removeMessage.mock.calls]).toEqual([[['Remove this message for everyone? This can’t be undone.']], []])
-        window.confirm.mockReturnValue(true)
+        expect([confirm.mock.calls, api.removeMessage.mock.calls]).toEqual([[['Remove this message for everyone? This can’t be undone.']], []])
+        expect(asked.at(-1)).toMatchObject({ action: 'Remove', danger: true })
+        confirm.mockReturnValue(true)
         api.removeMessage.mockRejectedValueOnce(refused(503, 'Not now.'))
         await press('Remove message by Ana')
         expect([shown(), screen.getByRole('alert').textContent]).toEqual([[10, 11], 'Not now.'])
@@ -1088,7 +1093,7 @@ describe('moderating', () => {
         })
         await press(screen.getAllByRole('button', { name: 'Mute Ana' })[0])
         await press('1 hour')
-        expect(window.confirm).toHaveBeenLastCalledWith('Mute Ana for 1 hour? They can’t write messages or comments until then.')
+        expect(confirm).toHaveBeenLastCalledWith('Mute Ana for 1 hour? They can’t write messages or comments until then.')
         expect(api.muteMessageAuthor.mock.calls).toEqual([[10, 1]])
         expect(screen.getAllByRole('button', { name: 'Unmute Ana' })).toHaveLength(2)
         endMute.mockImplementation(async () => messages[1].forEach((m) => (m.author_mute = null)))
@@ -1200,10 +1205,11 @@ describe('moderating', () => {
         await open('/community/2')
         await press('Moderate the Barça room')
         expect(screen.queryByRole('button', { name: 'Close room' })).toBeNull()
-        window.confirm.mockReturnValue(false)
+        confirm.mockReturnValue(false)
         await press('Make read-only')
+        expect(asked.at(-1)).toMatchObject({ action: 'Make read-only', danger: true })
         expect(api.setRoomState).not.toHaveBeenCalled()
-        window.confirm.mockReturnValue(true)
+        confirm.mockReturnValue(true)
         await press('Make read-only')
         expect([box(), screen.getByText(/read-only right now/) != null, screen.getByText(/joined · read-only/) != null]).toEqual([null, true, true])
         await press('Open again')

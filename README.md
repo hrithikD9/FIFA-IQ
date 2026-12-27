@@ -166,7 +166,7 @@ Counted from the code on 27 December 2026:
 | What | Count |
 |---|---|
 | Backend tests | 1,843, in 63 files |
-| Frontend tests | 1,269, in 117 files |
+| Frontend tests | 1,302, in 119 files |
 | Database test scripts | 22, plus the re-run check |
 | API endpoints | 113 (110 under `/api/v1`) |
 | SQL migration files | 28 |

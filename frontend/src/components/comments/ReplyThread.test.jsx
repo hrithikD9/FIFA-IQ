@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,6 +9,7 @@ import { ApiError } from '../../services/api'
 import { deleteComment, editComment, fetchComments, fetchReplies, likeComment, postComment, removeComment, reportComment } from '../../services/commentsApi'
 import CommentsSection from './CommentsSection'
 import TopCommentsSlot from './TopCommentsSlot'
+import { confirm, render } from '../../test/confirm'
 
 // Replies under a comment: opening them, their buttons, writing one, live changes and links to one.
 
@@ -77,7 +78,7 @@ const announced = () => within(section()).getByRole('status').textContent
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
     scrolled = []
     Element.prototype.scrollIntoView = function scrollIntoView() {
         scrolled.push(this)
@@ -178,7 +179,7 @@ describe('the buttons on a reply', () => {
         await show()
         await open()
         await userEvent.click(button('Report reply by Fan 5'))
-        expect(window.confirm).toHaveBeenCalledWith('Report this reply to the admins?')
+        expect(confirm).toHaveBeenCalledWith('Report this reply to the admins?')
         await waitFor(() => expect(announced()).toBe('Reply reported.'))
         expect(button('Reported reply by Fan 5').disabled).toBe(true)
     })
@@ -205,7 +206,7 @@ describe('the buttons on a reply', () => {
         await show()
         await open()
         await userEvent.click(button('Delete your reply', item('Reply 5')))
-        expect(window.confirm).toHaveBeenCalledWith('Delete this reply? This can’t be undone.')
+        expect(confirm).toHaveBeenCalledWith('Delete this reply? This can’t be undone.')
         await waitFor(() => expect(texts()).toEqual(['Reply 8']))
         await waitFor(() => expect(document.activeElement).toBe(item('Reply 8')))
         expect(announced()).toBe('Reply deleted.')
@@ -224,7 +225,7 @@ describe('the buttons on a reply', () => {
         await open()
         expect(within(thread()).getByText('Hidden (3 reports)')).toBeTruthy()
         await userEvent.click(button('Remove reply by Fan 5'))
-        expect(window.confirm).toHaveBeenCalledWith('Remove this reply for everyone? This can’t be undone.')
+        expect(confirm).toHaveBeenCalledWith('Remove this reply for everyone? This can’t be undone.')
         await waitFor(() => expect(thread()).toBeNull())
         expect(removeComment).toHaveBeenCalledWith(5)
         expect(announced()).toBe('Reply removed.')
@@ -233,10 +234,10 @@ describe('the buttons on a reply', () => {
 
 it('deleting a comment says that its replies go too', async () => {
     fetchComments.mockResolvedValue(page([comment(1, { reply_count: 2, is_mine: true })]))
-    window.confirm.mockReturnValue(false)
+    confirm.mockReturnValue(false)
     await show()
     await userEvent.click(button('Delete your comment'))
-    expect(window.confirm).toHaveBeenCalledWith('Delete this comment and its 2 replies? This can’t be undone.')
+    expect(confirm).toHaveBeenCalledWith('Delete this comment and its 2 replies? This can’t be undone.')
     expect(deleteComment).not.toHaveBeenCalled()
 })
 

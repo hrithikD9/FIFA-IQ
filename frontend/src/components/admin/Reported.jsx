@@ -4,6 +4,7 @@ import { commentError, textLang, timeLeft } from '../../utils/comments'
 import HiddenPill from '../comments/HiddenPill'
 import MuteControls from '../comments/MuteControls'
 import { Button, EmptyState, Inset, Pill } from '../football/ui'
+import { useConfirm } from '../useConfirm'
 import HideProfile from './HideProfile'
 import LocalTime from './LocalTime'
 import { Panel, PanelState } from './Panel'
@@ -22,7 +23,10 @@ const ReportedRow = ({ kind, item: c, onAction, onMuteChanged, onProfileChanged 
         if (failure && !busy && document.activeElement === document.body) pressed.current.focus()
     }, [failure, busy])
 
+    const ask = useConfirm(() => ({ title: `Remove this ${kind.whole(c)} for everyone?`, text: 'This can’t be undone.', action: 'Remove', danger: true, about: c.body }))
+
     const run = async (action, button) => {
+        if (action === 'remove' && !(await ask())) return
         pressed.current = button
         setBusy(action)
         setFailure('')
@@ -65,7 +69,7 @@ const ReportedRow = ({ kind, item: c, onAction, onMuteChanged, onProfileChanged 
                     {busy === 'keep' ? 'Clearing…' : 'Keep and clear reports'}
                 </Button>
                 <Button
-                    onClick={(e) => window.confirm(`Remove this ${kind.whole(c)} for everyone? This can’t be undone.`) && run('remove', e.currentTarget)}
+                    onClick={(e) => run('remove', e.currentTarget)}
                     disabled={Boolean(busy)}
                     aria-label={`Remove ${noun} by ${c.author_name}`}
                     className="text-fi-loss!"

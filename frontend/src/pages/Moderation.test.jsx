@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,6 +10,7 @@ import { ApiError } from '../services/api'
 import { changeMute, clearCommentReports, endMute, fetchHiddenProfiles, fetchMutes, fetchReportedComments, hideProfile, muteAuthor, showProfile } from '../services/commentsApi'
 import { clearMessageReports, fetchReportedMessages } from '../services/communityApi'
 import { fetchRole } from '../services/profileApi'
+import { confirm, render } from '../test/confirm'
 
 // The real routes, with the pages around /moderation replaced.
 vi.mock('../components/shell/AppShell', async () => {
@@ -128,7 +129,7 @@ describe('/moderation', () => {
     })
 
     it('mute, change time and unmute: both panels follow the server', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         const inHours = (n) => new Date(Date.now() + n * 3_600_000).toISOString()
         // Comments 2 and 1 are by the same person; only the server knows.
         const server = (mute) => {
@@ -166,7 +167,7 @@ describe('/moderation', () => {
     })
 
     it('hide and show a profile: both panels follow the server', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         // Comments 2 and 1 are by the same person; only the server knows.
         const server = (hidden) => {
             const author = { author_name: hidden ? 'Fan ab12' : 'Sam', author_public_id: 'p1', author_hidden: hidden }

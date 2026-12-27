@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../services/api'
 import { changeMute, endMute } from '../../services/commentsApi'
 import { localDateTime } from '../../utils/time'
 import MutedUsers from './MutedUsers'
+import { asked, confirm, render } from '../../test/confirm'
 
 vi.mock('../../services/commentsApi', () => ({ changeMute: vi.fn(), endMute: vi.fn(), muteAuthor: vi.fn() }))
 
@@ -20,7 +21,7 @@ const lines = (li) => [...li.querySelectorAll('p')].map((p) => p.textContent)
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
 })
 afterEach(() => {
     vi.useRealTimers()
@@ -66,7 +67,7 @@ describe('Muted users', () => {
         await userEvent.click(button('Unmute Fan 1'))
         await waitFor(() => expect(rows()).toHaveLength(1))
         expect(endMute.mock.calls).toEqual([[1]])
-        expect(window.confirm).not.toHaveBeenCalled()
+        expect(confirm).not.toHaveBeenCalled()
         expect(panel().getByText('Fan 2')).toBeTruthy()
         expect(panel().getByRole('status').textContent).toBe('Fan 1 can comment again.')
         expect(onChanged).toHaveBeenCalledTimes(1)
@@ -76,14 +77,16 @@ describe('Muted users', () => {
     it.each([['1 hour', 1], ['24 hours', 24], ['7 days', 168]])('"Change time" to %s, after asking', async (label, hours) => {
         const until = inHours(hours)
         changeMute.mockResolvedValue({ id: 1, muted_until: until })
-        window.confirm.mockReturnValueOnce(false)
+        confirm.mockReturnValueOnce(false)
         const onChanged = vi.fn()
         render(<MutedUsers query={query([mute(1, { email: 'one@x.io' })])} onChanged={onChanged} />)
         await userEvent.click(button('Change time for Fan 1'))
         const choices = panel().getByRole('group', { name: 'Change Fan 1’s mute to' })
         expect(within(choices).getAllByRole('button').map((b) => b.textContent)).toEqual(['1 hour', '24 hours', '7 days'])
         await userEvent.click(button(label))
-        expect(window.confirm).toHaveBeenCalledWith(`Change Fan 1’s mute to ${label} from now? This replaces the time it has left.`)
+        expect(confirm).toHaveBeenCalledWith(`Change Fan 1’s mute to ${label} from now? This replaces the time it has left.`)
+        expect(asked.at(-1)).toMatchObject({ action: 'Change mute' })
+        expect(asked.at(-1).danger).toBeFalsy()
         expect(changeMute).not.toHaveBeenCalled()
         await userEvent.click(button(label))
         expect(changeMute.mock.calls).toEqual([[1, hours]])

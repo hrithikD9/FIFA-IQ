@@ -1,7 +1,5 @@
 import { useEffect } from 'react'
 
-export const LEAVE_MESSAGE = 'You have unsaved changes. Leave without saving?'
-
 /**
  * Warn before closing or reloading the tab while `dirty`. In-app links aren't
  * intercepted: the app uses BrowserRouter, which has no navigation blocker.

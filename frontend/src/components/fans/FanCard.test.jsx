@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,6 +11,7 @@ import { fetchTeams } from '../../services/teamApi'
 import CommentItem from '../comments/CommentItem'
 import TopComments from '../comments/TopComments'
 import Leaderboard from '../league/Leaderboard'
+import { confirm, render } from '../../test/confirm'
 
 vi.mock('../../services/fansApi', () => ({ fetchAuthorCard: vi.fn(), fetchFanCard: vi.fn() }))
 vi.mock('../../services/commentsApi', () => ({ hideProfile: vi.fn(), showProfile: vi.fn() }))
@@ -47,7 +48,7 @@ const facts = () => [...card().querySelectorAll('dl > div')].map((d) => [d.query
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
     fetchTeams.mockResolvedValue(TEAMS)
     fetchAuthorCard.mockResolvedValue(FULL)
     fetchFanCard.mockResolvedValue(FULL)
@@ -299,7 +300,7 @@ describe('for moderators', () => {
     it('hides the profile after asking, and shows the card as it is then', async () => {
         fetchFanCard.mockResolvedValue(moderated(FULL, false))
         const onProfileChanged = vi.fn()
-        window.confirm.mockReturnValueOnce(false)
+        confirm.mockReturnValueOnce(false)
         show(<Leaderboard ranked={[row('Ana', { public_id: 'p1' })]} onProfileChanged={onProfileChanged} />)
         await openFrom('Ana')
         const hide = await within(card()).findByRole('button', { name: 'Hide Ana Maria’s profile' })
@@ -307,7 +308,7 @@ describe('for moderators', () => {
         expect(hideProfile).not.toHaveBeenCalled()
         fetchFanCard.mockResolvedValue(moderated(HIDDEN, true))
         await userEvent.click(hide)
-        expect(window.confirm).toHaveBeenCalledTimes(2)
+        expect(confirm).toHaveBeenCalledTimes(2)
         expect(hideProfile.mock.calls).toEqual([['p1']])
         const again = await within(card()).findByRole('button', { name: 'Show Fan ab12’s profile again' })
         expect(within(card()).getByRole('status').textContent).toBe('Ana Maria’s profile is hidden.')

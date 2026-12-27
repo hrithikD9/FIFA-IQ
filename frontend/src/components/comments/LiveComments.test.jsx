@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,6 +9,7 @@ import { ApiError } from '../../services/api'
 import { deleteComment, fetchComments, likeComment, postComment } from '../../services/commentsApi'
 import CommentsSection from './CommentsSection'
 import TopCommentsSlot from './TopCommentsSlot'
+import { confirm, render } from '../../test/confirm'
 
 // Comments through Realtime, with a fake Supabase client.
 
@@ -227,7 +228,7 @@ describe('your own changes, which also come back through Realtime', () => {
     })
 
     it('a deleted comment is counted once', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         fetchComments.mockResolvedValue(page([mine, comment(2), comment(1)]))
         let answer
         deleteComment.mockReturnValue(new Promise((resolve) => (answer = resolve)))

@@ -8,14 +8,15 @@ import RoomLogo from '../community/RoomLogo'
 import RoomTools from '../community/RoomTools'
 import { Button, EmptyState, Inset, Pill, Segmented, Switch } from '../football/ui'
 import { SearchBox } from '../onboarding/WizardSteps'
+import { useConfirm } from '../useConfirm'
 import { Panel, PanelState } from './Panel'
 
 const PAGE = 10
 
 const CHOICES = [
-    { value: 'admins', label: 'Admins', now: 'Only admins can see it', ask: 'Show Community only to admins?' },
-    { value: 'moderators', label: 'Moderators and admins', now: 'Only moderators and admins can see it', ask: 'Show Community only to moderators and admins?' },
-    { value: 'everyone', label: 'Everyone', now: 'Everyone can see it', ask: 'Open Community to everyone?' },
+    { value: 'admins', label: 'Admins', now: 'Only admins can see it', ask: 'Show Community only to admins?', action: 'Show only to admins' },
+    { value: 'moderators', label: 'Moderators and admins', now: 'Only moderators and admins can see it', ask: 'Show Community only to moderators and admins?', action: 'Show to moderators and admins' },
+    { value: 'everyone', label: 'Everyone', now: 'Everyone can see it', ask: 'Open Community to everyone?', action: 'Show to everyone' },
 ]
 
 // The word is always shown: colour is never the only signal.
@@ -38,8 +39,14 @@ const Visibility = ({ value, people, onChanged }) => {
     const [saving, setSaving] = useState(false)
     const [failure, setFailure] = useState('')
 
+    const ask = useConfirm((to) => {
+        if (to === value) return null
+        const { ask: title, action } = CHOICES.find((c) => c.value === to)
+        return { title, text: effect(people, value, to), action, danger: people[to] < people[value] }
+    })
+
     const change = async (to) => {
-        if (saving || to === value || !window.confirm(`${CHOICES.find((c) => c.value === to).ask} ${effect(people, value, to)}`)) return
+        if (saving || !(await ask(to))) return
         setSaving(true)
         setFailure('')
         try {

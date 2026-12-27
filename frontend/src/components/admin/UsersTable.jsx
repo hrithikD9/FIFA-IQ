@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button, EmptyState, Pill, PlayerAvatar, Segmented } from '../football/ui'
 import { SearchBox } from '../onboarding/WizardSteps'
+import { useConfirm } from '../useConfirm'
 import LocalTime from './LocalTime'
 import { setModerator } from '../../services/dashboardApi'
 import { SMALL_BUTTON, commentError } from '../../utils/comments'
@@ -49,11 +50,15 @@ const RoleCell = ({ user: u, onChange }) => {
     const make = u.role !== 'moderator'
     const who = u.full_name ? `${u.full_name} (${u.email})` : u.email
 
+    const ask = useConfirm(() => {
+        if (u.role === 'admin') return null
+        return make
+            ? { title: `Make ${who} a moderator?`, text: 'They can remove or keep reported comments and mute people.', action: 'Make moderator' }
+            : { title: `Remove the moderator role from ${who}?`, text: 'They can’t moderate comments any more.', action: 'Remove moderator', danger: true }
+    })
+
     const change = async () => {
-        const question = make
-            ? `Make ${who} a moderator? They can remove or keep reported comments and mute people.`
-            : `Remove the moderator role from ${who}? They can’t moderate comments any more.`
-        if (busy || !window.confirm(question)) return
+        if (busy || !(await ask())) return
         setBusy(true)
         setFailure('')
         try {

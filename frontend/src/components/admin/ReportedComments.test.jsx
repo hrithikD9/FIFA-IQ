@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +8,7 @@ import { ApiError } from '../../services/api'
 import { clearCommentReports, endMute, hideProfile, muteAuthor, removeComment, showProfile } from '../../services/commentsApi'
 import { localDateTime } from '../../utils/time'
 import ReportedComments from './ReportedComments'
+import { asked, confirm, render } from '../../test/confirm'
 
 vi.mock('../../services/commentsApi', () => ({
     clearCommentReports: vi.fn(), endMute: vi.fn(), hideProfile: vi.fn(), muteAuthor: vi.fn(), removeComment: vi.fn(), showProfile: vi.fn(),
@@ -33,7 +34,7 @@ const REMOVE = /^Remove comment by /
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
 })
 afterEach(() => vi.restoreAllMocks())
 
@@ -66,9 +67,9 @@ describe('Reported comments', () => {
         expect(within(parent).queryByText('Reply')).toBeNull()
         expect(within(parent).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/results/7#comment-5'])
         await userEvent.click(button(parent, REMOVE))
-        expect(window.confirm).toHaveBeenLastCalledWith('Remove this comment and its 2 replies for everyone? This can’t be undone.')
+        expect(confirm).toHaveBeenLastCalledWith('Remove this comment and its 2 replies for everyone? This can’t be undone.')
         await userEvent.click(button(rows()[0], 'Remove reply by Fan 8'))
-        expect(window.confirm).toHaveBeenLastCalledWith('Remove this reply for everyone? This can’t be undone.')
+        expect(confirm).toHaveBeenLastCalledWith('Remove this reply for everyone? This can’t be undone.')
         expect(removeComment.mock.calls).toEqual([[5], [8]])
         await waitFor(() => expect(within(panel()).getByRole('status').textContent).toBe('Reply removed.'))
     })
@@ -83,7 +84,7 @@ describe('Reported comments', () => {
         removeComment.mockResolvedValue(null)
         render(page(query([comment(2), comment(1)])))
         await userEvent.click(button(rows()[0], REMOVE))
-        expect(window.confirm).toHaveBeenCalledWith('Remove this comment for everyone? This can’t be undone.')
+        expect(confirm).toHaveBeenCalledWith('Remove this comment for everyone? This can’t be undone.')
         expect(removeComment).toHaveBeenCalledWith(2)
         await waitFor(() => expect(rows()).toHaveLength(1))
         expect(within(rows()[0]).getByText('Comment 1')).toBeTruthy()
@@ -95,7 +96,7 @@ describe('Reported comments', () => {
     })
 
     it('does nothing when the question is answered with no', async () => {
-        window.confirm.mockReturnValue(false)
+        confirm.mockReturnValue(false)
         render(page(query([comment(2)])))
         await userEvent.click(button(rows()[0], REMOVE))
         expect(removeComment).not.toHaveBeenCalled()
@@ -108,7 +109,7 @@ describe('Reported comments', () => {
         render(page(query([comment(2)])))
         await userEvent.click(button(rows()[0], KEEP))
         expect(clearCommentReports).toHaveBeenCalledWith(2)
-        expect(window.confirm).not.toHaveBeenCalled()
+        expect(confirm).not.toHaveBeenCalled()
         expect(await within(panel()).findByText('No reported comments.')).toBeTruthy()
         expect(removeComment).not.toHaveBeenCalled()
     })
@@ -171,7 +172,7 @@ describe('Reported comments', () => {
         expect(button(rows()[1], 'Mute Fan 1')).toBeTruthy()
         await userEvent.click(button(rows()[0], 'Unmute Fan 2'))
         expect(endMute.mock.calls).toEqual([[40]])
-        expect(window.confirm).not.toHaveBeenCalled()
+        expect(confirm).not.toHaveBeenCalled()
         expect(button(rows()[0], 'Mute Fan 2')).toBeTruthy()
         expect([within(panel()).queryByText(/^Muted/), onMuteChanged.mock.calls.length]).toEqual([null, 1])
         view.rerender(page(muted()))
@@ -180,15 +181,16 @@ describe('Reported comments', () => {
 
     it('hides the author’s profile after asking, and the comment stays to be decided on', async () => {
         hideProfile.mockResolvedValue(null)
-        window.confirm.mockReturnValueOnce(false)
+        confirm.mockReturnValueOnce(false)
         const [onProfileChanged, onMuteChanged, onHandled] = [vi.fn(), vi.fn(), vi.fn()]
         const author = { author_public_id: 'p2', author_hidden: false }
         render(page(query([comment(2, author), comment(1, { ...author, is_mine: true }), comment(3)]), { onProfileChanged, onMuteChanged, onHandled }))
         for (const row of [rows()[1], rows()[2]]) expect(within(row).queryByRole('button', { name: /profile/ })).toBeNull() // your own, or nobody to hide
         await userEvent.click(button(rows()[0], 'Hide Fan 2’s profile'))
-        expect(window.confirm).toHaveBeenCalledWith(
+        expect(confirm).toHaveBeenCalledWith(
             'Hide Fan 2’s profile? Others then see a neutral name and no photo on all their comments and on the leaderboard, until a moderator shows it again.',
         )
+        expect(asked.at(-1)).toMatchObject({ action: 'Hide profile', danger: true })
         expect(hideProfile).not.toHaveBeenCalled()
         await userEvent.click(button(rows()[0], 'Hide Fan 2’s profile'))
         expect(hideProfile.mock.calls).toEqual([['p2']])
@@ -206,10 +208,10 @@ describe('Reported comments', () => {
         await userEvent.click(button(rows()[0], 'Mute Fan 2'))
         await userEvent.click(button(rows()[0], '1 hour'))
         expect(await within(rows()[0]).findByText('Muted · 1 hour left')).toBeTruthy()
-        window.confirm.mockClear()
+        confirm.mockClear()
         await userEvent.click(button(rows()[0], 'Show Fan 2’s profile again'))
         expect(showProfile.mock.calls).toEqual([['p2']])
-        expect(window.confirm).not.toHaveBeenCalled()
+        expect(confirm).not.toHaveBeenCalled()
         expect(within(rows()[0]).queryByText('Profile hidden')).toBeNull()
         expect(within(rows()[0]).getByText('Muted · 1 hour left')).toBeTruthy() // both changes are kept
         view.rerender(page(hidden())) // newer data wins

@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../services/api'
 import { hideProfile, showProfile } from '../../services/commentsApi'
 import { localDateTime } from '../../utils/time'
 import HiddenProfiles from './HiddenProfiles'
+import { confirm, render } from '../../test/confirm'
 
 vi.mock('../../services/commentsApi', () => ({ hideProfile: vi.fn(), showProfile: vi.fn() }))
 
@@ -20,7 +21,7 @@ const button = (n) => panel().getByRole('button', { name: `Show Name ${n}’s pr
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
 })
 afterEach(() => vi.restoreAllMocks())
 
@@ -47,7 +48,7 @@ describe('Hidden profiles', () => {
         await userEvent.click(button(1))
         await waitFor(() => expect(rows()).toHaveLength(1))
         expect(showProfile.mock.calls).toEqual([['p1']])
-        expect([hideProfile.mock.calls.length, window.confirm.mock.calls.length, onChanged.mock.calls.length]).toEqual([0, 0, 1])
+        expect([hideProfile.mock.calls.length, confirm.mock.calls.length, onChanged.mock.calls.length]).toEqual([0, 0, 1])
         expect(panel().getByText('Name 2')).toBeTruthy()
         expect(panel().getByRole('status').textContent).toBe('Name 1’s profile is visible again.')
         expect(document.activeElement).not.toBe(document.body)
