@@ -431,6 +431,10 @@ select case when string_agg(tablename, ', ' order by tablename) = 'match_comment
 from pg_publication_tables where pubname = 'supabase_realtime';
 ```
 
+### Goals, countdowns and "Notify me" matches
+
+Run `backend/supabase_live_alerts.sql` after `backend/supabase_community_match_rooms.sql`, **before** deploying a backend that uses it. The backend from before works with it too, and the new one also starts without it, only without these alerts. It is safe to re-run, and so are the older files after it. It ends with its own check: every row should say `OK`.
+
 ### Profile photos
 
 Nothing to run. A photo is uploaded to `avatars/<user id>/`; the backend copies it to `avatars/shown/<a name nobody can guess>` and shows that copy, so its link doesn't say whose it is. The storage policies already keep browsers out of `shown/`.

@@ -230,6 +230,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 27. `backend/supabase_community_emoji_unread.sql`: any emoji as a reaction in chat rooms, and unread messages (`chat_reads`). **Run it before deploying a backend that uses it**: without it, Community doesn't load
 28. `backend/supabase_community_talking_mentions.sql`: "People are talking" (`chat_alerts`), mentions (`chat_mentions`) and their notifications, and the switches for these and for typing. **Run it before deploying a backend that uses it**: without it, Community doesn't load
 29. `backend/supabase_community_match_rooms.sql`: match rooms without a match id, their invitations (`chat_match_invites`), and messages by the app itself, which don't count as unread. **Run it before deploying a backend that uses it**: without it, the invitations and the "Community" panel don't load. It ends with its own check
+30. `backend/supabase_live_alerts.sql`: "Notify me" matches in the account (`match_watches`, at most 20 per person, backend only), who gets the alerts about a match, and taking them out of the bell when it is over. **Run it before deploying a backend that uses it**: without it, that backend still starts and works, but without goal alerts, countdowns and "Notify me". It ends with its own check
 
 ### 3. Backend
 
