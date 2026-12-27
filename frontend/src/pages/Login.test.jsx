@@ -3,7 +3,7 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContextObject } from '../context/useAuth'
 import { resetResendCooldown } from '../utils/resendCooldown'
 import ProtectedRoute from '../components/ProtectedRoute'
@@ -29,7 +29,10 @@ const renderLogin = (auth, entry = '/login') =>
         </AuthContextObject.Provider>,
     )
 
+const openForm = () => userEvent.click(screen.getByRole('button', { name: 'Continue with email' }))
+
 const fill = async () => {
+    if (!screen.queryByLabelText('Email')) await openForm()
     await userEvent.type(screen.getByLabelText('Email'), 'fan@club.com')
     await userEvent.type(screen.getByLabelText('Password'), 'Barca2026!')
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
@@ -102,8 +105,9 @@ describe('Login', () => {
         expect(await screen.findByText('dashboard page')).toBeTruthy() // not back to the address with the error
     })
 
-    it('says nothing about Google when another page asked for sign-in', () => {
+    it('says nothing about Google when another page asked for sign-in', async () => {
         renderLogin({ user: null, loading: false, signIn: vi.fn() }, '/players')
+        await openForm()
         expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
         expect(screen.queryByRole('alert')).toBeNull()
     })
@@ -157,5 +161,92 @@ describe('Login', () => {
     it('shows no link notice on a normal visit', () => {
         renderLogin({ signIn: vi.fn() })
         expect(screen.queryByRole('alert')).toBeNull()
+    })
+})
+
+describe('Login: the form behind "Continue with email"', () => {
+    const closed = () => expect(screen.queryByLabelText('Email')).toBeNull()
+
+    it('is closed at first, and opens with the cursor in the email field', async () => {
+        renderLogin({ signIn: vi.fn() })
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Sign in to FIFA-IQ')
+        closed()
+        await openForm()
+        expect(document.activeElement).toBe(screen.getByLabelText('Email'))
+        expect(screen.queryByRole('button', { name: 'Continue with email' })).toBeNull()
+        expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy()
+        expect(screen.getByRole('link', { name: 'Forgot password?' }).getAttribute('href')).toBe('/forgot-password')
+        // Password managers look at these.
+        expect(screen.getByLabelText('Email').getAttribute('autocomplete')).toBe('email')
+        expect(screen.getByLabelText('Password').getAttribute('autocomplete')).toBe('current-password')
+        expect(screen.getByLabelText('Password').closest('form')).toBe(screen.getByLabelText('Email').closest('form'))
+    })
+
+    it('works with the keyboard only', async () => {
+        const signIn = vi.fn().mockResolvedValue({ data: { user: { app_metadata: {} } }, error: null })
+        renderLogin({ signIn })
+        screen.getByRole('button', { name: 'Continue with Google' }).focus()
+        await userEvent.tab()
+        await userEvent.keyboard('{Enter}')
+        await userEvent.keyboard('fan@club.com')
+        await userEvent.tab()
+        await userEvent.tab() // past "Forgot password?"
+        await userEvent.keyboard('Barca2026!{Enter}')
+        expect(signIn).toHaveBeenCalledWith({ email: 'fan@club.com', password: 'Barca2026!' })
+    })
+
+    it.each([
+        ['an email from another page', { pathname: '/login', state: { email: 'fan@club.com' } }],
+        ['a notice after a password reset', { pathname: '/login', state: { message: 'Password updated. Sign in with your new password.' } }],
+        ['an expired confirmation link', '/login#error=access_denied&error_code=otp_expired'],
+        ['a wrong confirmation link', '/login?error=access_denied&error_code=bad_jwt'],
+    ])('is open from the start with %s', (_, entry) => {
+        renderLogin({ signIn: vi.fn() }, entry)
+        expect(screen.getByLabelText('Email').value).toBe(entry.state?.email ?? '')
+        expect(screen.queryByRole('button', { name: 'Continue with email' })).toBeNull()
+        if (entry.state?.message) expect(screen.getByRole('status').textContent).toBe(entry.state.message)
+    })
+
+    it('stays closed with a Google error, which goes away on the next try', async () => {
+        const signIn = vi.fn().mockResolvedValue({ data: {}, error: { code: 'invalid_credentials' } })
+        renderLogin({ user: null, loading: false, signIn }, '/welcome#error=access_denied')
+        expect(screen.getByRole('alert').textContent).toContain('Google sign-in was cancelled')
+        closed()
+        await fill()
+        expect((await screen.findByRole('alert')).textContent).toContain('don’t match an account')
+    })
+
+    it('stays closed when a page only asked for sign-in', () => {
+        renderLogin({ user: null, loading: false }, '/players')
+        closed()
+    })
+
+    it('links to the Terms and the Privacy policy', () => {
+        renderLogin({})
+        const line = screen.getByText(/^By continuing you agree/)
+        expect(line.textContent).toBe('By continuing you agree to the Terms and the Privacy policy.')
+        expect([...line.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.target])).toEqual([['/terms', ''], ['/privacy', '']])
+    })
+})
+
+describe('Login: "Last used"', () => {
+    const remember = (word) => Object.defineProperty(window, 'localStorage', { value: { getItem: (k) => (k === 'fifa-iq-last-used' ? word : null) }, configurable: true })
+    afterEach(() => remember(null))
+
+    it.each([
+        ['google', 'Continue with Google', 'Continue with email'],
+        ['email', 'Continue with email', 'Continue with Google'],
+    ])('%s: a tag on "%s", and the form stays closed', (word, button, other) => {
+        remember(word)
+        renderLogin({})
+        const tag = screen.getByText('Last used')
+        expect(screen.getByRole('button', { name: button }).getAttribute('aria-describedby')).toBe(tag.id)
+        expect(screen.getByRole('button', { name: other }).hasAttribute('aria-describedby')).toBe(false)
+        expect(screen.queryByLabelText('Email')).toBeNull()
+    })
+
+    it('no tag on a first visit', () => {
+        renderLogin({})
+        expect(screen.queryByText('Last used')).toBeNull()
     })
 })

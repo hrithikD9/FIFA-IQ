@@ -17,7 +17,7 @@ const AuthLayout = ({ title, subtitle, children, footer, wide = false }) => (
         >
             <picture>
                 <source media="(min-width: 1024px)" srcSet={pitchLaptop} />
-                <img src={pitchPhone} alt="" className="absolute inset-0 size-full object-cover" />
+                <img src={pitchPhone} alt="" className="absolute inset-0 size-full object-cover object-[50%_30%] lg:object-center" />
             </picture>
             <Link to="/" className="relative font-display text-2xl font-bold text-white">
                 FIFA-IQ

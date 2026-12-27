@@ -55,6 +55,7 @@ describe('Home', () => {
         expect(plain.className).toMatch(/\bunderline\b/)
         expect(plain.className).not.toMatch(/\bbg-|\bborder/)
         expect(link(/^Pick against the model in the Fan vs AI League/)).toEqual(['/signup'])
+        expect(screen.getByRole('link', { name: /^Pick against the model/ }).querySelector('.whitespace-nowrap').textContent).toBe('League →') // never the arrow alone on a line
     })
 
     it('signed in: the dashboard button, predicting as a link, and the match leads to the League', async () => {

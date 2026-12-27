@@ -32,12 +32,15 @@ const renderSignup = (signUp, signInWithGoogle = vi.fn()) =>
         </AuthContextObject.Provider>,
     )
 
+const openForm = () => userEvent.click(screen.getByRole('button', { name: 'Continue with email' }))
+
 const completeAccount = async () => {
+    await openForm()
     await userEvent.type(screen.getByLabelText('Full name'), 'Hrithik Dev')
     await userEvent.type(screen.getByLabelText('Email'), 'Fan@Club.com')
     await userEvent.type(screen.getByLabelText('Password'), 'Barca2026!')
     await userEvent.type(screen.getByLabelText('Confirm password'), 'Barca2026!')
-    await userEvent.click(screen.getByRole('button', { name: /continue/i }))
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
 }
 
 const walkToPlayers = async () => {
@@ -49,15 +52,17 @@ const walkToPlayers = async () => {
 }
 
 describe('Signup wizard', () => {
-    it('says on the first step that the profile is public, and what it shows', () => {
+    it('says on the first step that the profile is public, and what it shows', async () => {
         renderSignup(vi.fn())
+        await openForm()
         expect(screen.getByText(PUBLIC_PROFILE)).toBeTruthy()
         expect(PUBLIC_PROFILE).toMatch(/^Your profile is public: .*name, photo, when you joined, favourite club and national team, league results and comments\.$/)
     })
 
     it('validates the account step before moving on', async () => {
         renderSignup(vi.fn())
-        await userEvent.click(screen.getByRole('button', { name: /continue/i }))
+        await openForm()
+        await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
         expect(screen.getByText('Enter your name.')).toBeTruthy()
         expect(screen.getByText('Create your account')).toBeTruthy()
     })
@@ -67,7 +72,7 @@ describe('Signup wizard', () => {
         [new TypeError('Failed to fetch'), 'We couldn’t reach the server. Check your connection and try again.'],
     ])('explains a Google error in plain words, not Supabase’s (%s)', async (error, text) => {
         renderSignup(vi.fn(), vi.fn().mockRejectedValue(error))
-        await userEvent.click(screen.getByRole('button', { name: 'Sign up with Google' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }))
         expect((await screen.findByRole('alert')).textContent).toBe(text)
     })
 
@@ -194,5 +199,38 @@ describe('Signup wizard', () => {
         expect((await screen.findByRole('alert')).textContent).toContain('too easy to guess')
         expect(screen.getByText('Create your account')).toBeTruthy()
         expect(screen.getByLabelText('Email').value).toBe('Fan@Club.com')
+    })
+
+    it('opens the form with "Continue with email", with the cursor in the first field', async () => {
+        renderSignup(vi.fn())
+        expect(screen.queryByLabelText('Full name')).toBeNull()
+        await openForm()
+        expect(document.activeElement).toBe(screen.getByLabelText('Full name'))
+        expect(screen.queryByRole('button', { name: 'Continue with email' })).toBeNull()
+        expect(['Full name', 'Email', 'Password', 'Confirm password'].map((l) => screen.getByLabelText(l).getAttribute('autocomplete'))).toEqual(['name', 'email', 'new-password', 'new-password'])
+    })
+
+    it('is still open, with everything typed, after coming back from the next step', async () => {
+        renderSignup(vi.fn())
+        await completeAccount()
+        await userEvent.click(await screen.findByRole('button', { name: /back/i }))
+        expect(['Full name', 'Email', 'Password', 'Confirm password'].map((l) => screen.getByLabelText(l).value)).toEqual(['Hrithik Dev', 'Fan@Club.com', 'Barca2026!', 'Barca2026!'])
+        await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+        expect(await screen.findByText('Featured club')).toBeTruthy()
+    })
+
+    it('has no "Last used" tag', () => {
+        Object.defineProperty(window, 'localStorage', { value: { getItem: () => 'google' }, configurable: true })
+        renderSignup(vi.fn())
+        expect(screen.queryByText('Last used')).toBeNull()
+    })
+
+    it('opens the Terms and the Privacy policy in a new tab, on the first step only', async () => {
+        renderSignup(vi.fn())
+        const line = screen.getByText(/^By continuing you agree/)
+        expect([...line.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.target])).toEqual([['/terms', '_blank'], ['/privacy', '_blank']])
+        await completeAccount()
+        await screen.findByText('Featured club')
+        expect(screen.queryByText(/^By continuing you agree/)).toBeNull()
     })
 })

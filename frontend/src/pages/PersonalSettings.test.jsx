@@ -406,4 +406,10 @@ describe('Profile page', () => {
         expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy()
         expect(screen.queryByRole('button', { name: /replay tour/i })).toBeNull()
     })
+
+    it.each(['/profile', '/profile?tab=danger'])('has the Privacy policy and the Terms at the bottom (%s)', (path) => {
+        renderAt(path)
+        expect(screen.getByRole('link', { name: 'Privacy policy' }).getAttribute('href')).toBe('/privacy')
+        expect(screen.getByRole('link', { name: 'Terms' }).getAttribute('href')).toBe('/terms')
+    })
 })
