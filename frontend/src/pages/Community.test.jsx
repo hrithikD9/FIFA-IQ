@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CommunityGuard from '../components/CommunityGuard'
 import { NotificationsContextObject } from '../context/useNotifications'
 import { endMute } from '../services/commentsApi'
+import { forgetUnread, useUnread } from '../utils/unread'
 import Community from './Community'
 
-const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState', 'requestRoom', 'takeRequestBack'].map((k) => [k, vi.fn()])))
+const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState', 'requestRoom', 'takeRequestBack', 'markRead'].map((k) => [k, vi.fn()])))
 vi.mock('../services/communityApi', () => api)
 const role = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('../services/profileApi', () => ({ fetchRole: role.fetch }))
@@ -75,10 +76,13 @@ beforeEach(() => {
         const page = messages[id].filter((m) => m.id < before).slice(-50)
         return { room: { ...found }, messages: page.toReversed(), more: page.length === 50, muted_until: muted }
     })
+    api.markRead.mockResolvedValue(null)
+    forgetUnread()
     role.fetch.mockReset()
     role.fetch.mockResolvedValue({ role: 'admin', can_moderate: true, community: true })
 })
 afterEach(() => {
+    cleanup() // closing a room also marks it as read
     vi.useRealTimers()
     vi.restoreAllMocks()
 })
@@ -793,6 +797,94 @@ describe('any emoji as a reaction', () => {
         expect(mine.getAllByRole('img')).toHaveLength(10)
         await press(mine.getByRole('button', { name: 'Show 2 more reactions' }))
         expect(mine.getAllByRole('img')).toHaveLength(12)
+    })
+})
+
+describe('unread messages', () => {
+    const badge = (name) => within(screen.getByRole('link', { name })).queryByText(/unread message/)?.textContent ?? null
+    const Count = () => <output>{useUnread()}</output>
+    const button = () => {
+        const { container, unmount } = render(<Count />)
+        const n = container.textContent
+        unmount()
+        return n
+    }
+    const tab = async (state) => {
+        vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state)
+        await act(async () => fireEvent(document, new Event('visibilitychange')))
+        await wait(1)
+    }
+
+    it('a number next to each of my rooms, none for the open one; the button counts only my club rooms', async () => {
+        messages[2] = [message(30, 'Ben', 'Hi')]
+        Object.assign(general, { unread: 4 })
+        Object.assign(barca, { unread: 10 })
+        await open()
+        expect([badge(/^General/), badge(/Barça/), badge(/Bayern/)]).toEqual([null, 'more than 9 unread messages', null])
+        expect(screen.getByRole('link', { name: /Barça/ }).textContent).toContain('9+')
+        expect(button()).toBe('10')
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: /Barça/ })))
+        await wait(1)
+        expect([badge(/^General/), badge(/Barça/), button()]).toEqual([null, null, '0']) // General was read too: it was open
+        await wait(60_000) // the server hasn't heard yet: the list still has the old numbers
+        expect([badge(/^General/), button()]).toEqual([null, '0'])
+        barca.unread = 0
+        general.unread = 1
+        messages[1].push(message(11, 'Ben', 'News'))
+        await wait(60_000)
+        expect([badge(/^General/), button()]).toEqual(['1 unread message', '0'])
+    })
+
+    it('opening a room marks it as read, then at most once a minute, and when it is closed', async () => {
+        await open()
+        await joined()
+        expect(api.markRead.mock.calls).toEqual([[1, 10]])
+        await live({ messages: [message(11, 'Ben', 'One')], removed: [], reactions: {} })
+        await wait(30_000)
+        await live({ messages: [message(12, 'Ben', 'Two')], removed: [], reactions: {} })
+        await wait(20_000)
+        expect(api.markRead).toHaveBeenCalledTimes(1)
+        await wait(11_000)
+        expect(api.markRead.mock.calls.slice(1)).toEqual([[1, 12]])
+        await wait(120_000)
+        expect(api.markRead).toHaveBeenCalledTimes(2) // nothing new
+        await live({ messages: [message(13, 'Ben', 'Three')], removed: [], reactions: {} })
+        await wait(1)
+        await live({ messages: [message(14, 'Ben', 'Four')], removed: [], reactions: {} })
+        messages[1].push(message(14, 'Ben', 'Four'))
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: /Barça/ })))
+        await wait(1)
+        expect(api.markRead.mock.calls.slice(2)).toEqual([[1, 13], [1, 14]])
+    })
+
+    it('what comes while the tab is hidden stays unread until I look', async () => {
+        await open()
+        await joined()
+        await tab('hidden')
+        await live({ messages: [message(11, 'Ben', 'News')], removed: [], reactions: {} })
+        await wait(120_000)
+        expect(api.markRead.mock.calls).toEqual([[1, 10]])
+        messages[1].push(message(11, 'Ben', 'News'))
+        await tab('visible')
+        expect(api.markRead.mock.calls).toEqual([[1, 10], [1, 11]])
+    })
+
+    it('if marking fails, the next time tries again', async () => {
+        api.markRead.mockRejectedValue(refused(503, 'Not now.'))
+        await open()
+        await joined()
+        expect(api.markRead).toHaveBeenCalledTimes(1)
+        await tab('hidden')
+        expect(api.markRead.mock.calls).toEqual([[1, 10], [1, 10]])
+    })
+
+    it('a room I only look at isn’t marked, nor an empty one', async () => {
+        await open('/community/3')
+        await wait(61_000)
+        expect(api.markRead).not.toHaveBeenCalled()
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: /Barça/ })))
+        await wait(1)
+        expect(api.markRead).not.toHaveBeenCalled()
     })
 })
 

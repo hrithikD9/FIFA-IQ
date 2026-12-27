@@ -23,6 +23,7 @@ post_limiter = RateLimiter(10, 60)  # and at most 10 a minute
 member_limiter = RateLimiter(12, 600)  # joining and leaving together: everyone in a room reconnects when someone leaves
 react_limiter = RateLimiter(30, 60)  # giving and taking back together, as likes on comments
 report_limiter = RateLimiter(30, 60)
+read_limiter = RateLimiter(60, 60)  # marking rooms as read; a page does it about once a minute
 request_limiter = RateLimiter(10, 600)  # asking for a club and taking it back together; how many are saved a day: community_requests.A_DAY
 
 Id = Annotated[int, Path(ge=1, lt=2**63)]
@@ -34,6 +35,12 @@ class MessageIn(BaseModel):
 
     # The real limit is checked after trimming, with a message written for people.
     body: str = Field(..., max_length=4 * community.MAX_BODY)
+
+
+class ReadIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    message_id: int = Field(..., ge=1, lt=2**63, description="The newest message that was shown.")
 
 
 class RequestIn(BaseModel):
@@ -106,7 +113,9 @@ async def list_rooms(user: User, search: Annotated[str | None, Query(max_length=
     room yet, see POST /clubs/{club_id}. A club in our team list has a `club_id` and no `name`.
 
     Call it once a minute from an open page: it counts you as online for two. `online` is null in the first minute after a
-    start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null.
+    start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null. `unread`, without
+    `search`: how many messages by others came since you last read the room, 10 for more than 9. In General from when you first
+    opened it, in a club room from when you joined it.
 
     Without `search` also `requests`, your own open requests for a room (see POST /requests), and `left_out`: the emoji that can't
     be a reaction, in any skin tone."""
@@ -179,10 +188,22 @@ async def get_invitation(user: User, club_id: Annotated[int | None, Query(ge=1, 
     get it now: always while Community is open to everyone, before that only with `picked`, right after you chose the club.
     `club` is as in GET /teams, and `leave` your 3 rooms if you must leave one of them to join.
 
-    `hello`: at most once in 24 hours, the room of yours with the most `others` online, if they are 3 or more. Else null."""
+    `hello`: at most once in 24 hours, the room of yours with the most `others` online, if they are 3 or more. Else null.
+
+    `unread`: as in GET /unread."""
     try:
         clubs = {c["id"]: c for c in await _clubs()}
         return await run_in_threadpool(community_invites.on_open, user, club_id, picked, clubs)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.get("/unread", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
+async def get_unread(user: User) -> dict[str, Any]:
+    """How many messages you haven't read in the club rooms you are in, for the button on other pages; at most 10 are counted per
+    room. For when someone returns to a page that is open already, at most once a minute. It doesn't count you as online."""
+    try:
+        return {"unread": await run_in_threadpool(community.unread_in_clubs, user["id"])}
     except Exception as exc:
         raise _error(exc) from exc
 
@@ -223,6 +244,18 @@ async def leave_room(room_id: Id, user: User) -> None:
     _limit_membership(user)
     try:
         await run_in_threadpool(community.leave, user["id"], room_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.put("/rooms/{room_id}/read", status_code=status.HTTP_204_NO_CONTENT, responses={**_NO_ROOM, **_TOO_MANY})
+async def mark_read(request: ReadIn, room_id: Id, user: User) -> None:
+    """You have seen this room up to this message, on all your devices. An older message, or a club room that you aren't in,
+    changes nothing."""
+    if not read_limiter.allow(user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many requests at once. Try again in a minute.")
+    try:
+        await run_in_threadpool(community.mark_read, user["id"], room_id, request.message_id)
     except Exception as exc:
         raise _error(exc) from exc
 

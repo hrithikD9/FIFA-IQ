@@ -141,6 +141,7 @@ Only admins can use it until an admin changes that on `/admin`. For everyone els
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
 - **Reactions**: any emoji on other people's messages, one per person and message, only in rooms you are in. Choosing another one replaces it, the same one takes it back. ⚽ 🔥 👏 😂 😮 are one tap away; "+" opens a box with search, groups, recently used ones, skin tones and all country flags (a sheet from the bottom on phones). A message shows up to 10 different ones and "+3" for the rest. The page and the live messages only get numbers, never who reacted.
 - **Which emoji**: the server accepts only those in `backend/data/emoji.txt`. To leave out offensive ones, edit `backend/data/left_out_emoji.txt`: the box gets that list from the server. The box is loaded only when someone opens it (56 KB compressed), and everything in it comes from our own site. For newer emoji see `frontend/scripts/emoji-data.mjs`.
+- **Unread messages**: a number next to each of your rooms in the list, and on the floating button for the club rooms you are in, not for General; "9+" above 9. Your own, hidden and deleted messages don't count. Opening a room marks it as read on all your devices, joining one starts at zero, and General counts from when you first opened it. A page gets the number with the one request it makes when it opens, and asks again only when you return to its tab, at most once a minute.
 - **Reports**: once per person. The third one hides a message from everyone but its author, who isn't told, and moderators, who see a mark on it.
 - **Moderation** follows the rules for comments. The shield on a message has "Remove" and "Mute"; the "Reported messages" panel on `/moderation` and `/admin` shows the message, its room, its author and how many reported it, never who, with "Keep" and "Hide profile" too. The shield at the top of a room makes it read-only or opens it again, and lets admins close it. Everyone in the room sees these changes live.
 - **Fan cards**: a name or photo opens the same card as on comments, where moderators can hide the profile.
@@ -151,7 +152,7 @@ Only admins can use it until an admin changes that on `/admin`. For everyone els
 - **Live**: the backend sends new messages and numbers of reactions together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
-How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py`, `community_invites.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`, and `CommunityPrompts.jsx`, `InviteBox.jsx`, `CommunityButton.jsx`, `Reactions.jsx` and `EmojiBox.jsx` in `frontend/src/components/community/`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py`, `community_invites.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js`, `useRoomChannel.js` and `useReadRoom.js`, and `CommunityPrompts.jsx`, `InviteBox.jsx`, `CommunityButton.jsx`, `Reactions.jsx` and `EmojiBox.jsx` in `frontend/src/components/community/`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
 
 The emoji box is built with [frimousse](https://github.com/liveblocks/frimousse) (MIT) and emoji names from [emojibase](https://github.com/milesj/emojibase) (MIT). Where a computer has no flags, as on Windows, [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) (MIT) adds a font with the flags of [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0).
 
@@ -164,7 +165,7 @@ Counted from the code on 27 December 2026:
 | Backend tests | 1,759, in 59 files |
 | Frontend tests | 1,150, in 113 files |
 | Database test scripts | 21, plus the re-run check |
-| API endpoints | 109 (106 under `/api/v1`) |
+| API endpoints | 111 (108 under `/api/v1`) |
 | SQL migration files | 27 |
 | Database tables | 37 |
 | Frontend pages | 25 |

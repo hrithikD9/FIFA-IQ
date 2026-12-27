@@ -2,7 +2,7 @@ import { authenticatedFetch } from './api'
 
 // Community (chat rooms). Every request answers 404 to people who may not see it.
 
-/** { rooms, requests, left_out }: General, the user's rooms, their favourite club's, and rooms with members; and their own open requests, { id, name, created_at }; and the emoji that can't be a reaction. Asking also counts the user as online for two minutes. */
+/** { rooms, requests, left_out }: General, the user's rooms, their favourite club's, and rooms with members; and their own open requests, { id, name, created_at }; and the emoji that can't be a reaction. Each room has its number of `unread` messages, 10 for more than 9. Asking also counts the user as online for two minutes. */
 export const fetchRooms = () => authenticatedFetch('/community')
 
 /** { rooms }: up to 20 club rooms by name. An `id` of null: the club has no room yet, see openClubRoom. */
@@ -17,8 +17,9 @@ export const requestRoom = (name) => authenticatedFetch('/community/requests', {
 export const takeRequestBack = (id) => authenticatedFetch(`/community/requests/${id}`, { method: 'DELETE' })
 
 /**
- * { invitation, hello }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
+ * { invitation, hello, unread }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
  * user's 3 rooms if they must leave one to join. `picked`: they chose the club just now. `hello`: { room_id, name, others } at most once a day.
+ * `unread`: as in fetchUnread.
  * Doesn't count the user as online.
  */
 export const fetchInvitation = (clubId, picked, signal) => {
@@ -28,6 +29,12 @@ export const fetchInvitation = (clubId, picked, signal) => {
 
 /** "join" returns the { room }, after leaving the room `leave` if there is one; "not_now" { room: null }. */
 export const answerInvitation = (clubId, answer, leave) => authenticatedFetch('/community/invitation', { method: 'PUT', body: JSON.stringify({ club_id: clubId, answer, leave }) })
+
+/** { unread }: how many messages in their club rooms the user hasn't read. For a page that is open already. */
+export const fetchUnread = () => authenticatedFetch('/community/unread')
+
+/** The user has seen this room up to this message, on all their devices. Also when the page is being closed. */
+export const markRead = (roomId, messageId) => authenticatedFetch(`/community/rooms/${roomId}/read`, { method: 'PUT', body: JSON.stringify({ message_id: messageId }), keepalive: true })
 
 /** Join a club room, at most 3. */
 export const joinRoom = (id) => authenticatedFetch(`/community/rooms/${id}/membership`, { method: 'PUT' })

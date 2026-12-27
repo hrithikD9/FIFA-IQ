@@ -26,6 +26,7 @@ from app.services import account_notices, comments, community, community_invites
 from tests.fake_supabase import FakeQuery, FakeSupabase
 
 URL = "/api/v1/community"
+REAL_READ_LIMIT = (community_router.read_limiter.limit, community_router.read_limiter.window_seconds)
 SETTING = "/api/v1/admin/community"
 PROJECT = "https://proj.supabase.co"
 GOOGLE = "https://lh3.googleusercontent.com/a/"
@@ -99,7 +100,11 @@ class ChatQuery(FakeQuery):
                 if any(self.name == "chat_rooms" or (r["user_id"] == new["user_id"] and r["decision"] is None) for r in same):
                     raise database_error("23505", "duplicate key value violates unique constraint")
         before = t["chat_settings"][0]["visible_to"]
+        members = [(m["room_id"], m["user_id"]) for m in t["chat_members"]]
         result = super().execute()
+        for m in t["chat_members"]:
+            if (m["room_id"], m["user_id"]) not in members:  # joining starts at zero
+                self.db.read_up_to(m["user_id"], m["room_id"], self.db.newest(m["room_id"]))
         if self.op == "upsert" and self.name == "chat_reports":
             for m in t["chat_messages"]:
                 if not m["hidden_at"] and sum(r["message_id"] == m["id"] for r in t["chat_reports"]) >= 3:
@@ -159,11 +164,11 @@ class ChatDatabase(FakeSupabase):
                 room_row(EMPTY, "club", name="Empty Rovers", name_key="empty rovers"),
             ],
             "chat_members": [], "chat_messages": [], "chat_reactions": [], "chat_reports": [], "moderation_log": [], "hidden_profiles": [], "user_mutes": [],
-            "chat_requests": [], "chat_invites": [], "notifications": [], "notification_prefs": [], "notifier_state": [],
+            "chat_requests": [], "chat_invites": [], "notifications": [], "notification_prefs": [], "notifier_state": [], "chat_reads": [],
         }  # fmt: skip
         self.tables["profiles"] = []
         self.functions |= {"fan_card": self.fan_card}
-        self.functions |= {"chat_room_list": self.room_list, "chat_page": self.page, "chat_move_channels": lambda t, p: self.move()}
+        self.functions |= {"chat_room_list": self.room_list, "chat_page": self.page, "chat_unread": self.unread, "chat_mark_read": self.mark_read, "chat_move_channels": lambda t, p: self.move()}
         self.auth = SimpleNamespace(admin=SimpleNamespace(get_user_by_id=self.account, update_user_by_id=self.change_account, list_users=self.list_users))
 
     def table(self, name):
@@ -194,6 +199,33 @@ class ChatDatabase(FakeSupabase):
             | {"members": sum(m["room_id"] == r["id"] for m in tables["chat_members"]), "last_message_id": last(r)}
             for r in tables["chat_rooms"]
         ]
+
+    def newest(self, room):
+        return max((m["id"] for m in self.tables["chat_messages"] if m["room_id"] == room), default=0)
+
+    def read_up_to(self, user_id, room, message):
+        reads = self.tables["chat_reads"]
+        reads[:] = [r for r in reads if (r["user_id"], r["room_id"]) != (user_id, room)] + [{"user_id": user_id, "room_id": room, "last_read_id": message}]
+
+    # These two are tested in tests/sql/test_community_emoji_unread.sql.
+    def _theirs(self, user_id, room):
+        return room["kind"] != "club" or any((m["user_id"], m["room_id"]) == (user_id, room["id"]) for m in self.tables["chat_members"])
+
+    def unread(self, tables, p):
+        read = {r["room_id"]: r["last_read_id"] for r in tables["chat_reads"] if r["user_id"] == p["viewer"]}
+        return [
+            {"room_id": r["id"], "kind": r["kind"], "unread": min(10, sum(
+                m["room_id"] == r["id"] and m["id"] > read[r["id"]] and not m["hidden_at"] and m["user_id"] != p["viewer"] for m in tables["chat_messages"]
+            ))}
+            for r in tables["chat_rooms"] if r["id"] in read and r["state"] != "closed" and self._theirs(p["viewer"], r)
+        ]  # fmt: skip
+
+    def mark_read(self, tables, p):
+        room = next((r for r in tables["chat_rooms"] if r["id"] == p["room"]), None)
+        before = next((r["last_read_id"] for r in tables["chat_reads"] if (r["user_id"], r["room_id"]) == (p["viewer"], p["room"])), -1)
+        upto = min(p["upto"], self.newest(p["room"]))
+        if room and self._theirs(p["viewer"], room) and upto > before:
+            self.read_up_to(p["viewer"], p["room"], upto)
 
     def page(self, tables, p):
         shown = [
@@ -268,7 +300,7 @@ def db(monkeypatch, football, realtime):
         monkeypatch.setattr(module, "supabase", fake)
     monkeypatch.setattr(community_online, "_seen", {})
     monkeypatch.setattr(community_online, "_started", community_online.time.monotonic() - 1000)
-    for limiter in ("pace_limiter", "post_limiter", "member_limiter", "react_limiter", "report_limiter", "request_limiter"):  # the real ones have their own tests
+    for limiter in ("pace_limiter", "post_limiter", "member_limiter", "react_limiter", "report_limiter", "request_limiter", "read_limiter"):  # the real ones have their own tests
         monkeypatch.setattr(community_router, limiter, RateLimiter(1000, 60))
     monkeypatch.setattr(fans_router, "card_limiter", RateLimiter(1000, 60))
     yield fake
@@ -340,7 +372,8 @@ EVERY_CALL = [
     ("GET", "", None), ("GET", "?search=barca", None), ("GET", f"?search={'x' * 100}", None),
     *((m, f"/rooms/{room}/{what}", body) for room in (GENERAL, BARCA, SEVILLA, CLOSED, 999, 0, "abc") for m, what, body in (
         ("GET", "messages", None), ("POST", "messages", {"body": "Hi"}), ("POST", "messages", {"body": "fuck"}), ("POST", "messages", {"wrong": 1}),
-        ("PUT", "membership", None), ("DELETE", "membership", None))),
+        ("PUT", "membership", None), ("DELETE", "membership", None), ("PUT", "read", {"message_id": 1}), ("PUT", "read", {}))),
+    ("GET", "/unread", None),
     *(("POST", f"/clubs/{club}", None) for club in (81, 57, 999, "abc")),
     *(("POST", "/requests", body) for body in ({"name": "Dhaka XI"}, {"name": "Barça"}, {"name": "fuck"}, {"name": ""}, {"wrong": 1})),
     ("GET", "/invitation?club_id=81&picked=true", None), ("GET", "/invitation?club_id=abc", None),
@@ -376,7 +409,7 @@ def test_the_list_of_calls_above_is_complete():
         path = re.sub(r"/requests/\w+", "/requests/{request_id}", path)
         return URL + re.sub(r"/clubs/\w+", "/clubs/{club_id}", re.sub(r"/messages/\w+", "/messages/{message_id}", path))
 
-    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 15
+    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 17
 
 
 @pytest.mark.parametrize("stage, allowed", [("admins", [ADA]), ("moderators", [ADA, MO]), ("everyone", [ADA, MO, ANA])])
@@ -458,10 +491,10 @@ def test_the_list_has_general_your_rooms_your_club_and_rooms_with_members(db, fo
 def test_what_a_room_looks_like(db):
     join(ANA)
     join(BEN)
-    db.tables["chat_messages"] = [{"id": 7, "room_id": BARCA, "hidden_at": None}, {"id": 8, "room_id": BARCA, "hidden_at": "x"}]
+    db.tables["chat_messages"] = [{"id": i, "room_id": BARCA, "user_id": BEN["id"], "hidden_at": hidden} for i, hidden in ((7, None), (8, "x"))]
     assert rooms(ANA)[BARCA] == {
         "id": BARCA, "kind": "club", "state": "open", "club_id": 81, "name": None, "match_id": None, "home_team_id": None, "away_team_id": None,
-        "kickoff": None, "ended_at": None, "joined": True, "channel": channel(db, BARCA), "members": 2, "online": 1, "last_message_id": 7,
+        "kickoff": None, "ended_at": None, "joined": True, "channel": channel(db, BARCA), "members": 2, "online": 1, "last_message_id": 7, "unread": 1,
     }  # fmt: skip
     general = rooms(ANA)[GENERAL]
     assert (general["members"], general["channel"], general["joined"]) == (None, channel(db, GENERAL), False)
@@ -660,7 +693,7 @@ def test_an_account_can_be_deleted_where_there_is_no_community(monkeypatch, code
 
 
 def test_the_other_tables_are_part_of_your_data():
-    assert {(f"chat_{t}", "user_id") for t in ("reactions", "reports", "invites", "requests")} <= set(profiles.USER_TABLES)
+    assert {(f"chat_{t}", "user_id") for t in ("reactions", "reports", "invites", "requests", "reads")} <= set(profiles.USER_TABLES)
 
 
 # -- messages --------------------------------------------------------------------------------
@@ -781,6 +814,67 @@ def test_you_can_delete_only_your_own_message(db, realtime):
     assert bodies(BEN) == ["His"]
     community_live.flush()
     assert realtime.sent[-1]["payload"] == {"messages": [], "removed": [mine], "restored": [], "reactions": {}}
+
+
+# -- unread messages -----------------------------------------------------------------------------------
+def seen(user, message_id, room=BARCA):
+    resp = as_user(user).put(f"{URL}/rooms/{room}/read", json={"message_id": message_id})
+    assert resp.status_code == 204, resp.text
+
+
+def unread(user):
+    """The number for the button, and those in the list that aren't 0."""
+    return as_user(user).get(f"{URL}/unread").json()["unread"], {i: r["unread"] for i, r in rooms(user).items() if r["unread"]}
+
+
+def test_unread_messages(db):
+    for user in (BEN, CAT):
+        join(user)
+    post(BEN, room=BARCA)
+    assert unread(ANA) == (0, {})
+    join(ANA)
+    assert unread(ANA) == (0, {})  # joining starts at zero
+    ids = [post(user, room=BARCA).json()["id"] for user in (BEN, ANA, CAT)]
+    assert unread(ANA) == (2, {BARCA: 2})  # not her own
+    seen(ANA, ids[0])
+    assert unread(ANA) == (1, {BARCA: 1})
+    assert unread(BEN) == (2, {BARCA: 2}) and unread(MO) == (0, {})
+    for user in (BEN, MO, ADA):
+        report(user, ids[2])
+    assert unread(ANA) == (0, {}) and unread(MO) == (0, {})  # a hidden one
+    last = post(CAT, room=BARCA).json()["id"]
+    assert unread(ANA) == (1, {BARCA: 1})
+    as_user(CAT).delete(f"{URL}/messages/{last}")
+    assert unread(ANA) == (0, {})  # a deleted one
+    for _ in range(12):
+        post(BEN, room=BARCA)
+    assert unread(ANA) == (10, {BARCA: 10})
+    leave(ANA)
+    assert unread(ANA) == (0, {})
+    join(ANA)
+    assert unread(ANA) == (0, {})
+
+
+def test_general_isnt_in_the_buttons_number(db):
+    i = post(BEN).json()["id"]
+    assert unread(ANA) == (0, {})  # she has never opened it
+    seen(ANA, i, GENERAL)
+    post(BEN)
+    assert unread(ANA) == (0, {GENERAL: 1})
+
+
+def test_marking_as_read(db, monkeypatch):
+    join(BEN)
+    i = post(BEN, room=BARCA).json()["id"]
+    for room in (BARCA, 999):  # one she isn't in, and none: the same answer, and nothing is kept
+        seen(ANA, i, room)
+    assert [r["user_id"] for r in db.tables["chat_reads"]] == [BEN["id"]]
+    for body in ({}, {"message_id": 0}, {"message_id": 2**63}, {"message_id": 1, "user_id": BEN["id"]}):
+        assert as_user(ANA).put(f"{URL}/rooms/{BARCA}/read", json=body).status_code == 422
+    assert REAL_READ_LIMIT == (60, 60)
+    monkeypatch.setattr(community_router, "read_limiter", RateLimiter(1, 60))
+    seen(ANA, i)
+    assert as_user(ANA).put(f"{URL}/rooms/{BARCA}/read", json={"message_id": i}).status_code == 429
 
 
 # -- other people's messages: reactions, reports, fan cards ------------------------------------------

@@ -7,6 +7,7 @@ import { updateNotificationPrefs } from '../../services/notificationsApi'
 import { INVITE, HELLO } from '../../utils/notifications'
 import { tourBlocker } from '../../utils/tour'
 import { isTourOpen } from '../../utils/tourGate'
+import { forgetUnread, setUnread } from '../../utils/unread'
 import { useToast } from '../useToast'
 
 const LOOK_MS = 1000
@@ -22,7 +23,8 @@ const busy = () => document.visibilityState !== 'visible' || isTourOpen() || Boo
 
 /**
  * Only for people who can see Community. Asks the server once per page load, and again after the user picked another favourite club,
- * whether to show the invitation to their club's room or "say hello", and shows it when nothing else is going on.
+ * whether to show the invitation to their club's room or "say hello", and shows it when nothing else is going on. The answer also has the
+ * number of unread messages for the floating button.
  */
 const CommunityPrompts = () => {
     const { user } = useAuth()
@@ -39,9 +41,12 @@ const CommunityPrompts = () => {
         const picked = asked.userId === userId
         asked = now
         waiting = null
+        if (!picked) forgetUnread()
         fetchInvitation(clubId, picked).then(
             (answer) => {
-                if (asked === now) waiting = { ...answer, at: Date.now() }
+                if (asked !== now) return
+                waiting = { ...answer, at: Date.now() }
+                if (!window.location.pathname.startsWith('/community')) setUnread(answer.unread ?? 0) // there the list of rooms says it
             },
             () => {}, // the next page load asks again
         )

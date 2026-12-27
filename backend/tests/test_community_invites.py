@@ -10,7 +10,7 @@ from app.routers import notifications as notifications_router
 from app.services import community_invites, community_online, jobs
 from tests.test_community import (  # noqa: F401 (db, football and realtime are fixtures)
     ADA, ANA, BARCA, BAYERN, BEN, CAT, CLOSED, CLUBS, GENERAL, INTER, MO, SEVILLA, SYLHET, URL, answer, as_user, database_error, db, football, join, leave, mute,
-    person, realtime, rooms, set_stage, uid,
+    person, post, realtime, rooms, set_stage, uid,
 )  # fmt: skip
 from tests.test_community_moderation import ADMIN, moderating, set_state  # noqa: F401 (moderating is a fixture)
 
@@ -64,7 +64,7 @@ def last_job():
 
 # -- one person ----------------------------------------------------------------------------
 def test_a_fan_gets_one_invitation_as_a_question_and_a_notification(db):
-    assert ask(ANA) == {"invitation": {"club": CLUBS[0], "leave": []}, "hello": None}
+    assert ask(ANA) == {"invitation": {"club": CLUBS[0], "leave": []}, "hello": None, "unread": 0}
     [n] = of(db, ANA)
     assert (n["title"], n["body"]) == ("Join the Barça community?", "Chat with other Barça fans in a room in the club’s colours.")
     assert (n["link"], n["image"], n["data"]) == ("/community", "https://crests/81.png", {"club_id": 81})
@@ -126,7 +126,7 @@ def test_only_who_was_invited_can_answer(db):
 
 @pytest.mark.parametrize("club", [None, 760, 999999, 5])  # none, a national team, not in our list, not their favourite
 def test_no_invitation_to_anything_but_the_favourite_club(db, club):
-    assert ask(ANA, club, picked=True) == {"invitation": None, "hello": None}
+    assert ask(ANA, club, picked=True) == {"invitation": None, "hello": None, "unread": 0}
     assert invites(db) == {} and of(db, ANA) == []
 
 
@@ -249,7 +249,7 @@ def test_hello_needs_three_other_people_online_in_the_room(db):
     community_online.seen(ANA["id"], {BARCA})  # herself doesn't count
     assert ask(ANA)["hello"] is None
     online(FANS[2])
-    assert ask(ANA) == {"invitation": None, "hello": {"room_id": BARCA, "name": "Barça", "others": 3}}
+    assert ask(ANA) == {"invitation": None, "hello": {"room_id": BARCA, "name": "Barça", "others": 3}, "unread": 0}
 
 
 def test_hello_once_in_24_hours_on_all_devices(db):
@@ -478,3 +478,10 @@ def test_admin_shows_the_job_and_what_people_answered(db):
     assert as_user(ADA).get(ADMIN).json()["invitations"] == {"sent": 2, "joined": 1, "not_now": 1}
     job = as_user(ADA).get("/api/v1/admin/jobs").json()["jobs"][-1]
     assert (job["name"], job["label"], job["enabled"], job["state"]) == ("community_invites", "Community invitations", True, "ok")
+
+
+def test_the_number_of_unread_messages_comes_with_it(db):  # General isn't in it
+    for user in (ANA, BEN):
+        join(user)
+    post(BEN), post(BEN, room=BARCA), post(BEN, room=BARCA)
+    assert ask(ANA, club=None)["unread"] == 2 and ask(BEN, club=None)["unread"] == 0 and ask(CAT, club=None)["unread"] == 0

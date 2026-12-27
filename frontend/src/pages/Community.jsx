@@ -9,6 +9,7 @@ import { useTeam } from '../hooks/useClub'
 import { useRooms } from '../hooks/useRooms'
 import { joinRoom, openClubRoom } from '../services/communityApi'
 import { INVITE } from '../utils/notifications'
+import { setUnread, unreadInClubs } from '../utils/unread'
 
 const WIDE = '(min-width: 1024px)' // the list and the room side by side
 
@@ -53,6 +54,12 @@ const Community = () => {
     }, [status, joined, refresh])
 
     useEffect(addFlagFont, [])
+
+    // For the button on the other pages. The open room is read.
+    const { rooms, checks } = query
+    useEffect(() => {
+        if (checks) setUnread(unreadInClubs(rooms.filter((r) => r.id !== openId)))
+    }, [rooms, checks, openId])
 
     useEffect(() => {
         if (cameBack) heading.current?.focus()

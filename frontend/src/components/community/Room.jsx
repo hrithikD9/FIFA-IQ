@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, Shield } from 'lucide-react'
+import { useReadRoom } from '../../hooks/useReadRoom'
 import { useRoom } from '../../hooks/useRoom'
 import { joinRoom, leaveRoom } from '../../services/communityApi'
 import { textLang } from '../../utils/comments'
@@ -32,6 +33,7 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
     const [tools, setTools] = useState(false)
     const isClub = room?.kind === 'club'
     const preview = isClub && !room.joined
+    useReadRoom(id, chat.room && !preview ? (messages.at(-1)?.id ?? 0) : 0)
     const Title = single ? 'h1' : 'h2'
 
     useEffect(() => {
