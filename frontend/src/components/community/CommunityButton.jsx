@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { fetchUnread } from '../../services/communityApi'
 import { isClearSpot } from '../../utils/clearSpot'
 import { FIELDS } from '../../utils/tour'
-import { mayAskAgain, setUnread, spokenCount, useUnread } from '../../utils/unread'
+import { mayAskAgain, setUnread, spokenCount, useUnread, wayToUnread } from '../../utils/unread'
 import UnreadBadge from './UnreadBadge'
 
 const LOOK_MS = 500 // pages also change without scrolling
@@ -12,7 +12,7 @@ const STILL_MS = 200
 const PLACES = [0, 12, 24, 36, 48, 60, 72, 84, 96] // px above its corner
 
 /**
- * The small floating button that opens Community. It may float over text and pictures, but gives way to what people tap or type in, to
+ * The small floating button that opens Community: the room with the unread messages, or the list if they are in several. It may float over text and pictures, but gives way to what people tap or type in, to
  * toasts and to open boxes: it moves up a little, or goes away if that doesn't help. It also goes away while the page scrolls down and
  * while someone types. The shell leaves room for it at the end of each page.
  *
@@ -71,13 +71,14 @@ const CommunityButton = () => {
         }
     }, [])
 
-    const unread = useUnread()
+    const { unread, unread_room: room } = useUnread()
+    const { to, state } = unread ? wayToUnread(room) : { to: '/community' }
     useEffect(() => {
         let ended = false
         const back = () => {
             if (document.visibilityState !== 'visible' || !mayAskAgain()) return
             fetchUnread().then(
-                (answer) => ended || setUnread(answer.unread),
+                (answer) => ended || setUnread(answer),
                 () => {}, // the old number stays
             )
         }
@@ -91,7 +92,8 @@ const CommunityButton = () => {
     return (
         <div ref={corner} className="pointer-events-none fixed right-[calc(1rem+env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 size-12">
             <Link
-                to="/community"
+                to={to}
+                state={state}
                 aria-label={unread ? `Open Community, ${spokenCount(unread)}` : 'Open Community'}
                 title="Community"
                 style={{ translate: `0 ${-(place ?? 0)}px` }}

@@ -35,7 +35,7 @@ let people = 0, list, view
 
 const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 const Where = () => <p data-testid="where">{useLocation().pathname}</p>
-const Unread = () => <output>{useUnread()}</output>
+const Unread = () => <output>{useUnread().unread}</output>
 const tree = (key = 'page', path = '/fixtures') => (
     <MemoryRouter key={key} initialEntries={[path]}>
         <ToastProvider>
@@ -352,7 +352,7 @@ describe('the number of unread messages', () => {
     it('on the Community page the list of rooms decides', async () => {
         window.history.replaceState(null, '', '/community/2')
         fetchInvitation.mockImplementation(async () => {
-            setUnread(1)
+            setUnread({ unread: 1 })
             return { invitation: null, hello: null, unread: 3 }
         })
         await open()

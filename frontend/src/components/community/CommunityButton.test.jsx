@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isClearSpot } from '../../utils/clearSpot'
 import { fetchUnread } from '../../services/communityApi'
@@ -11,6 +11,10 @@ import CommunityButton from './CommunityButton'
 vi.mock('../../services/communityApi', () => ({ fetchUnread: vi.fn() }))
 vi.mock('../../utils/clearSpot', () => ({ isClearSpot: vi.fn() }))
 
+const Place = () => {
+    const { pathname, state } = useLocation()
+    return <output>{JSON.stringify([pathname, state])}</output>
+}
 const wait = (ms) => act(() => vi.advanceTimersByTimeAsync(ms))
 const link = () => screen.getByLabelText(/^Open Community/)
 const shown = () => !link().className.includes('invisible')
@@ -28,7 +32,7 @@ beforeEach(async () => {
     window.scrollY = 0
     Object.defineProperty(document.documentElement, 'scrollHeight', { value: 5000, configurable: true }) // jsdom has no layout
     isClearSpot.mockReset().mockReturnValue(true)
-    render(<MemoryRouter><CommunityButton /><input aria-label="Search" /></MemoryRouter>)
+    render(<MemoryRouter><CommunityButton /><input aria-label="Search" /><Place /></MemoryRouter>)
     expect(shown()).toBe(false)
     await wait(200)
 })
@@ -133,9 +137,19 @@ describe('its number of unread messages', () => {
     it('none, one, nine, and "9+" above', () => {
         expect(says()).toEqual(['Open Community', null])
         for (const [n, label, sign] of [[1, '1 unread message', '1'], [9, '9 unread messages', '9'], [10, 'more than 9 unread messages', '9+'], [30, 'more than 9 unread messages', '9+']]) {
-            act(() => setUnread(n))
+            act(() => setUnread({ unread: n }))
             expect(says()).toEqual([`Open Community, ${label}`, sign])
         }
+    })
+
+    it.each([
+        ['none', { unread: 0, unread_room: null }, ['/community', null]],
+        ['all in one room', { unread: 3, unread_room: 7 }, ['/community/7', { opened: true, unread: true }]],
+        ['in several rooms', { unread: 3, unread_room: null }, ['/community', { pick: true }]],
+    ])('%s: where it leads', (_, answer, place) => {
+        act(() => setUnread(answer))
+        fireEvent.click(link())
+        expect(JSON.parse(document.querySelector('output').textContent)).toEqual(place)
     })
 
     it('asks again only when someone returns to the tab, at most once a minute', async () => {
@@ -160,7 +174,7 @@ describe('its number of unread messages', () => {
         await wait(600_000)
         await comeBack()
         await wait(600_000)
-        act(() => setUnread(5))
+        act(() => setUnread({ unread: 5 }))
         await comeBack()
         expect([fetchUnread.mock.calls.length, says()[1]]).toEqual([1, '5'])
     })

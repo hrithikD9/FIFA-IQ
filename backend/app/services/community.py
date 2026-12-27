@@ -157,9 +157,11 @@ def _unread(user_id: str) -> list[dict[str, Any]]:
     return supabase.rpc("chat_unread", {"viewer": user_id}).execute().data
 
 
-def unread_total(user_id: str) -> int:
-    """For the button on other pages: General, once they have opened it, and the club rooms they are in. More than 9 is "many"."""
-    return sum(r["unread"] for r in _unread(user_id) if r["kind"] in ("general", "club"))
+def unread_total(user_id: str) -> dict[str, int | None]:
+    """For the button on other pages: General, once they have opened it, and the club rooms they are in. More than 9 is "many".
+    `unread_room`: the room they are in, null if that is more than one room or none."""
+    rooms = {r["room_id"]: r["unread"] for r in _unread(user_id) if r["kind"] in ("general", "club") and r["unread"]}
+    return {"unread": sum(rooms.values()), "unread_room": next(iter(rooms)) if len(rooms) == 1 else None}
 
 
 def mark_read(user_id: str, room_id: int, message_id: int) -> None:

@@ -107,7 +107,7 @@ def on_open(user: dict[str, Any], club_id: int | None, picked: bool, clubs: Club
     joined = supabase.table("chat_rooms").select("*").in_("id", list(ids)).order("id").execute().data if ids else []
     invitation = _invitation(user, club_id, picked, clubs, joined) if club_id else None
     hello = None if invitation else _hello(user["id"], joined, clubs)
-    return {"invitation": invitation, "hello": hello, "unread": community.unread_total(user["id"])}
+    return {"invitation": invitation, "hello": hello, **community.unread_total(user["id"])}
 
 
 def answer(user: dict[str, Any], club_id: int, value: Answer, leave: int | None) -> dict[str, Any] | None:

@@ -46,7 +46,7 @@ const CommunityPrompts = () => {
             (answer) => {
                 if (asked !== now) return
                 waiting = { ...answer, at: Date.now() }
-                if (!window.location.pathname.startsWith('/community')) setUnread(answer.unread ?? 0) // there the list of rooms says it
+                if (!window.location.pathname.startsWith('/community')) setUnread(answer) // there the list of rooms says it
             },
             () => {}, // the next page load asks again
         )

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CommunityGuard from '../components/CommunityGuard'
 import { NotificationsContextObject } from '../context/useNotifications'
 import { endMute } from '../services/commentsApi'
-import { forgetUnread, useUnread } from '../utils/unread'
+import { forgetUnread, useUnread, wayToUnread } from '../utils/unread'
 import Community from './Community'
 
 const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState', 'requestRoom', 'takeRequestBack', 'markRead'].map((k) => [k, vi.fn()])))
@@ -92,6 +92,26 @@ const open = async (path = '/community') => {
         <MemoryRouter initialEntries={[path]}>
             <Routes>
                 <Route path="/community/:roomId?" element={<CommunityGuard><Community /></CommunityGuard>} />
+            </Routes>
+        </MemoryRouter>,
+    )
+    await wait(1)
+    await wait(1)
+}
+const Browser = () => {
+    const navigate = useNavigate()
+    return <button data-testid="back" data-place={useLocation().pathname} onClick={() => navigate(-1)} />
+}
+const place = () => screen.getByTestId('back').dataset.place
+/** As by tapping something on another page that leads to unread messages. */
+const come = async (room) => {
+    const { to, state } = wayToUnread(room)
+    render(
+        <MemoryRouter initialEntries={['/results', { pathname: to, state }]} initialIndex={1}>
+            <Browser />
+            <Routes>
+                <Route path="/community/:roomId?" element={<CommunityGuard><Community /></CommunityGuard>} />
+                <Route path="*" element={<p>Another page</p>} />
             </Routes>
         </MemoryRouter>,
     )
@@ -802,7 +822,10 @@ describe('any emoji as a reaction', () => {
 
 describe('unread messages', () => {
     const badge = (name) => within(screen.getByRole('link', { name })).queryByText(/unread message/)?.textContent ?? null
-    const Count = () => <output>{useUnread()}</output>
+    const Count = () => {
+        const { unread, unread_room: room } = useUnread()
+        return <output>{unread + (room ? ` in ${room}` : '')}</output>
+    }
     const button = () => {
         const { container, unmount } = render(<Count />)
         const n = container.textContent
@@ -822,7 +845,7 @@ describe('unread messages', () => {
         await open()
         expect([badge(/^General/), badge(/Barça/), badge(/Bayern/)]).toEqual([null, 'more than 9 unread messages', null])
         expect(screen.getByRole('link', { name: /Barça/ }).textContent).toContain('9+')
-        expect(button()).toBe('10')
+        expect(button()).toBe('10 in 2')
         await act(async () => fireEvent.click(screen.getByRole('link', { name: /Barça/ })))
         await wait(1)
         expect([badge(/^General/), badge(/Barça/), button()]).toEqual([null, null, '0']) // General was read too: it was open
@@ -832,7 +855,64 @@ describe('unread messages', () => {
         general.unread = 1
         messages[1].push(message(11, 'Ben', 'News'))
         await wait(60_000)
-        expect([badge(/^General/), button()]).toEqual(['1 unread message', '1'])
+        expect([badge(/^General/), button()]).toEqual(['1 unread message', '1 in 1'])
+    })
+
+    const roomShown = () => screen.queryByRole('region', { name: / room$/ })?.getAttribute('aria-label') ?? null
+    const back = async () => {
+        await act(async () => fireEvent.click(screen.getByTestId('back')))
+        await wait(1)
+    }
+
+    it.each([[true, 'wide'], [false, 'a phone']])('unread in several rooms: the list, with no room open or read (wide: %s, %s)', async (isWide) => {
+        wide = isWide
+        Object.assign(general, { unread: 1 })
+        Object.assign(barca, { unread: 2 })
+        messages[2] = [message(30, 'Ben', 'Hi')]
+        await come(null)
+        await wait(61_000)
+        expect([roomShown(), badge(/^General/), badge(/Barça/)]).toEqual([null, '1 unread message', '2 unread messages'])
+        expect(Boolean(screen.queryByText('Pick a room'))).toBe(isWide)
+        expect(button()).toBe('3') // in no one room
+        expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Community' }))
+        expect([api.fetchMessages.mock.calls.length, api.markRead.mock.calls.length, channels.length]).toEqual([0, 0, 0])
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: /^General/ })))
+        await wait(1)
+        expect([roomShown(), screen.queryByText('Pick a room')]).toEqual(['General room', null])
+        await back()
+        expect(roomShown()).toBe(null)
+        await back()
+        expect(place()).toBe('/results')
+    })
+
+    it('unread in one room: that room, and Back leads to the page before', async () => {
+        Object.assign(barca, { unread: 2 })
+        await come(2)
+        expect(roomShown()).toBe('Barça room')
+        expect(new Set(api.fetchMessages.mock.calls.flat())).toEqual(new Set([2])) // General isn’t opened on the way
+        await back()
+        expect(place()).toBe('/results')
+    })
+
+    it.each([
+        ['is closed by now', () => Object.assign(barca, { state: 'closed' })],
+        ['was left', () => Object.assign(barca, { joined: false })],
+        ['is gone', () => Object.assign(barca, { id: 99 })],
+    ])('a room that %s: the list instead, and Back leads to the page before', async (_, change) => {
+        change()
+        messages[99] = []
+        await come(2)
+        expect([place(), roomShown(), Boolean(screen.queryByText('Pick a room'))]).toEqual(['/community', null, true])
+        await back()
+        expect(place()).toBe('/results')
+    })
+
+    it('leaving the room later doesn’t close it', async () => {
+        Object.assign(barca, { unread: 2 })
+        await come(2)
+        barca.joined = false
+        await wait(61_000)
+        expect([place(), roomShown()]).toEqual(['/community/2', 'Barça room'])
     })
 
     it('the button counts General for someone in no club room, but not after they have read it', async () => {
@@ -841,7 +921,7 @@ describe('unread messages', () => {
         Object.assign(general, { unread: 3 })
         Object.assign(barca, { joined: false, channel: null })
         await open('/community')
-        expect([badge(/^General/), button()]).toEqual(['3 unread messages', '3'])
+        expect([badge(/^General/), button()]).toEqual(['3 unread messages', '3 in 1'])
         await act(async () => fireEvent.click(screen.getByRole('link', { name: /^General/ })))
         await wait(1)
         expect(button()).toBe('0')

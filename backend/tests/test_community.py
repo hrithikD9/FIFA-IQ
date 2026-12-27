@@ -867,7 +867,7 @@ def test_the_buttons_number_is_general_and_their_club_rooms(db):
     db.tables["chat_rooms"].append(room_row(50, "match"))
     db.tables["chat_reads"].append({"room_id": 50, "user_id": ANA["id"], "last_read_id": 0})
     db.tables["chat_messages"].append({"id": 99, "room_id": 50, "user_id": BEN["id"], "body": "Hi", "created_at": "x", "hidden_at": None})
-    assert as_user(ANA).get(f"{URL}/unread").json() == {"unread": 3}  # a match room isn't in it
+    assert as_user(ANA).get(f"{URL}/unread").json() == {"unread": 3, "unread_room": None}  # a match room isn't in it
 
 
 def test_marking_as_read(db, monkeypatch):

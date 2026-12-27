@@ -17,9 +17,9 @@ export const requestRoom = (name) => authenticatedFetch('/community/requests', {
 export const takeRequestBack = (id) => authenticatedFetch(`/community/requests/${id}`, { method: 'DELETE' })
 
 /**
- * { invitation, hello, unread }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
+ * { invitation, hello, unread, unread_room }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
  * user's 3 rooms if they must leave one to join. `picked`: they chose the club just now. `hello`: { room_id, name, others } at most once a day.
- * `unread`: as in fetchUnread.
+ * `unread` and `unread_room`: as in fetchUnread.
  * Doesn't count the user as online.
  */
 export const fetchInvitation = (clubId, picked, signal) => {
@@ -30,7 +30,7 @@ export const fetchInvitation = (clubId, picked, signal) => {
 /** "join" returns the { room }, after leaving the room `leave` if there is one; "not_now" { room: null }. */
 export const answerInvitation = (clubId, answer, leave) => authenticatedFetch('/community/invitation', { method: 'PUT', body: JSON.stringify({ club_id: clubId, answer, leave }) })
 
-/** { unread }: how many messages in General and their club rooms the user hasn't read. For a page that is open already. */
+/** { unread, unread_room }: how many messages in General and their club rooms the user hasn't read, and the room if they are all in one. For a page that is open already. */
 export const fetchUnread = () => authenticatedFetch('/community/unread')
 
 /** The user has seen this room up to this message, on all their devices. Also when the page is being closed. */
