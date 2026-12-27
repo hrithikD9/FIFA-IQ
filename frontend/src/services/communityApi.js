@@ -17,21 +17,23 @@ export const requestRoom = (name) => authenticatedFetch('/community/requests', {
 export const takeRequestBack = (id) => authenticatedFetch(`/community/requests/${id}`, { method: 'DELETE' })
 
 /**
- * { invitation, hello, unread, unread_room }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
- * user's 3 rooms if they must leave one to join. `picked`: they chose the club just now. `hello`: { room_id, name, others } at most once a day.
+ * { invitation, talking, hello, unread, unread_room }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
+ * user's 3 rooms if they must leave one to join. `picked`: they chose the club just now. `talking`: as in fetchUnread. `hello`: { room_id, name, others } at most once a day.
  * `unread` and `unread_room`: as in fetchUnread.
  * Doesn't count the user as online.
  */
-export const fetchInvitation = (clubId, picked, signal) => {
-    const params = new URLSearchParams({ ...(clubId != null && { club_id: clubId }), ...(picked && { picked: true }) })
-    return authenticatedFetch(`/community/invitation?${params}`, { signal })
+export const fetchInvitation = (clubId, picked, talking) => {
+    const params = new URLSearchParams({ ...(clubId != null && { club_id: clubId }), ...(picked && { picked: true }), ...(talking && { talking: true }) })
+    return authenticatedFetch(`/community/invitation?${params}`)
 }
 
 /** "join" returns the { room }, after leaving the room `leave` if there is one; "not_now" { room: null }. */
 export const answerInvitation = (clubId, answer, leave) => authenticatedFetch('/community/invitation', { method: 'PUT', body: JSON.stringify({ club_id: clubId, answer, leave }) })
 
-/** { unread, unread_room }: how many messages in General and their club rooms the user hasn't read, and the room if they are all in one. For a page that is open already. */
-export const fetchUnread = () => authenticatedFetch('/community/unread')
+/** { unread, unread_room, talking }: how many messages in General and their club rooms the user hasn't read, and the room if they are all in one. For a page that is
+ * open already. `talking`: with it, General and those of their club rooms where others have written since this was last asked for, as
+ * { room_id, name }. */
+export const fetchUnread = (talking) => authenticatedFetch(`/community/unread${talking ? '?talking=true' : ''}`)
 
 /** The user has seen this room up to this message, on all their devices. Also when the page is being closed. */
 export const markRead = (roomId, messageId) => authenticatedFetch(`/community/rooms/${roomId}/read`, { method: 'PUT', body: JSON.stringify({ message_id: messageId }), keepalive: true })
@@ -56,11 +58,14 @@ export const removeReaction = reaction('DELETE')
 /** Report someone else's message to the moderators. */
 export const reportMessage = (id) => authenticatedFetch(`/community/messages/${id}/report`, { method: 'POST' })
 
-/** Admins only: { visible_to, people, rooms }. `people`: how many can see Community, for each choice of who can. */
+/** Admins only: { visible_to, switches, people, rooms }. `switches`: see setCommunitySwitch. `people`: how many can see Community, for each choice of who can. */
 export const fetchCommunity = (signal) => authenticatedFetch('/admin/community', { signal })
 
 /** Admins only: who can see Community: "admins", "moderators" (and admins) or "everyone". */
 export const setCommunityVisibility = (visibleTo) => authenticatedFetch('/admin/community', { method: 'PUT', body: JSON.stringify({ visible_to: visibleTo }) })
+
+/** Admins only: switch a part of Community on or off for everyone: "talking" (the alert). */
+export const setCommunitySwitch = (name, on) => authenticatedFetch('/admin/community', { method: 'PUT', body: JSON.stringify({ [name]: on }) })
 
 /** Admins only: { requests }: each club that people ask a room for, those wanted by most first. */
 export const fetchCommunityRequests = (signal) => authenticatedFetch('/admin/community/requests', { signal })

@@ -60,6 +60,7 @@ def overview(clubs: dict[int, str], load_accounts: Callable[[], list[dict[str, A
     rooms.sort(key=lambda r: (kinds.index(r["kind"]), -r["messages_7d"], -(r["members"] or 0), r["name"]))
     return {
         "visible_to": community.visible_to(),
+        "switches": community.switches(),
         "people": {choice: sum(roles[role] for role in seen_by) for choice, seen_by in community.SEEN_BY.items()},
         "rooms": rooms,
     }

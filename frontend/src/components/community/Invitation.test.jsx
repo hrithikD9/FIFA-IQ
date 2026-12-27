@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NotificationsProvider } from '../../context/NotificationsContext'
-import { answerInvitation, fetchInvitation } from '../../services/communityApi'
+import { answerInvitation, fetchInvitation, fetchUnread } from '../../services/communityApi'
 import { fetchNotifications, markNotificationsRead, updateNotificationPrefs } from '../../services/notificationsApi'
 import { resetToastKeys } from '../../utils/toastKeys'
 import { closeTour, openTour } from '../../utils/tourGate'
@@ -14,7 +14,7 @@ import { setUnread, useUnread } from '../../utils/unread'
 import CommunityPrompts from './CommunityPrompts'
 
 // The real provider, bell, toasts and box together.
-vi.mock('../../services/communityApi', () => ({ fetchInvitation: vi.fn(), answerInvitation: vi.fn() }))
+vi.mock('../../services/communityApi', () => ({ fetchInvitation: vi.fn(), fetchUnread: vi.fn(), answerInvitation: vi.fn() }))
 vi.mock('../../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(),
     markNotificationsRead: vi.fn(async () => ({ unread: 0 })),
@@ -22,6 +22,8 @@ vi.mock('../../services/notificationsApi', () => ({
     fetchNotificationPrefs: vi.fn(async () => ({ prefs: {} })),
     updateNotificationPrefs: vi.fn(),
 }))
+const chime = vi.hoisted(() => vi.fn())
+vi.mock('../../utils/toastSound', async (importOriginal) => ({ ...(await importOriginal()), playToastSound: chime }))
 const auth = vi.hoisted(() => ({ user: null }))
 vi.mock('../../context/useAuth', async (importOriginal) => ({ ...(await importOriginal()), useAuth: () => auth }))
 
@@ -34,7 +36,10 @@ const notification = (data = {}, extra = {}) => ({ id: 7, kind: 'community_invit
 let people = 0, list, view
 
 const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
-const Where = () => <p data-testid="where">{useLocation().pathname}</p>
+const Where = () => {
+    const { pathname, state } = useLocation()
+    return <p data-testid="where" data-state={JSON.stringify(state)}>{pathname}</p>
+}
 const Unread = () => <output>{useUnread().unread}</output>
 const tree = (key = 'page', path = '/fixtures') => (
     <MemoryRouter key={key} initialEntries={[path]}>
@@ -44,6 +49,7 @@ const tree = (key = 'page', path = '/fixtures') => (
                 <Unread />
                 <NotificationBell />
                 <input aria-label="Search" />
+                <Link to="/fixtures">Fixtures</Link>
                 <Routes>
                     <Route path="*" element={<Where />} />
                 </Routes>
@@ -78,6 +84,8 @@ beforeEach(() => {
     list = []
     fetchNotifications.mockReset().mockImplementation(async () => ({ notifications: list, unread: list.filter((n) => !n.read_at).length }))
     fetchInvitation.mockReset().mockResolvedValue(invitation())
+    fetchUnread.mockReset().mockResolvedValue({ unread: 2, unread_room: null, talking: [] })
+    chime.mockClear()
     answerInvitation.mockReset().mockImplementation(async (_, answer) => {
         list = list.map((n) => ({ ...n, read_at: 'now', data: { ...n.data, answer }, link: answer === 'join' ? '/community/2' : '/community' }))
         return { room: answer === 'join' ? { id: 2 } : null }
@@ -96,7 +104,7 @@ describe('the question', () => {
         expect(box()).toBeNull()
         await wait(1000)
         expect(within(box()).getByText('You picked Barça')).toBeTruthy()
-        expect(fetchInvitation.mock.calls).toEqual([[81, false]])
+        expect(fetchInvitation.mock.calls).toEqual([[81, false, true]])
         await press('Not now')
         view.rerender(tree('another page'))
         await wait(130_000)
@@ -151,7 +159,7 @@ describe('the question', () => {
         auth.user = { ...auth.user, favoriteClub: { id: 5 } }
         view.rerender(tree())
         await wait(1000)
-        expect(fetchInvitation.mock.calls).toEqual([[81, false], [5, true]])
+        expect(fetchInvitation.mock.calls).toEqual([[81, false, true], [5, true, true]])
         expect(box()).toBeTruthy()
     })
 
@@ -358,5 +366,177 @@ describe('the number of unread messages', () => {
         await open()
         window.history.replaceState(null, '', '/')
         expect(number()).toBe('1')
+    })
+})
+
+const GENERAL = { room_id: 1, name: 'General' }
+const ROOM = { room_id: 2, name: 'Barça' }
+const talking = (...rooms) => ({ invitation: null, talking: rooms, hello: null, unread: 1, unread_room: null })
+const MINUTE = 60_000
+const tab = async (state) => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state)
+    await act(async () => fireEvent(document, new Event('visibilitychange')))
+    await wait(1)
+}
+const place = () => [screen.getByTestId('where').textContent, JSON.parse(screen.getByTestId('where').dataset.state)]
+const title = (text) => screen.getByRole('button', { name: text })
+
+describe('"people are talking"', () => {
+    afterEach(() => vi.restoreAllMocks())
+
+    it.each([
+        ['one room', [ROOM], 'People are talking in Barça', ['/community/2', { opened: true, unread: true }]],
+        ['two', [GENERAL, ROOM], 'People are talking in General and Barça', ['/community', { pick: true }]],
+        ['three', [GENERAL, ROOM, ROOMS[0]], 'People are talking in General, Barça and 1 more', ['/community', { pick: true }]],
+        ['four', [GENERAL, ROOM, ...ROOMS.slice(0, 2)], 'People are talking in General, Barça and 2 more', ['/community', { pick: true }]],
+    ])('%s: what it says, its sound, and where it leads', async (_, rooms, text, to) => {
+        fetchInvitation.mockResolvedValue(talking(...rooms))
+        await open()
+        await wait(1000)
+        expect(toasts()).toEqual([text])
+        expect(chime.mock.calls).toEqual([['message']])
+        expect(document.querySelector('[data-toast]').dataset.toast).toBe('timed')
+        await act(async () => fireEvent.click(title(text)))
+        expect(place()).toEqual(to)
+        expect(toasts()).toEqual([])
+        await wait(MINUTE)
+        expect(toasts()).toEqual([])
+    })
+
+    it('is asked for with the page, then every 15 minutes, in the same request as the number', async () => {
+        fetchInvitation.mockResolvedValue(talking())
+        await open()
+        expect(fetchInvitation.mock.calls).toEqual([[81, false, true]])
+        fetchUnread.mockResolvedValue({ unread: 4, unread_room: 2, talking: [ROOM] })
+        await wait(15 * MINUTE - 2000)
+        expect(fetchUnread).not.toHaveBeenCalled()
+        await wait(4000)
+        expect(fetchUnread.mock.calls).toEqual([[true]])
+        expect([toasts(), document.querySelector('output').textContent]).toEqual([['People are talking in Barça'], '4'])
+        await wait(15 * MINUTE - 5000)
+        expect(fetchUnread).toHaveBeenCalledTimes(1)
+        await wait(5000)
+        expect(fetchUnread).toHaveBeenCalledTimes(2)
+    })
+
+    it('not while the tab is hidden: then once, when it is visible again', async () => {
+        fetchInvitation.mockResolvedValue(talking())
+        await open()
+        await tab('hidden')
+        await wait(40 * MINUTE)
+        expect(fetchUnread).not.toHaveBeenCalled()
+        await tab('visible')
+        await wait(3000)
+        expect(fetchUnread.mock.calls).toEqual([[true]])
+    })
+
+    it('a failed request is tried again after 15 minutes, not at once', async () => {
+        fetchInvitation.mockResolvedValue(talking())
+        fetchUnread.mockRejectedValue(new Error('offline'))
+        await open()
+        await wait(29 * MINUTE)
+        expect(fetchUnread).toHaveBeenCalledTimes(1)
+        expect(document.querySelector('output').textContent).toBe('1')
+    })
+
+    it('goes before "say hello", which isn’t shown after it either', async () => {
+        fetchInvitation.mockResolvedValue({ ...talking(ROOM), hello: hello.hello })
+        await open()
+        await wait(20_000)
+        expect(toasts()).toEqual([])
+        expect(chime).toHaveBeenCalledTimes(1)
+    })
+
+    it('waits while someone types', async () => {
+        fetchInvitation.mockResolvedValue(talking(ROOM))
+        await open()
+        act(() => screen.getByLabelText('Search').focus())
+        await wait(5000)
+        expect([toasts(), chime.mock.calls.length]).toEqual([[], 0])
+        act(() => document.activeElement.blur())
+        await wait(1000)
+        expect(toasts()).toEqual(['People are talking in Barça'])
+    })
+
+    it('waits for the tour, and for the invitation to be answered', async () => {
+        fetchInvitation.mockResolvedValue({ ...talking(ROOM), ...invitation(), talking: [ROOM] })
+        await open()
+        openTour()
+        await wait(3000)
+        expect([box(), toasts()]).toEqual([null, []])
+        closeTour()
+        await wait(1000)
+        expect([Boolean(box()), toasts()]).toEqual([true, []])
+        await wait(5000)
+        expect(toasts()).toEqual([])
+        await press('Not now')
+        await wait(1000)
+        expect(toasts()).toEqual(['People are talking in Barça'])
+    })
+
+    it('not in Community, nor for 15 minutes after it', async () => {
+        window.history.replaceState(null, '', '/community/2')
+        fetchInvitation.mockResolvedValue(talking(ROOM))
+        view = render(tree('page', '/community/2'))
+        await wait(1)
+        expect(fetchInvitation.mock.calls).toEqual([[81, false, false]])
+        await wait(40 * MINUTE)
+        expect([toasts(), fetchUnread.mock.calls.length]).toEqual([[], 0])
+        window.history.replaceState(null, '', '/')
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Fixtures' })))
+        await wait(15 * MINUTE - 2000)
+        expect(fetchUnread).not.toHaveBeenCalled()
+        await wait(3000)
+        expect(fetchUnread.mock.calls).toEqual([[true]])
+    })
+
+    it('with pop-up notifications turned off only the number is asked for', async () => {
+        window.localStorage.getItem = (k) => (k === 'fi-toast-notifications' ? 'off' : null)
+        fetchInvitation.mockResolvedValue(talking())
+        await open()
+        await wait(15 * MINUTE)
+        expect([fetchInvitation.mock.calls, fetchUnread.mock.calls]).toEqual([[[81, false, false]], [[false]]])
+    })
+
+    it('an older backend says nothing about it', async () => {
+        fetchInvitation.mockResolvedValue({ invitation: null, hello: null, unread: 3 })
+        fetchUnread.mockResolvedValue({ unread: 5 })
+        await open()
+        await wait(16 * MINUTE)
+        expect([toasts(), document.querySelector('output').textContent]).toEqual([[], '5'])
+    })
+})
+
+describe('someone returns to the tab', () => {
+    const number = () => document.querySelector('output').textContent
+    afterEach(() => vi.restoreAllMocks())
+
+    it('the number is asked for again, at most once a minute', async () => {
+        fetchInvitation.mockResolvedValue(talking())
+        await open()
+        await tab('hidden')
+        await tab('visible')
+        expect(fetchUnread).not.toHaveBeenCalled() // it came with the page just now
+        await wait(MINUTE)
+        await tab('hidden')
+        expect(fetchUnread).not.toHaveBeenCalled()
+        await tab('visible')
+        expect([fetchUnread.mock.calls, number()]).toEqual([[[false]], '2'])
+        await tab('visible')
+        expect(fetchUnread).toHaveBeenCalledTimes(1)
+        await wait(MINUTE)
+        fetchUnread.mockRejectedValue(new Error('offline'))
+        await tab('visible')
+        await tab('visible') // a failed one counts too
+        expect([fetchUnread.mock.calls.length, number()]).toEqual([2, '2'])
+    })
+
+    it('not in Community: the list of rooms has it', async () => {
+        window.history.replaceState(null, '', '/community')
+        view = render(tree('page', '/community'))
+        await wait(5 * MINUTE)
+        await tab('visible')
+        expect(fetchUnread).not.toHaveBeenCalled()
+        window.history.replaceState(null, '', '/')
     })
 })

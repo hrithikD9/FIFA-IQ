@@ -152,7 +152,7 @@ class ChatDatabase(FakeSupabase):
         self.fail_after = None
         self.users = dict(PEOPLE)
         self.tables = {
-            "chat_settings": [{"id": True, "visible_to": "everyone"}],
+            "chat_settings": [{"id": True, "visible_to": "everyone", "talking": True}],
             "chat_rooms": [
                 room_row(GENERAL, "general"),
                 room_row(BARCA, "club", club_id=81),
@@ -164,11 +164,12 @@ class ChatDatabase(FakeSupabase):
                 room_row(EMPTY, "club", name="Empty Rovers", name_key="empty rovers"),
             ],
             "chat_members": [], "chat_messages": [], "chat_reactions": [], "chat_reports": [], "moderation_log": [], "hidden_profiles": [], "user_mutes": [],
-            "chat_requests": [], "chat_invites": [], "notifications": [], "notification_prefs": [], "notifier_state": [], "chat_reads": [],
+            "chat_requests": [], "chat_invites": [], "notifications": [], "notification_prefs": [], "notifier_state": [], "chat_reads": [], "chat_alerts": [],
         }  # fmt: skip
         self.tables["profiles"] = []
         self.functions |= {"fan_card": self.fan_card}
         self.functions |= {"chat_room_list": self.room_list, "chat_page": self.page, "chat_unread": self.unread, "chat_mark_read": self.mark_read, "chat_move_channels": lambda t, p: self.move()}
+        self.functions |= {"chat_talking": self.talking}
         self.auth = SimpleNamespace(admin=SimpleNamespace(get_user_by_id=self.account, update_user_by_id=self.change_account, list_users=self.list_users))
 
     def table(self, name):
@@ -226,6 +227,25 @@ class ChatDatabase(FakeSupabase):
         upto = min(p["upto"], self.newest(p["room"]))
         if room and self._theirs(p["viewer"], room) and upto > before:
             self.read_up_to(p["viewer"], p["room"], upto)
+
+    # Tested in tests/sql/test_community_talking_mentions.sql.
+    def talking(self, tables, p):
+        prefs = next((r["prefs"] for r in tables["notification_prefs"] if r["user_id"] == p["viewer"]), {})
+        if not tables["chat_settings"][0]["talking"] or prefs.get("community_talking") is False:
+            return []
+        told = next((a["last_message_id"] for a in tables["chat_alerts"] if a["user_id"] == p["viewer"]), 0)
+        read = {r["room_id"]: r["last_read_id"] for r in tables["chat_reads"] if r["user_id"] == p["viewer"]}
+        tables["chat_alerts"][:] = [a for a in tables["chat_alerts"] if a["user_id"] != p["viewer"]]
+        tables["chat_alerts"].append({"user_id": p["viewer"], "last_message_id": max((m["id"] for m in tables["chat_messages"]), default=0)})
+        news = {
+            r["id"]: max((
+                m["id"] for m in tables["chat_messages"]
+                if m["room_id"] == r["id"] and m["id"] > max(told, read.get(r["id"], 0)) and not m["hidden_at"] and m["user_id"] != p["viewer"]
+            ), default=0)
+            for r in tables["chat_rooms"] if r["kind"] != "match" and r["state"] != "closed" and self._theirs(p["viewer"], r)
+        }  # fmt: skip
+        found = [r for r in tables["chat_rooms"] if news.get(r["id"])]
+        return [{k: r[k] for k in ("id", "kind", "club_id", "name")} for r in sorted(found, key=lambda r: (r["kind"] != "general", -news[r["id"]]))]
 
     def page(self, tables, p):
         shown = [
@@ -448,7 +468,7 @@ def test_only_admins_change_who_sees_it(db):
     assert db.tables["chat_settings"][0]["visible_to"] == "everyone" and db.tables["moderation_log"] == []
 
 
-@pytest.mark.parametrize("body", [{}, {"visible_to": "nobody"}, {"visible_to": "everyone", "more": 1}])
+@pytest.mark.parametrize("body", [{}, {"visible_to": "nobody"}, {"visible_to": "everyone", "more": 1}, {"visible_to": "everyone", "talking": True}, {"talking": None}, {"talking": "maybe"}])
 def test_only_the_three_stages(db, body):
     assert as_user(ADA).put(SETTING, json=body).status_code == 422
 
@@ -693,7 +713,7 @@ def test_an_account_can_be_deleted_where_there_is_no_community(monkeypatch, code
 
 
 def test_the_other_tables_are_part_of_your_data():
-    assert {(f"chat_{t}", "user_id") for t in ("reactions", "reports", "invites", "requests", "reads")} <= set(profiles.USER_TABLES)
+    assert {(f"chat_{t}", "user_id") for t in ("reactions", "reports", "invites", "requests", "reads", "alerts")} <= set(profiles.USER_TABLES)
 
 
 # -- messages --------------------------------------------------------------------------------
@@ -867,7 +887,7 @@ def test_the_buttons_number_is_general_and_their_club_rooms(db):
     db.tables["chat_rooms"].append(room_row(50, "match"))
     db.tables["chat_reads"].append({"room_id": 50, "user_id": ANA["id"], "last_read_id": 0})
     db.tables["chat_messages"].append({"id": 99, "room_id": 50, "user_id": BEN["id"], "body": "Hi", "created_at": "x", "hidden_at": None})
-    assert as_user(ANA).get(f"{URL}/unread").json() == {"unread": 3, "unread_room": None}  # a match room isn't in it
+    assert as_user(ANA).get(f"{URL}/unread").json() == {"unread": 3, "unread_room": None, "talking": []}  # a match room isn't in it
 
 
 def test_marking_as_read(db, monkeypatch):
@@ -1135,6 +1155,7 @@ def test_no_email_or_user_id_in_any_answer_or_live_message(db, realtime, hidden)
         out += [read(user, r) for r in (GENERAL, BARCA, CLOSED, 999)]
         out += [call(user, m["id"]) for m in db.tables["chat_messages"][:8] for call in (react, card, report)]
         out += [read(user, r) for r in (GENERAL, BARCA)]
+        out += [as_user(user).get(f"{URL}/{path}?talking=true") for path in ("unread", "invitation")]
         community_live.flush()
         out += [as_user(user).delete(f"{URL}/messages/{i}") for i in (1, 999)] + [leave(user, BAYERN)]
     out += [as_user(ADA).put(SETTING, json={"visible_to": s}) for s in ("admins", "everyone")]

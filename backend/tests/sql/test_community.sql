@@ -45,7 +45,7 @@ create function pg_temp.channel(k text) returns uuid language sql stable as $$ s
 -- 1. Browsers can use nothing, the backend everything -------------------------------------------------------
 select pg_temp.expect(pg_temp.error_as(who, statement) like '42501%', who || ' was allowed: ' || statement)
 from unnest(array['anon', 'authenticated']) who,
-     unnest(array['settings', 'rooms', 'members', 'messages', 'reactions', 'reports', 'invites', 'requests', 'reads']) t,
+     unnest(array['settings', 'rooms', 'members', 'messages', 'reactions', 'reports', 'invites', 'requests', 'reads', 'alerts']) t,
      unnest(array[
          'select 1 from public.chat_' || t, 'delete from public.chat_' || t, 'truncate public.chat_' || t, 'insert into public.chat_' || t || ' default values'
      ]) statement \g /dev/null
@@ -56,9 +56,9 @@ from unnest(array['anon', 'authenticated']) who,
          'select public.chat_page(null, 1)', 'select public.chat_club_fans()', 'select public.chat_clean_up()'
      ]) statement \g /dev/null
 select pg_temp.expect(relrowsecurity, relname || ' has no row-level security') from pg_class where relname like 'chat\_%' and relkind = 'r' \g /dev/null
-select pg_temp.expect((select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname like 'chat\_%' and relkind = 'r') = 9, 'nine tables') \g /dev/null
+select pg_temp.expect((select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname like 'chat\_%' and relkind = 'r') = 10, 'ten tables') \g /dev/null
 select pg_temp.expect(pg_temp.error_as('service_role', 'select 1 from public.chat_' || t) = 'none', 'the backend can''t read ' || t)
-from unnest(array['settings', 'rooms', 'members', 'messages', 'reactions', 'reports', 'invites', 'requests', 'reads']) t \g /dev/null
+from unnest(array['settings', 'rooms', 'members', 'messages', 'reactions', 'reports', 'invites', 'requests', 'reads', 'alerts']) t \g /dev/null
 
 -- 2. Rooms ----------------------------------------------------------------------------------------------------
 select pg_temp.expect(pg_temp.error_as('service_role', statement) like code || '%', 'allowed, or another error: ' || statement)

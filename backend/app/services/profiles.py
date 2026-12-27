@@ -50,6 +50,7 @@ USER_TABLES = (
     ("chat_invites", "user_id"),
     ("chat_requests", "user_id"),
     ("chat_reads", "user_id"),
+    ("chat_alerts", "user_id"),
     ("profiles", "id"),
 )
 

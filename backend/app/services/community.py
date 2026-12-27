@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from postgrest.exceptions import APIError
 
@@ -39,6 +39,8 @@ PAGE = 50
 KEPT_DAYS = 30  # the same as in chat_page and chat_clean_up
 MAX_FOUND = 20
 VisibleTo = Literal["admins", "moderators", "everyone"]
+Switch = Literal["talking"]
+SWITCHES: tuple[Switch, ...] = get_args(Switch)
 SEEN_BY: dict[str, tuple[str, ...]] = {"admins": ("admin",), "moderators": ("admin", "moderator"), "everyone": ("admin", "moderator", "user")}
 
 
@@ -81,6 +83,21 @@ def set_visible_to(admin_id: str, value: VisibleTo) -> VisibleTo:
 
     community_live.moving(lambda: moderation.logged(admin_id, f"community_{value}", {}, change))
     return before
+
+
+def switches() -> dict[str, bool]:
+    """What admins can switch off on /admin, without closing Community."""
+    row = supabase.table("chat_settings").select(", ".join(SWITCHES)).limit(1).execute().data[0]
+    return {name: row[name] for name in SWITCHES}
+
+
+def set_switch(admin_id: str, name: Switch, on: bool) -> None:
+    """Switch one on or off for everyone, at once, and log it."""
+    if not profiles.is_admin(roles.account(admin_id) or {}):
+        raise roles.NotAnAdmin()
+    if switches()[name] != on:
+        change = supabase.table("chat_settings").update({name: on}).eq("id", True)
+        moderation.logged(admin_id, f"community_{name}_{'on' if on else 'off'}", {}, lambda: change.execute().data)
 
 
 def moderator_removed() -> None:

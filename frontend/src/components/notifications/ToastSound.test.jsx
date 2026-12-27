@@ -186,6 +186,20 @@ describe('toast sound', () => {
         expect(outputs.every((node) => node.compressor)).toBe(true) // never straight to the speakers
     })
 
+    it('the message chime is clearly another one: three quick notes, in less than half the time', async () => {
+        renderApp()
+        await settle()
+        await firstClick()
+        expect(playToastSound('message')).toBe(true)
+        const notesOf = () => played.map((n) => n.freq)
+        const message = notesOf()
+        const length = Math.max(...played.map((n) => n.end)) - played[0].at
+        expect([message.length, length < 0.4]).toEqual([3, true])
+        expect(message.every((f) => f >= 800 && f <= 2000) && message[1] < message[0]).toBe(true) // down and up again: the others only go up
+        expect(outputs.every((node) => node.compressor)).toBe(true)
+        expect(playToastSound('soft')).toBe(false) // one at a time
+    })
+
     it('plays the soft chime for reminder alerts too', async () => {
         renderApp()
         await settle()

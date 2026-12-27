@@ -181,30 +181,38 @@ async def take_request_back(request_id: Id, user: User) -> None:
 
 
 @router.get("/invitation", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
-async def get_invitation(user: User, club_id: Annotated[int | None, Query(ge=1, lt=2**63)] = None, picked: bool = False) -> dict[str, Any]:
+async def get_invitation(user: User, club_id: Annotated[int | None, Query(ge=1, lt=2**63)] = None, picked: bool = False, talking: bool = False) -> dict[str, Any]:
     """What to ask or tell you when a page opens. Ask once per page; it doesn't count you as online.
 
     `invitation`: your open invitation to the room of `club_id`, or null. If that is your favourite club and you had none yet, you
     get it now: always while Community is open to everyone, before that only with `picked`, right after you chose the club.
     `club` is as in GET /teams, and `leave` your 3 rooms if you must leave one of them to join.
 
-    `hello`: at most once in 24 hours, the room of yours with the most `others` online, if they are 3 or more. Else null.
+    `talking`: as in GET /unread.
+
+    `hello`: at most once in 24 hours, the room of yours with the most `others` online, if they are 3 or more. Else null, also with
+    an `invitation` or with anything in `talking`.
 
     `unread` and `unread_room`: as in GET /unread."""
     try:
         clubs = {c["id"]: c for c in await _clubs()}
-        return await run_in_threadpool(community_invites.on_open, user, club_id, picked, clubs)
+        return await run_in_threadpool(community_invites.on_open, user, club_id, picked, clubs, talking)
     except Exception as exc:
         raise _error(exc) from exc
 
 
 @router.get("/unread", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
-async def get_unread(user: User) -> dict[str, Any]:
+async def get_unread(user: User, talking: bool = False) -> dict[str, Any]:
     """How many messages you haven't read in General and the club rooms you are in, for the button on other pages; at most 10 are
     counted per room, and General only from when you first opened it. `unread_room`: the room, if they are all in one. For when someone returns to a page that is open already, at
-    most once a minute. It doesn't count you as online."""
+    most once a minute. It doesn't count you as online.
+
+    `talking`: General and those of your club rooms where others have written since you were last told, each with its `room_id` and
+    `name`. Only if you ask for it: every message is told once, to all your devices together. A page asks every 15 minutes."""
     try:
-        return await run_in_threadpool(community.unread_total, user["id"])
+        clubs = {c["id"]: c for c in await _clubs()} if talking else {}
+        told = await run_in_threadpool(community_invites.talking, user["id"], clubs) if talking else []
+        return {**await run_in_threadpool(community.unread_total, user["id"]), "talking": told}
     except Exception as exc:
         raise _error(exc) from exc
 

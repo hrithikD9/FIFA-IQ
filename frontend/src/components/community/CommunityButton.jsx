@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { MessagesSquare } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { fetchUnread } from '../../services/communityApi'
 import { isClearSpot } from '../../utils/clearSpot'
 import { FIELDS } from '../../utils/tour'
-import { mayAskAgain, setUnread, spokenCount, useUnread, wayToUnread } from '../../utils/unread'
+import { spokenCount, useUnread, wayToUnread } from '../../utils/unread'
 import UnreadBadge from './UnreadBadge'
 
 const LOOK_MS = 500 // pages also change without scrolling
@@ -16,8 +15,7 @@ const PLACES = [0, 12, 24, 36, 48, 60, 72, 84, 96] // px above its corner
  * toasts and to open boxes: it moves up a little, or goes away if that doesn't help. It also goes away while the page scrolls down and
  * while someone types. The shell leaves room for it at the end of each page.
  *
- * Its number of unread messages comes with the page (CommunityPrompts.jsx). It asks again only when someone returns to the tab, at most
- * once a minute.
+ * CommunityPrompts.jsx asks for its number of unread messages.
  */
 const CommunityButton = () => {
     const corner = useRef(null)
@@ -73,21 +71,6 @@ const CommunityButton = () => {
 
     const { unread, unread_room: room } = useUnread()
     const { to, state } = unread ? wayToUnread(room) : { to: '/community' }
-    useEffect(() => {
-        let ended = false
-        const back = () => {
-            if (document.visibilityState !== 'visible' || !mayAskAgain()) return
-            fetchUnread().then(
-                (answer) => ended || setUnread(answer),
-                () => {}, // the old number stays
-            )
-        }
-        document.addEventListener('visibilitychange', back)
-        return () => {
-            ended = true
-            document.removeEventListener('visibilitychange', back)
-        }
-    }, [])
 
     return (
         <div ref={corner} className="pointer-events-none fixed right-[calc(1rem+env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 size-12">

@@ -64,7 +64,7 @@ def last_job():
 
 # -- one person ----------------------------------------------------------------------------
 def test_a_fan_gets_one_invitation_as_a_question_and_a_notification(db):
-    assert ask(ANA) == {"invitation": {"club": CLUBS[0], "leave": []}, "hello": None, "unread": 0, "unread_room": None}
+    assert ask(ANA) == {"invitation": {"club": CLUBS[0], "leave": []}, "talking": [], "hello": None, "unread": 0, "unread_room": None}
     [n] = of(db, ANA)
     assert (n["title"], n["body"]) == ("Join the Barça community?", "Chat with other Barça fans in a room in the club’s colours.")
     assert (n["link"], n["image"], n["data"]) == ("/community", "https://crests/81.png", {"club_id": 81})
@@ -126,7 +126,7 @@ def test_only_who_was_invited_can_answer(db):
 
 @pytest.mark.parametrize("club", [None, 760, 999999, 5])  # none, a national team, not in our list, not their favourite
 def test_no_invitation_to_anything_but_the_favourite_club(db, club):
-    assert ask(ANA, club, picked=True) == {"invitation": None, "hello": None, "unread": 0, "unread_room": None}
+    assert ask(ANA, club, picked=True) == {"invitation": None, "talking": [], "hello": None, "unread": 0, "unread_room": None}
     assert invites(db) == {} and of(db, ANA) == []
 
 
@@ -249,7 +249,7 @@ def test_hello_needs_three_other_people_online_in_the_room(db):
     community_online.seen(ANA["id"], {BARCA})  # herself doesn't count
     assert ask(ANA)["hello"] is None
     online(FANS[2])
-    assert ask(ANA) == {"invitation": None, "hello": {"room_id": BARCA, "name": "Barça", "others": 3}, "unread": 0, "unread_room": None}
+    assert ask(ANA) == {"invitation": None, "talking": [], "hello": {"room_id": BARCA, "name": "Barça", "others": 3}, "unread": 0, "unread_room": None}
 
 
 def test_hello_once_in_24_hours_on_all_devices(db):

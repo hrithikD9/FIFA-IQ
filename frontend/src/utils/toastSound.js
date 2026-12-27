@@ -10,9 +10,10 @@ export const SOUND_THROTTLE_MS = 2000 // at most one chime per 2 s, however many
 const CHIMES = {
     soft: { wave: 'sine', notes: [880, 1174.66] }, // A5 → D6: reminders, notifications
     bright: { wave: 'triangle', notes: [1046.5, 1567.98] }, // C6 → G6: goals, full time
+    message: { wave: 'triangle', notes: [1567.98, 1174.66, 1567.98], gap: 0.09, length: 0.14 }, // G6, D6, G6: three quick taps, for Community
 }
-const NOTE_GAP_S = 0.17 // second note starts after this
-const NOTE_S = 0.45 // each note rings for this long; the whole chime lasts 0.62 s
+const NOTE_GAP_S = 0.17 // the next note starts after this
+const NOTE_S = 0.45 // each note rings for this long; the two-note chimes last 0.62 s
 const ATTACK_S = 0.008
 const NOTE_LEVEL = 0.5
 // Evens out the attack and the overlap of the two notes, so the chime can be loud without
@@ -52,7 +53,7 @@ export const armToastSound = () => {
 }
 
 /**
- * Plays the `soft` or `bright` chime if audio is unlocked, the tab is visible and no chime
+ * Plays the `soft`, `bright` or `message` chime if audio is unlocked, the tab is visible and no chime
  * played in the last 2 s (`preview` ignores that wait). While a tour is open the toasts are
  * held, so one chime waits with them (bright if any of them was). Returns whether it played.
  */
@@ -68,19 +69,20 @@ export const playToastSound = (kind = 'soft', { preview = false } = {}) => {
     const chime = CHIMES[kind] ?? CHIMES.soft
     try {
         const t0 = ctx.currentTime
+        const { gap = NOTE_GAP_S, length = NOTE_S } = chime
         chime.notes.forEach((freq, i) => {
-            const start = t0 + i * NOTE_GAP_S
+            const start = t0 + i * gap
             const osc = ctx.createOscillator()
             const gain = ctx.createGain()
             osc.type = chime.wave
             osc.frequency.value = freq
             gain.gain.setValueAtTime(0.0001, start)
             gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL, start + ATTACK_S)
-            gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL / 10, start + NOTE_S - 0.05) // ring
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + NOTE_S) // end without a click
+            gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL / 10, start + length - 0.05) // ring
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + length) // end without a click
             osc.connect(gain).connect(output)
             osc.start(start)
-            osc.stop(start + NOTE_S + 0.02)
+            osc.stop(start + length + 0.02)
         })
     } catch {
         return false

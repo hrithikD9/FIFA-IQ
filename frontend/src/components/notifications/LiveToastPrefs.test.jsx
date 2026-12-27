@@ -106,8 +106,8 @@ describe('notification types and live toasts', () => {
     })
 })
 
-describe('the switch for "say hello" in Community', () => {
-    const hello = () => screen.queryByRole('switch', { name: 'Say hello in Community' })
+describe.each([['community_hello', 'Say hello in Community'], ['community_talking', 'People are talking in Community']])('the switch for %s', (kind, name) => {
+    const hello = () => screen.queryByRole('switch', { name })
 
     it('is only there for people who can see Community', async () => {
         const view = render(tree(score(0)))
@@ -118,12 +118,12 @@ describe('the switch for "say hello" in Community', () => {
     })
 
     it('saves', async () => {
-        fetchNotificationPrefs.mockResolvedValue({ prefs: { ...ALL_ON, community_hello: true } })
+        fetchNotificationPrefs.mockResolvedValue({ prefs: { ...ALL_ON, [kind]: true } })
         updateNotificationPrefs.mockImplementation(async (change) => ({ prefs: { ...ALL_ON, ...change } }))
         render(tree(score(0), true, true))
         await results()
         await userEvent.click(hello())
-        expect(updateNotificationPrefs).toHaveBeenCalledWith({ community_hello: false })
+        expect(updateNotificationPrefs).toHaveBeenCalledWith({ [kind]: false })
         expect(hello().getAttribute('aria-checked')).toBe('false')
     })
 })

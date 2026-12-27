@@ -102,6 +102,8 @@ describe('Moderation log', () => {
         ['community_admins', 'made Community visible to admins only'],
         ['community_moderators', 'made Community visible to moderators and admins only'],
         ['community_everyone', 'made Community visible to everyone'],
+        ['community_talking_on', 'switched “People are talking” in Community on'],
+        ['community_talking_off', 'switched “People are talking” in Community off'],
     ])('shows a changed room, and who can see Community, without a person or text (%s)', (action, words) => {
         const room_name = action.startsWith('community_') ? null : 'Barça'
         show([entry(1, { action, external_match_id: null, comment_text: null, target: null, room_name })])

@@ -63,7 +63,7 @@ export const NotificationsProvider = ({ community = false, children }) => {
     useEffect(() => armToastSound(), []) // audio starts only after the first click or tap
 
     // The chime for a toast just shown: `soft` for reminders and notifications, `bright`
-    // for goals and full time. Silent in a hidden tab, before the first click, with the
+    // for goals and full time, `message` for Community. Silent in a hidden tab, before the first click, with the
     // switch off, and within 2 s of the last one.
     const chime = useCallback((kind = 'soft') => {
         if (toasts.current && sound.current) playToastSound(kind)

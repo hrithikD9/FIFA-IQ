@@ -1,12 +1,12 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTeam } from '../../hooks/useClub'
-import { setCommunityVisibility } from '../../services/communityApi'
+import { setCommunitySwitch, setCommunityVisibility } from '../../services/communityApi'
 import { SMALL_BUTTON, commentError, textLang } from '../../utils/comments'
 import { fold } from '../../utils/flags'
 import RoomLogo from '../community/RoomLogo'
 import RoomTools from '../community/RoomTools'
-import { Button, EmptyState, Inset, Pill, Segmented } from '../football/ui'
+import { Button, EmptyState, Inset, Pill, Segmented, Switch } from '../football/ui'
 import { SearchBox } from '../onboarding/WizardSteps'
 import { Panel, PanelState } from './Panel'
 
@@ -67,6 +67,55 @@ const Visibility = ({ value, people, onChanged }) => {
                 </p>
             )}
         </div>
+    )
+}
+
+const SWITCHES = [{ name: 'talking', label: '“People are talking” pop-up', hint: 'At most every 15 minutes, when others have written in General or someone’s club rooms.' }]
+
+/** Parts of Community that can be switched off for everyone. `loaded`: { name: whether it is on }. */
+const Switches = ({ loaded, onChanged }) => {
+    const [changed, setChanged] = useState({ loaded, on: loaded }) // until the new answer is there
+    const [saving, setSaving] = useState(false)
+    const [failure, setFailure] = useState('')
+    const id = useId()
+    const on = changed.loaded === loaded ? changed.on : loaded
+
+    const change = async (name, to) => {
+        if (saving) return
+        setSaving(true)
+        setChanged({ loaded, on: { ...on, [name]: to } })
+        setFailure('')
+        try {
+            await setCommunitySwitch(name, to)
+            onChanged?.()
+        } catch (error) {
+            setChanged({ loaded, on })
+            setFailure(commentError(error))
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    return (
+        <section aria-labelledby={id} className="flex flex-col gap-3">
+            <h3 id={id} className="font-semibold text-fi-strong">
+                Switches for everyone
+            </h3>
+            {SWITCHES.map(({ name, label, hint }) => (
+                <div key={name} className="flex max-w-xl items-center gap-4">
+                    <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-fi-strong">{label}</span>
+                        <span className="block text-xs text-fi-muted">{hint}</span>
+                    </span>
+                    <Switch checked={on[name]} onChange={(to) => change(name, to)} label={label} />
+                </div>
+            ))}
+            {failure && (
+                <p role="alert" className="text-sm text-fi-loss">
+                    {failure}
+                </p>
+            )}
+        </section>
     )
 }
 
@@ -192,6 +241,7 @@ const CommunityPanel = ({ query, onChanged }) => {
                                     {data.invitations.not_now.toLocaleString()} not now.
                                 </p>
                             )}
+                            {data.switches && <Switches loaded={data.switches} onChanged={onChanged} />}
                             <Rooms
                                 rooms={data.rooms.map((r) => ({ ...r, state: changed.get(r) ?? r.state, loaded: r }))}
                                 onChanged={({ name, loaded }, state) => {

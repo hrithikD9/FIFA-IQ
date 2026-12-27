@@ -5,11 +5,11 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../services/api'
-import { setCommunityVisibility, setRoomState } from '../../services/communityApi'
+import { setCommunitySwitch, setCommunityVisibility, setRoomState } from '../../services/communityApi'
 import { fetchTeams } from '../../services/teamApi'
 import CommunityPanel from './CommunityPanel'
 
-vi.mock('../../services/communityApi', () => ({ setCommunityVisibility: vi.fn(), setRoomState: vi.fn() }))
+vi.mock('../../services/communityApi', () => ({ setCommunitySwitch: vi.fn(), setCommunityVisibility: vi.fn(), setRoomState: vi.fn() }))
 vi.mock('../../services/teamApi', () => ({ fetchTeams: vi.fn() }))
 
 const CREST = 'https://crests.football-data.org/81.png'
@@ -206,5 +206,36 @@ describe('Community on /admin: the rooms', () => {
         expect(panel().getByText("Couldn't load Community")).toBeTruthy()
         await userEvent.click(panel().getByRole('button', { name: /Try again/ }))
         expect(failed.reload).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe('Community on /admin: the switches', () => {
+    const ON = { talking: true }
+    const LABELS = { talking: '“People are talking” pop-up' }
+    const state = (name) => panel().getByRole('switch', { name: LABELS[name] }).getAttribute('aria-checked')
+    const flip = (name) => userEvent.click(panel().getByRole('switch', { name: LABELS[name] }))
+
+    it.each(Object.keys(ON))('%s: off at once, and the page loads again', async (name) => {
+        const onChanged = vi.fn()
+        const { rerender } = render(page(query(data({ switches: ON })), onChanged))
+        expect(Object.keys(ON).map(state)).toEqual(Object.keys(ON).map(() => 'true'))
+        await flip(name)
+        expect(setCommunitySwitch.mock.calls).toEqual([[name, false]])
+        expect([state(name), onChanged.mock.calls.length]).toEqual(['false', 1])
+        rerender(page(query(data({ switches: { ...ON } })), onChanged)) // another admin has switched it on again
+        expect(state(name)).toBe('true')
+    })
+
+    it('goes back, and says why, if it isn’t saved', async () => {
+        setCommunitySwitch.mockRejectedValue(new ApiError('Not now.', 503, { detail: 'Not now.' }))
+        const onChanged = vi.fn()
+        render(page(query(data({ switches: ON })), onChanged))
+        await flip('talking')
+        expect([state('talking'), panel().getByRole('alert').textContent, onChanged.mock.calls.length]).toEqual(['true', 'Not now.', 0])
+    })
+
+    it('with an older backend there are none', () => {
+        render(page(query(data())))
+        expect(panel().queryAllByRole('switch')).toEqual([])
     })
 })
