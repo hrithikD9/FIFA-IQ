@@ -44,7 +44,7 @@ const FinishedMatch = ({ match, leagueTo }) => {
                         ].map(([label, percent, tone]) => (
                             <div key={label} className="flex min-w-0 flex-col-reverse justify-end">
                                 <dt className="text-sm break-words text-fi-muted">{label}</dt>
-                                <dd className={`font-display text-3xl font-bold tabular-nums @3xl:text-4xl ${tone}`}>{percent}%</dd>
+                                <dd className={`font-display text-3xl font-bold tabular-nums @xs:text-4xl @3xl:text-5xl ${tone}`}>{percent}%</dd>
                             </div>
                         ))}
                     </dl>
@@ -58,14 +58,14 @@ const FinishedMatch = ({ match, leagueTo }) => {
                     <h3 className="font-display text-lg font-semibold text-fi-strong">Full time</h3>
                     <div className="flex items-center justify-between gap-3">
                         <span className="flex min-w-0 flex-1 flex-col items-start gap-2 font-semibold text-fi-strong">
-                            <Flag name={home_team} size="lg" />
+                            <Flag name={home_team} size="lg" className="border border-fi-border" />
                             {home_team}
                         </span>
                         <span className="shrink-0 font-display text-5xl font-bold tabular-nums text-fi-strong @3xl:text-6xl">
                             {result.home}–{result.away}
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col items-end gap-2 text-right font-semibold text-fi-strong">
-                            <Flag name={away_team} size="lg" />
+                            <Flag name={away_team} size="lg" className="border border-fi-border" />
                             {away_team}
                         </span>
                     </div>

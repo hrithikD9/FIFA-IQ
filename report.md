@@ -338,7 +338,7 @@ All paths are prefixed with `/api/v1`. "Public" means no token needed.
 |---|---|---|---|
 | GET | `/` | user | Raw prediction rows of the user (unused by frontend) |
 | GET | `/history` | user | User's predictions newest first, joined with match + teams, each **graded** live against the real fixture if `external_match_id` is set |
-| GET | `/summary` | **public** | Model card for the homepage: model info, test metrics, a worked example (2026 World Cup final predicted from pre-match data) with flags |
+| GET | `/summary` | **public** | Model card for the homepage: model info, test metrics, a worked example (2026 World Cup final predicted from pre-match data) with flags, and a finished match (the England v Argentina semi-final) with the League's score pick and points |
 | GET | `/model` | user | Active model, list of predictable teams (~ national teams active in the last 5 years), flag/code per team, dataset range (`data_from`, `data_up_to`) |
 | POST | `/compute` | user | Probabilities for two teams; writes nothing. Body: `home_team`, `away_team`, `neutral`, `match_type` (`friendly`/`qualifier`/`tournament`/`world_cup`), `kickoff_utc` |
 | POST | `/what-if` | user | The same body plus `overrides` (`venue` home/neutral/away, `match_type`, `form_date` or `form_year_earlier` home/away, `elo_shift_home`/`elo_shift_away` −100…+100 in steps of 25). Returns the real and the hypothetical probabilities, the changed inputs and one sentence from `explain()`. Never saved; 30 a minute per user; 409 with the baseline model |
@@ -885,7 +885,7 @@ Other hooks: `useMyClub()` (favourite club, else featured club id from `/footbal
 
 | Page | What it shows | Backend calls |
 |---|---|---|
-| **Home** | Hero, highlights carousel (model check slide with the World Cup final example, featured club, big matches, top scorers; "deck" or "slide" animation, auto-advance with progress dots, pause on hover/focus), feature cards, "On this day" | `/predictions/summary`, `/home/highlights`, `/history/on-this-day` |
+| **Home** | Hero, highlights carousel (model check slide with the World Cup final example, featured club, big matches, top scorers; "deck" or "slide" animation, auto-advance with progress dots, pause on hover/focus), "On this day", one finished match (the model's pick, the result and the League points), how the prediction works | `/predictions/summary`, `/home/highlights`, `/history/on-this-day` |
 | **Login** | Email/password, Google OAuth, redirect back to where the user came from | Supabase Auth |
 | **Signup** | Wizard: account → club → national team → up to 10 players from the chosen club's squad; favourites stored in `user_metadata` at sign-up; handles "email already exists" and email confirmation | `/teams/catalog`, `/teams/catalog/{id}/squad`, Supabase `signUp` |
 | **Welcome** | Same wizard for Google sign-ups / older accounts (name → club → nation → players), saves with `updateUser` | `/teams/catalog`, squad |
