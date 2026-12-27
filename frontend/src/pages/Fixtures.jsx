@@ -89,7 +89,7 @@ const DateStrip = ({ selected, onSelect }) => {
                                     : 'border-fi-border text-fi-text hover:border-fi-accent/50'
                             }`}
                         >
-                            <span className={`block text-xs ${active ? 'text-fi-on-accent/80' : 'text-fi-muted'}`}>
+                            <span className={`block text-xs ${active ? 'text-fi-on-accent dark:text-fi-on-accent/80' : 'text-fi-muted'}`}>
                                 {relativeDayLabel(day, today)}
                             </span>
                             <span className="block text-sm font-semibold">
@@ -366,7 +366,7 @@ const Fixtures = () => {
                                 }
                                 title={comp?.name ?? 'Other'}
                                 subtitle={subtitle}
-                                right={comp?.is_international ? <Pill tone="opp">AI predictions available</Pill> : null}
+                                right={comp?.is_international ? <Pill tone="opp">Predictions available</Pill> : null}
                             />
                             {regular.length > 0 && (
                                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

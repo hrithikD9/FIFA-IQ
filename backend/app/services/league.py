@@ -17,9 +17,10 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any, AsyncIterator, Awaitable, Callable, Iterable
+from weakref import WeakKeyDictionary
 
 from app.database import supabase
 from app.ml.club_elo import ClubElo, ClubMatch, likely_score
@@ -136,23 +137,25 @@ async def refresh_club_elo(svc: Any, now: datetime, pause: Callable[[], Awaitabl
     logger.info("League: club Elo rebuilt from %d matches", count)
 
 
-@lru_cache(maxsize=1)
-def _international_history() -> list[tuple[float, int, int]]:
-    """(home expected score, goals) of international matches since 2000, pre-match Elo."""
+@lru_cache(maxsize=2)
+def _international_history(before: date | None = None) -> list[tuple[float, int, int]]:
+    """(home expected score, goals) of international matches since 2000, pre-match Elo.
+    With ``before``, only the matches played before that day."""
     from app.services.on_this_day import _matches_by_day
 
     return [
         (m["expected_home"], m["home_goals"], m["away_goals"])
         for day in _matches_by_day().values()
         for m in day
-        if m["date"] >= "2000"
+        if m["date"] >= "2000" and (before is None or m["date"] < before.isoformat())
     ]
 
 
 # -- the model's pick ---------------------------------------------------------------------
-def model_pick(match: dict[str, Any], elo: ClubElo | None = None) -> dict[str, Any] | None:
+def model_pick(match: dict[str, Any], elo: ClubElo | None = None, before: date | None = None) -> dict[str, Any] | None:
     """The model's pick for a fixture, or None if it can't predict it. ``elo``
-    replaces the current club ratings (the demo seed uses ratings from before a round)."""
+    replaces the current club ratings (the demo seed uses ratings from before a round).
+    With ``before``, an international match is picked from the matches played before that day only."""
     home, away = match["home_team"], match["away_team"]
     code = (match.get("competition") or {}).get("code")
     if match.get("is_international"):
@@ -160,14 +163,14 @@ def model_pick(match: dict[str, Any], elo: ClubElo | None = None) -> dict[str, A
         if not hasattr(predictor, "engine"):
             return None
         try:
-            p = predictor.predict(home["name"], away["name"], neutral=True, match_type="world_cup" if code == "WC" else "tournament")
+            p = predictor.predict(home["name"], away["name"], neutral=True, match_type="world_cup" if code == "WC" else "tournament", as_of=before)
         except UnsupportedTeamError:
             return None
         from app.services.on_this_day import _expected_home
 
         probs = (p["home_win"], p["draw"], p["away_win"])
         expected = _expected_home(p["factors"]["elo_home"], p["factors"]["elo_away"], True)
-        history, model, explanation = _international_history(), predictor.info.version, p["insight"]
+        history, model, explanation = _international_history(before), predictor.info.version, p["insight"]
     else:
         elo = elo or get_club_elo()
         if elo is None:
@@ -188,6 +191,57 @@ def model_pick(match: dict[str, Any], elo: ClubElo | None = None) -> dict[str, A
         "home_goals": home_goals,
         "away_goals": away_goals,
         "explanation": explanation,
+    }
+
+
+# -- a finished match for the homepage ------------------------------------------------------
+_finished: WeakKeyDictionary[Any, dict[str, Any] | None] = WeakKeyDictionary()  # per predictor: a newer dataset brings a new one
+
+
+def finished_example() -> dict[str, Any] | None:
+    """The 2026 World Cup semi-final England v Argentina: the model's League pick from the matches
+    played before that day, the result and the points the pick is worth. None without the
+    match in the dataset, or with the baseline model."""
+    predictor = get_predictor()
+    if not hasattr(predictor, "engine"):
+        return None
+    if predictor not in _finished:
+        _finished[predictor] = _finished_example(predictor.engine)
+    return _finished[predictor]
+
+
+def _finished_example(engine: Any) -> dict[str, Any] | None:
+    day = date(2026, 7, 15)
+    played = next(
+        (m for m in engine.matches_on(day) if (m.home, m.away, m.tournament) == ("England", "Argentina", "FIFA World Cup")), None
+    )
+    if played is None:
+        return None
+    winner = OUTCOMES[played.outcome]
+    match = {
+        "id": None,
+        "utc_date": day.isoformat(),
+        "is_international": True,
+        "competition": {"code": "WC"},
+        "home_team": {"name": played.home},
+        "away_team": {"name": played.away},
+        "status": "finished",
+        "score": {"home": played.home_goals, "away": played.away_goals, "winner": winner},
+    }
+    row = model_pick(match, before=day)
+    if row is None:
+        return None
+    return {
+        "title": "World Cup semi-final",
+        "date": day.isoformat(),
+        "home_team": played.home,
+        "away_team": played.away,
+        "prediction": {"home": row["win_prob_home"], "draw": row["draw_prob"], "away": row["win_prob_away"]},
+        "pick": row["pick"],
+        "pick_score": {"home": row["home_goals"], "away": row["away_goals"]},
+        "result": {"home": played.home_goals, "away": played.away_goals},
+        "points": points(row["pick"], row["home_goals"], row["away_goals"], match),
+        "exact_points": points(winner, played.home_goals, played.away_goals, match),
     }
 
 

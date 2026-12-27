@@ -150,6 +150,102 @@ def test_public_summary_and_history(monkeypatch):
     assert wc["totals"]["most_titles"][0] == {"team": "Brazil", "titles": 5}
 
 
+@pytest.fixture
+def summary_with(monkeypatch):
+    """GET /summary with this predictor serving, without the network."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from app.routers import predictions as router
+    from app.services import league
+
+    class Directory:
+        async def national_teams(self):
+            return {}
+
+    def get(predictor):
+        for module in (router, league):
+            monkeypatch.setattr(module, "get_predictor", lambda: predictor)
+        monkeypatch.setattr(router, "get_football_service", lambda: Directory())
+        resp = TestClient(app).get("/api/v1/predictions/summary")
+        assert resp.status_code == 200
+        return resp.json()
+
+    return get
+
+
+def test_summary_has_a_finished_match_with_the_league_s_pick_and_points(dl, summary_with):
+    from app.services.grading import split_percents
+
+    summary = summary_with(dl)
+    match = summary["finished_example"]
+    p = match.pop("prediction")
+    assert split_percents(p["home"], p["draw"], p["away"]) == (24, 26, 50)
+    assert match == {
+        "title": "World Cup semi-final",
+        "date": "2026-07-15",
+        "home_team": "England",
+        "away_team": "Argentina",
+        "pick": "away",
+        "pick_score": {"home": 0, "away": 1},
+        "result": {"home": 1, "away": 2},
+        "points": 1,
+        "exact_points": 3,
+    }
+    # The older example is as it was.
+    example = summary["example"]
+    assert set(example) == {"title", "date", "home_team", "away_team", "prediction", "result", "factors", "flags"}
+    assert (example["title"], example["date"], example["home_team"], example["away_team"]) == (
+        "2026 FIFA World Cup final", "2026-07-19", "Spain", "Argentina")
+    assert split_percents(*example["prediction"].values()) == (37, 29, 34) and example["result"] == {"home": 1, "away": 0}
+
+
+def test_finished_match_uses_only_earlier_matches(monkeypatch):
+    import csv
+
+    from app.services import league
+
+    dl = DeepLearningPredictor(DATA, ARTIFACTS)  # its own: the example is remembered per predictor
+    seen = {}
+    predict, likely_score = dl.predict, league.likely_score
+
+    def spy_predict(*args, **kwargs):
+        seen["as_of"] = kwargs["as_of"]
+        return predict(*args, **kwargs)
+
+    def spy_score(outcome, expected, history):
+        seen["history"] = history
+        return likely_score(outcome, expected, history)
+
+    monkeypatch.setattr(dl, "predict", spy_predict)
+    monkeypatch.setattr(league, "likely_score", spy_score)
+    monkeypatch.setattr(league, "get_predictor", lambda: dl)
+    first = league.finished_example()
+    with open(DATA, newline="", encoding="utf-8") as fh:
+        played = [r for r in csv.DictReader(fh) if r["home_score"].isdigit() and r["away_score"].isdigit()]
+    earlier = [(int(r["home_score"]), int(r["away_score"])) for r in played if "2000" <= r["date"] <= "2026-07-14"]
+    assert seen["as_of"] == date(2026, 7, 15)  # the features of a day never include that day: see the engine's tests
+    assert sorted((h, a) for _, h, a in seen["history"]) == sorted(earlier)
+    # Worked out once per dataset, and the League's own picks still use every match.
+    seen.clear()
+    assert league.finished_example() == first and not seen
+    fixture = {"id": 1, "utc_date": "2027-06-01T19:00:00Z", "is_international": True, "competition": {"code": "WC"},
+               "home_team": {"name": "England"}, "away_team": {"name": "Argentina"}}
+    league.model_pick(fixture)
+    assert seen["as_of"] is None and len(seen["history"]) == sum(r["date"] >= "2000" for r in played)
+
+
+def test_summary_leaves_the_finished_match_out_when_it_cannot_be_shown(tmp_path, summary_with):
+    from app.services.predictor import BaselinePredictor
+
+    data = tmp_path / "results.csv"
+    lines = DATA.read_text(encoding="utf-8").splitlines(keepends=True)
+    data.write_text("".join(x for x in lines if not x.startswith("2026-07-15,England,Argentina,")), encoding="utf-8")
+    summary = summary_with(DeepLearningPredictor(data, ARTIFACTS))
+    assert "finished_example" not in summary and summary["example"]["home_team"] == "Spain"
+    assert set(summary_with(BaselinePredictor())) == {"model", "teams", "data_up_to"}
+
+
 def test_model_card_compares_honestly_with_the_elo_baseline():
     from app.ml.dl_predictor import DeepLearningPredictor
 

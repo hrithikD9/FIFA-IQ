@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BrainCircuit, CalendarDays, Database, Gauge, Radio, Shirt, Target } from 'lucide-react'
+import { ArrowRight, CalendarDays } from 'lucide-react'
+import FinishedMatch from '../components/home/FinishedMatch'
 import HighlightsCarousel from '../components/home/HighlightsCarousel'
 import OnThisDay from '../components/home/OnThisDay'
 import { Card } from '../components/football/ui'
@@ -9,46 +10,16 @@ import { useApi } from '../hooks/useApi'
 import { fetchHomeHighlights, fetchModelSummary } from '../services/publicApi'
 import { pct0 } from '../utils/football'
 
-const FEATURES = [
-    {
-        icon: Radio,
-        title: 'Live scores and fixtures',
-        text: 'Every match day across the top European leagues, the Champions League and international tournaments, in your time zone.',
-        to: '/fixtures',
-    },
-    {
-        icon: Shirt,
-        title: 'Teams and players',
-        text: 'Squads, league tables, form and top scorers, with player profiles and photos. Your own club comes first.',
-        to: '/teams',
-    },
-    {
-        icon: BrainCircuit,
-        title: 'Deep-learning predictions',
-        text: 'Home win, draw and away win probabilities for national-team matches, with the reasons behind each forecast.',
-        to: '/predict',
-    },
-    {
-        icon: Target,
-        title: 'Graded against reality',
-        text: 'Saved predictions are scored against real results, and the model is tested on matches it never saw in training.',
-        to: '/predict',
-    },
-]
-
 const STEPS = [
     {
-        icon: Database,
         title: 'Learn from history',
         text: 'Every international result since 1872, turned into Elo ratings, recent form, head-to-head records and venue.',
     },
     {
-        icon: BrainCircuit,
         title: 'Run the neural network',
         text: 'A multi-layer network, trained with PyTorch on matches up to the 2026 World Cup, outputs three probabilities.',
     },
     {
-        icon: Gauge,
         title: 'Check it honestly',
         text: 'The model is graded on the World Cup it never saw, against simple baselines, and the scores are published.',
     },
@@ -59,6 +30,7 @@ const Home = () => {
     const summary = useApi('model-summary', (signal) => fetchModelSummary(signal))
     const highlights = useApi('home-highlights', (signal) => fetchHomeHighlights(signal))
     const m = summary.data?.evaluation?.metrics
+    const finished = summary.data?.finished_example
     const start = isAuthenticated ? (user?.isAdmin ? '/admin' : '/dashboard') : '/signup'
 
     const stats = m
@@ -84,7 +56,7 @@ const Home = () => {
                             Live scores, fixtures, teams and players, plus a deep-learning model that forecasts national-team
                             matches and is graded against the real results.
                         </p>
-                        <div className="flex flex-wrap gap-3">
+                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                             <Link
                                 to={start}
                                 className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-fi-accent px-6 font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
@@ -94,7 +66,7 @@ const Home = () => {
                             </Link>
                             <Link
                                 to={isAuthenticated ? '/predict' : '/login'}
-                                className="inline-flex min-h-12 items-center rounded-xl border border-fi-border bg-fi-surface px-6 font-semibold text-fi-strong hover:border-fi-accent/50"
+                                className="inline-flex min-h-12 items-center font-semibold text-fi-link underline underline-offset-4 hover:text-fi-accent-light"
                             >
                                 {isAuthenticated ? 'Predict a match' : 'Sign in'}
                             </Link>
@@ -116,43 +88,17 @@ const Home = () => {
 
                 <OnThisDay />
 
-                <section className="flex flex-col gap-6" aria-labelledby="features">
-                    <div className="max-w-2xl">
-                        <h2 id="features" className="font-display text-3xl font-bold text-fi-strong sm:text-4xl">
-                            Everything on one pitch
-                        </h2>
-                        <p className="mt-2 text-fi-muted">Real data from football-data.org, with nothing invented to fill the gaps.</p>
-                    </div>
-                    <div className="grid gap-4 @xl:grid-cols-2 @6xl:grid-cols-4">
-                        {FEATURES.map((f) => (
-                            <Link
-                                key={f.title}
-                                to={isAuthenticated ? f.to : '/signup'}
-                                className="group flex gap-4 rounded-2xl border border-fi-border bg-fi-surface p-6 transition-colors hover:border-fi-accent/40"
-                            >
-                                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-fi-accent/10 text-fi-accent">
-                                    <f.icon className="size-6" aria-hidden="true" />
-                                </span>
-                                <span className="flex flex-col gap-1.5">
-                                    <span className="font-display text-lg font-semibold text-fi-strong">{f.title}</span>
-                                    <span className="text-sm leading-relaxed text-fi-muted">{f.text}</span>
-                                </span>
-                            </Link>
-                        ))}
-                    </div>
-                </section>
+                {finished && <FinishedMatch match={finished} leagueTo={isAuthenticated ? '/league' : '/signup'} />}
 
-                <section className="flex flex-col gap-6" aria-labelledby="how">
-                    <h2 id="how" className="font-display text-3xl font-bold text-fi-strong sm:text-4xl">
+                <section className="grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] @3xl:gap-10" aria-labelledby="how">
+                    <h2 id="how" className="font-display text-3xl font-bold text-fi-strong sm:text-4xl @3xl:pt-4">
                         How the prediction works
                     </h2>
-                    <ol className="grid gap-4 @3xl:grid-cols-3">
-                        {STEPS.map((s, i) => (
-                            <li key={s.title} className="relative flex flex-col gap-3 rounded-2xl border border-fi-border bg-fi-surface p-6">
-                                <span className="font-display text-sm font-bold text-fi-accent">0{i + 1}</span>
-                                <s.icon className="size-6 text-fi-accent-light" aria-hidden="true" />
+                    <ol className="border-t border-fi-border">
+                        {STEPS.map((s) => (
+                            <li key={s.title} className="grid gap-1.5 border-b border-fi-border py-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] @3xl:gap-6">
                                 <p className="font-display text-lg font-semibold text-fi-strong">{s.title}</p>
-                                <p className="text-sm leading-relaxed text-fi-muted">{s.text}</p>
+                                <p className="leading-relaxed text-fi-muted">{s.text}</p>
                             </li>
                         ))}
                     </ol>

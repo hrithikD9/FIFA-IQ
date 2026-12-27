@@ -95,7 +95,7 @@ const SidebarContent = ({ liveCount, isAdmin, role, user, onNavigate }) => (
                 >
                     {item.label}
                     {item.live && liveCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-fi-live/15 px-2 py-0.5 text-[10px] font-bold uppercase text-fi-live">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-fi-live/10 px-2 dark:bg-fi-live/15 py-0.5 text-[10px] font-bold uppercase text-fi-live">
                             <span className="size-1.5 animate-pulse rounded-full bg-current" aria-hidden="true" />
                             Live
                         </span>

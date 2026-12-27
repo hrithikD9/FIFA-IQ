@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Lock } from 'lucide-react'
+import { Check, Lock } from 'lucide-react'
 import { Button, Card, CrestBadge, Inset, Pill, Segmented } from '../football/ui'
 import { formatKickoff, formatMatchDate, splitPercents } from '../../utils/football'
 import { pickLabel, teamName } from './labels'
@@ -98,7 +98,11 @@ const PickCard = ({ fixture, onSave, now }) => {
                         <Button variant="primary" onClick={save} disabled={locked || !pick || state.saving}>
                             {state.saving ? 'Saving…' : you ? 'Update pick' : 'Save pick'}
                         </Button>
-                        {state.saved && <span className="text-sm text-fi-win">Saved</span>}
+                        {state.saved && (
+                            <span className="inline-flex items-center gap-1.5 text-sm text-fi-win">
+                                <Check className="fi-tick size-4" aria-hidden="true" /> Saved
+                            </span>
+                        )}
                         {state.error && (
                             <span role="alert" className="text-sm text-fi-loss">
                                 {state.error}

@@ -40,7 +40,7 @@ const Hero = ({ image, first, last }) => (
                 href={image.credit_url}
                 target="_blank"
                 rel="noreferrer"
-                className="absolute right-4 bottom-3 text-[11px] text-fi-strong/50 hover:text-fi-strong/80"
+                className="absolute right-4 bottom-3 text-[11px] text-fi-strong/80 hover:text-fi-strong dark:text-fi-strong/50 dark:hover:text-fi-strong/80"
             >
                 Photo: Estadio Centenario, Wikimedia Commons
             </a>
