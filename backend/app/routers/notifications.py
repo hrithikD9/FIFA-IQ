@@ -19,11 +19,13 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import get_current_user
 from app.database import supabase
-from app.services.notifier import DEFAULT_PREFS, KINDS
+from app.services.community_invites import HELLO
+from app.services.notifier import DEFAULT_PREFS
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
+PREFS = {**DEFAULT_PREFS, HELLO: True}  # the toast in the page isn't a kind that the notifier sends
 _COLUMNS = "id, kind, title, body, link, image, data, created_at, read_at"
 
 
@@ -37,7 +39,7 @@ class PrefsIn(BaseModel):
     @field_validator("prefs")
     @classmethod
     def known_kinds(cls, value: dict[str, bool]) -> dict[str, bool]:
-        unknown = set(value) - set(KINDS)
+        unknown = set(value) - set(PREFS)
         if unknown:
             raise ValueError(f"Unknown notification types: {', '.join(sorted(unknown))}")
         return value
@@ -71,7 +73,7 @@ def _prefs(user_id: str) -> dict[str, bool]:
     resp = supabase.table("notification_prefs").select("prefs").eq("user_id", user_id).limit(1).execute()
     saved = (resp.data or [{}])[0].get("prefs")
     saved = saved if isinstance(saved, dict) else {}
-    return {**DEFAULT_PREFS, **{k: bool(v) for k, v in saved.items() if k in KINDS}}
+    return {**PREFS, **{k: bool(v) for k, v in saved.items() if k in PREFS}}
 
 
 @router.get("/", status_code=status.HTTP_200_OK)

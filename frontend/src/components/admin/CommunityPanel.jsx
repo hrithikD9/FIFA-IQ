@@ -29,7 +29,8 @@ const usersText = (n) => `${n.toLocaleString()} ${n === 1 ? 'user' : 'users'}`
 
 const effect = (people, from, to) => {
     const more = people[to] - people[from]
-    if (more > 0) return `${usersText(more)} will get access at once, ${people[to].toLocaleString()} can see it then.`
+    const invited = to === 'everyone' ? ' Everyone with a favourite club is invited to its room, once.' : ''
+    if (more > 0) return `${usersText(more)} will get access at once, ${people[to].toLocaleString()} can see it then.${invited}`
     return more < 0 ? `${usersText(-more)} will lose access at once. The rooms and messages stay.` : 'Nobody gets or loses access now.'
 }
 
@@ -185,6 +186,12 @@ const CommunityPanel = ({ query, onChanged }) => {
                     {(data) => (
                         <div className="flex flex-col gap-6">
                             <Visibility value={changed.get(data) ?? data.visible_to} people={data.people} onChanged={(to) => change(data, to)} />
+                            {data.invitations && (
+                                <p className="text-sm text-fi-text">
+                                    Invitations to a favourite club’s room: {data.invitations.sent.toLocaleString()} sent, {data.invitations.joined.toLocaleString()} joined,{' '}
+                                    {data.invitations.not_now.toLocaleString()} not now.
+                                </p>
+                            )}
                             <Rooms
                                 rooms={data.rooms.map((r) => ({ ...r, state: changed.get(r) ?? r.state, loaded: r }))}
                                 onChanged={({ name, loaded }, state) => {

@@ -14,7 +14,7 @@ from app.core.security import forget_user
 from app.routers import admin
 from app.routers.admin import MuteIn, verify_admin_user, verify_moderator
 from app.routers.community import Id, _clubs, _error, community_user
-from app.services import account_notices, community_moderation, community_requests, mutes, roles
+from app.services import account_notices, community_invites, community_moderation, community_requests, mutes, roles
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -51,9 +51,11 @@ def _refused(exc: Exception) -> HTTPException:
 @router.get("", status_code=status.HTTP_200_OK, dependencies=[Depends(verify_admin_user)])
 async def get_community(clubs: Clubs) -> dict[str, Any]:
     """Admins only: who can see Community (`visible_to`, change it with PUT), how many `people` that is for each choice, and every
-    room but match rooms that are over. `members` is null where everyone is in it, and `online` in the first minute after a start."""
+    room but match rooms that are over. `members` is null where everyone is in it, and `online` in the first minute after a start.
+    `invitations`: how many people were invited to their favourite club's room, and how many answered with Join and Not now."""
     try:
-        return await run_in_threadpool(community_moderation.overview, clubs, admin._list_all_users)
+        overview = await run_in_threadpool(community_moderation.overview, clubs, admin._list_all_users)
+        return {**overview, "invitations": await run_in_threadpool(community_invites.numbers)}
     except Exception as exc:
         raise _refused(exc) from exc
 

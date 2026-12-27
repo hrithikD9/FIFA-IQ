@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
 import { useRealtimeChannel } from '../hooks/useRealtimeChannel'
 import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
-import { TOAST_MS, brief, browserPopupsWanted, browserSupport, isNotice, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
+import { TOAST_MS, INVITE, brief, browserPopupsWanted, browserSupport, isNotice, isOpenInvite, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
 import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
 import { AuthContextObject } from './useAuth'
@@ -11,6 +11,7 @@ import { NotificationsContextObject } from './useNotifications'
 
 const POLL_MS = 60_000
 const LIST_SIZE = 50
+const INVITES_CHANNEL = 'fifa-iq-invitations'
 const ROW_FIELDS = ['id', 'kind', 'title', 'body', 'link', 'image', 'data', 'created_at', 'read_at']
 
 /**
@@ -20,8 +21,9 @@ const ROW_FIELDS = ['id', 'kind', 'title', 'body', 'link', 'image', 'data', 'cre
  * as in-app toasts while the tab is visible (unless turned off), else as browser pop-ups
  * when the user has turned those on for this browser. A toast plays a short chime unless
  * the user turned "Notification sound" off (stored per user in this browser).
+ * `community`: whether this person can see Community.
  */
-export const NotificationsProvider = ({ children }) => {
+export const NotificationsProvider = ({ community = false, children }) => {
     const navigate = useNavigate()
     const toastApi = useContext(ToastContext) // optional: no toasts without a ToastProvider
     const auth = useContext(AuthContextObject) // optional: no Realtime without a signed-in user
@@ -34,7 +36,11 @@ export const NotificationsProvider = ({ children }) => {
     const [wanted, setWanted] = useState(browserPopupsWanted)
     const [toastsOn, setToastsOn] = useState(toastsWanted)
     const [prefs, setPrefs] = useState(null) // notification types; null until loaded
-    const [notice, setNotice] = useState(null) // the one open in the box (NotificationBell shows it)
+    const [opened, setNotice] = useState(null) // the one open in the box (NotificationBell shows it)
+    // An invitation that was answered on another page closes here too.
+    const answered = opened && isOpenInvite(opened) && items.some((n) => n.kind === INVITE && n.data?.club_id === opened.data.club_id && n.data.answer)
+    const notice = answered ? null : opened
+    const tabs = useRef(null) // the other open tabs of this browser
     const newestSeen = useRef(null) // highest id already known; null until the first load
     const popups = useRef(false)
     const toasts = useRef(toastsOn)
@@ -194,6 +200,23 @@ export const NotificationsProvider = ({ children }) => {
         }
     }, [load])
 
+    // Answering an invitation closes it at once in the other tabs, and on other devices with their next poll.
+    useEffect(() => {
+        if (!community || !window.BroadcastChannel) return undefined
+        const channel = new window.BroadcastChannel(INVITES_CHANNEL)
+        channel.onmessage = () => load()
+        tabs.current = channel
+        return () => {
+            tabs.current = null
+            channel.close()
+        }
+    }, [community, load])
+
+    const invitationAnswered = useCallback(() => {
+        tabs.current?.postMessage('answered')
+        return load()
+    }, [load])
+
     // The notification types, for the live-score toasts. NotificationSettings puts every
     // change here, so it applies at once.
     useEffect(() => {
@@ -281,6 +304,8 @@ export const NotificationsProvider = ({ children }) => {
             notice,
             openNotice,
             closeNotice: () => setNotice(null),
+            invitationAnswered,
+            community,
             browser: { permission, enabled: wanted && permission === 'granted' },
             setBrowserEnabled,
             toasts: { enabled: toastsOn },
@@ -292,7 +317,7 @@ export const NotificationsProvider = ({ children }) => {
             prefs,
             setPrefs,
         }),
-        [status, items, unread, load, markRead, markAllRead, remove, notice, openNotice, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, soundOn, setSoundEnabled, chime, alert, prefs],
+        [status, items, unread, load, markRead, markAllRead, remove, notice, openNotice, invitationAnswered, community, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, soundOn, setSoundEnabled, chime, alert, prefs],
     )
 
     return <NotificationsContextObject.Provider value={value}>{children}</NotificationsContextObject.Provider>

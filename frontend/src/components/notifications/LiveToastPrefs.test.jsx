@@ -39,11 +39,11 @@ const score = (home) => ({
     ],
 })
 
-const tree = (poll, settings = true) => (
+const tree = (poll, settings = true, community = false) => (
     <MemoryRouter>
         <ToastProvider>
             <FollowsContextObject.Provider value={{ follows: [{ entity_type: 'club', entity_id: 81 }] }}>
-                <NotificationsProvider>
+                <NotificationsProvider community={community}>
                     <LiveToasts poll={poll} />
                     {settings && <NotificationSettings />}
                 </NotificationsProvider>
@@ -103,5 +103,27 @@ describe('notification types and live toasts', () => {
         const goal = await setup(false)
         await goal(1)
         expect(titles()).toEqual(['Goal: Barça 1–0 Real Madrid'])
+    })
+})
+
+describe('the switch for "say hello" in Community', () => {
+    const hello = () => screen.queryByRole('switch', { name: 'Say hello in Community' })
+
+    it('is only there for people who can see Community', async () => {
+        const view = render(tree(score(0)))
+        await results()
+        expect(hello()).toBeNull()
+        view.rerender(tree(score(0), true, true))
+        expect(hello()).toBeTruthy()
+    })
+
+    it('saves', async () => {
+        fetchNotificationPrefs.mockResolvedValue({ prefs: { ...ALL_ON, community_hello: true } })
+        updateNotificationPrefs.mockImplementation(async (change) => ({ prefs: { ...ALL_ON, ...change } }))
+        render(tree(score(0), true, true))
+        await results()
+        await userEvent.click(hello())
+        expect(updateNotificationPrefs).toHaveBeenCalledWith({ community_hello: false })
+        expect(hello().getAttribute('aria-checked')).toBe('false')
     })
 })

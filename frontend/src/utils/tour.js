@@ -108,7 +108,8 @@ export const tourSteps = (id, root = document) =>
 
 // An open dialog, menu or search list, an error, or a toast that would time out unread.
 const OVERLAYS = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], [role="menu"], [role="listbox"], [role="alert"], [data-toast="timed"]'
-const FIELDS = 'textarea, select, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"])'
+/** What someone types or chooses in. */
+export const FIELDS = 'textarea, select, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"])'
 
 /** Something a tour must wait for: an overlay or error, a loading placeholder, or typing in a field. */
 export const tourBlocker = (root = document) => {

@@ -290,7 +290,7 @@ describe('Admin dashboard', () => {
         api.fetchModerationLog.mockResolvedValue({ entries: [entry(1, 'community_everyone')] })
         fireEvent.click(everyone)
         expect(await within(log).findByText(/made Community visible to everyone/)).toBeTruthy()
-        expect(window.confirm).toHaveBeenLastCalledWith('Open Community to everyone? 29 users will get access at once, 30 can see it then.')
+        expect(window.confirm).toHaveBeenLastCalledWith('Open Community to everyone? 29 users will get access at once, 30 can see it then. Everyone with a favourite club is invited to its room, once.')
 
         api.fetchCommunity.mockResolvedValue(community('everyone', 1, 'read_only'))
         api.fetchModerationLog.mockResolvedValue({ entries: [entry(2, 'room_read_only', 'General'), entry(1, 'community_everyone')] })

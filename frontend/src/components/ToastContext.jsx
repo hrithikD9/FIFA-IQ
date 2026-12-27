@@ -177,7 +177,7 @@ export const ToastProvider = ({ children }) => {
                                                 dismiss(toast.id)
                                                 toast.action.onClick()
                                             }}
-                                            className="mt-2 inline-flex min-h-9 items-center rounded-lg bg-fi-accent px-3 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
+                                            className="relative z-10 mt-2 inline-flex min-h-9 items-center rounded-lg bg-fi-accent px-3 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                                         >
                                             {toast.action.label}
                                         </button>

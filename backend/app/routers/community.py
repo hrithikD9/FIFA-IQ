@@ -5,14 +5,14 @@ from __future__ import annotations
 import logging
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
 from app.routers.fans import open_card
-from app.services import community, community_requests, moderation
+from app.services import community, community_invites, community_requests, moderation
 from app.services.football import get_football_service
 
 router = APIRouter()
@@ -41,6 +41,14 @@ class RequestIn(BaseModel):
     name: str = Field(..., max_length=4 * community_requests.MAX_NAME)  # as above
 
 
+class InvitationIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    club_id: int = Field(..., ge=1, lt=2**63)
+    answer: community_invites.Answer
+    leave: int | None = Field(None, ge=1, lt=2**63, description="With `join`: a room to leave first, for who is in 3 already.")
+
+
 class Answer(BaseModel):
     detail: str
 
@@ -61,6 +69,8 @@ def _error(exc: Exception) -> HTTPException:
         return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That message is no longer there.")
     if isinstance(exc, community_requests.NoSuchRequest):
         return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That request is no longer there.")
+    if isinstance(exc, community_invites.NoInvitation):
+        return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That invitation is no longer there.")
     if isinstance(exc, community_requests.DailyLimit):
         detail = f"You can ask for {community_requests.A_DAY} clubs a day. Try again tomorrow."
         return HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=detail)
@@ -157,6 +167,33 @@ async def take_request_back(request_id: Id, user: User) -> None:
         raise _error(exc) from exc
 
 
+@router.get("/invitation", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
+async def get_invitation(user: User, club_id: Annotated[int | None, Query(ge=1, lt=2**63)] = None, picked: bool = False) -> dict[str, Any]:
+    """What to ask or tell you when a page opens. Ask once per page; it doesn't count you as online.
+
+    `invitation`: your open invitation to the room of `club_id`, or null. If that is your favourite club and you had none yet, you
+    get it now: always while Community is open to everyone, before that only with `picked`, right after you chose the club.
+    `club` is as in GET /teams, and `leave` your 3 rooms if you must leave one of them to join.
+
+    `hello`: at most once in 24 hours, the room of yours with the most `others` online, if they are 3 or more. Else null."""
+    try:
+        clubs = {c["id"]: c for c in await _clubs()}
+        return await run_in_threadpool(community_invites.on_open, user, club_id, picked, clubs)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.put("/invitation", status_code=status.HTTP_200_OK, responses={**_NO_ROOM, **_REFUSED, **_TOO_MANY})
+async def answer_invitation(request: InvitationIn, user: User) -> dict[str, Any]:
+    """Answer your invitation to a club's room, which closes the question and the notification everywhere. `join` returns the `room`
+    you are in now, `not_now` null."""
+    _limit_membership(user)
+    try:
+        return {"room": await run_in_threadpool(community_invites.answer, user, request.club_id, request.answer, request.leave)}
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
 def _limit_membership(user: dict[str, Any]) -> None:
     if not member_limiter.allow(user["id"]):
         raise HTTPException(
@@ -165,13 +202,15 @@ def _limit_membership(user: dict[str, Any]) -> None:
 
 
 @router.put("/rooms/{room_id}/membership", status_code=status.HTTP_200_OK, responses={**_NO_ROOM, **_REFUSED, **_TOO_MANY})
-async def join_room(room_id: Id, user: User) -> dict[str, Any]:
+async def join_room(room_id: Id, user: User, after: BackgroundTasks) -> dict[str, Any]:
     """Join a club room, at most 3. Returns the room, with its `channel`. Joining it again changes nothing."""
     _limit_membership(user)
     try:
-        return await run_in_threadpool(community.join, user, room_id)
+        room = await run_in_threadpool(community.join, user, room_id)
     except Exception as exc:
         raise _error(exc) from exc
+    after.add_task(community_invites.joined, user, room)
+    return room
 
 
 @router.delete("/rooms/{room_id}/membership", status_code=status.HTTP_204_NO_CONTENT, responses={**_NO_ROOM, **_TOO_MANY})

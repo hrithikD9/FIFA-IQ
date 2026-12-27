@@ -21,7 +21,7 @@ from app.routers import admin as admin_router
 from app.routers import comments as comments_router
 from app.routers import community as community_router
 from app.routers import fans as fans_router
-from app.services import account_notices, comments, community, community_live, community_online, community_requests, fans, league, moderation, profiles, roles
+from app.services import account_notices, comments, community, community_invites, community_live, community_online, community_requests, fans, jobs, league, moderation, profiles, roles
 from tests.fake_supabase import FakeQuery, FakeSupabase
 
 URL = "/api/v1/community"
@@ -31,12 +31,12 @@ GOOGLE = "https://lh3.googleusercontent.com/a/"
 NOT_AVAILABLE = (404, {"detail": "Community isn't available."})
 GENERAL, BARCA, BAYERN, SEVILLA, SYLHET, INTER, CLOSED, EMPTY = range(1, 9)  # room ids
 CLUBS = [
-    {"id": 81, "name": "FC Barcelona", "short_name": "Barça", "tla": "FCB", "league": "Primera Division"},
-    {"id": 5, "name": "FC Bayern München", "short_name": "Bayern", "tla": "FCB", "league": "Bundesliga"},
-    {"id": 559, "name": "Sevilla FC", "short_name": "Sevilla FC", "tla": "SEV", "league": "Primera Division"},
-    {"id": 57, "name": "Arsenal FC", "short_name": "Arsenal", "tla": "ARS", "league": "Premier League"},
-    {"id": 108, "name": "FC Internazionale Milano", "short_name": "Inter", "tla": "INT", "league": "Serie A"},
-    {"id": 760, "name": "Spain", "short_name": "Spain", "tla": "ESP", "league": "International"},
+    {"id": 81, "name": "FC Barcelona", "short_name": "Barça", "tla": "FCB", "league": "Primera Division", "logo_url": "https://crests/81.png"},
+    {"id": 5, "name": "FC Bayern München", "short_name": "Bayern", "tla": "FCB", "league": "Bundesliga", "logo_url": "https://crests/5.png"},
+    {"id": 559, "name": "Sevilla FC", "short_name": "Sevilla FC", "tla": "SEV", "league": "Primera Division", "logo_url": "https://crests/559.png"},
+    {"id": 57, "name": "Arsenal FC", "short_name": "Arsenal", "tla": "ARS", "league": "Premier League", "logo_url": "https://crests/57.png"},
+    {"id": 108, "name": "FC Internazionale Milano", "short_name": "Inter", "tla": "INT", "league": "Serie A", "logo_url": "https://crests/108.png"},
+    {"id": 760, "name": "Spain", "short_name": "Spain", "tla": "ESP", "league": "International", "logo_url": "https://crests/760.png"},
 ]
 
 
@@ -127,6 +127,8 @@ class ChatQuery(FakeQuery):
             row["id"] = row["id"] or 100 + len(self.db.tables["chat_rooms"])
         if self.name == "chat_requests":
             row = {"decision": None, "created_at": datetime.now(timezone.utc).isoformat(), **row}
+        if self.name == "chat_invites":
+            row = {"answer": None, **row}
         if self.name == "chat_messages":
             return super()._new({"hidden_at": None, "created_at": datetime.now(timezone.utc).isoformat(), **row})
         return super()._new(row)
@@ -156,12 +158,12 @@ class ChatDatabase(FakeSupabase):
                 room_row(EMPTY, "club", name="Empty Rovers", name_key="empty rovers"),
             ],
             "chat_members": [], "chat_messages": [], "chat_reactions": [], "chat_reports": [], "moderation_log": [], "hidden_profiles": [], "user_mutes": [],
-            "chat_requests": [],
+            "chat_requests": [], "chat_invites": [], "notifications": [], "notification_prefs": [], "notifier_state": [],
         }  # fmt: skip
         self.tables["profiles"] = []
         self.functions |= {"fan_card": self.fan_card}
         self.functions |= {"chat_room_list": self.room_list, "chat_page": self.page, "chat_move_channels": lambda t, p: self.move()}
-        self.auth = SimpleNamespace(admin=SimpleNamespace(get_user_by_id=self.account, update_user_by_id=self.change_account))
+        self.auth = SimpleNamespace(admin=SimpleNamespace(get_user_by_id=self.account, update_user_by_id=self.change_account, list_users=self.list_users))
 
     def table(self, name):
         return ChatQuery(self, name)
@@ -173,6 +175,9 @@ class ChatDatabase(FakeSupabase):
 
     def account(self, user_id):
         return SimpleNamespace(user=SimpleNamespace(model_dump=lambda: self.users[user_id]))
+
+    def list_users(self, page, per_page):
+        return [SimpleNamespace(model_dump=lambda u=u: u) for u in list(self.users.values())[(page - 1) * per_page : page * per_page]]
 
     def change_account(self, user_id, change):
         merged = {**self.users[user_id]["app_metadata"], **change["app_metadata"]}
@@ -233,7 +238,8 @@ class Football:
 @pytest.fixture
 def football(monkeypatch):
     fake = Football()
-    monkeypatch.setattr(community_router, "get_football_service", lambda: fake)
+    for router in (community_router, admin_router):
+        monkeypatch.setattr(router, "get_football_service", lambda: fake)
     return fake
 
 
@@ -257,7 +263,7 @@ def realtime(monkeypatch):
 @pytest.fixture
 def db(monkeypatch, football, realtime):
     fake = ChatDatabase()
-    for module in (community, community_live, community_requests, comments, moderation, profiles, roles, account_notices, admin_router, fans, league):
+    for module in (community, community_invites, community_live, community_requests, jobs, comments, moderation, profiles, roles, account_notices, admin_router, fans, league):
         monkeypatch.setattr(module, "supabase", fake)
     monkeypatch.setattr(community_online, "_seen", {})
     monkeypatch.setattr(community_online, "_started", community_online.time.monotonic() - 1000)
@@ -336,6 +342,8 @@ EVERY_CALL = [
         ("PUT", "membership", None), ("DELETE", "membership", None))),
     *(("POST", f"/clubs/{club}", None) for club in (81, 57, 999, "abc")),
     *(("POST", "/requests", body) for body in ({"name": "Dhaka XI"}, {"name": "Barça"}, {"name": "fuck"}, {"name": ""}, {"wrong": 1})),
+    ("GET", "/invitation?club_id=81&picked=true", None), ("GET", "/invitation?club_id=abc", None),
+    ("PUT", "/invitation", {"club_id": 81, "answer": "join"}), ("PUT", "/invitation", {"club_id": 81, "answer": "maybe"}),
     *(("DELETE", f"/requests/{request}", None) for request in (1, 999, "abc")),
     *(("DELETE", f"/messages/{message}", None) for message in (1, 2, 999, "abc")),
     *((m, f"/messages/{message}/{what}", None) for message in (1, 2, 999, "abc") for m, what in (
@@ -367,7 +375,7 @@ def test_the_list_of_calls_above_is_complete():
         path = re.sub(r"/requests/\w+", "/requests/{request_id}", path)
         return URL + re.sub(r"/clubs/\w+", "/clubs/{club_id}", re.sub(r"/messages/\w+", "/messages/{message_id}", path))
 
-    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 13
+    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 15
 
 
 @pytest.mark.parametrize("stage, allowed", [("admins", [ADA]), ("moderators", [ADA, MO]), ("everyone", [ADA, MO, ANA])])

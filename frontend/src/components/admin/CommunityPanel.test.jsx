@@ -53,7 +53,7 @@ describe('Community on /admin: who can see it', () => {
     })
 
     it.each([
-        ['admins', 'Everyone', 'Open Community to everyone? 1,203 users will get access at once, 1,204 can see it then.'],
+        ['admins', 'Everyone', 'Open Community to everyone? 1,203 users will get access at once, 1,204 can see it then. Everyone with a favourite club is invited to its room, once.'],
         ['admins', 'Moderators and admins', 'Show Community only to moderators and admins? 2 users will get access at once, 3 can see it then.'],
         ['everyone', 'Moderators and admins', 'Show Community only to moderators and admins? 1,201 users will lose access at once. The rooms and messages stay.'],
         ['moderators', 'Admins', 'Show Community only to admins? 2 users will lose access at once. The rooms and messages stay.'],
@@ -67,6 +67,13 @@ describe('Community on /admin: who can see it', () => {
         expect(setCommunityVisibility).not.toHaveBeenCalled()
         expect(onChanged).not.toHaveBeenCalled()
         expect(chosen()).toEqual(before)
+    })
+
+    it('shows how many people were invited and what they answered', () => {
+        const { rerender } = render(page(query(data({ invitations: { sent: 1412, joined: 120, not_now: 61 } }))))
+        expect(panel().getByText('Invitations to a favourite club’s room: 1,412 sent, 120 joined, 61 not now.')).toBeTruthy()
+        rerender(page(query(data()))) // an older backend
+        expect(panel().queryByText(/^Invitations/)).toBeNull()
     })
 
     it('says so when nobody gets access', async () => {

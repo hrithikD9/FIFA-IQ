@@ -13,6 +13,8 @@ import { useLiveMatches } from '../../hooks/useLiveMatches'
 import { useRole } from '../../hooks/useRole'
 import { LiveFeedContext } from '../../context/useLiveFeed'
 import { WatchedMatchesProvider } from '../../context/WatchedMatchesContext'
+import CommunityButton from '../community/CommunityButton'
+import CommunityPrompts from '../community/CommunityPrompts'
 import ThemeToggle from './ThemeToggle'
 import InstallApp from '../pwa/InstallApp'
 
@@ -247,14 +249,16 @@ const AppShell = () => {
     // Every account chooses a club and national team before using the app.
     if (user?.needsOnboarding) return <Navigate to="/welcome" replace state={{ from: location }} />
 
+    const communityButton = Boolean(role?.community) && !location.pathname.startsWith(COMMUNITY.to)
     const menuLabel = drawerMode ? (drawerOpen ? 'Close menu' : 'Open menu') : showDocked ? 'Hide sidebar' : 'Show sidebar'
 
     return (
         <FollowsProvider>
-        <NotificationsProvider>
+        <NotificationsProvider community={Boolean(role?.community)}>
         <WatchedMatchesProvider key={user?.id ?? 'none'} userId={user?.id}>
         <LiveFeedContext.Provider value={live}>
         <LiveToasts poll={live} />
+        {role?.community && <CommunityPrompts />}
         <div className="min-h-dvh bg-fi-bg font-body text-fi-text">
             <header className="sticky top-0 z-40 flex h-[calc(77px+env(safe-area-inset-top))] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-8">
                 <div className="flex items-center gap-3">
@@ -296,12 +300,18 @@ const AppShell = () => {
                         <SidebarContent liveCount={liveCount} isAdmin={Boolean(user?.isAdmin)} role={role} user={user} />
                     </aside>
                 )}
-                <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8">
+                {/* With the floating button: room for it at the end of the page. */}
+                <main
+                    className={`min-w-0 flex-1 px-4 pt-6 sm:px-8 ${
+                        communityButton ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'pb-[calc(1.5rem+env(safe-area-inset-bottom))]'
+                    }`}
+                >
                     <div className={`mx-auto ${showDocked ? 'max-w-[1180px]' : 'max-w-[1400px]'}`}>
                         <Outlet />
                     </div>
                 </main>
             </div>
+            {communityButton && <CommunityButton key={location.pathname} />}
 
             {drawerMode && (
                 <Drawer open={drawerOpen} onClose={closeDrawer}>

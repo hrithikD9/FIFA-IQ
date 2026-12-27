@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, CalendarClock, Heart, ListOrdered, Megaphone, Reply, Shield, Sparkles, Trophy, UserRound } from 'lucide-react'
+import { AlertTriangle, Bell, CalendarClock, Heart, ListOrdered, Megaphone, MessagesSquare, Reply, Shield, Sparkles, Trophy, UserRound } from 'lucide-react'
 
 /** Notification kinds: label for settings, icon and tone for the list. */
 export const KIND_META = {
@@ -12,6 +12,8 @@ export const KIND_META = {
     comment_reply: { label: 'Replies to my comments', hint: 'When someone replies to your comment', icon: Reply, tone: 'text-fi-accent bg-fi-accent/10' },
     account: { label: 'Your account', hint: '', icon: Shield, tone: 'text-fi-accent bg-fi-accent/10' },
     announcement: { label: 'Announcement', hint: '', icon: Megaphone, tone: 'text-[#11152A] bg-amber-400' },
+    community_invite: { label: 'Community', hint: '', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
+    community_hello: { label: 'Say hello in Community', hint: 'At most once a day, when 3 or more others are online in one of your club rooms', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
     system: { label: 'FIFA-IQ', hint: '', icon: Bell, tone: 'text-fi-text bg-fi-strong/[0.06]' },
 }
 
@@ -19,8 +21,16 @@ export const PREF_KINDS = ['match_reminder', 'result', 'schedule_change', 'stand
 
 export const kindMeta = (kind) => KIND_META[kind] ?? KIND_META.system
 
+/** A pop-up, not a notification (CommunityPrompts.jsx). Its switch is only for people who can see Community. */
+export const HELLO = 'community_hello'
+
+export const INVITE = 'community_invite'
+
+/** An invitation to a club's room that isn't answered yet. It opens in its own box (InviteBox.jsx); an answered one leads to its link. */
+export const isOpenInvite = (n) => n.kind === INVITE && !n.data?.answer
+
 /** Notices open in a box (NoticeBox.jsx) instead of leading to a page. They are always on: no switch in the settings. */
-export const isNotice = (n) => n.kind === 'account' || n.kind === 'announcement'
+export const isNotice = (n) => n.kind === 'account' || n.kind === 'announcement' || isOpenInvite(n)
 
 const BRIEF = 120
 
