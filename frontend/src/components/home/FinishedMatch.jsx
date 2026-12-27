@@ -1,6 +1,5 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
 import ProbabilitySplit from '../football/ProbabilitySplit'
 import { Card, Flag } from '../football/ui'
 import { splitPercents } from '../../utils/football'
@@ -79,9 +78,9 @@ const FinishedMatch = ({ match, leagueTo }) => {
                 </div>
             </Card>
 
-            <Link to={leagueTo} className="inline-flex min-h-11 items-center gap-1.5 self-start font-semibold text-fi-link hover:text-fi-accent-light">
+            <Link to={leagueTo} className="inline-flex min-h-11 items-center self-start font-semibold text-fi-link hover:text-fi-accent-light">
                 <span>
-                    Pick against the model in the Fan vs AI League <ArrowRight className="inline size-4" aria-hidden="true" />
+                    Pick against the model in the Fan vs AI League <span aria-hidden="true">→</span>
                 </span>
             </Link>
         </section>
