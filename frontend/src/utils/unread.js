@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-// How many messages in General and the user's club rooms they haven't read: the number on the floating button. It is kept here because the
+// How many messages in General, the user's club rooms and the match rooms they have opened they haven't read: the number on the floating button. It is kept here because the
 // button and the Community page are never there together. `unread_room`: the room, if they are all in one. The server knows it for all devices; this is what it said last.
 const ASK_AGAIN_MS = 60_000
 const NONE = { unread: 0, unread_room: null }
@@ -43,9 +43,9 @@ export const sawMessage = (roomId, messageId) => {
 /** The unread messages in a room of the list: none if its newest message was seen here since the list was made. */
 export const unreadIn = (room) => (room.unread && room.last_message_id > (readTo.get(room.id) ?? 0) ? room.unread : 0)
 
-/** The same as the server's answer: for General and the club rooms the user is in. */
+/** The same as the server's answer: for General, the club rooms the user is in, and match rooms (which have none until they were opened). */
 export const unreadTotal = (rooms) => {
-    const found = rooms.filter((r) => (r.kind === 'general' || r.joined) && unreadIn(r))
+    const found = rooms.filter((r) => (r.kind !== 'club' || r.joined) && unreadIn(r))
     return { unread: found.reduce((n, r) => n + unreadIn(r), 0), unread_room: found.length === 1 ? found[0].id : null }
 }
 

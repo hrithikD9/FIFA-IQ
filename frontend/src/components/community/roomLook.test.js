@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CLUB_OVERRIDES, COLOUR_NAMES, contrast } from '../../utils/clubTheme'
-import { roomLook } from './roomLook'
+import { CLUB_OVERRIDES, COLOUR_NAMES, contrast, mix } from '../../utils/clubTheme'
+import { matchLook, roomLook } from './roomLook'
 
 const TEXT = { dark: ['#E8EAF2', '#9AA1B5'], light: ['#262C3F', '#596178'] } // fi-text and fi-muted
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
@@ -30,6 +30,25 @@ describe.each(['dark', 'light'])('a room in %s mode', (mode) => {
         }
         expect(of({ id: 81 }, 'band')).toBe('linear-gradient(90deg, #A50044 0% 50%, #004D98 50% 100%)')
         expect(of({ id: 5 }, 'band')).toBe('linear-gradient(90deg, #DC052D 0% 50%, #FFFFFF 50% 100%)')
+    })
+})
+
+describe.each(['dark', 'light'])('the header of a match room in %s mode', (mode) => {
+    it('goes from the one club’s colour to the other’s, on the site’s colours', () => {
+        const [barca, bayern] = [{ id: 81 }, { id: 5 }]
+        const { style, ...rest } = matchLook(barca, bayern)
+        const soft = (club) => roomLook(club).style[`--room-${mode}-bubble`]
+        expect(style[`--room-${mode}-header`]).toBe(`linear-gradient(90deg, ${soft(barca)}, ${soft(bayern)})`)
+        expect(style).toMatchObject(roomLook(null).style)
+        expect(rest).toEqual({})
+    })
+
+    it('is readable everywhere between any two colours', () => {
+        // Not 4.5: a mixed colour is rounded to whole numbers.
+        const softs = [...new Set(LOOKS.map(([, style]) => style[`--room-${mode}-bubble`]))]
+        const hard = softs.flatMap((a) => softs.flatMap((b) => [0.25, 0.5, 0.75].map((at) => mix(a, b, at)).filter((c) => TEXT[mode].some((text) => contrast(text, c) < 4.48)).map(() => [a, b])))
+        expect(softs.length).toBeGreaterThan(10)
+        expect(hard).toEqual([])
     })
 })
 

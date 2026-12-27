@@ -4,8 +4,8 @@ import { DANGER_BUTTON, SMALL_BUTTON } from '../../utils/comments'
 import { useConfirm } from '../useConfirm'
 import ActionButton from './ActionButton'
 
-/** For moderators: make a room read-only or open it again. Only admins close one or open a closed one. `onChanged` gets the new state after a change; everyone else in the room sees it too. */
-const RoomTools = ({ id, name, state, isAdmin, onChanged }) => {
+/** For moderators: make a room read-only or open it again. Only admins close one or open a closed one. `ended`: a match room whose match is over, which stays read-only. `onChanged` gets the new state after a change; everyone else in the room sees it too. */
+const RoomTools = ({ id, name, state, isAdmin, ended, onChanged }) => {
     const ask = useConfirm(
         (to) =>
             ({
@@ -15,7 +15,7 @@ const RoomTools = ({ id, name, state, isAdmin, onChanged }) => {
                     action: 'Make read-only',
                     danger: true,
                 },
-                open: state !== 'open' && { title: `Open ${name} again?`, text: 'Everyone in it can write.', action: 'Open again', about: state },
+                open: state !== 'open' && { title: `Open ${name} again?`, text: ended ? 'Everyone can read it until it is deleted.' : 'Everyone in it can write.', action: 'Open again', about: state },
                 closed: isAdmin &&
                     state !== 'closed' && {
                         title: `Close ${name}?`,
@@ -34,7 +34,7 @@ const RoomTools = ({ id, name, state, isAdmin, onChanged }) => {
     })
     return (
         <div role="group" aria-label={`Moderate the ${name} room`} className="flex flex-wrap items-center gap-2">
-            {state === 'open' ? (
+            {ended && state !== 'closed' ? null : state === 'open' ? (
                 <ActionButton {...change('read_only')} busyText="Changing…" className={SMALL_BUTTON}>
                     Make read-only
                 </ActionButton>

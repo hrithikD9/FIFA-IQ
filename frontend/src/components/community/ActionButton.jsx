@@ -3,7 +3,7 @@ import { commentError } from '../../utils/comments'
 import { Button } from '../football/ui'
 
 /** A button that waits for `onAction`. With `ask` that comes first, and nothing happens unless it gives true. If that fails, the reason shows on its own line: the parent is a wrapping flex row. */
-const ActionButton = ({ ask, onAction, busyText, children, ...rest }) => {
+const ActionButton = ({ ask, onAction, busyText, disabled, children, ...rest }) => {
     const [busy, setBusy] = useState(false)
     const [failure, setFailure] = useState('')
 
@@ -22,7 +22,7 @@ const ActionButton = ({ ask, onAction, busyText, children, ...rest }) => {
 
     return (
         <>
-            <Button {...rest} onClick={run} disabled={busy}>
+            <Button {...rest} onClick={run} disabled={busy || disabled}>
                 {busy ? busyText : children}
             </Button>
             {failure && (

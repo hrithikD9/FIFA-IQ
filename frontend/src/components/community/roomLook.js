@@ -57,3 +57,14 @@ export const roomLook = (club) => {
     }
     return { style: { ...theme, ...vars }, ...(theme && { 'data-club-theme': 'on' }) }
 }
+
+/**
+ * The same for a match room, which belongs to neither club: the site's colours, and --room-<theme>-header, which goes from the home club's
+ * soft colour to the away club's. The stripes in both clubs' colours: Band.jsx.
+ */
+export const matchLook = (home, away) => {
+    const { style } = roomLook(null)
+    const clubs = [home, away].map((club) => roomLook(club).style)
+    const headers = ['dark', 'light'].map((mode) => [`--room-${mode}-header`, `linear-gradient(90deg, ${clubs.map((c) => c[`--room-${mode}-bubble`]).join(', ')})`])
+    return { style: { ...style, ...Object.fromEntries(headers) } }
+}

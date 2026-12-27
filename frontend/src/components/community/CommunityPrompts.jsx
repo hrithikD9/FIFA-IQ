@@ -4,7 +4,7 @@ import { useAuth } from '../../context/useAuth'
 import { useNotifications } from '../../context/useNotifications'
 import { fetchInvitation, fetchUnread } from '../../services/communityApi'
 import { updateNotificationPrefs } from '../../services/notificationsApi'
-import { INVITE, HELLO } from '../../utils/notifications'
+import { HELLO, INVITE, MATCH_INVITE } from '../../utils/notifications'
 import { tourBlocker } from '../../utils/tour'
 import { isTourOpen } from '../../utils/tourGate'
 import { forgetUnread, mayAskAgain, setUnread, wayToUnread } from '../../utils/unread'
@@ -30,7 +30,8 @@ const listed = (names) => (names.length > 2 ? `${names.slice(0, 2).join(', ')} a
 
 /**
  * Only for people who can see Community. Asks the server once per page load, and again after the user picked another favourite club, whether
- * to show the invitation to their club's room, "people are talking" or "say hello", and shows one of them when nothing else is going on.
+ * to show the invitation to their club's room, the one to the room of their club's match, "people are talking" or "say hello". It shows them in
+ * this order, one at a time, when nothing else is going on.
  *
  * Every answer has the number of unread messages for the floating button. While the page stays open it asks for that again when someone
  * returns to the tab, at most once a minute, and every 15 minutes together with where people are talking. Never in Community itself.
@@ -106,10 +107,13 @@ const CommunityPrompts = () => {
         }
         const look = () => {
             if (!waiting || busy()) return
-            const { invitation, talking, hello, at } = waiting
-            waiting = invitation && talking?.length ? { talking } : null // after the invitation
+            const { invitation, match_invitation: match, talking, hello, at } = waiting
+            waiting = invitation ? { match_invitation: match, talking } : match ? { talking } : null // what comes after this one
             if (invitation) {
                 openNotice({ kind: INVITE, title: '', data: { club_id: invitation.club.id }, read_at: 'now', invitation })
+            } else if (match) {
+                const { name, ...data } = match
+                if (window.location.pathname !== `/community/${data.room_id}`) openNotice({ kind: MATCH_INVITE, title: name, data, read_at: 'now' })
             } else if (!toasts.enabled || inCommunity) {
                 return
             } else if (talking?.length) {

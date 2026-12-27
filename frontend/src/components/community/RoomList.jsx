@@ -3,11 +3,14 @@ import { Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
 import { useApi } from '../../hooks/useApi'
+import { useNow } from '../../hooks/useNow'
 import { searchRooms } from '../../services/communityApi'
 import { textLang } from '../../utils/comments'
+import { byKickoff, isOn, matchStatus } from '../../utils/matchRooms'
 import { unreadIn } from '../../utils/unread'
 import { ErrorState, Skeleton } from '../football/ui'
 import ActionButton from './ActionButton'
+import MatchLogos from './MatchLogos'
 import Online from './Online'
 import RequestRoom from './RequestRoom'
 import RoomLogo from './RoomLogo'
@@ -25,11 +28,22 @@ const about = ({ kind, state, joined, members }) => {
     return state === 'read_only' ? `${part} · read-only` : part
 }
 
+const MatchState = ({ room }) => {
+    const now = useNow()
+    if (room.state === 'closed') return 'Closed'
+    return (
+        <>
+            <span className={isOn(room, now) ? 'font-semibold text-fi-live' : undefined}>{matchStatus(room, now)}</span>
+            {room.state === 'read_only' && ' · read-only'}
+        </>
+    )
+}
+
 const RoomRow = ({ room, open, onOpen, onJoin }) => {
     const { club, name } = useRoomClub(room)
     const inside = (
         <>
-            <RoomLogo club={club} general={room.kind === 'general'} name={room.name} />
+            {room.match ? <MatchLogos match={room.match} /> : <RoomLogo club={club} general={room.kind === 'general'} name={room.name} />}
             <span className="min-w-0 flex-1">
                 <span lang={textLang(name)} className="block text-[15px] font-semibold break-words text-fi-strong">
                     {name}
@@ -38,7 +52,7 @@ const RoomRow = ({ room, open, onOpen, onJoin }) => {
                     <Online count={room.online} />
                     <span>
                         {room.online != null && '· '}
-                        {about(room)}
+                        {room.match ? <MatchState room={room} /> : about(room)}
                     </span>
                 </span>
             </span>
@@ -113,8 +127,8 @@ const Found = ({ text, request, ...rest }) => {
     )
 }
 
-/** The left column: search, General and the user's club rooms, their favourite club's, and the others with members. `query` is useRooms(). */
-const RoomList = ({ query, openId, onOpen, onJoin, heading }) => {
+/** The left column: search, General and the user's club rooms, match rooms, their favourite club's, and the others with members. `query` is useRooms(). `note`: what to say first. */
+const RoomList = ({ query, openId, onOpen, onJoin, heading, note }) => {
     const { user } = useAuth()
     const searchId = useId()
     const [typed, setTyped] = useState('')
@@ -128,6 +142,7 @@ const RoomList = ({ query, openId, onOpen, onJoin, heading }) => {
     }, [wanted])
 
     const { rooms, requests, error, refresh } = query
+    const matches = (rooms ?? []).filter((r) => r.kind === 'match').sort(byKickoff)
     const clubs = (rooms ?? []).filter((r) => r.kind === 'club')
     const joined = clubs.filter((r) => r.joined)
     const isFavourite = (r) => r.club_id != null && r.club_id === user?.favoriteClub?.id
@@ -155,6 +170,11 @@ const RoomList = ({ query, openId, onOpen, onJoin, heading }) => {
                 </h1>
                 <p className="mt-1 text-[13px] text-fi-muted">Everyone is in General. Join up to {MOST} club rooms; each one wears its club’s colours.</p>
             </header>
+            {note && (
+                <p role="status" className="mx-2 rounded-xl border border-fi-border bg-fi-inset px-3 py-2.5 text-sm text-fi-text">
+                    {note}
+                </p>
+            )}
             <div className="px-2">
                 <label htmlFor={searchId} className="text-[13px] text-fi-muted">
                     Find a club
@@ -178,6 +198,7 @@ const RoomList = ({ query, openId, onOpen, onJoin, heading }) => {
             ) : rooms ? (
                 <>
                     <Rooms title="Your rooms" note={`${joined.length} of ${MOST} club rooms`} rooms={[...rooms.filter((r) => r.kind === 'general'), ...joined]} {...actions} />
+                    {matches.length > 0 && <Rooms title="Match rooms" note="For everyone" rooms={matches} {...actions} />}
                     {favourite.length > 0 && <Rooms title="Your favourite club" rooms={favourite} {...actions} />}
                     {others.length > 0 && <Rooms title="Other clubs" rooms={others} {...actions} />}
                     <p className="px-2 text-xs text-fi-muted">Every other club in our list has a room too: find it with the search.</p>

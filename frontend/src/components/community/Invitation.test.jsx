@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NotificationsProvider } from '../../context/NotificationsContext'
-import { answerInvitation, fetchInvitation, fetchUnread } from '../../services/communityApi'
+import { answerInvitation, answerMatchInvitation, fetchInvitation, fetchUnread } from '../../services/communityApi'
 import { fetchNotifications, markNotificationsRead, updateNotificationPrefs } from '../../services/notificationsApi'
 import { resetToastKeys } from '../../utils/toastKeys'
 import { closeTour, openTour } from '../../utils/tourGate'
@@ -14,7 +14,7 @@ import { setUnread, useUnread } from '../../utils/unread'
 import CommunityPrompts from './CommunityPrompts'
 
 // The real provider, bell, toasts and box together.
-vi.mock('../../services/communityApi', () => ({ fetchInvitation: vi.fn(), fetchUnread: vi.fn(), answerInvitation: vi.fn() }))
+vi.mock('../../services/communityApi', () => ({ fetchInvitation: vi.fn(), fetchUnread: vi.fn(), answerInvitation: vi.fn(), answerMatchInvitation: vi.fn() }))
 vi.mock('../../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(),
     markNotificationsRead: vi.fn(async () => ({ unread: 0 })),
@@ -538,5 +538,133 @@ describe('someone returns to the tab', () => {
         await tab('visible')
         expect(fetchUnread).not.toHaveBeenCalled()
         window.history.replaceState(null, '', '/')
+    })
+})
+
+describe('the invitation to a match room', () => {
+    const club = (id, name, club_colors) => ({ id, name, short_name: name, logo_url: `https://crests.test/${id}.png`, club_colors })
+    const data = { room_id: 50, kickoff: '2026-12-27T20:00:00Z', home: club(81, 'Barça', 'Red / Blue'), away: club(86, 'Real Madrid', 'White / Purple') }
+    const NAME = 'Barça vs Real Madrid'
+    const match = (extra) => ({ invitation: null, match_invitation: { ...data, name: NAME }, talking: [], hello: null, ...extra })
+    const row = (answer, extra) => ({ id: 9, kind: 'community_match_invite', title: NAME, body: 'Join the chat?', link: '/community/50', image: null, data: { ...data, ...(answer && { answer }) }, created_at: '2026-12-27T10:00:00Z', read_at: 'now', ...extra })
+    const matchBox = () => screen.queryByRole('dialog', { name: NAME })
+
+    beforeEach(() => {
+        list = [row()]
+        fetchInvitation.mockResolvedValue(match())
+        answerInvitation.mockResolvedValue({ room: null }) // it leaves the match's notification alone
+        answerMatchInvitation.mockReset().mockImplementation(async (_, answer) => {
+            list = [row(answer)]
+        })
+    })
+
+    it('comes by itself, with both clubs and the kick-off', async () => {
+        await open()
+        await wait(1000)
+        const inside = within(matchBox())
+        expect(inside.getByText('Join the chat?')).toBeTruthy()
+        expect(inside.getByText(/^Kick-off: (Today|Tomorrow|Mon)/)).toBeTruthy()
+        expect([...matchBox().querySelectorAll('img')].map((i) => i.src)).toEqual(['https://crests.test/81.png', 'https://crests.test/86.png'])
+        expect(inside.getAllByRole('button').map((b) => b.textContent)).toEqual(['Not now', 'Join'])
+        expect(document.activeElement.textContent).toBe(NAME)
+    })
+
+    it('says so once the match is on', async () => {
+        fetchInvitation.mockResolvedValue(match({ match_invitation: { ...data, kickoff: '2026-12-27T11:30:00Z', name: NAME } }))
+        await open()
+        await wait(1000)
+        expect(within(matchBox()).getByText('Match room · live now')).toBeTruthy()
+        expect(within(matchBox()).queryByText(/Kick-off/)).toBeNull()
+    })
+
+    it('"Join" opens the room', async () => {
+        await open()
+        await wait(1000)
+        await press('Join')
+        expect(answerMatchInvitation.mock.calls).toEqual([[50, 'join']])
+        expect([matchBox(), screen.getByTestId('where').textContent, screen.getByTestId('where').dataset.state]).toEqual([null, '/community/50', '{"opened":true}'])
+    })
+
+    it('"Not now" and Escape close it for good', async () => {
+        await open()
+        await wait(1000)
+        await press('Not now')
+        expect(matchBox()).toBeNull()
+        expect(answerMatchInvitation.mock.calls).toEqual([[50, 'not_now']])
+        await act(async () => screen.getByRole('button', { name: /^Notifications/ }).click())
+        await act(async () => screen.getByText(NAME).click())
+        expect([matchBox(), screen.getByTestId('where').textContent]).toEqual([null, '/community/50']) // answered: it only leads there
+        fetchInvitation.mockResolvedValue(match())
+        auth.user = { ...auth.user, id: 'someone-else' }
+        list = [row()]
+        view.rerender(tree('next page load'))
+        await wait(1001)
+        act(() => void matchBox().dispatchEvent(new Event('cancel', { cancelable: true })))
+        expect(answerMatchInvitation.mock.calls.at(-1)).toEqual([50, 'not_now'])
+    })
+
+    it('says why joining failed, and stays', async () => {
+        answerMatchInvitation.mockRejectedValue(Object.assign(new Error('x'), { status: 409, body: { detail: 'This room is closed.' } }))
+        await open()
+        await wait(1000)
+        await press('Join')
+        expect(within(matchBox()).getByRole('alert').textContent).toContain('This room is closed.')
+        expect(screen.getByTestId('where').textContent).toBe('/fixtures')
+    })
+
+    it('one at a time: the club’s first, then this, then "people are talking", never "say hello" on top', async () => {
+        const seconds = async (n) => { // one by one: within one act() nothing is drawn
+            for (let i = 0; i < n; i++) await wait(1000)
+        }
+        fetchInvitation.mockResolvedValue(match({ ...invitation(), hello: { room_id: 2, name: 'Barça', others: 4 }, talking: [{ room_id: 1, name: 'General' }] }))
+        await open()
+        await seconds(3)
+        expect([Boolean(box()), Boolean(matchBox()), toasts()]).toEqual([true, false, []])
+        await press('Not now')
+        await wait(1000)
+        expect([Boolean(box()), Boolean(matchBox()), toasts()]).toEqual([false, true, []])
+        await seconds(3)
+        expect(toasts()).toEqual([])
+        await press('Not now')
+        await wait(1000)
+        expect(toasts()).toEqual(['People are talking in General'])
+        await seconds(3)
+        expect(toasts()).toEqual(['People are talking in General'])
+    })
+
+    it('someone who is online when the room is made: a toast, which opens the box', async () => {
+        list = []
+        fetchInvitation.mockResolvedValue(match({ match_invitation: null }))
+        await open()
+        list = [row(null, { read_at: null })]
+        await wait(60_000)
+        expect(toasts()).toEqual([NAME])
+        await press(new RegExp(`^${NAME}`))
+        expect(matchBox()).toBeTruthy()
+    })
+
+    it.each([['ends or is deleted', () => []], ['is answered on another device', () => [row('not_now')]]])('closes by itself when it %s', async (_, after) => {
+        await open()
+        await wait(1000)
+        expect(matchBox()).toBeTruthy()
+        list = after()
+        await wait(60_000)
+        expect(matchBox()).toBeNull()
+        expect(answerMatchInvitation).not.toHaveBeenCalled()
+    })
+
+    it('isn’t asked on top of that room itself', async () => {
+        window.history.replaceState(null, '', '/community/50')
+        await open()
+        await wait(3000)
+        window.history.replaceState(null, '', '/')
+        expect(matchBox()).toBeNull()
+    })
+
+    it('an older backend says nothing about it', async () => {
+        fetchInvitation.mockResolvedValue({ invitation: null, talking: [], hello: null, unread: 0, unread_room: null })
+        await open()
+        await wait(3000)
+        expect(matchBox()).toBeNull()
     })
 })

@@ -9,6 +9,7 @@ import RoomTools from '../community/RoomTools'
 import { Button, EmptyState, Inset, Pill, Segmented, Switch } from '../football/ui'
 import { SearchBox } from '../onboarding/WizardSteps'
 import { useConfirm } from '../useConfirm'
+import MatchRooms from './MatchRooms'
 import { Panel, PanelState } from './Panel'
 
 const PAGE = 10
@@ -243,25 +244,34 @@ const CommunityPanel = ({ query, onChanged }) => {
             </p>
             <div ref={body} tabIndex={-1}>
                 <PanelState query={query} label="Community">
-                    {(data) => (
-                        <div className="flex flex-col gap-6">
-                            <Visibility value={changed.get(data) ?? data.visible_to} people={data.people} onChanged={(to) => change(data, to)} />
-                            {data.invitations && (
-                                <p className="text-sm text-fi-text">
-                                    Invitations to a favourite club’s room: {data.invitations.sent.toLocaleString()} sent, {data.invitations.joined.toLocaleString()} joined,{' '}
-                                    {data.invitations.not_now.toLocaleString()} not now.
-                                </p>
-                            )}
-                            {data.switches && <Switches loaded={data.switches} onChanged={onChanged} />}
-                            <Rooms
-                                rooms={data.rooms.map((r) => ({ ...r, state: changed.get(r) ?? r.state, loaded: r }))}
-                                onChanged={({ name, loaded }, state) => {
-                                    setMessage(`${name} is ${STATES[state].label.toLowerCase()} now.`)
-                                    change(loaded, state)
-                                }}
-                            />
-                        </div>
-                    )}
+                    {(data) => {
+                        const rooms = data.rooms.map((r) => ({ ...r, state: changed.get(r) ?? r.state, loaded: r }))
+                        const changeRoom = ({ name, loaded }, state) => {
+                            setMessage(`${name} is ${STATES[state].label.toLowerCase()} now.`)
+                            change(loaded, state)
+                        }
+                        return (
+                            <div className="flex flex-col gap-6">
+                                <Visibility value={changed.get(data) ?? data.visible_to} people={data.people} onChanged={(to) => change(data, to)} />
+                                {data.invitations && (
+                                    <p className="text-sm text-fi-text">
+                                        Invitations to a favourite club’s room: {data.invitations.sent.toLocaleString()} sent, {data.invitations.joined.toLocaleString()} joined,{' '}
+                                        {data.invitations.not_now.toLocaleString()} not now.
+                                    </p>
+                                )}
+                                {data.switches && <Switches loaded={data.switches} onChanged={onChanged} />}
+                                <MatchRooms
+                                    rooms={rooms.filter((r) => r.kind === 'match')}
+                                    onChanged={changeRoom}
+                                    onListed={(text) => {
+                                        setMessage(text)
+                                        onChanged?.()
+                                    }}
+                                />
+                                <Rooms rooms={rooms.filter((r) => r.kind !== 'match')} onChanged={changeRoom} />
+                            </div>
+                        )
+                    }}
                 </PanelState>
             </div>
         </Panel>

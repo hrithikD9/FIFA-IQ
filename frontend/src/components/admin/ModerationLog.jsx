@@ -40,6 +40,8 @@ const FOR_ALL = {
     room_read_only: 'made a Community room read-only:',
     room_open: 'opened a Community room again:',
     room_closed: 'closed a Community room:',
+    match_room_created: 'made a Community match room:',
+    match_room_deleted: 'deleted a Community match room:',
     request_approved: 'approved the request for a Community room:',
     request_declined: 'declined the request for a Community room:',
 }

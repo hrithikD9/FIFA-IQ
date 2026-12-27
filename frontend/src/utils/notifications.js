@@ -13,6 +13,7 @@ export const KIND_META = {
     account: { label: 'Your account', hint: '', icon: Shield, tone: 'text-fi-accent bg-fi-accent/10' },
     announcement: { label: 'Announcement', hint: '', icon: Megaphone, tone: 'text-[#11152A] bg-amber-400' },
     community_invite: { label: 'Community', hint: '', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
+    community_match_invite: { label: 'Match rooms in Community', hint: 'An invitation when there is a chat room for a match of your favourite club', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
     community_mention: { label: 'Mentions in Community', hint: 'When someone mentions you in a message', icon: AtSign, tone: 'text-fi-accent bg-fi-accent/10' },
     community_talking: { label: 'People are talking in Community', hint: 'At most every 15 minutes, when others have written in General or your club rooms in the last 24 hours', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
     community_hello: { label: 'Say hello in Community', hint: 'At most once a day, when 3 or more others are online in one of your club rooms', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
@@ -28,13 +29,19 @@ export const HELLO = 'community_hello'
 
 export const MENTION = 'community_mention'
 
+/** An invitation to a match room. Its `data`: { room_id, kickoff, home, away }, and the answer. */
+export const MATCH_INVITE = 'community_match_invite'
+
 /** The switches that are only for people who can see Community. */
-export const COMMUNITY_PREFS = [MENTION, 'community_talking', HELLO]
+export const COMMUNITY_PREFS = [MATCH_INVITE, MENTION, 'community_talking', HELLO]
 
 export const INVITE = 'community_invite'
 
-/** An invitation to a club's room that isn't answered yet. It opens in its own box (InviteBox.jsx); an answered one leads to its link. */
-export const isOpenInvite = (n) => n.kind === INVITE && !n.data?.answer
+/** An invitation to a club's or a match room that isn't answered yet. It opens in its own box (InviteBox.jsx, MatchInviteBox.jsx); an answered one leads to its link. */
+export const isOpenInvite = (n) => (n.kind === INVITE || n.kind === MATCH_INVITE) && !n.data?.answer
+
+/** Whether both are the same invitation. What the page asks by itself has no id. */
+export const isSameInvite = (a, b) => a.kind === b.kind && (a.kind === INVITE ? a.data?.club_id === b.data?.club_id : a.kind === MATCH_INVITE && a.data?.room_id === b.data?.room_id)
 
 /** Notices open in a box (NoticeBox.jsx) instead of leading to a page. They are always on: no switch in the settings. */
 export const isNotice = (n) => n.kind === 'account' || n.kind === 'announcement' || isOpenInvite(n)

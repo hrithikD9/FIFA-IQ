@@ -5,12 +5,12 @@ import { sawMessage } from '../utils/unread'
 const EVERY_MS = 60_000
 
 /**
- * Marks the open room as read up to its `newest` message (an id; 0: nothing to mark), on all the user's devices: at once when it opens,
+ * Marks the open room as read up to its `newest` message (an id; 0 for a match room without messages: it counts as opened; null: nothing to mark), on all the user's devices: at once when it opens,
  * then at most once a minute, and when the room is closed or the tab is hidden. What comes while the tab is hidden stays unread.
  */
 export function useReadRoom(id, newest) {
-    const seen = useRef(0)
-    const sent = useRef({ id: 0, at: -Infinity })
+    const seen = useRef(-1)
+    const sent = useRef({ id: -1, at: -Infinity })
     const timer = useRef(null)
     const send = useRef(null)
 
@@ -27,8 +27,8 @@ export function useReadRoom(id, newest) {
     useEffect(() => {
         const look = () => {
             if (document.visibilityState !== 'visible') return send.current()
-            seen.current = Math.max(seen.current, newest)
-            sawMessage(id, newest)
+            seen.current = Math.max(seen.current, newest ?? -1)
+            sawMessage(id, newest ?? 0)
             clearTimeout(timer.current)
             if (seen.current > sent.current.id) timer.current = setTimeout(() => send.current(), Math.max(0, sent.current.at + EVERY_MS - Date.now()))
         }
