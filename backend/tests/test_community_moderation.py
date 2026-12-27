@@ -110,6 +110,7 @@ def test_the_list_of_calls_above_is_complete():
     routes = {(m.upper(), p) for p, methods in app.openapi()["paths"].items() for m in methods if p.startswith(f"{ADMIN}/")}
     for method in ("GET", "PUT"):
         routes.remove((method, f"{ADMIN}/requests"))  # only for admins: test_community_requests.py
+    routes = {(m, p) for m, p in routes if "/match-" not in p and "/next-match" not in p}  # the same: test_community_matches.py
     assert routes == {(m, ADMIN + re.sub(r"/rooms/\d+", "/rooms/{room_id}", re.sub(r"/messages/\d+", "/messages/{message_id}", p))) for m, p, _ in CALLS}
 
 

@@ -591,8 +591,12 @@ class FootballService:
 
     async def match(self, match_id: int) -> dict[str, Any]:
         """One normalized match, without head-to-head (used for grading)."""
+        return (await self.match_now(match_id))[0]
+
+    async def match_now(self, match_id: int) -> tuple[dict[str, Any], bool]:
+        """The same, and whether it is stale: an old copy, because the provider didn't answer."""
         res = await self._fd(f"matches/{match_id}", _match_detail_ttl)
-        return normalize_match(res.payload)
+        return normalize_match(res.payload), res.stale
 
     async def cached_match_name(self, match_id: int) -> str | None:
         """ "Barça vs Sevilla", without ever asking the provider: None if the match isn't in the cache."""
@@ -642,24 +646,7 @@ class FootballService:
                 logger.info("Catalog clubs for %s unavailable: %s", code, type(exc).__name__)
                 continue
             league = (res.payload.get("competition") or {}).get("name") or code
-            for t in res.payload.get("teams") or []:
-                if t.get("id") is None or not t.get("name"):
-                    continue
-                clubs.append(
-                    (
-                        order,
-                        {
-                            "id": t["id"],
-                            "name": t["name"],
-                            "short_name": t.get("shortName"),
-                            "tla": t.get("tla"),
-                            "league": league,
-                            "flag_url": None,
-                            "logo_url": t.get("crest"),
-                            "club_colors": t.get("clubColors"),
-                        },
-                    )
-                )
+            clubs += [(order, row) for row in self._club_rows(res.payload, league)]
         clubs.sort(key=lambda item: (item[1]["id"] != FEATURED_TEAM_ID, item[0], item[1]["name"]))
         nationals = [
             {
@@ -676,6 +663,28 @@ class FootballService:
             if t.get("id") is not None
         ]
         return [row for _, row in clubs] + nationals
+
+    @staticmethod
+    def _club_rows(payload: dict[str, Any], league: str) -> list[dict[str, Any]]:
+        return [
+            {
+                "id": t["id"],
+                "name": t["name"],
+                "short_name": t.get("shortName"),
+                "tla": t.get("tla"),
+                "league": league,
+                "flag_url": None,
+                "logo_url": t.get("crest"),
+                "club_colors": t.get("clubColors"),
+            }
+            for t in payload.get("teams") or []
+            if t.get("id") is not None and t.get("name")
+        ]
+
+    async def champions_league_clubs(self) -> list[dict[str, Any]]:
+        """Every club in this season's Champions League, as in onboarding_catalog. Squads are in it too, so not kept in memory."""
+        res = await self._fd("competitions/CL/teams", ttl_seconds(hours=24), remember=False)
+        return self._club_rows(res.payload, "Champions League")
 
     async def catalog_squad(self, team_id: int) -> list[dict[str, Any]]:
         """Squad of a sign-up catalogue club (for suggesting players to follow).

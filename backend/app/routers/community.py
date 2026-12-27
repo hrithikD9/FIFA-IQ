@@ -45,7 +45,7 @@ class MessageIn(BaseModel):
 class ReadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    message_id: int = Field(..., ge=1, lt=2**63, description="The newest message that was shown.")
+    message_id: int = Field(..., ge=0, lt=2**63, description="The newest message that was shown, 0 if there was none.")
 
 
 class RequestIn(BaseModel):
@@ -60,6 +60,12 @@ class InvitationIn(BaseModel):
     club_id: int = Field(..., ge=1, lt=2**63)
     answer: community_invites.Answer
     leave: int | None = Field(None, ge=1, lt=2**63, description="With `join`: a room to leave first, for who is in 3 already.")
+
+
+class MatchInvitationIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    answer: community_invites.Answer
 
 
 class Answer(BaseModel):
@@ -127,6 +133,9 @@ async def list_rooms(user: User, search: Annotated[str | None, Query(max_length=
     `search`: how many messages by others came since you last read the room, 10 for more than 9. In General from when you first
     opened it, in a club room from when you joined it. `typing`, without `search`: whether to call POST /rooms/{room_id}/typing, and `mentions`: whether people can be mentioned. `you`:
     your own key in live messages of the room, instead of your id.
+
+    Of a match room: `match`, the clubs (`home`, `away`) and the `competition`, `kickoff`, and once it has ended `ended_at`, `end_reason`
+    (`finished`, `postponed`, `cancelled`, or `time` if nobody said when the match was over) and when it is deleted, `deleted_at`.
 
     Without `search` also `requests`, your own open requests for a room (see POST /requests), and `left_out`: the emoji that can't
     be a reaction, in any skin tone."""
@@ -199,10 +208,13 @@ async def get_invitation(user: User, club_id: Annotated[int | None, Query(ge=1, 
     get it now: always while Community is open to everyone, before that only with `picked`, right after you chose the club.
     `club` is as in GET /teams, and `leave` your 3 rooms if you must leave one of them to join.
 
+    `match_invitation`: the room of your favourite club's next match, if you were asked and haven't answered yet, or null. Answer it with
+    PUT /rooms/{room_id}/invitation. `home` and `away` are the clubs.
+
     `talking`: as in GET /unread.
 
     `hello`: at most once in 24 hours, the room of yours with the most `others` online, if they are 3 or more. Else null, also with
-    an `invitation` or with anything in `talking`.
+    an invitation or with anything in `talking`.
 
     `unread` and `unread_room`: as in GET /unread."""
     try:
@@ -214,11 +226,11 @@ async def get_invitation(user: User, club_id: Annotated[int | None, Query(ge=1, 
 
 @router.get("/unread", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
 async def get_unread(user: User, talking: bool = False) -> dict[str, Any]:
-    """How many messages you haven't read in General and the club rooms you are in, for the button on other pages; at most 10 are
-    counted per room, and General only from when you first opened it. `unread_room`: the room, if they are all in one. For when someone returns to a page that is open already, at
+    """How many messages you haven't read in General, match rooms and the club rooms you are in, for the button on other pages; at most 10 are
+    counted per room, and General and match rooms only from when you first opened them. `unread_room`: the room, if they are all in one. For when someone returns to a page that is open already, at
     most once a minute. It doesn't count you as online.
 
-    `talking`: General and those of your club rooms where others have written in the last 24 hours and since you were last told, each with its `room_id` and
+    `talking`: General, those of your club rooms and the match rooms you have opened where others have written in the last 24 hours and since you were last told, each with its `room_id` and
     `name`. Only if you ask for it: every message is told once, to all your devices together. A page asks every 15 minutes."""
     try:
         clubs = {c["id"]: c for c in await _clubs()} if talking else {}
@@ -235,6 +247,17 @@ async def answer_invitation(request: InvitationIn, user: User) -> dict[str, Any]
     _limit_membership(user)
     try:
         return {"room": await run_in_threadpool(community_invites.answer, user, request.club_id, request.answer, request.leave)}
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.put("/rooms/{room_id}/invitation", status_code=status.HTTP_204_NO_CONTENT, responses={**_NO_ROOM, **_REFUSED, **_TOO_MANY})
+async def answer_match_invitation(room_id: Id, request: MatchInvitationIn, user: User) -> None:
+    """Answer your invitation to a match room, which closes the question and the notification everywhere. You aren't asked again for this
+    match. Opening the room, for which you needn't be invited, is the same as `join`. Without an invitation this changes nothing."""
+    _limit_membership(user)
+    try:
+        await run_in_threadpool(community_invites.answer_match, user["id"], room_id, request.answer)
     except Exception as exc:
         raise _error(exc) from exc
 
@@ -283,6 +306,7 @@ async def mark_read(request: ReadIn, room_id: Id, user: User) -> None:
 @router.get("/rooms/{room_id}/messages", status_code=status.HTTP_200_OK, responses={**_NO_ROOM, **_REFUSED})
 async def list_messages(room_id: Id, user: User, before: Annotated[int | None, Query(ge=1, lt=2**63)] = None) -> dict[str, Any]:
     """The room and its latest 50 messages, or the 50 before a message, newest first. `more`: whether to ask for older ones.
+    `app`: null, or for a message by the app itself the `room_id` it links to; nobody can react to it, report it or open its author.
     `muted_until`: when a moderator's pause on your commenting ends, or null. You needn't be in a club room to read it, but
     without joining there is no `channel`.
 

@@ -31,6 +31,7 @@ from app.services.paging import all_rows
 logger = logging.getLogger(__name__)
 
 KIND = "community_invite"  # the notification
+MATCH_INVITE = "community_match_invite"  # a notification too: sent by the database (chat_match_create, chat_match_question)
 HELLO = "community_hello"  # the toast: its switch in the notification settings, and its row (see _first_today)
 TALKING = "community_talking"  # the other toast's switch in the notification settings; the database looks at it (chat_talking)
 MENTION = "community_mention"  # a notification, sent by the database with the message (chat_post_mentioning)
@@ -111,14 +112,29 @@ def talking(user_id: str, clubs: Clubs) -> list[dict[str, Any]]:
 
 
 def on_open(user: dict[str, Any], club_id: int | None, picked: bool, clubs: Clubs, tell: bool) -> dict[str, Any]:
-    """What a page asks once when it opens. Doesn't count them as online. `tell`: also where people are talking, which goes before
-    "say hello"."""
+    """What a page asks once when it opens. Doesn't count them as online. `tell`: also where people are talking, which goes after the
+    invitations and before "say hello"."""
     ids = community._joined(user["id"])
     joined = supabase.table("chat_rooms").select("*").in_("id", list(ids)).order("id").execute().data if ids else []
     invitation = _invitation(user, club_id, picked, clubs, joined) if club_id else None
+    match = _match_invitation(user["id"])
     told = talking(user["id"], clubs) if tell else []
-    hello = None if invitation or told else _hello(user["id"], joined, clubs)
-    return {"invitation": invitation, "talking": told, "hello": hello, **community.unread_total(user["id"])}
+    hello = None if invitation or match or told else _hello(user["id"], joined, clubs)
+    return {"invitation": invitation, "match_invitation": match, "talking": told, "hello": hello, **community.unread_total(user["id"])}
+
+
+def _match_invitation(user_id: str) -> dict[str, Any] | None:
+    """The room of their favourite club's next match, if they still have to be asked: see chat_match_question in
+    supabase_community_match_rooms.sql. As in the notification's `data`, with its title as `name`."""
+    asked = supabase.rpc("chat_match_question", {"viewer": user_id}).execute().data
+    return next(({**{k: r[k] for k in ("room_id", "name", "kickoff")}, "home": r["about"]["home"], "away": r["about"]["away"]} for r in asked), None)
+
+
+def answer_match(user_id: str, room_id: int, value: Answer) -> None:
+    """Save it, also in the notification. A room is opened, not joined: "join" only fails if it can't be. Raises NoSuchRoom and Refused."""
+    if value == "join":
+        community._open_room("id", room_id)
+    supabase.rpc("chat_match_answer", {"viewer": user_id, "room": room_id, "reply": value}).execute()
 
 
 def answer(user: dict[str, Any], club_id: int, value: Answer, leave: int | None) -> dict[str, Any] | None:
@@ -215,7 +231,7 @@ def withdraw() -> None:
     who hasn't answered is asked again by their page once they can see Community. Never raises."""
     now = datetime.now(timezone.utc).isoformat()
     try:
-        supabase.table("notifications").update({"dismissed_at": now, "read_at": now}).eq("kind", KIND).is_("dismissed_at", "null").execute()
+        supabase.table("notifications").update({"dismissed_at": now, "read_at": now}).in_("kind", [KIND, MATCH_INVITE]).is_("dismissed_at", "null").execute()
     except Exception as exc:
         logger.warning("Community: invitations not taken away (%s: %s)", type(exc).__name__, exc)
 

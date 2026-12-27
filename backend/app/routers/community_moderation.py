@@ -52,7 +52,8 @@ def _refused(exc: Exception) -> HTTPException:
 async def get_community(clubs: Clubs) -> dict[str, Any]:
     """Admins only: who can see Community (`visible_to`, change it with PUT), how many `people` that is for each choice, and every
     room but match rooms that are over. `members` is null where everyone is in it, and `online` in the first minute after a start.
-    `invitations`: how many people were invited to their favourite club's room, and how many answered with Join and Not now."""
+    A match room has the fields of GET /community, `followed` (whether the football data knows the match), and how many people were
+    `invited` to it, `joined` and answered `not_now`. `invitations`: how many people were invited to their favourite club's room, and how many answered with Join and Not now."""
     try:
         overview = await run_in_threadpool(community_moderation.overview, clubs, admin._list_all_users)
         return {**overview, "invitations": await run_in_threadpool(community_invites.numbers)}

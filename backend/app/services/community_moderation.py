@@ -33,10 +33,17 @@ def overview(clubs: dict[int, str], load_accounts: Callable[[], list[dict[str, A
     """Who can see Community, how many `people` that is for each choice, and every room (General, matches, then the
     busiest clubs)."""
     week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
-    rows = all_rows(lambda: supabase.rpc("chat_room_list", {}).order("id"))
+    rows = community.all_rooms()
+    asked = supabase.rpc("chat_match_numbers", {}).execute().data if any(r["kind"] == "match" for r in rows) else []
+    answers = {a["room_id"]: a for a in asked}
     # Counted in the database: one number per room.
     counted = all_rows(lambda: supabase.table("chat_rooms").select("id, chat_messages(count)").gte("chat_messages.created_at", week_ago).order("id"))
     messages = {r["id"]: r["chat_messages"][0]["count"] for r in counted}
+
+    def match_numbers(room: dict[str, Any]) -> dict[str, Any]:
+        answered = {k: answers.get(room["id"], {}).get(k, 0) for k in ("invited", "joined", "not_now")}
+        return {"kickoff": room["kickoff"], "followed": room["external_match_id"] is not None, **community.match_details(room), **answered}
+
     online = community_online.counter()
     roles = Counter(profiles.role(u) for u in account_list.everyone(load_accounts))
     rooms = [
@@ -46,6 +53,7 @@ def overview(clubs: dict[int, str], load_accounts: Callable[[], list[dict[str, A
             "members": r["members"] if r["kind"] == "club" else None,
             "online": online(r),
             "messages_7d": messages.get(r["id"], 0),
+            **(match_numbers(r) if r["kind"] == "match" else {}),
         }
         for r in rows
     ]

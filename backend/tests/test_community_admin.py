@@ -34,11 +34,13 @@ def test_the_overview_has_every_room_with_its_numbers(db):
     write(db, BARCA, ago(days=6, hours=23)), write(db, BARCA, ago(minutes=1)), write(db, BARCA, ago(days=7, hours=1))
     write(db, GENERAL, ago(days=8))
     write(db, INTER, ago(hours=1), hidden_at=ago(minutes=1))
-    db.tables["chat_rooms"].append(room_row(50, "match", name="Barça vs Bayern"))
+    match = room_row(50, "match", name="Barça vs Bayern")
+    db.tables["chat_rooms"].append(match)
     found = overview()["rooms"]
     assert found[:4] == [
         {"id": GENERAL, "kind": "general", "state": "open", "club_id": None, "name": "General", "members": None, "online": 2, "messages_7d": 0},
-        {"id": 50, "kind": "match", "state": "open", "club_id": None, "name": "Barça vs Bayern", "members": None, "online": 2, "messages_7d": 0},
+        {"id": 50, "kind": "match", "state": "open", "club_id": None, "name": "Barça vs Bayern", "members": None, "online": 2, "messages_7d": 0,
+         "kickoff": match["kickoff"], "followed": False, "ended_at": None, "end_reason": None, "deleted_at": None, "match": None, "invited": 0, "joined": 0, "not_now": 0},
         {"id": BARCA, "kind": "club", "state": "open", "club_id": 81, "name": "Barça", "members": 2, "online": 1, "messages_7d": 2},
         {"id": INTER, "kind": "club", "state": "open", "club_id": 108, "name": "Inter", "members": 0, "online": 0, "messages_7d": 1},
     ]
