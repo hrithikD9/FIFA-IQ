@@ -30,7 +30,7 @@ export const fetchInvitation = (clubId, picked, signal) => {
 /** "join" returns the { room }, after leaving the room `leave` if there is one; "not_now" { room: null }. */
 export const answerInvitation = (clubId, answer, leave) => authenticatedFetch('/community/invitation', { method: 'PUT', body: JSON.stringify({ club_id: clubId, answer, leave }) })
 
-/** { unread }: how many messages in their club rooms the user hasn't read. For a page that is open already. */
+/** { unread }: how many messages in General and their club rooms the user hasn't read. For a page that is open already. */
 export const fetchUnread = () => authenticatedFetch('/community/unread')
 
 /** The user has seen this room up to this message, on all their devices. Also when the page is being closed. */
