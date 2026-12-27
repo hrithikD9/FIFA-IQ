@@ -331,6 +331,8 @@ def test_the_order_of_questions(db, match_room, monkeypatch):
     monkeypatch.setattr(community_invites, "_hello", lambda *a: asked.append(1))
     found = ask(ANA, club_id=81)
     assert found["invitation"]["club"]["id"] == 81 and found["match_invitation"] and found["hello"] is None and asked == []
+    found = ask(ANA)
+    assert found["invitation"] is None and found["match_invitation"] and asked == []
     reply(ANA, match_room, "not_now")
     ask(ANA)
     assert asked == [1]

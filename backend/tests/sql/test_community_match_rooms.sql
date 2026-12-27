@@ -89,6 +89,14 @@ select public.chat_mark_read(pg_temp.u(1), (select id from t where name = 'soon'
 select pg_temp.expect(pg_temp.told((select id from t where name = 'one')) like '1:join* 2:join* 3 4%', 'opened from the list') \g /dev/null
 select pg_temp.expect(pg_temp.told((select id from t where name = 'soon')) like '1:join* 2 3 5%', 'opened after "not now": ' || pg_temp.told((select id from t where name = 'soon'))) \g /dev/null
 select pg_temp.expect(pg_temp.numbers((select id from t where name = 'one')) = '6 2 0', 'the numbers: ' || pg_temp.numbers((select id from t where name = 'one'))) \g /dev/null
+reset role;
+insert into public.chat_reads (user_id, room_id, last_read_id) values (pg_temp.u(5), (select id from t where name = 'one'), 0);
+update auth.users set raw_user_meta_data = '{"favorites": {"club": {"id": 86}}}' where id = pg_temp.u(5);
+set local role service_role;
+select pg_temp.expect(pg_temp.asked(5) is null, 'asked although they had opened it before they were invited') \g /dev/null
+reset role;
+update auth.users set raw_user_meta_data = '{"favorites": {"club": {"id": 5}}}' where id = pg_temp.u(5);
+set local role service_role;
 -- Who may ask: open to moderators only, and a room that is closed or read-only.
 update public.chat_settings set visible_to = 'moderators';
 select pg_temp.expect(pg_temp.asked(4) is null and pg_temp.asked(9) is not null, 'open to moderators') \g /dev/null
@@ -127,6 +135,7 @@ select pg_temp.expect((select bool_and((data ->> 'kickoff')::timestamptz = now()
 update public.chat_rooms set ended_at = now(), end_reason = 'postponed' where id = (select id from t where name = 'one');
 select pg_temp.expect(pg_temp.told((select id from t where name = 'one')) = '1:join* 2:join*', 'ended: ' || pg_temp.told((select id from t where name = 'one'))) \g /dev/null
 select pg_temp.expect(pg_temp.asked(4) is null, 'asked after the end') \g /dev/null
+select pg_temp.refused('select pg_temp.make(''fd:900100'', 900100, 81, 86, now() + interval ''1 day'')', 'room exists') \g /dev/null
 -- A match that goes on after all: who hasn't answered is asked again, who has isn't.
 update public.chat_rooms set ended_at = null, end_reason = null where id = (select id from t where name = 'one');
 select pg_temp.expect(pg_temp.asked(4) = (select id from t where name = 'one') and pg_temp.asked(1) is null, 'open again') \g /dev/null

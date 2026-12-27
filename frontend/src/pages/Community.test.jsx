@@ -1789,6 +1789,15 @@ describe('match rooms', () => {
         expect(api.markRead.mock.calls).toEqual([[50, 70]])
     })
 
+    it('a new kick-off time shows on an open page within a minute', async () => {
+        await open('/community/50')
+        await joined()
+        expect(header().textContent).not.toContain('Live')
+        matches = [matchRoom(50, { kickoff: in_(-1) })]
+        await wait(61_000)
+        expect(within(header()).getByText('Live')).toBeTruthy()
+    })
+
     it('an empty one counts as opened too', async () => {
         matches = [matchRoom(51)]
         await open('/community/51')
