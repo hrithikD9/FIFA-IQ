@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bell, CheckCheck, Settings } from 'lucide-react'
 import { useNotifications } from '../../context/useNotifications'
-import { isNotice, isOpenInvite } from '../../utils/notifications'
+import { MATCH_INVITE, isNotice, isOpenInvite } from '../../utils/notifications'
 import InviteBox from '../community/InviteBox'
+import MatchInviteBox from '../community/MatchInviteBox'
 import NoticeBox from './NoticeBox'
 import NotificationItem from './NotificationItem'
 
@@ -40,6 +41,7 @@ const NotificationBell = () => {
     }, [notice])
 
     if (status === 'unavailable') return null
+    const Box = !notice || !isOpenInvite(notice) ? NoticeBox : notice.kind === MATCH_INVITE ? MatchInviteBox : InviteBox
 
     const openItem = (n) => {
         setOpen(false)
@@ -121,7 +123,7 @@ const NotificationBell = () => {
                 </div>
             )}
 
-            {notice && (isOpenInvite(notice) ? <InviteBox notice={notice} onClose={closeNotice} /> : <NoticeBox notice={notice} onClose={closeNotice} />)}
+            {notice && <Box notice={notice} onClose={closeNotice} />}
         </div>
     )
 }

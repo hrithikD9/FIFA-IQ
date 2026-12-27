@@ -1,19 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, Shield } from 'lucide-react'
+import { useNow } from '../../hooks/useNow'
 import { useReadRoom } from '../../hooks/useReadRoom'
 import { useRoom } from '../../hooks/useRoom'
 import { joinRoom, leaveRoom } from '../../services/communityApi'
 import { textLang } from '../../utils/comments'
+import { endText, matchStatus } from '../../utils/matchRooms'
 import { EmptyState, ErrorState, Eyebrow, Skeleton } from '../football/ui'
 import ActionButton from './ActionButton'
+import Band from './Band'
+import MatchLogos from './MatchLogos'
 import MessageForm from './MessageForm'
 import Online from './Online'
 import RoomLogo from './RoomLogo'
 import RoomMessages from './RoomMessages'
 import RoomTools from './RoomTools'
 import Typing from './Typing'
-import { roomLook } from './roomLook'
+import { matchLook, roomLook } from './roomLook'
 import { useRoomClub } from './useRoomClub'
 
 const LIVE = {
@@ -22,8 +26,8 @@ const LIVE = {
     off: 'Not live right now: checks for new messages every minute',
 }
 
-/** One room: who and what it is, its messages, and the message box or "Join". `row` and `checks`: see useRoom. `leftOut`: see Reactions. `onChanged`: the user joined or left. */
-const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
+/** One room: who and what it is, its messages, and the message box or "Join". `row` and `checks`: see useRoom. `leftOut`: see Reactions. `onChanged`: the user joined or left, or it isn't in the list yet. `onMissing`: there is no such room (any more). */
+const Room = ({ id, row, checks, leftOut, onChanged, onMissing, single }) => {
     const chat = useRoom(id, row, checks, onChanged)
     const { live, problem, messages, load, isAdmin } = chat
     const room = chat.room ?? row
@@ -33,13 +37,27 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
     const [justJoined, setJustJoined] = useState(false)
     const [tools, setTools] = useState(false)
     const isClub = room?.kind === 'club'
+    const match = room?.match // of a match room: both clubs and the competition
+    const ended = Boolean(room?.ended_at)
+    const now = useNow()
     const preview = isClub && !room.joined
-    useReadRoom(id, chat.room && !preview ? (messages.at(-1)?.id ?? 0) : 0)
+    useReadRoom(id, chat.room && !preview ? (messages.at(-1)?.id ?? (match ? 0 : null)) : null)
+    const quiet = match && live === 'live' // "Live" says there that the match is on
     const Title = single ? 'h1' : 'h2'
 
     useEffect(() => {
         if (opened) heading.current.focus({ preventScroll: true })
     }, [opened])
+
+    useEffect(() => {
+        if (problem === 'missing') onMissing()
+    }, [problem, onMissing])
+
+    // A match room that was made after the list was asked for, opened from General or its invitation.
+    const isNew = Boolean(chat.room?.match) && !row
+    useEffect(() => {
+        if (isNew) onChanged()
+    }, [isNew, onChanged])
 
     const join = async () => {
         await joinRoom(id)
@@ -52,12 +70,15 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
         heading.current?.focus({ preventScroll: true })
         await Promise.all([load(), onChanged()])
     }
-    const roomTools = (state) => <RoomTools id={id} name={name} state={state} isAdmin={isAdmin} onChanged={() => Promise.all([load(), onChanged()])} />
+    const mayModerate = chat.room && chat.canModerate && (isAdmin || !ended)
+    const roomTools = (state) => <RoomTools id={id} name={name} state={state} isAdmin={isAdmin} ended={ended} onChanged={() => Promise.all([load(), onChanged()])} />
 
     return (
-        <section {...roomLook(club)} aria-label={room ? `${name} room` : 'Room'} className="flex h-full min-w-0 flex-col">
-            <div className="h-2 shrink-0 bg-(image:--room-light-band) [background-size:96px_100%] dark:bg-(image:--room-dark-band)" aria-hidden="true" />
-            <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-fi-border bg-fi-surface px-3 py-2 sm:px-6 sm:py-3">
+        <section {...(match ? matchLook(match.home, match.away) : roomLook(club))} aria-label={room ? `${name} room` : 'Room'} className="flex h-full min-w-0 flex-col">
+            <Band match={match} className="h-2 [background-size:96px_100%]" />
+            <header
+                className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-fi-border px-3 py-2 sm:px-6 sm:py-3 ${match ? 'bg-(image:--room-light-header) dark:bg-(image:--room-dark-header)' : 'bg-fi-surface'}`}
+            >
                 {single && (
                     <Link
                         to="/community"
@@ -68,19 +89,25 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
                         <ArrowLeft className="size-5" aria-hidden="true" />
                     </Link>
                 )}
-                {room && <RoomLogo club={club} general={room.kind === 'general'} name={room.name} className="size-10 sm:size-14" />}
+                {match ? (
+                    <MatchLogos match={match} className="size-9 sm:size-14" />
+                ) : (
+                    room && <RoomLogo club={club} general={room.kind === 'general'} name={room.name} className="size-10 sm:size-14" />
+                )}
                 <div className="min-w-0 flex-1">
-                    {room && <Eyebrow className="hidden sm:block">{isClub ? 'Club room' : 'Everyone’s room'}</Eyebrow>}
+                    {room && <Eyebrow className="hidden sm:block">{match ? ['Match room', match.competition].filter(Boolean).join(' · ') : isClub ? 'Club room' : 'Everyone’s room'}</Eyebrow>}
                     <Title ref={heading} tabIndex={-1} lang={textLang(name)} className="font-display text-lg leading-tight font-bold break-words text-fi-strong outline-none sm:text-2xl">
                         {room ? name : problem === 'missing' ? 'Room not found' : 'Room'}
                     </Title>
                     <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-fi-muted">
+                        {match && <span className="font-semibold text-fi-text">{matchStatus(room, now)}</span>}
+                        {match && row?.online != null && <span aria-hidden="true">·</span>}
                         <Online count={row?.online} />
-                        {row?.online != null && (live || preview) && <span aria-hidden="true">·</span>}
-                        {live ? <span>{LIVE[live]}</span> : preview && chat.room && <span>Not live until you join</span>}
+                        {((row?.online != null && (live || preview)) || (match && live)) && !quiet && <span aria-hidden="true">·</span>}
+                        {live ? !quiet && <span>{LIVE[live]}</span> : preview && chat.room && <span>Not live until you join</span>}
                     </p>
                 </div>
-                {chat.room && chat.canModerate && (
+                {mayModerate && (
                     <button
                         type="button"
                         onClick={() => setTools(!tools)}
@@ -99,7 +126,7 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
                         </span>
                     </ActionButton>
                 )}
-                {chat.room && chat.canModerate && tools && <div className="basis-full">{roomTools(chat.room.state)}</div>}
+                {mayModerate && tools && <div className="basis-full">{roomTools(chat.room.state)}</div>}
             </header>
 
             <div className="relative flex min-h-0 flex-1 flex-col bg-(--room-light-page) dark:bg-(--room-dark-page)">
@@ -132,7 +159,7 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
                             <div className="m-auto max-w-xs py-8 text-center">
                                 <p className="font-medium text-fi-text">No messages yet</p>
                                 <p className="mt-1 text-sm text-fi-muted">
-                                    {room.state === 'read_only' ? 'Nobody can write here right now.' : preview ? 'Join the room to write the first one.' : 'Write the first one below.'}
+                                    {ended ? 'Nobody wrote here.' : room.state === 'read_only' ? 'Nobody can write here right now.' : preview ? 'Join the room to write the first one.' : 'Write the first one below.'}
                                 </p>
                             </div>
                         )}
@@ -151,6 +178,10 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
                                 Join {name}
                             </ActionButton>
                         </div>
+                    ) : ended ? (
+                        <p role="status" className="text-sm text-fi-text">
+                            {endText(room, now)}
+                        </p>
                     ) : room.state === 'read_only' ? (
                         <p className="text-sm text-fi-muted">This room is read-only right now: you can read it, but nobody can write.</p>
                     ) : (

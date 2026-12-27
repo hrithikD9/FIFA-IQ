@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
 import { useRealtimeChannel } from '../hooks/useRealtimeChannel'
 import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
-import { TOAST_MS, INVITE, MENTION, brief, browserPopupsWanted, browserSupport, isNotice, isOpenInvite, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
+import { MATCH_INVITE, TOAST_MS, MENTION, brief, browserPopupsWanted, browserSupport, isNotice, isOpenInvite, isSameInvite, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
 import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
 import { AuthContextObject } from './useAuth'
@@ -38,8 +38,9 @@ export const NotificationsProvider = ({ community = false, children }) => {
     const [prefs, setPrefs] = useState(null) // notification types; null until loaded
     const [opened, setNotice] = useState(null) // the one open in the box (NotificationBell shows it)
     // An invitation that was answered on another page closes here too.
-    const answered = opened && isOpenInvite(opened) && items.some((n) => n.kind === INVITE && n.data?.club_id === opened.data.club_id && n.data.answer)
+    const answered = opened && isOpenInvite(opened) && items.some((n) => isSameInvite(n, opened) && n.data.answer)
     const notice = answered ? null : opened
+    const listed = useRef([]) // the rows of the last answer
     const tabs = useRef(null) // the other open tabs of this browser
     const newestSeen = useRef(null) // highest id already known; null until the first load
     const popups = useRef(false)
@@ -149,6 +150,10 @@ export const NotificationsProvider = ({ community = false, children }) => {
                         .forEach(announce)
                 }
                 newestSeen.current = Math.max(newestSeen.current ?? 0, maxId)
+                // The match is over, or its room was deleted: the invitation was taken away, so its box closes too.
+                const before = listed.current
+                listed.current = list
+                setNotice((n) => (n?.kind === MATCH_INVITE && before.some((x) => isSameInvite(x, n)) && !list.some((x) => isSameInvite(x, n)) ? null : n))
                 setItems(list)
                 setUnread(body?.unread ?? 0)
                 setStatus('ready')

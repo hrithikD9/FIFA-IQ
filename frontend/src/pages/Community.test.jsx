@@ -509,7 +509,7 @@ describe('states of a room', () => {
 
     it.each(['99', 'abc'])('not there (%s)', async (id) => {
         await open(`/community/${id}`)
-        expect(screen.getByText('That room isn’t there')).toBeTruthy()
+        expect(screen.getByText('That room isn’t there any more. A match room is deleted 24 hours after its match.').closest('[role="status"]')).toBeTruthy()
         expect(screen.getByText('Your rooms')).toBeTruthy()
         await wait(120_000)
         expect(api.fetchMessages).toHaveBeenCalledTimes(1)
@@ -1729,5 +1729,172 @@ describe('mentions', () => {
         await press(names[1])
         expect(card.fetch.mock.calls.map((c) => c.slice(0, 2))).toEqual([[10, 2]])
         expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'Ben B' })).toBeTruthy()
+    })
+})
+
+describe('match rooms', () => {
+    const club = (id, name, club_colors) => ({ id, name, short_name: name, logo_url: `https://crests.test/${id}.png`, club_colors })
+    const in_ = (minutes) => new Date(Date.now() + minutes * 60_000).toISOString()
+    const matchRoom = (id, extra) =>
+        room(id, {
+            kind: 'match', name: 'Barça vs Real Madrid', channel: `room:m${id}`, members: null, online: 12, kickoff: in_(60), ended_at: null, end_reason: null, deleted_at: null, unread: 0,
+            match: { home: club(81, 'Barça', 'Red / Blue'), away: club(86, 'Real Madrid', 'White / Purple'), competition: 'Champions League' }, ...extra,
+        })
+    const over = (end_reason) => ({ state: 'read_only', kickoff: in_(-120), ended_at: in_(-1), end_reason, deleted_at: in_(24 * 60 - 1) })
+    const app = (id, room_id) => message(id, 'FIFA-IQ', 'There is a chat room for Barça vs Real Madrid', { app: { room_id } })
+    let matches
+
+    beforeEach(() => {
+        matches = [matchRoom(50)]
+        messages[50] = [message(70, 'Ana', 'Vamos')]
+        messages[51] = []
+        const { fetchRooms, fetchMessages } = { fetchRooms: api.fetchRooms.getMockImplementation(), fetchMessages: api.fetchMessages.getMockImplementation() }
+        api.fetchRooms.mockImplementation(async () => ({ rooms: [...(await fetchRooms()).rooms, ...matches.map((r) => ({ ...r, last_message_id: messages[r.id].at(-1)?.id ?? null }))] }))
+        api.fetchMessages.mockImplementation(async (id, before) => {
+            const found = matches.find((r) => r.id === id)
+            return found ? { room: { ...found }, messages: messages[id].toReversed(), more: false, muted_until: null } : fetchMessages(id, before)
+        })
+    })
+    const group = () => screen.queryByRole('region', { name: 'Match rooms' })
+    const header = () => document.querySelector('section > header')
+
+    it('have their own group with both logos, and the kick-off or "Live"; they aren’t one of the 3 rooms', async () => {
+        matches = [matchRoom(51, { name: 'Later', ...over('finished') }), matchRoom(50, { kickoff: in_(1) })]
+        await open()
+        const names = () => within(group()).getAllByRole('listitem').map((li) => li.textContent)
+        expect(names()[0]).toMatch(/^Barça vs Real Madrid.*Today, /)
+        expect(names()[1]).toMatch(/^Later.*Full time · read-only$/)
+        expect([...within(group()).getAllByRole('listitem')[0].querySelectorAll('img')].map((i) => i.src)).toEqual(['https://crests.test/81.png', 'https://crests.test/86.png'])
+        expect(within(group()).queryByRole('button', { name: /Join/ })).toBeNull()
+        expect(screen.getByText('1 of 3 club rooms')).toBeTruthy()
+        await wait(120_000)
+        expect(names()[0]).toMatch(/Live$/)
+    })
+
+    it('no group without one', async () => {
+        matches = []
+        await open()
+        expect(group()).toBeNull()
+    })
+
+    it('everyone can write there, and nobody joins or leaves', async () => {
+        await open('/community/50')
+        await joined()
+        expect(shown()).toEqual([70])
+        expect(within(header()).getByText('Match room · Champions League')).toBeTruthy()
+        expect(header().textContent).not.toContain('Live') // only "the match is on" is called that here
+        expect(header().className).toContain('--room-light-header')
+        expect(box()).toBeTruthy()
+        expect(screen.queryByRole('button', { name: /^(Join|Leave) Barça vs/ })).toBeNull()
+        expect(api.markRead.mock.calls).toEqual([[50, 70]])
+    })
+
+    it('a new kick-off time shows on an open page within a minute', async () => {
+        await open('/community/50')
+        await joined()
+        expect(header().textContent).not.toContain('Live')
+        matches = [matchRoom(50, { kickoff: in_(-1) })]
+        await wait(61_000)
+        expect(within(header()).getByText('Live')).toBeTruthy()
+    })
+
+    it('an empty one counts as opened too', async () => {
+        matches = [matchRoom(51)]
+        await open('/community/51')
+        expect(api.markRead.mock.calls).toEqual([[51, 0]])
+        await wait(130_000)
+        expect(api.markRead).toHaveBeenCalledTimes(1)
+    })
+
+    it('unread messages count once the server says so', async () => {
+        const Total = () => <output data-testid="total">{useUnread().unread}</output>
+        matches = [matchRoom(50, { unread: 3 })]
+        render(<Total />)
+        await open()
+        expect(screen.getByTestId('total').textContent).toBe('3')
+        expect(within(group()).getByText(/3 unread messages/)).toBeTruthy()
+    })
+
+    it.each([
+        ['finished', /^The match is over, so this room is read-only\. It will be deleted /],
+        ['time', /^The match is over/],
+        ['postponed', /^The match was postponed, .*it opens again\. It will be deleted /],
+        ['cancelled', /^The match was cancelled/],
+    ])('at the end (%s) it says why nobody can write, and when it goes', async (reason, text) => {
+        await open('/community/50')
+        await joined()
+        matches = [matchRoom(50, over(reason))]
+        await live({}, 'moved')
+        await wait(2000)
+        expect(screen.getAllByRole('status').some((el) => text.test(el.textContent))).toBe(true)
+        expect(box()).toBeNull()
+    })
+
+    it('when the match is over, only admins still have something to do: close it', async () => {
+        matches = [matchRoom(50, over('finished'))]
+        await open('/community/50')
+        await press('Moderate the Barça vs Real Madrid room')
+        const tools = within(screen.getByRole('group', { name: 'Moderate the Barça vs Real Madrid room' }))
+        expect(tools.getAllByRole('button').map((b) => b.textContent)).toEqual(['Close room'])
+    })
+
+    it('… and a moderator nothing', async () => {
+        role.fetch.mockResolvedValue({ role: 'moderator', can_moderate: true, community: true })
+        matches = [matchRoom(50, over('finished'))]
+        await open('/community/50')
+        expect(screen.queryByRole('button', { name: /^Moderate the/ })).toBeNull()
+    })
+
+    it.each([true, false])('24 hours later an open one leads to the list, which says why (wide: %s)', async (isWide) => {
+        wide = isWide
+        await open('/community/50')
+        await joined()
+        matches = []
+        await wait(61_000)
+        expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy()
+        expect(screen.getAllByText('That room isn’t there any more. A match room is deleted 24 hours after its match.')).toHaveLength(1)
+        expect(box()).toBeNull()
+    })
+
+    it('a link to a new one, which isn’t in the list yet, asks for the list once', async () => {
+        const known = matches
+        matches = []
+        await open()
+        const calls = api.fetchRooms.mock.calls.length
+        messages[1] = [...messages[1], app(71, 50)]
+        matches = known
+        await wait(1)
+        await joined()
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Open the room' })))
+        await wait(1)
+        await wait(1)
+        expect(shown()).toEqual([70])
+        expect(within(group()).getByText('Barça vs Real Madrid')).toBeTruthy()
+        expect(api.fetchRooms.mock.calls.length).toBe(calls + 1)
+    })
+
+    describe('a message by the app itself', () => {
+        it('says who it is and leads to the room; nothing else can be done with it, not even by an admin', async () => {
+            messages[1] = [app(71, 50)]
+            await open()
+            const row = document.querySelector('[data-id="71"]')
+            expect(row.textContent).toMatch(/^FIFA-IQ.*There is a chat room for Barça vs Real MadridOpen the room$/)
+            expect(within(row).getByRole('link').getAttribute('href')).toBe('/community/50')
+            expect(within(row).queryAllByRole('button')).toEqual([])
+        })
+
+        it('comes live and is read out', async () => {
+            await open()
+            await joined()
+            await live({ messages: [app(71, 50)] })
+            expect(shown()).toEqual([10, 71])
+            expect(screen.getByText('FIFA-IQ: There is a chat room for Barça vs Real Madrid')).toBeTruthy()
+        })
+
+        it('one without a room has no link', async () => {
+            messages[1] = [app(71, null)]
+            await open()
+            expect(within(document.querySelector('[data-id="71"]')).queryByRole('link')).toBeNull()
+        })
     })
 })

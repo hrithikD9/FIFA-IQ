@@ -170,8 +170,9 @@ export function useRoom(id, row, checks, onLost) {
             if (!room && !problem) return // the first load is still on its way
             if (problem === 'missing' || (problem === 'closed' && row?.state === 'closed')) return
             const visible = messages.filter((m) => m.hidden_reports == null) // as in the list
-            const differs = row && room && (['channel', 'state', 'joined'].some((k) => row[k] !== room[k]) || (row.last_message_id ?? 0) !== newestId(visible))
-            if (live !== 'live' || differs || joinedAt.current !== null) load() // the last: the load after joining failed
+            const differs = row && room && (['channel', 'state', 'joined', 'kickoff'].some((k) => row[k] !== room[k]) || (row.last_message_id ?? 0) !== newestId(visible))
+            const over = room?.kind === 'match' && !row // deleted, 24 hours after its match
+            if (live !== 'live' || differs || over || joinedAt.current !== null) load() // the last: the load after joining failed
         }
     })
     useEffect(() => {

@@ -17,7 +17,7 @@ export const requestRoom = (name) => authenticatedFetch('/community/requests', {
 export const takeRequestBack = (id) => authenticatedFetch(`/community/requests/${id}`, { method: 'DELETE' })
 
 /**
- * { invitation, talking, hello, unread, unread_room }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
+ * { invitation, match_invitation, talking, hello, unread, unread_room }, for a page that opens. `match_invitation`: { room_id, name, kickoff, home, away }, or null. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
  * user's 3 rooms if they must leave one to join. `picked`: they chose the club just now. `talking`: as in fetchUnread. `hello`: { room_id, name, others } at most once a day.
  * `unread` and `unread_room`: as in fetchUnread.
  * Doesn't count the user as online.
@@ -30,7 +30,10 @@ export const fetchInvitation = (clubId, picked, talking) => {
 /** "join" returns the { room }, after leaving the room `leave` if there is one; "not_now" { room: null }. */
 export const answerInvitation = (clubId, answer, leave) => authenticatedFetch('/community/invitation', { method: 'PUT', body: JSON.stringify({ club_id: clubId, answer, leave }) })
 
-/** { unread, unread_room, talking }: how many messages in General and their club rooms the user hasn't read, and the room if they are all in one. For a page that is
+/** The answer to an invitation to a match room: "join" or "not_now". Opening the room is the same as "join". */
+export const answerMatchInvitation = (roomId, answer) => authenticatedFetch(`/community/rooms/${roomId}/invitation`, { method: 'PUT', body: JSON.stringify({ answer }) })
+
+/** { unread, unread_room, talking }: how many messages in General, opened match rooms and their club rooms the user hasn't read, and the room if they are all in one. For a page that is
  * open already. `talking`: with it, General and those of their club rooms where others have written since this was last asked for, as
  * { room_id, name }. */
 export const fetchUnread = (talking) => authenticatedFetch(`/community/unread${talking ? '?talking=true' : ''}`)
@@ -68,6 +71,18 @@ export const reportMessage = (id) => authenticatedFetch(`/community/messages/${i
 
 /** Admins only: { visible_to, switches, people, rooms }. `switches`: see setCommunitySwitch. `people`: how many can see Community, for each choice of who can. */
 export const fetchCommunity = (signal) => authenticatedFetch('/admin/community', { signal })
+
+/** Admins only: { teams }: the clubs a match room can be made for. */
+export const fetchMatchTeams = (signal) => authenticatedFetch('/admin/community/match-teams', { signal })
+
+/** Admins only: { match, answered }: the next match between two clubs, as { match_id, kickoff, time_known, competition, home_id, away_id }, or null. `answered`: false if the football data didn't answer. */
+export const fetchNextMatch = (homeId, awayId, signal) => authenticatedFetch(`/admin/community/next-match?home_id=${homeId}&away_id=${awayId}`, { signal })
+
+/** Admins only: make a match room, with the `match_id` from fetchNextMatch or a `kickoff`. Returns { room_id }. */
+export const createMatchRoom = (homeId, awayId, when) => authenticatedFetch('/admin/community/match-rooms', { method: 'POST', body: JSON.stringify({ home_id: homeId, away_id: awayId, ...when }) })
+
+/** Admins only: delete a match room that was made by mistake. */
+export const deleteMatchRoom = (id) => authenticatedFetch(`/admin/community/match-rooms/${id}`, { method: 'DELETE' })
 
 /** Admins only: who can see Community: "admins", "moderators" (and admins) or "everyone". */
 export const setCommunityVisibility = (visibleTo) => authenticatedFetch('/admin/community', { method: 'PUT', body: JSON.stringify({ visible_to: visibleTo }) })

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import React from 'react'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import React, { useLayoutEffect } from 'react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isClearSpot } from '../../utils/clearSpot'
@@ -39,6 +39,19 @@ afterEach(() => {
 })
 
 describe('the floating button', () => {
+    it('logs no error when its page goes away', () => {
+        cleanup()
+        const errors = vi.fn((e) => e.preventDefault())
+        window.addEventListener('error', errors)
+        // Something happens on the page right after the button is gone, and before React has run every clean-up.
+        const Next = () => {
+            useLayoutEffect(() => () => document.dispatchEvent(new Event('focusin')), [])
+        }
+        render(<MemoryRouter><CommunityButton /><Next /></MemoryRouter>).unmount()
+        window.removeEventListener('error', errors)
+        expect(errors).not.toHaveBeenCalled()
+    })
+
     it('leads to Community, and shows soon after the page opens', () => {
         expect(link().getAttribute('href')).toBe('/community')
         expect([shown(), up()]).toEqual([true, 0])

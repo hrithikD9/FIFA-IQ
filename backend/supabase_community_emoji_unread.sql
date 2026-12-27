@@ -64,12 +64,12 @@ as $$
         select count(*) from (
             select 1 from public.chat_messages m
             where m.room_id = r.id and m.id > d.last_read_id and m.hidden_at is null
-              and m.user_id is distinct from viewer and m.created_at > now() - interval '30 days'
+              and m.user_id <> viewer and m.created_at > now() - interval '30 days' -- the app's own have no user
             limit 10
         ) n
     )
     from public.chat_reads d join public.chat_rooms r on r.id = d.room_id
-    where d.user_id = viewer and r.state <> 'closed'
+    where d.user_id = viewer and r.state <> 'closed' and private.chat_match_over(r.kickoff, r.ended_at) is not true
       and (r.kind <> 'club' or exists (select 1 from public.chat_members c where c.room_id = r.id and c.user_id = viewer));
 $$;
 

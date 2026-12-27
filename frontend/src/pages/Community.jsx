@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useSyncExternalStore } from 'react'
+import React, { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { EmptyState, Skeleton } from '../components/football/ui'
 import Room from '../components/community/Room'
@@ -20,11 +20,14 @@ const subscribe = (onChange) => {
 }
 const isWide = () => window.matchMedia?.(WIDE).matches ?? true
 
+const GONE = 'That room isn’t there any more. A match room is deleted 24 hours after its match.'
+
 const mayOpen = (room) => Boolean(room) && room.state !== 'closed' && (room.kind !== 'club' || room.joined)
 
 /**
  * /community and /community/<room>: the rooms, and the open one. On small screens one of the two at a time; on wide ones General is open
- * first, except when the user came for unread messages in several rooms (`pick` in the link's state): then they choose.
+ * first, except when the user came for unread messages in several rooms (`pick` in the link's state) or for a room that isn't there (`gone`):
+ * then they choose.
  */
 const Community = () => {
     const { roomId } = useParams()
@@ -34,8 +37,9 @@ const Community = () => {
     const wide = useSyncExternalStore(subscribe, isWide)
     const heading = useRef(null)
     const { state } = useLocation()
-    const cameBack = Boolean(!roomId && (state?.pick || (!wide && state?.opened)))
-    const openId = roomId ? Number(roomId) : wide && !state?.pick ? query.rooms?.find((r) => r.kind === 'general')?.id : undefined
+    const choose = Boolean(state?.pick || state?.gone)
+    const cameBack = Boolean(!roomId && (choose || (!wide && state?.opened)))
+    const openId = roomId ? Number(roomId) : wide && !choose ? query.rooms?.find((r) => r.kind === 'general')?.id : undefined
 
     // They came for the unread messages in this room, but it was closed or they have left it since: the list.
     const arrived = useRef(false)
@@ -44,6 +48,8 @@ const Community = () => {
         arrived.current = true
         if (state?.unread && !mayOpen(query.rooms.find((r) => r.id === openId))) navigate('/community', { replace: true, state: { pick: true } })
     }, [query.rooms, state, openId, navigate])
+
+    const gone = useCallback(() => navigate('/community', { replace: true, state: { gone: true } }), [navigate])
 
     // An admin decided a request of theirs: its notice is here before the next check of the rooms.
     const { status, items } = useNotifications()
@@ -102,16 +108,16 @@ const Community = () => {
         <div className="flex h-[calc(100dvh-77px-env(safe-area-inset-top))] overflow-hidden bg-fi-surface max-lg:-mx-4 max-lg:-mt-6 max-lg:-mb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:max-lg:-mx-8 lg:h-[calc(100dvh-77px-3rem)] lg:rounded-2xl lg:border lg:border-fi-border">
             {(wide || !roomId) && (
                 <div className="min-w-0 flex-1 lg:max-w-72 lg:border-r lg:border-fi-border xl:max-w-80">
-                    <RoomList query={query} openId={openId} onOpen={open} onJoin={join} heading={heading} />
+                    <RoomList query={query} openId={openId} onOpen={open} onJoin={join} heading={heading} note={state?.gone && !wide && GONE} />
                 </div>
             )}
             {(wide || roomId) && (
                 <div className="min-w-0 flex-1 lg:flex-[2]">
                     {openId != null ? (
-                        <Room key={openId} id={openId} row={query.rooms?.find((r) => r.id === openId)} checks={query.checks} leftOut={query.leftOut} onChanged={query.refresh} single={!wide} />
-                    ) : state?.pick ? (
-                        <div className="grid h-full place-items-center p-4">
-                            <EmptyState title="Pick a room">The red numbers show where you have unread messages.</EmptyState>
+                        <Room key={openId} id={openId} row={query.rooms?.find((r) => r.id === openId)} checks={query.checks} leftOut={query.leftOut} onChanged={query.refresh} onMissing={gone} single={!wide} />
+                    ) : choose ? (
+                        <div role="status" className="grid h-full place-items-center p-4">
+                            <EmptyState title="Pick a room">{state.gone ? GONE : 'The red numbers show where you have unread messages.'}</EmptyState>
                         </div>
                     ) : (
                         !query.error && <Skeleton className="m-4 h-64" />

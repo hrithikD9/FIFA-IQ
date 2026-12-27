@@ -2,7 +2,7 @@
 
     General    everyone is in it
     club       one per club; at most 3 per person, by joining. Others can read the latest messages, but not live
-    match      for everyone, during a match
+    match      for everyone, until 24 hours after a match: an admin makes it, community_matches.py ends it
 
 Who can see Community at all is one setting: admins, moderators too, or everyone. The routes ask `can_see` before
 anything else, so that others get the same answer whether a room exists or not.
@@ -11,6 +11,8 @@ A message is saved without its author's name and photo: they are looked up each 
 on old messages too. The same for people it mentions: its text has the character MARK for each, and chat_mentions says who
 they are. No answer and no live message has a user id or an email, or says who reacted to or reported a
 message. Live messages: community_live.py.
+
+A message by the app itself has no user (`user_id` null), as "There is a chat room for ...". Nobody can react to it or report it.
 
 The database hides a message (`hidden_at`) at its third report. Then only its author, who isn't told, and moderators see it.
 
@@ -22,6 +24,7 @@ from __future__ import annotations
 import hmac
 import logging
 import time
+from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, get_args
 
 from postgrest.exceptions import APIError
@@ -44,6 +47,9 @@ TYPING_UP_TO = 20  # people online in a room: with more, "is typing" would take 
 TYPIST_SECONDS = 30  # how long someone who may write in a room isn't checked again for "is typing"
 MARK = "\ufffc"  # "object replacement character"
 MOST_MENTIONS = 3  # the same as in chat_mentions
+APP = {"author_name": "FIFA-IQ", "author_avatar": None, "author_club_id": None}  # the "author" of the app's own messages
+MATCH_HOURS = 3.5  # a match room ends this long after the kick-off if nobody says when the match is over,
+KEPT_HOURS = 24  # and is gone this long after its end. Both are the same as in private.chat_match_over
 PREVIEW = 120  # characters of a message in the notification
 VisibleTo = Literal["admins", "moderators", "everyone"]
 Switch = Literal["talking", "typing", "mentions"]
@@ -136,13 +142,32 @@ def _room(row: dict[str, Any], user: dict[str, Any], joined: bool) -> dict[str, 
     """A room as this user sees it. `channel`: the private Realtime channel, null if they may not listen
     (the database decides in the end: private.chat_can_listen). `you`: their own key, see person_key()."""
     may_listen = row["state"] != "closed" and (row["kind"] != "club" or joined or profiles.can_moderate(user))
+    over = row["state"] == "open" and row["ended_at"]
     return {
-        **{k: row[k] for k in ("id", "kind", "state", "club_id", "name", "home_team_id", "away_team_id", "kickoff", "ended_at")},
+        **{k: row[k] for k in ("id", "kind", "club_id", "name", "home_team_id", "away_team_id", "kickoff")},
+        "state": "read_only" if over else row["state"],
         "match_id": row["external_match_id"],
+        **match_details(row),
         "joined": joined,
         "you": person_key(user["id"], row["id"]) if row["id"] else None,
         "channel": community_live.topic(row["channel"]) if may_listen and row["channel"] else None,
     }
+
+
+def match_details(row: dict[str, Any]) -> dict[str, Any]:
+    """Only for match rooms, else null: when and why it ended ("finished", "postponed", "cancelled", or "time": nobody said that the
+    match is over), when it will be deleted, and `match`: the two clubs and the competition, as they were when the room was made."""
+    ended = row["ended_at"]
+    gone = (datetime.fromisoformat(ended) + timedelta(hours=KEPT_HOURS)).isoformat() if ended else None
+    return {"ended_at": ended, "end_reason": row.get("end_reason"), "deleted_at": gone, "match": row.get("about")}
+
+
+def _gone(row: dict[str, Any]) -> bool:
+    """A match room that is over: it can still be there until the next clean-up, or longer for a reported message."""
+    if row["kind"] != "match":
+        return False
+    end = datetime.fromisoformat(row["ended_at"]) if row["ended_at"] else datetime.fromisoformat(row["kickoff"]) + timedelta(hours=MATCH_HOURS)
+    return end + timedelta(hours=KEPT_HOURS) < datetime.now(timezone.utc)
 
 
 def room_name(room: dict[str, Any], clubs: dict[int, str]) -> str:
@@ -157,9 +182,18 @@ def _no_room_yet(club_id: int) -> dict[str, Any]:
     return {**empty, "kind": "club", "state": "open", "club_id": club_id, "members": 0}
 
 
+def all_rooms() -> list[dict[str, Any]]:
+    """Every row but match rooms that are over, with the numbers of chat_room_list."""
+    rows = all_rows(lambda: supabase.rpc("chat_room_list", {}).order("id"))
+    matches = [r["id"] for r in rows if r["kind"] == "match"]
+    more = supabase.table("chat_rooms").select("id, about, end_reason").in_("id", matches).execute().data if matches else []
+    details = {r["id"]: r for r in more}
+    return [{**r, **details.get(r["id"], {})} for r in rows]
+
+
 def every_room(user: dict[str, Any]) -> tuple[list[dict[str, Any]], set[int]]:
     """All rows, and the ids of the club rooms this user is in. Counts them as online."""
-    rows = all_rows(lambda: supabase.rpc("chat_room_list", {}).order("id"))
+    rows = all_rooms()
     joined = _joined(user["id"])
     community_online.seen(user["id"], joined)
     return rows, joined
@@ -202,9 +236,9 @@ def _unread(user_id: str) -> list[dict[str, Any]]:
 
 
 def unread_total(user_id: str) -> dict[str, int | None]:
-    """For the button on other pages: General, once they have opened it, and the club rooms they are in. More than 9 is "many".
+    """For the button on other pages: General and match rooms, once they have opened them, and the club rooms they are in. More than 9 is "many".
     `unread_room`: the room they are in, null if that is more than one room or none."""
-    rooms = {r["room_id"]: r["unread"] for r in _unread(user_id) if r["kind"] in ("general", "club") and r["unread"]}
+    rooms = {r["room_id"]: r["unread"] for r in _unread(user_id) if r["unread"]}
     return {"unread": sum(rooms.values()), "unread_room": next(iter(rooms)) if len(rooms) == 1 else None}
 
 
@@ -234,7 +268,7 @@ def search(user: dict[str, Any], text: str, clubs: list[dict[str, Any]]) -> list
 def _open_room(column: str, value: int) -> dict[str, Any]:
     """The room's row. Raises NoSuchRoom, or Refused if it is closed."""
     rows = supabase.table("chat_rooms").select("*").eq(column, value).limit(1).execute().data
-    if not rows:
+    if not rows or _gone(rows[0]):
         raise NoSuchRoom()
     if rows[0]["state"] == "closed":
         raise Refused("This room is closed.")
@@ -323,8 +357,10 @@ def texts(rows: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
 
 
 def _message(row: dict[str, Any], author: dict[str, Any], text: dict[str, Any]) -> dict[str, Any]:
-    """What everyone may see of it. `text`: see _with_names(). A new one has no `reactions` yet."""
-    return {**{k: row[k] for k in ("id", "created_at")}, **text, "reactions": row.get("reactions", {}), **author}
+    """What everyone may see of it. `text`: see _with_names(). A new one has no `reactions` yet. `app`: null, or for the app's own
+    messages the `room_id` they link to."""
+    app = None if row["user_id"] else {"room_id": (row.get("data") or {}).get("room_id")}
+    return {**{k: row[k] for k in ("id", "created_at")}, **text, "reactions": row.get("reactions", {}), **author, "app": app}
 
 
 def _own_view(row: dict[str, Any], user: dict[str, Any], mutes: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
@@ -342,6 +378,8 @@ def _own_view(row: dict[str, Any], user: dict[str, Any], mutes: dict[str, dict[s
 
 def _writable(room: dict[str, Any], user: dict[str, Any], what: str) -> None:
     """Raises Refused if this user can't write or react here now."""
+    if room["ended_at"]:
+        raise Refused("This match is over. You can’t write or react here any more.")
     if room["state"] == "read_only":
         raise Refused("This room is read-only right now.")
     if room["kind"] == "club" and room["id"] not in _joined(user["id"]):
@@ -358,7 +396,7 @@ def messages(user: dict[str, Any], room_id: int, before: int | None) -> dict[str
     authors = {i: _author({"id": i, **a}, a["hidden"]) for i, a in page["authors"].items()}
     mutes = moderation.author_mutes() if moderator else None
     written = texts(page["messages"])
-    shown = [{**_message(m, authors[m["user_id"]], written[m["id"]]), **_own_view(m, user, mutes)} for m in page["messages"]]
+    shown = [{**_message(m, authors.get(m["user_id"], APP), written[m["id"]]), **_own_view(m, user, mutes)} for m in page["messages"]]
     return {"room": _room(row, user, joined), "messages": shown, "more": len(shown) == PAGE, "muted_until": moderation.muted_until(user["id"])}
 
 
@@ -409,6 +447,12 @@ def post(user: dict[str, Any], room_id: int, body: str, keys: list[str] | None =
         community_live.typing(room_id, person_key(user["id"], room_id), None)
     community_live.add(room_id, message)
     return {**message, **_own_view(saved, user)}
+
+
+def posted_by_app(message_id: int) -> None:
+    """Show a message by the app itself on open pages: the database has saved it already."""
+    for row in supabase.table("chat_messages").select("*").eq("id", message_id).execute().data:
+        community_live.add(row["room_id"], _message(row, APP, _with_names(row["body"], {})))
 
 
 def delete(user_id: str, message_id: int) -> bool:

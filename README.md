@@ -86,6 +86,7 @@ It never shows an email or user id, other follows, mutes, reports, or hidden and
 | Make a Community room read-only, or open it again | yes | yes |
 | Close a room, or open a closed one | no | yes |
 | Change who can see Community | no | yes |
+| Make and delete a match room | no | yes |
 | Approve or decline a requested room | no | yes |
 | Everything else on `/admin` | no | yes |
 
@@ -106,7 +107,7 @@ Only moderators and admins are told who is muted.
 - **Where**: "Hide profile" on their fan card and in the "Reported comments" and "Reported messages" panels, which asks first, and the "Hidden profiles" panel with the real name and "Show profile again". Both panels are on `/moderation` and `/admin`. You can't hide yourself, moderators or admins.
 - Notifications that were sent before keep the name they were sent with.
 
-**The moderation log** on `/admin` shows the latest 200 entries: comments and messages removed or kept, mutes (also changed ones), their early ends, profiles hidden and shown again, role changes, announcements, rooms made read-only, closed or opened again, requested rooms approved or declined, and who can see Community, with who did it, when and to whom. Entries about a message or a room name the room. It keeps the text of the comment or message, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
+**The moderation log** on `/admin` shows the latest 200 entries: comments and messages removed or kept, mutes (also changed ones), their early ends, profiles hidden and shown again, role changes, announcements, rooms made read-only, closed or opened again, match rooms made and deleted, requested rooms approved or declined, and who can see Community, with who did it, when and to whom. Entries about a message or a room name the room. It keeps the text of the comment or message, until its author deletes their account. The text of an announcement to one person goes with that person's account; one to a group stays.
 
 ### Account notices and announcements
 
@@ -139,6 +140,9 @@ Only admins can use it until an admin changes that on `/admin`. For everyone els
 - **"Say hello"**: a toast when 3 or more other people are online in one of your club rooms, at most once in 24 hours, with a number and never names. "Say hello" on it opens the room; "Don't show again", or "Say hello in Community" in the notification settings, turns it off. A page asks for this and the invitation in one request when it opens, not every minute.
 - **"People are talking"**: a toast when others have written in General or your club rooms in the last 24 hours and since you were last told: "People are talking in General and Barça", or two names "and 1 more". Older unread messages count only in the red numbers. It comes when a page opens and then at most every 15 minutes while its tab is visible, never in Community, while someone types, or on top of a box or a tour, and "Say hello" waits when both are due. Each message is told once, on all your devices together. It leads to the room, or to the list if it names several.
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
+- **Match rooms**: a room for one match, for everyone and without joining; it isn't one of the 3 club rooms. An admin makes it in the "Community" panel on `/admin`: two clubs from the team list or the Champions League, and the app finds their next match. If it finds none, because some cups aren't in the free football data, the admin sets the kick-off. There is one room per match. It opens at once, and the app says so in General, in a message of its own: nobody can react to it, report it or mute its author, and it never counts as unread or as "people are talking".
+- **Invitation to a match room**: fans of the two clubs are asked once, "Join the chat?", in a box and in the bell; whoever opens the site later is asked too, until the match is over. The page shows one thing at a time: first the invitation to the club's room, then this one, then "People are talking", then "Say hello". An answer counts for the match, also if its room is deleted and made again, and opening the room is a "Join". "Match rooms in Community" in the notification settings turns the invitations off. Its unread messages and "People are talking" count once you have opened the room.
+- **The end of a match room**: at full time, also after extra time and penalties, it becomes read-only and says when it will be deleted, 24 hours later. A new kick-off time is taken over. If the match is postponed or cancelled, the room is read-only and says why; if it gets a new time before it is deleted, it opens again. If an admin set the time, or the football data doesn't answer, it ends 3 and a half hours after the kick-off. A link to a deleted room shows the list with an explanation. While there is a match room, the backend looks once a minute; "Match rooms" under "Background jobs" on `/admin` shows how that went.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
 - **Typing**: "Ana is typing…" above the message box, for people who may write there. The page tells the backend every 3 seconds while someone types; nothing is stored. It goes when the message arrives, or 6 seconds after the last key. It works with 2 to 20 people online in a room (`TYPING_UP_TO` in `community.py`), because each live message counts once more for every listener in Supabase's free limits. All who type in a room share one live message, at most once a second.
 - **Mentions**: "@" opens a list of people who wrote in the room in the last 30 days (the latest 100), without hidden profiles, never the members. Up to 3 in a message. The person is saved, not the name: a changed name or a hidden profile also shows on old messages, and the name opens the fan card. Each person gets one notification with a link to the room, unless they can't see the room, aren't in that club room or have switched it off. It goes when the message is deleted, removed or hidden, and doesn't come back if a moderator keeps the message.
@@ -148,14 +152,14 @@ Only admins can use it until an admin changes that on `/admin`. For everyone els
 - **Reports**: once per person. The third one hides a message from everyone but its author, who isn't told, and moderators, who see a mark on it.
 - **Moderation** follows the rules for comments. The shield on a message has "Remove" and "Mute"; the "Reported messages" panel on `/moderation` and `/admin` shows the message, its room, its author and how many reported it, never who, with "Keep" and "Hide profile" too. The shield at the top of a room makes it read-only or opens it again, and lets admins close it. Everyone in the room sees these changes live.
 - **Fan cards**: a name or photo opens the same card as on comments, where moderators can hide the profile.
-- **On `/admin`** (admins only), the "Community" panel sets who can see it: admins, moderators and admins, or everyone. It first asks, with the number of users who get or lose access; the change counts at once. It also lists every room with its members, people online, messages in the last 7 days and state, to make it read-only, close it or open it again. "People are talking", "is typing" and mentions have a switch each: on at first, working at once, and logged. The busiest clubs come first, and with more than 10 rooms there is a search.
+- **On `/admin`** (admins only), the "Community" panel sets who can see it: admins, moderators and admins, or everyone. It first asks, with the number of users who get or lose access; the change counts at once. It also lists every room with its members, people online, messages in the last 7 days and state, to make it read-only, close it or open it again. "People are talking", "is typing" and mentions have a switch each: on at first, working at once, and logged. The busiest clubs come first, and with more than 10 rooms there is a search. Match rooms have their own list there, with how many were invited, joined and said "Not now", and "Delete" for a mistake.
 - **Requests**: at the end of the list, and when a search finds nothing, people can ask for a room for a club that isn't in the team list. If the club has a room or is in the list, they are offered that room instead. One open request per person and club, at most 3 new ones a day, with the word filter; not while muted. They see their open requests and can take them back; a decided one goes as soon as its notice arrives. The "Requested communities" panel on `/admin` shows each club once with how many people asked and when, never who. An admin can correct the name and approve it, or decline; both ask first. Nobody is put into the new room. This panel and "Reported messages" on `/admin` update themselves once a minute while the tab is visible, and when it is opened again; the row you are working in stays as it is. "FC Barcelona", "barcelona" and "F.C. Barcelona" are the same club; "Barcelona SC" isn't.
 - **Clean-up**: messages are deleted after 30 days, and match rooms 24 hours after they end. A reported message there stays until a moderator decides, at most those 30 days. The job runs a minute after the server starts and then every hour while it is awake; "Background jobs" on `/admin` shows its last run and what it deleted. What is too old is never loaded, even if the job hasn't run.
 - **The page**: `/community` uses the full width of the screen. It lists General, the user's club rooms, their favourite club's room, and rooms with members; the search finds every other club. Each room wears its club's colours (`frontend/src/components/community/roomLook.js`), checked for readable text in dark and light. A requested club has the site's colours and its initials.
 - **Live**: the backend sends new messages and numbers of reactions together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
-How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py`, `community_invites.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js`, `useRoomChannel.js` and `useReadRoom.js`, and `CommunityPrompts.jsx`, `InviteBox.jsx`, `CommunityButton.jsx`, `Reactions.jsx`, `EmojiBox.jsx`, `Typing.jsx` and `MentionList.jsx` in `frontend/src/components/community/`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py`, `community_invites.py`, `community_matches.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js`, `useRoomChannel.js` and `useReadRoom.js`, and `CommunityPrompts.jsx`, `InviteBox.jsx`, `MatchInviteBox.jsx`, `CommunityButton.jsx`, `Reactions.jsx`, `EmojiBox.jsx`, `Typing.jsx` and `MentionList.jsx` in `frontend/src/components/community/`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
 
 The emoji box is built with [frimousse](https://github.com/liveblocks/frimousse) (MIT) and emoji names from [emojibase](https://github.com/milesj/emojibase) (MIT). Where a computer has no flags, as on Windows, [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) (MIT) adds a font with the flags of [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0).
 
@@ -165,12 +169,12 @@ Counted from the code on 27 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,843, in 63 files |
-| Frontend tests | 1,302, in 119 files |
-| Database test scripts | 22, plus the re-run check |
-| API endpoints | 113 (110 under `/api/v1`) |
-| SQL migration files | 28 |
-| Database tables | 39 |
+| Backend tests | 1,922, in 64 files |
+| Frontend tests | 1,368, in 121 files |
+| Database test scripts | 23, plus the re-run check |
+| API endpoints | 118 (115 under `/api/v1`) |
+| SQL migration files | 29 |
+| Database tables | 40 |
 | Frontend pages | 25 |
 
 ## Project structure
@@ -225,6 +229,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 26. `backend/supabase_community_one_reaction.sql`: one reaction per person and message in chat rooms; of several, the newest stays. **Run it before deploying a backend that uses it**: without it, nobody can react
 27. `backend/supabase_community_emoji_unread.sql`: any emoji as a reaction in chat rooms, and unread messages (`chat_reads`). **Run it before deploying a backend that uses it**: without it, Community doesn't load
 28. `backend/supabase_community_talking_mentions.sql`: "People are talking" (`chat_alerts`), mentions (`chat_mentions`) and their notifications, and the switches for these and for typing. **Run it before deploying a backend that uses it**: without it, Community doesn't load
+29. `backend/supabase_community_match_rooms.sql`: match rooms without a match id, their invitations (`chat_match_invites`), and messages by the app itself, which don't count as unread. **Run it before deploying a backend that uses it**: without it, the invitations and the "Community" panel don't load. It ends with its own check
 
 ### 3. Backend
 

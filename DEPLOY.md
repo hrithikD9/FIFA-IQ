@@ -349,7 +349,7 @@ from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'fa
 
 ### Community (chat rooms)
 
-Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`, then `backend/supabase_community_one_reaction.sql`, `backend/supabase_community_emoji_unread.sql` and `backend/supabase_community_talking_mentions.sql`. All are safe to re-run, and so are the older files after them. Run a new one before the backend that uses it is deployed: the backend from before works with it too.
+Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`, then `backend/supabase_community_one_reaction.sql`, `backend/supabase_community_emoji_unread.sql`, `backend/supabase_community_talking_mentions.sql` and `backend/supabase_community_match_rooms.sql` (it ends with its own check: every row should say `OK`). All are safe to re-run, and so are the older files after them. Run a new one before the backend that uses it is deployed: the backend from before works with it too.
 
 Browsers can't use its tables. New messages reach them through private Realtime channels, one per room, which only the backend can send to. The policy `chat_listen` on `realtime.messages` decides who may listen:
 
@@ -365,6 +365,8 @@ Realtime asks the policy when a browser joins a channel and when its sign-in is 
 
 **The clean-up** needs no setting. "Community clean-up" under "Background jobs" on `/admin` shows its last run; "Not run yet" is normal in the first minute after the first deploy.
 
+**Match rooms** need no setting. Once a minute the backend compares them with the football data: "Match rooms" under "Background jobs" shows how many are open. It asks football-data.org for the matches from yesterday to tomorrow, the same list as the notifications, so most answers come from the cache: every minute from 15 minutes before a kick-off until the end, else every half hour. A match that isn't in that list is asked for by itself, every 6 hours, or every 10 minutes when it should be on. That is at most 3 of the 10 requests a minute, usually less than 1, and none without a match room.
+
 **Live messages** need no setting. To see them in the Render log, search for `Community:`. `Community: sent live to 1 room(s): update. Realtime answered 202` is one that was sent; a warning says why one wasn't. Supabase also answers 202 when it drops a private message, so the log alone doesn't prove that it arrived: open the same room in two browsers. Each should say "Live" under the room's name, and a message from one should show in the other within about 2 seconds.
 
 To check the database, run this. Every row should say `OK`; "who can see Community" says `CHANGED` once an admin has opened it to more people:
@@ -374,26 +376,27 @@ with chat as (
     select c.oid, c.relname, c.relrowsecurity from pg_class c
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname in
         ('chat_settings', 'chat_rooms', 'chat_members', 'chat_messages', 'chat_reactions', 'chat_reports', 'chat_invites', 'chat_requests', 'chat_reads',
-         'chat_alerts', 'chat_mentions')
+         'chat_alerts', 'chat_mentions', 'chat_match_invites')
 )
-select case when count(*) = 11 and bool_and(relrowsecurity) then 'OK' else 'WRONG' end as result, 'tables with row-level security (11): ' || count(*) as what
+select case when count(*) = 12 and bool_and(relrowsecurity) then 'OK' else 'WRONG' end as result, 'tables with row-level security (12): ' || count(*) as what
 from chat
 union all
-select case when count(*) = 11 and not bool_or(has_table_privilege(r, oid, 'select, insert, update, delete, truncate')) then 'OK' else 'WRONG' end, 'closed to browsers: ' || r
+select case when count(*) = 12 and not bool_or(has_table_privilege(r, oid, 'select, insert, update, delete, truncate')) then 'OK' else 'WRONG' end, 'closed to browsers: ' || r
 from chat, unnest(array['anon', 'authenticated']) r group by r
 union all
-select case when count(*) = 11 and bool_and(has_table_privilege('service_role', oid, 'select') and has_table_privilege('service_role', oid, 'insert')
+select case when count(*) = 12 and bool_and(has_table_privilege('service_role', oid, 'select') and has_table_privilege('service_role', oid, 'insert')
               and has_table_privilege('service_role', oid, 'update') and has_table_privilege('service_role', oid, 'delete')) then 'OK' else 'WRONG' end, 'open to the backend'
 from chat
 union all
-select case when count(*) = 11 and bool_and(has_function_privilege('service_role', oid, 'execute') and not has_function_privilege('anon', oid, 'execute')
-              and not has_function_privilege('authenticated', oid, 'execute')) then 'OK' else 'WRONG' end, 'functions for the backend only (11): ' || count(*)
+select case when count(*) = 16 and bool_and(has_function_privilege('service_role', oid, 'execute') and not has_function_privilege('anon', oid, 'execute')
+              and not has_function_privilege('authenticated', oid, 'execute')) then 'OK' else 'WRONG' end, 'functions for the backend only (16): ' || count(*)
 from pg_proc where pronamespace = 'public'::regnamespace and proname in ('chat_move_channels', 'chat_room_list', 'chat_page', 'chat_club_fans', 'chat_clean_up', 'chat_unread', 'chat_mark_read',
-    'chat_talking', 'chat_writers', 'chat_mentioned', 'chat_post_mentioning')
+    'chat_talking', 'chat_writers', 'chat_mentioned', 'chat_post_mentioning', 'chat_match_question', 'chat_match_answer', 'chat_match_create', 'chat_match_delete', 'chat_match_numbers')
 union all
-select case when count(*) = 10 then 'OK' else 'WRONG' end, 'rules (10 triggers): ' || count(*)
+select case when count(*) = 13 then 'OK' else 'WRONG' end, 'rules (13 triggers): ' || count(*)
 from pg_trigger where tgenabled <> 'D' and tgname in ('chat_members_check', 'chat_reactions_refuse_own', 'chat_reports_refuse_own', 'chat_reports_hide',
-    'chat_members_left', 'chat_members_joined', 'chat_rooms_closed', 'chat_settings_changed', 'chat_mentions_gone', 'chat_mentions_hidden')
+    'chat_members_left', 'chat_members_joined', 'chat_rooms_closed', 'chat_settings_changed', 'chat_mentions_gone', 'chat_mentions_hidden',
+    'chat_match_opened', 'chat_match_changed', 'chat_match_deleted')
 union all
 select case when count(*) = 3 then 'OK' else 'WRONG' end, 'switches for talking, typing and mentions (3): ' || count(*)
 from information_schema.columns where table_schema = 'public' and table_name = 'chat_settings' and column_name in ('talking', 'typing', 'mentions')
@@ -479,6 +482,7 @@ A free service stops after **15 minutes without incoming requests**. The next re
 | Daily international results download (model data + national-team results) | Doesn't run | Its "last run" time is stored in Supabase, but the downloaded CSV is saved on Render's disk, which is reset on every restart and redeploy. After a wake the model serves the committed dataset until the next daily download, up to 24 h later. |
 | Rate limits (football API, Wikipedia, 20 AI answers per user per hour) | n/a | In memory: they restart from zero on every wake. |
 | Community invitations, if they aren't all sent yet | Stops | Goes on 60 s after wake. Nobody gets two. |
+| Match rooms in Community | Don't end, and take over no new kick-off time | Checked 15 s after wake, then every minute. A room whose match ended meanwhile becomes read-only, and its 24 hours count from 3 and a half hours after the kick-off at the latest, not from the wake-up. Invitations that are over aren't shown. Nothing is done twice. |
 | Photo links | Stops | Starts 2 min after wake, then every hour, from where it was. |
 | Admin dashboard job status | Shows the last run before the sleep | Updated by the next run |
 

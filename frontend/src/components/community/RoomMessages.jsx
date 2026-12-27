@@ -1,6 +1,7 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowDown, Flag, Shield, Trash2 } from 'lucide-react'
+import { ArrowDown, Flag, MessagesSquare, Shield, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useNow } from '../../hooks/useNow'
 import { SMALL_BUTTON, commentError, mutedText, textLang } from '../../utils/comments'
 import { partsOf } from '../../utils/mentions'
@@ -26,6 +27,35 @@ const dayName = (iso, now) => {
 const timeOf = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
 
 const SIDE_BUTTON = 'grid size-8 shrink-0 place-items-center rounded-lg'
+
+/** A message by the app itself: nobody's, so nothing can be done with it but opening the room it is about. */
+const AppMessage = ({ message: { id, body, created_at: at, author_name: author, app } }) => (
+    <li data-id={id} className="flex justify-center py-1">
+        <div className="flex max-w-[min(100%,34rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-fi-border bg-fi-surface px-4 py-2.5">
+            <MessagesSquare className="size-5 shrink-0 text-fi-accent-light" aria-hidden="true" />
+            <div className="min-w-0 flex-1 basis-44">
+                <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-fi-muted">
+                    <span className="font-semibold">{author}</span>
+                    <time dateTime={at} title={localDateTime(at)}>
+                        {timeOf(at)}
+                    </time>
+                </p>
+                <p lang={textLang(body)} className="text-sm [overflow-wrap:anywhere] text-fi-strong">
+                    {body}
+                </p>
+            </div>
+            {app.room_id && (
+                <Link
+                    to={`/community/${app.room_id}`}
+                    state={{ opened: true }}
+                    className="inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-fi-link underline-offset-4 hover:text-fi-accent-light hover:underline"
+                >
+                    Open the room
+                </Link>
+            )}
+        </div>
+    </li>
+)
 
 /** `onRemove` and `onMuteChanged` (see MuteControls) are only for moderators. */
 const Message = ({ message, reported, canReact, leftOut, onDelete, onReact, onReport, onOpenCard, onRemove, onMuteChanged }) => {
@@ -262,18 +292,22 @@ const RoomMessages = ({ label, chat, canWrite, leftOut, children }) => {
                             return (
                                 <React.Fragment key={m.id}>
                                     {newDay && <li className="py-1 text-center text-xs font-semibold text-fi-muted">{day}</li>}
-                                    <Message
-                                        message={m}
-                                        reported={reported.has(m.id)}
-                                        canReact={canReact}
-                                        leftOut={leftOut}
-                                        onDelete={chat.remove}
-                                        onReact={chat.react}
-                                        onReport={chat.report}
-                                        onOpenCard={setCardOf}
-                                        onRemove={chat.canModerate ? chat.removeOther : undefined}
-                                        onMuteChanged={chat.authorMuted}
-                                    />
+                                    {m.app ? (
+                                        <AppMessage message={m} />
+                                    ) : (
+                                        <Message
+                                            message={m}
+                                            reported={reported.has(m.id)}
+                                            canReact={canReact}
+                                            leftOut={leftOut}
+                                            onDelete={chat.remove}
+                                            onReact={chat.react}
+                                            onReport={chat.report}
+                                            onOpenCard={setCardOf}
+                                            onRemove={chat.canModerate ? chat.removeOther : undefined}
+                                            onMuteChanged={chat.authorMuted}
+                                        />
+                                    )}
                                 </React.Fragment>
                             )
                         })}
