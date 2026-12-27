@@ -52,6 +52,12 @@ select pg_temp.say(1000020, -1, 1), pg_temp.say(1000021, -2, 1), pg_temp.say(100
 select public.chat_mark_read(pg_temp.u(2), -1, 1000020) \g /dev/null
 update public.chat_messages set hidden_at = now() where id = 1000022;
 select pg_temp.expect(pg_temp.talking(2) = '-2', 'one that was read, a hidden one, an old one') \g /dev/null
+select public.chat_mark_read(pg_temp.u(2), pg_temp.general(), 1000023) \g /dev/null
+select pg_temp.say(1000024, pg_temp.general(), 1, now() - interval '25 hours') \g /dev/null
+select pg_temp.expect(pg_temp.talking(2) = 'none', 'a message from 25 hours ago') \g /dev/null
+select pg_temp.say(1000025, pg_temp.general(), 1, now() - interval '23 hours') \g /dev/null
+select pg_temp.expect(pg_temp.talking(2) = 'general', 'a message from 23 hours ago') \g /dev/null
+select pg_temp.expect((select unread from public.chat_unread(pg_temp.u(2)) where kind = 'general') = 2, 'the unread number counts both') \g /dev/null
 select pg_temp.say(1000030, -1, 1), pg_temp.say(1000031, -2, 1) \g /dev/null
 update public.chat_rooms set state = 'closed' where id = -2;
 update public.chat_settings set talking = false;

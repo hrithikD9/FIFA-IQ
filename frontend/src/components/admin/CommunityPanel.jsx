@@ -71,7 +71,7 @@ const Visibility = ({ value, people, onChanged }) => {
 }
 
 const SWITCHES = [
-    { name: 'talking', label: '“People are talking” pop-up', hint: 'At most every 15 minutes, when others have written in General or someone’s club rooms.' },
+    { name: 'talking', label: '“People are talking” pop-up', hint: 'At most every 15 minutes, when others have written in General or someone’s club rooms in the last 24 hours.' },
     { name: 'typing', label: '“… is typing”', hint: 'In rooms with 2 to 20 people online. With more it is off by itself, because of Supabase’s free limits.' },
     { name: 'mentions', label: 'Mentions with @', hint: 'Off: nobody can be mentioned in new messages. The names in old ones stay.' },
 ]

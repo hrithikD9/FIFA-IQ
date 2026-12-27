@@ -14,7 +14,7 @@ export const KIND_META = {
     announcement: { label: 'Announcement', hint: '', icon: Megaphone, tone: 'text-[#11152A] bg-amber-400' },
     community_invite: { label: 'Community', hint: '', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
     community_mention: { label: 'Mentions in Community', hint: 'When someone mentions you in a message', icon: AtSign, tone: 'text-fi-accent bg-fi-accent/10' },
-    community_talking: { label: 'People are talking in Community', hint: 'At most every 15 minutes, when others have written in General or your club rooms', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
+    community_talking: { label: 'People are talking in Community', hint: 'At most every 15 minutes, when others have written in General or your club rooms in the last 24 hours', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
     community_hello: { label: 'Say hello in Community', hint: 'At most once a day, when 3 or more others are online in one of your club rooms', icon: MessagesSquare, tone: 'text-fi-accent bg-fi-accent/10' },
     system: { label: 'FIFA-IQ', hint: '', icon: Bell, tone: 'text-fi-text bg-fi-strong/[0.06]' },
 }

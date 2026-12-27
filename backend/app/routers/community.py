@@ -218,7 +218,7 @@ async def get_unread(user: User, talking: bool = False) -> dict[str, Any]:
     counted per room, and General only from when you first opened it. `unread_room`: the room, if they are all in one. For when someone returns to a page that is open already, at
     most once a minute. It doesn't count you as online.
 
-    `talking`: General and those of your club rooms where others have written since you were last told, each with its `room_id` and
+    `talking`: General and those of your club rooms where others have written in the last 24 hours and since you were last told, each with its `room_id` and
     `name`. Only if you ask for it: every message is told once, to all your devices together. A page asks every 15 minutes."""
     try:
         clubs = {c["id"]: c for c in await _clubs()} if talking else {}

@@ -17,8 +17,8 @@ create table if not exists public.chat_alerts (
     last_message_id bigint not null -- no foreign key: the message may be deleted
 );
 
--- General, and the viewer's club rooms, that have messages since this was last asked for them: by others, that they haven't read
--- and everyone can see. The next time starts after these. Nothing while it is switched off for all or by them.
+-- General, and the viewer's club rooms, that have messages since this was last asked for them: by others, from the last 24 hours, that
+-- they haven't read and everyone can see. The next time starts after these. Nothing while it is switched off for all or by them.
 create or replace function public.chat_talking(viewer uuid)
 returns table (id bigint, kind text, club_id bigint, name text)
 language plpgsql
@@ -47,7 +47,7 @@ begin
         cross join lateral (
             select max(m.id) as id from public.chat_messages m
             where m.room_id = r.id and m.id > greatest(told, coalesce(d.last_read_id, 0)) and m.id <= newest
-              and m.hidden_at is null and m.user_id is distinct from viewer and m.created_at > now() - interval '30 days'
+              and m.hidden_at is null and m.user_id is distinct from viewer and m.created_at > now() - interval '24 hours'
         ) latest
         where latest.id is not null and r.state <> 'closed'
           and (r.kind = 'general' or exists (select 1 from public.chat_members c where c.room_id = r.id and c.user_id = viewer))
