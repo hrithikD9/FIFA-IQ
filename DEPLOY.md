@@ -365,6 +365,8 @@ Realtime asks the policy when a browser joins a channel and when its sign-in is 
 
 **The clean-up** needs no setting. "Community clean-up" under "Background jobs" on `/admin` shows its last run; "Not run yet" is normal in the first minute after the first deploy.
 
+**Match rooms** need no setting. Once a minute the backend compares them with the football data: "Match rooms" under "Background jobs" shows how many are open. It asks football-data.org for the matches from yesterday to tomorrow, the same list as the notifications, so most answers come from the cache: every minute from 15 minutes before a kick-off until the end, else every half hour. A match that isn't in that list is asked for by itself, every 6 hours, or every 10 minutes when it should be on. That is at most 3 of the 10 requests a minute, usually less than 1, and none without a match room.
+
 **Live messages** need no setting. To see them in the Render log, search for `Community:`. `Community: sent live to 1 room(s): update. Realtime answered 202` is one that was sent; a warning says why one wasn't. Supabase also answers 202 when it drops a private message, so the log alone doesn't prove that it arrived: open the same room in two browsers. Each should say "Live" under the room's name, and a message from one should show in the other within about 2 seconds.
 
 To check the database, run this. Every row should say `OK`; "who can see Community" says `CHANGED` once an admin has opened it to more people:
@@ -480,6 +482,7 @@ A free service stops after **15 minutes without incoming requests**. The next re
 | Daily international results download (model data + national-team results) | Doesn't run | Its "last run" time is stored in Supabase, but the downloaded CSV is saved on Render's disk, which is reset on every restart and redeploy. After a wake the model serves the committed dataset until the next daily download, up to 24 h later. |
 | Rate limits (football API, Wikipedia, 20 AI answers per user per hour) | n/a | In memory: they restart from zero on every wake. |
 | Community invitations, if they aren't all sent yet | Stops | Goes on 60 s after wake. Nobody gets two. |
+| Match rooms in Community | Don't end, and take over no new kick-off time | Checked 15 s after wake, then every minute. A room whose match ended meanwhile becomes read-only, and its 24 hours count from 3 and a half hours after the kick-off at the latest, not from the wake-up. Invitations that are over aren't shown. Nothing is done twice. |
 | Photo links | Stops | Starts 2 min after wake, then every hour, from where it was. |
 | Admin dashboard job status | Shows the last run before the sleep | Updated by the next run |
 
