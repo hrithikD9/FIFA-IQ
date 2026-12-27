@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import { useNotifications } from '../context/useNotifications'
-import { addReaction, deleteMessage, fetchMessages, postMessage, removeMessage, removeReaction, reportMessage } from '../services/communityApi'
+import { addReaction, deleteMessage, fetchMessages, postMessage, removeMessage, removeReaction, reportMessage, sendTyping } from '../services/communityApi'
 import { commenterName } from '../utils/comments'
 import { EMPTY_ROOM, newestId, withAnswers, withChanges, withLatest, withOlder, withReactions } from '../utils/roomMessages'
 import { useRole } from './useRole'
 import { useRoomChannel } from './useRoomChannel'
 
 const PAGES_AT_ONCE = 5 // to close a gap after a long time without the channel
+const TYPING_EVERY_MS = 3000
+const TYPING_SHOWN_MS = 6000 // after they last typed something
 const ALL_WAIT_MS = 2000 // when everyone in the room asks again, e.g. after a move: not all in the same moment
 
 const oldestFirst = (page) => ({ ...page, messages: page.messages.toReversed() })
@@ -18,7 +20,7 @@ const oldestFirst = (page) => ({ ...page, messages: page.messages.toReversed() }
  * and returns an error, or null.
  *
  * Returns the state from utils/roomMessages.js, and `live` (see useRoomChannel), `problem` ('missing', 'closed', an error that left
- * nothing to show, or null), `reported` (the ids the user reported here; the server doesn't say which before), `canModerate`, `isAdmin`, and what the user can do. The messages load at once, and again when the channel is joined, so that
+ * nothing to show, or null), `reported` (the ids the user reported here; the server doesn't say which before), `canModerate`, `isAdmin`, `typists` (the names of others who are typing), and what the user can do. The messages load at once, and again when the channel is joined, so that
  * none is missed in between. Without the channel they load once a minute.
  */
 export function useRoom(id, row, checks, onLost) {
@@ -26,6 +28,8 @@ export function useRoom(id, row, checks, onLost) {
     const [state, setState] = useState(EMPTY_ROOM)
     const [problem, setProblem] = useState(null)
     const [reported, setReported] = useState(() => new Set())
+    const [typists, setTypists] = useState({}) // key: name
+    const typing = useRef({ timers: new Map(), sentAt: -Infinity })
     const role = useRole().data
     const canModerate = Boolean(role?.can_moderate)
     const { items, status } = useNotifications()
@@ -101,12 +105,23 @@ export function useRoom(id, row, checks, onLost) {
         }
     }
 
+    /** Someone else is typing, or done (`name` is null). */
+    const hear = (key, name) => {
+        const { timers } = typing.current
+        const quiet = () => setTypists((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== key)))
+        clearTimeout(timers.get(key))
+        if (name === null) return quiet()
+        setTypists((all) => ({ ...all, [key]: name }))
+        timers.set(key, setTimeout(quiet, TYPING_SHOWN_MS))
+    }
+
     const live = useRoomChannel(supabase, state.room?.channel, {
         onJoined: () => {
             joinedAt.current ??= arrivals.current
             load()
         },
-        onUpdate: ({ messages = [], removed = [], restored = [], reactions = {} }) => {
+        onUpdate: ({ messages = [], removed = [], restored = [], reactions = {}, typing: typed = {} }) => {
+            Object.entries(typed).forEach(([key, name]) => key !== state.room.you && hear(key, name))
             // A live message doesn't say whose it is. One with the user's own name may be from another tab of theirs: the server knows.
             const names = [commenterName(user), `Fan ${user.id.slice(0, 4)}`]
             const known = new Set(state.messages.map((m) => m.id))
@@ -131,8 +146,12 @@ export function useRoom(id, row, checks, onLost) {
     })
 
     useEffect(() => {
+        const { timers } = typing.current
         load()
-        return () => clearTimeout(moving.current)
+        return () => {
+            clearTimeout(moving.current)
+            timers.forEach(clearTimeout)
+        }
     }, [load])
 
     // Muted, or able to write again: the notice comes at once, and the server says the rest.
@@ -167,9 +186,17 @@ export function useRoom(id, row, checks, onLost) {
         setState((s) => withOlder(s, page, before, gone.current))
     }
 
+    /** The user typed something. */
+    const type = () => {
+        if (!row?.typing || Date.now() - typing.current.sentAt < TYPING_EVERY_MS) return
+        typing.current.sentAt = Date.now()
+        sendTyping(id).catch(() => {}) // only a hint for the others
+    }
+
     const post = async (body) => {
         try {
             change([await postMessage(id, body)])
+            typing.current.sentAt = -Infinity
         } catch (error) {
             if ([403, 404, 409].includes(error?.status)) load() // muted, or the room has changed
             throw error
@@ -217,5 +244,5 @@ export function useRoom(id, row, checks, onLost) {
         load()
     }
 
-    return { ...state, live, problem: state.room ? null : problem, reported, canModerate, isAdmin: role?.role === 'admin', load, retry, older, post, remove: drop(deleteMessage), removeOther: drop(removeMessage), authorMuted, react, report }
+    return { ...state, live, problem: state.room ? null : problem, reported, canModerate, isAdmin: role?.role === 'admin', typists: Object.values(typists), type, load, retry, older, post, remove: drop(deleteMessage), removeOther: drop(removeMessage), authorMuted, react, report }
 }

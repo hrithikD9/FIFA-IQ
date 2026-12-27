@@ -9,7 +9,7 @@ import { endMute } from '../services/commentsApi'
 import { forgetUnread, useUnread, wayToUnread } from '../utils/unread'
 import Community from './Community'
 
-const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState', 'requestRoom', 'takeRequestBack', 'markRead'].map((k) => [k, vi.fn()])))
+const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState', 'requestRoom', 'takeRequestBack', 'markRead', 'sendTyping'].map((k) => [k, vi.fn()])))
 vi.mock('../services/communityApi', () => api)
 const role = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('../services/profileApi', () => ({ fetchRole: role.fetch }))
@@ -36,7 +36,7 @@ vi.mock('../context/useAuth', () => ({ useAuth: () => auth.value }))
 
 const refused = (status, detail) => Object.assign(new Error(detail), { status, body: { detail } })
 const NOT_AVAILABLE = refused(404, "Community isn't available.")
-const room = (id, extra) => ({ id, kind: 'club', state: 'open', club_id: null, name: null, joined: false, channel: null, members: 2, online: 4, last_message_id: null, ...extra })
+const room = (id, extra) => ({ id, kind: 'club', state: 'open', club_id: null, name: null, joined: false, channel: null, members: 2, online: 4, last_message_id: null, typing: true, you: 'my-key', ...extra })
 let general, barca, bayern, messages, muted, channels, wide
 
 const message = (id, author, body, extra) => ({ id, body, author_name: author, author_avatar: null, author_club_id: null, created_at: new Date(Date.now() - 60_000).toISOString(), is_mine: false, reactions: {}, my_reactions: [], hidden_reports: null, ...extra })
@@ -77,6 +77,7 @@ beforeEach(() => {
         return { room: { ...found }, messages: page.toReversed(), more: page.length === 50, muted_until: muted }
     })
     api.markRead.mockResolvedValue(null)
+    api.sendTyping.mockResolvedValue(null)
     forgetUnread()
     role.fetch.mockReset()
     role.fetch.mockResolvedValue({ role: 'admin', can_moderate: true, community: true })
@@ -282,7 +283,7 @@ describe('a room', () => {
         await live({ messages: [message(11, 'Ben', 'নতুন বার্তা', { is_mine: undefined })], removed: [] })
         await live({ messages: [message(11, 'Ben', 'নতুন বার্তা', { is_mine: undefined })], removed: [] })
         expect(shown()).toEqual([10, 11])
-        const status = screen.getAllByRole('status').at(-1)
+        const status = screen.getAllByRole('status').at(-2) // the last one says who is typing
         expect([status.textContent, status.getAttribute('lang')]).toEqual(['Ben: নতুন বার্তা', 'bn'])
         messages[1] = []
         await live({ messages: [], removed: [10] })
@@ -1504,4 +1505,81 @@ describe('requesting a community', () => {
         expect(title.closest('header').textContent).toContain('বক')
         expect(screen.queryByRole('list', { name: 'Your requests' })).toBeNull()
     })
+})
+
+describe('"is typing"', () => {
+    const line = () => box().closest('footer').querySelector('[role="status"]').textContent
+    const typing = (names) => live({ messages: [], removed: [], reactions: {}, typing: names })
+    beforeEach(async () => {
+        await open()
+        await joined()
+    })
+
+    it('one name, two names, then how many; not myself', async () => {
+        expect(line()).toBe('')
+        await typing({ 'my-key': 'Me' })
+        expect(line()).toBe('')
+        await typing({ a: 'Hrithik' })
+        expect(line()).toBe('Hrithik is typing…')
+        await typing({ b: 'Hrithik' }) // someone else with the same name
+        expect(line()).toBe('Hrithik and Hrithik are typing…')
+        await typing({ c: 'Ana', 'my-key': 'Me' })
+        expect(line()).toBe('3 people are typing…')
+    })
+
+    it('goes when their message arrives', async () => {
+        await typing({ a: 'Ana', b: 'Ben' })
+        await live({ messages: [message(11, 'Ana', 'Here')], removed: [], reactions: {}, typing: { a: null } })
+        expect([shown(), line()]).toEqual([[10, 11], 'Ben is typing…'])
+    })
+
+    it('goes six seconds after they last typed', async () => {
+        await typing({ a: 'Ana' })
+        await wait(5000)
+        await typing({ a: 'Ana' })
+        await wait(5900)
+        expect(line()).toBe('Ana is typing…')
+        await wait(200)
+        expect(line()).toBe('')
+    })
+
+    it('the names have their language', async () => {
+        await typing({ a: 'হৃত্বিক' })
+        expect(within(box().closest('footer')).getByText('হৃত্বিক').lang).toBe('bn')
+    })
+
+    it('is sent while I type, at most every 3 seconds, and at once after a message', async () => {
+        api.postMessage.mockResolvedValue(message(12, 'Me', 'Hi', { is_mine: true }))
+        type('   ')
+        expect(api.sendTyping).not.toHaveBeenCalled()
+        type('H')
+        type('Hi')
+        await wait(2900)
+        type('Hi ')
+        expect(api.sendTyping.mock.calls).toEqual([[1]])
+        await wait(200)
+        type('Hi all')
+        expect(api.sendTyping).toHaveBeenCalledTimes(2)
+        await wait(10_000) // I stopped
+        expect(api.sendTyping).toHaveBeenCalledTimes(2)
+        await send('Hi')
+        expect(api.sendTyping).toHaveBeenCalledTimes(3)
+        type('And')
+        expect(api.sendTyping).toHaveBeenCalledTimes(4)
+    })
+
+    it('nobody notices if that fails', async () => {
+        api.sendTyping.mockRejectedValue(refused(503, 'Not now.'))
+        type('Hi')
+        await wait(1)
+        expect(screen.queryByRole('alert')).toBeNull()
+    })
+})
+
+it.each([['the server says so', { typing: false }], ['an older backend', { typing: undefined }]])('typing isn’t sent when %s', async (_, extra) => {
+    Object.assign(general, extra)
+    await open()
+    type('Hi')
+    await wait(1)
+    expect(api.sendTyping).not.toHaveBeenCalled()
 })

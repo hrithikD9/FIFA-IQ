@@ -7,8 +7,8 @@ const MAX = 300
 
 const onTouch = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
 
-/** The message box. If `onSend(text)` fails, the reason shows and the text stays. `mutedUntil`: see CommentForm. `autoFocus`: the user just joined. */
-const MessageForm = ({ roomName, onSend, mutedUntil, autoFocus }) => {
+/** The message box. If `onSend(text)` fails, the reason shows and the text stays. `onType()`: something was typed. `mutedUntil`: see CommentForm. `autoFocus`: the user just joined. */
+const MessageForm = ({ roomName, onSend, onType, mutedUntil, autoFocus }) => {
     const id = useId()
     const field = useRef(null)
     const [text, setText] = useState('')
@@ -65,6 +65,7 @@ const MessageForm = ({ roomName, onSend, mutedUntil, autoFocus }) => {
                     onChange={(e) => {
                         setText(e.target.value)
                         setFailure('')
+                        if (e.target.value.trim()) onType()
                     }}
                     onKeyDown={onKeyDown}
                     className={`field-sizing-content max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-xl border bg-fi-inset px-3.5 py-2.5 text-sm text-fi-strong placeholder:text-fi-muted focus:outline-none ${

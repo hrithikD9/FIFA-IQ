@@ -70,7 +70,10 @@ const Visibility = ({ value, people, onChanged }) => {
     )
 }
 
-const SWITCHES = [{ name: 'talking', label: '“People are talking” pop-up', hint: 'At most every 15 minutes, when others have written in General or someone’s club rooms.' }]
+const SWITCHES = [
+    { name: 'talking', label: '“People are talking” pop-up', hint: 'At most every 15 minutes, when others have written in General or someone’s club rooms.' },
+    { name: 'typing', label: '“… is typing”', hint: 'In rooms with 2 to 20 people online. With more it is off by itself, because of Supabase’s free limits.' },
+]
 
 /** Parts of Community that can be switched off for everyone. `loaded`: { name: whether it is on }. */
 const Switches = ({ loaded, onChanged }) => {

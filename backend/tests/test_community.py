@@ -152,7 +152,7 @@ class ChatDatabase(FakeSupabase):
         self.fail_after = None
         self.users = dict(PEOPLE)
         self.tables = {
-            "chat_settings": [{"id": True, "visible_to": "everyone", "talking": True}],
+            "chat_settings": [{"id": True, "visible_to": "everyone", "talking": True, "typing": True}],
             "chat_rooms": [
                 room_row(GENERAL, "general"),
                 room_row(BARCA, "club", club_id=81),
@@ -319,8 +319,9 @@ def db(monkeypatch, football, realtime):
     for module in (community, community_invites, community_live, community_requests, jobs, comments, moderation, profiles, roles, account_notices, admin_router, fans, league):
         monkeypatch.setattr(module, "supabase", fake)
     monkeypatch.setattr(community_online, "_seen", {})
+    monkeypatch.setattr(community, "_typists", {})
     monkeypatch.setattr(community_online, "_started", community_online.time.monotonic() - 1000)
-    for limiter in ("pace_limiter", "post_limiter", "member_limiter", "react_limiter", "report_limiter", "request_limiter", "read_limiter"):  # the real ones have their own tests
+    for limiter in ("pace_limiter", "post_limiter", "member_limiter", "react_limiter", "report_limiter", "request_limiter", "read_limiter", "typing_limiter"):  # the real ones have their own tests
         monkeypatch.setattr(community_router, limiter, RateLimiter(1000, 60))
     monkeypatch.setattr(fans_router, "card_limiter", RateLimiter(1000, 60))
     yield fake
@@ -392,7 +393,7 @@ EVERY_CALL = [
     ("GET", "", None), ("GET", "?search=barca", None), ("GET", f"?search={'x' * 100}", None),
     *((m, f"/rooms/{room}/{what}", body) for room in (GENERAL, BARCA, SEVILLA, CLOSED, 999, 0, "abc") for m, what, body in (
         ("GET", "messages", None), ("POST", "messages", {"body": "Hi"}), ("POST", "messages", {"body": "fuck"}), ("POST", "messages", {"wrong": 1}),
-        ("PUT", "membership", None), ("DELETE", "membership", None), ("PUT", "read", {"message_id": 1}), ("PUT", "read", {}))),
+        ("PUT", "membership", None), ("DELETE", "membership", None), ("PUT", "read", {"message_id": 1}), ("PUT", "read", {}), ("POST", "typing", None))),
     ("GET", "/unread", None),
     *(("POST", f"/clubs/{club}", None) for club in (81, 57, 999, "abc")),
     *(("POST", "/requests", body) for body in ({"name": "Dhaka XI"}, {"name": "Barça"}, {"name": "fuck"}, {"name": ""}, {"wrong": 1})),
@@ -429,7 +430,7 @@ def test_the_list_of_calls_above_is_complete():
         path = re.sub(r"/requests/\w+", "/requests/{request_id}", path)
         return URL + re.sub(r"/clubs/\w+", "/clubs/{club_id}", re.sub(r"/messages/\w+", "/messages/{message_id}", path))
 
-    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 17
+    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 18
 
 
 @pytest.mark.parametrize("stage, allowed", [("admins", [ADA]), ("moderators", [ADA, MO]), ("everyone", [ADA, MO, ANA])])
@@ -514,7 +515,7 @@ def test_what_a_room_looks_like(db):
     db.tables["chat_messages"] = [{"id": i, "room_id": BARCA, "user_id": BEN["id"], "hidden_at": hidden} for i, hidden in ((7, None), (8, "x"))]
     assert rooms(ANA)[BARCA] == {
         "id": BARCA, "kind": "club", "state": "open", "club_id": 81, "name": None, "match_id": None, "home_team_id": None, "away_team_id": None,
-        "kickoff": None, "ended_at": None, "joined": True, "channel": channel(db, BARCA), "members": 2, "online": 1, "last_message_id": 7, "unread": 1,
+        "kickoff": None, "ended_at": None, "joined": True, "channel": channel(db, BARCA), "members": 2, "online": 1, "last_message_id": 7, "unread": 1, "typing": True, "you": community.person_key(ANA["id"], BARCA),
     }  # fmt: skip
     general = rooms(ANA)[GENERAL]
     assert (general["members"], general["channel"], general["joined"]) == (None, channel(db, GENERAL), False)

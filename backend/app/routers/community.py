@@ -24,6 +24,7 @@ member_limiter = RateLimiter(12, 600)  # joining and leaving together: everyone 
 react_limiter = RateLimiter(30, 60)  # giving and taking back together, as likes on comments
 report_limiter = RateLimiter(30, 60)
 read_limiter = RateLimiter(60, 60)  # marking rooms as read; a page does it about once a minute
+typing_limiter = RateLimiter(30, 60)  # a page says it every 3 seconds
 request_limiter = RateLimiter(10, 600)  # asking for a club and taking it back together; how many are saved a day: community_requests.A_DAY
 
 Id = Annotated[int, Path(ge=1, lt=2**63)]
@@ -106,6 +107,11 @@ def community_user(current_user: dict[str, Any] = Depends(get_current_user)) -> 
 User = Annotated[dict[str, Any], Depends(community_user)]
 
 
+def typing_user(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """The same, without asking the database each time while someone types."""
+    return current_user if community.typing_lately(current_user["id"]) else community_user(current_user)
+
+
 @router.get("", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
 async def list_rooms(user: User, search: Annotated[str | None, Query(max_length=60)] = None) -> dict[str, Any]:
     """The rooms: General, match rooms, and club rooms that you are in, that have members or that are your favourite club's.
@@ -115,7 +121,8 @@ async def list_rooms(user: User, search: Annotated[str | None, Query(max_length=
     Call it once a minute from an open page: it counts you as online for two. `online` is null in the first minute after a
     start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null. `unread`, without
     `search`: how many messages by others came since you last read the room, 10 for more than 9. In General from when you first
-    opened it, in a club room from when you joined it.
+    opened it, in a club room from when you joined it. `typing`, without `search`: whether to call POST /rooms/{room_id}/typing. `you`:
+    your own key in live messages of the room, instead of your id.
 
     Without `search` also `requests`, your own open requests for a room (see POST /requests), and `left_out`: the emoji that can't
     be a reaction, in any skin tone."""
@@ -301,6 +308,18 @@ async def post_message(request: MessageIn, room_id: Id, user: User) -> dict[str,
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="You can send 10 messages a minute. Try again in a moment.")
     try:
         return await run_in_threadpool(community.post, user, room_id, body)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.post("/rooms/{room_id}/typing", status_code=status.HTTP_204_NO_CONTENT, responses={**_MUTED, **_NO_ROOM, **_REFUSED, **_TOO_MANY})
+async def say_typing(room_id: Id, user: Annotated[dict[str, Any], Depends(typing_user)]) -> None:
+    """You are typing a message in this room: call it every 3 seconds while you do. The others who listen see your name for a few
+    seconds. It isn't stored. In a room with nobody else or more than 20 people online nothing is sent."""
+    if not typing_limiter.allow(user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many requests at once. Try again in a minute.")
+    try:
+        await run_in_threadpool(community.typing, user, room_id)
     except Exception as exc:
         raise _error(exc) from exc
 

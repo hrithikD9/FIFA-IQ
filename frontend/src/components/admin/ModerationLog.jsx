@@ -33,6 +33,8 @@ const FOR_ALL = {
     community_everyone: 'made Community visible to everyone',
     community_talking_on: 'switched “People are talking” in Community on',
     community_talking_off: 'switched “People are talking” in Community off',
+    community_typing_on: 'switched “is typing” in Community on',
+    community_typing_off: 'switched “is typing” in Community off',
     room_read_only: 'made a Community room read-only:',
     room_open: 'opened a Community room again:',
     room_closed: 'closed a Community room:',

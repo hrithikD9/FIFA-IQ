@@ -18,6 +18,7 @@ Synchronous Supabase calls: use through run_in_threadpool.
 
 from __future__ import annotations
 
+import hmac
 import logging
 import time
 from typing import Any, Literal, get_args
@@ -38,8 +39,10 @@ MAX_BODY = 300
 PAGE = 50
 KEPT_DAYS = 30  # the same as in chat_page and chat_clean_up
 MAX_FOUND = 20
+TYPING_UP_TO = 20  # people online in a room: with more, "is typing" would take too much of Supabase's Realtime limits (community_live.py)
+TYPIST_SECONDS = 30  # how long someone who may write in a room isn't checked again for "is typing"
 VisibleTo = Literal["admins", "moderators", "everyone"]
-Switch = Literal["talking"]
+Switch = Literal["talking", "typing"]
 SWITCHES: tuple[Switch, ...] = get_args(Switch)
 SEEN_BY: dict[str, tuple[str, ...]] = {"admins": ("admin",), "moderators": ("admin", "moderator"), "everyone": ("admin", "moderator", "user")}
 
@@ -82,6 +85,7 @@ def set_visible_to(admin_id: str, value: VisibleTo) -> VisibleTo:
         return supabase.table("chat_settings").update({"visible_to": value}).eq("id", True).execute().data
 
     community_live.moving(lambda: moderation.logged(admin_id, f"community_{value}", {}, change))
+    _typists.clear()
     return before
 
 
@@ -98,6 +102,7 @@ def set_switch(admin_id: str, name: Switch, on: bool) -> None:
     if switches()[name] != on:
         change = supabase.table("chat_settings").update({name: on}).eq("id", True)
         moderation.logged(admin_id, f"community_{name}_{'on' if on else 'off'}", {}, lambda: change.execute().data)
+        _typists.clear()
 
 
 def moderator_removed() -> None:
@@ -117,14 +122,21 @@ def _joined(user_id: str) -> set[int]:
     return {r["room_id"] for r in supabase.table("chat_members").select("room_id").eq("user_id", user_id).execute().data}
 
 
+def person_key(user_id: str, room_id: int) -> str:
+    """Stands for a person in answers and live messages of one room. Not their id: only this backend can tell whose key it is,
+    and they have another one in each room."""
+    return hmac.new(supabase.supabase_key.encode(), f"{room_id}:{user_id}".encode(), "sha256").hexdigest()[:16]
+
+
 def _room(row: dict[str, Any], user: dict[str, Any], joined: bool) -> dict[str, Any]:
     """A room as this user sees it. `channel`: the private Realtime channel, null if they may not listen
-    (the database decides in the end: private.chat_can_listen)."""
+    (the database decides in the end: private.chat_can_listen). `you`: their own key, see person_key()."""
     may_listen = row["state"] != "closed" and (row["kind"] != "club" or joined or profiles.can_moderate(user))
     return {
         **{k: row[k] for k in ("id", "kind", "state", "club_id", "name", "home_team_id", "away_team_id", "kickoff", "ended_at")},
         "match_id": row["external_match_id"],
         "joined": joined,
+        "you": person_key(user["id"], row["id"]) if row["id"] else None,
         "channel": community_live.topic(row["channel"]) if may_listen and row["channel"] else None,
     }
 
@@ -159,14 +171,15 @@ def as_seen(rows: list[dict[str, Any]], user: dict[str, Any], joined: set[int]) 
 
 def rooms(user: dict[str, Any]) -> list[dict[str, Any]]:
     """General, match rooms, and the club rooms that they are in, that have members, or that are their favourite club's, each
-    with their number of unread messages. Closed ones: see as_seen()."""
+    with their number of unread messages, and whether to send that they are typing there. Closed ones: see as_seen()."""
     rows, joined = every_room(user)
     favourite = comments.favourite(user, "club")
     if favourite and not any(r["club_id"] == favourite for r in rows):
         rows.append(_no_room_yet(favourite))
     shown = [r for r in rows if r["kind"] != "club" or r["members"] or r["state"] == "closed" or (favourite and r["club_id"] == favourite)]
     unread = {r["room_id"]: r["unread"] for r in _unread(user["id"])}
-    return [{**r, "unread": unread.get(r["id"], 0)} for r in as_seen(shown, user, joined)]
+    on = switches()["typing"]
+    return [{**r, "unread": unread.get(r["id"], 0), "typing": on and (r["online"] or 0) <= TYPING_UP_TO} for r in as_seen(shown, user, joined)]
 
 
 def _unread(user_id: str) -> list[dict[str, Any]]:
@@ -312,6 +325,8 @@ def post(user: dict[str, Any], room_id: int, body: str) -> dict[str, Any]:
     author = _author(user, profiles.is_hidden(user["id"]))  # before saving: an error after it would look as if nothing was posted
     saved = supabase.table("chat_messages").insert({"room_id": room_id, "user_id": user["id"], "body": body}).execute().data[0]
     message = _message(saved, author)
+    if user["id"] in _typists:
+        community_live.typing(room_id, person_key(user["id"], room_id), None)
     community_live.add(room_id, message)
     return {**message, **_own_view(saved, user)}
 
@@ -333,6 +348,34 @@ def delete_person(user_id: str) -> None:
     except APIError as exc:
         if exc.code not in MISSING_TABLE_CODES:  # a project without supabase_community.sql
             raise
+
+
+# -- typing ----------------------------------------------------------------------------------
+# User id: when they were checked, the room, and the name to show, None if nothing is shown. Only here, for as long as someone types.
+_typists: dict[str, tuple[float, dict[str, Any], str | None]] = {}
+
+
+def typing_lately(user_id: str) -> bool:
+    """Whether they were found to be able to write somewhere just now, so that not every "is typing" asks the database."""
+    known = _typists.get(user_id)
+    return known is not None and time.monotonic() - known[0] < TYPIST_SECONDS
+
+
+def typing(user: dict[str, Any], room_id: int) -> None:
+    """Tell the room's other listeners that someone is typing. Nothing is stored. Not in a room with nobody else or with too many
+    people online, and not while that isn't known. Raises NoSuchRoom, Refused and moderation.Muted, as for writing."""
+    known = _typists.get(user["id"]) if typing_lately(user["id"]) else None
+    if known is None or known[1]["id"] != room_id:
+        room = _open_room("id", room_id)
+        _writable(room, user, "write")
+        moderation.refuse_muted(user["id"])
+        name = _author(user, profiles.is_hidden(user["id"]))["author_name"] if switches()["typing"] else None
+        for old in [i for i in list(_typists) if not typing_lately(i)]:
+            _typists.pop(old, None)
+        known = _typists[user["id"]] = (time.monotonic(), room, name)
+    _, room, name = known
+    if name and 2 <= (community_online.counter()(room) or 0) <= TYPING_UP_TO:
+        community_live.typing(room_id, person_key(user["id"], room_id), name)
 
 
 # -- other people's messages: reactions, reports, fan cards ------------------------------------------

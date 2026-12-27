@@ -8,6 +8,7 @@ Two events:
              new messages (without what is only for one person, like `is_mine`), those that are gone, those that are back,
              and new numbers of reactions, never whose. A message hidden by reports is in `removed` too: its author and
              moderators can still load it. It is in `restored` once a moderator has kept it: load it again.
+             Sometimes also "typing": {key: name}: who has just typed something (community.person_key), null for who is done.
     moved    {}: the room has a new channel, or was made read-only or opened again. Ask the backend for the room again; it
              says which channel, if you may listen. After a move this is sent on the old channel, where people who may no
              longer listen still are: so never the new name.
@@ -76,7 +77,7 @@ def _broadcast(events: list[tuple[str, str, dict[str, Any]]]) -> None:
 # -- new, removed and restored messages, reactions --------------------------------------------------------
 def _batch(room_id: int) -> dict[str, Any]:
     """What is waiting for this room. Only with the lock. `reactions`: the messages whose reactions changed."""
-    return _waiting.setdefault(room_id, {"messages": [], "removed": [], "restored": [], "reactions": set()})
+    return _waiting.setdefault(room_id, {"messages": [], "removed": [], "restored": [], "reactions": set(), "typing": {}})
 
 
 def add(room_id: int, message: dict[str, Any]) -> None:
@@ -109,6 +110,12 @@ def reacted(room_id: int, message_id: int) -> None:
         _batch(room_id)["reactions"].add(message_id)
 
 
+def typing(room_id: int, key: str, name: str | None) -> None:
+    """Tell the room's listeners shortly who is typing, or with None that they are done. Call that before add()."""
+    with _waiting_lock:
+        _batch(room_id)["typing"][key] = name
+
+
 def reaction_counts(message_ids: Iterable[int]) -> dict[int, dict[str, int]]:
     """How many people gave each reaction, by message id."""
     counts: dict[int, Counter[str]] = {i: Counter() for i in message_ids}
@@ -131,7 +138,7 @@ def flush() -> float:
             for room in rooms:
                 waiting = batch[room["id"]]
                 parts = list(chunks(waiting["messages"], MESSAGES_IN_ONE)) or [[]]
-                once = {**waiting, "reactions": {i: counts[i] for i in waiting["reactions"]}}
+                once = {k: v for k, v in waiting.items() if k != "typing" or v} | {"reactions": {i: counts[i] for i in waiting["reactions"]}}
                 nothing = {"removed": [], "restored": [], "reactions": {}}
                 events += [(room["channel"], "update", {**(once if i == 0 else nothing), "messages": part}) for i, part in enumerate(parts)]
             _broadcast(events)
