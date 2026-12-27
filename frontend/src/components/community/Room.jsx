@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, Shield } from 'lucide-react'
+import { useReadRoom } from '../../hooks/useReadRoom'
 import { useRoom } from '../../hooks/useRoom'
 import { joinRoom, leaveRoom } from '../../services/communityApi'
 import { textLang } from '../../utils/comments'
@@ -20,8 +21,8 @@ const LIVE = {
     off: 'Not live right now: checks for new messages every minute',
 }
 
-/** One room: who and what it is, its messages, and the message box or "Join". `row` and `checks`: see useRoom. `onChanged`: the user joined or left. */
-const Room = ({ id, row, checks, onChanged, single }) => {
+/** One room: who and what it is, its messages, and the message box or "Join". `row` and `checks`: see useRoom. `leftOut`: see Reactions. `onChanged`: the user joined or left. */
+const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
     const chat = useRoom(id, row, checks, onChanged)
     const { live, problem, messages, load, isAdmin } = chat
     const room = chat.room ?? row
@@ -32,6 +33,7 @@ const Room = ({ id, row, checks, onChanged, single }) => {
     const [tools, setTools] = useState(false)
     const isClub = room?.kind === 'club'
     const preview = isClub && !room.joined
+    useReadRoom(id, chat.room && !preview ? (messages.at(-1)?.id ?? 0) : 0)
     const Title = single ? 'h1' : 'h2'
 
     useEffect(() => {
@@ -124,7 +126,7 @@ const Room = ({ id, row, checks, onChanged, single }) => {
                         <Skeleton className="h-16 w-1/2 self-end" />
                     </div>
                 ) : (
-                    <RoomMessages label={`Messages in ${name}`} chat={chat} canWrite={!preview && room.state === 'open'}>
+                    <RoomMessages label={`Messages in ${name}`} chat={chat} canWrite={!preview && room.state === 'open'} leftOut={leftOut}>
                         {messages.length === 0 && (
                             <div className="m-auto max-w-xs py-8 text-center">
                                 <p className="font-medium text-fi-text">No messages yet</p>

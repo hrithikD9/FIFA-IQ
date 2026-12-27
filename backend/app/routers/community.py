@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
 from app.routers.fans import open_card
-from app.services import community, community_invites, community_requests, moderation
+from app.services import community, community_invites, community_requests, emoji as emoji_list, moderation
 from app.services.football import get_football_service
 
 router = APIRouter()
@@ -23,9 +23,11 @@ post_limiter = RateLimiter(10, 60)  # and at most 10 a minute
 member_limiter = RateLimiter(12, 600)  # joining and leaving together: everyone in a room reconnects when someone leaves
 react_limiter = RateLimiter(30, 60)  # giving and taking back together, as likes on comments
 report_limiter = RateLimiter(30, 60)
+read_limiter = RateLimiter(60, 60)  # marking rooms as read; a page does it about once a minute
 request_limiter = RateLimiter(10, 600)  # asking for a club and taking it back together; how many are saved a day: community_requests.A_DAY
 
 Id = Annotated[int, Path(ge=1, lt=2**63)]
+Emoji = Annotated[str, Path(max_length=16, description="An emoji, or `ball`, `fire`, `clap`, `laugh` or `wow`, as in `reactions`.")]
 
 
 class MessageIn(BaseModel):
@@ -33,6 +35,12 @@ class MessageIn(BaseModel):
 
     # The real limit is checked after trimming, with a message written for people.
     body: str = Field(..., max_length=4 * community.MAX_BODY)
+
+
+class ReadIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    message_id: int = Field(..., ge=1, lt=2**63, description="The newest message that was shown.")
 
 
 class RequestIn(BaseModel):
@@ -57,6 +65,7 @@ _NO_ROOM: dict[int | str, dict[str, Any]] = {404: {"model": Answer, "description
 _REFUSED: dict[int | str, dict[str, Any]] = {409: {"model": Answer, "description": "The room is closed or read-only, you aren't in it, or you are in 3 already"}}
 _NO_MESSAGE: dict[int | str, dict[str, Any]] = {404: {"model": Answer, "description": "No such message, or Community isn't open to you"}}
 _TOO_MANY: dict[int | str, dict[str, Any]] = {429: {"model": Answer, "description": "Too many requests from this user; try again shortly"}}
+_NO_EMOJI: dict[int | str, dict[str, Any]] = {422: {"model": Answer, "description": "Not an emoji, or one that is left out"}}
 _NO_REQUEST: dict[int | str, dict[str, Any]] = {404: {"model": Answer, "description": "No such request of yours, or Community isn't open to you"}}
 _MUTED: dict[int | str, dict[str, Any]] = {403: {"model": Answer, "description": "A moderator has paused your commenting, which includes messages"}}
 
@@ -104,14 +113,18 @@ async def list_rooms(user: User, search: Annotated[str | None, Query(max_length=
     room yet, see POST /clubs/{club_id}. A club in our team list has a `club_id` and no `name`.
 
     Call it once a minute from an open page: it counts you as online for two. `online` is null in the first minute after a
-    start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null.
+    start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null. `unread`, without
+    `search`: how many messages by others came since you last read the room, 10 for more than 9. In General from when you first
+    opened it, in a club room from when you joined it.
 
-    `requests`, without `search`: your own open requests for a room, see POST /requests."""
+    Without `search` also `requests`, your own open requests for a room (see POST /requests), and `left_out`: the emoji that can't
+    be a reaction, in any skin tone."""
     try:
         if search is not None:
             return {"rooms": await run_in_threadpool(community.search, user, search, await _clubs())}
         rooms = await run_in_threadpool(community.rooms, user)
-        return {"rooms": rooms, "requests": await run_in_threadpool(community_requests.open_of, user["id"])}
+        requests = await run_in_threadpool(community_requests.open_of, user["id"])
+        return {"rooms": rooms, "requests": requests, "left_out": emoji_list.LEFT_OUT}
     except Exception as exc:
         raise _error(exc) from exc
 
@@ -175,10 +188,22 @@ async def get_invitation(user: User, club_id: Annotated[int | None, Query(ge=1, 
     get it now: always while Community is open to everyone, before that only with `picked`, right after you chose the club.
     `club` is as in GET /teams, and `leave` your 3 rooms if you must leave one of them to join.
 
-    `hello`: at most once in 24 hours, the room of yours with the most `others` online, if they are 3 or more. Else null."""
+    `hello`: at most once in 24 hours, the room of yours with the most `others` online, if they are 3 or more. Else null.
+
+    `unread`: as in GET /unread."""
     try:
         clubs = {c["id"]: c for c in await _clubs()}
         return await run_in_threadpool(community_invites.on_open, user, club_id, picked, clubs)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.get("/unread", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
+async def get_unread(user: User) -> dict[str, Any]:
+    """How many messages you haven't read in the club rooms you are in, for the button on other pages; at most 10 are counted per
+    room. For when someone returns to a page that is open already, at most once a minute. It doesn't count you as online."""
+    try:
+        return {"unread": await run_in_threadpool(community.unread_in_clubs, user["id"])}
     except Exception as exc:
         raise _error(exc) from exc
 
@@ -219,6 +244,18 @@ async def leave_room(room_id: Id, user: User) -> None:
     _limit_membership(user)
     try:
         await run_in_threadpool(community.leave, user["id"], room_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.put("/rooms/{room_id}/read", status_code=status.HTTP_204_NO_CONTENT, responses={**_NO_ROOM, **_TOO_MANY})
+async def mark_read(request: ReadIn, room_id: Id, user: User) -> None:
+    """You have seen this room up to this message, on all your devices. An older message, or a club room that you aren't in,
+    changes nothing."""
+    if not read_limiter.allow(user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many requests at once. Try again in a minute.")
+    try:
+        await run_in_threadpool(community.mark_read, user["id"], room_id, request.message_id)
     except Exception as exc:
         raise _error(exc) from exc
 
@@ -270,7 +307,7 @@ async def delete_message(message_id: Id, user: User) -> None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That message wasn't found among yours.")
 
 
-async def _set_reaction(user: dict[str, Any], message_id: int, emoji: community.Emoji, on: bool) -> dict[str, Any]:
+async def _set_reaction(user: dict[str, Any], message_id: int, emoji: str, on: bool) -> dict[str, Any]:
     if not react_limiter.allow(user["id"]):
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many reactions at once. Try again in a minute.")
     try:
@@ -281,17 +318,20 @@ async def _set_reaction(user: dict[str, Any], message_id: int, emoji: community.
         raise _error(exc) from exc
 
 
-@router.put("/messages/{message_id}/reactions/{emoji}", status_code=status.HTTP_200_OK, responses={**_MUTED, **_NO_MESSAGE, **_REFUSED, **_TOO_MANY})
-async def react(message_id: Id, emoji: community.Emoji, user: User) -> dict[str, Any]:
+@router.put("/messages/{message_id}/reactions/{emoji}", status_code=status.HTTP_200_OK, responses={**_MUTED, **_NO_MESSAGE, **_REFUSED, **_NO_EMOJI, **_TOO_MANY})
+async def react(message_id: Id, emoji: Emoji, user: User) -> dict[str, Any]:
     """React to someone else's message. A person has one reaction per message: this one replaces any other. Doing it again
     changes nothing. Returns the message's `reactions`. In a club room only after joining it."""
-    return await _set_reaction(user, message_id, emoji, True)
+    saved = emoji_list.reaction(emoji)
+    if saved is None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="That emoji can’t be used as a reaction.")
+    return await _set_reaction(user, message_id, saved, True)
 
 
 @router.delete("/messages/{message_id}/reactions/{emoji}", status_code=status.HTTP_200_OK, responses={**_NO_MESSAGE, **_REFUSED, **_TOO_MANY})
-async def take_reaction_back(message_id: Id, emoji: community.Emoji, user: User) -> dict[str, Any]:
-    """Take your reaction back. Returns the message's `reactions`."""
-    return await _set_reaction(user, message_id, emoji, False)
+async def take_reaction_back(message_id: Id, emoji: Emoji, user: User) -> dict[str, Any]:
+    """Take your reaction back, also one that is left out by now. Returns the message's `reactions`."""
+    return await _set_reaction(user, message_id, emoji_list.QUICK.get(emoji, emoji), False)
 
 
 @router.post("/messages/{message_id}/report", status_code=status.HTTP_204_NO_CONTENT, responses={**_NO_MESSAGE, **_REFUSED, **_TOO_MANY})

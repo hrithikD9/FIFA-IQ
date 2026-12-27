@@ -37,6 +37,7 @@ export const pwaOptions = (env = process.env) => ({
     },
     workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        globIgnores: ['**/EmojiBox-*.js'], // loaded when someone opens it, not with the app
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,

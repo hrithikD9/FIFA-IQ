@@ -59,6 +59,11 @@ export default defineConfig({
             return 'vendor-tour'
           }
 
+          // The emoji box is loaded when it is opened; its font of flags belongs to the Community page.
+          if (normalizedId.includes('/node_modules/frimousse/') || normalizedId.includes('/node_modules/country-flag-emoji-polyfill/')) {
+            return undefined
+          }
+
           return 'vendor-core'
         },
       },

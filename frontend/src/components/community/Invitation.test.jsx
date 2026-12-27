@@ -10,6 +10,7 @@ import { resetToastKeys } from '../../utils/toastKeys'
 import { closeTour, openTour } from '../../utils/tourGate'
 import NotificationBell from '../notifications/NotificationBell'
 import { ToastProvider } from '../ToastContext'
+import { setUnread, useUnread } from '../../utils/unread'
 import CommunityPrompts from './CommunityPrompts'
 
 // The real provider, bell, toasts and box together.
@@ -34,11 +35,13 @@ let people = 0, list, view
 
 const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 const Where = () => <p data-testid="where">{useLocation().pathname}</p>
+const Unread = () => <output>{useUnread()}</output>
 const tree = (key = 'page', path = '/fixtures') => (
     <MemoryRouter key={key} initialEntries={[path]}>
         <ToastProvider>
             <NotificationsProvider community>
                 <CommunityPrompts />
+                <Unread />
                 <NotificationBell />
                 <input aria-label="Search" />
                 <Routes>
@@ -324,5 +327,36 @@ describe('"say hello"', () => {
         await open()
         await wait(2000)
         expect(toasts()).toEqual([])
+    })
+})
+
+describe('the number of unread messages', () => {
+    const number = () => document.querySelector('output').textContent
+
+    it('comes with the one request of the page', async () => {
+        fetchInvitation.mockResolvedValue({ invitation: null, hello: null, unread: 3 })
+        await open()
+        expect([number(), fetchInvitation.mock.calls.length]).toEqual(['3', 1])
+    })
+
+    it('is nothing for someone else who signs in, until the server answers', async () => {
+        fetchInvitation.mockResolvedValue({ invitation: null, hello: null, unread: 3 })
+        await open()
+        fetchInvitation.mockImplementation(() => new Promise(() => {}))
+        auth.user = { id: 'someone-else', favoriteClub: null }
+        view.rerender(tree())
+        await wait(1)
+        expect(number()).toBe('0')
+    })
+
+    it('on the Community page the list of rooms decides', async () => {
+        window.history.replaceState(null, '', '/community/2')
+        fetchInvitation.mockImplementation(async () => {
+            setUnread(1)
+            return { invitation: null, hello: null, unread: 3 }
+        })
+        await open()
+        window.history.replaceState(null, '', '/')
+        expect(number()).toBe('1')
     })
 })

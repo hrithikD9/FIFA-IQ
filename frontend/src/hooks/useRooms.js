@@ -5,13 +5,13 @@ const EVERY_MS = 60_000
 
 /**
  * The rooms on the Community page, asked for once a minute while the tab is visible, and at once when it is visible again after
- * longer. Returns { rooms, requests, checks, error, unavailable, refresh }: `rooms` is null until the first answer and stays after an error,
- * `requests` are the user's own open ones,
+ * longer. Returns { rooms, requests, leftOut, checks, error, unavailable, refresh }: `rooms` is null until the first answer and stays after an error,
+ * `requests` are the user's own open ones, `leftOut` the emoji that can't be a reaction,
  * `checks` counts the answers. `unavailable`: this person may not see Community (any more). `refresh` asks now and returns an
  * error, or null.
  */
 export function useRooms() {
-    const [state, setState] = useState({ rooms: null, requests: [], checks: 0, error: null, unavailable: false })
+    const [state, setState] = useState({ rooms: null, requests: [], leftOut: undefined, checks: 0, error: null, unavailable: false })
     const asked = useRef(0)
     const stopped = useRef(false)
 
@@ -19,8 +19,8 @@ export function useRooms() {
         asked.current += 1
         const mine = asked.current
         try {
-            const { rooms, requests = [] } = await fetchRooms() // no requests: an older backend
-            if (mine === asked.current) setState((s) => ({ rooms, requests, checks: s.checks + 1, error: null, unavailable: false }))
+            const { rooms, requests = [], left_out: leftOut } = await fetchRooms() // no requests: an older backend
+            if (mine === asked.current) setState((s) => ({ rooms, requests, leftOut, checks: s.checks + 1, error: null, unavailable: false }))
             return null
         } catch (error) {
             if (mine === asked.current) {

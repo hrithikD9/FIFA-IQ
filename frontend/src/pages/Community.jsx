@@ -3,11 +3,13 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { EmptyState, Skeleton } from '../components/football/ui'
 import Room from '../components/community/Room'
 import RoomList from '../components/community/RoomList'
+import { addFlagFont } from '../components/community/flagFont'
 import { useNotifications } from '../context/useNotifications'
 import { useTeam } from '../hooks/useClub'
 import { useRooms } from '../hooks/useRooms'
 import { joinRoom, openClubRoom } from '../services/communityApi'
 import { INVITE } from '../utils/notifications'
+import { setUnread, unreadInClubs } from '../utils/unread'
 
 const WIDE = '(min-width: 1024px)' // the list and the room side by side
 
@@ -51,6 +53,14 @@ const Community = () => {
         seenJoined.current = joined
     }, [status, joined, refresh])
 
+    useEffect(addFlagFont, [])
+
+    // For the button on the other pages. The open room is read.
+    const { rooms, checks } = query
+    useEffect(() => {
+        if (checks) setUnread(unreadInClubs(rooms.filter((r) => r.id !== openId)))
+    }, [rooms, checks, openId])
+
     useEffect(() => {
         if (cameBack) heading.current?.focus()
     }, [cameBack])
@@ -85,7 +95,7 @@ const Community = () => {
             {(wide || roomId) && (
                 <div className="min-w-0 flex-1 lg:flex-[2]">
                     {openId != null ? (
-                        <Room key={openId} id={openId} row={query.rooms?.find((r) => r.id === openId)} checks={query.checks} onChanged={query.refresh} single={!wide} />
+                        <Room key={openId} id={openId} row={query.rooms?.find((r) => r.id === openId)} checks={query.checks} leftOut={query.leftOut} onChanged={query.refresh} single={!wide} />
                     ) : (
                         !query.error && <Skeleton className="m-4 h-64" />
                     )}

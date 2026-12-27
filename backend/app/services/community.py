@@ -38,7 +38,6 @@ MAX_BODY = 300
 PAGE = 50
 KEPT_DAYS = 30  # the same as in chat_page and chat_clean_up
 MAX_FOUND = 20
-Emoji = Literal["ball", "fire", "clap", "laugh", "wow"]
 VisibleTo = Literal["admins", "moderators", "everyone"]
 SEEN_BY: dict[str, tuple[str, ...]] = {"admins": ("admin",), "moderators": ("admin", "moderator"), "everyone": ("admin", "moderator", "user")}
 
@@ -142,14 +141,30 @@ def as_seen(rows: list[dict[str, Any]], user: dict[str, Any], joined: set[int]) 
 
 
 def rooms(user: dict[str, Any]) -> list[dict[str, Any]]:
-    """General, match rooms, and the club rooms that they are in, that have members, or that are their favourite club's.
-    Closed ones: see as_seen()."""
+    """General, match rooms, and the club rooms that they are in, that have members, or that are their favourite club's, each
+    with their number of unread messages. Closed ones: see as_seen()."""
     rows, joined = every_room(user)
     favourite = comments.favourite(user, "club")
     if favourite and not any(r["club_id"] == favourite for r in rows):
         rows.append(_no_room_yet(favourite))
     shown = [r for r in rows if r["kind"] != "club" or r["members"] or r["state"] == "closed" or (favourite and r["club_id"] == favourite)]
-    return as_seen(shown, user, joined)
+    unread = {r["room_id"]: r["unread"] for r in _unread(user["id"])}
+    return [{**r, "unread": unread.get(r["id"], 0)} for r in as_seen(shown, user, joined)]
+
+
+def _unread(user_id: str) -> list[dict[str, Any]]:
+    """The unread messages per room, at most 10 each: see chat_unread in supabase_community_emoji_unread.sql."""
+    return supabase.rpc("chat_unread", {"viewer": user_id}).execute().data
+
+
+def unread_in_clubs(user_id: str) -> int:
+    """For the button on other pages: only the club rooms they are in, not General. More than 9 is "many"."""
+    return sum(r["unread"] for r in _unread(user_id) if r["kind"] == "club")
+
+
+def mark_read(user_id: str, room_id: int, message_id: int) -> None:
+    """They have seen this room up to this message, on all their devices. The database ignores rooms they aren't in."""
+    supabase.rpc("chat_mark_read", {"viewer": user_id, "room": room_id, "upto": message_id}).execute()
 
 
 def named_rooms(rows: list[dict[str, Any]], clubs: list[dict[str, Any]]) -> list[tuple[dict[str, Any], tuple[str | None, ...]]]:
@@ -323,9 +338,9 @@ def _add(table: str, row: dict[str, Any], what: str) -> None:
         raise
 
 
-def set_reaction(user: dict[str, Any], message_id: int, emoji: Emoji, on: bool) -> dict[str, Any]:
-    """Give a reaction, instead of any other they gave this message, or take it back. Returns the message's numbers of
-    reactions. Taking back is always possible."""
+def set_reaction(user: dict[str, Any], message_id: int, emoji: str, on: bool) -> dict[str, Any]:
+    """Give a reaction (as emoji.reaction() names it), instead of any other they gave this message, or take it back. Returns
+    the message's numbers of reactions. Taking back is always possible."""
     message, room = _find(user, message_id)
     if on:
         _writable(room, user, "react")

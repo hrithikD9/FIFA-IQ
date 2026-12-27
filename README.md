@@ -139,18 +139,22 @@ Only admins can use it until an admin changes that on `/admin`. For everyone els
 - **"Say hello"**: a toast when 3 or more other people are online in one of your club rooms, at most once in 24 hours, with a number and never names. "Say hello" on it opens the room; "Don't show again", or "Say hello in Community" in the notification settings, turns it off. A page asks for this and the invitation in one request when it opens, not every minute.
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
-- **Reactions**: ⚽ 🔥 👏 😂 😮 on other people's messages, one per person and message, only in rooms you are in. Choosing another one replaces it, the same one takes it back. The page and the live messages only get numbers, never who reacted.
+- **Reactions**: any emoji on other people's messages, one per person and message, only in rooms you are in. Choosing another one replaces it, the same one takes it back. ⚽ 🔥 👏 😂 😮 are one tap away; "+" opens a box with search, groups, recently used ones, skin tones and all country flags (a sheet from the bottom on phones). A message shows up to 10 different ones and "+3" for the rest. The page and the live messages only get numbers, never who reacted.
+- **Which emoji**: the server accepts only those in `backend/data/emoji.txt`. To leave out offensive ones, edit `backend/data/left_out_emoji.txt`: the box gets that list from the server. The box is loaded only when someone opens it (56 KB compressed), and everything in it comes from our own site. For newer emoji see `frontend/scripts/emoji-data.mjs`.
+- **Unread messages**: a number next to each of your rooms in the list, and on the floating button for the club rooms you are in, not for General; "9+" above 9. Your own, hidden and deleted messages don't count. Opening a room marks it as read on all your devices, joining one starts at zero, and General counts from when you first opened it. A page gets the number with the one request it makes when it opens, and asks again only when you return to its tab, at most once a minute.
 - **Reports**: once per person. The third one hides a message from everyone but its author, who isn't told, and moderators, who see a mark on it.
 - **Moderation** follows the rules for comments. The shield on a message has "Remove" and "Mute"; the "Reported messages" panel on `/moderation` and `/admin` shows the message, its room, its author and how many reported it, never who, with "Keep" and "Hide profile" too. The shield at the top of a room makes it read-only or opens it again, and lets admins close it. Everyone in the room sees these changes live.
 - **Fan cards**: a name or photo opens the same card as on comments, where moderators can hide the profile.
 - **On `/admin`** (admins only), the "Community" panel sets who can see it: admins, moderators and admins, or everyone. It first asks, with the number of users who get or lose access; the change counts at once. It also lists every room with its members, people online, messages in the last 7 days and state, to make it read-only, close it or open it again. The busiest clubs come first, and with more than 10 rooms there is a search.
 - **Requests**: at the end of the list, and when a search finds nothing, people can ask for a room for a club that isn't in the team list. If the club has a room or is in the list, they are offered that room instead. One open request per person and club, at most 3 new ones a day, with the word filter; not while muted. They see their open requests and can take them back; a decided one goes as soon as its notice arrives. The "Requested communities" panel on `/admin` shows each club once with how many people asked and when, never who. An admin can correct the name and approve it, or decline; both ask first. Nobody is put into the new room. This panel and "Reported messages" on `/admin` update themselves once a minute while the tab is visible, and when it is opened again; the row you are working in stays as it is. "FC Barcelona", "barcelona" and "F.C. Barcelona" are the same club; "Barcelona SC" isn't.
 - **Clean-up**: messages are deleted after 30 days, and match rooms 24 hours after they end. A reported message there stays until a moderator decides, at most those 30 days. The job runs a minute after the server starts and then every hour while it is awake; "Background jobs" on `/admin` shows its last run and what it deleted. What is too old is never loaded, even if the job hasn't run.
-- **The page**: `/community` lists General, the user's club rooms, their favourite club's room, and rooms with members; the search finds every other club. Each room wears its club's colours (`frontend/src/components/community/roomLook.js`), checked for readable text in dark and light. A requested club has the site's colours and its initials.
+- **The page**: `/community` uses the full width of the screen. It lists General, the user's club rooms, their favourite club's room, and rooms with members; the search finds every other club. Each room wears its club's colours (`frontend/src/components/community/roomLook.js`), checked for readable text in dark and light. A requested club has the site's colours and its initials.
 - **Live**: the backend sends new messages and numbers of reactions together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
-How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py`, `community_invites.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`, and `CommunityPrompts.jsx`, `InviteBox.jsx` and `CommunityButton.jsx` in `frontend/src/components/community/`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py`, `community_invites.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js`, `useRoomChannel.js` and `useReadRoom.js`, and `CommunityPrompts.jsx`, `InviteBox.jsx`, `CommunityButton.jsx`, `Reactions.jsx` and `EmojiBox.jsx` in `frontend/src/components/community/`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+
+The emoji box is built with [frimousse](https://github.com/liveblocks/frimousse) (MIT) and emoji names from [emojibase](https://github.com/milesj/emojibase) (MIT). Where a computer has no flags, as on Windows, [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) (MIT) adds a font with the flags of [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0).
 
 ## In numbers
 
@@ -158,12 +162,12 @@ Counted from the code on 27 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,759, in 59 files |
-| Frontend tests | 1,150, in 113 files |
-| Database test scripts | 20, plus the re-run check |
-| API endpoints | 109 (106 under `/api/v1`) |
-| SQL migration files | 26 |
-| Database tables | 36 |
+| Backend tests | 1,771, in 60 files |
+| Frontend tests | 1,182, in 116 files |
+| Database test scripts | 21, plus the re-run check |
+| API endpoints | 111 (108 under `/api/v1`) |
+| SQL migration files | 27 |
+| Database tables | 37 |
 | Frontend pages | 25 |
 
 ## Project structure
@@ -216,6 +220,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 24. `backend/supabase_fan_card.sql`: fan cards: a public id on `profiles`, the backend-only table `hidden_profiles`, and `fan_card`, which collects what a card needs. **Run it before deploying a backend that uses it**: without it, the profile page doesn't load and the leaderboard hides all names
 25. `backend/supabase_community.sql`: chat rooms, members, messages, reactions, reports, invitations and requests (`chat_*`), all backend only, and who may listen to a room's private Realtime channel. Everything starts for admins only
 26. `backend/supabase_community_one_reaction.sql`: one reaction per person and message in chat rooms; of several, the newest stays. **Run it before deploying a backend that uses it**: without it, nobody can react
+27. `backend/supabase_community_emoji_unread.sql`: any emoji as a reaction in chat rooms, and unread messages (`chat_reads`). **Run it before deploying a backend that uses it**: without it, Community doesn't load
 
 ### 3. Backend
 
@@ -377,7 +382,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, run each one again to check that none brings back access a later one removed, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup), deleted notifications and the chat tables (access, who may listen, limits, one reaction each, reports, clean-up), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, run each one again to check that none brings back access a later one removed, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup), deleted notifications and the chat tables (access, who may listen, limits, one reaction each, any emoji, unread messages, reports, clean-up), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh

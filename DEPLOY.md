@@ -349,7 +349,7 @@ from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'fa
 
 ### Community (chat rooms)
 
-Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`, then `backend/supabase_community_one_reaction.sql`. Both are safe to re-run, and so are the older files after them.
+Run `backend/supabase_community.sql` after `backend/supabase_fan_card.sql`, then `backend/supabase_community_one_reaction.sql` and `backend/supabase_community_emoji_unread.sql`. All are safe to re-run, and so are the older files after them. Run a new one before the backend that uses it is deployed: the backend from before works with it too.
 
 Browsers can't use its tables. New messages reach them through private Realtime channels, one per room, which only the backend can send to. The policy `chat_listen` on `realtime.messages` decides who may listen:
 
@@ -373,25 +373,25 @@ To check the database, run this. Every row should say `OK`; "who can see Communi
 with chat as (
     select c.oid, c.relname, c.relrowsecurity from pg_class c
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname in
-        ('chat_settings', 'chat_rooms', 'chat_members', 'chat_messages', 'chat_reactions', 'chat_reports', 'chat_invites', 'chat_requests')
+        ('chat_settings', 'chat_rooms', 'chat_members', 'chat_messages', 'chat_reactions', 'chat_reports', 'chat_invites', 'chat_requests', 'chat_reads')
 )
-select case when count(*) = 8 and bool_and(relrowsecurity) then 'OK' else 'WRONG' end as result, 'tables with row-level security (8): ' || count(*) as what
+select case when count(*) = 9 and bool_and(relrowsecurity) then 'OK' else 'WRONG' end as result, 'tables with row-level security (9): ' || count(*) as what
 from chat
 union all
-select case when count(*) = 8 and not bool_or(has_table_privilege(r, oid, 'select, insert, update, delete, truncate')) then 'OK' else 'WRONG' end, 'closed to browsers: ' || r
+select case when count(*) = 9 and not bool_or(has_table_privilege(r, oid, 'select, insert, update, delete, truncate')) then 'OK' else 'WRONG' end, 'closed to browsers: ' || r
 from chat, unnest(array['anon', 'authenticated']) r group by r
 union all
-select case when count(*) = 8 and bool_and(has_table_privilege('service_role', oid, 'select') and has_table_privilege('service_role', oid, 'insert')
+select case when count(*) = 9 and bool_and(has_table_privilege('service_role', oid, 'select') and has_table_privilege('service_role', oid, 'insert')
               and has_table_privilege('service_role', oid, 'update') and has_table_privilege('service_role', oid, 'delete')) then 'OK' else 'WRONG' end, 'open to the backend'
 from chat
 union all
-select case when count(*) = 5 and bool_and(has_function_privilege('service_role', oid, 'execute') and not has_function_privilege('anon', oid, 'execute')
-              and not has_function_privilege('authenticated', oid, 'execute')) then 'OK' else 'WRONG' end, 'functions for the backend only (5): ' || count(*)
-from pg_proc where pronamespace = 'public'::regnamespace and proname in ('chat_move_channels', 'chat_room_list', 'chat_page', 'chat_club_fans', 'chat_clean_up')
+select case when count(*) = 7 and bool_and(has_function_privilege('service_role', oid, 'execute') and not has_function_privilege('anon', oid, 'execute')
+              and not has_function_privilege('authenticated', oid, 'execute')) then 'OK' else 'WRONG' end, 'functions for the backend only (7): ' || count(*)
+from pg_proc where pronamespace = 'public'::regnamespace and proname in ('chat_move_channels', 'chat_room_list', 'chat_page', 'chat_club_fans', 'chat_clean_up', 'chat_unread', 'chat_mark_read')
 union all
-select case when count(*) = 7 then 'OK' else 'WRONG' end, 'rules (7 triggers): ' || count(*)
+select case when count(*) = 8 then 'OK' else 'WRONG' end, 'rules (8 triggers): ' || count(*)
 from pg_trigger where tgenabled <> 'D' and tgname in ('chat_members_check', 'chat_reactions_refuse_own', 'chat_reports_refuse_own', 'chat_reports_hide',
-    'chat_members_left', 'chat_rooms_closed', 'chat_settings_changed')
+    'chat_members_left', 'chat_members_joined', 'chat_rooms_closed', 'chat_settings_changed')
 union all
 select case when count(*) = 1 and bool_and(cmd = 'SELECT' and roles = '{authenticated}' and qual like '%broadcast%' and qual like '%chat_can_listen%') then 'OK' else 'WRONG' end,
     'the only policy on private channels: listen where allowed. Found: ' || coalesce(string_agg(policyname, ', '), 'none')
@@ -406,6 +406,12 @@ union all
 select case when count(*) = 1 then 'OK' else 'WRONG' end, 'one reaction per person and message'
 from pg_index where indexrelid = to_regclass('public.chat_reactions_one_each') and indisunique and indisvalid and indpred is null
     and pg_get_indexdef(indexrelid) like '%(message_id, user_id)'
+union all
+select case when count(*) = 1 then 'OK' else 'WRONG' end, 'any emoji as a reaction'
+from pg_constraint where conrelid = 'public.chat_reactions'::regclass and conname = 'chat_reactions_emoji_check' and pg_get_constraintdef(oid) like '%octet_length%'
+union all
+select case when count(*) = 0 then 'OK' else 'WRONG' end, 'members without a starting point for unread messages: ' || count(*)
+from public.chat_members m where not exists (select 1 from public.chat_reads d where d.room_id = m.room_id and d.user_id = m.user_id)
 union all
 select case when (select count(*) from public.chat_rooms where kind = 'general') = 1 then 'OK' else 'WRONG' end, 'one General room'
 union all

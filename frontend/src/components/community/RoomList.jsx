@@ -5,12 +5,14 @@ import { useAuth } from '../../context/useAuth'
 import { useApi } from '../../hooks/useApi'
 import { searchRooms } from '../../services/communityApi'
 import { textLang } from '../../utils/comments'
+import { unreadIn } from '../../utils/unread'
 import { ErrorState, Skeleton } from '../football/ui'
 import ActionButton from './ActionButton'
 import Online from './Online'
 import RequestRoom from './RequestRoom'
 import RoomLogo from './RoomLogo'
 import { roomLook } from './roomLook'
+import UnreadBadge from './UnreadBadge'
 import { useRoomClub } from './useRoomClub'
 
 const MOST = 3
@@ -40,6 +42,7 @@ const RoomRow = ({ room, open, onOpen, onJoin }) => {
                     </span>
                 </span>
             </span>
+            {!open && <UnreadBadge count={unreadIn(room)} />}
         </>
     )
     return (
