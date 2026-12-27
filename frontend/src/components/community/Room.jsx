@@ -12,6 +12,7 @@ import Online from './Online'
 import RoomLogo from './RoomLogo'
 import RoomMessages from './RoomMessages'
 import RoomTools from './RoomTools'
+import Typing from './Typing'
 import { roomLook } from './roomLook'
 import { useRoomClub } from './useRoomClub'
 
@@ -140,7 +141,7 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
             </div>
 
             {chat.room && (
-                <footer className="border-t border-fi-border bg-fi-surface px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6">
+                <footer className="border-t border-fi-border bg-fi-surface px-3 pt-3 has-[form]:pt-0.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6">
                     {preview ? (
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <p className="min-w-0 flex-1 basis-48 text-sm text-fi-muted">
@@ -153,7 +154,10 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
                     ) : room.state === 'read_only' ? (
                         <p className="text-sm text-fi-muted">This room is read-only right now: you can read it, but nobody can write.</p>
                     ) : (
-                        <MessageForm roomName={name} onSend={chat.post} mutedUntil={chat.mutedUntil} autoFocus={justJoined} />
+                        <>
+                            <Typing names={chat.typists} />
+                            <MessageForm roomId={id} roomName={name} canMention={Boolean(row?.mentions)} onSend={chat.post} onType={chat.type} mutedUntil={chat.mutedUntil} autoFocus={justJoined} />
+                        </>
                     )}
                 </footer>
             )}

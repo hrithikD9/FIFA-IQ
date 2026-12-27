@@ -4,7 +4,7 @@ import { Button, Card, ErrorState, Eyebrow, Skeleton, Switch } from '../football
 import { useNotifications } from '../../context/useNotifications'
 import { useApi } from '../../hooks/useApi'
 import { fetchNotificationPrefs, sendTestNotification, updateNotificationPrefs } from '../../services/notificationsApi'
-import { HELLO, KIND_META, PREF_KINDS } from '../../utils/notifications'
+import { COMMUNITY_PREFS, KIND_META, PREF_KINDS } from '../../utils/notifications'
 
 const BROWSER_NOTES = {
     unsupported: 'This browser doesn’t support notification pop-ups.',
@@ -100,7 +100,7 @@ const NotificationSettings = ({ id = 'settings' }) => {
                 ) : !current ? (
                     <Skeleton className="h-64" />
                 ) : (
-                    [...PREF_KINDS, ...(community ? [HELLO] : [])].map((kind) => {
+                    [...PREF_KINDS, ...(community ? COMMUNITY_PREFS : [])].map((kind) => {
                         const meta = KIND_META[kind]
                         return (
                             <div key={kind} className="flex items-center gap-3 py-2">

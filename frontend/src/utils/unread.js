@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react'
 
 // How many messages in General and the user's club rooms they haven't read: the number on the floating button. It is kept here because the
-// button and the Community page are never there together. The server knows it for all devices; this is what it said last.
+// button and the Community page are never there together. `unread_room`: the room, if they are all in one. The server knows it for all devices; this is what it said last.
 const ASK_AGAIN_MS = 60_000
-let count = 0
+const NONE = { unread: 0, unread_room: null }
+let now = NONE
 let askedAt = -Infinity
 const readTo = new Map() // room id: the newest message seen on this page, which the server may not know yet
 const listeners = new Set()
@@ -13,14 +14,20 @@ const subscribe = (listener) => {
     return () => listeners.delete(listener)
 }
 
-/** The server has just said it, or it was worked out from the list of rooms. */
-export const setUnread = (n) => {
-    count = n
+/** The server has just said it, or it was worked out from the list of rooms: { unread, unread_room }, see fetchUnread. */
+export const setUnread = ({ unread = 0, unread_room = null }) => {
+    now = { unread, unread_room }
     askedAt = Date.now()
     listeners.forEach((listener) => listener())
 }
 
-export const useUnread = () => useSyncExternalStore(subscribe, () => count)
+export const useUnread = () => useSyncExternalStore(subscribe, () => now)
+
+/**
+ * Where unread messages lead to, as { to, state }: to their room if they are all in `room`, else to the list with no room open. The page
+ * shows the list too if the room can't be opened any more.
+ */
+export const wayToUnread = (room) => (room ? { to: `/community/${room}`, state: { opened: true, unread: true } } : { to: '/community', state: { pick: true } })
 
 /** Whether the last answer is a minute old. If so, the next minute begins: ask now. */
 export const mayAskAgain = () => {
@@ -36,13 +43,16 @@ export const sawMessage = (roomId, messageId) => {
 /** The unread messages in a room of the list: none if its newest message was seen here since the list was made. */
 export const unreadIn = (room) => (room.unread && room.last_message_id > (readTo.get(room.id) ?? 0) ? room.unread : 0)
 
-/** The same number as the server's: General and the club rooms the user is in. */
-export const unreadTotal = (rooms) => rooms.reduce((n, r) => (r.kind === 'general' || r.joined ? n + unreadIn(r) : n), 0)
+/** The same as the server's answer: for General and the club rooms the user is in. */
+export const unreadTotal = (rooms) => {
+    const found = rooms.filter((r) => (r.kind === 'general' || r.joined) && unreadIn(r))
+    return { unread: found.reduce((n, r) => n + unreadIn(r), 0), unread_room: found.length === 1 ? found[0].id : null }
+}
 
 /** Someone else signed in. */
 export const forgetUnread = () => {
     readTo.clear()
-    setUnread(0)
+    setUnread(NONE)
 }
 
 export const shownCount = (n) => (n > 9 ? '9+' : String(n))

@@ -613,16 +613,31 @@ def send_announcement(request: AnnouncementIn, admin: dict[str, Any] = Depends(v
 class CommunityIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    visible_to: community.VisibleTo = Field(..., description="`moderators` includes admins.")
+    visible_to: community.VisibleTo | None = Field(None, description="`moderators` includes admins.")
+    talking: bool | None = Field(None, description="The alert that people are talking.")
+    typing: bool | None = Field(None, description="Who is typing in a room.")
+    mentions: bool | None = Field(None, description="Mentioning people in a message.")
+
+    @model_validator(mode="after")
+    def one_change(self) -> CommunityIn:
+        if len(self.model_dump(exclude_none=True)) != 1:
+            raise ValueError("Send exactly one change.")
+        return self
 
 
 @router.put("/community", status_code=status.HTTP_200_OK)
 def set_community_visibility(request: CommunityIn, after: BackgroundTasks, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
-    """Who can see Community. It counts at once, also for people who are listening to a room. Setting the same again changes nothing.
+    """Change one thing: who can see Community, or switch a part of it on or off for everyone. Returns it.
+
+    `visible_to` counts at once, also for people who are listening to a room. Setting the same again changes nothing.
 
     `everyone` also invites each user to their favourite club's room, in the background and once: see "Community invitations"
     in GET /admin/jobs. When fewer people can see it than before, the notifications of the invitations go away."""
     try:
+        if request.visible_to is None:
+            [(name, on)] = request.model_dump(exclude_none=True).items()
+            community.set_switch(admin["id"], name, on)
+            return {name: on}
         if request.visible_to == "everyone":
             community_invites.opening()
         before = community.set_visible_to(admin["id"], request.visible_to)

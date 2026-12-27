@@ -19,13 +19,13 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import get_current_user
 from app.database import supabase
-from app.services.community_invites import HELLO
+from app.services.community_invites import HELLO, MENTION, TALKING
 from app.services.notifier import DEFAULT_PREFS
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-PREFS = {**DEFAULT_PREFS, HELLO: True}  # the toast in the page isn't a kind that the notifier sends
+PREFS = {**DEFAULT_PREFS, MENTION: True, TALKING: True, HELLO: True}  # Community's: the notifier doesn't send these
 _COLUMNS = "id, kind, title, body, link, image, data, created_at, read_at"
 
 

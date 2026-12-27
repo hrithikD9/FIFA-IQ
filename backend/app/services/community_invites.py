@@ -1,4 +1,4 @@
-"""Invitations to the room of someone's favourite club, and the "say hello" toast.
+"""Invitations to the room of someone's favourite club, and two toasts: "people are talking" and "say hello".
 
 One invitation per person and club, ever: its row in `chat_invites` stays, so it isn't sent again when Community is closed and
 opened, or when they pick the club again. The notification and the question in the app are the same invitation: answering one
@@ -24,7 +24,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.database import supabase
 from app.services import comments, community, community_online, jobs, moderation, roles
-from app.services.community_moderation import room_name
+from app.services.community import room_name
 from app.services.football import FootballService
 from app.services.paging import all_rows
 
@@ -32,6 +32,8 @@ logger = logging.getLogger(__name__)
 
 KIND = "community_invite"  # the notification
 HELLO = "community_hello"  # the toast: its switch in the notification settings, and its row (see _first_today)
+TALKING = "community_talking"  # the other toast's switch in the notification settings; the database looks at it (chat_talking)
+MENTION = "community_mention"  # a notification, sent by the database with the message (chat_post_mentioning)
 HELLO_FROM = 3  # other people online
 MOST_ROOMS = 3  # the database decides (supabase_community.sql)
 Answer = Literal["join", "not_now"]
@@ -101,13 +103,22 @@ def _names(clubs: Clubs) -> dict[int, str]:
     return {i: c["short_name"] or c["name"] for i, c in clubs.items()}
 
 
-def on_open(user: dict[str, Any], club_id: int | None, picked: bool, clubs: Clubs) -> dict[str, Any]:
-    """What a page asks once when it opens. Doesn't count them as online."""
+def talking(user_id: str, clubs: Clubs) -> list[dict[str, Any]]:
+    """General and those of their rooms where others have written since they were last told, General first: each is told once, on
+    all their devices together. See chat_talking in supabase_community_talking_mentions.sql."""
+    names = _names(clubs)
+    return [{"room_id": r["id"], "name": room_name(r, names)} for r in supabase.rpc("chat_talking", {"viewer": user_id}).execute().data]
+
+
+def on_open(user: dict[str, Any], club_id: int | None, picked: bool, clubs: Clubs, tell: bool) -> dict[str, Any]:
+    """What a page asks once when it opens. Doesn't count them as online. `tell`: also where people are talking, which goes before
+    "say hello"."""
     ids = community._joined(user["id"])
     joined = supabase.table("chat_rooms").select("*").in_("id", list(ids)).order("id").execute().data if ids else []
     invitation = _invitation(user, club_id, picked, clubs, joined) if club_id else None
-    hello = None if invitation else _hello(user["id"], joined, clubs)
-    return {"invitation": invitation, "hello": hello, "unread": community.unread_total(user["id"])}
+    told = talking(user["id"], clubs) if tell else []
+    hello = None if invitation or told else _hello(user["id"], joined, clubs)
+    return {"invitation": invitation, "talking": told, "hello": hello, **community.unread_total(user["id"])}
 
 
 def answer(user: dict[str, Any], club_id: int, value: Answer, leave: int | None) -> dict[str, Any] | None:

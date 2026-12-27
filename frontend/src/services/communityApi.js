@@ -2,7 +2,7 @@ import { authenticatedFetch } from './api'
 
 // Community (chat rooms). Every request answers 404 to people who may not see it.
 
-/** { rooms, requests, left_out }: General, the user's rooms, their favourite club's, and rooms with members; and their own open requests, { id, name, created_at }; and the emoji that can't be a reaction. Each room has its number of `unread` messages, 10 for more than 9. Asking also counts the user as online for two minutes. */
+/** { rooms, requests, left_out }: General, the user's rooms, their favourite club's, and rooms with members; and their own open requests, { id, name, created_at }; and the emoji that can't be a reaction. Each room has its number of `unread` messages, 10 for more than 9, `typing`: whether to call sendTyping, `mentions`: whether people can be mentioned, and `you`: the user's own key in live messages there. Asking also counts the user as online for two minutes. */
 export const fetchRooms = () => authenticatedFetch('/community')
 
 /** { rooms }: up to 20 club rooms by name. An `id` of null: the club has no room yet, see openClubRoom. */
@@ -17,21 +17,23 @@ export const requestRoom = (name) => authenticatedFetch('/community/requests', {
 export const takeRequestBack = (id) => authenticatedFetch(`/community/requests/${id}`, { method: 'DELETE' })
 
 /**
- * { invitation, hello, unread }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
- * user's 3 rooms if they must leave one to join. `picked`: they chose the club just now. `hello`: { room_id, name, others } at most once a day.
- * `unread`: as in fetchUnread.
+ * { invitation, talking, hello, unread, unread_room }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
+ * user's 3 rooms if they must leave one to join. `picked`: they chose the club just now. `talking`: as in fetchUnread. `hello`: { room_id, name, others } at most once a day.
+ * `unread` and `unread_room`: as in fetchUnread.
  * Doesn't count the user as online.
  */
-export const fetchInvitation = (clubId, picked, signal) => {
-    const params = new URLSearchParams({ ...(clubId != null && { club_id: clubId }), ...(picked && { picked: true }) })
-    return authenticatedFetch(`/community/invitation?${params}`, { signal })
+export const fetchInvitation = (clubId, picked, talking) => {
+    const params = new URLSearchParams({ ...(clubId != null && { club_id: clubId }), ...(picked && { picked: true }), ...(talking && { talking: true }) })
+    return authenticatedFetch(`/community/invitation?${params}`)
 }
 
 /** "join" returns the { room }, after leaving the room `leave` if there is one; "not_now" { room: null }. */
 export const answerInvitation = (clubId, answer, leave) => authenticatedFetch('/community/invitation', { method: 'PUT', body: JSON.stringify({ club_id: clubId, answer, leave }) })
 
-/** { unread }: how many messages in General and their club rooms the user hasn't read. For a page that is open already. */
-export const fetchUnread = () => authenticatedFetch('/community/unread')
+/** { unread, unread_room, talking }: how many messages in General and their club rooms the user hasn't read, and the room if they are all in one. For a page that is
+ * open already. `talking`: with it, General and those of their club rooms where others have written since this was last asked for, as
+ * { room_id, name }. */
+export const fetchUnread = (talking) => authenticatedFetch(`/community/unread${talking ? '?talking=true' : ''}`)
 
 /** The user has seen this room up to this message, on all their devices. Also when the page is being closed. */
 export const markRead = (roomId, messageId) => authenticatedFetch(`/community/rooms/${roomId}/read`, { method: 'PUT', body: JSON.stringify({ message_id: messageId }), keepalive: true })
@@ -44,7 +46,15 @@ export const leaveRoom = (id) => authenticatedFetch(`/community/rooms/${id}/memb
 /** { room, messages, more, muted_until }: the latest messages, or those before the message `before`, newest first. Moderators also get each `author_mute`. */
 export const fetchMessages = (roomId, before) => authenticatedFetch(`/community/rooms/${roomId}/messages${before ? `?before=${before}` : ''}`)
 
-export const postMessage = (roomId, body) => authenticatedFetch(`/community/rooms/${roomId}/messages`, { method: 'POST', body: JSON.stringify({ body }) })
+/** `mentions`: the keys of the people it mentions, see utils/mentions.js. */
+export const postMessage = (roomId, body, mentions = []) =>
+    authenticatedFetch(`/community/rooms/${roomId}/messages`, { method: 'POST', body: JSON.stringify({ body, ...(mentions.length && { mentions }) }) })
+
+/** { people }: who the user can mention in this room, as { key, name, avatar, club_id }: others who wrote there in the last 30 days, the latest first. */
+export const fetchPeople = (roomId) => authenticatedFetch(`/community/rooms/${roomId}/people`)
+
+/** The user is typing in this room. Nothing is stored. */
+export const sendTyping = (roomId) => authenticatedFetch(`/community/rooms/${roomId}/typing`, { method: 'POST' })
 
 export const deleteMessage = (id) => authenticatedFetch(`/community/messages/${id}`, { method: 'DELETE' })
 
@@ -56,11 +66,14 @@ export const removeReaction = reaction('DELETE')
 /** Report someone else's message to the moderators. */
 export const reportMessage = (id) => authenticatedFetch(`/community/messages/${id}/report`, { method: 'POST' })
 
-/** Admins only: { visible_to, people, rooms }. `people`: how many can see Community, for each choice of who can. */
+/** Admins only: { visible_to, switches, people, rooms }. `switches`: see setCommunitySwitch. `people`: how many can see Community, for each choice of who can. */
 export const fetchCommunity = (signal) => authenticatedFetch('/admin/community', { signal })
 
 /** Admins only: who can see Community: "admins", "moderators" (and admins) or "everyone". */
 export const setCommunityVisibility = (visibleTo) => authenticatedFetch('/admin/community', { method: 'PUT', body: JSON.stringify({ visible_to: visibleTo }) })
+
+/** Admins only: switch a part of Community on or off for everyone: "talking" (the alert), "typing" or "mentions". */
+export const setCommunitySwitch = (name, on) => authenticatedFetch('/admin/community', { method: 'PUT', body: JSON.stringify({ [name]: on }) })
 
 /** Admins only: { requests }: each club that people ask a room for, those wanted by most first. */
 export const fetchCommunityRequests = (signal) => authenticatedFetch('/admin/community/requests', { signal })

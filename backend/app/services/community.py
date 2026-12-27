@@ -8,7 +8,8 @@ Who can see Community at all is one setting: admins, moderators too, or everyone
 anything else, so that others get the same answer whether a room exists or not.
 
 A message is saved without its author's name and photo: they are looked up each time, so a hidden profile is neutral
-on old messages too. No answer and no live message has a user id or an email, or says who reacted to or reported a
+on old messages too. The same for people it mentions: its text has the character MARK for each, and chat_mentions says who
+they are. No answer and no live message has a user id or an email, or says who reacted to or reported a
 message. Live messages: community_live.py.
 
 The database hides a message (`hidden_at`) at its third report. Then only its author, who isn't told, and moderators see it.
@@ -18,9 +19,10 @@ Synchronous Supabase calls: use through run_in_threadpool.
 
 from __future__ import annotations
 
+import hmac
 import logging
 import time
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from postgrest.exceptions import APIError
 
@@ -38,7 +40,14 @@ MAX_BODY = 300
 PAGE = 50
 KEPT_DAYS = 30  # the same as in chat_page and chat_clean_up
 MAX_FOUND = 20
+TYPING_UP_TO = 20  # people online in a room: with more, "is typing" would take too much of Supabase's Realtime limits (community_live.py)
+TYPIST_SECONDS = 30  # how long someone who may write in a room isn't checked again for "is typing"
+MARK = "\ufffc"  # "object replacement character"
+MOST_MENTIONS = 3  # the same as in chat_mentions
+PREVIEW = 120  # characters of a message in the notification
 VisibleTo = Literal["admins", "moderators", "everyone"]
+Switch = Literal["talking", "typing", "mentions"]
+SWITCHES: tuple[Switch, ...] = get_args(Switch)
 SEEN_BY: dict[str, tuple[str, ...]] = {"admins": ("admin",), "moderators": ("admin", "moderator"), "everyone": ("admin", "moderator", "user")}
 
 
@@ -80,7 +89,24 @@ def set_visible_to(admin_id: str, value: VisibleTo) -> VisibleTo:
         return supabase.table("chat_settings").update({"visible_to": value}).eq("id", True).execute().data
 
     community_live.moving(lambda: moderation.logged(admin_id, f"community_{value}", {}, change))
+    _typists.clear()
     return before
+
+
+def switches() -> dict[str, bool]:
+    """What admins can switch off on /admin, without closing Community."""
+    row = supabase.table("chat_settings").select(", ".join(SWITCHES)).limit(1).execute().data[0]
+    return {name: row[name] for name in SWITCHES}
+
+
+def set_switch(admin_id: str, name: Switch, on: bool) -> None:
+    """Switch one on or off for everyone, at once, and log it."""
+    if not profiles.is_admin(roles.account(admin_id) or {}):
+        raise roles.NotAnAdmin()
+    if switches()[name] != on:
+        change = supabase.table("chat_settings").update({name: on}).eq("id", True)
+        moderation.logged(admin_id, f"community_{name}_{'on' if on else 'off'}", {}, lambda: change.execute().data)
+        _typists.clear()
 
 
 def moderator_removed() -> None:
@@ -100,16 +126,30 @@ def _joined(user_id: str) -> set[int]:
     return {r["room_id"] for r in supabase.table("chat_members").select("room_id").eq("user_id", user_id).execute().data}
 
 
+def person_key(user_id: str, room_id: int) -> str:
+    """Stands for a person in answers and live messages of one room. Not their id: only this backend can tell whose key it is,
+    and they have another one in each room."""
+    return hmac.new(supabase.supabase_key.encode(), f"{room_id}:{user_id}".encode(), "sha256").hexdigest()[:16]
+
+
 def _room(row: dict[str, Any], user: dict[str, Any], joined: bool) -> dict[str, Any]:
     """A room as this user sees it. `channel`: the private Realtime channel, null if they may not listen
-    (the database decides in the end: private.chat_can_listen)."""
+    (the database decides in the end: private.chat_can_listen). `you`: their own key, see person_key()."""
     may_listen = row["state"] != "closed" and (row["kind"] != "club" or joined or profiles.can_moderate(user))
     return {
         **{k: row[k] for k in ("id", "kind", "state", "club_id", "name", "home_team_id", "away_team_id", "kickoff", "ended_at")},
         "match_id": row["external_match_id"],
         "joined": joined,
+        "you": person_key(user["id"], row["id"]) if row["id"] else None,
         "channel": community_live.topic(row["channel"]) if may_listen and row["channel"] else None,
     }
+
+
+def room_name(room: dict[str, Any], clubs: dict[int, str]) -> str:
+    """As the page calls it (useRoomClub.js)."""
+    if room["kind"] == "general":
+        return "General"
+    return room["name"] or clubs.get(room["club_id"]) or "Club room"
 
 
 def _no_room_yet(club_id: int) -> dict[str, Any]:
@@ -142,14 +182,18 @@ def as_seen(rows: list[dict[str, Any]], user: dict[str, Any], joined: set[int]) 
 
 def rooms(user: dict[str, Any]) -> list[dict[str, Any]]:
     """General, match rooms, and the club rooms that they are in, that have members, or that are their favourite club's, each
-    with their number of unread messages. Closed ones: see as_seen()."""
+    with their number of unread messages, and whether they can mention people and send that they are typing there. Closed ones: see as_seen()."""
     rows, joined = every_room(user)
     favourite = comments.favourite(user, "club")
     if favourite and not any(r["club_id"] == favourite for r in rows):
         rows.append(_no_room_yet(favourite))
     shown = [r for r in rows if r["kind"] != "club" or r["members"] or r["state"] == "closed" or (favourite and r["club_id"] == favourite)]
     unread = {r["room_id"]: r["unread"] for r in _unread(user["id"])}
-    return [{**r, "unread": unread.get(r["id"], 0)} for r in as_seen(shown, user, joined)]
+    on = switches()
+    return [
+        {**r, "unread": unread.get(r["id"], 0), "typing": on["typing"] and (r["online"] or 0) <= TYPING_UP_TO, "mentions": on["mentions"]}
+        for r in as_seen(shown, user, joined)
+    ]
 
 
 def _unread(user_id: str) -> list[dict[str, Any]]:
@@ -157,9 +201,11 @@ def _unread(user_id: str) -> list[dict[str, Any]]:
     return supabase.rpc("chat_unread", {"viewer": user_id}).execute().data
 
 
-def unread_total(user_id: str) -> int:
-    """For the button on other pages: General, once they have opened it, and the club rooms they are in. More than 9 is "many"."""
-    return sum(r["unread"] for r in _unread(user_id) if r["kind"] in ("general", "club"))
+def unread_total(user_id: str) -> dict[str, int | None]:
+    """For the button on other pages: General, once they have opened it, and the club rooms they are in. More than 9 is "many".
+    `unread_room`: the room they are in, null if that is more than one room or none."""
+    rooms = {r["room_id"]: r["unread"] for r in _unread(user_id) if r["kind"] in ("general", "club") and r["unread"]}
+    return {"unread": sum(rooms.values()), "unread_room": next(iter(rooms)) if len(rooms) == 1 else None}
 
 
 def mark_read(user_id: str, room_id: int, message_id: int) -> None:
@@ -227,8 +273,13 @@ def leave(user_id: str, room_id: int) -> None:
 
 
 # -- messages --------------------------------------------------------------------------------
-def clean_body(text: str) -> str:
-    """The message as it is saved. The word filter is the one for comments. Raises MessageError."""
+def clean_body(text: str, mentions: int = 0) -> str:
+    """The message as it is saved. The word filter is the one for comments. `mentions`: how many people it mentions, each with a
+    MARK in the text. Raises MessageError."""
+    if not mentions:
+        text = text.replace(MARK, "")  # some programs put it where a picture was
+    if text.count(MARK) != mentions:
+        raise MessageError("Something went wrong with the names in your message. Please choose them again.")
     text = comments.tidy(text)
     if not text:
         raise MessageError("Write a message first.")
@@ -248,9 +299,32 @@ def _author(user: dict[str, Any], hidden: bool) -> dict[str, Any]:
     }
 
 
-def _message(row: dict[str, Any], author: dict[str, Any]) -> dict[str, Any]:
-    """What everyone may see of it. A new one has no `reactions` yet."""
-    return {**{k: row[k] for k in ("id", "body", "created_at")}, "reactions": row.get("reactions", {}), **author}
+def _with_names(body: str, names: dict[int, str]) -> dict[str, Any]:
+    """The text with the name of the n-th person it mentions, and where each one stands: `start` and `end` count as JavaScript
+    does. Without a name it is someone who has deleted their account."""
+    text, mentions = "", []
+    for n, part in enumerate(body.split(MARK)):
+        if n:
+            start = len(text.encode("utf-16-le")) // 2
+            text += f"@{names.get(n, 'deleted account')}"
+            if n in names:
+                mentions.append({"n": n, "start": start, "end": len(text.encode("utf-16-le")) // 2})
+        text += part
+    return {"body": text, "mentions": mentions}
+
+
+def texts(rows: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
+    """The `body` and `mentions` of each message, with the names that people have now, by the rules for authors."""
+    names: dict[int, dict[int, str]] = {r["id"]: {} for r in rows if MARK in r["body"]}
+    if names:
+        for m in supabase.rpc("chat_mentioned", {"messages": list(names)}).execute().data:
+            names[m["message_id"]][m["n"]] = _author({**m, "id": m["user_id"]}, m["hidden"])["author_name"]
+    return {r["id"]: _with_names(r["body"], names.get(r["id"], {})) for r in rows}
+
+
+def _message(row: dict[str, Any], author: dict[str, Any], text: dict[str, Any]) -> dict[str, Any]:
+    """What everyone may see of it. `text`: see _with_names(). A new one has no `reactions` yet."""
+    return {**{k: row[k] for k in ("id", "created_at")}, **text, "reactions": row.get("reactions", {}), **author}
 
 
 def _own_view(row: dict[str, Any], user: dict[str, Any], mutes: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
@@ -283,16 +357,56 @@ def messages(user: dict[str, Any], room_id: int, before: int | None) -> dict[str
     page = supabase.rpc("chat_page", params).execute().data
     authors = {i: _author({"id": i, **a}, a["hidden"]) for i, a in page["authors"].items()}
     mutes = moderation.author_mutes() if moderator else None
-    shown = [{**_message(m, authors[m["user_id"]]), **_own_view(m, user, mutes)} for m in page["messages"]]
+    written = texts(page["messages"])
+    shown = [{**_message(m, authors[m["user_id"]], written[m["id"]]), **_own_view(m, user, mutes)} for m in page["messages"]]
     return {"room": _room(row, user, joined), "messages": shown, "more": len(shown) == PAGE, "muted_until": moderation.muted_until(user["id"])}
 
 
-def post(user: dict[str, Any], room_id: int, body: str) -> dict[str, Any]:
+def _writers(user: dict[str, Any], room_id: int) -> dict[str, dict[str, Any]]:
+    """Who can be mentioned in this room, by key, who wrote last first: see chat_writers in supabase_community_talking_mentions.sql."""
+    rows = supabase.rpc("chat_writers", {"viewer": user["id"], "room": room_id}).execute().data
+    return {person_key(r["user_id"], room_id): {**r, "id": r["user_id"]} for r in rows}
+
+
+def people(user: dict[str, Any], room_id: int) -> list[dict[str, Any]]:
+    """Who this user can mention in this room: others who have written there lately, never its members. Nobody while mentions are
+    switched off. Raises Refused where they can't write."""
+    _writable(_open_room("id", room_id), user, "mention people")
+    if not switches()["mentions"]:
+        return []
+    found = ((key, _author(person, False)) for key, person in _writers(user, room_id).items())
+    return [{"key": key, "name": a["author_name"], "avatar": a["author_avatar"], "club_id": a["author_club_id"]} for key, a in found]
+
+
+def _mentioned(user: dict[str, Any], room_id: int, keys: list[str]) -> list[dict[str, Any]]:
+    if not switches()["mentions"]:
+        raise Refused("Mentioning people is switched off right now. Take the names out and try again.")
+    writers = _writers(user, room_id)
+    if not writers.keys() >= set(keys):
+        raise Refused("Someone in your message can’t be mentioned here any more. Take the name out and try again.")
+    return [writers[key] for key in keys]
+
+
+def post(user: dict[str, Any], room_id: int, body: str, keys: list[str] | None = None, clubs: dict[int, str] | None = None) -> dict[str, Any]:
+    """`keys`: the people it mentions, in the order of the text (see people()). Each gets a notification, which names the room:
+    `clubs` has the names of the clubs in our team list by id."""
     row = _open_room("id", room_id)
     _writable(row, user, "write")
     author = _author(user, profiles.is_hidden(user["id"]))  # before saving: an error after it would look as if nothing was posted
-    saved = supabase.table("chat_messages").insert({"room_id": room_id, "user_id": user["id"], "body": body}).execute().data[0]
-    message = _message(saved, author)
+    mentioned = _mentioned(user, room_id, keys) if keys else []
+    text = _with_names(body, {n: _author(person, False)["author_name"] for n, person in enumerate(mentioned, 1)})
+    if mentioned:
+        preview = text["body"] if len(text["body"]) <= PREVIEW else f"{text['body'][:PREVIEW].rstrip()}…"
+        new = {
+            "writer": user["id"], "room": room_id, "message": body, "people": [p["id"] for p in mentioned],
+            "title": f"{author['author_name']} mentioned you in {room_name(row, clubs or {})}", "preview": preview,
+        }  # fmt: skip
+        saved = supabase.rpc("chat_post_mentioning", new).execute().data[0]
+    else:
+        saved = supabase.table("chat_messages").insert({"room_id": room_id, "user_id": user["id"], "body": body}).execute().data[0]
+    message = _message(saved, author, text)
+    if user["id"] in _typists:
+        community_live.typing(room_id, person_key(user["id"], room_id), None)
     community_live.add(room_id, message)
     return {**message, **_own_view(saved, user)}
 
@@ -314,6 +428,34 @@ def delete_person(user_id: str) -> None:
     except APIError as exc:
         if exc.code not in MISSING_TABLE_CODES:  # a project without supabase_community.sql
             raise
+
+
+# -- typing ----------------------------------------------------------------------------------
+# User id: when they were checked, the room, and the name to show, None if nothing is shown. Only here, for as long as someone types.
+_typists: dict[str, tuple[float, dict[str, Any], str | None]] = {}
+
+
+def typing_lately(user_id: str) -> bool:
+    """Whether they were found to be able to write somewhere just now, so that not every "is typing" asks the database."""
+    known = _typists.get(user_id)
+    return known is not None and time.monotonic() - known[0] < TYPIST_SECONDS
+
+
+def typing(user: dict[str, Any], room_id: int) -> None:
+    """Tell the room's other listeners that someone is typing. Nothing is stored. Not in a room with nobody else or with too many
+    people online, and not while that isn't known. Raises NoSuchRoom, Refused and moderation.Muted, as for writing."""
+    known = _typists.get(user["id"]) if typing_lately(user["id"]) else None
+    if known is None or known[1]["id"] != room_id:
+        room = _open_room("id", room_id)
+        _writable(room, user, "write")
+        moderation.refuse_muted(user["id"])
+        name = _author(user, profiles.is_hidden(user["id"]))["author_name"] if switches()["typing"] else None
+        for old in [i for i in list(_typists) if not typing_lately(i)]:
+            _typists.pop(old, None)
+        known = _typists[user["id"]] = (time.monotonic(), room, name)
+    _, room, name = known
+    if name and 2 <= (community_online.counter()(room) or 0) <= TYPING_UP_TO:
+        community_live.typing(room_id, person_key(user["id"], room_id), name)
 
 
 # -- other people's messages: reactions, reports, fan cards ------------------------------------------
@@ -364,9 +506,15 @@ def report(user: dict[str, Any], message_id: int) -> None:
         community_live.remove(message["room_id"], message_id)
 
 
-def author_id(user: dict[str, Any], message_id: int) -> str:
-    """Whose message it is, for their fan card: a user id, never for an answer. Raises NoSuchMessage, also for the app's own."""
+def author_id(user: dict[str, Any], message_id: int, mention: int | None = None) -> str:
+    """Whose message it is, or who its n-th mention is, for their fan card: a user id, never for an answer. Raises NoSuchMessage,
+    also for the app's own."""
     message, _ = _find(user, message_id)
+    if mention is not None:
+        found = supabase.table("chat_mentions").select("user_id").eq("message_id", message_id).eq("n", mention).limit(1).execute().data
+        if not found:
+            raise NoSuchMessage()
+        return found[0]["user_id"]
     if message["user_id"] is None:
         raise NoSuchMessage()
     return message["user_id"]

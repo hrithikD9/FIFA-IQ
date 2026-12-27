@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ArrowDown, Flag, Shield, Trash2 } from 'lucide-react'
 import { useNow } from '../../hooks/useNow'
 import { SMALL_BUTTON, commentError, mutedText, textLang } from '../../utils/comments'
+import { partsOf } from '../../utils/mentions'
 import { localDate, localDateTime } from '../../utils/time'
 import ClubLogo from '../comments/ClubLogo'
 import HiddenPill from '../comments/HiddenPill'
@@ -60,7 +61,7 @@ const Message = ({ message, reported, canReact, leftOut, onDelete, onReact, onRe
                         <Trash2 className="size-4" aria-hidden="true" />
                     </button>
                 ) : (
-                    <FanPhoto onOpen={onOpenCard} name={author} photoUrl={message.author_avatar} size="xs" />
+                    <FanPhoto onOpen={() => onOpenCard(message)} name={author} photoUrl={message.author_avatar} size="xs" />
                 )}
                 <div
                     className={`min-w-0 rounded-2xl px-3.5 py-2 ${
@@ -75,7 +76,7 @@ const Message = ({ message, reported, canReact, leftOut, onDelete, onReact, onRe
                         ) : (
                             // `after`: on a phone its bigger tap area stays around the name, away from the reactions above.
                             <FanName
-                                onOpen={onOpenCard}
+                                onOpen={() => onOpenCard(message)}
                                 className="after:size-auto after:transform-none min-w-0 text-[13px] font-semibold break-words text-(--room-light-name) has-[img]:pr-6 dark:text-(--room-dark-name)"
                             >
                                 {author}
@@ -88,7 +89,20 @@ const Message = ({ message, reported, canReact, leftOut, onDelete, onReact, onRe
                         {message.hidden_reports != null && <HiddenPill reports={message.hidden_reports} />}
                     </p>
                     <p lang={textLang(body)} className="mt-0.5 text-[15px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">
-                        {body}
+                        {partsOf(body, message.mentions).map(({ text, n }, i) =>
+                            n ? (
+                                // `after`: as above, so that two names on two lines don't cover each other.
+                                <FanName
+                                    key={i}
+                                    onOpen={() => onOpenCard({ ...message, mention: n, author_name: text.slice(1), author_avatar: null, author_club_id: null })}
+                                    className="after:-inset-y-0.5! max-w-full bg-current/10 px-1 font-semibold [overflow-wrap:anywhere]"
+                                >
+                                    <span lang={textLang(text)}>{text}</span>
+                                </FanName>
+                            ) : (
+                                text
+                            ),
+                        )}
                     </p>
                 </div>
                 {!mine && (
@@ -246,7 +260,7 @@ const RoomMessages = ({ label, chat, canWrite, leftOut, children }) => {
                                         onDelete={chat.remove}
                                         onReact={chat.react}
                                         onReport={chat.report}
-                                        onOpenCard={() => setCardOf(m)}
+                                        onOpenCard={setCardOf}
                                         onRemove={chat.canModerate ? chat.removeOther : undefined}
                                         onMuteChanged={chat.authorMuted}
                                     />
@@ -267,7 +281,7 @@ const RoomMessages = ({ label, chat, canWrite, leftOut, children }) => {
                 {latest && `${latest.author_name}: ${latest.body}`}
             </p>
             {/* Outside the room, so that it doesn't wear the room's colours. */}
-            {cardOf && createPortal(<FanCard key={cardOf.id} message={cardOf} onClose={() => setCardOf(null)} onProfileChanged={chat.load} />, document.body)}
+            {cardOf && createPortal(<FanCard key={`${cardOf.id}-${cardOf.mention}`} message={cardOf} onClose={() => setCardOf(null)} onProfileChanged={chat.load} />, document.body)}
         </div>
     )
 }

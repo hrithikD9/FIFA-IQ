@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
 import { useRealtimeChannel } from '../hooks/useRealtimeChannel'
 import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
-import { TOAST_MS, INVITE, brief, browserPopupsWanted, browserSupport, isNotice, isOpenInvite, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
+import { TOAST_MS, INVITE, MENTION, brief, browserPopupsWanted, browserSupport, isNotice, isOpenInvite, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
 import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
 import { AuthContextObject } from './useAuth'
@@ -63,7 +63,7 @@ export const NotificationsProvider = ({ community = false, children }) => {
     useEffect(() => armToastSound(), []) // audio starts only after the first click or tap
 
     // The chime for a toast just shown: `soft` for reminders and notifications, `bright`
-    // for goals and full time. Silent in a hidden tab, before the first click, with the
+    // for goals and full time, `message` for Community. Silent in a hidden tab, before the first click, with the
     // switch off, and within 2 s of the last one.
     const chime = useCallback((kind = 'soft') => {
         if (toasts.current && sound.current) playToastSound(kind)
@@ -123,7 +123,7 @@ export const NotificationsProvider = ({ community = false, children }) => {
                     duration: TOAST_MS,
                     onOpen: isNotice(n) ? () => openNotice(n) : n.link ? () => navigate(n.link) : undefined,
                 })
-                chime('soft')
+                chime(n.kind === MENTION ? 'message' : 'soft')
             }
             return true
         },

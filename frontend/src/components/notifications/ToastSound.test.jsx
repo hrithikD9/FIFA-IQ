@@ -169,6 +169,15 @@ describe('toast sound', () => {
         expect(chimes()).toEqual(['soft'])
     })
 
+    it('a mention in Community has the sound of messages', async () => {
+        const { push } = renderApp()
+        await settle()
+        await firstClick()
+        push({ ...row(1), kind: 'community_mention', title: 'Ana mentioned you in General' })
+        expect(toastTitles()).toEqual(['Ana mentioned you in General'])
+        expect(played).toHaveLength(3)
+    })
+
     it.each(['soft', 'bright'])('the %s chime is 0.5-0.7 s of 800-2000 Hz notes through a compressor', async (kind) => {
         renderApp()
         await settle()
@@ -184,6 +193,20 @@ describe('toast sound', () => {
         expect(length).toBeLessThanOrEqual(0.7)
         expect(outputs).toHaveLength(2)
         expect(outputs.every((node) => node.compressor)).toBe(true) // never straight to the speakers
+    })
+
+    it('the message chime is clearly another one: three quick notes, in less than half the time', async () => {
+        renderApp()
+        await settle()
+        await firstClick()
+        expect(playToastSound('message')).toBe(true)
+        const notesOf = () => played.map((n) => n.freq)
+        const message = notesOf()
+        const length = Math.max(...played.map((n) => n.end)) - played[0].at
+        expect([message.length, length < 0.4]).toEqual([3, true])
+        expect(message.every((f) => f >= 800 && f <= 2000) && message[1] < message[0]).toBe(true) // down and up again: the others only go up
+        expect(outputs.every((node) => node.compressor)).toBe(true)
+        expect(playToastSound('soft')).toBe(false) // one at a time
     })
 
     it('plays the soft chime for reminder alerts too', async () => {

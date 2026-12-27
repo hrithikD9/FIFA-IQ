@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CommunityGuard from '../components/CommunityGuard'
 import { NotificationsContextObject } from '../context/useNotifications'
 import { endMute } from '../services/commentsApi'
-import { forgetUnread, useUnread } from '../utils/unread'
+import { forgetUnread, useUnread, wayToUnread } from '../utils/unread'
 import Community from './Community'
 
-const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState', 'requestRoom', 'takeRequestBack', 'markRead'].map((k) => [k, vi.fn()])))
+const api = vi.hoisted(() => Object.fromEntries(['fetchRooms', 'searchRooms', 'openClubRoom', 'joinRoom', 'leaveRoom', 'fetchMessages', 'postMessage', 'deleteMessage', 'addReaction', 'removeReaction', 'reportMessage', 'removeMessage', 'muteMessageAuthor', 'setRoomState', 'requestRoom', 'takeRequestBack', 'markRead', 'sendTyping', 'fetchPeople'].map((k) => [k, vi.fn()])))
 vi.mock('../services/communityApi', () => api)
 const role = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('../services/profileApi', () => ({ fetchRole: role.fetch }))
@@ -36,9 +36,11 @@ vi.mock('../context/useAuth', () => ({ useAuth: () => auth.value }))
 
 const refused = (status, detail) => Object.assign(new Error(detail), { status, body: { detail } })
 const NOT_AVAILABLE = refused(404, "Community isn't available.")
-const room = (id, extra) => ({ id, kind: 'club', state: 'open', club_id: null, name: null, joined: false, channel: null, members: 2, online: 4, last_message_id: null, ...extra })
+const room = (id, extra) => ({ id, kind: 'club', state: 'open', club_id: null, name: null, joined: false, channel: null, members: 2, online: 4, last_message_id: null, typing: true, mentions: true, you: 'my-key', ...extra })
 let general, barca, bayern, messages, muted, channels, wide
 
+const fan = (key, name, club_id = null) => ({ key, name, avatar: null, club_id })
+const PEOPLE = [fan('k1', 'Hrithik', 81), fan('k2', 'Hrithik'), fan('k3', 'Ana Díaz'), fan('k4', 'হৃত্বিক দেব')]
 const message = (id, author, body, extra) => ({ id, body, author_name: author, author_avatar: null, author_club_id: null, created_at: new Date(Date.now() - 60_000).toISOString(), is_mine: false, reactions: {}, my_reactions: [], hidden_reports: null, ...extra })
 const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 
@@ -77,6 +79,8 @@ beforeEach(() => {
         return { room: { ...found }, messages: page.toReversed(), more: page.length === 50, muted_until: muted }
     })
     api.markRead.mockResolvedValue(null)
+    api.sendTyping.mockResolvedValue(null)
+    api.fetchPeople.mockResolvedValue({ people: PEOPLE })
     forgetUnread()
     role.fetch.mockReset()
     role.fetch.mockResolvedValue({ role: 'admin', can_moderate: true, community: true })
@@ -92,6 +96,26 @@ const open = async (path = '/community') => {
         <MemoryRouter initialEntries={[path]}>
             <Routes>
                 <Route path="/community/:roomId?" element={<CommunityGuard><Community /></CommunityGuard>} />
+            </Routes>
+        </MemoryRouter>,
+    )
+    await wait(1)
+    await wait(1)
+}
+const Browser = () => {
+    const navigate = useNavigate()
+    return <button data-testid="back" data-place={useLocation().pathname} onClick={() => navigate(-1)} />
+}
+const place = () => screen.getByTestId('back').dataset.place
+/** As by tapping something on another page that leads to unread messages. */
+const come = async (room) => {
+    const { to, state } = wayToUnread(room)
+    render(
+        <MemoryRouter initialEntries={['/results', { pathname: to, state }]} initialIndex={1}>
+            <Browser />
+            <Routes>
+                <Route path="/community/:roomId?" element={<CommunityGuard><Community /></CommunityGuard>} />
+                <Route path="*" element={<p>Another page</p>} />
             </Routes>
         </MemoryRouter>,
     )
@@ -258,11 +282,11 @@ describe('a room', () => {
     it('shows live messages once, says who wrote them, and removes deleted ones', async () => {
         await open()
         await joined()
-        expect(screen.getAllByRole('status').at(-1).textContent).toBe('') // what was there isn't read out
+        expect(screen.getAllByRole('status').at(-3).textContent).toBe('') // what was there isn't read out
         await live({ messages: [message(11, 'Ben', 'নতুন বার্তা', { is_mine: undefined })], removed: [] })
         await live({ messages: [message(11, 'Ben', 'নতুন বার্তা', { is_mine: undefined })], removed: [] })
         expect(shown()).toEqual([10, 11])
-        const status = screen.getAllByRole('status').at(-1)
+        const status = screen.getAllByRole('status').at(-3) // the last two say who is typing, and who can be mentioned
         expect([status.textContent, status.getAttribute('lang')]).toEqual(['Ben: নতুন বার্তা', 'bn'])
         messages[1] = []
         await live({ messages: [], removed: [10] })
@@ -390,7 +414,7 @@ describe('the message box', () => {
         await open()
         await joined()
         await send('  Hi  ')
-        expect(api.postMessage).toHaveBeenLastCalledWith(1, 'Hi')
+        expect(api.postMessage).toHaveBeenLastCalledWith(1, 'Hi', [])
         expect([box().value, shown()]).toEqual(['', [10, 51]])
         type('আমি')
         expect(box().getAttribute('lang')).toBe('bn')
@@ -802,7 +826,10 @@ describe('any emoji as a reaction', () => {
 
 describe('unread messages', () => {
     const badge = (name) => within(screen.getByRole('link', { name })).queryByText(/unread message/)?.textContent ?? null
-    const Count = () => <output>{useUnread()}</output>
+    const Count = () => {
+        const { unread, unread_room: room } = useUnread()
+        return <output>{unread + (room ? ` in ${room}` : '')}</output>
+    }
     const button = () => {
         const { container, unmount } = render(<Count />)
         const n = container.textContent
@@ -822,7 +849,7 @@ describe('unread messages', () => {
         await open()
         expect([badge(/^General/), badge(/Barça/), badge(/Bayern/)]).toEqual([null, 'more than 9 unread messages', null])
         expect(screen.getByRole('link', { name: /Barça/ }).textContent).toContain('9+')
-        expect(button()).toBe('10')
+        expect(button()).toBe('10 in 2')
         await act(async () => fireEvent.click(screen.getByRole('link', { name: /Barça/ })))
         await wait(1)
         expect([badge(/^General/), badge(/Barça/), button()]).toEqual([null, null, '0']) // General was read too: it was open
@@ -832,7 +859,64 @@ describe('unread messages', () => {
         general.unread = 1
         messages[1].push(message(11, 'Ben', 'News'))
         await wait(60_000)
-        expect([badge(/^General/), button()]).toEqual(['1 unread message', '1'])
+        expect([badge(/^General/), button()]).toEqual(['1 unread message', '1 in 1'])
+    })
+
+    const roomShown = () => screen.queryByRole('region', { name: / room$/ })?.getAttribute('aria-label') ?? null
+    const back = async () => {
+        await act(async () => fireEvent.click(screen.getByTestId('back')))
+        await wait(1)
+    }
+
+    it.each([[true, 'wide'], [false, 'a phone']])('unread in several rooms: the list, with no room open or read (wide: %s, %s)', async (isWide) => {
+        wide = isWide
+        Object.assign(general, { unread: 1 })
+        Object.assign(barca, { unread: 2 })
+        messages[2] = [message(30, 'Ben', 'Hi')]
+        await come(null)
+        await wait(61_000)
+        expect([roomShown(), badge(/^General/), badge(/Barça/)]).toEqual([null, '1 unread message', '2 unread messages'])
+        expect(Boolean(screen.queryByText('Pick a room'))).toBe(isWide)
+        expect(button()).toBe('3') // in no one room
+        expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Community' }))
+        expect([api.fetchMessages.mock.calls.length, api.markRead.mock.calls.length, channels.length]).toEqual([0, 0, 0])
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: /^General/ })))
+        await wait(1)
+        expect([roomShown(), screen.queryByText('Pick a room')]).toEqual(['General room', null])
+        await back()
+        expect(roomShown()).toBe(null)
+        await back()
+        expect(place()).toBe('/results')
+    })
+
+    it('unread in one room: that room, and Back leads to the page before', async () => {
+        Object.assign(barca, { unread: 2 })
+        await come(2)
+        expect(roomShown()).toBe('Barça room')
+        expect(new Set(api.fetchMessages.mock.calls.flat())).toEqual(new Set([2])) // General isn’t opened on the way
+        await back()
+        expect(place()).toBe('/results')
+    })
+
+    it.each([
+        ['is closed by now', () => Object.assign(barca, { state: 'closed' })],
+        ['was left', () => Object.assign(barca, { joined: false })],
+        ['is gone', () => Object.assign(barca, { id: 99 })],
+    ])('a room that %s: the list instead, and Back leads to the page before', async (_, change) => {
+        change()
+        messages[99] = []
+        await come(2)
+        expect([place(), roomShown(), Boolean(screen.queryByText('Pick a room'))]).toEqual(['/community', null, true])
+        await back()
+        expect(place()).toBe('/results')
+    })
+
+    it('leaving the room later doesn’t close it', async () => {
+        Object.assign(barca, { unread: 2 })
+        await come(2)
+        barca.joined = false
+        await wait(61_000)
+        expect([place(), roomShown()]).toEqual(['/community/2', 'Barça room'])
     })
 
     it('the button counts General for someone in no club room, but not after they have read it', async () => {
@@ -841,7 +925,7 @@ describe('unread messages', () => {
         Object.assign(general, { unread: 3 })
         Object.assign(barca, { joined: false, channel: null })
         await open('/community')
-        expect([badge(/^General/), button()]).toEqual(['3 unread messages', '3'])
+        expect([badge(/^General/), button()]).toEqual(['3 unread messages', '3 in 1'])
         await act(async () => fireEvent.click(screen.getByRole('link', { name: /^General/ })))
         await wait(1)
         expect(button()).toBe('0')
@@ -1423,5 +1507,221 @@ describe('requesting a community', () => {
         expect(title.lang).toBe('bn')
         expect(title.closest('header').textContent).toContain('বক')
         expect(screen.queryByRole('list', { name: 'Your requests' })).toBeNull()
+    })
+})
+
+describe('"is typing"', () => {
+    const line = () => box().closest('footer').querySelector('[role="status"]').textContent
+    const typing = (names) => live({ messages: [], removed: [], reactions: {}, typing: names })
+    beforeEach(async () => {
+        await open()
+        await joined()
+    })
+
+    it('one name, two names, then how many; not myself', async () => {
+        expect(line()).toBe('')
+        await typing({ 'my-key': 'Me' })
+        expect(line()).toBe('')
+        await typing({ a: 'Hrithik' })
+        expect(line()).toBe('Hrithik is typing…')
+        await typing({ b: 'Hrithik' }) // someone else with the same name
+        expect(line()).toBe('Hrithik and Hrithik are typing…')
+        await typing({ c: 'Ana', 'my-key': 'Me' })
+        expect(line()).toBe('3 people are typing…')
+    })
+
+    it('goes when their message arrives', async () => {
+        await typing({ a: 'Ana', b: 'Ben' })
+        await live({ messages: [message(11, 'Ana', 'Here')], removed: [], reactions: {}, typing: { a: null } })
+        expect([shown(), line()]).toEqual([[10, 11], 'Ben is typing…'])
+    })
+
+    it('goes six seconds after they last typed', async () => {
+        await typing({ a: 'Ana' })
+        await wait(5000)
+        await typing({ a: 'Ana' })
+        await wait(5900)
+        expect(line()).toBe('Ana is typing…')
+        await wait(200)
+        expect(line()).toBe('')
+    })
+
+    it('the names have their language', async () => {
+        await typing({ a: 'হৃত্বিক' })
+        expect(within(box().closest('footer')).getByText('হৃত্বিক').lang).toBe('bn')
+    })
+
+    it('is sent while I type, at most every 3 seconds, and at once after a message', async () => {
+        api.postMessage.mockResolvedValue(message(12, 'Me', 'Hi', { is_mine: true }))
+        type('   ')
+        expect(api.sendTyping).not.toHaveBeenCalled()
+        type('H')
+        type('Hi')
+        await wait(2900)
+        type('Hi ')
+        expect(api.sendTyping.mock.calls).toEqual([[1]])
+        await wait(200)
+        type('Hi all')
+        expect(api.sendTyping).toHaveBeenCalledTimes(2)
+        await wait(10_000) // I stopped
+        expect(api.sendTyping).toHaveBeenCalledTimes(2)
+        await send('Hi')
+        expect(api.sendTyping).toHaveBeenCalledTimes(3)
+        type('And')
+        expect(api.sendTyping).toHaveBeenCalledTimes(4)
+    })
+
+    it('nobody notices if that fails', async () => {
+        api.sendTyping.mockRejectedValue(refused(503, 'Not now.'))
+        type('Hi')
+        await wait(1)
+        expect(screen.queryByRole('alert')).toBeNull()
+    })
+})
+
+it.each([['the server says so', { typing: false }], ['an older backend', { typing: undefined }]])('typing isn’t sent when %s', async (_, extra) => {
+    Object.assign(general, extra)
+    await open()
+    type('Hi')
+    await wait(1)
+    expect(api.sendTyping).not.toHaveBeenCalled()
+})
+
+describe('mentions', () => {
+    /** As a browser does it: the text, with the caret at its end or at `caret`. */
+    const write = (text, caret = text.length) => fireEvent.change(box(), { target: { value: text, selectionStart: caret, selectionEnd: caret } })
+    const key = (name, more) => fireEvent.keyDown(box(), { key: name, ...more })
+    const list = () => screen.queryByRole('listbox', { name: 'People to mention' })
+    const options = () => (list() ? within(list()).getAllByRole('option').map((o) => o.querySelector('.break-words').textContent) : null)
+    const chosen = () => within(list()).getAllByRole('option').findIndex((o) => o.getAttribute('aria-selected') === 'true')
+    const pick = (i) => act(async () => fireEvent.click(within(list()).getAllByRole('option')[i]))
+    const start = async (text = 'Hi @') => {
+        await open()
+        await joined()
+        write(text)
+        await wait(1)
+    }
+
+    it('"@" opens the list, asked for once, and typing narrows it down', async () => {
+        await start()
+        expect(options()).toEqual(['Hrithik', 'Hrithik', 'Ana Díaz', 'হৃত্বিক দেব'])
+        expect([box().getAttribute('aria-controls'), box().getAttribute('aria-activedescendant')]).toEqual([list().id, `${list().id}-0`])
+        expect(within(list()).getByAltText('FC Barcelona')).toBeTruthy()
+        expect(within(list()).getByText('হৃত্বিক দেব').lang).toBe('bn')
+        for (const [text, names] of [['Hi @d', ['Ana Díaz']], ['Hi @diaz', ['Ana Díaz']], ['Hi @ana d', ['Ana Díaz']], ['Hi @দেব', ['হৃত্বিক দেব']], ['Hi @nobody', null], ['Hi @', ['Hrithik', 'Hrithik', 'Ana Díaz', 'হৃত্বিক দেব']], ['Hi', null]]) {
+            write(text)
+            expect([text, options()]).toEqual([text, names])
+        }
+        expect(api.fetchPeople.mock.calls).toEqual([[1]])
+    })
+
+    it('not for an email address, nor in the middle of a word', async () => {
+        await start('me@h')
+        expect([list(), api.fetchPeople.mock.calls.length]).toEqual([null, 0])
+    })
+
+    it('the keyboard: up and down, Enter takes, Escape closes; then Enter sends', async () => {
+        api.postMessage.mockResolvedValue(message(12, 'Me', 'Hi', { is_mine: true }))
+        await start()
+        key('ArrowDown')
+        key('ArrowDown')
+        expect(chosen()).toBe(2)
+        key('ArrowUp')
+        key('ArrowUp')
+        key('ArrowUp')
+        expect(chosen()).toBe(3)
+        key('ArrowDown')
+        key('Enter')
+        expect([box().value, list(), box().selectionStart]).toEqual(['Hi @Hrithik ', null, 12])
+        expect(api.postMessage).not.toHaveBeenCalled()
+        write('Hi @Hrithik @')
+        key('Escape')
+        expect(list()).toBeNull()
+        write('Hi @Hrithik @a')
+        expect(list()).toBeNull() // still closed for this one
+        await act(async () => key('Enter'))
+        expect(api.postMessage.mock.calls).toEqual([[1, 'Hi \uFFFC @a', ['k1']]])
+        expect(box().value).toBe('')
+    })
+
+    it('while a word is being composed Enter doesn’t choose', async () => {
+        await start()
+        key('Enter', { isComposing: true })
+        expect([box().value, Boolean(list())]).toEqual(['Hi @', true])
+    })
+
+    it('two people with the same name: the one that was chosen, in the order of the text', async () => {
+        api.postMessage.mockResolvedValue(message(12, 'Me', 'Hi', { is_mine: true }))
+        await start('@')
+        await pick(1)
+        expect(box().value).toBe('@Hrithik ')
+        write('@@Hrithik ', 1) // another one before it
+        await pick(0)
+        expect(box().value).toBe('@Hrithik @Hrithik ')
+        await press('Send')
+        expect(api.postMessage.mock.calls).toEqual([[1, '\uFFFC \uFFFC', ['k1', 'k2']]])
+        await act(async () => write('@Hrithik'))
+        await press('Send')
+        expect(api.postMessage.mock.calls[1]).toEqual([1, '@Hrithik', []]) // only typed: nobody
+    })
+
+    it('at most three', async () => {
+        await start('@')
+        await pick(0)
+        for (const i of [1, 2]) {
+            write(`${box().value}@`)
+            await pick(i)
+        }
+        write(`${box().value}@`)
+        expect(list()).toBeNull()
+        expect(screen.getAllByText('You can mention 3 people in a message.')).toHaveLength(2) // one for screen readers
+        write(`${box().value}h`)
+        expect(screen.queryByText('You can mention 3 people in a message.')).toBeNull()
+    })
+
+    it.each([
+        ['nobody has written here', () => api.fetchPeople.mockResolvedValue({ people: [] }), 'Nobody else has written here in the last 30 days.'],
+        ['the names can’t be loaded', () => api.fetchPeople.mockRejectedValue(refused(503, 'Not now.')), 'Couldn’t load the names. Type @ again to retry.'],
+    ])('says so if %s', async (_, given, text) => {
+        given()
+        await start()
+        expect(screen.getAllByText(text)).toHaveLength(2)
+        write('Hi')
+        expect(screen.queryByText(text)).toBeNull()
+        write('Hi @')
+        await wait(1)
+        expect(api.fetchPeople).toHaveBeenCalledTimes(text.startsWith('Nobody') ? 1 : 2)
+    })
+
+    it('if the message is refused, the text and its people stay', async () => {
+        api.postMessage.mockRejectedValue(refused(409, 'Someone in your message can’t be mentioned here any more. Take the name out and try again.'))
+        await start('@')
+        await pick(2)
+        await press('Send')
+        expect(within(box().closest('form')).getByRole('alert').textContent).toMatch(/^Someone in your message/)
+        await press('Send')
+        expect([box().value, api.postMessage.mock.calls.map((c) => c.slice(1))]).toEqual(['@Ana Díaz ', [['\uFFFC', ['k3']], ['\uFFFC', ['k3']]]])
+    })
+
+    it.each([['the server says so', { mentions: false }], ['an older backend', { mentions: undefined }]])('there is no list when %s', async (_, extra) => {
+        Object.assign(general, extra)
+        await start()
+        expect([list(), api.fetchPeople.mock.calls.length, box().hasAttribute('aria-autocomplete')]).toEqual([null, 0, false])
+    })
+
+    it('in a message the names stand out, and open the fan card of that person', async () => {
+        card.fetch.mockResolvedValue({ is_you: false, name: 'Ben B', avatar_url: null, club_id: null })
+        window.HTMLDialogElement.prototype.showModal = function () {
+            this.open = true
+        }
+        messages[1] = [message(10, 'Ana', '👋 @Ben and @Ben, @deleted account', { mentions: [{ n: 1, start: 3, end: 7 }, { n: 2, start: 12, end: 16 }] })]
+        await open()
+        const text = document.querySelector('[data-id="10"] .whitespace-pre-line')
+        expect(text.textContent).toBe('👋 @Ben and @Ben, @deleted account')
+        const names = within(text).getAllByRole('button')
+        expect(names.map((b) => b.textContent)).toEqual(['@Ben', '@Ben'])
+        await press(names[1])
+        expect(card.fetch.mock.calls.map((c) => c.slice(0, 2))).toEqual([[10, 2]])
+        expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'Ben B' })).toBeTruthy()
     })
 })
