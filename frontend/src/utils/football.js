@@ -185,7 +185,7 @@ const isHost = (team, match) => {
 const neutralVenue = (match) =>
     Boolean(match.is_international) && !(isHost(match.home_team, match) && !isHost(match.away_team, match))
 
-/** Router state for "Predict with AI" links. */
+/** Router state for "Predict" links. */
 export const predictionState = (match) => ({
     home: match.home_team?.name,
     away: match.away_team?.name,

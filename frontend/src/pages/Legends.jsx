@@ -4,7 +4,7 @@ import { Search, X } from 'lucide-react'
 import GoatHero from '../components/legends/GoatHero'
 import LegendCard from '../components/legends/LegendCard'
 import PageTour from '../components/tour/PageTour'
-import { Button, EmptyState, ErrorState, Pill, Skeleton } from '../components/football/ui'
+import { Button, EmptyState, ErrorState, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchLegend, fetchLegends } from '../services/publicApi'
 import { GOAT_ID } from '../utils/legends'
@@ -129,8 +129,7 @@ const Legends = () => {
             <PageTour id="legends" ready={!list.loading && !list.error} />
             <header className="flex flex-col gap-5">
                 <div className="max-w-2xl">
-                    <Pill tone="accent">Hall of Fame</Pill>
-                    <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">GOAT and Legends</h1>
+                    <h1 className="font-display text-4xl font-bold text-fi-strong sm:text-[44px]">GOAT and Legends</h1>
                     <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
                         Lionel Messi and more than a hundred other legends of the men&apos;s game. Facts from Wikidata, text from Wikipedia and freely licensed photos from Wikimedia Commons, each credited.
                     </p>

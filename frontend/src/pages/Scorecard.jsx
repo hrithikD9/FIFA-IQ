@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Info, Share2, Sparkles } from 'lucide-react'
+import { ArrowLeft, Info, Share2 } from 'lucide-react'
 import CommentsSection from '../components/comments/CommentsSection'
 import TopCommentsSlot from '../components/comments/TopCommentsSlot'
 import FollowButton from '../components/follows/FollowButton'
@@ -128,9 +128,9 @@ const Hero = ({ match, events }) => {
                     <Link
                         to="/predict"
                         state={predictionState(match)}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-fi-accent px-5 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-fi-accent px-5 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                     >
-                        <Sparkles className="size-4" aria-hidden="true" /> Predict with AI
+                        Predict
                     </Link>
                 </div>
             )}

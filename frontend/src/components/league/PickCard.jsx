@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Lock, Sparkles } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { Button, Card, CrestBadge, Inset, Pill, Segmented } from '../football/ui'
 import { formatKickoff, formatMatchDate, splitPercents } from '../../utils/football'
 import { pickLabel, teamName } from './labels'
@@ -109,9 +109,7 @@ const PickCard = ({ fixture, onSave, now }) => {
                 </Inset>
 
                 <Inset className="flex flex-col gap-3 border-fi-opp/40 p-4" data-tour={model ? 'league-model' : undefined}>
-                    <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-fi-opp uppercase">
-                        <Sparkles className="size-3.5" aria-hidden="true" /> FIFA-IQ model
-                    </p>
+                    <p className="text-xs font-semibold tracking-wide text-fi-opp uppercase">FIFA-IQ model</p>
                     {model ? (
                         <>
                             <p className="font-display text-xl font-semibold text-fi-strong">

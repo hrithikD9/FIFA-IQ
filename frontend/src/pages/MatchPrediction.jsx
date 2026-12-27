@@ -59,7 +59,7 @@ export const ModelBadge = ({ model, dataUpTo }) =>
 const MatchPrediction = () => {
     const location = useLocation()
     const { user } = useAuth()
-    // Prefill from "Predict with AI" links: { home, away, externalMatchId, neutral, competition, utcDate }.
+    // Prefill from "Predict" links: { home, away, externalMatchId, neutral, competition, utcDate }.
     const incoming = location.state ?? {}
     const modelQuery = useApi('prediction-model', (signal) => fetchModel(signal))
     const teams = modelQuery.data?.teams ?? []
@@ -153,8 +153,7 @@ const MatchPrediction = () => {
             <PageTour id="predict" ready={Boolean(modelQuery.data)} />
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div className="max-w-2xl">
-                    <Pill tone="accent">International matches</Pill>
-                    <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Match Prediction</h1>
+                    <h1 className="font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Match Prediction</h1>
                     <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
                         Home win, draw and away win probabilities for national-team matches. Club matches aren&apos;t
                         predicted.

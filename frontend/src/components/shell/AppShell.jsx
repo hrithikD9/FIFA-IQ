@@ -74,10 +74,7 @@ const SidebarContent = ({ liveCount, isAdmin, role, user, onNavigate }) => (
             <span className="grid size-10 place-items-center rounded-xl bg-fi-accent font-display text-sm font-bold text-fi-on-accent">
                 IQ
             </span>
-            <div>
-                <p className="text-sm font-semibold text-fi-strong">FIFA-IQ</p>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-fi-muted">Elite analytics</p>
-            </div>
+            <p className="text-sm font-semibold text-fi-strong">FIFA-IQ</p>
         </div>
 
         <nav aria-label="Main" className="mt-8 flex flex-col gap-1">

@@ -105,7 +105,7 @@ export const SubmitButton = ({ busy, busyLabel, children, ...rest }) => (
     <button
         type="submit"
         disabled={busy || rest.disabled}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-fi-accent to-fi-opp font-display text-base font-bold text-fi-on-accent shadow-[0_12px_40px_-14px_rgba(169,180,255,0.7)] transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-fi-accent font-display text-base font-bold text-fi-on-accent transition-colors hover:bg-fi-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
         {...rest}
     >
         {busy ? busyLabel : children}

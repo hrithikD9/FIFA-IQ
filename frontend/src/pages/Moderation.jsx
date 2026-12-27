@@ -4,7 +4,7 @@ import HiddenProfiles from '../components/admin/HiddenProfiles'
 import MutedUsers from '../components/admin/MutedUsers'
 import ReportedComments from '../components/admin/ReportedComments'
 import ReportedMessages from '../components/admin/ReportedMessages'
-import { Button, Pill } from '../components/football/ui'
+import { Button } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { useRole } from '../hooks/useRole'
 import { fetchHiddenProfiles, fetchMutes, fetchReportedComments } from '../services/commentsApi'
@@ -25,9 +25,8 @@ const Moderation = () => {
         <div className="admin-focus flex flex-col gap-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <Pill tone="accent">{community ? 'Comments and Community' : 'Comments'}</Pill>
-                    <h1 className="mt-4 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Moderation</h1>
-                    <p className="mt-2 text-[15px] text-fi-muted">Reported comments{community && ' and messages'}, muted users and hidden profiles. Admins can see each decision and who made it.</p>
+                    <h1 className="font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Moderation</h1>
+                    <p className="mt-2 text-[15px] text-fi-muted">Reported comments{community && ' and Community messages'}, muted users and hidden profiles. Admins can see each decision and who made it.</p>
                 </div>
                 <Button onClick={refresh} disabled={busy}>
                     <RefreshCw className={`size-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh

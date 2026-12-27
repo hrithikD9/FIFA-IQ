@@ -173,8 +173,7 @@ const Results = () => {
         <div className="flex flex-col gap-6">
             <PageTour id="results" ready={Boolean(resultsQuery.data)} />
             <header className="max-w-2xl">
-                <Pill tone="win">Full time</Pill>
-                <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Results</h1>
+                <h1 className="font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Results</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
                     Final scores from the last few days. Open any match for its scorecard and head-to-head record.
                 </p>

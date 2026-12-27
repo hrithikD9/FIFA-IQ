@@ -1,6 +1,5 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Sparkles } from 'lucide-react'
 import { CrestBadge, Card, Inset, Pill } from './ui'
 import KickoffCountdown from './KickoffCountdown'
 import WatchToggle from './WatchToggle'
@@ -111,9 +110,9 @@ const MatchCard = ({ match, standings, featuredTeamId, featuredLabel = 'Featured
                         to="/predict"
                         state={predictionState(match)}
                         data-tour="match-predict"
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-fi-accent px-3.5 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
+                        className="inline-flex min-h-10 items-center rounded-xl bg-fi-accent px-3.5 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                     >
-                        <Sparkles className="size-4" aria-hidden="true" /> Predict with AI
+                        Predict
                     </Link>
                 )}
             </div>

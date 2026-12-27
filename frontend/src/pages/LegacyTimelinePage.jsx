@@ -10,7 +10,7 @@ import {
     StadiumGrid,
 } from '../components/history/HistoryShowcase'
 import PageTour from '../components/tour/PageTour'
-import { Card, ErrorState, Nation, Pill, Skeleton } from '../components/football/ui'
+import { Card, ErrorState, Nation, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchHistoryShowcase, fetchWorldCups } from '../services/publicApi'
 
@@ -25,17 +25,13 @@ const Hero = ({ image, first, last }) => (
             />
         )}
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-fi-bg via-fi-bg/85 to-fi-bg/30" aria-hidden="true" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(169,180,255,0.18),transparent_55%)]" aria-hidden="true" />
         <div className="flex max-w-3xl flex-col gap-4 px-6 py-12 sm:px-10 sm:py-16">
-            <Pill tone="accent" className="self-start">
-                Football history
-            </Pill>
             <h1 className="font-display text-4xl leading-[1.05] font-bold text-fi-strong sm:text-6xl">
                 From a London tavern to a{' '}
-                <span className="bg-linear-to-r from-fi-accent to-fi-opp bg-clip-text text-transparent">48-team World Cup</span>
+                <span className="text-fi-accent">48-team World Cup</span>
             </h1>
             <p className="max-w-2xl text-lg leading-relaxed text-fi-muted">
-                The milestones, balls and stadiums of the world&apos;s game, and every men&apos;s World Cup
+                Football history: the milestones, balls and stadiums of the world&apos;s game, and every men&apos;s World Cup
                 {first ? ` from ${first} to ${last}` : ''} in numbers.
             </p>
         </div>

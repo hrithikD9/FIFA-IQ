@@ -277,13 +277,9 @@ const PersonalSettings = () => {
     return (
         <div className="flex flex-col gap-6">
             <PageTour id="profile" ready={tab === 'profile' && Boolean(profile.data)} />
-            <Card className="relative flex flex-col gap-5 overflow-hidden p-5 sm:flex-row sm:items-center sm:p-7">
-                <div
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(169,180,255,0.10),transparent_55%)]"
-                    aria-hidden="true"
-                />
-                <PlayerAvatar name={displayName} photoUrl={user?.avatarUrl} size="lg" className="relative size-24! rounded-full! sm:size-28!" />
-                <div className="relative flex min-w-0 flex-1 flex-col gap-2">
+            <Card className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
+                <PlayerAvatar name={displayName} photoUrl={user?.avatarUrl} size="lg" className="size-24! rounded-full! sm:size-28!" />
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-4xl">{displayName}</h1>
                         <Pill tone={user?.isAdmin ? 'accent' : 'neutral'}>{user?.isAdmin ? 'Admin' : moderator ? 'Moderator' : 'Member'}</Pill>

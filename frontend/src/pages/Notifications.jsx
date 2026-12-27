@@ -4,7 +4,7 @@ import { CheckCheck } from 'lucide-react'
 import NotificationItem from '../components/notifications/NotificationItem'
 import NotificationSettings from '../components/notifications/NotificationSettings'
 import PageTour from '../components/tour/PageTour'
-import { Button, Card, EmptyState, Pill, Segmented, Skeleton } from '../components/football/ui'
+import { Button, Card, EmptyState, Segmented, Skeleton } from '../components/football/ui'
 import { useNotifications } from '../context/useNotifications'
 import { isNotice } from '../utils/notifications'
 
@@ -36,8 +36,7 @@ const Notifications = () => {
             <PageTour id="notifications" ready={status === 'ready'} />
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <Pill tone="accent">Updates</Pill>
-                    <h1 className="mt-2 font-display text-3xl font-bold text-fi-strong sm:text-[40px]">Notifications</h1>
+                    <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-[40px]">Notifications</h1>
                     <p className="mt-1 text-[15px] text-fi-muted">
                         Results, reminders and news about what you follow. National-team friendlies and qualifiers arrive about a day
                         late, from the daily results update.

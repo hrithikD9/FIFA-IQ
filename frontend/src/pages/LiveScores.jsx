@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock, RefreshCw, Sparkles } from 'lucide-react'
+import { Clock, RefreshCw } from 'lucide-react'
 import ResultRow from '../components/football/ResultRow'
 import {
     Button,
@@ -112,9 +112,9 @@ const LiveCard = ({ match }) => {
                     <Link
                         to="/predict"
                         state={predictionState(match)}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-fi-link hover:text-fi-accent-light"
+                        className="text-sm font-semibold text-fi-link hover:text-fi-accent-light"
                     >
-                        <Sparkles className="size-4" aria-hidden="true" /> AI forecast
+                        Predict
                     </Link>
                 )}
             </div>

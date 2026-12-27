@@ -139,7 +139,7 @@ export const TOURS = {
         {
             id: 'predict',
             target: '[data-tour="match-predict"]',
-            title: 'Predict with AI',
+            title: 'Predict',
             text: 'Upcoming international matches have this button. It fills in both teams for you.',
         },
     ],

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, BrainCircuit, CalendarDays, Database, Gauge, Radio, Shirt, Target } from 'lucide-react'
 import HighlightsCarousel from '../components/home/HighlightsCarousel'
 import OnThisDay from '../components/home/OnThisDay'
-import { Card, Pill } from '../components/football/ui'
+import { Card } from '../components/football/ui'
 import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
 import { fetchHomeHighlights, fetchModelSummary } from '../services/publicApi'
@@ -76,12 +76,9 @@ const Home = () => {
                 {/* overflow-x-clip: the carousel's cards fly off to the left without widening the page. */}
                 <section className="grid grid-cols-1 items-center gap-8 overflow-x-clip @4xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)] @6xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)] @6xl:gap-12">
                     <div className="flex flex-col gap-6">
-                        <Pill tone="accent" className="self-start">
-                            <BrainCircuit className="size-3.5" aria-hidden="true" /> Football intelligence
-                        </Pill>
                         <h1 className="font-display text-5xl leading-[1.05] font-bold text-fi-strong sm:text-6xl">
                             Predict international football.{' '}
-                            <span className="bg-linear-to-r from-fi-accent to-fi-opp bg-clip-text text-transparent">Follow every match.</span>
+                            <span className="text-fi-accent">Follow every match.</span>
                         </h1>
                         <p className="max-w-xl text-lg leading-relaxed text-fi-muted">
                             Live scores, fixtures, teams and players, plus a deep-learning model that forecasts national-team
@@ -90,7 +87,7 @@ const Home = () => {
                         <div className="flex flex-wrap gap-3">
                             <Link
                                 to={start}
-                                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-linear-to-r from-fi-accent to-fi-opp px-6 font-semibold text-fi-on-accent shadow-[0_12px_40px_-12px_rgba(169,180,255,0.7)] hover:brightness-110"
+                                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-fi-accent px-6 font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                             >
                                 {isAuthenticated ? 'Open your dashboard' : 'Get started free'}
                                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -161,12 +158,8 @@ const Home = () => {
                     </ol>
                 </section>
 
-                <section className="relative overflow-hidden rounded-3xl border border-fi-border bg-fi-surface px-6 py-12 text-center sm:px-12">
-                    <div
-                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(169,180,255,0.14),transparent_65%)]"
-                        aria-hidden="true"
-                    />
-                    <div className="relative mx-auto flex max-w-xl flex-col items-center gap-4">
+                <section className="rounded-3xl border border-fi-border bg-fi-surface px-6 py-12 text-center sm:px-12">
+                    <div className="mx-auto flex max-w-xl flex-col items-center gap-4">
                         <CalendarDays className="size-8 text-fi-accent" aria-hidden="true" />
                         <h2 className="font-display text-3xl font-bold text-fi-strong">
                             {isAuthenticated ? 'Pick up where you left off' : 'Follow the next match day with FIFA-IQ'}

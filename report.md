@@ -892,7 +892,7 @@ Other hooks: `useMyClub()` (favourite club, else featured club id from `/footbal
 | **Forgot / Reset password** | Reset email; recovery session detection, strong-password rules | Supabase Auth |
 | **UserDashboard** | Stat tiles, prediction history with grade badges and probability split, featured/own club results and fixtures, upcoming matches (own league + CL + WC + EC) and recent results, national-team shortcut to predict, following card | `/predictions/history`, `/football/teams/{id}/matches`, `/football/matches` |
 | **AdminDashboard** | KPIs, 14-day prediction bars, external API health per provider, Fan vs AI League, model health and "Model data up to" date, background jobs, users table (search, sort, 25 a page), recent predictions. Every panel has loading, empty and error-with-retry states; times are local with the exact UTC time on hover | `/admin/overview`, `/admin/users`, `/admin/api-usage`, `/admin/jobs`, `/admin/league`, `/predictions/model-check`, `/predictions/summary` |
-| **Fixtures** | Date strip, competition filter and search, cards grouped by competition (La Liga and CL first, own club first), league positions on cards, "Predict with AI" link for international fixtures | `/football/competitions`, `/football/matches`, `/football/competitions/{code}/standings` |
+| **Fixtures** | Date strip, competition filter and search, cards grouped by competition (La Liga and CL first, own club first), league positions on cards, "Predict" link for international fixtures | `/football/competitions`, `/football/matches`, `/football/competitions/{code}/standings` |
 | **LiveScores** | Live cards with minute, "nothing live" state with countdown to the next kick-off | `/football/matches/live`, `/football/matches` |
 | **Results** | Results over a window of days, own club's last 5 results | `/football/matches`, `/football/teams/{id}/matches` |
 | **Scorecard** | Hero with score and scorers, timeline (home left / away right, running score), lineups on a pitch with photos and marks (goals, cards, subs), bench, head-to-head split bar and list, share button, follow buttons, "Ask the match" panel for finished matches (EN/Bangla, evidence chips, saved-answer tag) | `/football/matches/{id}`, `/football/matches/{id}/details`, photos, `/ask/suggestions`, `/ask/matches/{id}` |
@@ -1047,7 +1047,7 @@ sequenceDiagram
     participant DB as Postgres
     participant N as Notifier (every 5 min)
 
-    Note over U,FE: optional: "Predict with AI" on a fixture card passes<br/>{home, away, externalMatchId, utcDate, matchType, neutral}
+    Note over U,FE: optional: "Predict" on a fixture card passes<br/>{home, away, externalMatchId, utcDate, matchType, neutral}
     FE->>API: GET /model
     API->>P: supported_teams()
     API->>FS: national_teams() for flags
