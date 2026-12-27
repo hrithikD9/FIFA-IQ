@@ -17,6 +17,7 @@ const KEPT = {
     ],
     './components/football/MatchDetails.jsx': ['bg-[linear-gradient(180deg,#14301f_0%,#173a25_50%,#14301f_100%)]'], // the pitch
     './components/history/HistoryShowcase.jsx': ['bg-linear-to-t', 'bg-linear-to-t'], // the year and the stadium's name on a photo
+    './components/home/OnThisDay.jsx': ['bg-linear-to-br'], // the card's tint
     './pages/LegacyTimelinePage.jsx': ['bg-linear-to-r'], // the headline on a photo
     './pages/TeamDetails.jsx': ['bg-[linear-gradient(90deg,var(--club-band))]'],
 }

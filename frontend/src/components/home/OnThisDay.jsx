@@ -53,7 +53,7 @@ const Scoreline = ({ m, big = false }) => {
 }
 
 const Headline = ({ m }) => (
-    <div className="relative flex flex-1 flex-col justify-center gap-4 overflow-hidden rounded-2xl border border-fi-accent/25 bg-fi-surface p-6 sm:p-8">
+    <div className="relative flex flex-1 flex-col justify-center gap-4 overflow-hidden rounded-2xl border border-fi-accent/25 bg-linear-to-br from-fi-nav to-fi-surface p-6 sm:p-8">
         <span
             className="pointer-events-none absolute -right-3 -bottom-8 font-display text-[9rem] leading-none font-bold text-fi-strong/[0.045] select-none"
             aria-hidden="true"
