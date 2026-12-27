@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -8,6 +8,7 @@ import { ApiError } from '../../services/api'
 import { hideProfile } from '../../services/commentsApi'
 import { clearMessageReports, muteMessageAuthor, removeMessage } from '../../services/communityApi'
 import ReportedMessages from './ReportedMessages'
+import { asked, confirm, render } from '../../test/confirm'
 
 vi.mock('../../services/commentsApi', () => ({ endMute: vi.fn(), hideProfile: vi.fn(), showProfile: vi.fn() }))
 vi.mock('../../services/communityApi', () => ({ clearMessageReports: vi.fn(), muteMessageAuthor: vi.fn(), removeMessage: vi.fn() }))
@@ -30,7 +31,7 @@ const button = (row, name) => within(row).getByRole('button', { name })
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
 })
 afterEach(() => vi.restoreAllMocks())
 
@@ -54,7 +55,8 @@ it('removes one after asking, and keeps one without', async () => {
     const onHandled = vi.fn()
     show([message(3), message(2)], { onHandled })
     await userEvent.click(button(rows()[0], 'Remove message by Fan 3'))
-    expect(window.confirm.mock.calls).toEqual([['Remove this message for everyone? This can’t be undone.']])
+    expect(confirm.mock.calls).toEqual([['Remove this message for everyone? This can’t be undone.']])
+    expect(asked.at(-1)).toMatchObject({ action: 'Remove', danger: true })
     await waitFor(() => expect(panel().getByRole('status').textContent).toBe('Message removed.'))
     await userEvent.click(button(rows()[0], 'Keep and clear reports: message by Fan 2'))
     await waitFor(() => expect(panel().getByRole('status').textContent).toBe('Message kept, reports cleared.'))
@@ -69,7 +71,7 @@ it('mutes the author from the message, and hides the profile; not on my own', as
     expect(within(rows()[1]).queryByRole('button', { name: /^(Mute|Hide)/ })).toBeNull()
     await userEvent.click(button(rows()[0], 'Mute Fan 3'))
     await userEvent.click(button(rows()[0], '24 hours'))
-    expect(window.confirm).toHaveBeenLastCalledWith('Mute Fan 3 for 24 hours? They can’t write messages or comments until then.')
+    expect(confirm).toHaveBeenLastCalledWith('Mute Fan 3 for 24 hours? They can’t write messages or comments until then.')
     expect(muteMessageAuthor.mock.calls).toEqual([[3, 24]])
     expect(await within(rows()[0]).findByText('Muted · 24 hours left')).toBeTruthy()
     await userEvent.click(button(rows()[0], 'Hide Fan 3’s profile'))

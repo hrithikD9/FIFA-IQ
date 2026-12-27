@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { hideProfile, showProfile } from '../../services/commentsApi'
 import { DANGER_BUTTON, SUCCESS_BUTTON, commentError } from '../../utils/comments'
 import { Button } from '../football/ui'
+import { useConfirm } from '../useConfirm'
 
 /**
  * For moderators: "Hide profile", which asks first, or "Show profile again" while it is `hidden`. `publicId` is the person's.
@@ -11,9 +12,19 @@ const HideProfile = ({ name, publicId, hidden, onChanged }) => {
     const [busy, setBusy] = useState(false)
     const [failure, setFailure] = useState('')
 
+    const ask = useConfirm(
+        () =>
+            !hidden && {
+                title: `Hide ${name}’s profile?`,
+                text: 'Others then see a neutral name and no photo on all their comments and on the leaderboard, until a moderator shows it again.',
+                action: 'Hide profile',
+                danger: true,
+            },
+    )
+
     const change = async () => {
         if (busy) return
-        if (!hidden && !window.confirm(`Hide ${name}’s profile? Others then see a neutral name and no photo on all their comments and on the leaderboard, until a moderator shows it again.`)) return
+        if (!hidden && !(await ask())) return
         setBusy(true)
         setFailure('')
         try {

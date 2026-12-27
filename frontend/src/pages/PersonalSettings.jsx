@@ -10,12 +10,13 @@ import PageTour from '../components/tour/PageTour'
 import SectionTitle from '../components/profile/SectionTitle'
 import AppearanceSettings from '../components/profile/AppearanceSettings'
 import { ClubStep, NationalStep } from '../components/onboarding/WizardSteps'
+import { useConfirm } from '../components/useConfirm'
 import { useToast } from '../components/useToast'
 import { useAuth } from '../context/useAuth'
 import { useFollows } from '../context/useFollows'
 import { useApi } from '../hooks/useApi'
 import { useRole } from '../hooks/useRole'
-import { LEAVE_MESSAGE, useUnsavedChanges } from '../hooks/useUnsavedChanges'
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { updateMyClub } from '../services/commentsApi'
 import { fetchProfile } from '../services/profileApi'
 import { fetchTeams } from '../services/teamApi'
@@ -250,9 +251,11 @@ const PersonalSettings = () => {
     const onLeagueDirty = useCallback((value) => markDirty('league', value), [markDirty])
     useUnsavedChanges(Object.values(dirty).some(Boolean))
 
-    const switchTab = (value) => {
+    const ask = useConfirm(() => dirty[tab] && { title: 'Leave without saving?', text: 'You have unsaved changes.', action: 'Leave without saving', danger: true })
+
+    const switchTab = async (value) => {
         if (value === tab) return
-        if (dirty[tab] && !window.confirm(LEAVE_MESSAGE)) return
+        if (dirty[tab] && !(await ask())) return
         setDirty((d) => ({ ...d, [tab]: false }))
         setParams(value === 'profile' ? {} : { tab: value }, { replace: true })
     }

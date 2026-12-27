@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './components/ToastContext.jsx'
+import { ConfirmProvider } from './components/ConfirmBox.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { installTruncateTitles } from './utils/truncateTitles.js'
 import { listenForInstall } from './utils/installPrompt.js'
@@ -22,7 +23,9 @@ createRoot(document.getElementById('root')).render(
       <ThemeProvider>
         <AuthProvider>
           <ToastProvider>
-            <App />
+            <ConfirmProvider>
+              <App />
+            </ConfirmProvider>
             <PwaUpdates />
           </ToastProvider>
           <OfflineBanner />

@@ -1,0 +1,4 @@
+/* The page behind ConfirmBox.jsx doesn't scroll. Not by script as in the other boxes: it can be open above one of them, and either can close first. */
+body:has(.confirm-box[open]) {
+    overflow: hidden;
+}

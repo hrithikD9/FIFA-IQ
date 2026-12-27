@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react'
 import { Heart } from 'lucide-react'
 import { SMALL_BUTTON as SMALL, commentError, withReplies } from '../../utils/comments'
 import { Button } from '../football/ui'
+import { useConfirm } from '../useConfirm'
 import MuteControls from './MuteControls'
 
 // `!` because these replace the shared button's own colours.
@@ -52,8 +53,18 @@ const CommentActions = ({ comment, reported, canModerate, showWord = false, onLi
     const by = `${noun} by ${comment.author_name}`
     const reportText = reported ? 'Reported' : busy === 'report' ? 'Reporting…' : 'Report'
 
-    const run = async (action, name = null, question = null) => {
-        if (question && !window.confirm(question)) return
+    const forever = (action) => ({ title: `${action} this ${withReplies(comment)}${action === 'Remove' ? ' for everyone' : ''}?`, text: 'This can’t be undone.', action, danger: true })
+    const ask = useConfirm((name) => {
+        const question = {
+            report: !reported && onReport && { title: `Report this ${noun} to the admins?`, action: 'Report' },
+            delete: onDelete && forever('Delete'),
+            remove: canModerate && forever('Remove'),
+        }[name]
+        return question ? { ...question, about: comment.body } : null
+    })
+
+    const run = async (action, name = null) => {
+        if (name && !(await ask(name))) return
         setBusy(name)
         setFailure('')
         try {
@@ -87,7 +98,7 @@ const CommentActions = ({ comment, reported, canModerate, showWord = false, onLi
                 )}
                 {!comment.is_mine && onReport && (
                     <Button
-                        onClick={() => run(onReport, 'report', `Report this ${noun} to the admins?`)}
+                        onClick={() => run(onReport, 'report')}
                         disabled={reported || Boolean(busy)}
                         aria-label={`${reportText} ${by}`}
                         className={SMALL}
@@ -102,7 +113,7 @@ const CommentActions = ({ comment, reported, canModerate, showWord = false, onLi
                 )}
                 {comment.is_mine && onDelete && (
                     <Button
-                        onClick={() => run(onDelete, 'delete', `Delete this ${withReplies(comment)}? This can’t be undone.`)}
+                        onClick={() => run(onDelete, 'delete')}
                         disabled={Boolean(busy)}
                         aria-label={`Delete your ${noun}`}
                         className={SMALL}
@@ -112,7 +123,7 @@ const CommentActions = ({ comment, reported, canModerate, showWord = false, onLi
                 )}
                 {canModerate && !comment.is_mine && (
                     <Button
-                        onClick={() => run(onRemove, 'remove', `Remove this ${withReplies(comment)} for everyone? This can’t be undone.`)}
+                        onClick={() => run(onRemove, 'remove')}
                         disabled={Boolean(busy)}
                         aria-label={`Remove ${by}`}
                         className={`${SMALL} text-fi-loss!`}

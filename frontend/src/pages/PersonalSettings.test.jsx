@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,6 +11,7 @@ import PersonalSettings from './PersonalSettings'
 import { updateMyClub } from '../services/commentsApi'
 import { deleteAccount, fetchProfile, fetchRole, removeAvatar, updateProfile, uploadAvatar } from '../services/profileApi'
 import { PUBLIC_PROFILE } from '../utils/profile'
+import { asked, confirm, render } from '../test/confirm'
 
 vi.mock('../components/tour/PageTour', () => ({ default: () => null })) // tested on its own
 vi.mock('../services/profileApi', () => ({
@@ -243,17 +244,17 @@ describe('Profile page', () => {
     })
 
     it('warns before leaving a section with unsaved changes', async () => {
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+        confirm.mockReturnValue(false)
         renderAt('/profile')
         await userEvent.type(await screen.findByLabelText('Display name'), 'x')
         await userEvent.click(screen.getByRole('radio', { name: 'League' }))
-        expect(confirm).toHaveBeenCalledWith('You have unsaved changes. Leave without saving?')
+        expect(confirm).toHaveBeenCalledWith('Leave without saving? You have unsaved changes.')
+        expect(asked.at(-1)).toMatchObject({ action: 'Leave without saving', danger: true })
         expect(screen.getByLabelText('Display name')).toBeTruthy() // stayed
 
         confirm.mockReturnValue(true)
         await userEvent.click(screen.getByRole('radio', { name: 'League' }))
         expect(await screen.findByLabelText('Public leaderboard name')).toBeTruthy()
-        confirm.mockRestore()
     })
 
     it('deletes the account only after DELETE is typed', async () => {

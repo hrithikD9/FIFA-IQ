@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,6 +9,7 @@ import { ApiError } from '../../services/api'
 import { editComment, endMute, fetchComments, fetchReplies, likeComment, muteAuthor, postComment } from '../../services/commentsApi'
 import CommentsSection from './CommentsSection'
 import TopCommentsSlot from './TopCommentsSlot'
+import { asked, confirm, render } from '../../test/confirm'
 
 // Muting and unmuting someone from their comments, and what a muted person sees.
 
@@ -47,7 +48,7 @@ const post = () => button('Post comment')
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
     fetchComments.mockResolvedValue(page())
     fetchReplies.mockResolvedValue({ replies: [comment(5, { parent_id: 1, body: 'Reply 5' })], total: 1 })
 })
@@ -76,7 +77,7 @@ describe('"Mute", for moderators', () => {
     it.each([['1 hour', 1], ['24 hours', 24], ['7 days', 168]])('for %s, after asking; then it is "Unmute"', async (label, hours) => {
         const made = { id: 40, muted_until: inHours(hours) }
         muteAuthor.mockResolvedValue(made)
-        window.confirm.mockReturnValueOnce(false)
+        confirm.mockReturnValueOnce(false)
         await show()
         fetchComments.mockResolvedValue(page({ can_moderate: true, comments: [comment(3, { author_mute: made }), comment(1)] }))
         const row = item('Comment 3')
@@ -85,7 +86,8 @@ describe('"Mute", for moderators', () => {
         const choices = within(row).getByRole('group', { name: 'Mute Fan 3 for' })
         expect(within(choices).getAllByRole('button').map((b) => b.textContent)).toEqual(['1 hour', '24 hours', '7 days'])
         await userEvent.click(button(label, row))
-        expect(window.confirm).toHaveBeenCalledWith(`Mute Fan 3 for ${label}? They can’t post or edit comments until then.`)
+        expect(confirm).toHaveBeenCalledWith(`Mute Fan 3 for ${label}? They can’t post or edit comments until then.`)
+        expect(asked.at(-1)).toMatchObject({ action: 'Mute', danger: true })
         expect(muteAuthor).not.toHaveBeenCalled()
         await userEvent.click(button(label, row))
         expect(muteAuthor.mock.calls).toEqual([[3, hours]])
@@ -139,7 +141,7 @@ describe('"Mute", for moderators', () => {
             await userEvent.click(button('Unmute Sam', item('Reply 5')))
             await waitFor(() => expect(words()).toEqual(['Mute', 'Mute', 'Mute', 'Mute']))
             expect(endMute.mock.calls).toEqual([[40]])
-            expect(window.confirm).not.toHaveBeenCalled()
+            expect(confirm).not.toHaveBeenCalled()
             expect(within(section()).getByRole('status').textContent).toBe('Sam can comment again.')
         })
     })

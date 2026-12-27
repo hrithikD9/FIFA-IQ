@@ -11,6 +11,7 @@ import MuteControls from '../comments/MuteControls'
 import FanCard from '../fans/FanCard'
 import { FanName, FanPhoto } from '../fans/FanName'
 import { Button } from '../football/ui'
+import { useConfirm } from '../useConfirm'
 import ActionButton from './ActionButton'
 import Reactions from './Reactions'
 
@@ -33,8 +34,17 @@ const Message = ({ message, reported, canReact, leftOut, onDelete, onReact, onRe
     const [failure, setFailure] = useState('')
     const [tools, setTools] = useState(false)
 
-    const run = async (name, question, action) => {
-        if (busy || !window.confirm(question)) return
+    const ask = useConfirm(
+        (name) =>
+            ({
+                delete: { title: 'Delete this message?', text: 'This can’t be undone.', action: 'Delete', danger: true },
+                report: !reported && { title: 'Report this message to the moderators?', action: 'Report' },
+                remove: onRemove && { title: 'Remove this message for everyone?', text: 'This can’t be undone.', action: 'Remove', danger: true },
+            })[name],
+    )
+
+    const run = async (name, action) => {
+        if (busy || !(await ask(name))) return
         setBusy(name)
         setFailure('')
         try {
@@ -53,7 +63,7 @@ const Message = ({ message, reported, canReact, leftOut, onDelete, onReact, onRe
                 {mine ? (
                     <button
                         type="button"
-                        onClick={() => run('delete', 'Delete this message? This can’t be undone.', onDelete)}
+                        onClick={() => run('delete', onDelete)}
                         disabled={Boolean(busy)}
                         aria-label={`Delete your message from ${timeOf(at)}`}
                         className={`${SIDE_BUTTON} text-fi-muted hover:text-fi-loss disabled:opacity-50`}
@@ -109,7 +119,7 @@ const Message = ({ message, reported, canReact, leftOut, onDelete, onReact, onRe
                     // aria-disabled, not disabled: the keyboard stays on it.
                     <button
                         type="button"
-                        onClick={() => !reported && run('report', 'Report this message to the moderators?', onReport)}
+                        onClick={() => run('report', onReport)}
                         aria-disabled={reported || Boolean(busy) || undefined}
                         aria-label={`${reportText} message by ${author}`}
                         title={reportText}
@@ -134,7 +144,7 @@ const Message = ({ message, reported, canReact, leftOut, onDelete, onReact, onRe
             {tools && onRemove && (
                 <div role="group" aria-label={`Moderate message by ${author}`} className="ml-10 flex flex-wrap gap-2 py-1">
                     <Button
-                        onClick={() => run('remove', 'Remove this message for everyone? This can’t be undone.', onRemove)}
+                        onClick={() => run('remove', onRemove)}
                         disabled={Boolean(busy)}
                         aria-label={`Remove message by ${author}`}
                         className={`${SMALL_BUTTON} text-fi-loss!`}

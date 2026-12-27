@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../services/api'
 import { setModerator } from '../../services/dashboardApi'
 import UsersTable from './UsersTable'
+import { asked, confirm, render } from '../../test/confirm'
 
 // Making and removing moderators. Search, sorting and paging are in AdminDashboard.test.jsx.
 
@@ -22,7 +23,7 @@ const refusal = (status, detail) => new ApiError(detail, status, { detail })
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
 })
 
 describe('moderators in the users table', () => {
@@ -47,18 +48,21 @@ describe('moderators in the users table', () => {
 
     it('makes a moderator only after asking, and removes one again', async () => {
         const onRoleChanged = vi.fn()
-        window.confirm.mockReturnValueOnce(false)
+        confirm.mockReturnValueOnce(false)
         setModerator.mockResolvedValueOnce({ role: 'moderator' }).mockResolvedValueOnce({ role: 'user' })
         render(<UsersTable users={USERS} onRoleChanged={onRoleChanged} />)
         await userEvent.click(button('Make moderator: Fay'))
-        expect(window.confirm).toHaveBeenLastCalledWith('Make Fay (fay@x.io) a moderator? They can remove or keep reported comments and mute people.')
+        expect(confirm).toHaveBeenLastCalledWith('Make Fay (fay@x.io) a moderator? They can remove or keep reported comments and mute people.')
+        expect(asked.at(-1)).toMatchObject({ action: 'Make moderator' })
+        expect(asked.at(-1).danger).toBeFalsy()
         expect(setModerator).not.toHaveBeenCalled()
         await userEvent.click(button('Make moderator: Fay'))
         await waitFor(() => expect(within(row('fay@x.io')).getByText('Moderator')).toBeTruthy())
         expect(screen.getByRole('status').textContent).toBe('Fay is now a moderator.')
         expect(document.activeElement).toBe(button('Remove moderator: Fay'))
         await userEvent.click(button('Remove moderator: Fay'))
-        expect(window.confirm).toHaveBeenLastCalledWith('Remove the moderator role from Fay (fay@x.io)? They can’t moderate comments any more.')
+        expect(confirm).toHaveBeenLastCalledWith('Remove the moderator role from Fay (fay@x.io)? They can’t moderate comments any more.')
+        expect(asked.at(-1)).toMatchObject({ action: 'Remove moderator', danger: true })
         await waitFor(() => expect(within(row('fay@x.io')).getByText('User')).toBeTruthy())
         expect(screen.getByRole('status').textContent).toBe('Fay is no longer a moderator.')
         expect(setModerator.mock.calls).toEqual([['fay', true], ['fay', false]])

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminDashboard from './AdminDashboard'
+import { confirm, render } from '../test/confirm'
 
 const api = vi.hoisted(() => ({
     fetchAdminOverview: vi.fn(),
@@ -263,7 +264,7 @@ describe('Admin dashboard', () => {
     })
 
     it('has the reported messages, and a decision shows in the log at once', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         api.fetchReportedMessages.mockResolvedValue({ messages: [{ id: 9, room_id: 2, room_name: 'Barça', body: 'Rude', author_name: 'Ana', reports: 3, hidden: true }] })
         api.removeMessage.mockResolvedValue(null)
         renderPage()
@@ -279,7 +280,7 @@ describe('Admin dashboard', () => {
     })
 
     it('opens Community and makes a room read-only, and the log shows both at once', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         api.setCommunityVisibility.mockResolvedValue({ visible_to: 'everyone' })
         api.setRoomState.mockResolvedValue({ state: 'read_only' })
         renderPage()
@@ -290,7 +291,7 @@ describe('Admin dashboard', () => {
         api.fetchModerationLog.mockResolvedValue({ entries: [entry(1, 'community_everyone')] })
         fireEvent.click(everyone)
         expect(await within(log).findByText(/made Community visible to everyone/)).toBeTruthy()
-        expect(window.confirm).toHaveBeenLastCalledWith('Open Community to everyone? 29 users will get access at once, 30 can see it then. Everyone with a favourite club is invited to its room, once.')
+        expect(confirm).toHaveBeenLastCalledWith('Open Community to everyone? 29 users will get access at once, 30 can see it then. Everyone with a favourite club is invited to its room, once.')
 
         api.fetchCommunity.mockResolvedValue(community('everyone', 1, 'read_only'))
         api.fetchModerationLog.mockResolvedValue({ entries: [entry(2, 'room_read_only', 'General'), entry(1, 'community_everyone')] })
@@ -300,7 +301,7 @@ describe('Admin dashboard', () => {
     })
 
     it('shows a requested club’s new room, and the decision in the log, at once', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         api.decideRequest.mockResolvedValue({ room_id: 9 })
         const asked = { key: 'dhaka xi', name: 'Dhaka XI', other_names: [], people: 1, first_asked_at: '2026-12-26T09:00:00Z', last_asked_at: '2026-12-26T09:00:00Z' }
         api.fetchCommunity.mockResolvedValue(community('everyone'))
@@ -360,7 +361,7 @@ describe('Admin dashboard', () => {
     })
 
     it('counts a new moderator among those who can see Community', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         api.setModerator.mockResolvedValue({ role: 'moderator' })
         api.fetchCommunity.mockResolvedValue(community('moderators', 1))
         renderPage()
@@ -371,7 +372,7 @@ describe('Admin dashboard', () => {
     })
 
     it('shows a mute, a changed one and its end in the panels at once', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         api.fetchReportedComments.mockResolvedValue({
             comments: [{ id: 5, external_match_id: 7, match: null, body: 'Rude', author_name: 'Ana', reports: 1, hidden: false }],
         })
@@ -408,7 +409,7 @@ describe('Admin dashboard', () => {
     })
 
     it('hides a profile and shows it again, and the panels follow at once', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         const reported = (author_name, author_hidden) =>
             api.fetchReportedComments.mockResolvedValue({
                 comments: [{ id: 5, external_match_id: 7, match: null, body: 'Rude', author_name, author_public_id: 'p1', author_hidden, reports: 1, hidden: false }],
@@ -440,7 +441,7 @@ describe('Admin dashboard', () => {
     })
 
     it('makes a moderator, and the log shows it at once', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         api.setModerator.mockResolvedValue({ role: 'moderator' })
         renderPage()
         const users = panel('Users')
@@ -457,7 +458,7 @@ describe('Admin dashboard', () => {
     })
 
     it('sends a notice with the head count of now, and the log shows it at once', async () => {
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         api.setModerator.mockResolvedValue({ role: 'moderator' })
         api.sendAnnouncement.mockResolvedValue({ people: 2, already_sent: false })
         renderPage()

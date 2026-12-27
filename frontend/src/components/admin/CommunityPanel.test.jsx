@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +8,7 @@ import { ApiError } from '../../services/api'
 import { setCommunitySwitch, setCommunityVisibility, setRoomState } from '../../services/communityApi'
 import { fetchTeams } from '../../services/teamApi'
 import CommunityPanel from './CommunityPanel'
+import { asked, confirm, render } from '../../test/confirm'
 
 vi.mock('../../services/communityApi', () => ({ setCommunitySwitch: vi.fn(), setCommunityVisibility: vi.fn(), setRoomState: vi.fn() }))
 vi.mock('../../services/teamApi', () => ({ fetchTeams: vi.fn() }))
@@ -36,7 +37,7 @@ const chosen = () => panel().getAllByRole('radio').filter((r) => r.getAttribute(
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
     fetchTeams.mockResolvedValue([{ id: 81, name: 'FC Barcelona', short_name: 'Barça', logo_url: CREST, league: 'Primera Division' }])
 })
 afterEach(() => vi.restoreAllMocks())
@@ -53,17 +54,18 @@ describe('Community on /admin: who can see it', () => {
     })
 
     it.each([
-        ['admins', 'Everyone', 'Open Community to everyone? 1,203 users will get access at once, 1,204 can see it then. Everyone with a favourite club is invited to its room, once.'],
-        ['admins', 'Moderators and admins', 'Show Community only to moderators and admins? 2 users will get access at once, 3 can see it then.'],
-        ['everyone', 'Moderators and admins', 'Show Community only to moderators and admins? 1,201 users will lose access at once. The rooms and messages stay.'],
-        ['moderators', 'Admins', 'Show Community only to admins? 2 users will lose access at once. The rooms and messages stay.'],
-    ])('asks first, with the number of users: from %s to "%s"', async (visible_to, label, question) => {
-        window.confirm.mockReturnValue(false)
+        ['admins', 'Everyone', 'Open Community to everyone? 1,203 users will get access at once, 1,204 can see it then. Everyone with a favourite club is invited to its room, once.', 'Show to everyone', false],
+        ['admins', 'Moderators and admins', 'Show Community only to moderators and admins? 2 users will get access at once, 3 can see it then.', 'Show to moderators and admins', false],
+        ['everyone', 'Moderators and admins', 'Show Community only to moderators and admins? 1,201 users will lose access at once. The rooms and messages stay.', 'Show to moderators and admins', true],
+        ['moderators', 'Admins', 'Show Community only to admins? 2 users will lose access at once. The rooms and messages stay.', 'Show only to admins', true],
+    ])('asks first, with the number of users: from %s to "%s"', async (visible_to, label, question, action, danger) => {
+        confirm.mockReturnValue(false)
         const onChanged = vi.fn()
         render(page(query(data({ visible_to })), onChanged))
         const before = chosen()
         await userEvent.click(choice(label))
-        expect(window.confirm.mock.calls).toEqual([[question]])
+        expect(confirm.mock.calls).toEqual([[question]])
+        expect([asked.at(-1).action, Boolean(asked.at(-1).danger)]).toEqual([action, danger])
         expect(setCommunityVisibility).not.toHaveBeenCalled()
         expect(onChanged).not.toHaveBeenCalled()
         expect(chosen()).toEqual(before)
@@ -79,7 +81,7 @@ describe('Community on /admin: who can see it', () => {
     it('says so when nobody gets access', async () => {
         render(page(query(data({ people: { admins: 1, moderators: 1, everyone: 9 } }))))
         await userEvent.click(choice('Moderators and admins'))
-        expect(window.confirm.mock.calls[0][0]).toContain('Nobody gets or loses access now.')
+        expect(confirm.mock.calls[0][0]).toContain('Nobody gets or loses access now.')
     })
 
     it('changes it once, shows it at once, and then what the server says', async () => {
@@ -91,7 +93,7 @@ describe('Community on /admin: who can see it', () => {
         expect(panel().getByText('Saving…')).toBeTruthy()
         expect(chosen()).toEqual(['Admins'])
         await userEvent.click(choice('Moderators and admins')) // not while it saves
-        expect(window.confirm).toHaveBeenCalledTimes(1)
+        expect(confirm).toHaveBeenCalledTimes(1)
         done({ visible_to: 'everyone' })
         expect(await panel().findByText('Everyone can see it: 1,204 users.')).toBeTruthy()
         expect(chosen()).toEqual(['Everyone'])
@@ -104,7 +106,7 @@ describe('Community on /admin: who can see it', () => {
     it('does nothing for the choice it already has', async () => {
         render(page(query(data())))
         await userEvent.click(choice('Admins'))
-        expect(window.confirm).not.toHaveBeenCalled()
+        expect(confirm).not.toHaveBeenCalled()
         expect(setCommunityVisibility).not.toHaveBeenCalled()
     })
 
@@ -154,8 +156,9 @@ describe('Community on /admin: the rooms', () => {
         setRoomState.mockResolvedValue({ state })
         const onChanged = vi.fn()
         render(page(query(data()), onChanged))
-        window.confirm.mockReturnValueOnce(false)
+        confirm.mockReturnValueOnce(false)
         await userEvent.click(row(name).getByRole('button', { name: button }))
+        expect([asked.at(-1).action, Boolean(asked.at(-1).danger)]).toEqual([button, state !== 'open'])
         expect(setRoomState).not.toHaveBeenCalled()
         await userEvent.click(row(name).getByRole('button', { name: button }))
         expect(await row(name).findByText(pill)).toBeTruthy()

@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../services/api'
 import { decideRequest } from '../../services/communityApi'
 import { localDateTime } from '../../utils/time'
 import RequestedCommunities from './RequestedCommunities'
+import { asked, confirm, render } from '../../test/confirm'
 
 vi.mock('../../services/communityApi', () => ({ decideRequest: vi.fn() }))
 
@@ -22,7 +23,7 @@ const button = (name) => panel().getByRole('button', { name })
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
     decideRequest.mockResolvedValue({ room_id: 9 })
 })
 afterEach(() => vi.restoreAllMocks())
@@ -49,7 +50,9 @@ describe('Requested communities on /admin', () => {
         const { rerender } = render(<RequestedCommunities query={query([MOHAMEDAN, BANGLA])} onChanged={onChanged} />)
         fireEvent.change(field('Mohamedan SC'), { target: { value: ' Mohammedan SC ' } })
         await userEvent.click(button('Approve Mohamedan SC'))
-        expect(window.confirm).toHaveBeenCalledExactlyOnceWith('Open a room for “Mohammedan SC”? The 1,204 people who asked will get a notice. Nobody is put into the room.')
+        expect(confirm).toHaveBeenCalledExactlyOnceWith('Open a room for “Mohammedan SC”? The 1,204 people who asked will get a notice. Nobody is put into the room.')
+        expect(asked.at(-1)).toMatchObject({ action: 'Open room' })
+        expect(asked.at(-1).danger).toBeFalsy()
         expect(decideRequest).toHaveBeenCalledExactlyOnceWith('mohamedan sc', 'approved', 'Mohammedan SC')
         expect(panel().getByRole('status').textContent).toBe('The room “Mohammedan SC” is open.')
         expect(rows()).toHaveLength(1)
@@ -63,18 +66,19 @@ describe('Requested communities on /admin', () => {
         render(<RequestedCommunities query={query([BANGLA])} />)
         fireEvent.change(field('আবাহনী'), { target: { value: 'Something else' } })
         await userEvent.click(button('Decline আবাহনী'))
-        expect(window.confirm).toHaveBeenCalledExactlyOnceWith('Decline the request for “আবাহনী”? The person who asked will get a notice.')
+        expect(confirm).toHaveBeenCalledExactlyOnceWith('Decline the request for “আবাহনী”? The person who asked will get a notice.')
+        expect(asked.at(-1)).toMatchObject({ action: 'Decline', danger: true })
         expect(decideRequest).toHaveBeenCalledExactlyOnceWith('আবাহনী', 'declined', undefined)
         expect(panel().getByRole('status').textContent).toBe('The request for “আবাহনী” is declined.')
         expect(panel().getByText('Nobody is waiting for a room.')).toBeTruthy()
     })
 
     it('does nothing without a yes', async () => {
-        window.confirm.mockReturnValue(false)
+        confirm.mockReturnValue(false)
         render(<RequestedCommunities query={query([BANGLA])} />)
         await userEvent.click(button('Approve আবাহনী'))
         await userEvent.click(button('Decline আবাহনী'))
-        expect(window.confirm).toHaveBeenCalledTimes(2)
+        expect(confirm).toHaveBeenCalledTimes(2)
         expect(decideRequest).not.toHaveBeenCalled()
         expect(rows()).toHaveLength(1)
     })
@@ -101,7 +105,7 @@ describe('Requested communities on /admin', () => {
         fireEvent.change(field('আবাহনী'), { target: { value: '  ' } })
         await userEvent.click(button('Approve আবাহনী'))
         expect(panel().getByRole('alert').textContent).toBe('Write the room’s name first.')
-        expect(window.confirm).not.toHaveBeenCalled()
+        expect(confirm).not.toHaveBeenCalled()
         decideRequest.mockReturnValue(new Promise(() => {}))
         await userEvent.click(button('Decline আবাহনী'))
         await userEvent.click(button('Approve আবাহনী'))

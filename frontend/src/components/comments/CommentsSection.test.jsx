@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,6 +10,7 @@ import { ApiError } from '../../services/api'
 import { deleteComment, editComment, fetchComments, postComment } from '../../services/commentsApi'
 import { ToastProvider } from '../ToastContext'
 import CommentsSection from './CommentsSection'
+import { asked, confirm, render } from '../../test/confirm'
 
 vi.mock('../../services/commentsApi', () => ({ fetchComments: vi.fn(), postComment: vi.fn(), editComment: vi.fn(), deleteComment: vi.fn() }))
 vi.mock('../../services/footballApi', () => ({
@@ -325,10 +326,11 @@ describe('your own comments', () => {
     })
 
     it('are deleted only after confirming, then focus moves to the next comment', async () => {
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+        confirm.mockReturnValue(false)
         await show()
         await userEvent.click(del())
         expect(confirm).toHaveBeenCalledWith('Delete this comment? This can’t be undone.')
+        expect(asked.at(-1)).toMatchObject({ action: 'Delete', danger: true })
         expect(deleteComment).not.toHaveBeenCalled()
         confirm.mockReturnValue(true)
         deleteComment.mockResolvedValue(null)
@@ -341,7 +343,7 @@ describe('your own comments', () => {
     })
 
     it('go to the heading when the last one is deleted, and one already gone just disappears', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         fetchComments.mockResolvedValue(page([mine]))
         deleteComment.mockRejectedValue(refusal(404, "That comment wasn't found among yours."))
         await show()
@@ -351,7 +353,7 @@ describe('your own comments', () => {
     })
 
     it('stay, with the reason, when deleting fails', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         deleteComment.mockRejectedValue(new TypeError('Failed to fetch'))
         await show()
         await userEvent.click(del())

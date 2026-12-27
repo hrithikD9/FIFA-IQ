@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,6 +9,7 @@ import Scorecard from '../../pages/Scorecard'
 import { ApiError } from '../../services/api'
 import { deleteComment, fetchComments, likeComment, postComment, removeComment, reportComment, unlikeComment } from '../../services/commentsApi'
 import { ToastProvider } from '../ToastContext'
+import { asked, confirm, render } from '../../test/confirm'
 
 // Likes, reports, admin Remove and the "Top fan comments" strip, on the real scorecard page.
 
@@ -352,12 +353,14 @@ describe('likes', () => {
 
 describe('reporting', () => {
     it('asks first, then shows "Reported" and is off', async () => {
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+        confirm.mockReturnValue(false)
         fetchComments.mockResolvedValue(answer([comment(1)]))
         reportComment.mockResolvedValue(null)
         await show()
         await userEvent.click(button(row('Comment 1'), 'Report comment by Fan 1'))
         expect(confirm).toHaveBeenCalledWith('Report this comment to the admins?')
+        expect(asked.at(-1)).toMatchObject({ action: 'Report' })
+        expect(asked.at(-1).danger).toBeFalsy()
         expect(reportComment).not.toHaveBeenCalled()
         confirm.mockReturnValue(true)
         await userEvent.click(button(row('Comment 1'), 'Report comment by Fan 1'))
@@ -369,7 +372,7 @@ describe('reporting', () => {
     })
 
     it('says why it failed and can be tried again', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         fetchComments.mockResolvedValue(answer([comment(1)]))
         reportComment.mockRejectedValue(refusal(429, 'Too many reports at once. Try again in a minute.'))
         await show()
@@ -404,7 +407,7 @@ describe('Remove, for moderators', () => {
     const three = [comment(3, { like_count: 5 }), comment(2, { is_mine: true, like_count: 4 }), comment(1, { like_count: 3 })]
 
     it('is on other people’s comments, asks first and uses the admin endpoint', async () => {
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+        confirm.mockReturnValue(false)
         fetchComments.mockResolvedValue(moderated(three))
         removeComment.mockResolvedValue(null)
         await show()
@@ -413,6 +416,7 @@ describe('Remove, for moderators', () => {
         expect(words('Comment 2', list())).toEqual(['4', 'Reply', 'Edit', 'Delete'])
         await userEvent.click(button(row('Comment 3'), 'Remove comment by Fan 3'))
         expect(confirm).toHaveBeenCalledWith('Remove this comment for everyone? This can’t be undone.')
+        expect(asked.at(-1)).toMatchObject({ action: 'Remove', danger: true })
         expect(removeComment).not.toHaveBeenCalled()
         confirm.mockReturnValue(true)
         await userEvent.click(button(row('Comment 3'), 'Remove comment by Fan 3'))
@@ -427,7 +431,7 @@ describe('Remove, for moderators', () => {
     })
 
     it('of a comment in the strip asks the server for the next best', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         const all = [comment(9), ...three] // the next best isn't loaded
         fetchComments.mockResolvedValueOnce(moderated(all, 2)).mockResolvedValue(moderated(all.filter((c) => c.id !== 3), 2))
         removeComment.mockResolvedValue(null)
@@ -438,7 +442,7 @@ describe('Remove, for moderators', () => {
     })
 
     it('of the last comment takes the strip away and moves focus to the full list', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         fetchComments.mockResolvedValue(moderated([comment(1)]))
         removeComment.mockRejectedValue(refusal(404, 'That comment is no longer there.')) // already gone: the same result
         await show()
@@ -448,7 +452,7 @@ describe('Remove, for moderators', () => {
     })
 
     it('says why it failed and keeps the comment', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         fetchComments.mockResolvedValue(moderated([comment(1)]))
         removeComment.mockRejectedValue(refusal(403, 'Admin access required'))
         await show()

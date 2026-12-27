@@ -7,6 +7,7 @@ import { squash } from '../../utils/profile'
 import { Button, PlayerAvatar, Segmented } from '../football/ui'
 import NoticeBox from '../notifications/NoticeBox'
 import { SearchBox } from '../onboarding/WizardSteps'
+import { useConfirm } from '../useConfirm'
 import { Panel, PanelState } from './Panel'
 
 // The same limits as the server's (backend/app/services/announcements.py).
@@ -131,11 +132,14 @@ const SendNotice = ({ query, roles, onSent }) => {
         setSent('')
     }
 
+    const ask = useConfirm(() => {
+        const whom = { everyone: 'everyone', moderators: 'the moderators and admins' }[audience]
+        return ready && { title: person ? `Send to ${nameOf(person)}?` : `Send to ${whom} (${peopleText(group.length)})?`, action: 'Send' }
+    })
+
     const submit = async (e) => {
         e.preventDefault()
-        if (busy || !ready) return
-        const whom = { everyone: 'everyone', moderators: 'the moderators and admins' }[audience]
-        if (!window.confirm(person ? `Send to ${nameOf(person)}?` : `Send to ${whom} (${peopleText(group.length)})?`)) return
+        if (busy || !(await ask())) return
         setBusy(true)
         setFailure('')
         setSent('')

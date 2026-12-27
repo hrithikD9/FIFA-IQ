@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +8,7 @@ import { AuthContextObject } from '../../context/useAuth'
 import { ApiError } from '../../services/api'
 import { deleteComment, fetchComments } from '../../services/commentsApi'
 import CommentsSection from './CommentsSection'
+import { confirm, render } from '../../test/confirm'
 
 // Links to one comment: /results/7#comment-5, as in "Rahim liked your comment".
 
@@ -138,7 +139,7 @@ describe('a link to one comment', () => {
         fetchComments.mockImplementation(serve(8))
         deleteComment.mockResolvedValue(null)
         show('/results/7#comment-5')
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        confirm.mockReturnValue(true)
         await userEvent.click(within(await item(5)).getByRole('button', { name: 'Delete your comment' }))
         await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Comment deleted.'))
         expect(screen.queryByText(GONE)).toBeNull()

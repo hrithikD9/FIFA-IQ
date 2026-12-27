@@ -4,6 +4,7 @@ import { changeMute, endMute, muteAuthor } from '../../services/commentsApi'
 import { muteMessageAuthor } from '../../services/communityApi'
 import { DANGER_BUTTON, MUTE_LENGTHS, SUCCESS_BUTTON, commentError, timeLeft } from '../../utils/comments'
 import { Button } from '../football/ui'
+import { useConfirm } from '../useConfirm'
 
 /**
  * For moderators: "Mute", with the three lengths and a question first, or "Unmute" while `mute` ({ id, muted_until },
@@ -22,6 +23,12 @@ const MuteControls = ({ name, mute, commentId, messageId, onChanged, className =
     const muted = !hasAuthor || Boolean(timeLeft(mute?.muted_until, now))
     const lengthsFor = hasAuthor ? `Mute ${name} for` : `Change ${name}’s mute to`
 
+    const ask = useConfirm((label) => {
+        if (!hasAuthor) return { title: `Change ${name}’s mute to ${label} from now?`, text: 'This replaces the time it has left.', action: 'Change mute' }
+        if (muted) return null
+        return { title: `Mute ${name} for ${label}?`, text: `They can’t ${messageId ? 'write messages or comments' : 'post or edit comments'} until then.`, action: 'Mute', danger: true }
+    })
+
     const run = async (action, request, message) => {
         setBusy(action)
         setFailure('')
@@ -34,11 +41,8 @@ const MuteControls = ({ name, mute, commentId, messageId, onChanged, className =
         }
     }
 
-    const choose = ({ hours, label }) => {
-        const question = hasAuthor
-            ? `Mute ${name} for ${label}? They can’t ${messageId ? 'write messages or comments' : 'post or edit comments'} until then.`
-            : `Change ${name}’s mute to ${label} from now? This replaces the time it has left.`
-        if (!window.confirm(question)) return
+    const choose = async ({ hours, label }) => {
+        if (!(await ask(label))) return
         toggle.current.focus() // the pressed button goes away
         setOpen(false)
         const request = () => (messageId ? muteMessageAuthor(messageId, hours) : commentId ? muteAuthor(commentId, hours) : changeMute(mute.id, hours))

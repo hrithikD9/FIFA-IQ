@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../services/api'
 import { sendAnnouncement } from '../../services/dashboardApi'
 import SendNotice from './SendNotice'
+import { asked, confirm, render } from '../../test/confirm'
 
 vi.mock('../../services/dashboardApi', () => ({ sendAnnouncement: vi.fn() }))
 
@@ -38,7 +39,7 @@ const texts = () => [field('Title').value, field('Message').value]
 
 beforeEach(() => {
     vi.resetAllMocks()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirm.mockReturnValue(true)
     sendAnnouncement.mockResolvedValue({ people: 10, already_sent: false })
     // jsdom has no showModal(); see NoticeBox.test.jsx.
     window.HTMLDialogElement.prototype.showModal = function showModal() {
@@ -65,7 +66,7 @@ describe('Send notice', () => {
         expect(panel().getByText(count)).toBeTruthy()
         await write('  Maintenance   tonight ', '\nFrom 23:00.\n\n\n\nBack at 23:30. ')
         await send()
-        expect(window.confirm.mock.calls).toEqual([[question]])
+        expect(confirm.mock.calls).toEqual([[question]])
         expect(sendAnnouncement.mock.calls).toEqual([[{ ...body, title: 'Maintenance tonight', message: 'From 23:00.\n\nBack at 23:30.' }]])
         expect(panel().getByText('Sent to 10 people.')).toBe(document.activeElement)
         expect(texts()).toEqual(['', ''])
@@ -88,12 +89,14 @@ describe('Send notice', () => {
         show({ query: { data: { users: USERS.slice(0, 1) }, error: null, reload: vi.fn() } })
         await write()
         await send()
-        expect(window.confirm).toHaveBeenCalledWith('Send to everyone (1 person)?')
+        expect(confirm).toHaveBeenCalledWith('Send to everyone (1 person)?')
+        expect(asked.at(-1)).toMatchObject({ action: 'Send' })
+        expect(asked.at(-1).danger).toBeFalsy()
         expect(panel().getByText('Sent to 1 person.')).toBeTruthy()
     })
 
     it('does nothing when the question is answered with no', async () => {
-        window.confirm.mockReturnValue(false)
+        confirm.mockReturnValue(false)
         const { onSent } = show()
         await write()
         await send()
@@ -123,7 +126,7 @@ describe('Send notice', () => {
         expect(document.activeElement).toBe(button('Sending…'))
         await act(async () => finish({ people: 10, already_sent: false }))
         expect(sendAnnouncement).toHaveBeenCalledTimes(1)
-        expect(window.confirm).toHaveBeenCalledTimes(1)
+        expect(confirm).toHaveBeenCalledTimes(1)
     })
 })
 
@@ -146,7 +149,7 @@ describe('one user', () => {
         await userEvent.click(found()[0])
         expect(found()[0].getAttribute('aria-checked')).toBe('true')
         await send()
-        expect(window.confirm).toHaveBeenCalledWith('Send to Fan 3 (fan3@x.io)?')
+        expect(confirm).toHaveBeenCalledWith('Send to Fan 3 (fan3@x.io)?')
         expect(sendAnnouncement).toHaveBeenCalledWith({ audience: 'user', user_id: 'fan3', title: 'Maintenance', message: 'Back at 23:30.' })
         await choose('One user')
         expect(panel().getByRole('searchbox').value).toBe('') // nobody is left chosen for the next one
@@ -160,7 +163,7 @@ describe('one user', () => {
         await search('nameless')
         await userEvent.click(found()[0])
         await send()
-        expect(window.confirm).toHaveBeenCalledWith('Send to nameless@x.io?')
+        expect(confirm).toHaveBeenCalledWith('Send to nameless@x.io?')
     })
 
     it('shows five at most, and says so when there are more or none', async () => {
@@ -183,7 +186,7 @@ describe('one user', () => {
         await userEvent.type(panel().getByRole('searchbox'), '{Backspace}')
         expect(button('Send notice').disabled).toBe(true)
         await userEvent.type(panel().getByRole('searchbox'), '{Enter}')
-        expect(window.confirm).not.toHaveBeenCalled()
+        expect(confirm).not.toHaveBeenCalled()
     })
 })
 
