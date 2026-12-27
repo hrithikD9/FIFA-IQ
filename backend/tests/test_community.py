@@ -152,7 +152,7 @@ class ChatDatabase(FakeSupabase):
         self.fail_after = None
         self.users = dict(PEOPLE)
         self.tables = {
-            "chat_settings": [{"id": True, "visible_to": "everyone", "talking": True, "typing": True}],
+            "chat_settings": [{"id": True, "visible_to": "everyone", "talking": True, "typing": True, "mentions": True}],
             "chat_rooms": [
                 room_row(GENERAL, "general"),
                 room_row(BARCA, "club", club_id=81),
@@ -164,12 +164,12 @@ class ChatDatabase(FakeSupabase):
                 room_row(EMPTY, "club", name="Empty Rovers", name_key="empty rovers"),
             ],
             "chat_members": [], "chat_messages": [], "chat_reactions": [], "chat_reports": [], "moderation_log": [], "hidden_profiles": [], "user_mutes": [],
-            "chat_requests": [], "chat_invites": [], "notifications": [], "notification_prefs": [], "notifier_state": [], "chat_reads": [], "chat_alerts": [],
+            "chat_requests": [], "chat_invites": [], "notifications": [], "notification_prefs": [], "notifier_state": [], "chat_reads": [], "chat_alerts": [], "chat_mentions": [],
         }  # fmt: skip
         self.tables["profiles"] = []
         self.functions |= {"fan_card": self.fan_card}
         self.functions |= {"chat_room_list": self.room_list, "chat_page": self.page, "chat_unread": self.unread, "chat_mark_read": self.mark_read, "chat_move_channels": lambda t, p: self.move()}
-        self.functions |= {"chat_talking": self.talking}
+        self.functions |= {"chat_talking": self.talking, "chat_writers": self.writers, "chat_mentioned": self.mentioned, "chat_post_mentioning": self.post_mentioning}
         self.auth = SimpleNamespace(admin=SimpleNamespace(get_user_by_id=self.account, update_user_by_id=self.change_account, list_users=self.list_users))
 
     def table(self, name):
@@ -247,6 +247,27 @@ class ChatDatabase(FakeSupabase):
         found = [r for r in tables["chat_rooms"] if news.get(r["id"])]
         return [{k: r[k] for k in ("id", "kind", "club_id", "name")} for r in sorted(found, key=lambda r: (r["kind"] != "general", -news[r["id"]]))]
 
+    def writers(self, tables, p):
+        hidden = {h["user_id"] for h in tables["hidden_profiles"]}
+        last = {m["user_id"]: m["id"] for m in tables["chat_messages"] if m["room_id"] == p["room"] and not m["hidden_at"]}
+        found = sorted((i for i in last if i != p["viewer"] and i not in hidden), key=lambda i: -last[i])
+        return [{"user_id": i, **{k: self.users[i][k] for k in ("user_metadata", "app_metadata")}} for i in found]
+
+    def mentioned(self, tables, p):
+        hidden = {h["user_id"] for h in tables["hidden_profiles"]}
+        return [
+            {**m, **{k: self.users[m["user_id"]][k] for k in ("user_metadata", "app_metadata")}, "hidden": m["user_id"] in hidden}
+            for m in tables["chat_mentions"] if m["message_id"] in p["messages"] and m["user_id"] in self.users
+        ]  # fmt: skip
+
+    def post_mentioning(self, tables, p):
+        saved = self.table("chat_messages").insert({"room_id": p["room"], "user_id": p["writer"], "body": p["message"]}).execute().data
+        tables["chat_mentions"] += [{"message_id": saved[0]["id"], "n": n, "user_id": i} for n, i in enumerate(p["people"], 1)]
+        for i in dict.fromkeys(p["people"]):
+            row = {"user_id": i, "kind": "community_mention", "title": p["title"], "body": p["preview"], "link": f"/community/{p['room']}"}
+            self.table("notifications").insert({**row, "dedupe_key": f"mention:{saved[0]['id']}"}).execute()
+        return saved
+
     def page(self, tables, p):
         shown = [
             m for m in tables["chat_messages"]
@@ -321,7 +342,7 @@ def db(monkeypatch, football, realtime):
     monkeypatch.setattr(community_online, "_seen", {})
     monkeypatch.setattr(community, "_typists", {})
     monkeypatch.setattr(community_online, "_started", community_online.time.monotonic() - 1000)
-    for limiter in ("pace_limiter", "post_limiter", "member_limiter", "react_limiter", "report_limiter", "request_limiter", "read_limiter", "typing_limiter"):  # the real ones have their own tests
+    for limiter in ("pace_limiter", "post_limiter", "member_limiter", "react_limiter", "report_limiter", "request_limiter", "read_limiter", "typing_limiter", "people_limiter"):  # the real ones have their own tests
         monkeypatch.setattr(community_router, limiter, RateLimiter(1000, 60))
     monkeypatch.setattr(fans_router, "card_limiter", RateLimiter(1000, 60))
     yield fake
@@ -392,7 +413,7 @@ def mute(db, user):
 EVERY_CALL = [
     ("GET", "", None), ("GET", "?search=barca", None), ("GET", f"?search={'x' * 100}", None),
     *((m, f"/rooms/{room}/{what}", body) for room in (GENERAL, BARCA, SEVILLA, CLOSED, 999, 0, "abc") for m, what, body in (
-        ("GET", "messages", None), ("POST", "messages", {"body": "Hi"}), ("POST", "messages", {"body": "fuck"}), ("POST", "messages", {"wrong": 1}),
+        ("GET", "messages", None), ("GET", "people", None), ("POST", "messages", {"body": "Hi"}), ("POST", "messages", {"body": "fuck"}), ("POST", "messages", {"wrong": 1}),
         ("PUT", "membership", None), ("DELETE", "membership", None), ("PUT", "read", {"message_id": 1}), ("PUT", "read", {}), ("POST", "typing", None))),
     ("GET", "/unread", None),
     *(("POST", f"/clubs/{club}", None) for club in (81, 57, 999, "abc")),
@@ -430,7 +451,7 @@ def test_the_list_of_calls_above_is_complete():
         path = re.sub(r"/requests/\w+", "/requests/{request_id}", path)
         return URL + re.sub(r"/clubs/\w+", "/clubs/{club_id}", re.sub(r"/messages/\w+", "/messages/{message_id}", path))
 
-    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 18
+    assert routes == {(m, shape(p)) for m, p, _ in EVERY_CALL} and len(routes) == 19
 
 
 @pytest.mark.parametrize("stage, allowed", [("admins", [ADA]), ("moderators", [ADA, MO]), ("everyone", [ADA, MO, ANA])])
@@ -515,7 +536,7 @@ def test_what_a_room_looks_like(db):
     db.tables["chat_messages"] = [{"id": i, "room_id": BARCA, "user_id": BEN["id"], "hidden_at": hidden} for i, hidden in ((7, None), (8, "x"))]
     assert rooms(ANA)[BARCA] == {
         "id": BARCA, "kind": "club", "state": "open", "club_id": 81, "name": None, "match_id": None, "home_team_id": None, "away_team_id": None,
-        "kickoff": None, "ended_at": None, "joined": True, "channel": channel(db, BARCA), "members": 2, "online": 1, "last_message_id": 7, "unread": 1, "typing": True, "you": community.person_key(ANA["id"], BARCA),
+        "kickoff": None, "ended_at": None, "joined": True, "channel": channel(db, BARCA), "members": 2, "online": 1, "last_message_id": 7, "unread": 1, "typing": True, "mentions": True, "you": community.person_key(ANA["id"], BARCA),
     }  # fmt: skip
     general = rooms(ANA)[GENERAL]
     assert (general["members"], general["channel"], general["joined"]) == (None, channel(db, GENERAL), False)
@@ -714,7 +735,7 @@ def test_an_account_can_be_deleted_where_there_is_no_community(monkeypatch, code
 
 
 def test_the_other_tables_are_part_of_your_data():
-    assert {(f"chat_{t}", "user_id") for t in ("reactions", "reports", "invites", "requests", "reads", "alerts")} <= set(profiles.USER_TABLES)
+    assert {(f"chat_{t}", "user_id") for t in ("reactions", "reports", "invites", "requests", "reads", "alerts", "mentions")} <= set(profiles.USER_TABLES)
 
 
 # -- messages --------------------------------------------------------------------------------
@@ -726,7 +747,7 @@ def test_post_and_read(db):
     assert resp.status_code == 201
     author = {"author_name": "Ana", "author_avatar": f"{GOOGLE}Ana", "author_club_id": 81}
     created_at = db.tables["chat_messages"][0]["created_at"]
-    assert resp.json() == {"id": 1, "body": "দারুণ খেলা!\n\nVisca", "created_at": created_at, "reactions": {}, **author, **NOTHING_MORE, "is_mine": True}
+    assert resp.json() == {"id": 1, "body": "দারুণ খেলা!\n\nVisca", "created_at": created_at, "mentions": [], "reactions": {}, **author, **NOTHING_MORE, "is_mine": True}
     post(BEN, "Hi")
     page = read(ANA).json()
     assert page["messages"][1] == resp.json() and [m["is_mine"] for m in page["messages"]] == [False, True]

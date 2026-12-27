@@ -58,7 +58,7 @@ def test_who_switched_it_off_isnt_told(db):
 
 
 # -- the switches on /admin ---------------------------------------------------------------------
-SWITCHES = ["talking", "typing"]
+SWITCHES = ["talking", "typing", "mentions"]
 
 
 def switches():

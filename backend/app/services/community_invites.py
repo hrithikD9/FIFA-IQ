@@ -24,7 +24,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.database import supabase
 from app.services import comments, community, community_online, jobs, moderation, roles
-from app.services.community_moderation import room_name
+from app.services.community import room_name
 from app.services.football import FootballService
 from app.services.paging import all_rows
 
@@ -33,6 +33,7 @@ logger = logging.getLogger(__name__)
 KIND = "community_invite"  # the notification
 HELLO = "community_hello"  # the toast: its switch in the notification settings, and its row (see _first_today)
 TALKING = "community_talking"  # the other toast's switch in the notification settings; the database looks at it (chat_talking)
+MENTION = "community_mention"  # a notification, sent by the database with the message (chat_post_mentioning)
 HELLO_FROM = 3  # other people online
 MOST_ROOMS = 3  # the database decides (supabase_community.sql)
 Answer = Literal["join", "not_now"]

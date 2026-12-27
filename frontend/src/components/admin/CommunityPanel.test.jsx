@@ -210,8 +210,8 @@ describe('Community on /admin: the rooms', () => {
 })
 
 describe('Community on /admin: the switches', () => {
-    const ON = { talking: true, typing: true }
-    const LABELS = { talking: '“People are talking” pop-up', typing: '“… is typing”' }
+    const ON = { talking: true, typing: true, mentions: true }
+    const LABELS = { talking: '“People are talking” pop-up', typing: '“… is typing”', mentions: 'Mentions with @' }
     const state = (name) => panel().getByRole('switch', { name: LABELS[name] }).getAttribute('aria-checked')
     const flip = (name) => userEvent.click(panel().getByRole('switch', { name: LABELS[name] }))
 

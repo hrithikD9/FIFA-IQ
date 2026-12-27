@@ -2,7 +2,7 @@ import { authenticatedFetch } from './api'
 
 // Community (chat rooms). Every request answers 404 to people who may not see it.
 
-/** { rooms, requests, left_out }: General, the user's rooms, their favourite club's, and rooms with members; and their own open requests, { id, name, created_at }; and the emoji that can't be a reaction. Each room has its number of `unread` messages, 10 for more than 9, `typing`: whether to call sendTyping, and `you`: the user's own key in live messages there. Asking also counts the user as online for two minutes. */
+/** { rooms, requests, left_out }: General, the user's rooms, their favourite club's, and rooms with members; and their own open requests, { id, name, created_at }; and the emoji that can't be a reaction. Each room has its number of `unread` messages, 10 for more than 9, `typing`: whether to call sendTyping, `mentions`: whether people can be mentioned, and `you`: the user's own key in live messages there. Asking also counts the user as online for two minutes. */
 export const fetchRooms = () => authenticatedFetch('/community')
 
 /** { rooms }: up to 20 club rooms by name. An `id` of null: the club has no room yet, see openClubRoom. */
@@ -46,7 +46,12 @@ export const leaveRoom = (id) => authenticatedFetch(`/community/rooms/${id}/memb
 /** { room, messages, more, muted_until }: the latest messages, or those before the message `before`, newest first. Moderators also get each `author_mute`. */
 export const fetchMessages = (roomId, before) => authenticatedFetch(`/community/rooms/${roomId}/messages${before ? `?before=${before}` : ''}`)
 
-export const postMessage = (roomId, body) => authenticatedFetch(`/community/rooms/${roomId}/messages`, { method: 'POST', body: JSON.stringify({ body }) })
+/** `mentions`: the keys of the people it mentions, see utils/mentions.js. */
+export const postMessage = (roomId, body, mentions = []) =>
+    authenticatedFetch(`/community/rooms/${roomId}/messages`, { method: 'POST', body: JSON.stringify({ body, ...(mentions.length && { mentions }) }) })
+
+/** { people }: who the user can mention in this room, as { key, name, avatar, club_id }: others who wrote there in the last 30 days, the latest first. */
+export const fetchPeople = (roomId) => authenticatedFetch(`/community/rooms/${roomId}/people`)
 
 /** The user is typing in this room. Nothing is stored. */
 export const sendTyping = (roomId) => authenticatedFetch(`/community/rooms/${roomId}/typing`, { method: 'POST' })
@@ -67,7 +72,7 @@ export const fetchCommunity = (signal) => authenticatedFetch('/admin/community',
 /** Admins only: who can see Community: "admins", "moderators" (and admins) or "everyone". */
 export const setCommunityVisibility = (visibleTo) => authenticatedFetch('/admin/community', { method: 'PUT', body: JSON.stringify({ visible_to: visibleTo }) })
 
-/** Admins only: switch a part of Community on or off for everyone: "talking" (the alert) or "typing". */
+/** Admins only: switch a part of Community on or off for everyone: "talking" (the alert), "typing" or "mentions". */
 export const setCommunitySwitch = (name, on) => authenticatedFetch('/admin/community', { method: 'PUT', body: JSON.stringify({ [name]: on }) })
 
 /** Admins only: { requests }: each club that people ask a room for, those wanted by most first. */

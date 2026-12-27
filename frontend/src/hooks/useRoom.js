@@ -193,9 +193,9 @@ export function useRoom(id, row, checks, onLost) {
         sendTyping(id).catch(() => {}) // only a hint for the others
     }
 
-    const post = async (body) => {
+    const post = async (body, mentions) => {
         try {
-            change([await postMessage(id, body)])
+            change([await postMessage(id, body, mentions)])
             typing.current.sentAt = -Infinity
         } catch (error) {
             if ([403, 404, 409].includes(error?.status)) load() // muted, or the room has changed

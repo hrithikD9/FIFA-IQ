@@ -156,7 +156,7 @@ const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
                     ) : (
                         <>
                             <Typing names={chat.typists} />
-                            <MessageForm roomName={name} onSend={chat.post} onType={chat.type} mutedUntil={chat.mutedUntil} autoFocus={justJoined} />
+                            <MessageForm roomId={id} roomName={name} canMention={Boolean(row?.mentions)} onSend={chat.post} onType={chat.type} mutedUntil={chat.mutedUntil} autoFocus={justJoined} />
                         </>
                     )}
                 </footer>

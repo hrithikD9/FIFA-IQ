@@ -106,7 +106,7 @@ describe('notification types and live toasts', () => {
     })
 })
 
-describe.each([['community_hello', 'Say hello in Community'], ['community_talking', 'People are talking in Community']])('the switch for %s', (kind, name) => {
+describe.each([['community_hello', 'Say hello in Community'], ['community_talking', 'People are talking in Community'], ['community_mention', 'Mentions in Community']])('the switch for %s', (kind, name) => {
     const hello = () => screen.queryByRole('switch', { name })
 
     it('is only there for people who can see Community', async () => {

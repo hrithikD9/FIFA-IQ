@@ -169,6 +169,15 @@ describe('toast sound', () => {
         expect(chimes()).toEqual(['soft'])
     })
 
+    it('a mention in Community has the sound of messages', async () => {
+        const { push } = renderApp()
+        await settle()
+        await firstClick()
+        push({ ...row(1), kind: 'community_mention', title: 'Ana mentioned you in General' })
+        expect(toastTitles()).toEqual(['Ana mentioned you in General'])
+        expect(played).toHaveLength(3)
+    })
+
     it.each(['soft', 'bright'])('the %s chime is 0.5-0.7 s of 800-2000 Hz notes through a compressor', async (kind) => {
         renderApp()
         await settle()

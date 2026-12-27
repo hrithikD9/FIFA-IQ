@@ -22,6 +22,7 @@ pace_limiter = RateLimiter(1, 3)  # one message every 3 seconds per user,
 post_limiter = RateLimiter(10, 60)  # and at most 10 a minute
 member_limiter = RateLimiter(12, 600)  # joining and leaving together: everyone in a room reconnects when someone leaves
 react_limiter = RateLimiter(30, 60)  # giving and taking back together, as likes on comments
+people_limiter = RateLimiter(30, 60)
 report_limiter = RateLimiter(30, 60)
 read_limiter = RateLimiter(60, 60)  # marking rooms as read; a page does it about once a minute
 typing_limiter = RateLimiter(30, 60)  # a page says it every 3 seconds
@@ -36,6 +37,9 @@ class MessageIn(BaseModel):
 
     # The real limit is checked after trimming, with a message written for people.
     body: str = Field(..., max_length=4 * community.MAX_BODY)
+    mentions: list[Annotated[str, Field(max_length=32)]] = Field(
+        [], max_length=community.MOST_MENTIONS, description="The `key` (GET /rooms/{room_id}/people) of each person it mentions, in order. `body` has the character U+FFFC for each."
+    )
 
 
 class ReadIn(BaseModel):
@@ -121,7 +125,7 @@ async def list_rooms(user: User, search: Annotated[str | None, Query(max_length=
     Call it once a minute from an open page: it counts you as online for two. `online` is null in the first minute after a
     start. `last_message_id` tells whether a live message was missed, and `channel` is where to listen, or null. `unread`, without
     `search`: how many messages by others came since you last read the room, 10 for more than 9. In General from when you first
-    opened it, in a club room from when you joined it. `typing`, without `search`: whether to call POST /rooms/{room_id}/typing. `you`:
+    opened it, in a club room from when you joined it. `typing`, without `search`: whether to call POST /rooms/{room_id}/typing, and `mentions`: whether people can be mentioned. `you`:
     your own key in live messages of the room, instead of your id.
 
     Without `search` also `requests`, your own open requests for a room (see POST /requests), and `left_out`: the emoji that can't
@@ -282,6 +286,8 @@ async def list_messages(room_id: Id, user: User, before: Annotated[int | None, Q
     `muted_until`: when a moderator's pause on your commenting ends, or null. You needn't be in a club room to read it, but
     without joining there is no `channel`.
 
+    `mentions`: the people that `body` names, as they are called now: the `n`-th from `start` to `end`, in UTF-16 units.
+
     `reactions`: how many people gave each one, never who. `my_reactions`: your own, at most one. For moderators, else null:
     `hidden_reports`, the number of reports on a message that they have hidden from others, and `author_mute`, the `id` and
     `muted_until` of the author's mute."""
@@ -293,9 +299,10 @@ async def list_messages(room_id: Id, user: User, before: Annotated[int | None, Q
 
 @router.post("/rooms/{room_id}/messages", status_code=status.HTTP_201_CREATED, responses={**_MUTED, **_NO_ROOM, **_REFUSED, **_TOO_MANY})
 async def post_message(request: MessageIn, room_id: Id, user: User) -> dict[str, Any]:
-    """Write in a room. The word filter and mutes are those of match comments. A refused text doesn't count towards the limits."""
+    """Write in a room. The word filter and mutes are those of match comments. A refused text doesn't count towards the limits.
+    Each person in `mentions` gets a notification, if they can see the room and haven't switched that off."""
     try:
-        body = community.clean_body(request.body)
+        body = community.clean_body(request.body, len(request.mentions))
     except community.MessageError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     try:
@@ -307,7 +314,20 @@ async def post_message(request: MessageIn, room_id: Id, user: User) -> dict[str,
     if not post_limiter.allow(user["id"]):
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="You can send 10 messages a minute. Try again in a moment.")
     try:
-        return await run_in_threadpool(community.post, user, room_id, body)
+        clubs = {c["id"]: c["short_name"] or c["name"] for c in await _clubs()} if request.mentions else {}
+        return await run_in_threadpool(community.post, user, room_id, body, request.mentions, clubs)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.get("/rooms/{room_id}/people", status_code=status.HTTP_200_OK, responses={**_NO_ROOM, **_REFUSED, **_TOO_MANY})
+async def list_people(room_id: Id, user: User) -> dict[str, Any]:
+    """Who you can mention in a room where you can write: the 100 others who wrote there last, in the last 30 days, never its
+    members. Hidden profiles aren't in it. Each has a `key` for POST /rooms/{room_id}/messages, `name`, `avatar` and `club_id`."""
+    if not people_limiter.allow(user["id"]):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many requests at once. Try again in a minute.")
+    try:
+        return {"people": await run_in_threadpool(community.people, user, room_id)}
     except Exception as exc:
         raise _error(exc) from exc
 
@@ -374,10 +394,10 @@ async def report_message(message_id: Id, user: User) -> None:
 
 
 @router.get("/messages/{message_id}/author", status_code=status.HTTP_200_OK, responses={**_NO_MESSAGE, **_REFUSED, **_TOO_MANY})
-async def message_author(message_id: Id, user: User) -> dict[str, Any]:
-    """The fan card of a message's author (see GET /fans/{public_id})."""
+async def message_author(message_id: Id, user: User, mention: Annotated[int | None, Query(ge=1, le=community.MOST_MENTIONS)] = None) -> dict[str, Any]:
+    """The fan card of a message's author, or of the `mention`-th person it mentions (see GET /fans/{public_id})."""
     try:
-        author = await run_in_threadpool(community.author_id, user, message_id)
+        author = await run_in_threadpool(community.author_id, user, message_id, mention)
     except Exception as exc:
         raise _error(exc) from exc
     return await open_card(user, author_id=author)

@@ -17,7 +17,8 @@ logger = logging.getLogger(__name__)
 DROPPED = (httpx.NetworkError, httpx.ProtocolError)
 # Database functions are called with POST. These only read: they are `stable` in the SQL, so Postgres refuses writes in them.
 READ_FUNCTIONS = {
-    "admin_api_usage", "admin_prediction_counts_by_user", "admin_prediction_summary", "chat_page", "chat_room_list", "chat_unread", "fan_card",
+    "admin_api_usage", "admin_prediction_counts_by_user", "admin_prediction_summary", "chat_mentioned", "chat_page", "chat_room_list", "chat_unread",
+    "chat_writers", "fan_card",
     "league_head_to_head", "league_leaderboard", "legend_detail", "legends_page",
 }  # fmt: skip
 

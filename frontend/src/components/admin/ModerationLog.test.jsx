@@ -106,6 +106,8 @@ describe('Moderation log', () => {
         ['community_talking_off', 'switched “People are talking” in Community off'],
         ['community_typing_on', 'switched “is typing” in Community on'],
         ['community_typing_off', 'switched “is typing” in Community off'],
+        ['community_mentions_on', 'switched mentions in Community on'],
+        ['community_mentions_off', 'switched mentions in Community off'],
     ])('shows a changed room, and who can see Community, without a person or text (%s)', (action, words) => {
         const room_name = action.startsWith('community_') ? null : 'Barça'
         show([entry(1, { action, external_match_id: null, comment_text: null, target: null, room_name })])

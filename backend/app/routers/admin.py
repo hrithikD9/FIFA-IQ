@@ -616,6 +616,7 @@ class CommunityIn(BaseModel):
     visible_to: community.VisibleTo | None = Field(None, description="`moderators` includes admins.")
     talking: bool | None = Field(None, description="The alert that people are talking.")
     typing: bool | None = Field(None, description="Who is typing in a room.")
+    mentions: bool | None = Field(None, description="Mentioning people in a message.")
 
     @model_validator(mode="after")
     def one_change(self) -> CommunityIn:

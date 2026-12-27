@@ -120,7 +120,7 @@ const Loading = ({ header }) => (
 )
 
 /**
- * Someone's fan card, in a box over the page: of the author of a `comment` or a Community `message`, or of a leaderboard `row`. It loads when it is
+ * Someone's fan card, in a box over the page: of the author of a `comment` or a Community `message` (or of the person in its n-th `mention`), or of a leaderboard `row`. It loads when it is
  * opened; until then it shows the name, photo and club that the page shows. The browser's own modal dialog: Escape
  * closes it, the keyboard stays inside and goes back to the name. `onProfileChanged` runs after a moderator hid or
  * showed the profile.
@@ -130,8 +130,8 @@ const FanCard = ({ comment, message: chatMessage, row, onClose, onProfileChanged
     const closeButton = useRef(null)
     const [message, setMessage] = useState('') // for screen readers
     const written = comment ?? chatMessage
-    const { data: fan, error, loading, reload } = useApi(`fan-card-${comment ? comment.id : chatMessage ? `message-${chatMessage.id}` : row.public_id}`, (signal) =>
-        comment ? fetchAuthorCard(comment.id, signal) : chatMessage ? fetchMessageAuthorCard(chatMessage.id, signal) : fetchFanCard(row.public_id, signal),
+    const { data: fan, error, loading, reload } = useApi(`fan-card-${comment ? comment.id : chatMessage ? `message-${chatMessage.id}-${chatMessage.mention ?? 0}` : row.public_id}`, (signal) =>
+        comment ? fetchAuthorCard(comment.id, signal) : chatMessage ? fetchMessageAuthorCard(chatMessage.id, chatMessage.mention, signal) : fetchFanCard(row.public_id, signal),
     )
     const onPage = written ? { name: written.author_name, avatar_url: written.author_avatar, club_id: written.author_club_id } : row
     // Not beside an error, nor after hiding the profile here: the page may still have the old name.

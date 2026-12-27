@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
 import { useRealtimeChannel } from '../hooks/useRealtimeChannel'
 import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
-import { TOAST_MS, INVITE, brief, browserPopupsWanted, browserSupport, isNotice, isOpenInvite, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
+import { TOAST_MS, INVITE, MENTION, brief, browserPopupsWanted, browserSupport, isNotice, isOpenInvite, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
 import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
 import { AuthContextObject } from './useAuth'
@@ -123,7 +123,7 @@ export const NotificationsProvider = ({ community = false, children }) => {
                     duration: TOAST_MS,
                     onOpen: isNotice(n) ? () => openNotice(n) : n.link ? () => navigate(n.link) : undefined,
                 })
-                chime('soft')
+                chime(n.kind === MENTION ? 'message' : 'soft')
             }
             return true
         },

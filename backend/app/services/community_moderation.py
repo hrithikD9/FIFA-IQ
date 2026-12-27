@@ -15,7 +15,7 @@ from typing import Any, Callable, Literal
 
 from app.database import supabase
 from app.services import account_list, comments, community, community_live, community_online, moderation, mutes, profiles
-from app.services.community import NoSuchMessage, NoSuchRoom, Refused
+from app.services.community import NoSuchMessage, NoSuchRoom, Refused, room_name
 from app.services.paging import all_rows
 
 State = Literal["open", "read_only", "closed"]
@@ -27,13 +27,6 @@ class OwnMessage(Exception):
 
 class AdminsOnly(Exception):
     """Only admins close a room or open a closed one."""
-
-
-def room_name(room: dict[str, Any], clubs: dict[int, str]) -> str:
-    """As the page calls it (useRoomClub.js)."""
-    if room["kind"] == "general":
-        return "General"
-    return room["name"] or clubs.get(room["club_id"]) or "Club room"
 
 
 def overview(clubs: dict[int, str], load_accounts: Callable[[], list[dict[str, Any]]]) -> dict[str, Any]:
@@ -79,13 +72,15 @@ def reported(moderator: dict[str, Any], clubs: dict[int, str], load_accounts: Ca
         return []
     rooms = {r["id"]: r for r in supabase.table("chat_rooms").select("*").in_("id", list({m["room_id"] for m, _ in found})).execute().data}
     accounts = account_list.by_id([m["user_id"] for m, _ in found], load_accounts)
+    texts = community.texts([m for m, _ in found])
 
     def name(user_id: str, hidden: bool) -> str:
         return profiles.shown_name(user_id, None) if hidden or user_id not in accounts else comments.display_name(accounts[user_id])
 
     return [
         {
-            **{k: m[k] for k in ("id", "room_id", "body", "created_at")},
+            **{k: m[k] for k in ("id", "room_id", "created_at")},
+            "body": texts[m["id"]]["body"],
             "room_name": room_name(rooms[m["room_id"]], clubs),
             "author_name": name(m["user_id"], about["author_hidden"]),
             **about,
@@ -101,7 +96,7 @@ def _find(message_id: int, clubs: dict[int, str]) -> tuple[dict[str, Any], dict[
     rooms = supabase.table("chat_rooms").select("*").eq("id", rows[0]["room_id"]).limit(1).execute().data if rows else []
     if not rooms:
         raise NoSuchMessage()
-    message = rows[0]
+    message = {**rows[0], "body": community.texts(rows)[message_id]["body"]}
     about = {"target_user_id": message["user_id"], "chat_message_id": message_id, "room_name": room_name(rooms[0], clubs), "comment_text": message["body"]}
     return message, about
 
