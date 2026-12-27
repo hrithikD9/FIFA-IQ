@@ -274,12 +274,16 @@ describe('the notification', () => {
 describe('"say hello"', () => {
     beforeEach(() => fetchInvitation.mockResolvedValue(hello))
 
-    it('shows a number and leads to the room', async () => {
+    it('shows a number, and "Say hello" opens the room', async () => {
         await open()
         await wait(1000)
         expect(toasts()).toEqual(['4 others are online in Barça'])
-        await press(/^4 others are online/)
+        const names = within(document.querySelector('[data-toast]')).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)
+        expect(names).toEqual(['Say hello', 'Don’t show again', 'Dismiss notification'])
+        await press('Say hello')
         expect(screen.getByTestId('where').textContent).toBe('/community/2')
+        expect(toasts()).toEqual([])
+        expect(updateNotificationPrefs).not.toHaveBeenCalled()
     })
 
     it('"Don’t show again" turns it off, and says where to turn it on', async () => {

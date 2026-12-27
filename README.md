@@ -135,8 +135,8 @@ Only admins can use it until an admin changes that on `/admin`. For everyone els
 
 - **Invitation**: a favourite club comes with one invitation to its room: a notification, and a question on the next page, with "Join" and "Not now" (Escape is "Not now"). Both are the same invitation: answering one closes the other, at once in the other tabs of that browser and within a minute on other devices. It is sent once per person and club, ever: when someone who can see Community picks a club, and to everyone who has one when an admin opens Community to everyone. The question never comes during sign-up, on top of a box or a tour, or while someone types. Nobody is invited to a room they are in or that is closed, and nobody joins without pressing "Join"; who is in 3 rooms can choose one to leave.
 - **Sending them to everyone** runs in the background, 100 accounts at a time with short pauses. After a restart it goes on where it was needed; nobody gets two. "Community invitations" under "Background jobs" on `/admin` shows the last run, and the "Community" panel how many were sent and what people answered. If Community is closed again, the notifications go away; who hasn't answered is asked again once it is back.
-- **Floating button**: on every signed-in page except Community, sign-up and Welcome, for people who can see Community. It is only there while the page is still and its corner is free, so it covers no text, button or field, and it goes away while someone types. At the end of a page there is always room for it.
-- **"Say hello"**: a toast when 3 or more other people are online in one of your club rooms, at most once in 24 hours, with a number and never names. "Don't show again" on it, or "Say hello in Community" in the notification settings, turns it off. A page asks for this and the invitation in one request when it opens, not every minute.
+- **Floating button**: on every signed-in page except Community, sign-up and Welcome, for people who can see Community. It may float over text and pictures, but gives way to what people tap or type in, to toasts and to open boxes: it moves up a little, or goes away if that doesn't help. It also goes away while the page scrolls down and while someone types. At the end of a page there is always room for it.
+- **"Say hello"**: a toast when 3 or more other people are online in one of your club rooms, at most once in 24 hours, with a number and never names. "Say hello" on it opens the room; "Don't show again", or "Say hello in Community" in the notification settings, turns it off. A page asks for this and the invitation in one request when it opens, not every minute.
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
 - **Reactions**: ⚽ 🔥 👏 😂 😮 on other people's messages, one per person and message, only in rooms you are in. Choosing another one replaces it, the same one takes it back. The page and the live messages only get numbers, never who reacted.
@@ -159,7 +159,7 @@ Counted from the code on 27 December 2026:
 | What | Count |
 |---|---|
 | Backend tests | 1,759, in 59 files |
-| Frontend tests | 1,142, in 113 files |
+| Frontend tests | 1,150, in 113 files |
 | Database test scripts | 20, plus the re-run check |
 | API endpoints | 109 (106 under `/api/v1`) |
 | SQL migration files | 26 |

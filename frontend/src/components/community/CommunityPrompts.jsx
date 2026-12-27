@@ -67,8 +67,8 @@ const CommunityPrompts = () => {
                     title: `${hello.others} others are online in ${hello.name}`,
                     message: 'Say hello in your club room.',
                     duration: HELLO_SHOWN_MS,
-                    onOpen: () => navigate(`/community/${hello.room_id}`),
-                    action: { label: 'Don’t show again', onClick: noMore },
+                    action: { label: 'Say hello', onClick: () => navigate(`/community/${hello.room_id}`) },
+                    quietAction: { label: 'Don’t show again', onClick: noMore },
                 })
             }
         }
