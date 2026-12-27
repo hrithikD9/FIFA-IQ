@@ -241,6 +241,16 @@ describe('AppShell and Community', () => {
         expect(fetchInvitation).toHaveBeenCalledTimes(1)
         expect(channel).toHaveBeenCalledTimes(1)
     })
+
+    it.each([
+        ['/fixtures', 'max-w-[1180px]'],
+        ['/community/2', undefined],
+    ])('%s: the widest it gets is %s', async (path, widest) => {
+        setDesktop(true)
+        renderAt(path)
+        await act(async () => {})
+        expect(screen.getByRole('main').querySelector('.mx-auto').className.match(/max-w-\S+/)?.[0]).toBe(widest)
+    })
 })
 
 describe('AppShell demo badge', () => {

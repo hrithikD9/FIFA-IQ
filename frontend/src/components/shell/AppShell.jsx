@@ -249,7 +249,8 @@ const AppShell = () => {
     // Every account chooses a club and national team before using the app.
     if (user?.needsOnboarding) return <Navigate to="/welcome" replace state={{ from: location }} />
 
-    const communityButton = Boolean(role?.community) && !location.pathname.startsWith(COMMUNITY.to)
+    const inCommunity = location.pathname.startsWith(COMMUNITY.to)
+    const communityButton = Boolean(role?.community) && !inCommunity
     const menuLabel = drawerMode ? (drawerOpen ? 'Close menu' : 'Open menu') : showDocked ? 'Hide sidebar' : 'Show sidebar'
 
     return (
@@ -306,7 +307,7 @@ const AppShell = () => {
                         communityButton ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'pb-[calc(1.5rem+env(safe-area-inset-bottom))]'
                     }`}
                 >
-                    <div className={`mx-auto ${showDocked ? 'max-w-[1180px]' : 'max-w-[1400px]'}`}>
+                    <div className={`mx-auto ${inCommunity ? '' : showDocked ? 'max-w-[1180px]' : 'max-w-[1400px]'}`}>
                         <Outlet />
                     </div>
                 </main>
