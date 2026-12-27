@@ -20,8 +20,8 @@ const LIVE = {
     off: 'Not live right now: checks for new messages every minute',
 }
 
-/** One room: who and what it is, its messages, and the message box or "Join". `row` and `checks`: see useRoom. `onChanged`: the user joined or left. */
-const Room = ({ id, row, checks, onChanged, single }) => {
+/** One room: who and what it is, its messages, and the message box or "Join". `row` and `checks`: see useRoom. `leftOut`: see Reactions. `onChanged`: the user joined or left. */
+const Room = ({ id, row, checks, leftOut, onChanged, single }) => {
     const chat = useRoom(id, row, checks, onChanged)
     const { live, problem, messages, load, isAdmin } = chat
     const room = chat.room ?? row
@@ -124,7 +124,7 @@ const Room = ({ id, row, checks, onChanged, single }) => {
                         <Skeleton className="h-16 w-1/2 self-end" />
                     </div>
                 ) : (
-                    <RoomMessages label={`Messages in ${name}`} chat={chat} canWrite={!preview && room.state === 'open'}>
+                    <RoomMessages label={`Messages in ${name}`} chat={chat} canWrite={!preview && room.state === 'open'} leftOut={leftOut}>
                         {messages.length === 0 && (
                             <div className="m-auto max-w-xs py-8 text-center">
                                 <p className="font-medium text-fi-text">No messages yet</p>

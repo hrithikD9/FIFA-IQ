@@ -8,6 +8,7 @@ import uuid
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from urllib.parse import quote
 
 import httpx
 import pytest
@@ -21,7 +22,7 @@ from app.routers import admin as admin_router
 from app.routers import comments as comments_router
 from app.routers import community as community_router
 from app.routers import fans as fans_router
-from app.services import account_notices, comments, community, community_invites, community_live, community_online, community_requests, fans, jobs, league, moderation, profiles, roles
+from app.services import account_notices, comments, community, community_invites, community_live, community_online, community_requests, emoji, fans, jobs, league, moderation, profiles, roles
 from tests.fake_supabase import FakeQuery, FakeSupabase
 
 URL = "/api/v1/community"
@@ -347,7 +348,7 @@ EVERY_CALL = [
     *(("DELETE", f"/requests/{request}", None) for request in (1, 999, "abc")),
     *(("DELETE", f"/messages/{message}", None) for message in (1, 2, 999, "abc")),
     *((m, f"/messages/{message}/{what}", None) for message in (1, 2, 999, "abc") for m, what in (
-        ("PUT", "reactions/ball"), ("PUT", "reactions/heart"), ("DELETE", "reactions/ball"), ("POST", "report"), ("GET", "author"))),
+        ("PUT", "reactions/ball"), ("PUT", "reactions/heart"), ("PUT", f"reactions/{'x' * 100}"), ("DELETE", "reactions/ball"), ("POST", "report"), ("GET", "author"))),
 ]  # fmt: skip
 
 
@@ -804,9 +805,42 @@ def test_react_replace_and_take_it_back(db):
     assert react(BEN, i, "ball", "DELETE").json()["reactions"] == both  # not the one they gave
     assert react(BEN, i, "wow", "DELETE").json()["reactions"] == {"fire": 1}
     assert one(CAT, i)["my_reactions"] == ["fire"] and one(BEN, j)["my_reactions"] == ["ball"]
-    assert [react(BEN, i, e).status_code for e in ("ball", "fire", "clap", "laugh", "wow", "heart")] == [200] * 5 + [422]
+    assert [react(BEN, i, e).status_code for e in ("ball", "fire", "clap", "laugh", "wow")] == [200] * 5
     assert one(BEN, i)["reactions"] == {"fire": 1, "wow": 1}
     assert db.loop_calls == 0
+
+
+def test_any_emoji_as_a_reaction(db, realtime):
+    i = post(ANA).json()["id"]
+    assert react(BEN, i, quote("🎉")).json() == {"id": i, "reactions": {"🎉": 1}}
+    assert react(CAT, i, quote("🇧🇩")).json()["reactions"] == {"🎉": 1, "🇧🇩": 1}
+    assert react(BEN, i, quote("👍🏽")).json()["reactions"] == {"👍🏽": 1, "🇧🇩": 1}  # still one per person
+    assert react(MO, i, quote("#️⃣")).json()["reactions"] == {"👍🏽": 1, "🇧🇩": 1, "#️⃣": 1}
+    assert one(BEN, i)["my_reactions"] == ["👍🏽"]
+    community_live.flush()
+    assert realtime.sent[-1]["payload"]["reactions"] == {str(i): {"👍🏽": 1, "🇧🇩": 1, "#️⃣": 1}}
+    assert react(MO, i, quote("#️⃣"), "DELETE").json()["reactions"] == {"👍🏽": 1, "🇧🇩": 1}
+    # The five quick ones have one name each, however they arrive.
+    assert react(CAT, i, quote("🔥")).json()["reactions"] == {"👍🏽": 1, "fire": 1} and one(CAT, i)["my_reactions"] == ["fire"]
+    assert react(MO, i, "fire").json()["reactions"]["fire"] == 2
+    assert react(MO, i, quote("🔥"), "DELETE").json()["reactions"] == {"👍🏽": 1, "fire": 1}
+
+
+def test_only_emoji_from_the_list(db, monkeypatch):
+    i = post(ANA).json()["id"]
+    refused = (422, "That emoji can’t be used as a reaction.")
+    monkeypatch.setattr(community_router, "react_limiter", RateLimiter(1, 60))
+    assert [answer(react(BEN, i, quote(e))) for e in ("heart", "<b>", "🎉🎉", "🖕", "🖕🏿", "🐒")] == [refused] * 6
+    assert react(BEN, i, quote("🎉" * 17)).status_code == 422
+    assert db.tables["chat_reactions"] == []
+    # One that was given before it was left out can still be taken back.
+    db.tables["chat_reactions"].append({"message_id": i, "user_id": BEN["id"], "emoji": "🖕"})
+    assert react(BEN, i, quote("🖕"), "DELETE").json()["reactions"] == {}
+
+
+def test_the_page_gets_what_is_left_out(db):
+    assert as_user(ANA).get(URL).json()["left_out"] == emoji.LEFT_OUT
+    assert "left_out" not in as_user(ANA).get(URL, params={"search": "barca"}).json()
 
 
 def test_not_on_your_own_message_nor_on_one_that_isnt_there(db):

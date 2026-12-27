@@ -20,6 +20,16 @@ vi.mock('../services/teamApi', () => ({ fetchTeams: vi.fn(async () => CLUBS) }))
 const card = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('../services/fansApi', () => ({ fetchMessageAuthorCard: card.fetch }))
 vi.mock('../services/commentsApi', () => ({ hideProfile: vi.fn(), showProfile: vi.fn(), endMute: vi.fn() }))
+const emojiBox = vi.hoisted(() => ({ props: null, broken: false }))
+vi.mock('../components/community/EmojiBox', () => ({
+    get default() {
+        if (emojiBox.broken) throw new Error('Failed to fetch')
+        return (props) => {
+            emojiBox.props = props
+            return <div role="dialog" aria-label="Choose an emoji" />
+        }
+    },
+}))
 const auth = vi.hoisted(() => ({ value: null }))
 vi.mock('../context/useAuth', () => ({ useAuth: () => auth.value }))
 
@@ -35,6 +45,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2026-12-26T12:00:00Z') })
     vi.spyOn(Math, 'random').mockReturnValue(0.5)
     vi.spyOn(window, 'confirm').mockReturnValue(true)
+    window.HTMLCanvasElement.prototype.getContext = () => null // jsdom can't draw
     wide = true
     window.matchMedia = (query) => ({ matches: query.includes('min-width') && wide, addEventListener: () => {}, removeEventListener: () => {} })
     channels = []
@@ -553,7 +564,7 @@ describe('states of a room', () => {
 
 describe('reactions', () => {
     const row = (id = 10) => document.querySelector(`[data-id="${id}"]`)
-    const chips = (id) => [...row(id).querySelectorAll('[data-emoji], [role="img"]')].map((el) => `${el.getAttribute('aria-label')}${el.getAttribute('aria-pressed') === 'true' ? ' (mine)' : ''}`)
+    const chips = (id) => [...row(id).querySelectorAll('[data-given], [role="img"]')].map((el) => `${el.getAttribute('aria-label')}${el.getAttribute('aria-pressed') === 'true' ? ' (mine)' : ''}`)
     const toggle = (id) => row(id).querySelector('[aria-label^="React to"], [aria-label="Close the reactions"]')
 
     it('gives one from the choice of five, and takes it back with a tap; the row is there from the start', async () => {
@@ -561,7 +572,7 @@ describe('reactions', () => {
         await joined()
         expect([chips(), toggle().getAttribute('aria-label')]).toEqual([[], 'React to Ana’s message'])
         await press(toggle())
-        expect(chips()).toEqual(['Football', 'Fire', 'Clap', 'Laugh', 'Wow'])
+        expect([...row().querySelectorAll('[aria-pressed]')].map((b) => b.getAttribute('aria-label'))).toEqual(['Football', 'Fire', 'Clap', 'Laugh', 'Wow'])
         let answer
         api.addReaction.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
         await press('Fire')
@@ -661,7 +672,7 @@ describe('reactions', () => {
         messages[2] = [message(10, 'Ana', 'Hello', { reactions: { ball: 3, fire: 1 }, my_reactions: ['fire'] })]
         await open('/community/2')
         expect(toggle()).toBeNull()
-        expect([...row().querySelectorAll('[data-emoji]')].map((b) => b.disabled)).toEqual([true, false])
+        expect([...row().querySelectorAll('[data-given]')].map((b) => b.disabled)).toEqual([true, false])
         expect(screen.getByRole('button', { name: 'Report message by Ana' })).toBeTruthy()
     })
 
@@ -714,6 +725,74 @@ describe('reactions', () => {
         api.removeReaction.mockResolvedValue({ id: 10, reactions: {} })
         await press('Clap: 1')
         expect(document.activeElement).toBe(toggle())
+    })
+})
+
+describe('any emoji as a reaction', () => {
+    const row = () => document.querySelector('[data-id="10"]')
+    const chips = () => [...row().querySelectorAll('[data-given]')].map((el) => `${el.getAttribute('aria-label')}${el.getAttribute('aria-pressed') === 'true' ? ' (mine)' : ''}`)
+    const openBox = async () => {
+        await press('React to Ana’s message')
+        await press('All emoji')
+    }
+    const pick = (sign) => act(async () => {
+        emojiBox.props.onClose()
+        emojiBox.props.onPick(sign)
+    })
+    beforeEach(() => {
+        emojiBox.broken = false
+        messages[1] = [message(10, 'Ana', 'Hello', { reactions: { ball: 1 }, my_reactions: ['ball'] })]
+        api.addReaction.mockImplementation(async (id, emoji) => ({ id, reactions: { [emoji]: 1 } }))
+        const answer = api.fetchRooms.getMockImplementation()
+        api.fetchRooms.mockImplementation(async () => ({ ...(await answer()), left_out: ['🖕'] }))
+    })
+
+    it('“+” opens the box, and what is picked there replaces mine', async () => {
+        await open()
+        await openBox()
+        expect([Boolean(screen.getByRole('dialog', { name: 'Choose an emoji' })), emojiBox.props.leftOut]).toEqual([true, ['🖕']])
+        await pick('🇧🇩')
+        expect([api.addReaction.mock.calls, chips(), screen.queryByRole('dialog')]).toEqual([[[10, '🇧🇩']], ['🇧🇩: 1 (mine)'], null])
+        expect(screen.queryByRole('button', { name: 'All emoji' })).toBeNull()
+        await openBox()
+        await pick('🔥') // a quick one goes by its name
+        expect([api.addReaction.mock.calls[1], chips()]).toEqual([[10, 'fire'], ['Fire: 1 (mine)']])
+    })
+
+    it('mine again from the box changes nothing; closing it keeps the quick ones open', async () => {
+        await open()
+        await openBox()
+        await act(async () => emojiBox.props.onClose())
+        expect(screen.getByRole('button', { name: 'All emoji' })).toBeTruthy()
+        await press('All emoji')
+        await pick('⚽')
+        expect([api.addReaction.mock.calls, api.removeReaction.mock.calls, chips()]).toEqual([[], [], ['Football: 1 (mine)']])
+        expect(screen.queryByRole('button', { name: 'All emoji' })).toBeNull()
+    })
+
+    it('says so if the box can’t be loaded', async () => {
+        await open()
+        emojiBox.broken = true
+        await openBox()
+        expect(within(row()).getByRole('alert').textContent).toMatch(/^Couldn’t load the emoji/)
+        emojiBox.broken = false
+        await press('All emoji')
+        expect([Boolean(screen.getByRole('dialog', { name: 'Choose an emoji' })), within(row()).queryByRole('alert')]).toEqual([true, null])
+    })
+
+    it('shows ten different ones, and all of them on request, also on my own message', async () => {
+        const many = Object.fromEntries([...'🍎🍇🍓🍒🍋🍉🍐🍊🥝🥭🍍🥥'].map((e, i) => [e, i + 1]))
+        messages[1] = [message(10, 'Ana', 'Hello', { reactions: many, my_reactions: ['🍎'] }), message(11, 'Me', 'Mine', { is_mine: true, reactions: many })]
+        await open()
+        expect([chips().length, chips().includes('🍎: 1 (mine)')]).toEqual([10, true])
+        await press(within(row()).getByRole('button', { name: 'Show 2 more reactions' }))
+        expect(chips()).toHaveLength(12)
+        await press('Show fewer reactions')
+        expect(chips()).toHaveLength(10)
+        const mine = within(document.querySelector('[data-id="11"]'))
+        expect(mine.getAllByRole('img')).toHaveLength(10)
+        await press(mine.getByRole('button', { name: 'Show 2 more reactions' }))
+        expect(mine.getAllByRole('img')).toHaveLength(12)
     })
 })
 

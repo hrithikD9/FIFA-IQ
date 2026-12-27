@@ -2,7 +2,7 @@ import { authenticatedFetch } from './api'
 
 // Community (chat rooms). Every request answers 404 to people who may not see it.
 
-/** { rooms, requests }: General, the user's rooms, their favourite club's, and rooms with members; and their own open requests, { id, name, created_at }. Asking also counts the user as online for two minutes. */
+/** { rooms, requests, left_out }: General, the user's rooms, their favourite club's, and rooms with members; and their own open requests, { id, name, created_at }; and the emoji that can't be a reaction. Asking also counts the user as online for two minutes. */
 export const fetchRooms = () => authenticatedFetch('/community')
 
 /** { rooms }: up to 20 club rooms by name. An `id` of null: the club has no room yet, see openClubRoom. */
@@ -41,8 +41,8 @@ export const postMessage = (roomId, body) => authenticatedFetch(`/community/room
 
 export const deleteMessage = (id) => authenticatedFetch(`/community/messages/${id}`, { method: 'DELETE' })
 
-// One reaction to each of other people's messages: a new one replaces the one before. `emoji` is a key of REACTIONS in components/community/reactionList.js. Both answer { id, reactions }.
-const reaction = (method) => (id, emoji) => authenticatedFetch(`/community/messages/${id}/reactions/${emoji}`, { method })
+// One reaction to each of other people's messages: a new one replaces the one before. `emoji`: one of REACTIONS in components/community/reactionList.js, or any other emoji itself. Both answer { id, reactions }.
+const reaction = (method) => (id, emoji) => authenticatedFetch(`/community/messages/${id}/reactions/${encodeURIComponent(emoji)}`, { method })
 export const addReaction = reaction('PUT')
 export const removeReaction = reaction('DELETE')
 

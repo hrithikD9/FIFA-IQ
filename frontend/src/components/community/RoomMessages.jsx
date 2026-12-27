@@ -26,7 +26,7 @@ const timeOf = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-d
 const SIDE_BUTTON = 'grid size-8 shrink-0 place-items-center rounded-lg'
 
 /** `onRemove` and `onMuteChanged` (see MuteControls) are only for moderators. */
-const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onOpenCard, onRemove, onMuteChanged }) => {
+const Message = ({ message, reported, canReact, leftOut, onDelete, onReact, onReport, onOpenCard, onRemove, onMuteChanged }) => {
     const { id, body, created_at: at, author_name: author, is_mine: mine } = message
     const [busy, setBusy] = useState(null) // 'delete', 'report' or 'remove'
     const [failure, setFailure] = useState('')
@@ -130,7 +130,7 @@ const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onO
                     <MuteControls name={author} mute={message.author_mute} messageId={id} onChanged={(mute) => onMuteChanged(id, mute)} className={SMALL_BUTTON} />
                 </div>
             )}
-            <Reactions message={message} canReact={canReact} onReact={onReact} />
+            <Reactions message={message} canReact={canReact} leftOut={leftOut} onReact={onReact} />
             {failure && (
                 <p role="alert" className="text-[13px] text-fi-loss">
                     {failure}
@@ -143,9 +143,9 @@ const Message = ({ message, reported, canReact, onDelete, onReact, onReport, onO
 /**
  * The messages, in a box that scrolls by itself. At the end it follows new messages. Further up, what the user is reading stays
  * where it is, whatever is added or deleted above and below, and a button tells how many are new. `chat` is useRoom(); `canWrite`:
- * the user is in the room and it is open. `children`: what to say if there are no messages.
+ * the user is in the room and it is open. `leftOut`: see Reactions. `children`: what to say if there are no messages.
  */
-const RoomMessages = ({ label, chat, canWrite, children }) => {
+const RoomMessages = ({ label, chat, canWrite, leftOut, children }) => {
     const { messages, more, opened, reported } = chat
     const now = useNow()
     const canReact = canWrite && !mutedText(chat.mutedUntil, now)
@@ -242,6 +242,7 @@ const RoomMessages = ({ label, chat, canWrite, children }) => {
                                         message={m}
                                         reported={reported.has(m.id)}
                                         canReact={canReact}
+                                        leftOut={leftOut}
                                         onDelete={chat.remove}
                                         onReact={chat.react}
                                         onReport={chat.report}

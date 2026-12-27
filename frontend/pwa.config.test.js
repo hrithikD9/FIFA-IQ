@@ -15,6 +15,7 @@ describe('the installable app', () => {
 
     it('precaches only the app shell', () => {
         expect(workbox.globPatterns).toEqual(['**/*.{js,css,html,svg,png,ico}'])
+        expect(workbox.globIgnores).toEqual(['**/EmojiBox-*.js']) // big, and only for who opens it
     })
 
     it('never caches auth, the API, AI answers or other sites; only Google Fonts', () => {

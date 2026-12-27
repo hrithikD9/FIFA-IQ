@@ -1,0 +1,17 @@
+# Emoji that can't be used as a reaction in Community (app/services/emoji.py).
+# One per line; an emoji is left out in every skin tone. Restart the backend after a change: the emoji box
+# then doesn't show them any more. Reactions given before the change stay under their messages.
+
+# -- Insults
+🖕
+
+# -- Used for racist abuse in football
+🐒
+🐵
+🦍
+🦧
+🍌
+
+# -- Sexual
+🍆
+🍑

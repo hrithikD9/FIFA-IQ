@@ -38,7 +38,6 @@ MAX_BODY = 300
 PAGE = 50
 KEPT_DAYS = 30  # the same as in chat_page and chat_clean_up
 MAX_FOUND = 20
-Emoji = Literal["ball", "fire", "clap", "laugh", "wow"]
 VisibleTo = Literal["admins", "moderators", "everyone"]
 SEEN_BY: dict[str, tuple[str, ...]] = {"admins": ("admin",), "moderators": ("admin", "moderator"), "everyone": ("admin", "moderator", "user")}
 
@@ -323,9 +322,9 @@ def _add(table: str, row: dict[str, Any], what: str) -> None:
         raise
 
 
-def set_reaction(user: dict[str, Any], message_id: int, emoji: Emoji, on: bool) -> dict[str, Any]:
-    """Give a reaction, instead of any other they gave this message, or take it back. Returns the message's numbers of
-    reactions. Taking back is always possible."""
+def set_reaction(user: dict[str, Any], message_id: int, emoji: str, on: bool) -> dict[str, Any]:
+    """Give a reaction (as emoji.reaction() names it), instead of any other they gave this message, or take it back. Returns
+    the message's numbers of reactions. Taking back is always possible."""
     message, room = _find(user, message_id)
     if on:
         _writable(room, user, "react")

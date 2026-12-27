@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { EmptyState, Skeleton } from '../components/football/ui'
 import Room from '../components/community/Room'
 import RoomList from '../components/community/RoomList'
+import { addFlagFont } from '../components/community/flagFont'
 import { useNotifications } from '../context/useNotifications'
 import { useTeam } from '../hooks/useClub'
 import { useRooms } from '../hooks/useRooms'
@@ -51,6 +52,8 @@ const Community = () => {
         seenJoined.current = joined
     }, [status, joined, refresh])
 
+    useEffect(addFlagFont, [])
+
     useEffect(() => {
         if (cameBack) heading.current?.focus()
     }, [cameBack])
@@ -85,7 +88,7 @@ const Community = () => {
             {(wide || roomId) && (
                 <div className="min-w-0 flex-1 lg:flex-[2]">
                     {openId != null ? (
-                        <Room key={openId} id={openId} row={query.rooms?.find((r) => r.id === openId)} checks={query.checks} onChanged={query.refresh} single={!wide} />
+                        <Room key={openId} id={openId} row={query.rooms?.find((r) => r.id === openId)} checks={query.checks} leftOut={query.leftOut} onChanged={query.refresh} single={!wide} />
                     ) : (
                         !query.error && <Skeleton className="m-4 h-64" />
                     )}

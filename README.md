@@ -139,7 +139,8 @@ Only admins can use it until an admin changes that on `/admin`. For everyone els
 - **"Say hello"**: a toast when 3 or more other people are online in one of your club rooms, at most once in 24 hours, with a number and never names. "Say hello" on it opens the room; "Don't show again", or "Say hello in Community" in the notification settings, turns it off. A page asks for this and the invitation in one request when it opens, not every minute.
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
-- **Reactions**: ⚽ 🔥 👏 😂 😮 on other people's messages, one per person and message, only in rooms you are in. Choosing another one replaces it, the same one takes it back. The page and the live messages only get numbers, never who reacted.
+- **Reactions**: any emoji on other people's messages, one per person and message, only in rooms you are in. Choosing another one replaces it, the same one takes it back. ⚽ 🔥 👏 😂 😮 are one tap away; "+" opens a box with search, groups, recently used ones, skin tones and all country flags (a sheet from the bottom on phones). A message shows up to 10 different ones and "+3" for the rest. The page and the live messages only get numbers, never who reacted.
+- **Which emoji**: the server accepts only those in `backend/data/emoji.txt`. To leave out offensive ones, edit `backend/data/left_out_emoji.txt`: the box gets that list from the server. The box is loaded only when someone opens it (56 KB compressed), and everything in it comes from our own site. For newer emoji see `frontend/scripts/emoji-data.mjs`.
 - **Reports**: once per person. The third one hides a message from everyone but its author, who isn't told, and moderators, who see a mark on it.
 - **Moderation** follows the rules for comments. The shield on a message has "Remove" and "Mute"; the "Reported messages" panel on `/moderation` and `/admin` shows the message, its room, its author and how many reported it, never who, with "Keep" and "Hide profile" too. The shield at the top of a room makes it read-only or opens it again, and lets admins close it. Everyone in the room sees these changes live.
 - **Fan cards**: a name or photo opens the same card as on comments, where moderators can hide the profile.
@@ -150,7 +151,9 @@ Only admins can use it until an admin changes that on `/admin`. For everyone els
 - **Live**: the backend sends new messages and numbers of reactions together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
-How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py`, `community_invites.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`, and `CommunityPrompts.jsx`, `InviteBox.jsx` and `CommunityButton.jsx` in `frontend/src/components/community/`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py`, `community_invites.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`, and `CommunityPrompts.jsx`, `InviteBox.jsx`, `CommunityButton.jsx`, `Reactions.jsx` and `EmojiBox.jsx` in `frontend/src/components/community/`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+
+The emoji box is built with [frimousse](https://github.com/liveblocks/frimousse) (MIT) and emoji names from [emojibase](https://github.com/milesj/emojibase) (MIT). Where a computer has no flags, as on Windows, [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) (MIT) adds a font with the flags of [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0).
 
 ## In numbers
 
@@ -160,10 +163,10 @@ Counted from the code on 27 December 2026:
 |---|---|
 | Backend tests | 1,759, in 59 files |
 | Frontend tests | 1,150, in 113 files |
-| Database test scripts | 20, plus the re-run check |
+| Database test scripts | 21, plus the re-run check |
 | API endpoints | 109 (106 under `/api/v1`) |
-| SQL migration files | 26 |
-| Database tables | 36 |
+| SQL migration files | 27 |
+| Database tables | 37 |
 | Frontend pages | 25 |
 
 ## Project structure
@@ -216,6 +219,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 24. `backend/supabase_fan_card.sql`: fan cards: a public id on `profiles`, the backend-only table `hidden_profiles`, and `fan_card`, which collects what a card needs. **Run it before deploying a backend that uses it**: without it, the profile page doesn't load and the leaderboard hides all names
 25. `backend/supabase_community.sql`: chat rooms, members, messages, reactions, reports, invitations and requests (`chat_*`), all backend only, and who may listen to a room's private Realtime channel. Everything starts for admins only
 26. `backend/supabase_community_one_reaction.sql`: one reaction per person and message in chat rooms; of several, the newest stays. **Run it before deploying a backend that uses it**: without it, nobody can react
+27. `backend/supabase_community_emoji_unread.sql`: any emoji as a reaction in chat rooms, and unread messages (`chat_reads`). **Run it before deploying a backend that uses it**: without it, Community doesn't load
 
 ### 3. Backend
 
@@ -377,7 +381,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, run each one again to check that none brings back access a later one removed, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup), deleted notifications and the chat tables (access, who may listen, limits, one reaction each, reports, clean-up), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, run each one again to check that none brings back access a later one removed, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup), deleted notifications and the chat tables (access, who may listen, limits, one reaction each, any emoji, unread messages, reports, clean-up), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh
