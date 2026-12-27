@@ -855,12 +855,19 @@ def test_unread_messages(db):
     assert unread(ANA) == (0, {})
 
 
-def test_general_isnt_in_the_buttons_number(db):
+def test_the_buttons_number_is_general_and_their_club_rooms(db):
     i = post(BEN).json()["id"]
     assert unread(ANA) == (0, {})  # she has never opened it
     seen(ANA, i, GENERAL)
     post(BEN)
-    assert unread(ANA) == (0, {GENERAL: 1})
+    assert unread(ANA) == (1, {GENERAL: 1})  # in no club room yet
+    join(ANA), join(BEN)
+    post(BEN, room=BARCA), post(BEN, room=BARCA)
+    assert unread(ANA) == (3, {GENERAL: 1, BARCA: 2})
+    db.tables["chat_rooms"].append(room_row(50, "match"))
+    db.tables["chat_reads"].append({"room_id": 50, "user_id": ANA["id"], "last_read_id": 0})
+    db.tables["chat_messages"].append({"id": 99, "room_id": 50, "user_id": BEN["id"], "body": "Hi", "created_at": "x", "hidden_at": None})
+    assert as_user(ANA).get(f"{URL}/unread").json() == {"unread": 3}  # a match room isn't in it
 
 
 def test_marking_as_read(db, monkeypatch):

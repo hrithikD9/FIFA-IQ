@@ -815,7 +815,7 @@ describe('unread messages', () => {
         await wait(1)
     }
 
-    it('a number next to each of my rooms, none for the open one; the button counts only my club rooms', async () => {
+    it('a number next to each of my rooms, none for the open one; the button counts General and my club rooms', async () => {
         messages[2] = [message(30, 'Ben', 'Hi')]
         Object.assign(general, { unread: 4 })
         Object.assign(barca, { unread: 10 })
@@ -832,7 +832,22 @@ describe('unread messages', () => {
         general.unread = 1
         messages[1].push(message(11, 'Ben', 'News'))
         await wait(60_000)
-        expect([badge(/^General/), button()]).toEqual(['1 unread message', '0'])
+        expect([badge(/^General/), button()]).toEqual(['1 unread message', '1'])
+    })
+
+    it('the button counts General for someone in no club room, but not after they have read it', async () => {
+        wide = false
+        messages[1] = [message(10, 'Ben', 'Hi')]
+        Object.assign(general, { unread: 3 })
+        Object.assign(barca, { joined: false, channel: null })
+        await open('/community')
+        expect([badge(/^General/), button()]).toEqual(['3 unread messages', '3'])
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: /^General/ })))
+        await wait(1)
+        expect(button()).toBe('0')
+        await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Back to the rooms' })))
+        await wait(1)
+        expect([badge(/^General/), button()]).toEqual([null, '0'])
     })
 
     it('opening a room marks it as read, then at most once a minute, and when it is closed', async () => {

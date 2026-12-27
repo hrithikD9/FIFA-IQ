@@ -200,10 +200,11 @@ async def get_invitation(user: User, club_id: Annotated[int | None, Query(ge=1, 
 
 @router.get("/unread", status_code=status.HTTP_200_OK, responses=_NO_ROOM)
 async def get_unread(user: User) -> dict[str, Any]:
-    """How many messages you haven't read in the club rooms you are in, for the button on other pages; at most 10 are counted per
-    room. For when someone returns to a page that is open already, at most once a minute. It doesn't count you as online."""
+    """How many messages you haven't read in General and the club rooms you are in, for the button on other pages; at most 10 are
+    counted per room, and General only from when you first opened it. For when someone returns to a page that is open already, at
+    most once a minute. It doesn't count you as online."""
     try:
-        return {"unread": await run_in_threadpool(community.unread_in_clubs, user["id"])}
+        return {"unread": await run_in_threadpool(community.unread_total, user["id"])}
     except Exception as exc:
         raise _error(exc) from exc
 

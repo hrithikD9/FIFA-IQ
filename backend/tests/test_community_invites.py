@@ -10,7 +10,7 @@ from app.routers import notifications as notifications_router
 from app.services import community_invites, community_online, jobs
 from tests.test_community import (  # noqa: F401 (db, football and realtime are fixtures)
     ADA, ANA, BARCA, BAYERN, BEN, CAT, CLOSED, CLUBS, GENERAL, INTER, MO, SEVILLA, SYLHET, URL, answer, as_user, database_error, db, football, join, leave, mute,
-    person, post, realtime, rooms, set_stage, uid,
+    person, post, realtime, rooms, seen, set_stage, uid,
 )  # fmt: skip
 from tests.test_community_moderation import ADMIN, moderating, set_state  # noqa: F401 (moderating is a fixture)
 
@@ -480,8 +480,9 @@ def test_admin_shows_the_job_and_what_people_answered(db):
     assert (job["name"], job["label"], job["enabled"], job["state"]) == ("community_invites", "Community invitations", True, "ok")
 
 
-def test_the_number_of_unread_messages_comes_with_it(db):  # General isn't in it
+def test_the_number_of_unread_messages_comes_with_it(db):
     for user in (ANA, BEN):
         join(user)
+    seen(CAT, post(BEN).json()["id"], GENERAL)  # she is in no club room, and Ana has never opened General
     post(BEN), post(BEN, room=BARCA), post(BEN, room=BARCA)
-    assert ask(ANA, club=None)["unread"] == 2 and ask(BEN, club=None)["unread"] == 0 and ask(CAT, club=None)["unread"] == 0
+    assert [ask(user, club=None)["unread"] for user in (ANA, BEN, CAT)] == [2, 0, 1]
