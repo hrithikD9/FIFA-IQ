@@ -16,6 +16,19 @@ export const requestRoom = (name) => authenticatedFetch('/community/requests', {
 
 export const takeRequestBack = (id) => authenticatedFetch(`/community/requests/${id}`, { method: 'DELETE' })
 
+/**
+ * { invitation, hello }, for a page that opens. `invitation`: the open one to the room of this club, as { club, leave }: `leave` has the
+ * user's 3 rooms if they must leave one to join. `picked`: they chose the club just now. `hello`: { room_id, name, others } at most once a day.
+ * Doesn't count the user as online.
+ */
+export const fetchInvitation = (clubId, picked, signal) => {
+    const params = new URLSearchParams({ ...(clubId != null && { club_id: clubId }), ...(picked && { picked: true }) })
+    return authenticatedFetch(`/community/invitation?${params}`, { signal })
+}
+
+/** "join" returns the { room }, after leaving the room `leave` if there is one; "not_now" { room: null }. */
+export const answerInvitation = (clubId, answer, leave) => authenticatedFetch('/community/invitation', { method: 'PUT', body: JSON.stringify({ club_id: clubId, answer, leave }) })
+
 /** Join a club room, at most 3. */
 export const joinRoom = (id) => authenticatedFetch(`/community/rooms/${id}/membership`, { method: 'PUT' })
 

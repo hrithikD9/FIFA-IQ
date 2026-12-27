@@ -4,7 +4,7 @@ import { Button, Card, ErrorState, Eyebrow, Skeleton, Switch } from '../football
 import { useNotifications } from '../../context/useNotifications'
 import { useApi } from '../../hooks/useApi'
 import { fetchNotificationPrefs, sendTestNotification, updateNotificationPrefs } from '../../services/notificationsApi'
-import { KIND_META, PREF_KINDS } from '../../utils/notifications'
+import { HELLO, KIND_META, PREF_KINDS } from '../../utils/notifications'
 
 const BROWSER_NOTES = {
     unsupported: 'This browser doesn’t support notification pop-ups.',
@@ -15,7 +15,7 @@ const BROWSER_NOTES = {
 
 /** Notification types on/off, browser pop-ups and a test notification. Used on /notifications and /profile. */
 const NotificationSettings = ({ id = 'settings' }) => {
-    const { browser, setBrowserEnabled, toasts, setToastsEnabled, sound, setSoundEnabled, refresh, setPrefs: sharePrefs } = useNotifications()
+    const { browser, setBrowserEnabled, toasts, setToastsEnabled, sound, setSoundEnabled, refresh, setPrefs: sharePrefs, community } = useNotifications()
     const prefsQuery = useApi('notification-prefs', (signal) => fetchNotificationPrefs(signal))
     const [prefs, setPrefs] = useState(null)
     const [saveError, setSaveError] = useState('')
@@ -100,7 +100,7 @@ const NotificationSettings = ({ id = 'settings' }) => {
                 ) : !current ? (
                     <Skeleton className="h-64" />
                 ) : (
-                    PREF_KINDS.map((kind) => {
+                    [...PREF_KINDS, ...(community ? [HELLO] : [])].map((kind) => {
                         const meta = KIND_META[kind]
                         return (
                             <div key={kind} className="flex items-center gap-3 py-2">

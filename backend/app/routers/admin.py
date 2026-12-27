@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
-from app.services import account_list, account_notices, announcements, comments, community, hidden_profiles, jobs, league, moderation, mutes, profiles, roles
+from app.services import account_list, account_notices, announcements, comments, community, community_invites, hidden_profiles, jobs, league, moderation, mutes, profiles, roles
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.notifier import _name as team_name
@@ -215,7 +215,7 @@ async def refresh_league(admin: dict[str, Any] = Depends(verify_admin_user)) -> 
 # Dashboard: background jobs + Fan vs AI League
 # ---------------------------------------------------------------------------
 _JOB_LABELS = {jobs.WARMUP: "Cache warm-up", jobs.NOTIFIER: "Notifier", jobs.LEAGUE: "League refresh", jobs.PHOTOS: "Photo links",
-               jobs.COMMUNITY: "Community clean-up"}  # fmt: skip
+               jobs.COMMUNITY: "Community clean-up", jobs.INVITES: "Community invitations"}  # fmt: skip
 
 
 @router.get("/jobs", status_code=status.HTTP_200_OK)
@@ -232,7 +232,7 @@ def get_jobs(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, An
 
     # The league refresh runs inside the notifier, or on demand (POST /admin/league/refresh, script).
     enabled = {jobs.WARMUP: warmup_enabled(), jobs.NOTIFIER: notifier_enabled(), jobs.LEAGUE: notifier_enabled(),
-               jobs.PHOTOS: photo_links_enabled(), jobs.COMMUNITY: True}  # fmt: skip
+               jobs.PHOTOS: photo_links_enabled(), jobs.COMMUNITY: True, jobs.INVITES: True}  # fmt: skip
     out = []
     for name in jobs.JOBS:
         run = runs.get(name) or {}
@@ -617,10 +617,15 @@ class CommunityIn(BaseModel):
 
 
 @router.put("/community", status_code=status.HTTP_200_OK)
-def set_community_visibility(request: CommunityIn, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
-    """Who can see Community. It counts at once, also for people who are listening to a room. Setting the same again changes nothing."""
+def set_community_visibility(request: CommunityIn, after: BackgroundTasks, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Who can see Community. It counts at once, also for people who are listening to a room. Setting the same again changes nothing.
+
+    `everyone` also invites each user to their favourite club's room, in the background and once: see "Community invitations"
+    in GET /admin/jobs. When fewer people can see it than before, the notifications of the invitations go away."""
     try:
-        community.set_visible_to(admin["id"], request.visible_to)
+        if request.visible_to == "everyone":
+            community_invites.opening()
+        before = community.set_visible_to(admin["id"], request.visible_to)
     except roles.NotAnAdmin as exc:
         forget_user(admin["id"])
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required.") from exc
@@ -629,4 +634,8 @@ def set_community_visibility(request: CommunityIn, admin: dict[str, Any] = Depen
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Community couldn't be changed right now. Please try again."
         ) from exc
+    if request.visible_to == "everyone":
+        after.add_task(community_invites.run, get_football_service())
+    elif len(community.SEEN_BY[request.visible_to]) < len(community.SEEN_BY[before]):
+        after.add_task(community_invites.withdraw)
     return {"visible_to": request.visible_to}

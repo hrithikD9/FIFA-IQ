@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bell, CheckCheck, Settings } from 'lucide-react'
 import { useNotifications } from '../../context/useNotifications'
-import { isNotice } from '../../utils/notifications'
+import { isNotice, isOpenInvite } from '../../utils/notifications'
+import InviteBox from '../community/InviteBox'
 import NoticeBox from './NoticeBox'
 import NotificationItem from './NotificationItem'
 
 const PREVIEW = 6
 
-/** Header bell: unread badge and a dropdown with the latest notifications. Also shows the notice box, wherever it was opened from. */
+/** Header bell: unread badge and a dropdown with the latest notifications. Also shows the notice or invitation box, wherever it was opened from. */
 const NotificationBell = () => {
     const { status, items, unread, markRead, markAllRead, notice, openNotice, closeNotice } = useNotifications()
     const [open, setOpen] = useState(false)
@@ -120,7 +121,7 @@ const NotificationBell = () => {
                 </div>
             )}
 
-            {notice && <NoticeBox notice={notice} onClose={closeNotice} />}
+            {notice && (isOpenInvite(notice) ? <InviteBox notice={notice} onClose={closeNotice} /> : <NoticeBox notice={notice} onClose={closeNotice} />)}
         </div>
     )
 }

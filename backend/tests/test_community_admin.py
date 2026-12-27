@@ -122,7 +122,7 @@ def test_the_clean_up_says_on_admin_what_it_deleted(db, monkeypatch, gone, detai
     monkeypatch.setattr(community_cleanup, "supabase", db)
     db.functions["chat_clean_up"] = lambda tables, params: {"messages": gone[0], "match_rooms": gone[1]}
     community_cleanup.run_once()
-    job = as_user(ADA).get("/api/v1/admin/jobs").json()["jobs"][-1]
+    job = next(j for j in as_user(ADA).get("/api/v1/admin/jobs").json()["jobs"] if j["name"] == jobs.COMMUNITY)
     assert datetime.now(timezone.utc) - datetime.fromisoformat(job.pop("at")) < timedelta(minutes=1)
     assert job == {"name": "community_cleanup", "label": "Community clean-up", "enabled": True, "state": "ok", "detail": detail}
 

@@ -361,7 +361,7 @@ Browsers can't use its tables. New messages reach them through private Realtime 
 
 Realtime asks the policy when a browser joins a channel and when its sign-in is renewed, which can be an hour later (Authentication → Sessions, access token expiry). So the database also moves a room to a new channel, at once, when someone leaves it or deletes their account, when it is closed, and when who can see Community changes (then all rooms). The backend does the same when an admin removes a moderator on `/admin`; a role removed with SQL counts for listening only when the sign-in is renewed. On the old channel it sends one last event, `moved`, without the new name: open pages then ask the backend for the room again. After that the old channel is silent. The backend sends the same event when a room becomes read-only or opens again; the room then keeps its channel. Leave "Allow public access" in the Realtime settings on: notifications and comments use public channels, and the policies on their tables protect them.
 
-**Who can see it** is set in the "Community" panel on `/admin`. Each change is in the moderation log.
+**Who can see it** is set in the "Community" panel on `/admin`. Each change is in the moderation log. Opening it to everyone also invites everyone with a favourite club to its room, once, in the background: about 100 people every 2 to 3 seconds. "Community invitations" under "Background jobs" says when it is done; if it stopped halfway, it goes on by itself within about 10 minutes, or a minute after a restart.
 
 **The clean-up** needs no setting. "Community clean-up" under "Background jobs" on `/admin` shows its last run; "Not run yet" is normal in the first minute after the first deploy.
 
@@ -467,6 +467,7 @@ A free service stops after **15 minutes without incoming requests**. The next re
 | Club Elo (league model) | Kept in memory, lost on sleep | Rebuilt by the notifier about a minute after wake (from cached seasons). |
 | Daily international results download (model data + national-team results) | Doesn't run | Its "last run" time is stored in Supabase, but the downloaded CSV is saved on Render's disk, which is reset on every restart and redeploy. After a wake the model serves the committed dataset until the next daily download, up to 24 h later. |
 | Rate limits (football API, Wikipedia, 20 AI answers per user per hour) | n/a | In memory: they restart from zero on every wake. |
+| Community invitations, if they aren't all sent yet | Stops | Goes on 60 s after wake. Nobody gets two. |
 | Photo links | Stops | Starts 2 min after wake, then every hour, from where it was. |
 | Admin dashboard job status | Shows the last run before the sleep | Updated by the next run |
 

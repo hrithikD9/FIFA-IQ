@@ -131,8 +131,12 @@ They never say who did it. If a notice can't be sent, the action still counts an
 
 ### Community (chat rooms)
 
-Being built: the rooms, reactions, reports, requests for rooms, moderators' tools and the panels on `/admin` are there. Only admins can use it until an admin changes that on `/admin`. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
+Only admins can use it until an admin changes that on `/admin`. For everyone else there is no menu item, `/community` is a page that doesn't exist, and every request gets the same "not available" answer.
 
+- **Invitation**: a favourite club comes with one invitation to its room: a notification, and a question on the next page, with "Join" and "Not now" (Escape is "Not now"). Both are the same invitation: answering one closes the other, at once in the other tabs of that browser and within a minute on other devices. It is sent once per person and club, ever: when someone who can see Community picks a club, and to everyone who has one when an admin opens Community to everyone. The question never comes during sign-up, on top of a box or a tour, or while someone types. Nobody is invited to a room they are in or that is closed, and nobody joins without pressing "Join"; who is in 3 rooms can choose one to leave.
+- **Sending them to everyone** runs in the background, 100 accounts at a time with short pauses. After a restart it goes on where it was needed; nobody gets two. "Community invitations" under "Background jobs" on `/admin` shows the last run, and the "Community" panel how many were sent and what people answered. If Community is closed again, the notifications go away; who hasn't answered is asked again once it is back.
+- **Floating button**: on every signed-in page except Community, sign-up and Welcome, for people who can see Community. It may float over text and pictures, but gives way to what people tap or type in, to toasts and to open boxes: it moves up a little, or goes away if that doesn't help. It also goes away while the page scrolls down and while someone types. At the end of a page there is always room for it.
+- **"Say hello"**: a toast when 3 or more other people are online in one of your club rooms, at most once in 24 hours, with a number and never names. "Say hello" on it opens the room; "Don't show again", or "Say hello in Community" in the notification settings, turns it off. A page asks for this and the invitation in one request when it opens, not every minute.
 - **Rooms**: General for everyone, and one per club in the team list, made when it is first opened. People join up to 3 club rooms and can read the latest messages of others without joining.
 - **Messages**: 300 characters, one every 3 seconds and 10 a minute, no editing. The word filter, mutes, neutral names and hidden profiles are those of the comments. Names and photos aren't saved with a message, so hiding a profile also covers old ones.
 - **Reactions**: ⚽ 🔥 👏 😂 😮 on other people's messages, one per person and message, only in rooms you are in. Choosing another one replaces it, the same one takes it back. The page and the live messages only get numbers, never who reacted.
@@ -146,7 +150,7 @@ Being built: the rooms, reactions, reports, requests for rooms, moderators' tool
 - **Live**: the backend sends new messages and numbers of reactions together, at most once a second and more slowly with more people online, to stay within Supabase's free limit. The room says "Live" while it listens. If Realtime is down it says so, and open pages find new messages within a minute.
 - **Online numbers** are counted in the backend's memory, never with names. They are unknown in the first minute after a start.
 
-How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
+How it works: `backend/app/services/community.py`, `community_live.py`, `community_online.py`, `community_moderation.py`, `community_requests.py`, `community_invites.py` and `community_cleanup.py`; in the page `frontend/src/hooks/useRoom.js` and `useRoomChannel.js`, and `CommunityPrompts.jsx`, `InviteBox.jsx` and `CommunityButton.jsx` in `frontend/src/components/community/`. Who may listen to a room: [DEPLOY.md](DEPLOY.md#community-chat-rooms).
 
 ## In numbers
 
@@ -154,10 +158,10 @@ Counted from the code on 27 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,706, in 58 files |
-| Frontend tests | 1,092, in 110 files |
+| Backend tests | 1,759, in 59 files |
+| Frontend tests | 1,150, in 113 files |
 | Database test scripts | 20, plus the re-run check |
-| API endpoints | 107 (104 under `/api/v1`) |
+| API endpoints | 109 (106 under `/api/v1`) |
 | SQL migration files | 26 |
 | Database tables | 36 |
 | Frontend pages | 25 |

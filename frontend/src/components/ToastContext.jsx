@@ -3,13 +3,13 @@ import { ToastContext } from './toast-context'
 import { isTourOpen, onTourClose } from '../utils/tourGate'
 
 // Minimal, dependency-free toast system. Provides a `useToast()` hook exposing
-// `push({ type, title, message, duration, action, onOpen })` and convenience wrappers. Toasts
-// auto-dismiss after a timeout (`duration: 0` keeps one open; hovering or focusing one
+// `push({ type, title, message, duration, action, quietAction, onOpen })` and convenience
+// wrappers. Toasts auto-dismiss after a timeout (`duration: 0` keeps one open; hovering or focusing one
 // restarts its timer when you leave) and render in a fixed host, at most MAX_TOASTS at once
 // (the oldest goes first): just below the app header on small screens, newest on top, and at
-// the bottom-right from `sm` up. `action` ({ label, onClick }) adds a button; `onOpen` makes
-// the toast's text a button that opens something. Toasts that arrive while a tour is open are
-// held, and shown when it closes.
+// the bottom-right from `sm` up. `action` ({ label, onClick }) adds a button and `quietAction`
+// a small text button after it; `onOpen` makes the toast's text a button that opens something.
+// Toasts that arrive while a tour is open are held, and shown when it closes.
 
 const TOAST_DURATION_MS = 4200
 const MAX_TOASTS = 3
@@ -93,9 +93,9 @@ export const ToastProvider = ({ children }) => {
     )
 
     const push = useCallback(
-        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action, onOpen }) => {
+        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action, quietAction, onOpen }) => {
             idRef.current += 1
-            const toast = { id: idRef.current, type, title, message, action, onOpen, duration }
+            const toast = { id: idRef.current, type, title, message, action, quietAction, onOpen, duration }
             if (isTourOpen()) held.current = [...held.current, toast].slice(-MAX_TOASTS)
             else show(toast)
             return toast.id
@@ -180,6 +180,18 @@ export const ToastProvider = ({ children }) => {
                                             className="mt-2 inline-flex min-h-9 items-center rounded-lg bg-fi-accent px-3 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                                         >
                                             {toast.action.label}
+                                        </button>
+                                    )}
+                                    {toast.quietAction && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                dismiss(toast.id)
+                                                toast.quietAction.onClick()
+                                            }}
+                                            className="mt-2 ml-1 inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-medium text-fi-muted hover:text-fi-strong hover:underline"
+                                        >
+                                            {toast.quietAction.label}
                                         </button>
                                     )}
                                 </div>

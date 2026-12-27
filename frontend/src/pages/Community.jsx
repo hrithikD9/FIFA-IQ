@@ -7,6 +7,7 @@ import { useNotifications } from '../context/useNotifications'
 import { useTeam } from '../hooks/useClub'
 import { useRooms } from '../hooks/useRooms'
 import { joinRoom, openClubRoom } from '../services/communityApi'
+import { INVITE } from '../utils/notifications'
 
 const WIDE = '(min-width: 1024px)' // the list and the room side by side
 
@@ -40,6 +41,15 @@ const Community = () => {
         if (waiting && seenNotice.current !== null && notice > seenNotice.current) refresh()
         seenNotice.current = Math.max(seenNotice.current ?? 0, notice)
     }, [status, notice, waiting, refresh])
+
+    // They joined a room by its invitation, on top of this page.
+    const joined = items.filter((n) => n.kind === INVITE && n.data?.answer === 'join').length
+    const seenJoined = useRef(null)
+    useEffect(() => {
+        if (status !== 'ready') return
+        if (seenJoined.current !== null && joined > seenJoined.current) refresh()
+        seenJoined.current = joined
+    }, [status, joined, refresh])
 
     useEffect(() => {
         if (cameBack) heading.current?.focus()

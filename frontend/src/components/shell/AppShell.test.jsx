@@ -2,12 +2,15 @@
 import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fetchInvitation } from '../../services/communityApi'
+import { ToastProvider } from '../ToastContext'
 import AppShell from './AppShell'
 
+const person = vi.hoisted(() => ({ id: 'fan' }))
 vi.mock('../../context/useAuth', async (importOriginal) => ({
     ...(await importOriginal()),
-    useAuth: () => ({ user: { fullName: 'Test Fan', email: 'fan@example.com', isAdmin: false } }),
+    useAuth: () => ({ user: { id: person.id, fullName: 'Test Fan', email: 'fan@example.com', isAdmin: false } }),
 }))
 vi.mock('../../services/footballApi', () => ({ fetchLiveMatches: vi.fn(async () => ({ matches: [] })) }))
 const status = vi.hoisted(() => ({ demo: false }))
@@ -21,6 +24,9 @@ vi.mock('../../services/notificationsApi', () => ({
     deleteNotification: vi.fn(),
     fetchNotificationPrefs: vi.fn(async () => ({ prefs: {} })),
 }))
+
+vi.mock('../../services/communityApi', () => ({ fetchInvitation: vi.fn(async () => ({ invitation: null, hello: null })), answerInvitation: vi.fn() }))
+vi.mock('../../utils/clearSpot', () => ({ isClearSpot: () => true }))
 
 // jsdom has no matchMedia: a desktop-sized window.
 const setDesktop = (matches) => {
@@ -42,12 +48,15 @@ Object.defineProperty(window, 'localStorage', {
 const renderAt = (path) =>
     render(
         <MemoryRouter initialEntries={[path]}>
-            <Routes>
-                <Route element={<AppShell />}>
-                    <Route path="/" element={<p>Home page</p>} />
-                    <Route path="/fixtures" element={<p>Fixtures page</p>} />
-                </Route>
-            </Routes>
+            <ToastProvider>
+                <Routes>
+                    <Route element={<AppShell />}>
+                        <Route path="/" element={<p>Home page</p>} />
+                        <Route path="/fixtures" element={<p>Fixtures page</p>} />
+                        <Route path="/community/:roomId?" element={<p>Community page</p>} />
+                    </Route>
+                </Routes>
+            </ToastProvider>
         </MemoryRouter>,
     )
 
@@ -194,6 +203,43 @@ describe('AppShell Community link', () => {
         expect(links.slice(-2).map((a) => a.textContent)).toEqual(last)
         expect(links.some((a) => a.getAttribute('href') === '/community')).toBe(answer.community)
         expect(role.fetch).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe('AppShell and Community', () => {
+    const button = () => screen.queryByLabelText('Open Community')
+    const endSpace = () => screen.getByRole('main').className.match(/pb-\[calc\(([\d.]+)rem/)[1]
+    const channel = vi.fn()
+    let people = 0
+    beforeEach(() => {
+        fetchInvitation.mockClear()
+        person.id = `fan-${(people += 1)}` // someone new: asked once per person and page load
+        channel.mockClear()
+        vi.stubGlobal('BroadcastChannel', class {
+            constructor(name) { channel(name) }
+            close() {}
+        })
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
+    it('people who can’t see it: no button, no request, and the page as it was', async () => {
+        renderAt('/fixtures')
+        await act(async () => {})
+        expect([button(), fetchInvitation.mock.calls.length, endSpace()]).toEqual([null, 0, '1.5'])
+        expect(channel).not.toHaveBeenCalled()
+    })
+
+    it.each([
+        ['/fixtures', true, '5.5'],
+        ['/community', false, '1.5'],
+        ['/community/2', false, '1.5'],
+    ])('people who can: the button on %s: %s', async (path, there, space) => {
+        role.fetch.mockResolvedValue({ role: 'user', can_moderate: false, community: true })
+        renderAt(path)
+        await act(async () => {})
+        expect([Boolean(button()), endSpace()]).toEqual([there, space])
+        expect(fetchInvitation).toHaveBeenCalledTimes(1)
+        expect(channel).toHaveBeenCalledTimes(1)
     })
 })
 

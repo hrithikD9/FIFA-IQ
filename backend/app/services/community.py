@@ -68,18 +68,20 @@ def can_see(user: dict[str, Any]) -> bool:
     return profiles.is_admin(user) or profiles.role(user) in SEEN_BY[visible_to()]
 
 
-def set_visible_to(admin_id: str, value: VisibleTo) -> None:
-    """Change who can see Community, and log it. The database moves every room to a new channel."""
+def set_visible_to(admin_id: str, value: VisibleTo) -> VisibleTo:
+    """Change who can see Community, and log it. The database moves every room to a new channel. Returns who could see it before."""
     # Asked again: the signed-in identity may be up to a minute old.
     if not profiles.is_admin(roles.account(admin_id) or {}):
         raise roles.NotAnAdmin()
-    if visible_to() == value:
-        return
+    before = visible_to()
+    if before == value:
+        return before
 
     def change() -> Any:
         return supabase.table("chat_settings").update({"visible_to": value}).eq("id", True).execute().data
 
     community_live.moving(lambda: moderation.logged(admin_id, f"community_{value}", {}, change))
+    return before
 
 
 def moderator_removed() -> None:

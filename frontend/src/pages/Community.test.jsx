@@ -1118,6 +1118,16 @@ describe('requesting a community', () => {
             expect(times()).toBe(1)
         })
 
+        it('shows the room they joined by its invitation, on top of this page', async () => {
+            const invite = (id, answer) => ({ ...notice(id, 'community_invite'), data: { club_id: 5, ...(answer && { answer }) } })
+            const next = await start('loading', [])
+            await next('ready', [invite(8, 'join'), invite(9)]) // joined earlier
+            await next('ready', [invite(8, 'join'), invite(9, 'not_now')])
+            expect(times()).toBe(1)
+            await next('ready', [invite(8, 'join'), invite(9, 'join')])
+            expect(times()).toBe(2)
+        })
+
         it('not without an open request', async () => {
             const next = await start('ready', [])
             await next('ready', [notice(8)])
