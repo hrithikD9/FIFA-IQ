@@ -3,7 +3,7 @@ import { AlertTriangle, Check, CheckCircle2, Eye, EyeOff, X } from 'lucide-react
 import { checkPassword } from '../../utils/password'
 
 const inputClass = (invalid) =>
-    `min-h-12 w-full rounded-xl border bg-fi-inset px-4 text-[15px] text-fi-strong placeholder:text-fi-muted/70 transition-colors focus:outline-none ${
+    `min-h-12 w-full rounded-xl border bg-fi-inset px-4 text-[15px] text-fi-strong placeholder:text-fi-muted transition-colors focus:outline-none ${
         invalid ? 'border-fi-loss/70 focus:border-fi-loss' : 'border-fi-border focus:border-fi-accent'
     }`
 
