@@ -151,7 +151,7 @@ describe('the list of match rooms', () => {
         show([room()])
         expect(row().getAllByRole('definition').map((d) => d.textContent)).toEqual(['40', '12', '3', '1,234'])
         expect(row().getByText('Open')).toBeTruthy()
-        expect(row().getByText((_, el) => el.tagName === 'P' && el.textContent.endsWith(`kick-off ${localDateTime(soon)}`))).toBeTruthy()
+        expect(row().getByText((_, el) => el.tagName === 'P' && el.textContent === `Kick-off ${localDateTime(soon)}`)).toBeTruthy()
         expect(row().getByRole('link', { name: 'Go to the Barça vs Real Madrid room' }).getAttribute('href')).toBe('/community/50')
         expect(within(screen.getByRole('list', { name: 'Rooms' })).getAllByRole('listitem')).toHaveLength(1)
     })
@@ -159,6 +159,12 @@ describe('the list of match rooms', () => {
     it('says so when there is none, or when an admin set the time', () => {
         show()
         expect(section().getByText(/^No match room now/)).toBeTruthy()
+    })
+
+    it('says when the match is on', () => {
+        const kickoff = new Date(Date.now() - 60_000).toISOString()
+        show([room({ kickoff })])
+        expect(row().getByText((_, el) => el.tagName === 'P' && el.textContent === `Live · kick-off ${localDateTime(kickoff)}`)).toBeTruthy()
     })
 
     it('a time that an admin set is marked', () => {

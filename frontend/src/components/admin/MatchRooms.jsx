@@ -6,7 +6,7 @@ import { useNow } from '../../hooks/useNow'
 import { createMatchRoom, deleteMatchRoom, fetchMatchTeams, fetchNextMatch } from '../../services/communityApi'
 import { DANGER_BUTTON, SMALL_BUTTON, textLang } from '../../utils/comments'
 import { fold } from '../../utils/flags'
-import { byKickoff, matchStatus } from '../../utils/matchRooms'
+import { byKickoff, isOn, matchStatus } from '../../utils/matchRooms'
 import { localDateTime } from '../../utils/time'
 import ActionButton from '../community/ActionButton'
 import MatchLogos from '../community/MatchLogos'
@@ -215,7 +215,7 @@ const MatchRow = ({ room, onChanged, onDeleted }) => {
                             <Pill tone={ended && room.state !== 'closed' ? 'neutral' : tone}>{ended && room.state !== 'closed' ? 'Ended' : label}</Pill>
                         </div>
                         <p className="text-xs text-fi-muted">
-                            {matchStatus(room, now)} · kick-off {localDateTime(room.kickoff)}
+                            {ended || isOn(room, now) ? `${matchStatus(room, now)} · kick-off` : 'Kick-off'} {localDateTime(room.kickoff)}
                             {!room.followed && ' (set by an admin)'}
                         </p>
                         {ended && <p className="text-xs text-fi-muted">Deleted {localDateTime(room.deleted_at)}</p>}
