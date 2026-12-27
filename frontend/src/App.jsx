@@ -34,6 +34,8 @@ import MatchPrediction from './pages/MatchPrediction'
 import League from './pages/League'
 import Notifications from './pages/Notifications'
 import NotFound from './pages/NotFound'
+import Privacy from './pages/Privacy'
+import Terms from './pages/Terms'
 
 function App() {
 
@@ -46,6 +48,8 @@ function App() {
         <Route path='/history' element={<LegacyTimelinePage />}/>
         <Route path='/legends' element={<Legends />}/>
         <Route path='/legends/:legendId' element={<LegendDetails />}/>
+        <Route path='/privacy' element={<Privacy />}/>
+        <Route path='/terms' element={<Terms />}/>
         <Route path='*' element={<NotFound />}/>
       </Route>
       <Route path='/login' element={<GuestRoute><Login/></GuestRoute>}/>

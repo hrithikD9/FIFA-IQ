@@ -38,6 +38,8 @@ const DESKTOP_QUERY = '(min-width: 1024px)'
 const DOCKED_KEY = 'fi-sidebar-docked'
 // Pages that open full width; the sidebar comes up as a drawer from the menu button.
 const DRAWER_PAGES = new Set(['/'])
+// Also open before a club and a national team are chosen.
+const LEGAL_PAGES = new Set(['/privacy', '/terms'])
 
 function useIsDesktop() {
     const [desktop, setDesktop] = useState(() => window.matchMedia?.(DESKTOP_QUERY).matches ?? true)
@@ -244,7 +246,7 @@ const AppShell = () => {
     }
 
     // Every account chooses a club and national team before using the app.
-    if (user?.needsOnboarding) return <Navigate to="/welcome" replace state={{ from: location }} />
+    if (user?.needsOnboarding && !LEGAL_PAGES.has(location.pathname)) return <Navigate to="/welcome" replace state={{ from: location }} />
 
     const inCommunity = location.pathname.startsWith(COMMUNITY.to)
     const communityButton = Boolean(role?.community) && !inCommunity
