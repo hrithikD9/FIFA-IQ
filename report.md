@@ -831,6 +831,7 @@ The cache warm-up, the notifier and the league refresh each record their last ru
 |---|---|---|---|
 | `/` | `Home` | public | SiteLayout (AppShell drawer mode when signed in) |
 | `/history` | `LegacyTimelinePage` (Football History) | public | SiteLayout |
+| `/privacy`, `/terms` | `Privacy`, `Terms` | public | SiteLayout |
 | `/login` | `Login` | public | AuthLayout |
 | `/signup` | `Signup` (4-step wizard) | public | AuthLayout |
 | `/signup/step-2` | redirect → `/signup` | | |

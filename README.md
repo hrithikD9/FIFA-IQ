@@ -165,17 +165,17 @@ The emoji box is built with [frimousse](https://github.com/liveblocks/frimousse)
 
 ## In numbers
 
-Counted from the code on 27 December 2026:
+Counted from the code on 28 December 2026:
 
 | What | Count |
 |---|---|
 | Backend tests | 1,925, in 64 files |
-| Frontend tests | 1,396, in 124 files |
+| Frontend tests | 1,440, in 128 files |
 | Database test scripts | 23, plus the re-run check |
 | API endpoints | 118 (115 under `/api/v1`) |
 | SQL migration files | 29 |
 | Database tables | 40 |
-| Frontend pages | 25 |
+| Frontend pages | 27 |
 
 ## Project structure
 
