@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/auth/AuthLayout'
-import { Alert, GoogleIcon, PasswordField, SubmitButton, TextField } from '../components/auth/Fields'
+import { Alert, PasswordField, SubmitButton, TextField } from '../components/auth/Fields'
 import ResendConfirmation from '../components/auth/ResendConfirmation'
+import { AgreeLine, EmailButton, GoogleButton, OptionDivider } from '../components/auth/SignInOptions'
 import { useAuth } from '../context/useAuth'
 import { authErrorKind, googleErrorMessage, googleReturnMessage, linkErrorFrom, signInErrorMessage } from '../utils/authErrors'
+import { readLastUsed } from '../utils/lastUsed'
 import { isValidEmail } from '../utils/password'
 import { isAdmin } from '../utils/roles'
 
@@ -30,13 +32,19 @@ const Login = () => {
     const [password, setPassword] = useState('')
     const [busy, setBusy] = useState(false)
     const [googleBusy, setGoogleBusy] = useState(false)
-    const [error, setError] = useState(() => (location.state?.googleError ? googleReturnMessage(location.state.googleError) : ''))
+    const [googleError, setGoogleError] = useState(() => (location.state?.googleError ? googleReturnMessage(location.state.googleError) : ''))
+    const [error, setError] = useState('')
     const [unconfirmed, setUnconfirmed] = useState(false)
     const [linkError] = useState(() => linkErrorFrom(location))
+    const [lastUsed] = useState(readLastUsed)
+    // Open from the start when there is something to say or to continue.
+    const [formOpen, setFormOpen] = useState(Boolean(notice || email || linkError))
+    const [focusEmail, setFocusEmail] = useState(false)
 
     const handleSubmit = async (event) => {
         event.preventDefault()
         if (busy) return
+        setGoogleError('')
         if (!isValidEmail(email) || !password) {
             setError('Enter your email address and password.')
             return
@@ -66,25 +74,26 @@ const Login = () => {
 
     const handleGoogle = async () => {
         setGoogleBusy(true)
+        setGoogleError('')
         setError('')
         try {
             await signInWithGoogle() // redirects away on success
-        } catch (googleError) {
-            setError(googleErrorMessage(googleError))
+        } catch (googleFailure) {
+            setGoogleError(googleErrorMessage(googleFailure))
             setGoogleBusy(false)
         }
     }
 
     return (
         <AuthLayout
-            title="Welcome back"
-            subtitle="Sign in to see your predictions, fixtures and the teams you follow."
+            title="Sign in to FIFA-IQ"
             footer={
                 <>
                     New to FIFA-IQ?{' '}
                     <Link to="/signup" className="font-semibold text-fi-link hover:text-fi-accent-light">
                         Create a free account
                     </Link>
+                    <AgreeLine />
                 </>
             }
         >
@@ -99,56 +108,60 @@ const Login = () => {
                 </div>
             )}
 
-            <button
-                type="button"
-                onClick={handleGoogle}
-                disabled={googleBusy}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-fi-border bg-fi-surface font-semibold text-fi-strong transition-colors hover:border-fi-accent/50 disabled:opacity-60"
-            >
-                <GoogleIcon />
-                {googleBusy ? 'Opening Google…' : 'Continue with Google'}
-            </button>
-
-            <div className="flex items-center gap-4 text-xs text-fi-muted" aria-hidden="true">
-                <span className="h-px flex-1 bg-fi-border" />
-                or with email
-                <span className="h-px flex-1 bg-fi-border" />
+            {googleError && <Alert>{googleError}</Alert>}
+            <div className="flex flex-col gap-4">
+                <GoogleButton onClick={handleGoogle} busy={googleBusy} lastUsed={lastUsed === 'google'} />
+                {!formOpen && (
+                    <EmailButton
+                        onClick={() => {
+                            setFocusEmail(true)
+                            setFormOpen(true)
+                        }}
+                        lastUsed={lastUsed === 'email'}
+                    />
+                )}
             </div>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-                {error && <Alert>{error}</Alert>}
-                {unconfirmed && (
-                    <div>
-                        <Alert tone="info">
-                            <strong className="block">Please confirm your email</strong>
-                            We sent a confirmation link to {email.trim().toLowerCase()}. Open it to finish creating your account, then sign in.
-                        </Alert>
-                        <ResendConfirmation email={email} />
-                    </div>
-                )}
-                <TextField
-                    label="Email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-                <PasswordField
-                    label="Password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    labelRight={
-                        <Link to="/forgot-password" className="text-sm font-semibold text-fi-link hover:text-fi-accent-light">
-                            Forgot password?
-                        </Link>
-                    }
-                />
-                <SubmitButton busy={busy} busyLabel="Signing in…">
-                    Sign in
-                </SubmitButton>
-            </form>
+            {formOpen && (
+                <>
+                    <OptionDivider />
+                    <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+                        {error && <Alert>{error}</Alert>}
+                        {unconfirmed && (
+                            <div>
+                                <Alert tone="info">
+                                    <strong className="block">Please confirm your email</strong>
+                                    We sent a confirmation link to {email.trim().toLowerCase()}. Open it to finish creating your account, then sign in.
+                                </Alert>
+                                <ResendConfirmation email={email} />
+                            </div>
+                        )}
+                        <TextField
+                            label="Email"
+                            type="email"
+                            autoComplete="email"
+                            autoFocus={focusEmail}
+                            placeholder="you@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
+                        <PasswordField
+                            label="Password"
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            labelRight={
+                                <Link to="/forgot-password" className="text-sm font-semibold text-fi-link hover:text-fi-accent-light">
+                                    Forgot password?
+                                </Link>
+                            }
+                        />
+                        <SubmitButton busy={busy} busyLabel="Signing in…">
+                            Sign in
+                        </SubmitButton>
+                    </form>
+                </>
+            )}
         </AuthLayout>
     )
 }

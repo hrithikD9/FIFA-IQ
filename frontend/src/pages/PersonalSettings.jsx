@@ -358,6 +358,11 @@ const PersonalSettings = () => {
             {tab === 'league' && <LeagueSettings profile={profile} onDirty={onLeagueDirty} />}
             {tab === 'security' && <Security {...shared} signOut={signOut} navigate={navigate} />}
             {tab === 'danger' && <DangerZone />}
+
+            <p className="flex gap-5 px-1 text-sm">
+                <Link to="/privacy" className="font-semibold text-fi-link hover:text-fi-accent-light">Privacy policy</Link>
+                <Link to="/terms" className="font-semibold text-fi-link hover:text-fi-accent-light">Terms</Link>
+            </p>
         </div>
     )
 }

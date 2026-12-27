@@ -2,7 +2,8 @@ import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, MailCheck } from 'lucide-react'
 import AuthLayout from '../components/auth/AuthLayout'
-import { Alert, GoogleIcon, PasswordField, PasswordRules, SubmitButton, TextField } from '../components/auth/Fields'
+import { Alert, PasswordField, PasswordRules, SubmitButton, TextField } from '../components/auth/Fields'
+import { AgreeLine, EmailButton, GoogleButton, OptionDivider } from '../components/auth/SignInOptions'
 import {
     ClubStep,
     NationalStep,
@@ -20,10 +21,11 @@ import { PUBLIC_PROFILE } from '../utils/profile'
 // ---------------------------------------------------------------------------
 // Steps
 // ---------------------------------------------------------------------------
-const AccountStep = ({ account, setAccount, onNext, error }) => {
+const AccountStep = ({ account, setAccount, onNext, error, formOpen, openForm }) => {
     const { signInWithGoogle } = useAuth()
     const [touched, setTouched] = useState(false)
     const [googleError, setGoogleError] = useState('')
+    const [focusName, setFocusName] = useState(false)
     const problems = {
         fullName: account.fullName.trim().length < 2 ? 'Enter your name.' : '',
         email: !isValidEmail(account.email) ? 'Enter a valid email address.' : '',
@@ -34,37 +36,45 @@ const AccountStep = ({ account, setAccount, onNext, error }) => {
     const set = (key) => (e) => setAccount({ ...account, [key]: e.target.value })
 
     return (
-        <form
-            className="flex flex-col gap-5"
-            noValidate
-            onSubmit={(e) => {
-                e.preventDefault()
-                setTouched(true)
-                if (valid) onNext()
-            }}
-        >
+        <>
             {error && <Alert>{error}</Alert>}
             {googleError && <Alert>{googleError}</Alert>}
-            <button
-                type="button"
-                onClick={() => signInWithGoogle().catch((err) => setGoogleError(googleErrorMessage(err)))}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-fi-border bg-fi-surface font-semibold text-fi-strong hover:border-fi-accent/50"
-            >
-                <GoogleIcon /> Sign up with Google
-            </button>
-            <div className="flex items-center gap-4 text-xs text-fi-muted" aria-hidden="true">
-                <span className="h-px flex-1 bg-fi-border" /> or with email <span className="h-px flex-1 bg-fi-border" />
+            <div className="flex flex-col gap-4">
+                <GoogleButton onClick={() => signInWithGoogle().catch((err) => setGoogleError(googleErrorMessage(err)))} />
+                {!formOpen && (
+                    <EmailButton
+                        onClick={() => {
+                            setFocusName(true)
+                            openForm()
+                        }}
+                    />
+                )}
             </div>
-            <TextField label="Full name" autoComplete="name" value={account.fullName} onChange={set('fullName')} error={touched && problems.fullName} />
-            <TextField label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={account.email} onChange={set('email')} error={touched && problems.email} />
-            <PasswordField label="Password" autoComplete="new-password" value={account.password} onChange={set('password')} />
-            <PasswordRules password={account.password} />
-            <PasswordField label="Confirm password" autoComplete="new-password" value={account.confirm} onChange={set('confirm')} error={account.confirm && problems.confirm} />
-            <p className="text-xs leading-relaxed text-fi-muted">{PUBLIC_PROFILE}</p>
-            <SubmitButton>
-                Continue <ArrowRight className="size-4" aria-hidden="true" />
-            </SubmitButton>
-        </form>
+            {formOpen && (
+                <>
+                    <OptionDivider />
+                    <form
+                        className="flex flex-col gap-5"
+                        noValidate
+                        onSubmit={(e) => {
+                            e.preventDefault()
+                            setTouched(true)
+                            if (valid) onNext()
+                        }}
+                    >
+                        <TextField label="Full name" autoComplete="name" autoFocus={focusName} value={account.fullName} onChange={set('fullName')} error={touched && problems.fullName} />
+                        <TextField label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={account.email} onChange={set('email')} error={touched && problems.email} />
+                        <PasswordField label="Password" autoComplete="new-password" value={account.password} onChange={set('password')} />
+                        <PasswordRules password={account.password} />
+                        <PasswordField label="Confirm password" autoComplete="new-password" value={account.confirm} onChange={set('confirm')} error={account.confirm && problems.confirm} />
+                        <p className="text-xs leading-relaxed text-fi-muted">{PUBLIC_PROFILE}</p>
+                        <SubmitButton>
+                            Continue <ArrowRight className="size-4" aria-hidden="true" />
+                        </SubmitButton>
+                    </form>
+                </>
+            )}
+        </>
     )
 }
 
@@ -83,6 +93,7 @@ const Signup = () => {
     const { signUp } = useAuth()
     const catalog = useApi('team-catalog', (signal) => fetchTeams({ signal }))
     const [step, setStep] = useState(0)
+    const [formOpen, setFormOpen] = useState(false) // here, so that it stays open after coming back from a later step
     const [account, setAccount] = useState({ fullName: '', email: '', password: '', confirm: '' })
     const [club, setClub] = useState(null)
     const [nation, setNation] = useState(null)
@@ -186,6 +197,7 @@ const Signup = () => {
                         <Link to="/login" className="font-semibold text-fi-link hover:text-fi-accent-light">
                             Sign in
                         </Link>
+                        <AgreeLine newTab />
                     </>
                 )
             }
@@ -199,6 +211,8 @@ const Signup = () => {
                         setAccountError('')
                     }}
                     error={accountError}
+                    formOpen={formOpen}
+                    openForm={() => setFormOpen(true)}
                     onNext={() => setStep(1)}
                 />
             )}

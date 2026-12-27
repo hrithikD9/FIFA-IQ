@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { AuthContextObject } from './useAuth'
 import { supabase } from '../services/supabaseClient'
 import { avatarFor, customAvatar } from '../utils/avatar'
+import { rememberGoogleSignIn, saveLastUsed } from '../utils/lastUsed'
 import { isAdmin } from '../utils/roles'
 
 const mapAuthUser = (authUser) => {
@@ -115,6 +116,7 @@ export const AuthProvider = ({ children }) => {
         initializeAuth()
 
         const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+            rememberGoogleSignIn(nextSession)
             setSession(nextSession ?? null)
             setUser(mapAuthUser(nextSession?.user))
             setLoading(false)
@@ -164,6 +166,7 @@ export const AuthProvider = ({ children }) => {
         const result = await supabase.auth.signInWithPassword({ email, password })
 
         if (result.data.session) {
+            saveLastUsed('email')
             setSession(result.data.session)
             setUser(mapAuthUser(result.data.session.user))
             setLoading(false)

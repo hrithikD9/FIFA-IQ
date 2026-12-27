@@ -34,7 +34,15 @@ const Footer = () => (
                 </ul>
             </div>
         </div>
-        <p className="border-t border-fi-border px-4 py-4 text-center text-xs text-fi-muted">© {new Date().getFullYear()} FIFA-IQ</p>
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-fi-border px-4 py-4 text-xs text-fi-muted">
+            <p>© {new Date().getFullYear()} FIFA-IQ</p>
+            <Link to="/privacy" className="font-medium text-fi-link hover:text-fi-accent-light">
+                Privacy policy
+            </Link>
+            <Link to="/terms" className="font-medium text-fi-link hover:text-fi-accent-light">
+                Terms
+            </Link>
+        </div>
     </footer>
 )
 

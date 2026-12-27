@@ -80,7 +80,10 @@ const FinishedMatch = ({ match, leagueTo }) => {
 
             <Link to={leagueTo} className="inline-flex min-h-11 items-center self-start font-semibold text-fi-link hover:text-fi-accent-light">
                 <span>
-                    Pick against the model in the Fan vs AI League <span aria-hidden="true">→</span>
+                    Pick against the model in the Fan vs AI{' '}
+                    <span className="whitespace-nowrap">
+                        League <span aria-hidden="true">→</span>
+                    </span>
                 </span>
             </Link>
         </section>
