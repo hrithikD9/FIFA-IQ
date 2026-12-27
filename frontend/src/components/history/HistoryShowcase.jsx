@@ -8,9 +8,9 @@ import {
     Landmark,
     MapPin,
     ScrollText,
-    Sparkles,
     Star,
     Trophy,
+    Venus,
     Volleyball,
 } from 'lucide-react'
 import { Card, Flag as NationFlag, Nation, Pill } from '../football/ui'
@@ -28,7 +28,7 @@ const KIND = {
     governance: { icon: Landmark, label: 'Governance' },
     world_cup: { icon: Trophy, label: 'World Cup' },
     player: { icon: Star, label: 'Legend' },
-    women: { icon: Sparkles, label: "Women's game" },
+    women: { icon: Venus, label: "Women's game" },
 }
 
 const Credit = ({ image, className = '' }) =>
@@ -59,7 +59,7 @@ const Picture = ({ image, alt, className = '', fallback = Trophy }) => {
     return image?.src ? (
         <img src={image.src} alt={alt} loading="lazy" decoding="async" className={`size-full object-cover ${className}`} />
     ) : (
-        <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_30%_20%,rgba(169,180,255,0.18),transparent_60%)]">
+        <div className="grid size-full place-items-center bg-fi-inset">
             <Fallback className="size-10 text-fi-accent/60" aria-hidden="true" />
         </div>
     )
@@ -216,7 +216,7 @@ export const MilestoneTimeline = ({ milestones, tournaments }) => {
                 {/* The line, and its fill following the reader */}
                 <div className="absolute top-0 bottom-0 left-5 w-0.5 -translate-x-1/2 rounded-full bg-fi-border @3xl:left-1/2" aria-hidden="true">
                     <div
-                        className="w-full rounded-full bg-linear-to-b from-fi-accent via-fi-accent to-fi-opp transition-[height] duration-150"
+                        className="w-full rounded-full bg-fi-accent transition-[height] duration-150"
                         style={{ height: `${progress * 100}%` }}
                     />
                 </div>
@@ -266,7 +266,7 @@ export const BallStrip = ({ balls }) => {
                 {balls.map((b) => (
                     <li
                         key={b.year}
-                        className="group flex w-56 shrink-0 snap-start flex-col items-center gap-3 rounded-2xl border border-fi-border bg-[radial-gradient(circle_at_50%_0%,rgba(169,180,255,0.14),transparent_70%)] bg-fi-surface p-5 text-center transition-colors hover:border-fi-accent/40"
+                        className="group flex w-56 shrink-0 snap-start flex-col items-center gap-3 rounded-2xl border border-fi-border bg-fi-surface p-5 text-center transition-colors hover:border-fi-accent/40"
                     >
                         <div className="relative size-32 overflow-hidden rounded-full border border-white/10 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:rotate-[24deg] motion-reduce:transition-none">
                             <Picture image={b.image} alt={`${b.name} match ball`} fallback={Volleyball} />

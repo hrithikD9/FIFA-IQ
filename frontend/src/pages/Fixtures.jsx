@@ -247,8 +247,7 @@ const Fixtures = () => {
             <PageTour id="fixtures" ready={Boolean(matchesQuery.data)} />
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div className="max-w-2xl">
-                    <Pill tone="accent">Matchday radar</Pill>
-                    <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Match Fixtures</h1>
+                    <h1 className="font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Match Fixtures</h1>
                     <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
                         Scheduled fixtures and recent results across the top European leagues, the Champions League
                         and international tournaments, in your local time.

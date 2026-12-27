@@ -1,31 +1,24 @@
 import React from 'react'
-import { ArrowLeftRight, ChevronDown, Home, Loader2, MapPin, Sparkles } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, Home, Loader2, MapPin } from 'lucide-react'
 import FollowButton from '../follows/FollowButton'
 import { Card, CrestBadge } from '../football/ui'
 import { MATCH_TYPES } from '../../utils/football'
 
 const SIDES = {
-    home: { label: 'Home', pill: 'bg-fi-accent/15 text-fi-accent-light', glow: 'bg-fi-accent/20', ring: 'ring-fi-accent/50' },
-    away: { label: 'Away', pill: 'bg-fi-opp/15 text-fi-opp', glow: 'bg-fi-opp/20', ring: 'ring-fi-opp/50' },
+    home: { label: 'Home', pill: 'bg-fi-accent/15 text-fi-accent-light', ring: 'ring-fi-accent/50' },
+    away: { label: 'Away', pill: 'bg-fi-opp/15 text-fi-opp', ring: 'ring-fi-opp/50' },
 }
 
 const TeamPanel = ({ side, value, badge, teams, exclude, onChange }) => {
     const s = SIDES[side]
     const id = `matchup-${side}`
     return (
-        <div className="relative flex min-w-0 flex-1 flex-col items-center gap-4 px-4 py-6 text-center sm:px-6 sm:py-8">
-            {/* Soft colour glow behind the selected crest. */}
-            {value && (
-                <div
-                    className={`pointer-events-none absolute top-6 left-1/2 size-36 -translate-x-1/2 rounded-full blur-3xl ${s.glow}`}
-                    aria-hidden="true"
-                />
-            )}
-            <span className={`relative rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ${s.pill}`}>
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-4 px-4 py-6 text-center sm:px-6 sm:py-8">
+            <span className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ${s.pill}`}>
                 {s.label}
             </span>
 
-            <div className="relative">
+            <div>
                 {value ? (
                     <CrestBadge
                         team={{ name: value, ...badge }}
@@ -60,9 +53,9 @@ const TeamPanel = ({ side, value, badge, teams, exclude, onChange }) => {
                 </select>
                 <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-fi-muted" aria-hidden="true" />
             </div>
-            <p className="relative min-h-4 text-xs font-semibold tracking-[0.12em] text-fi-muted">{badge?.tla ?? ''}</p>
+            <p className="min-h-4 text-xs font-semibold tracking-[0.12em] text-fi-muted">{badge?.tla ?? ''}</p>
             {value && badge?.id && (
-                <FollowButton type="national_team" id={badge.id} name={value} crest={badge.crest} size="sm" className="relative" />
+                <FollowButton type="national_team" id={badge.id} name={value} crest={badge.crest} size="sm" />
             )}
         </div>
     )
@@ -118,20 +111,14 @@ const MatchupBuilder = ({
     error,
 }) => (
     <Card className="relative overflow-hidden">
-        <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(169,180,255,0.08),transparent_60%)]"
-            aria-hidden="true"
-        />
-        {notice && <div className="relative px-5 pt-5 sm:px-7">{notice}</div>}
+        {notice && <div className="px-5 pt-5 sm:px-7">{notice}</div>}
 
-        <div className="relative flex flex-col items-stretch md:flex-row md:items-center">
+        <div className="flex flex-col items-stretch md:flex-row md:items-center">
             <TeamPanel side="home" value={home} badge={badges(home)} teams={teams} exclude={away} onChange={onHomeChange} />
 
             <div className="flex shrink-0 items-center justify-center gap-3 md:flex-col">
-                <span className="grid size-16 place-items-center rounded-full bg-linear-to-br from-fi-accent/40 to-fi-opp/40 p-px">
-                    <span className="grid size-full place-items-center rounded-full bg-fi-surface font-display text-lg font-bold tracking-wider text-fi-strong">
-                        VS
-                    </span>
+                <span className="grid size-16 place-items-center rounded-full border border-fi-border bg-fi-surface font-display text-lg font-bold tracking-wider text-fi-strong">
+                    VS
                 </span>
                 <button
                     type="button"
@@ -148,7 +135,7 @@ const MatchupBuilder = ({
             <TeamPanel side="away" value={away} badge={badges(away)} teams={teams} exclude={home} onChange={onAwayChange} />
         </div>
 
-        <div className="relative flex flex-col gap-4 border-t border-fi-border bg-fi-inset/60 px-5 py-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-4 border-t border-fi-border bg-fi-inset/60 px-5 py-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4" data-tour="predict-settings">
                 <div className="flex flex-col gap-1.5">
                     <VenueSwitch neutral={neutral} onChange={onNeutralChange} />
@@ -186,17 +173,13 @@ const MatchupBuilder = ({
                 onClick={onPredict}
                 data-tour="predict-run"
                 disabled={!canPredict || computing}
-                className="group relative inline-flex min-h-14 items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-linear-to-r from-fi-accent via-fi-accent-light to-fi-opp px-8 font-display text-base font-bold text-fi-on-accent shadow-[0_12px_40px_-12px_rgba(169,180,255,0.7)] transition-[transform,filter] hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:brightness-100"
+                className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-2xl bg-fi-accent px-8 font-display text-base font-bold text-fi-on-accent transition hover:bg-fi-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
-                {computing ? (
-                    <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-                ) : (
-                    <Sparkles className="size-5 transition-transform group-hover:rotate-12" aria-hidden="true" />
-                )}
+                {computing && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
                 {computing ? 'Running the model…' : 'Predict outcome'}
             </button>
         </div>
-        {error && <p className="relative px-5 pb-5 text-sm text-fi-loss sm:px-7">{error}</p>}
+        {error && <p className="px-5 pb-5 text-sm text-fi-loss sm:px-7">{error}</p>}
     </Card>
 )
 

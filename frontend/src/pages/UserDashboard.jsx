@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { AlertTriangle, CalendarDays, Radio, Sparkles, Trophy, Users, X } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Radio, Target, Trophy, Users, X } from 'lucide-react'
 import FollowingCard from '../components/follows/FollowingCard'
 import PageTour from '../components/tour/PageTour'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
@@ -128,9 +128,9 @@ const MyNationalTeam = ({ nation }) =>
             <Link
                 to="/predict"
                 state={{ home: nation.name }}
-                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-fi-border px-3 text-sm font-semibold text-fi-strong hover:border-fi-accent/50"
+                className="inline-flex min-h-10 shrink-0 items-center rounded-xl border border-fi-border px-3 text-sm font-semibold text-fi-strong hover:border-fi-accent/50"
             >
-                <Sparkles className="size-4 text-fi-accent" aria-hidden="true" /> Predict
+                Predict
             </Link>
         </Card>
     ) : null
@@ -224,7 +224,7 @@ const QUICK_LINKS = [
     { to: '/live', label: 'Live scores', text: 'Matches in play now', icon: Radio },
     { to: '/fixtures', label: 'Fixtures', text: 'Schedule by day', icon: CalendarDays },
     { to: '/players', label: 'Top scorers', text: 'League player rankings', icon: Trophy },
-    { to: '/predict', label: 'Match prediction', text: 'International matches', icon: Sparkles },
+    { to: '/predict', label: 'Match prediction', text: 'International matches', icon: Target },
 ]
 
 const UserDashboard = () => {
@@ -294,19 +294,18 @@ const UserDashboard = () => {
                 <div className="flex items-center gap-4">
                     <PlayerAvatar name={user?.fullName || firstName} photoUrl={user?.avatarUrl} size="lg" className="size-16! rounded-full! text-xl! sm:size-20!" />
                     <div>
-                        <Pill tone="accent">Your dashboard</Pill>
-                        <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Welcome back, {firstName}</h1>
+                        <h1 className="font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Welcome back, {firstName}</h1>
                         <p className="mt-2 text-[15px] text-fi-muted">
-                            {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+                            Your dashboard · {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
                         </p>
                     </div>
                 </div>
                 <Link
                     to="/predict"
                     data-tour="predict"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-fi-accent px-4 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
+                    className="inline-flex min-h-11 items-center rounded-xl bg-fi-accent px-4 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
                 >
-                    <Sparkles className="size-4" aria-hidden="true" /> New prediction
+                    New prediction
                 </Link>
             </header>
 

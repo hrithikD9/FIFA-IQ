@@ -9,7 +9,6 @@ import {
     EmptyState,
     ErrorState,
     Nation,
-    Pill,
     PlayerAvatar,
     Segmented,
     Skeleton,
@@ -91,8 +90,7 @@ const Players = () => {
             <PageTour id="players" ready={Boolean(data)} />
             <header className="flex flex-wrap items-end justify-between gap-5">
                 <div className="max-w-2xl">
-                    <Pill tone="accent">Player index</Pill>
-                    <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Players</h1>
+                    <h1 className="font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Players</h1>
                     <p className="mt-2 text-[15px] leading-relaxed text-fi-muted">
                         Find any club or national-team player, compare two of them, or browse this season&apos;s leading
                         scorers.

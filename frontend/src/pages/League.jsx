@@ -6,7 +6,7 @@ import HeadToHead from '../components/league/HeadToHead'
 import { CLUB_MODEL_TESTED, pickLabel } from '../components/league/labels'
 import PickCard from '../components/league/PickCard'
 import PageTour from '../components/tour/PageTour'
-import { Card, EmptyState, ErrorState, Pill, SectionHeader, Skeleton } from '../components/football/ui'
+import { Card, EmptyState, ErrorState, SectionHeader, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { useDemoMode } from '../hooks/useDemoMode'
 import { fetchLeaderboard, fetchLeagueFixtures, fetchLeagueMe, saveLeaguePick } from '../services/leagueApi'
@@ -33,11 +33,10 @@ const League = () => {
         <div className="flex flex-col gap-8">
             <PageTour id="league" ready={Boolean(fixtures.data && board.data && me.data)} />
             <header>
-                <Pill tone="accent">Fan vs AI</Pill>
-                <h1 className="mt-2 font-display text-3xl font-bold text-fi-strong sm:text-[40px]">Prediction League</h1>
+                <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-[40px]">Prediction League</h1>
                 <p className="mt-1 max-w-3xl text-[15px] text-fi-muted">
-                    Pick the result of upcoming matches before kick-off: 3 points for the exact score, 1 for the right result. The
-                    FIFA-IQ model picks every match too, with club Elo for club games and the{' '}
+                    Fan vs AI: pick the result of upcoming matches before kick-off, with 3 points for the exact score and 1 for the
+                    right result. The FIFA-IQ model picks every match too, with club Elo for club games and the{' '}
                     <Link to="/predict" className="text-fi-accent-light hover:underline">
                         deep-learning model
                     </Link>{' '}

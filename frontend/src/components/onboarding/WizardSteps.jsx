@@ -16,7 +16,7 @@ export const Stepper = ({ steps, step }) => (
             return (
                 <li key={label} className="flex flex-1 flex-col gap-1.5" aria-current={state === 'current' ? 'step' : undefined}>
                     <span
-                        className={`h-1.5 rounded-full ${state === 'todo' ? 'bg-fi-border' : 'bg-linear-to-r from-fi-accent to-fi-opp'}`}
+                        className={`h-1.5 rounded-full ${state === 'todo' ? 'bg-fi-border' : 'bg-fi-accent'}`}
                         aria-hidden="true"
                     />
                     <span className={`text-xs font-medium ${state === 'todo' ? 'text-fi-muted' : 'text-fi-text'}`}>
@@ -86,7 +86,7 @@ export const NextButton = ({ disabled, onClick, children = 'Continue' }) => (
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-linear-to-r from-fi-accent to-fi-opp px-6 font-display font-bold text-fi-on-accent hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-fi-accent px-6 font-display font-bold text-fi-on-accent transition-colors hover:bg-fi-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
     >
         {children} <ArrowRight className="size-4" aria-hidden="true" />
     </button>
@@ -113,9 +113,9 @@ export const ClubStep = ({ catalog, club, setClub, onBack, onNext, nextLabel = '
                     type="button"
                     onClick={() => setClub(featured)}
                     aria-pressed={club?.id === featured.id}
-                    className={`relative flex items-center gap-4 overflow-hidden rounded-2xl border p-5 text-left transition-colors ${
-                        club?.id === featured.id ? 'border-fi-accent ring-2 ring-fi-accent/50' : 'border-fi-border hover:border-fi-accent/50'
-                    } bg-linear-to-r from-fi-accent/10 to-fi-opp/10`}
+                    className={`flex items-center gap-4 rounded-2xl border p-5 text-left transition-colors ${
+                        club?.id === featured.id ? 'border-fi-accent bg-fi-accent/10 ring-2 ring-fi-accent/50' : 'border-fi-border bg-fi-surface hover:border-fi-accent/50'
+                    }`}
                 >
                     <CrestBadge team={{ name: featured.name, crest: crestOf(featured) }} size="lg" className="rounded-2xl" />
                     <span className="min-w-0 flex-1">

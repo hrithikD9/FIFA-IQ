@@ -17,16 +17,14 @@ const BrandPanel = () => {
     const { data } = useApi('model-summary', (signal) => fetchModelSummary(signal))
     const m = data?.evaluation?.metrics?.deep_learning
     return (
-        <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-fi-border bg-fi-surface p-10 lg:flex">
-            <div className="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-fi-accent/15 blur-3xl" aria-hidden="true" />
-            <div className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full bg-fi-opp/10 blur-3xl" aria-hidden="true" />
-            <Link to="/" className="relative font-display text-2xl font-bold text-fi-accent-light">
+        <aside className="hidden flex-col justify-between border-r border-fi-border bg-fi-surface p-10 lg:flex">
+            <Link to="/" className="font-display text-2xl font-bold text-fi-accent-light">
                 FIFA-IQ
             </Link>
-            <div className="relative flex flex-col gap-8">
+            <div className="flex flex-col gap-8">
                 <h2 className="font-display text-4xl leading-tight font-bold text-fi-strong">
                     Follow the game.{' '}
-                    <span className="bg-linear-to-r from-fi-accent to-fi-opp bg-clip-text text-transparent">Predict what&apos;s next.</span>
+                    <span className="text-fi-accent">Predict what&apos;s next.</span>
                 </h2>
                 <ul className="flex flex-col gap-4">
                     {POINTS.map((p) => (
@@ -39,7 +37,7 @@ const BrandPanel = () => {
                     ))}
                 </ul>
             </div>
-            <div className="relative grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-2xl border border-fi-border bg-fi-inset p-4">
                     <p className="font-display text-2xl font-bold text-fi-strong">{m ? pct0(m.accuracy) : '—'}</p>
                     <p className="text-xs text-fi-muted">of 2026 World Cup results called by the model, unseen in training</p>

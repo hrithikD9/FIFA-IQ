@@ -6,9 +6,9 @@ import { useCountUp } from '../../hooks/useCountUp'
 import { splitPercents } from '../../utils/football'
 
 const TONES = {
-    home: { text: 'text-fi-accent-light', bar: 'bg-fi-accent', ring: 'ring-fi-accent/60', glow: 'from-fi-accent/15' },
-    draw: { text: 'text-fi-text', bar: 'bg-fi-muted/60', ring: 'ring-fi-muted/50', glow: 'from-fi-strong/5' },
-    away: { text: 'text-fi-opp', bar: 'bg-fi-opp-dark', ring: 'ring-fi-opp/60', glow: 'from-fi-opp/15' },
+    home: { text: 'text-fi-accent-light', bar: 'bg-fi-accent', ring: 'ring-fi-accent/60' },
+    draw: { text: 'text-fi-text', bar: 'bg-fi-muted/60', ring: 'ring-fi-muted/50' },
+    away: { text: 'text-fi-opp', bar: 'bg-fi-opp-dark', ring: 'ring-fi-opp/60' },
 }
 
 /** How decisive the forecast is, from the gap between the top two outcomes. */
@@ -66,8 +66,7 @@ const OutcomeTile = ({ outcome, label, shortLabel, value, percent, likely, delay
             }`}
             style={{ animationDelay: `${delay}ms` }}
         >
-            {likely && <div className={`pointer-events-none absolute inset-0 bg-linear-to-b ${tone.glow} to-transparent`} aria-hidden="true" />}
-            <div className="relative flex items-start justify-between gap-2">
+            <div className="flex items-start justify-between gap-2">
                 <p className="truncate text-xs font-semibold text-fi-text sm:text-sm">
                     <span className="sm:hidden">{shortLabel ?? label}</span>
                     <span className="max-sm:hidden">{label}</span>
@@ -78,11 +77,11 @@ const OutcomeTile = ({ outcome, label, shortLabel, value, percent, likely, delay
                     </Pill>
                 )}
             </div>
-            <AnimatedPercent percent={percent} className={`relative font-display text-[clamp(1.5rem,8vw,2.25rem)] font-bold tabular-nums sm:text-5xl ${tone.text}`} />
-            <div className="relative h-1.5 overflow-hidden rounded-full bg-fi-strong/[0.06]" aria-hidden="true">
+            <AnimatedPercent percent={percent} className={`font-display text-[clamp(1.5rem,8vw,2.25rem)] font-bold tabular-nums sm:text-5xl ${tone.text}`} />
+            <div className="h-1.5 overflow-hidden rounded-full bg-fi-strong/[0.06]" aria-hidden="true">
                 <GrowBar value={value} className={tone.bar} />
             </div>
-            <p className="relative text-xs text-fi-muted">
+            <p className="text-xs text-fi-muted">
                 Fair odds <span className="font-semibold text-fi-text tabular-nums">{fairOdds(value)}</span>
             </p>
         </div>
@@ -170,13 +169,7 @@ const PredictionResult = ({ result, fixture, badges, onSave, saveState }) => {
 
     return (
         <Card className="relative overflow-hidden" aria-live="polite">
-            {/* Soft glow behind the matchup. */}
-            <div
-                className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[600px] -translate-x-1/2 rounded-full bg-fi-accent/10 blur-3xl"
-                aria-hidden="true"
-            />
-
-            <div className="relative flex flex-col gap-6 p-5 sm:p-8">
+            <div className="flex flex-col gap-6 p-5 sm:p-8">
                 <div className="fi-rise flex flex-wrap items-center justify-between gap-3">
                     <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-fi-accent">
                         <span className="size-1.5 rounded-full bg-current" aria-hidden="true" /> Match prediction

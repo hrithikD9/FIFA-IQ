@@ -229,9 +229,8 @@ const AdminDashboard = () => {
         <div className="admin-focus flex flex-col gap-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <Pill tone="accent">Admin</Pill>
-                    <h1 className="mt-4 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Platform overview</h1>
-                    <p className="mt-2 text-[15px] text-fi-muted">Users, prediction activity, the league and background jobs.</p>
+                    <h1 className="font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Platform overview</h1>
+                    <p className="mt-2 text-[15px] text-fi-muted">For admins: users, prediction activity, the league and background jobs.</p>
                 </div>
                 <Button onClick={refresh} disabled={busy}>
                     <RefreshCw className={`size-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh

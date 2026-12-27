@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Flame, Goal, Sparkles, Star } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Flame, Gauge, Goal, Star } from 'lucide-react'
 import ProbabilitySplit from '../football/ProbabilitySplit'
 import { Card, CrestBadge, FormChips, Inset, Pill, PlayerAvatar, Skeleton } from '../football/ui'
 import { formatKickoff, formatMatchDate, ordinal, playerPath, splitPercents } from '../../utils/football'
@@ -40,7 +40,7 @@ const ModelCheckSlide = ({ ex }) => {
 
     return (
         <>
-            <SlideHeader icon={Sparkles} label="Model check" caption={`${ex.title} · ${date}`} />
+            <SlideHeader icon={Gauge} label="Model check" caption={`${ex.title} · ${date}`} />
             <div className="flex items-center justify-between gap-3">
                 {[ex.home_team, ex.away_team].map((team) => (
                     <div key={team} className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
@@ -350,10 +350,6 @@ const slideProps = (s, i, count, on) => ({
     inert: !on,
 })
 
-const Glow = () => (
-    <div className="pointer-events-none absolute -top-24 right-0 size-72 rounded-full bg-fi-accent/15 blur-3xl" aria-hidden="true" />
-)
-
 /**
  * Homepage showcase that rotates between the model check, the featured club,
  * the week's biggest matches and the top scorers.
@@ -400,9 +396,8 @@ const HighlightsCarousel = ({ summary, highlights, variant = CAROUSEL_STYLE }) =
     if (variant === 'slide') {
         return (
             <Card className="relative overflow-hidden" role="region" aria-roledescription="carousel" aria-label="Highlights" {...pauseHandlers}>
-                <Glow />
                 {/* All slides share one grid cell, so the card keeps the tallest slide's height. */}
-                <div className="relative grid grid-cols-1">
+                <div className="grid grid-cols-1">
                     {slides.map((s, i) => {
                         const on = i === active
                         return (
@@ -416,7 +411,7 @@ const HighlightsCarousel = ({ summary, highlights, variant = CAROUSEL_STYLE }) =
                         )
                     })}
                 </div>
-                {controls && <div className="relative border-t border-fi-border/60 px-6 py-3 sm:px-7">{controls}</div>}
+                {controls && <div className="border-t border-fi-border/60 px-6 py-3 sm:px-7">{controls}</div>}
             </Card>
         )
     }
@@ -443,9 +438,8 @@ const HighlightsCarousel = ({ summary, highlights, variant = CAROUSEL_STYLE }) =
                                 on ? 'border-fi-border shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)]' : 'border-fi-border/70'
                             } ${leaving ? 'fi-deck-out' : ''} ${arriving ? 'fi-deck-in' : ''}`}
                         >
-                            <Glow />
                             <div
-                                className={`relative flex h-full flex-col gap-5 p-6 transition-opacity duration-300 motion-reduce:transition-none sm:p-7 ${
+                                className={`flex h-full flex-col gap-5 p-6 transition-opacity duration-300 motion-reduce:transition-none sm:p-7 ${
                                     on || leaving ? 'opacity-100 delay-100' : 'opacity-0'
                                 }`}
                             >
