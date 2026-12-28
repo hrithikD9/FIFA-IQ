@@ -326,6 +326,6 @@ async def test_my_device(device_id: DeviceId, current_user: dict[str, Any] = Dep
         raise _push_error(exc) from exc
     result, problem = await sender.send(device, push_sender.TEST, 600, True) if device else ("gone", None)
     if result == "gone":
-        raise HTTPException(status.HTTP_410_GONE, "This device can’t be reached any more. Turn its notifications off and on again.")
+        raise HTTPException(status.HTTP_410_GONE, "This device can’t be reached any more. Turn its notifications on again.")
     if result == "failed":
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, problem)

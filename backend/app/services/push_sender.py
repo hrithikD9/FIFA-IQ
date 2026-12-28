@@ -37,11 +37,12 @@ TALKING_EVERY = 60
 CLEAR_EVERY = 3600
 AT_ONCE = 8  # requests to one push service
 UNDERWAY = 200  # notifications taken out of the queue and not sent yet, at most
-TIMEOUT = httpx.Timeout(8)
+TIMEOUT = httpx.Timeout(10)
 PATIENCE = 60  # seconds that one waits for its turn at a slow push service
 RETRY_AFTER = 2
+GONE_AFTER = 10  # Google can say "expired" about a new device that works a few seconds later: it has to say so twice, this far apart
 FAILURES, PAUSE = 5, 60  # so many without an answer in a row, and that push service is left alone for so many seconds
-FINISH = 10  # seconds to finish what is underway when the server stops
+FINISH = 12  # seconds to finish what is underway when the server stops
 KEPT, KEPT_URGENT = 2 * 3600, 600  # seconds after which it is too late, as in push_claim
 
 TALKING = community_invites.TALKING
@@ -128,53 +129,54 @@ class Sender:
             self._client = httpx.AsyncClient(transport=self._transport, timeout=TIMEOUT, limits=limits, follow_redirects=False, trust_env=False)
         return await self._client.post(**request)
 
-    async def _try(self, service: Service, request: dict[str, Any]) -> tuple[str, str | None]:
-        """How it went, "good", "gone" or "failed", and the problem in plain words."""
+    async def _try(self, service: Service, request: dict[str, Any], last: bool) -> tuple[str, str | None, float | None]:
+        """How it went, "good", "gone" or "failed", the problem in plain words, and after how many seconds to try once more. That is only when it
+        surely wasn't taken: a second try after a timeout could send it twice."""
         whose = f"The push service of {service.name}"
-        for last in (False, True):
-            if service.paused():
-                return "failed", f"{whose} doesn’t answer. Trying again in a minute."
-            wait = RETRY_AFTER
-            try:
-                answer = await self._post(request)
-            except httpx.TimeoutException as exc:
-                service.answered(False)
-                if last or not isinstance(exc, httpx.ConnectTimeout):
-                    return "failed", f"{whose} took too long to answer."  # it may have taken it: a second try could send it twice
-            except httpx.HTTPError as exc:
-                service.answered(False)
-                if last or not isinstance(exc, httpx.ConnectError):
-                    return "failed", f"{whose} couldn’t be reached."
-            else:
-                code = answer.status_code
-                service.answered(code < 500 and code != 429)
-                if code in (200, 201, 202, 204):
-                    return "good", None
-                if code in (404, 410):
-                    return "gone", None
-                if code in (401, 403):
-                    return "failed", f"{whose} doesn’t accept our keys ({code}). Were they changed? Devices get the new ones when their person opens the site."
-                if last or code not in (429, 503):
-                    return "failed", f"{whose} refused a notification ({code})."
-                said = answer.headers.get("Retry-After", "")
-                wait = max(wait, int(said)) if said.isdigit() else wait
-                if wait > 10:
-                    return "failed", f"{whose} asks us to send less ({code})."
-            await asyncio.sleep(wait)
-        raise AssertionError("unreachable")
+        if service.paused():
+            return "failed", f"{whose} doesn’t answer. Trying again in a minute.", None
+        again = None if last else RETRY_AFTER
+        try:
+            answer = await self._post(request)
+        except httpx.TimeoutException as exc:
+            service.answered(False)
+            return "failed", f"{whose} took too long to answer.", again if isinstance(exc, httpx.ConnectTimeout) else None
+        except httpx.HTTPError as exc:
+            service.answered(False)
+            return "failed", f"{whose} couldn’t be reached.", again if isinstance(exc, httpx.ConnectError) else None
+        code = answer.status_code
+        service.answered(code < 500 and code != 429)
+        if code in (200, 201, 202, 204):
+            return "good", None, None
+        if code in (404, 410):
+            return "gone", None, None if last else GONE_AFTER
+        if code in (401, 403):
+            return "failed", f"{whose} doesn’t accept our keys ({code}). Were they changed? Devices get the new ones when their person opens the site.", None
+        refused = f"{whose} refused a notification ({code})."
+        if code not in (429, 503):
+            return "failed", refused, None
+        said = answer.headers.get("Retry-After", "")
+        wait = int(said) if said.isdigit() else 0
+        if wait > 10:
+            return "failed", f"{whose} asks us to send less ({code}).", None
+        return "failed", refused, again and max(again, wait)
 
     async def send(self, device: dict[str, Any], text: dict[str, Any], ttl: int, urgent: bool, topic: str | None = None) -> tuple[str, str | None]:
-        """To one device. Never raises. Returns what `_try` does, and `report` saves it."""
+        """To one device. Never raises. Returns what `_try` does, without the seconds, and `report` saves it."""
         try:
             name = web_push.service(device["endpoint"])
             service = self.services.setdefault(name, Service(name))
             began = time.monotonic()
-            async with service.turn:
-                waited = int(time.monotonic() - began)
-                if waited > PATIENCE or waited >= ttl:
-                    result, problem = "failed", f"The push service of {name} is slow."
-                else:
-                    result, problem = await self._try(service, web_push.request(self.ours, device, text, ttl - waited, urgent, topic))
+            for last in (False, True):
+                async with service.turn:
+                    waited = int(time.monotonic() - began)
+                    if waited > PATIENCE or waited >= ttl:
+                        result, problem, again = "failed", f"The push service of {name} is slow.", None
+                    else:
+                        result, problem, again = await self._try(service, web_push.request(self.ours, device, text, ttl - waited, urgent, topic), last)
+                if again is None:
+                    break
+                await asyncio.sleep(again)  # without taking a turn from the others
         except Exception as exc:  # its text could have the address in it
             result, problem = "failed", f"A notification couldn’t be sent ({type(exc).__name__})."
         if result == "good":

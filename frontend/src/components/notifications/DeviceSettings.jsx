@@ -72,6 +72,7 @@ const DeviceSettings = () => {
     const { support, info, error, id, load, turnOn, turnOff, remove } = usePushDevice()
     const [busy, setBusy] = useState(false)
     const [said, setSaid] = useState(null) // { text, bad }
+    const [switching, setSwitching] = useState(null) // what is said meanwhile: the browser first signs up with its push service
 
     useEffect(() => {
         load()
@@ -88,6 +89,16 @@ const DeviceSettings = () => {
             setSaid({ text: failure?.message || 'That didn’t work. Please try again.', bad: true })
         } finally {
             setBusy(false)
+            setSwitching(null)
+        }
+    }
+
+    const test = async () => {
+        try {
+            await testDevice(id)
+        } catch (failure) {
+            if (failure.status === 410) await turnOff() // its address has gone: on again gives it a new one
+            throw failure
         }
     }
 
@@ -99,7 +110,7 @@ const DeviceSettings = () => {
             <div className="flex items-center gap-3">
                 <Smartphone className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
                 <span className="min-w-0 flex-1 text-sm font-semibold text-fi-strong">Notifications on this device</span>
-                <Switch checked={on} onChange={(to) => run(to ? turnOn : turnOff)} label="Notifications on this device" disabled={busy || Boolean(why) || !info} />
+                <Switch checked={on} onChange={(to) => (setSwitching(to ? 'Turning on… This can take a moment.' : 'Turning off…'), run(to ? turnOn : turnOff))} label="Notifications on this device" disabled={busy || Boolean(why) || !info} />
             </div>
             <div className="flex flex-col gap-2 text-xs leading-relaxed text-fi-muted">
                 {why ? (
@@ -122,12 +133,12 @@ const DeviceSettings = () => {
                 </p>
             )}
             {on && (
-                <Button onClick={() => run(() => testDevice(id), 'Sent. It should be here in a few seconds.')} disabled={busy} className="mt-1 min-h-9! self-start px-3! text-xs!">
+                <Button onClick={() => (setSwitching('Sending…'), run(test, 'Sent. It should be here in a few seconds.'))} disabled={busy} className="mt-1 min-h-9! self-start px-3! text-xs!">
                     <Send className="size-4" aria-hidden="true" /> Send a test
                 </Button>
             )}
-            <p role="status" className={`text-sm empty:hidden ${said?.bad ? 'text-fi-loss' : 'text-fi-win'}`}>
-                {said?.text}
+            <p role="status" className={`text-sm empty:hidden ${switching ? 'text-fi-text' : said?.bad ? 'text-fi-loss' : 'text-fi-win'}`}>
+                {switching ?? said?.text}
             </p>
             {info?.devices.length > 0 && <Devices devices={info.devices} mine={id} busy={busy} onRemove={(device) => run(async () => void (await remove(device)))} />}
         </section>

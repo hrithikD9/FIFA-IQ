@@ -268,7 +268,7 @@ describe('Admin dashboard', () => {
             fireEvent.click(button)
             await waitFor(() => expect(within(screen.getByRole('region', { name: 'Phone notifications' })).getByRole('switch').getAttribute('aria-checked')).toBe('false'))
             expect(api.setPush).toHaveBeenCalledWith({ on: false })
-            expect(api.fetchModerationLog.mock.calls.length).toBeGreaterThan(before)
+            await waitFor(() => expect(api.fetchModerationLog.mock.calls.length).toBeGreaterThan(before))
         })
 
         it('saves only the numbers that were changed, within their limits', async () => {

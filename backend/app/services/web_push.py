@@ -36,6 +36,7 @@ TOKEN_HOURS = 12  # a token may be valid for 24 at most
 # A host itself, or with a dot in front everything below it. From the browsers' own documentation.
 SERVICES = {
     "fcm.googleapis.com": "Google",  # Chrome, Edge on Android, Brave, Opera, Samsung Internet
+    "jmt17.google.com": "Google",  # the same for Chrome Beta, Dev and Canary, and Chromium: push_messaging_constants.cc in its source
     ".push.apple.com": "Apple",
     ".push.services.mozilla.com": "Mozilla",
     ".notify.windows.com": "Microsoft",

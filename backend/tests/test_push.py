@@ -44,7 +44,8 @@ def services():
 
 @pytest.fixture(autouse=True)
 def fast(monkeypatch):
-    monkeypatch.setattr(push_sender, "RETRY_AFTER", 0)
+    monkeypatch.setattr(push_sender, "RETRY_AFTER", 0.001)
+    monkeypatch.setattr(push_sender, "GONE_AFTER", 0.001)
 
 
 def body(browser, device="Chrome on Android"):
@@ -146,7 +147,7 @@ def test_missing_or_wrong_keys_mean_not_ready_and_are_not_logged(monkeypatch, ca
 
 # -- which addresses ------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("address, name", [
-    ("https://fcm.googleapis.com/fcm/send/abc:def", "Google"), ("https://fcm.googleapis.com/wp/abc", "Google"), ("https://web.push.apple.com/QGuQyavXutnMH", "Apple"),
+    ("https://fcm.googleapis.com/fcm/send/abc:def", "Google"), ("https://fcm.googleapis.com/wp/abc", "Google"), ("https://jmt17.google.com/fcm/send/abc", "Google"), ("https://web.push.apple.com/QGuQyavXutnMH", "Apple"),
     ("https://updates.push.services.mozilla.com/wpush/v2/gAAAA", "Mozilla"), ("https://wns2-par02p.notify.windows.com/w/?token=BQYAAAD%2f", "Microsoft"),
 ])  # fmt: skip
 def test_the_real_push_services(address, name):
@@ -157,7 +158,7 @@ FOREIGN = [
     "http://fcm.googleapis.com/fcm/send/a", "https://evil.example/fcm/send/a", "https://fcm.googleapis.com.evil.example/a", "https://evilfcm.googleapis.com/a",
     "https://fcm.googleapis.com@evil.example/a", "https://evil.example#fcm.googleapis.com", "https://evil.example\\.fcm.googleapis.com/a", "https://push.apple.com/a",
     "https://fcm.googleapis.com:8443/a", "https://user:pw@fcm.googleapis.com/a", "https://localhost/a", "https://127.0.0.1/a", "https://[::1]/a", "https://169.254.169.254/latest",
-    "https://notpush.apple.com/a", "https://x.notify.windows.com.evil.example/", "https://googleapis.com/a", "https://firebase.googleapis.com/a", "file:///etc/passwd", "ftp://fcm.googleapis.com/a",
+    "https://notpush.apple.com/a", "https://x.notify.windows.com.evil.example/", "https://googleapis.com/a", "https://google.com/a", "https://x.jmt17.google.com/a", "https://jmt17.google.com.evil.example/a", "https://firebase.googleapis.com/a", "file:///etc/passwd", "ftp://fcm.googleapis.com/a",
     "//fcm.googleapis.com/a", "fcm.googleapis.com/a", "", "https://", "https://fcm.googleapis.com/a b", "https://fcm.googleapis.com/a\r\nHost: evil.example", "https://fcm.googleapis.com/a#b",
     "https://fcm.googleapis.com/" + "a" * 2000, "https://fcm.googleapis.com。evil.example/a", "https://ｆcm.googleapis.com/a",
 ]  # fmt: skip
@@ -455,12 +456,12 @@ def test_a_gone_address_is_deleted(push, services, code):
     assert (numbers["sent"], numbers["failed"], numbers["problem"]) == (1, 0, None)
 
 
-@pytest.mark.parametrize("answer", [429, 503, httpx.ConnectError("no"), httpx.ConnectTimeout("no")])
+@pytest.mark.parametrize("answer", [404, 410, 429, 503, httpx.ConnectError("no"), httpx.ConnectTimeout("no")])
 def test_a_second_try_when_it_surely_was_not_taken(push, services, answer):
     turn_on(ANA, services.browser("phone", "fcm.googleapis.com", answer, 201))
     line(push, ANA)
     send_all(services)
-    assert len(services.requests) == 2 and len(services.shown) == 1
+    assert len(services.requests) == 2 and len(services.shown) == 1 and len(listed(ANA)) == 1
 
 
 @pytest.mark.parametrize("answer, problem", [
@@ -479,6 +480,23 @@ def test_no_second_try_when_it_may_have_been_taken_or_makes_no_sense(push, servi
     numbers = as_user(ADA).get(ADMIN).json()
     assert (numbers["sent"], numbers["failed"], numbers["problem"]) == (0, 1, problem)
     assert len(listed(ANA)) == 1  # the device stays
+
+
+def test_gone_only_if_it_says_so_twice_and_nobody_waits_for_that(push, services, monkeypatch):
+    monkeypatch.setattr(push_sender, "GONE_AFTER", 0.2)
+    for i in range(20):
+        turn_on({"id": f"old{i}"}, services.browser(f"old{i}", "fcm.googleapis.com", 410))
+        line(push, {"id": f"old{i}"})
+    turn_on(BEN, services.browser("new", "fcm.googleapis.com", 410, 201))  # just turned on: Google knows it a moment later
+    turn_on(ANA, services.browser("phone"))
+    line(push, BEN)
+    line(push, ANA)
+    began = push_sender.time.monotonic()
+    arrived = {}
+    services.shown = SimpleNamespace(append=lambda it: arrived.setdefault(it[0], push_sender.time.monotonic() - began))
+    send_all(services)
+    assert arrived["phone"] < 0.2 <= arrived["new"] < 1  # with 8 turns, 20 that wait would take 3 rounds
+    assert [d["user_id"] for d in push.tables["push_devices"]] == [BEN["id"], ANA["id"]]
 
 
 def test_a_service_that_is_down_is_left_alone_for_a_minute(push, services, monkeypatch):
@@ -629,7 +647,7 @@ def test_no_addresses_and_no_tokens_in_the_log(push, services, caplog):
         turn_on(ANA, services.browser(name, "fcm.googleapis.com", answer))
     line(push, ANA)
     send_all(services)
-    assert len(services.requests) == 5 and "fcm/send" not in caplog.text and "vapid" not in caplog.text and "eyJ" not in caplog.text
+    assert len(services.requests) == 6 and "fcm/send" not in caplog.text and "vapid" not in caplog.text and "eyJ" not in caplog.text
     assert "Push: " in caplog.text
     assert "/fcm/" not in str(push.tables["reports"])
 

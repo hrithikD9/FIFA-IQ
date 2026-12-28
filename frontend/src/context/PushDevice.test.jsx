@@ -128,6 +128,18 @@ describe('turning it on and off', () => {
         screen.getByText('The server is away.')
     })
 
+    it('says that it is busy while the browser signs up with its push service', async () => {
+        let ready
+        browser.pushManager.subscribe.mockImplementation(({ applicationServerKey }) => new Promise((resolve) => (ready = () => resolve(browser.subscribeNow(applicationServerKey)))))
+        await show()
+        await press(toggle())
+        screen.getByText(/Turning on…/)
+        expect(toggle().disabled).toBe(true)
+        await act(async () => ready())
+        expect(screen.queryByText(/Turning on…/)).toBeNull()
+        expect(isOn()).toBe(true)
+    })
+
     it('says it when the question was closed without an answer', async () => {
         browser.answer = 'default'
         await show()
@@ -239,6 +251,12 @@ describe('the list and the test', () => {
         api.testDevice.mockRejectedValue(new Error('The push service of Google refused a notification (400).'))
         await press(screen.getByRole('button', { name: 'Send a test' }))
         screen.getByText(/refused a notification/)
+        expect(isOn()).toBe(true)
+        api.testDevice.mockRejectedValue(Object.assign(new Error('This device can’t be reached any more. Turn its notifications on again.'), { status: 410 }))
+        await press(screen.getByRole('button', { name: 'Send a test' }))
+        screen.getByText(/can’t be reached/)
+        expect(isOn()).toBe(false)
+        expect(browser.subscription).toBeNull()
     })
 
     it.each([
