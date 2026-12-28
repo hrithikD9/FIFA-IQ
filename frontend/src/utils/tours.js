@@ -90,7 +90,7 @@ export const TOURS = {
             id: 'refresh',
             target: '[data-tour="live-refresh"]',
             title: 'Scores refresh themselves',
-            text: 'Scores update every 60 seconds, or press Refresh. They are delayed on the free data tier.',
+            text: 'Scores update every 60 seconds, or press Refresh. Scores can be a few minutes late.',
         },
         {
             id: 'scope',

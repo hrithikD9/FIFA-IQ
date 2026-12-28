@@ -72,7 +72,7 @@ describe('LiveToasts', () => {
 
         await next({ poll: ok(live(1, 1, 0), live(2, 0, 0, { home_team: MADRID, away_team: BARCA })) })
         expect(titles()).toEqual(['Kick-off: Real Madrid vs Barça'])
-        expect(screen.getByText('Primera Division · live now (scores are delayed on the free data tier)')).toBeTruthy()
+        expect(screen.getByText('Primera Division · live now')).toBeTruthy()
 
         await next({ poll: ok(live(1, 2, 0), live(2, 0, 1, { home_team: MADRID, away_team: BARCA })) })
         expect(titles()).toEqual(['Kick-off: Real Madrid vs Barça'])
@@ -175,7 +175,7 @@ describe('LiveToasts', () => {
             await next({ poll: ok(derby(1, 0)), ...watching })
             await next({ poll: ok(), ...watching })
             expect(titles()).toEqual(['Kick-off: Arsenal vs Tottenham', 'FT: Arsenal 2–1 Tottenham'])
-            expect(screen.getByText('Premier League · live now (scores are delayed on the free data tier)')).toBeTruthy()
+            expect(screen.getByText('Premier League · live now')).toBeTruthy()
             expect(screen.queryByText(/Arsenal win/)).toBeNull() // the final score only
             expect(removeWatched).toHaveBeenCalledWith(7)
         })

@@ -591,7 +591,7 @@ class FootballService:
         matches = [normalize_match(m) for m in res.payload.get("matches") or []]
         return {
             "matches": matches,
-            "meta": {**self._meta(res), "delayed": True, "note": "Free data tier: scores are delayed, not real-time."},
+            "meta": {**self._meta(res), "delayed": True, "note": "Scores can be a few minutes late."},
         }
 
     async def match(self, match_id: int) -> dict[str, Any]:

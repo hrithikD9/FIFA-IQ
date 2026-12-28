@@ -169,7 +169,7 @@ describe('the match page during a match', () => {
         await poll(() => [match('live', 2, 0)])
         expect(shownScore()).toBe('2–0')
         expect(screen.getByLabelText('Goal scorers').textContent).toContain('Pedri')
-        expect(screen.queryByText(/request limit/)).toBeNull()
+        expect(screen.queryByText(/Try again tomorrow/)).toBeNull()
     })
 
     it('never goes back to an older answer: one from before the goal that comes after it', async () => {

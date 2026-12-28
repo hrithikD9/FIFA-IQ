@@ -219,7 +219,7 @@ def test_matches_rejects_bad_input(client, params):
 
 def test_live_is_marked_delayed(client):
     body = client.get("/api/v1/football/matches/live").json()
-    assert body["meta"]["delayed"] is True
+    assert body["meta"]["delayed"] is True and body["meta"]["note"] == "Scores can be a few minutes late."
 
 
 def test_live_minute_passed_through_when_provided(client, fakes):

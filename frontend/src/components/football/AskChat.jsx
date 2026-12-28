@@ -19,7 +19,7 @@ const LANGS = [
 const FAILURES = {
     not_configured: { title: 'AI unavailable', retry: false },
     refused: { title: 'AI unavailable', retry: false },
-    quota: { title: 'Free AI quota used up', retry: true },
+    quota: { title: 'AI unavailable', retry: true },
     timeout: { title: 'The AI took too long', retry: true },
     bad_output: { title: 'No reliable answer', retry: true },
     unavailable: { title: 'AI unavailable', retry: true },

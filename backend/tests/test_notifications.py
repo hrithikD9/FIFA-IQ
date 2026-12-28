@@ -56,6 +56,7 @@ def test_match_events_cover_each_status():
     by_key = {e.key: e for e in events}
     assert set(by_key) == {"upcoming:1", "live:3", "result:4", "result:5", "status:6:postponed"}
     assert by_key["upcoming:1"].data == {"kickoff": "2026-12-03T20:00:00Z"}
+    assert by_key["live:3"].body == "La Liga · live now"
     assert by_key["result:4"].title == "FT: Barça 2–1 Real Madrid"
     assert by_key["result:4"].body == "La Liga · Barça win"
     assert by_key["result:5"].title.endswith("(4–3 pens)") and "Barça win on penalties" in by_key["result:5"].body
@@ -364,8 +365,8 @@ def test_daily_step_completes_without_the_api_tables(db, monkeypatch):
 # -- API ----------------------------------------------------------------------------
 
 
-def client_for(uid="fan"):
-    app.dependency_overrides[get_current_user] = lambda: {"id": uid}
+def client_for(uid="fan", role=None):
+    app.dependency_overrides[get_current_user] = lambda: {"id": uid, "app_metadata": {"role": role}}
     return TestClient(app)
 
 
@@ -381,6 +382,15 @@ def seed(db):
          "data": {}, "dedupe_key": f"k{i}", "created_at": f"2026-12-0{i}T00:00:00+00:00", "read_at": None}
         for i, uid in [(1, "fan"), (2, "fan"), (3, "fan"), (4, "other")]
     ]
+
+
+def test_old_kick_offs_lose_their_note(db):
+    seed(db)
+    texts = ["La Liga · live now (scores are late)", "La Liga · live now", "Cup (women) · kick-off within 24 hours"]
+    for row, text in zip(db.tables["notifications"], texts):
+        row.update(kind="match_reminder", body=text)
+    shown = [n["body"] for n in client_for().get("/api/v1/notifications/").json()["notifications"]]
+    assert shown == ["Cup (women) · kick-off within 24 hours", "La Liga · live now", "La Liga · live now"]
 
 
 def test_list_and_mark_read(db):
@@ -448,8 +458,16 @@ def test_preferences_that_are_not_an_object_count_as_all_on(db):
     assert db.tables["notification_prefs"][0]["prefs"]["player"] is False
 
 
-def test_test_notification(db):
-    client = client_for()
+@pytest.mark.parametrize("role", [None, "user"])
+def test_test_notification_is_not_for_everyone(db, role):
+    client = client_for(role=role)
+    assert client.post("/api/v1/notifications/test").status_code == 403
+    assert client.get("/api/v1/notifications/").json() == {"notifications": [], "unread": 0}
+
+
+@pytest.mark.parametrize("role", ["moderator", "admin"])
+def test_test_notification(db, role):
+    client = client_for(role=role)
     created = client.post("/api/v1/notifications/test").json()
     assert created["title"] == "Notifications are working" and created["read_at"] is None
     assert client.get("/api/v1/notifications/").json()["unread"] == 1

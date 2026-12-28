@@ -338,10 +338,10 @@ const TeamDetails = () => {
         return (
             <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
                 <Lock className="size-6 text-fi-accent" aria-hidden="true" />
-                <h1 className="font-display text-xl font-semibold text-fi-strong">Team profile not on the free data plan</h1>
+                <h1 className="font-display text-xl font-semibold text-fi-strong">Team profile not available</h1>
                 <p className="max-w-md text-sm text-fi-muted">
-                    National team profiles and squads need a paid football-data.org plan. Their fixtures, results and
-                    head-to-head records are still available.
+                    National team profiles and squads aren’t available. Their fixtures, results and head-to-head records
+                    still are.
                 </p>
                 <Link to="/results" className="text-sm font-semibold text-fi-link">
                     Browse results →

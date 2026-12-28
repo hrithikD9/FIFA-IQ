@@ -11,8 +11,6 @@
  * one event are shown once.
  */
 
-const DELAY_NOTE = 'scores are delayed on the free data tier'
-
 const teamName = (team) => team?.short_name || team?.name || 'TBD'
 const competition = (m) => m.competition?.name || 'Match'
 const matchLink = (m) => `/results/${m.id}`
@@ -42,7 +40,7 @@ export const kickOffToast = (m) => ({
     matchId: m.id,
     kind: 'match_reminder',
     title: `Kick-off: ${teamName(m.home_team)} vs ${teamName(m.away_team)}`,
-    message: `${competition(m)} · live now (${DELAY_NOTE})`,
+    message: `${competition(m)} · live now`,
     link: matchLink(m),
 })
 

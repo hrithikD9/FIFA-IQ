@@ -69,8 +69,8 @@ const Devices = ({ devices, mine, onRemove, busy }) => (
 
 const TURNING_ON = 'Turning on… This can take a moment.'
 
-/** Notifications while the site is closed: on or off for this device, a test, and the person's devices. */
-const DeviceSettings = () => {
+/** Notifications while the site is closed: on or off for this device, a test (`canTest`: moderators and admins), and the person's devices. */
+const DeviceSettings = ({ canTest = false }) => {
     const { support, info, error, id, turning, load, turnOn, turnOff, remove } = usePushDevice()
     const [busy, setBusy] = useState(false)
     const [said, setSaid] = useState(null) // { text, bad }
@@ -135,7 +135,7 @@ const DeviceSettings = () => {
                     </Button>
                 </p>
             )}
-            {on && (
+            {on && canTest && (
                 <Button onClick={() => (setSwitching('Sending…'), run(test, 'Sent. It should be here in a few seconds.'))} disabled={busy} className="mt-1 min-h-9! self-start px-3! text-xs!">
                     <Send className="size-4" aria-hidden="true" /> Send a test
                 </Button>
