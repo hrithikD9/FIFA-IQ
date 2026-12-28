@@ -63,6 +63,17 @@ describe.each(Object.keys(VISITORS))('Privacy policy and Terms, %s', (who) => {
     })
 })
 
+it('says what we keep about devices, for how long, and what the push services see', () => {
+    open('/privacy', 'signed out')
+    const text = screen.getByRole('article').textContent
+    for (const sentence of [
+        'The address and keys your browser gives us for sending them, the kind of device, when you added it and when it last worked. We also note the latest “People are talking” notifications we sent to your devices, and for which room.',
+        'The matches you ask to be told about go after full time, or at the latest about two weeks after kick-off. A device goes when you turn its notifications off, sign out there or delete your account, when another account uses it, when a notification can no longer reach it, or when you add more than 10.',
+        'Their contents are encrypted, so these services can’t read them, but they can see when we send one and roughly how big it is.',
+    ])
+        expect(text).toContain(sentence)
+})
+
 it('the footer and the Terms link to them, and each opens at the top', async () => {
     open('/terms', 'signed out')
     await userEvent.click(within(screen.getByRole('article')).getByRole('link', { name: 'Privacy policy' }))

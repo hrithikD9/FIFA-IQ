@@ -72,6 +72,9 @@ export const deviceName = () => {
     return `${isBrave() ? 'Brave' : named(BROWSERS)} on ${system}`
 }
 
+/** A phone, not a tablet or a computer: browsers on an Android tablet leave out "Mobile". */
+export const isPhone = () => /iPhone|iPod|Android.*Mobile/.test(navigator.userAgent)
+
 const bytes = (key) => Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
 
 const madeWith = (subscription, key) => {

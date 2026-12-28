@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { ToastContext } from '../components/toast-context'
 import { fetchDevices, removeDevice } from '../services/notificationsApi'
-import { asked, currentSubscription, isBrave, mayAsk, pushSupport, sync, thisDevice, turnOff as off, turnOn as on } from '../utils/push'
+import { asked, currentSubscription, isBrave, isPhone, mayAsk, pushSupport, sync, thisDevice, turnOff as off, turnOn as on } from '../utils/push'
 import { PushDeviceContextObject } from './usePushDevice'
 
 /** Why it couldn't be turned on, for a person. */
@@ -107,7 +107,7 @@ export const PushDeviceProvider = ({ userId, children }) => {
         asked()
         toastApi.push({
             type: 'info',
-            title: 'Get this on your phone, even when the site is closed?',
+            title: `Get this on ${isPhone() ? 'your phone' : 'this device'}, even when the site is closed?`,
             duration: 0,
             action: {
                 label: 'Turn on',

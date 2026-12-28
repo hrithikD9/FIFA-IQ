@@ -426,7 +426,7 @@ describe('the small invitation after "Notify me"', () => {
         </WatchedMatchesProvider>
     )
     const notify = (i) => press(screen.getAllByRole('button', { name: 'Notify me about this match' })[i])
-    const question = () => screen.queryByText('Get this on your phone, even when the site is closed?')
+    const question = () => screen.queryByText(/^Get this on /)
 
     it('asks once, and "Turn on" turns it on', async () => {
         await show(matches)
@@ -438,6 +438,26 @@ describe('the small invitation after "Notify me"', () => {
         screen.getByText('Notifications are on for this device')
         await notify(1)
         expect(question()).toBeNull()
+    })
+
+    it.each([
+        ['your phone', 'an Android phone', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'],
+        ['your phone', 'Firefox on an Android phone', 'Mozilla/5.0 (Android 14; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0'],
+        ['your phone', 'an iPhone', IPHONE, true],
+        ['this device', 'an Android tablet', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'],
+        ['this device', 'Firefox on an Android tablet', 'Mozilla/5.0 (Android 14; Tablet; rv:146.0) Gecko/146.0 Firefox/146.0'],
+        ['this device', 'an iPad', IPHONE.replace('iPhone; CPU iPhone OS', 'iPad; CPU OS'), true],
+        ['this device', 'a computer', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'],
+    ])('says "%s" on %s', async (where, _, agent, homeScreen = false) => {
+        setUp({ agent })
+        if (homeScreen) navigator.standalone = true
+        try {
+            await show(matches)
+            await notify(0)
+            expect(question().textContent).toBe(`Get this on ${where}, even when the site is closed?`)
+        } finally {
+            delete navigator.standalone
+        }
     })
 
     it('"Not now": not again for 30 days', async () => {
