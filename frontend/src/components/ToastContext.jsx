@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import GoalCard from './notifications/GoalCard'
 import { ToastContext } from './toast-context'
 import { isTourOpen, onTourClose } from '../utils/tourGate'
 
@@ -9,10 +10,12 @@ import { isTourOpen, onTourClose } from '../utils/tourGate'
 // (the oldest goes first): just below the app header on small screens, newest on top, and at
 // the bottom-right from `sm` up. `action` ({ label, onClick }) adds a button and `quietAction`
 // a small text button after it; `onOpen` makes the toast's text a button that opens something.
+// `goal` shows it as a goal card, unless MAX_CARDS are up already: then it is an ordinary toast.
 // Toasts that arrive while a tour is open are held, and shown when it closes.
 
 const TOAST_DURATION_MS = 4200
 const MAX_TOASTS = 3
+const MAX_CARDS = 2 // so that they never cover the page
 
 const VARIANT_STYLES = {
     success: {
@@ -83,7 +86,8 @@ export const ToastProvider = ({ children }) => {
     const show = useCallback(
         (toast) => {
             setToasts((prev) => {
-                const next = [...prev, toast]
+                const card = Boolean(toast.goal) && prev.filter((t) => t.card).length < MAX_CARDS
+                const next = [...prev, { ...toast, card }]
                 next.slice(0, -MAX_TOASTS).forEach((old) => stopTimer(old.id))
                 return next.slice(-MAX_TOASTS)
             })
@@ -93,9 +97,9 @@ export const ToastProvider = ({ children }) => {
     )
 
     const push = useCallback(
-        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action, quietAction, onOpen }) => {
+        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action, quietAction, onOpen, goal }) => {
             idRef.current += 1
-            const toast = { id: idRef.current, type, title, message, action, quietAction, onOpen, duration }
+            const toast = { id: idRef.current, type, title, message, action, quietAction, onOpen, goal, duration }
             if (isTourOpen()) held.current = [...held.current, toast].slice(-MAX_TOASTS)
             else show(toast)
             return toast.id
@@ -133,6 +137,10 @@ export const ToastProvider = ({ children }) => {
             >
                 {toasts.map((toast) => {
                     const variant = VARIANT_STYLES[toast.type] ?? VARIANT_STYLES.info
+                    const open = () => {
+                        dismiss(toast.id)
+                        toast.onOpen()
+                    }
                     return (
                         <div
                             key={toast.id}
@@ -141,66 +149,69 @@ export const ToastProvider = ({ children }) => {
                             onMouseLeave={() => startTimer(toast.id, toast.duration)}
                             onFocus={() => stopTimer(toast.id)}
                             onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && startTimer(toast.id, toast.duration)}
-                            className="fi-toast-in pointer-events-auto relative overflow-hidden rounded-2xl border border-fi-border bg-fi-surface p-4 dark:border-[#2B3244] dark:bg-[#171B26] pr-10 shadow-2xl"
+                            className={`fi-toast-in pointer-events-auto relative overflow-hidden rounded-2xl border border-fi-border bg-fi-surface dark:border-[#2B3244] dark:bg-[#171B26] shadow-2xl ${toast.card ? '' : 'p-4 pr-10'}`}
                         >
-                            <span className={`absolute inset-y-0 left-0 w-1 ${variant.bar}`} />
-                            <div className="flex items-start gap-3">
-                                <svg
-                                    className={`mt-0.5 size-5 shrink-0 ${variant.accent}`}
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    strokeWidth={1.8}
-                                    stroke="currentColor"
-                                >
-                                    {variant.icon}
-                                </svg>
-                                <div className="min-w-0">
-                                    {toast.onOpen ? (
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                dismiss(toast.id)
-                                                toast.onOpen()
-                                            }}
-                                            className="block w-full rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fi-accent"
+                            {toast.card ? (
+                                <GoalCard goal={toast.goal} onOpen={toast.onOpen && open} />
+                            ) : (
+                                <>
+                                    <span className={`absolute inset-y-0 left-0 w-1 ${variant.bar}`} />
+                                    <div className="flex items-start gap-3">
+                                        <svg
+                                            className={`mt-0.5 size-5 shrink-0 ${variant.accent}`}
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            strokeWidth={1.8}
+                                            stroke="currentColor"
                                         >
-                                            <ToastText toast={toast} />
-                                        </button>
-                                    ) : (
-                                        <ToastText toast={toast} />
-                                    )}
-                                    {toast.action && (
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                dismiss(toast.id)
-                                                toast.action.onClick()
-                                            }}
-                                            className="mt-2 inline-flex min-h-9 items-center rounded-lg bg-fi-accent px-3 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
-                                        >
-                                            {toast.action.label}
-                                        </button>
-                                    )}
-                                    {toast.quietAction && (
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                dismiss(toast.id)
-                                                toast.quietAction.onClick()
-                                            }}
-                                            className="mt-2 ml-1 inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-medium text-fi-muted hover:text-fi-strong hover:underline"
-                                        >
-                                            {toast.quietAction.label}
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
+                                            {variant.icon}
+                                        </svg>
+                                        <div className="min-w-0">
+                                            {toast.onOpen ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={open}
+                                                    className="block w-full rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fi-accent"
+                                                >
+                                                    <ToastText toast={toast} />
+                                                </button>
+                                            ) : (
+                                                <ToastText toast={toast} />
+                                            )}
+                                            {toast.action && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        dismiss(toast.id)
+                                                        toast.action.onClick()
+                                                    }}
+                                                    className="mt-2 inline-flex min-h-9 items-center rounded-lg bg-fi-accent px-3 text-sm font-semibold text-fi-on-accent hover:bg-fi-accent-hover"
+                                                >
+                                                    {toast.action.label}
+                                                </button>
+                                            )}
+                                            {toast.quietAction && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        dismiss(toast.id)
+                                                        toast.quietAction.onClick()
+                                                    }}
+                                                    className="mt-2 ml-1 inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-medium text-fi-muted hover:text-fi-strong hover:underline"
+                                                >
+                                                    {toast.quietAction.label}
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
                             <button
                                 type="button"
                                 aria-label="Dismiss notification"
                                 onClick={() => dismiss(toast.id)}
-                                className="absolute right-2 top-2 z-10 rounded-md p-1 text-fi-muted transition-colors dark:text-[#8C909F] hover:bg-fi-strong/5 hover:text-fi-strong"
+                                className={`absolute right-2 top-2 z-10 rounded-md p-1 transition-colors ${toast.card ? 'text-white hover:bg-white/15' : 'text-fi-muted dark:text-[#8C909F] hover:bg-fi-strong/5 hover:text-fi-strong'}`}
                             >
                                 <svg className="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />

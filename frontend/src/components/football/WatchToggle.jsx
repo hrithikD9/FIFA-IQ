@@ -1,20 +1,15 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { Bell, BellRing } from 'lucide-react'
 import { useWatchedMatches } from '../../context/useWatchedMatches'
 
 /**
- * "Notify me about this match": alerts 1 hour and 15 minutes before kick-off, at kick-off and
- * at full time. Shown for upcoming matches (and while a watched one is playing, to turn it
- * off). It also keeps the stored match up to date: a new kick-off time moves the alerts, and
- * full time removes it.
+ * "Notify me about this match": alerts 1 hour and 15 minutes before kick-off, at kick-off, for
+ * goals and at full time. Shown for upcoming matches (and while a watched one is playing, to turn
+ * it off).
  */
 const WatchToggle = ({ match, className = '' }) => {
-    const { available, isWatched, toggle, sync } = useWatchedMatches()
+    const { available, ready, isWatched, toggle } = useWatchedMatches()
     const on = isWatched(match.id)
-
-    useEffect(() => {
-        if (on) sync(match)
-    }, [on, sync, match])
 
     const playing = match.status === 'live' || match.status === 'halftime'
     if (!available || !(match.status === 'scheduled' || (on && playing))) return null
@@ -27,6 +22,7 @@ const WatchToggle = ({ match, className = '' }) => {
             data-tour="notify"
             aria-label="Notify me about this match"
             title={on ? 'Alerts on for this match' : 'Notify me about this match'}
+            disabled={!ready}
             onClick={() => toggle(match)}
             className={`grid size-10 shrink-0 place-items-center rounded-xl border transition-colors ${
                 on

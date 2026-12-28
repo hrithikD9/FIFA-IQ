@@ -7,7 +7,7 @@ const Privacy = () => (
         <h2>What we keep</h2>
         <ul>
             <li><strong>Your account.</strong> Your name and email address, and a photo if you add one. If you sign in with Google, Google gives us your name, email address and profile picture. We can’t see your password.</li>
-            <li><strong>What you choose.</strong> Your favourite club and national team, the players and teams you follow, your bio and leaderboard name, the Community rooms you join or ask for, and your notification settings.</li>
+            <li><strong>What you choose.</strong> Your favourite club and national team, the players and teams you follow, your bio and leaderboard name, the Community rooms you join or ask for, the matches you ask to be told about, and your notification settings.</li>
             <li><strong>What you do.</strong> Saved predictions, League picks, comments, Community messages, likes, reactions and reports.</li>
         </ul>
         <h2>Who can see it</h2>

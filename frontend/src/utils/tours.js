@@ -128,7 +128,7 @@ export const TOURS = {
             id: 'notify',
             target: '[data-tour="notify"]',
             title: 'Notify me',
-            text: 'Press the bell for pop-ups 1 hour and 15 minutes before kick-off, at kick-off and at full time, while FIFA-IQ is open on your screen.',
+            text: 'Press the bell for alerts 1 hour and 15 minutes before kick-off, at kick-off, for goals and at full time. They pop up while FIFA-IQ is open on your screen.',
         },
         {
             id: 'open',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { diffLive, followedTeams, fullTimeToast, goalToast, kickOffToast } from './liveToasts'
+import { diffLive, followedTeams, fullTimeToast, kickOffToast } from './liveToasts'
 
 const LIGA = { name: 'Primera Division' }
 const BARCA = { id: 81, name: 'FC Barcelona', short_name: 'Barça' }
@@ -61,30 +61,12 @@ describe('diffLive', () => {
         expect(diffLive(baseline, [score(clasico, 1, 0)], teams).toasts).toEqual([])
     })
 
-    it('announces a goal with the score only', () => {
-        const first = diffLive(null, [clasico], teams)
-        const r = diffLive(first.baseline, [score(clasico, 1, 0)], teams)
-        expect(r.toasts).toEqual([
-            {
-                key: 'goal:1:1-0',
-                matchId: 1,
-                kind: 'result',
-                title: 'Goal: Barça 1–0 Real Madrid',
-                message: 'Primera Division · scores are delayed on the free data tier',
-                link: '/results/1',
-            },
-        ])
-    })
-
-    it('updates the baseline silently when a score goes down, and announces the next real goal', () => {
-        const a = diffLive(null, [score(clasico, 2, 0)], teams)
-        const b = diffLive(a.baseline, [score(clasico, 1, 0)], teams) // goal disallowed
-        expect(b.toasts).toEqual([])
+    it('leaves goals to the server, however the score changes', () => {
+        const a = diffLive(null, [clasico], teams)
+        const b = diffLive(a.baseline, [score(clasico, 1, 0)], teams)
+        const c = diffLive(b.baseline, [score(clasico, 0, 0)], teams) // taken back
+        expect([...b.toasts, ...c.toasts, ...diffLive(c.baseline, [score(clasico, 1, 0)], teams).toasts]).toEqual([])
         expect(b.baseline.get(1).score).toEqual({ home: 1, away: 0 })
-        const c = diffLive(b.baseline, [score(clasico, 1, 1)], teams)
-        expect(keys(c)).toEqual(['goal:1:1-1'])
-        // One side corrected while the total still goes up (1-1 to 0-3): silent too.
-        expect(diffLive(c.baseline, [score(clasico, 0, 3)], teams).toasts).toEqual([])
     })
 
     it('lists followed matches that left the feed, without calling them finished', () => {
@@ -103,8 +85,7 @@ describe('diffLive', () => {
         expect(keys(r)).toEqual(['live:3'])
 
         const viaPlayer = followedTeams([{ entity_type: 'player', entity_id: 7, meta: { team_id: 81 } }])
-        const p = diffLive(new Map([[1, clasico]]), [score(clasico, 0, 1)], viaPlayer)
-        expect(p.toasts[0].title).toBe('Goal: Barça 0–1 Real Madrid')
+        expect(diffLive(new Map(), [clasico], viaPlayer).toasts[0].title).toBe('Kick-off: Barça vs Real Madrid')
     })
 })
 
@@ -125,7 +106,7 @@ describe('fullTimeToast', () => {
     })
 
     it('never names a scorer', () => {
-        const texts = [kickOffToast(clasico), goalToast(score(clasico, 1, 0)), fullTimeToast({ ...clasico, score: { home: 1, away: 0, winner: 'home' } })]
+        const texts = [kickOffToast(clasico), fullTimeToast({ ...clasico, score: { home: 1, away: 0, winner: 'home' } })]
             .map((t) => `${t.title} ${t.message}`)
             .join(' ')
         expect(texts).not.toMatch(/scored|scorer|assist/i)

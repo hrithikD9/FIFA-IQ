@@ -5,7 +5,7 @@ import { useFollows } from '../../context/useFollows'
 import { useNotifications } from '../../context/useNotifications'
 import { useWatchedMatches } from '../../context/useWatchedMatches'
 import { fetchMatch } from '../../services/footballApi'
-import { diffLive, followedTeams, fullTimeToast, isFollowedMatch } from '../../utils/liveToasts'
+import { diffLive, followedTeams, fullTimeToast } from '../../utils/liveToasts'
 import { TOAST_MS } from '../../utils/notifications'
 import { claimToast } from '../../utils/toastKeys'
 
@@ -13,13 +13,13 @@ const STILL_PLAYING = new Set(['live', 'halftime'])
 
 /**
  * Turns each poll of the live feed (`poll` from useLiveMatches) into toasts for matches of
- * followed teams: kick-off, goal, and full time once the match itself says "finished".
- * Matches watched with "Notify me" get kick-off and full time (score only), whoever plays,
+ * followed teams: kick-off, and full time once the match itself says "finished". (Goals come
+ * from the server, as notifications.) Matches watched with "Notify me" get kick-off and full time (score only), whoever plays,
  * and leave the watch list at full time. The keys are shared, so a match that is both
  * followed and watched is announced once. A failed poll changes nothing. Respects the
  * Pop-up switch, and for followed teams the notification types (kick-off: match
- * reminders; goals and full time: results). Each toast shown plays a chime (soft for a
- * kick-off, bright for goals and full time). Renders nothing.
+ * reminders; full time: results). Each toast shown plays a chime (soft for a
+ * kick-off, bright for full time). Renders nothing.
  */
 const LiveToasts = ({ poll }) => {
     const toastApi = useContext(ToastContext)
@@ -31,10 +31,8 @@ const LiveToasts = ({ poll }) => {
     const baseline = useRef(null) // match id -> match, from the last good poll
     const latest = useRef({})
     useEffect(() => {
-        const followed = followedTeams(follows)
         latest.current = {
-            followed,
-            teams: { ...followed, matchIds: new Set(watched.map((e) => e.id)) },
+            teams: { ...followedTeams(follows), matchIds: new Set(watched.map((e) => e.id)) },
             enabled: toasts?.enabled !== false,
             toastApi,
             navigate,
@@ -63,8 +61,7 @@ const LiveToasts = ({ poll }) => {
 
         const { baseline: next, toasts: found, gone } = diffLive(baseline.current, poll.matches, latest.current.teams)
         baseline.current = next
-        // Goals only for followed teams: a watched match gets kick-off and full time.
-        found.filter((t) => !t.key.startsWith('goal:') || isFollowedMatch(next.get(t.matchId), latest.current.followed)).forEach(show)
+        found.forEach(show)
         // Gone from the feed: a result only if the match itself says so.
         gone.forEach((m) =>
             fetchMatch(m.id).then(

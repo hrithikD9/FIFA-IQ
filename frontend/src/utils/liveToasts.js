@@ -1,10 +1,10 @@
 /*
  * Live-score toasts: compare one poll of /matches/live with the previous one and say what
- * changed in matches of the teams a user follows (kick-off, goal, a match that left the
- * feed). Pure functions; components/notifications/LiveToasts.jsx does the polling.
+ * changed in matches of the teams a user follows (kick-off, a match that left the feed).
+ * Goals and countdowns come from the server only, as notifications (services/live_watcher.py). Pure functions; components/notifications/LiveToasts.jsx does the polling.
  *
- * Honest wording: the free data plan has delayed scores and no goal scorers, so a goal
- * toast gives only the score, and a followed player shows up as their club's match.
+ * Honest wording: the free data plan has delayed scores, and a followed player shows up as
+ * their club's match.
  *
  * Toast keys match the notifier's dedupe keys where it sends the same event
  * (live:<id> kick-off, result:<id> full time), so a toast and a notification row for
@@ -36,10 +36,6 @@ export const isFollowedMatch = (m, teams) => {
     return ids.has(m.home_team?.id) || ids.has(m.away_team?.id)
 }
 
-const goals = (m) => [m.score?.home, m.score?.away]
-const hasScore = (m) => goals(m).every((n) => typeof n === 'number')
-const total = (m) => (hasScore(m) ? goals(m)[0] + goals(m)[1] : 0)
-
 // `kind`: the notification type whose setting turns this toast off.
 export const kickOffToast = (m) => ({
     key: `live:${m.id}`,
@@ -49,18 +45,6 @@ export const kickOffToast = (m) => ({
     message: `${competition(m)} · live now (${DELAY_NOTE})`,
     link: matchLink(m),
 })
-
-export const goalToast = (m) => {
-    const [h, a] = goals(m)
-    return {
-        key: `goal:${m.id}:${h}-${a}`,
-        matchId: m.id,
-        kind: 'result',
-        title: `Goal: ${teamName(m.home_team)} ${h}–${a} ${teamName(m.away_team)}`,
-        message: `${competition(m)} · ${DELAY_NOTE}`,
-        link: matchLink(m),
-    }
-}
 
 /** The same title and outcome as the notifier's full-time notification. */
 export const fullTimeToast = (m) => {
@@ -89,8 +73,6 @@ export const fullTimeToast = (m) => {
  * - First poll: baseline only, no toasts.
  * - A followed match appears at 0-0 (or no score yet): kick-off. One that appears with
  *   goals already (missed while a poll failed) is added silently.
- * - The total goes up: goal. A side's count going down (goal disallowed, correction)
- *   updates the baseline silently.
  */
 export const diffLive = (baseline, matches, teams) => {
     const next = new Map(matches.map((m) => [m.id, m]))
@@ -99,16 +81,7 @@ export const diffLive = (baseline, matches, teams) => {
     const toasts = []
     matches.forEach((m) => {
         if (!isFollowedMatch(m, teams)) return
-        const prev = baseline.get(m.id)
-        if (!prev) {
-            if (total(m) === 0) toasts.push(kickOffToast(m))
-            return
-        }
-        if (!hasScore(m)) return
-        const [h, a] = goals(m)
-        const [ph, pa] = hasScore(prev) ? goals(prev) : [0, 0]
-        if (h < ph || a < pa) return // corrected: new baseline, no toast
-        if (h + a > ph + pa) toasts.push(goalToast(m))
+        if (!baseline.has(m.id) && !m.score?.home && !m.score?.away) toasts.push(kickOffToast(m))
     })
     const gone = [...baseline.values()].filter((m) => !next.has(m.id) && isFollowedMatch(m, teams))
     return { baseline: next, toasts, gone }

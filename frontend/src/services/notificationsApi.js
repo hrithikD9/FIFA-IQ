@@ -15,4 +15,12 @@ export const fetchNotificationPrefs = (signal) => authenticatedFetch('/notificat
 export const updateNotificationPrefs = (prefs) =>
     authenticatedFetch('/notifications/preferences', { method: 'PUT', body: JSON.stringify({ prefs }) })
 
+// "Notify me" matches: [{ id, kickoff, home, away, competition }], at most 20 (409). The server looks the match up itself.
+
+export const fetchMyMatches = (signal) => authenticatedFetch('/notifications/matches', { signal })
+
+export const addMyMatch = (id) => authenticatedFetch(`/notifications/matches/${id}`, { method: 'PUT' })
+
+export const removeMyMatch = (id) => authenticatedFetch(`/notifications/matches/${id}`, { method: 'DELETE' })
+
 export const sendTestNotification = () => authenticatedFetch('/notifications/test', { method: 'POST' })
