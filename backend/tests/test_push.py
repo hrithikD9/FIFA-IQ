@@ -111,12 +111,25 @@ def test_the_request(push, services):
     send_all(services)
     [request] = services.requests
     assert request.method == "POST" and request.headers["Content-Encoding"] == "aes128gcm"
-    assert 590 <= int(request.headers["TTL"]) <= 600 and request.headers["Urgency"] == "high" and request.headers["Topic"] == "match-501"
+    assert 590 <= int(request.headers["TTL"]) <= 600 and request.headers["Urgency"] == "high"
     assert "Barça".encode() not in request.content and b"GOAL" not in request.content  # the push service can't read it
     assert web_push.keys().public in request.headers["Authorization"]
     token = request.headers["Authorization"].removeprefix("vapid t=").split(",")[0]
     claims = json.loads(web_push._bytes(token.split(".")[1]))
     assert claims["aud"] == "https://fcm.googleapis.com" and claims["sub"] == SITE and claims["exp"] - web_push.time.time() <= 24 * 3600
+
+
+def test_the_push_service_cannot_see_which_match_it_is(push, services):
+    """It is told only that a newer one takes the place of the older one, for each device on its own."""
+    turn_on(ANA, services.browser("phone"))
+    turn_on(ANA, services.browser("laptop"))
+    for match in ("501", "501", "502"):
+        goal(push, ANA, link=f"/results/{match}", key=str(len(services.requests)))
+        send_all(services)
+    topics = [r.headers["Topic"] for r in sorted(services.requests, key=lambda r: r.url.path)]
+    one, same, other = topics[:3]
+    assert one == same != other and len(set(topics)) == 4
+    assert all(len(t) == 32 and "501" not in t and "match" not in t for t in topics)
 
 
 def test_the_longest_texts_fit(push, services):

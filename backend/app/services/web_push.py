@@ -10,6 +10,7 @@ those are left out here.
 from __future__ import annotations
 
 import base64
+import hmac
 import json
 import logging
 import os
@@ -173,5 +174,6 @@ def request(ours: Keys, device: dict[str, Any], message: dict[str, Any], ttl: in
     if urgent:
         headers["Urgency"] = "high"  # not "normal" otherwise, which is the same as nothing: Apple has refused it
     if topic:
-        headers["Topic"] = topic
+        # Not encrypted, so not in plain words: the push service would see which match it is about. It has no `auth` to find that out with.
+        headers["Topic"] = _text(hmac.digest(device["auth"].encode(), topic.encode(), "sha256"))[:32]
     return {"url": url, "content": encrypt(raw, device["p256dh"], device["auth"]), "headers": headers}
