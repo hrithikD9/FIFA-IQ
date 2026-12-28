@@ -207,6 +207,13 @@ begin
         reset role;
     end loop;
 end $$;
+-- However Postgres plans it, no more is taken than asked for. While it believes that the queue is empty, it goes through it once per row.
+delete from public.push_queue;
+set local enable_hashjoin = off; set local enable_mergejoin = off; set local enable_material = off; set local enable_hashagg = off; set local enable_sort = off;
+select pg_temp.tell(50, 'result', 'many' || i) from generate_series(1, 40) i \g /dev/null
+select pg_temp.expect((select count(*) from public.push_claim(5)) = 5 and pg_temp.waiting() = 35, 'five are five') \g /dev/null
+select pg_temp.expect((select count(*) from public.push_claim(100)) = 35 and pg_temp.waiting() = 0, 'and then the rest') \g /dev/null
+reset enable_hashjoin; reset enable_mergejoin; reset enable_material; reset enable_hashagg; reset enable_sort;
 delete from auth.users where id = pg_temp.u(50);
 select pg_temp.expect(pg_temp.devices(50) = 'none' and pg_temp.told() = 'none' and (select count(*) = 0 from public.push_talks where user_id = pg_temp.u(50)), 'an account takes everything with it') \g /dev/null
 

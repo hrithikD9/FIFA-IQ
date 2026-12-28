@@ -114,7 +114,8 @@ set search_path = ''
 as $$
 #variable_conflict use_column
 begin
-    delete from public.push_queue where id in (
+    -- "materialized": each list is made once. Without it Postgres can make it again for every row, and then takes more than `most`.
+    with dropped as materialized (
         select q.id
         from public.push_queue q left join public.notifications n on n.id = q.notification_id
         where not private.push_on() or n.read_at is not null or n.dismissed_at is not null
@@ -122,16 +123,17 @@ begin
                when n.kind in ('goal', 'countdown') or n.dedupe_key like 'live:%' then interval '10 minutes' else interval '2 hours' end
            or not exists (select 1 from public.push_devices d where d.user_id = q.user_id)
         for update of q skip locked
-    );
+    )
+    delete from public.push_queue q using dropped d where q.id = d.id;
     return query
-        with taken as (
-            delete from public.push_queue where id in (
-                select q.id
-                from public.push_queue q left join public.notifications n on n.id = q.notification_id
-                order by (n.kind in ('goal', 'countdown') or n.dedupe_key like 'live:%') is true desc, q.id
-                limit greatest(most, 0)
-                for update of q skip locked
-            ) returning *
+        with next as materialized (
+            select q.id
+            from public.push_queue q left join public.notifications n on n.id = q.notification_id
+            order by (n.kind in ('goal', 'countdown') or n.dedupe_key like 'live:%') is true desc, q.id
+            limit greatest(most, 0)
+            for update of q skip locked
+        ), taken as (
+            delete from public.push_queue q using next where q.id = next.id returning q.*
         )
         select t.id, t.user_id, t.notification_id, coalesce(n.kind, 'community_talking'), n.title, n.body, n.link, n.image, coalesce(n.data, t.message),
                coalesce(n.created_at, t.created_at), (n.kind in ('goal', 'countdown') or n.dedupe_key like 'live:%') is true,
@@ -285,5 +287,7 @@ from (values
         and proname in ('push_device_add', 'push_claim', 'push_report', 'push_numbers', 'push_busy_rooms', 'push_talking')), 'the functions (6) are for the backend only'),
     ((select count(*) = 1 from pg_trigger where tgrelid = 'public.notifications'::regclass and tgname = 'push_queue_new' and tgenabled = 'O'),
         'every new notification goes to the devices'),
+    ((select count(*) = 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'push_claim' and prosrc like '%next as materialized%'),
+        'no more is taken out at once than asked for'),
     (not exists (select 1 from pg_publication_tables where tablename in ('push_devices', 'push_queue', 'push_counts', 'push_talks')), 'nothing of it goes out live')
 ) checks (ok, what);
