@@ -1,9 +1,12 @@
+import asyncio
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.core.security import get_current_user
 from app.main import app
-from app.services.api_cache import ApiCache
+from app.services.api_cache import ApiCache, CacheEntry
 from app.services.football import FootballService, get_football_service
 from app.services.providers import ProviderNotFound, ProviderRateLimited
 
@@ -425,3 +428,38 @@ def test_la_liga_has_one_name_everywhere(fakes):
     assert get("matches/9")["match"]["competition"] == {"id": 2014, "code": "PD", "name": "La Liga", "type": "LEAGUE", "emblem": "https://e/pd.png", "is_international": False}
     assert get("competitions/PD/standings")["competition"]["name"] == get("competitions/PD/scorers")["competition"]["name"] == "La Liga"
     assert "Primera" not in client.get("/api/v1/football/matches/9").text
+
+
+# -- crests of a finished league round: from what is saved, never a request ---------------------------------------------------
+class SavedStore:
+    def __init__(self, **payloads):
+        self.payloads, self.asked = payloads, []
+
+    def get(self, key):
+        self.asked.append(key)
+        code = key.split("/")[1]
+        return CacheEntry(self.payloads[code], fetched_at=0, expires_at=1) if code in self.payloads else None  # long expired
+
+    def set(self, *args):
+        raise AssertionError("nothing is saved")
+
+
+@pytest.mark.parametrize("demo", [False, True])
+def test_saved_teams_come_from_old_team_lists_without_a_request(monkeypatch, demo):
+    monkeypatch.setenv("DEMO_MODE", "1" if demo else "0")
+    fd = FakeProvider("football-data.org", {})
+    store = SavedStore(PD={"teams": [{**BARCA, "squad": [{"id": 1}]}, {"id": None, "name": "Nobody"}]})
+    svc = FootballService(cache=ApiCache(store), fd=fd, tsdb=FakeProvider("thesportsdb", {}))
+    teams = asyncio.run(svc.saved_teams(["PD", "CL"]))
+    assert list(teams) == ["FC Barcelona"] and "squad" not in teams["FC Barcelona"]
+    assert teams["FC Barcelona"]["short_name"] == "Barça" and teams["FC Barcelona"]["crest"]
+    assert fd.calls == [] and svc.cache.memory_entries() == 0
+    asyncio.run(svc.saved_teams(["PD", "CL"]))
+    assert len(store.asked) == 2  # kept for a while
+
+    store.payloads["CL"] = {"teams": [ALAVES]}
+    now = time.time()
+    monkeypatch.setattr("app.services.football.time.time", lambda: now + 601)  # a list was missing: looked at again soon
+    assert len(asyncio.run(svc.saved_teams(["PD", "CL"]))) == 2
+    monkeypatch.setattr("app.services.football.time.time", lambda: now + 80_000)
+    assert len(asyncio.run(svc.saved_teams(["PD", "CL"]))) == 2 and len(store.asked) == 4

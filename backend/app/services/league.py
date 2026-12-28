@@ -510,8 +510,8 @@ async def refresh_and_record(svc: Any, now: datetime) -> dict[str, int]:
     return result
 
 
-def last_round(user_id: str, now: datetime) -> dict[str, Any]:
-    """Your picks and the model's for the previous round's matches, with results and points."""
+def last_round(user_id: str, now: datetime, teams: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Your picks and the model's for the previous round's matches, with results and points. `teams`: see FootballService.saved_teams."""
     end = round_start(now)
     start = end - timedelta(days=7)
 
@@ -530,6 +530,8 @@ def last_round(user_id: str, now: datetime) -> dict[str, Any]:
                 "kickoff": base["kickoff"],
                 "home_team": base["home_team"],
                 "away_team": base["away_team"],
+                "home": teams.get(base["home_team"]),  # crest and short name, or None
+                "away": teams.get(base["away_team"]),
                 "result": {"home": graded["result_home"], "away": graded["result_away"]} if graded.get("graded_at") else None,
                 "you": pick_view(mine.get(mid)),
                 "model": pick_view(model.get(mid)),

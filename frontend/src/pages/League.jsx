@@ -1,29 +1,43 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import LastRoundTable from '../components/league/LastRoundTable'
+import { CLUB_MODEL_TESTED, roundDates, teamName } from '../components/league/labels'
+import LastRound from '../components/league/LastRound'
 import Leaderboard from '../components/league/Leaderboard'
-import HeadToHead from '../components/league/HeadToHead'
-import { CLUB_MODEL_TESTED, pickLabel } from '../components/league/labels'
+import LeagueTop from '../components/league/LeagueTop'
+import OpenMatches from '../components/league/OpenMatches'
 import PickCard from '../components/league/PickCard'
 import PageTour from '../components/tour/PageTour'
-import { Card, EmptyState, ErrorState, SectionHeader, Skeleton } from '../components/football/ui'
+import { EmptyState, ErrorState, SectionHeader, Skeleton } from '../components/football/ui'
+import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
 import { useDemoMode } from '../hooks/useDemoMode'
 import { fetchLeaderboard, fetchLeagueFixtures, fetchLeagueMe, saveLeaguePick } from '../services/leagueApi'
-import { formatKickoff, formatMatchDate } from '../utils/football'
 import { usePageTitle } from '../hooks/usePageTitle'
 
 /** Fan vs AI: pick upcoming results, score points, and see how you do against the model. */
 const League = () => {
     usePageTitle('Fan vs AI League')
+    const { user } = useAuth()
+    const player = { name: user?.fullName || user?.email, photo: user?.avatarUrl }
     const fixtures = useApi('league-fixtures', (signal) => fetchLeagueFixtures(signal))
     const board = useApi('league-leaderboard', (signal) => fetchLeaderboard(signal))
     const me = useApi('league-me', (signal) => fetchLeagueMe(signal))
     const [selectedId, setSelectedId] = useState(useLocation().state?.matchId ?? null) // from the dashboard: the match to pick
+    const pickCard = useRef(null)
+    const matches = useRef(null)
     const demo = useDemoMode()
 
     const list = fixtures.data?.fixtures ?? []
     const selected = list.find((f) => f.match.id === selectedId) ?? list[0]
+    const select = (id) => {
+        setSelectedId(id)
+        // Where the matches are below the pick card (phones), go up to it. Beside it, everything is in view already.
+        const card = pickCard.current
+        if (matches.current.getBoundingClientRect().top < card.getBoundingClientRect().bottom) return
+        const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        card.focus({ preventScroll: true })
+        card.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })
+    }
     const save = async (pick) => {
         await saveLeaguePick(pick)
         fixtures.reload()
@@ -35,64 +49,47 @@ const League = () => {
         <div className="flex flex-col gap-8">
             <PageTour id="league" ready={Boolean(fixtures.data && board.data && me.data)} />
             <header>
-                <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-[40px]">Prediction League</h1>
+                <h1 className="font-display text-3xl font-bold text-fi-strong sm:text-[40px]">Fan vs AI League</h1>
                 <p className="mt-1 max-w-3xl text-[15px] text-fi-muted">
-                    Fan vs AI: pick the result of upcoming matches before kick-off, with 3 points for the exact score and 1 for the
-                    right result. The FIFA-IQ model picks every match too, with club Elo for club games and the{' '}
+                    Pick results before kick-off. The{' '}
                     <Link to="/predict" className="text-fi-accent-light hover:underline">
-                        deep-learning model
+                        FIFA-IQ model
                     </Link>{' '}
-                    for internationals.
+                    picks every match too. Can you beat it?
                 </p>
-                <p className="mt-2 text-xs text-fi-muted">{CLUB_MODEL_TESTED}</p>
             </header>
 
-            <section className="flex flex-col gap-4" aria-label="Next match">
-                <SectionHeader title="Make your pick" subtitle="Open matches for the next week" />
+            <LeagueTop me={me} board={board} player={player} />
+
+            <section className="flex flex-col gap-4" aria-label="Make your pick">
+                <SectionHeader title="Make your pick" />
                 {fixtures.error ? (
                     <ErrorState error={fixtures.error} onRetry={fixtures.reload} />
                 ) : fixtures.loading && !fixtures.data ? (
-                    <Skeleton className="h-80" />
+                    <Skeleton className="h-[560px]" />
                 ) : !selected ? (
                     <EmptyState title="No open matches">New fixtures appear here up to a week before kick-off.</EmptyState>
                 ) : (
-                    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-                        <PickCard key={selected.match.id} fixture={selected} onSave={save} />
-                        <Card className="flex max-h-[520px] flex-col gap-1 overflow-y-auto p-2">
-                            {list.map((f) => (
-                                <button
-                                    key={f.match.id}
-                                    type="button"
-                                    data-tour="league-match"
-                                    onClick={() => setSelectedId(f.match.id)}
-                                    aria-current={f === selected}
-                                    className={`flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left text-sm ${
-                                        f === selected ? 'bg-fi-nav text-fi-strong' : 'text-fi-text hover:bg-fi-strong/[0.03]'
-                                    }`}
-                                >
-                                    <span className="font-medium">
-                                        {f.match.home_team.short_name || f.match.home_team.name} vs{' '}
-                                        {f.match.away_team.short_name || f.match.away_team.name}
-                                    </span>
-                                    <span className="text-xs text-fi-muted">
-                                        {formatMatchDate(f.match.utc_date)} · {formatKickoff(f.match.utc_date)}
-                                        {f.you ? ` · You: ${pickLabel(f.you.pick, f.match)}` : ''}
-                                    </span>
-                                </button>
-                            ))}
-                        </Card>
+                    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+                        <div
+                            ref={pickCard}
+                            role="group"
+                            tabIndex={-1}
+                            aria-label={`${teamName(selected.match.home_team)} vs ${teamName(selected.match.away_team)}`}
+                            className="scroll-mt-[calc(93px+env(safe-area-inset-top))] rounded-2xl outline-none"
+                        >
+                            <PickCard key={selected.match.id} fixture={selected} onSave={save} />
+                        </div>
+                        <div ref={matches}>
+                            <OpenMatches fixtures={list} selected={selected} onSelect={select} />
+                        </div>
                     </div>
                 )}
             </section>
 
             <section className="flex flex-col gap-4" aria-label="Leaderboard">
-                <SectionHeader
-                    data-tour="league-board"
-                    title="Leaderboard"
-                    subtitle={board.data ? `Season since ${board.data.season_start} · ranked by points per graded pick` : null}
-                />
+                <SectionHeader data-tour="league-board" title="Leaderboard" subtitle="This season, ranked by points per finished pick" />
                 {demo && <p className="text-sm text-fi-momentum">Leaderboard includes sample demo players.</p>}
-                {me.data?.head_to_head && <HeadToHead duel={me.data.head_to_head} />}
                 {board.error ? (
                     <ErrorState title="Couldn't load the league" error={board.error} onRetry={board.reload} />
                 ) : board.loading && !board.data ? (
@@ -103,19 +100,17 @@ const League = () => {
             </section>
 
             <section className="flex flex-col gap-4" aria-label="Last round">
-                <SectionHeader
-                    data-tour="league-round"
-                    title="Last round"
-                    subtitle={me.data ? `${me.data.last_round.start} to ${me.data.last_round.end}` : null}
-                />
+                <SectionHeader data-tour="league-round" title="Last round" subtitle={me.data ? roundDates(me.data.last_round.start, me.data.last_round.end) : null} />
                 {me.error ? (
                     <ErrorState title="Couldn't load the league" error={me.error} onRetry={me.reload} />
                 ) : me.loading && !me.data ? (
                     <Skeleton className="h-40" />
                 ) : (
-                    <LastRoundTable round={me.data?.last_round} />
+                    <LastRound round={me.data?.last_round} player={player} />
                 )}
             </section>
+
+            <p className="text-[13px] text-fi-muted">{CLUB_MODEL_TESTED}</p>
         </div>
     )
 }

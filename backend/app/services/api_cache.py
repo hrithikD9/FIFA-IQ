@@ -165,6 +165,13 @@ class ApiCache:
             return CacheResult(entry.payload, entry.fetched_at, stale=False)
         return None
 
+    async def saved(self, key: str) -> Any | None:
+        """What is saved under a key, however old, from memory or the shared store. Never fetches, and doesn't keep it in memory."""
+        entry = self._memory.get(key)
+        if entry is None and self._store is not None:
+            entry = await run_in_threadpool(self._store.get, key)
+        return entry.payload if entry else None
+
     def remembered(self, prefix: str) -> list[CacheEntry]:
         """What this process holds under keys that start like this, the newest first, however old."""
         return sorted((e for k, e in self._memory.items() if k.startswith(prefix)), key=lambda e: e.fetched_at, reverse=True)
