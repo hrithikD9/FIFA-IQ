@@ -41,7 +41,7 @@ beforeEach(() => {
 })
 
 const PAGES = [
-    ['/privacy', 'Privacy policy', ['What we keep', 'Who can see it', 'How long we keep it', 'Deleting your account', 'Services we use', 'Cookies and tracking', 'Contact'], 3],
+    ['/privacy', 'Privacy policy', ['What we keep', 'Who can see it', 'How long we keep it', 'Deleting your account', 'Services we use', 'Cookies and tracking', 'Contact'], 4],
     ['/terms', 'Terms and Conditions', ['What FIFA-IQ is', 'Predictions are estimates', 'Your account', 'Using the site fairly', 'Comments and Community', 'What you write', 'Leaving, or being removed', 'No guarantee', 'Changes', 'Contact'], 4],
 ]
 

@@ -18,6 +18,8 @@ const api = vi.hoisted(() => ({
     fetchModerationLog: vi.fn(),
     setModerator: vi.fn(),
     setLiveAlerts: vi.fn(),
+    fetchPush: vi.fn(),
+    setPush: vi.fn(),
     sendAnnouncement: vi.fn(),
     clearCommentReports: vi.fn(),
     muteAuthor: vi.fn(),
@@ -44,6 +46,8 @@ vi.mock('../services/dashboardApi', () => ({
     fetchModerationLog: api.fetchModerationLog,
     setModerator: api.setModerator,
     setLiveAlerts: api.setLiveAlerts,
+    fetchPush: api.fetchPush,
+    setPush: api.setPush,
     sendAnnouncement: api.sendAnnouncement,
 }))
 vi.mock('../services/commentsApi', () => ({
@@ -123,6 +127,18 @@ const MODEL_CHECK = {
 const GENERAL = { id: 1, kind: 'general', state: 'open', club_id: null, name: 'General', members: null, online: 0, messages_7d: 3 }
 const community = (visible_to, moderators = 1, state = 'open') => ({ visible_to, people: { admins: 1, moderators, everyone: 30 }, rooms: [{ ...GENERAL, state }] })
 
+const PUSH = {
+    ready: true,
+    settings: { on: true, people: 15, minutes: 30, per_day: 7, gap: 60 },
+    limits: { people: { least: 3, most: 100 }, minutes: { least: 5, most: 120 }, per_day: { least: 1, most: 20 }, gap: { least: 15, most: 720 } },
+    people: 12,
+    devices: 17,
+    sent: 1240,
+    failed: 3,
+    problem: 'The push service of Mozilla took too long to answer.',
+    problem_at: '2026-12-28T10:00:00Z',
+}
+
 const renderPage = () =>
     render(
         <MemoryRouter>
@@ -138,6 +154,7 @@ beforeEach(() => {
     api.fetchAdminUsers.mockResolvedValue({ users: USERS, total: USERS.length })
     api.fetchApiUsage.mockResolvedValue({ window_hours: 24, providers: [], recent_errors: [] })
     api.fetchAdminJobs.mockResolvedValue(JOBS)
+    api.fetchPush.mockResolvedValue(PUSH)
     api.fetchAdminLeague.mockResolvedValue(LEAGUE)
     api.fetchModelCheck.mockResolvedValue(MODEL_CHECK)
     api.fetchReportedComments.mockResolvedValue({ comments: [] })
@@ -226,6 +243,68 @@ describe('Admin dashboard', () => {
         expect(within(jobs).getByText(/supabase_notifications\.sql/)).toBeTruthy()
         fireEvent.click(within(jobs).getByRole('button', { name: /Try again/ }))
         expect(await within(jobs).findByText('Degraded')).toBeTruthy()
+    })
+
+    describe('phone notifications', () => {
+        const box = () => screen.findByRole('region', { name: 'Phone notifications' })
+
+        it('shows how many have it on, what was sent and the last problem', async () => {
+            renderPage()
+            const panel = await box()
+            await waitFor(() => expect(panel.textContent).toContain('People with it on12'))
+            expect(panel.textContent).toContain('Devices17')
+            expect(panel.textContent).toContain('Sent in 24 hours1,240')
+            expect(panel.textContent).toContain('Failed in 24 hours3')
+            expect(panel.textContent).toContain('Last problem: The push service of Mozilla took too long to answer.')
+        })
+
+        it('switches it off for everyone, and the log loads again', async () => {
+            api.setPush.mockResolvedValue({ ...PUSH.settings, on: false })
+            renderPage()
+            const button = await within(await box()).findByRole('switch', { name: 'Send notifications to devices' })
+            expect(button.getAttribute('aria-checked')).toBe('true')
+            const before = api.fetchModerationLog.mock.calls.length
+            api.fetchPush.mockResolvedValue({ ...PUSH, settings: { ...PUSH.settings, on: false } })
+            fireEvent.click(button)
+            await waitFor(() => expect(within(screen.getByRole('region', { name: 'Phone notifications' })).getByRole('switch').getAttribute('aria-checked')).toBe('false'))
+            expect(api.setPush).toHaveBeenCalledWith({ on: false })
+            expect(api.fetchModerationLog.mock.calls.length).toBeGreaterThan(before)
+        })
+
+        it('saves only the numbers that were changed, within their limits', async () => {
+            api.setPush.mockResolvedValue({ ...PUSH.settings, people: 20 })
+            renderPage()
+            const panel = within(await box())
+            const people = await panel.findByLabelText(/People who write/)
+            const save = panel.getByRole('button', { name: 'Save' })
+            expect(save.disabled).toBe(true)
+            for (const wrong of ['2', '101', '', '1.5']) {
+                fireEvent.change(people, { target: { value: wrong } })
+                expect(save.disabled).toBe(true)
+                expect(people.getAttribute('aria-invalid')).toBe('true')
+            }
+            fireEvent.change(people, { target: { value: '20' } })
+            fireEvent.click(save)
+            await waitFor(() => expect(api.setPush).toHaveBeenCalledWith({ people: 20 }))
+            await panel.findByText('Saved.')
+        })
+
+        it('goes back if it couldn’t be saved, and says so', async () => {
+            api.setPush.mockRejectedValue(new Error('Please try again.'))
+            renderPage()
+            const panel = within(await box())
+            fireEvent.click(await panel.findByRole('switch'))
+            await panel.findByText('Please try again.')
+            expect(panel.getByRole('switch').getAttribute('aria-checked')).toBe('true')
+        })
+
+        it('says when the keys are missing', async () => {
+            api.fetchPush.mockResolvedValue({ ...PUSH, ready: false, problem: null, problem_at: null })
+            renderPage()
+            const panel = within(await box())
+            expect((await panel.findByRole('alert')).textContent).toContain('VAPID_PRIVATE_KEY')
+            panel.getByText('No problems so far.')
+        })
     })
 
     describe('the live watcher', () => {
