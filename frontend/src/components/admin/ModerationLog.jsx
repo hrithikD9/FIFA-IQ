@@ -41,6 +41,8 @@ const FOR_ALL = {
     live_alerts_off: 'switched goal and countdown alerts off',
     push_on: 'switched notifications on phones and computers on',
     push_off: 'switched notifications on phones and computers off',
+    push_ask_on: 'switched the question “turn notifications on?” on',
+    push_ask_off: 'switched the question “turn notifications on?” off',
     push_talking: 'changed when phones say “People are talking”:',
     room_read_only: 'made a Community room read-only:',
     room_open: 'opened a Community room again:',

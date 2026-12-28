@@ -254,15 +254,16 @@ def _push_error(exc: Exception) -> HTTPException:
 @router.get("/devices", status_code=status.HTTP_200_OK)
 def list_my_devices(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     """This person's devices, the latest first, never their addresses. `key`: what a browser needs to turn itself on, or null while
-    notifications on devices aren't set up. `on`: whether an admin has them switched on for everyone."""
+    notifications on devices aren't set up. `on`: whether an admin has them switched on for everyone, `ask`: whether the page may ask people to
+    turn them on."""
     ours = web_push.keys()
     try:
-        devices, on = push_devices.mine(current_user["id"]), push_devices.settings()["on"]
+        devices, settings = push_devices.mine(current_user["id"]), push_devices.settings()
     except push_devices.NotReady:
-        return {"key": None, "on": True, "devices": []}
+        return {"key": None, "on": True, "ask": True, "devices": []}
     except Exception as exc:
         raise _push_error(exc) from exc
-    return {"key": ours.public if ours else None, "on": on, "devices": devices}
+    return {"key": ours.public if ours else None, "on": settings["on"], "ask": settings["ask"], "devices": devices}
 
 
 @router.post("/devices", status_code=status.HTTP_201_CREATED)
@@ -281,13 +282,14 @@ def add_my_device(body: DeviceIn, current_user: dict[str, Any] = Depends(get_cur
         raise _push_error(exc) from exc
 
 
-@router.post("/devices/off", status_code=status.HTTP_204_NO_CONTENT)
-def turn_my_device_off(body: DeviceOffIn, current_user: dict[str, Any] = Depends(get_current_user)) -> None:
-    """The device that asks, by its address: when it is turned off, and when its person signs out."""
+@router.post("/devices/off", status_code=status.HTTP_200_OK)
+def turn_my_device_off(body: DeviceOffIn, current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, bool]:
+    """The device that asks, by its address: when it is turned off, and when its person signs out. `removed`: false if it wasn't in the list
+    any more."""
     try:
-        push_devices.remove(current_user["id"], address=body.endpoint)
+        return {"removed": push_devices.remove(current_user["id"], address=body.endpoint)}
     except push_devices.NotReady:
-        return
+        return {"removed": False}
     except Exception as exc:
         raise _push_error(exc) from exc
 

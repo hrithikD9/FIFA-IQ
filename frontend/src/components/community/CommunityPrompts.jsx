@@ -7,6 +7,7 @@ import { updateNotificationPrefs } from '../../services/notificationsApi'
 import { HELLO, INVITE, MATCH_INVITE } from '../../utils/notifications'
 import { tourBlocker } from '../../utils/tour'
 import { isTourOpen } from '../../utils/tourGate'
+import { setLookingForInvitation } from '../../utils/invitationGate'
 import { forgetUnread, mayAskAgain, setUnread, wayToUnread } from '../../utils/unread'
 import { useToast } from '../useToast'
 
@@ -53,13 +54,15 @@ const CommunityPrompts = () => {
         waiting = null
         if (!picked) forgetUnread()
         talkingAt = Date.now()
+        setLookingForInvitation(true)
         fetchInvitation(clubId, picked, toasts.enabled && !onCommunityPage()).then(
             (answer) => {
                 if (asked !== now) return
+                setLookingForInvitation(false)
                 waiting = { ...answer, at: Date.now() }
                 if (!onCommunityPage()) setUnread(answer) // there the list of rooms says it
             },
-            () => {}, // the next page load asks again
+            () => asked === now && setLookingForInvitation(false), // the next page load asks again
         )
     }, [userId, clubId, toasts.enabled])
 
