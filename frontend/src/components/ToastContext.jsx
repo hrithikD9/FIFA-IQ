@@ -10,12 +10,13 @@ import { isTourOpen, onTourClose } from '../utils/tourGate'
 // (the oldest goes first): just below the app header on small screens, newest on top, and at
 // the bottom-right from `sm` up. `action` ({ label, onClick }) adds a button and `quietAction`
 // a small text button after it; `onOpen` makes the toast's text a button that opens something.
-// `goal` shows it as a goal card, unless MAX_CARDS are up already: then it is an ordinary toast.
+// `goal` shows it as a goal card, unless maxCards() are up already: then it is an ordinary toast.
 // Toasts that arrive while a tour is open are held, and shown when it closes.
 
 const TOAST_DURATION_MS = 4200
 const MAX_TOASTS = 3
-const MAX_CARDS = 2 // so that they never cover the page
+// Goal cards at once, so that they never cover the page: on a phone two would.
+const maxCards = () => (window.matchMedia?.('(max-width: 639px)').matches ? 1 : 2)
 
 const VARIANT_STYLES = {
     success: {
@@ -86,7 +87,7 @@ export const ToastProvider = ({ children }) => {
     const show = useCallback(
         (toast) => {
             setToasts((prev) => {
-                const card = Boolean(toast.goal) && prev.filter((t) => t.card).length < MAX_CARDS
+                const card = Boolean(toast.goal) && prev.filter((t) => t.card).length < maxCards()
                 const next = [...prev, { ...toast, card }]
                 next.slice(0, -MAX_TOASTS).forEach((old) => stopTimer(old.id))
                 return next.slice(-MAX_TOASTS)

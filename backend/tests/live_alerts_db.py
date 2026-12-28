@@ -106,7 +106,7 @@ class Football:
         score = {"fullTime": {"home": score[0], "away": score[1]}, "duration": "REGULAR", **more.pop("scores", {})}
         self.games[match_id] = {
             "id": match_id, "utcDate": kickoff.isoformat().replace("+00:00", "Z"), "status": status, "homeTeam": team(home), "awayTeam": team(away),
-            "competition": {"id": 1, "code": code, "name": "La Liga" if code == "PD" else code}, "score": score, **more,
+            "competition": {"id": 1, "code": code, "name": "Primera Division" if code == "PD" else code}, "score": score, **more,
         }  # fmt: skip
 
     def is_now(self, status, *score, match_id=501, **scores):

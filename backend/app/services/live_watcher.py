@@ -32,7 +32,7 @@ from app.database import supabase
 from app.services import jobs, match_alerts
 from app.services.football import FootballService
 from app.services.match_alerts import COUNTDOWN, GOAL, alert
-from app.services.notifier import _name, match_events, notifier_enabled
+from app.services.notifier import LEAGUE_NAMES, _name, match_events, notifier_enabled
 from app.services.providers import ProviderError
 
 logger = logging.getLogger(__name__)
@@ -57,7 +57,8 @@ def _time(value: str) -> datetime:
 
 # -- what to tell ---------------------------------------------------------------------------------------------
 def _competition(match: dict[str, Any]) -> str:
-    return (match.get("competition") or {}).get("name") or "Match"
+    comp = match.get("competition") or {}
+    return LEAGUE_NAMES.get(comp.get("code")) or comp.get("name") or "Match"  # its own name for La Liga is "Primera Division"
 
 
 def goal_alert(match: dict[str, Any], score: list[int], scored: str, back: int) -> dict[str, Any]:

@@ -155,6 +155,15 @@ describe('the goal card', () => {
         expect(cards().length).toBeLessThanOrEqual(2)
     })
 
+    it('on a phone one, so that the page stays visible', async () => {
+        vi.stubGlobal('matchMedia', (query) => ({ matches: query === '(max-width: 639px)' }))
+        await start()
+        send(goal(5, 1, 0))
+        send(goal(6, 0, 1, 'away', { home: 'Arsenal', away: 'Spurs', match: 2 }))
+        expect([said(), plain()]).toEqual([['Goal. Barça 1, Real Madrid 0. Barça scored.'], ['GOAL! Arsenal 0–1 Spurs']])
+        vi.unstubAllGlobals()
+    })
+
     it('one that became an ordinary toast doesn’t turn into a card when there is room', async () => {
         await start()
         for (const [id, h] of [[5, 1], [6, 2], [7, 3]]) send(goal(id, h, 0))

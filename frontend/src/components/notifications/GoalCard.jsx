@@ -19,7 +19,7 @@ const GoalCard = ({ goal, onOpen }) => {
     const team = (side) => (
         <span className="flex min-w-0 flex-col items-center gap-1.5 text-center">
             <Crest team={goal[side]} />
-            <span className={`line-clamp-2 w-full text-sm leading-tight wrap-break-word hyphens-auto ${tone(side)} ${tone(side) === 'text-fi-strong' ? 'font-semibold' : ''}`}>{goal[side].name}</span>
+            <span className={`line-clamp-2 w-full text-[13px] leading-tight sm:text-sm wrap-break-word hyphens-auto ${tone(side)} ${tone(side) === 'text-fi-strong' ? 'font-semibold' : ''}`}>{goal[side].name}</span>
         </span>
     )
     return (
@@ -28,8 +28,8 @@ const GoalCard = ({ goal, onOpen }) => {
                 Goal. {home.name} {score[0]}, {away.name} {score[1]}. {who} scored.
             </p>
             <div className="fi-goal block" aria-hidden="true" dangerouslySetInnerHTML={{ __html: picture }} />
-            <div className="px-4 pt-3.5 pb-3">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2" aria-hidden="true">
+            <div className="px-4 pt-3.5 pb-3 font-body">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-2" aria-hidden="true">
                     {team('home')}
                     <span className="font-display text-4xl font-bold whitespace-nowrap text-fi-muted tabular-nums">
                         <span className={tone('home')}>{score[0]}</span>–<span className={tone('away')}>{score[1]}</span>
