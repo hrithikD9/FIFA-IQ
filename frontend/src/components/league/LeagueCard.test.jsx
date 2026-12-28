@@ -8,6 +8,7 @@ import League from '../../pages/League'
 import LeagueCard from './LeagueCard'
 
 vi.mock('../tour/PageTour', () => ({ default: () => null }))
+vi.mock('../../context/useAuth', () => ({ useAuth: () => ({ user: { fullName: 'Leo Sample' } }) }))
 vi.mock('../../services/publicApi', () => ({ fetchStatus: vi.fn(async () => ({ demo: false })) }))
 vi.mock('../../services/leagueApi', () => ({ fetchLeagueFixtures: vi.fn(), fetchLeaderboard: vi.fn(), fetchLeagueMe: vi.fn(), saveLeaguePick: vi.fn() }))
 
@@ -30,8 +31,8 @@ let me
 beforeEach(() => {
     vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
     fixtures = [fixture(1, 'Sevilla', 'Getafe', 1, PICK), fixture(2, 'Barça', 'Real Madrid', 5), fixture(3, 'Betis', 'Girona', 6)]
-    board = { min_graded: 10, season_start: '2026-08-01', ranked: [...others(3), row({ ...YOU, rank: 4, points: 34, graded: 14, picks: 16 }), ...others(8, 4)], unranked: [] }
-    me = { head_to_head: { matches: 14, you: 21, model: 17 }, last_round: { start: '', end: '', matches: [] } }
+    board = { min_graded: 10, season_start: '2026-08-01', ranked: [...others(3), row({ ...YOU, rank: 4, points: 34, graded: 14, picks: 16, points_per_pick: 2.43 }), ...others(8, 4)], unranked: [] }
+    me = { head_to_head: { matches: 14, you: 21, model: 17 }, last_round: { start: '2026-12-21', end: '2026-12-27', matches: [] } }
     vi.clearAllMocks()
     fetchLeagueFixtures.mockImplementation(async () => ({ fixtures, meta: {} }))
     fetchLeaderboard.mockImplementation(async () => board)
@@ -69,7 +70,7 @@ describe('the league on the dashboard', () => {
         await show()
         fireEvent.click(screen.getByRole('link', { name: 'Make your pick' }))
         expect(await screen.findByLabelText('Real Madrid goals')).toBeTruthy()
-        expect(document.querySelector('[aria-current="true"]').textContent).toContain('Barça vs Real Madrid')
+        expect(document.querySelector('[aria-current="true"]').textContent).toMatch(/Barça vs .*Real Madrid/)
     })
 
     it('without a pick this season', async () => {
