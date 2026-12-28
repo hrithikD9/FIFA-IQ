@@ -1,0 +1,130 @@
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { ToastContext } from '../components/toast-context'
+import { fetchDevices, removeDevice } from '../services/notificationsApi'
+import { asked, currentSubscription, isBrave, mayAsk, pushSupport, sync, thisDevice, turnOff as off, turnOn as on } from '../utils/push'
+import { PushDeviceContextObject } from './usePushDevice'
+
+/** Why it couldn't be turned on, for a person. */
+const problem = (error) => {
+    if (!error.refused) return error.message || 'That didn’t work. Please try again.'
+    return isBrave()
+        ? 'Brave refused. Open brave://settings/privacy, turn on “Use Google services for push messaging”, restart Brave and try again.'
+        : 'This browser refused to turn notifications on. Reload the page and try again, or use another browser.'
+}
+
+/**
+ * Whether this browser gets notifications while the site is closed, and the person's other devices. Asks the server only if this device was
+ * on before, or when someone needs to know (`load`). Mount it with key={userId}.
+ *
+ *   support  pushSupport()        info    the server's answer, null until then       id      this device's in the list, null: off
+ *   active   it is on, and notifications come: the page's own browser pop-ups aren't needed
+ */
+export const PushDeviceProvider = ({ userId, children }) => {
+    const toastApi = useContext(ToastContext)
+    const [support, setSupport] = useState(pushSupport)
+    const [info, setInfo] = useState(null)
+    const [error, setError] = useState(null)
+    const [id, setId] = useState(null)
+
+    const load = useCallback(async () => {
+        try {
+            const answer = await fetchDevices()
+            setInfo(answer)
+            setError(null)
+            return answer
+        } catch (failure) {
+            setError(failure)
+            return null
+        }
+    }, [])
+
+    useEffect(() => {
+        if (!userId) return undefined
+        let gone = false
+        const start = async () => {
+            if (!thisDevice() && !(await currentSubscription())) return
+            const answer = await load()
+            if (!answer || gone) return
+            const mine = await sync(userId, answer)
+            if (gone) return
+            setId(mine)
+            if (mine !== null && !answer.devices.some((d) => d.id === mine)) await load() // it has a new row
+        }
+        start().catch(() => {}) // the next visit tries again
+        return () => {
+            gone = true
+        }
+    }, [userId, load])
+
+    // The permission can be changed in the browser's settings, in another tab.
+    useEffect(() => {
+        const look = () => setSupport(pushSupport())
+        window.addEventListener('focus', look)
+        document.addEventListener('visibilitychange', look)
+        return () => {
+            window.removeEventListener('focus', look)
+            document.removeEventListener('visibilitychange', look)
+        }
+    }, [])
+
+    /** After a tap: the browser asks now. Returns null, or what went wrong in words. */
+    const turnOn = useCallback(async () => {
+        const answer = await window.Notification.requestPermission()
+        setSupport(pushSupport())
+        if (answer === 'denied') return null // the setting explains it
+        if (answer !== 'granted') return 'Your browser asked and got no answer. Try again and choose “Allow”.'
+        const key = (info ?? (await load()))?.key
+        if (!key) return 'The server didn’t answer. Please try again.'
+        try {
+            setId(await on(userId, key))
+        } catch (failure) {
+            return problem(failure)
+        }
+        await load()
+        return null
+    }, [userId, info, load])
+
+    const turnOff = useCallback(async () => {
+        await off()
+        setId(null)
+        await load()
+    }, [load])
+
+    const remove = useCallback(
+        async (device) => {
+            if (device === id) return turnOff()
+            await removeDevice(device)
+            return load()
+        },
+        [id, turnOff, load],
+    )
+
+    /** After "Notify me", if this device is off and it can work. */
+    const offer = useCallback(async () => {
+        if (id !== null || pushSupport() !== 'ok' || !toastApi || !mayAsk()) return
+        const answer = info ?? (await load())
+        if (!answer?.key || !answer.on || !mayAsk()) return
+        asked()
+        toastApi.push({
+            type: 'info',
+            title: 'Get this on your phone, even when the site is closed?',
+            duration: 0,
+            action: {
+                label: 'Turn on',
+                onClick: async () => {
+                    const failure = await turnOn()
+                    if (failure) toastApi.error('Couldn’t turn notifications on', failure)
+                    else if (pushSupport() === 'blocked') toastApi.error('Notifications are blocked', 'You can allow them in your browser’s settings for this site.')
+                    else toastApi.success('Notifications are on for this device', 'You can change that in the notification settings.')
+                },
+            },
+            quietAction: { label: 'Not now', onClick: () => {} },
+        })
+    }, [id, info, load, toastApi, turnOn])
+
+    const value = useMemo(
+        () => ({ support, info, error, id, active: id !== null && support === 'ok' && info?.on !== false, load, turnOn, turnOff, remove, offer }),
+        [support, info, error, id, load, turnOn, turnOff, remove, offer],
+    )
+    return <PushDeviceContextObject.Provider value={value}>{children}</PushDeviceContextObject.Provider>
+}

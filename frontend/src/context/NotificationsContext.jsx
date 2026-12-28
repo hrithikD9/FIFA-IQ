@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
 import { useRealtimeChannel } from '../hooks/useRealtimeChannel'
 import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
@@ -8,6 +8,7 @@ import { claimToast, rowToastKeys } from '../utils/toastKeys'
 import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
 import { AuthContextObject } from './useAuth'
 import { NotificationsContextObject } from './useNotifications'
+import { usePushDevice } from './usePushDevice'
 
 const POLL_MS = 60_000
 const LIST_SIZE = 50
@@ -20,11 +21,14 @@ const ROW_FIELDS = ['id', 'kind', 'title', 'body', 'link', 'image', 'data', 'cre
  * written (when Realtime is on for the table; polling covers it otherwise). New ones show
  * as in-app toasts while the tab is visible (unless turned off), else as browser pop-ups
  * when the user has turned those on for this browser. A toast plays a short chime unless
- * the user turned "Notification sound" off (stored per user in this browser).
+ * the user turned "Notification sound" off (stored per user in this browser). With push on for
+ * this device there are no browser pop-ups: those from the server come also while the tab is hidden.
  * `community`: whether this person can see Community.
  */
 export const NotificationsProvider = ({ community = false, children }) => {
     const navigate = useNavigate()
+    const location = useLocation()
+    const { active: pushed } = usePushDevice()
     const toastApi = useContext(ToastContext) // optional: no toasts without a ToastProvider
     const auth = useContext(AuthContextObject) // optional: no Realtime without a signed-in user
     const supabase = auth?.supabase
@@ -44,14 +48,15 @@ export const NotificationsProvider = ({ community = false, children }) => {
     const tabs = useRef(null) // the other open tabs of this browser
     const newestSeen = useRef(null) // highest id already known; null until the first load
     const popups = useRef(false)
+    const tapped = useRef(new Set()) // opened from a notification of the device: no toast for them as well
     const toasts = useRef(toastsOn)
     const [soundPref, setSoundPref] = useState(() => ({ userId, on: soundWanted(userId) }))
     const soundOn = soundPref.userId === userId ? soundPref.on : soundWanted(userId)
     const sound = useRef(soundOn)
 
     useEffect(() => {
-        popups.current = wanted && permission === 'granted'
-    }, [wanted, permission])
+        popups.current = wanted && permission === 'granted' && !pushed
+    }, [wanted, permission, pushed])
 
     useEffect(() => {
         toasts.current = toastsOn
@@ -134,6 +139,7 @@ export const NotificationsProvider = ({ community = false, children }) => {
 
     const announce = useCallback(
         (n) => {
+            if (tapped.current.has(n.id)) return
             if (!toastRow(n) && popups.current) popup(n)
         },
         [toastRow, popup],
@@ -205,6 +211,37 @@ export const NotificationsProvider = ({ community = false, children }) => {
             document.removeEventListener('visibilitychange', onVisible)
         }
     }, [load])
+
+    // Someone tapped a notification of this device while the site was open: the service worker asks this page to go there (push-sw.js).
+    useEffect(() => {
+        const worker = navigator.serviceWorker
+        if (!worker) return undefined
+        const go = ({ data, ports }) => {
+            if (data?.type !== 'fifa-iq-open') return
+            ports[0]?.postMessage('ok')
+            tapped.current.add(data.id)
+            navigate(data.path)
+        }
+        worker.addEventListener('message', go)
+        return () => worker.removeEventListener('message', go)
+    }, [navigate])
+
+    // It opens a page with ?notification=<id>: that one is read now. An invitation or a notice opens in its box.
+    const opening = new URLSearchParams(location.search).get('notification')
+    useEffect(() => {
+        if (!opening) return
+        const query = new URLSearchParams(location.search)
+        query.delete('notification')
+        navigate({ pathname: location.pathname, search: query.toString(), hash: location.hash }, { replace: true, state: location.state })
+        fetchNotifications({ limit: LIST_SIZE }).then(
+            (body) => {
+                const n = body?.notifications?.find((x) => x.id === Number(opening))
+                if (n && isNotice(n)) openNotice(n)
+                else if (n && !n.read_at) markRead([n.id])
+            },
+            () => {}, // the page is there; the bell still has it
+        )
+    }, [opening, location, navigate, openNotice, markRead])
 
     // Answering an invitation closes it at once in the other tabs, and on other devices with their next poll.
     useEffect(() => {

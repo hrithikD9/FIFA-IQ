@@ -15,6 +15,12 @@ export const fetchAdminJobs = (signal) => authenticatedFetch('/admin/jobs', { si
 /** Goal and countdown alerts on or off for everyone. */
 export const setLiveAlerts = (on) => authenticatedFetch('/admin/live-alerts', { method: 'PUT', body: JSON.stringify({ on }) })
 
+/** Notifications on phones and computers: { ready, settings, limits, people, devices, sent, failed, problem, problem_at }. */
+export const fetchPush = (signal) => authenticatedFetch('/admin/push', { signal })
+
+/** Any of { on, people, minutes, per_day, gap }. Returns all of them. */
+export const setPush = (change) => authenticatedFetch('/admin/push', { method: 'PUT', body: JSON.stringify(change) })
+
 export const fetchAdminLeague = (signal) => authenticatedFetch('/admin/league', { signal })
 
 /** { entries }: the latest 200 moderation actions, newest first. */

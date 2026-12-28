@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react'
 import { BellRing, MessageSquare, Send, Volume2 } from 'lucide-react'
 import { Button, Card, ErrorState, Eyebrow, Skeleton, Switch } from '../football/ui'
 import { useNotifications } from '../../context/useNotifications'
+import { usePushDevice } from '../../context/usePushDevice'
 import { useApi } from '../../hooks/useApi'
 import { fetchNotificationPrefs, sendTestNotification, updateNotificationPrefs } from '../../services/notificationsApi'
 import { COMMUNITY_PREFS, KIND_META, PREF_KINDS } from '../../utils/notifications'
+import DeviceSettings from './DeviceSettings'
 
 const BROWSER_NOTES = {
     unsupported: 'This browser doesn’t support notification pop-ups.',
@@ -16,6 +18,7 @@ const BROWSER_NOTES = {
 /** Notification types on/off, browser pop-ups and a test notification. Used on /notifications and /profile. */
 const NotificationSettings = ({ id = 'settings' }) => {
     const { browser, setBrowserEnabled, toasts, setToastsEnabled, sound, setSoundEnabled, refresh, setPrefs: sharePrefs, community } = useNotifications()
+    const { active: pushed } = usePushDevice()
     const prefsQuery = useApi('notification-prefs', (signal) => fetchNotificationPrefs(signal))
     const [prefs, setPrefs] = useState(null)
     const [saveError, setSaveError] = useState('')
@@ -60,6 +63,8 @@ const NotificationSettings = ({ id = 'settings' }) => {
                 <p className="text-[13px] text-fi-muted">For the clubs, national teams and players you follow.</p>
             </div>
 
+            <DeviceSettings />
+
             <section aria-label="Pop-up notifications" data-tour="notifications-popups" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
                 <div className="flex items-center gap-3">
                     <MessageSquare className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
@@ -84,13 +89,13 @@ const NotificationSettings = ({ id = 'settings' }) => {
                     <BellRing className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-sm font-semibold text-fi-strong">Browser pop-ups</span>
                     <Switch
-                        checked={browser.enabled}
+                        checked={browser.enabled && !pushed}
                         onChange={setBrowserEnabled}
                         label="Browser pop-ups"
-                        disabled={browser.permission === 'unsupported' || browser.permission === 'denied'}
+                        disabled={pushed || browser.permission === 'unsupported' || browser.permission === 'denied'}
                     />
                 </div>
-                <p className="text-xs leading-relaxed text-fi-muted">{BROWSER_NOTES[browser.permission] ?? BROWSER_NOTES.default}</p>
+                <p className="text-xs leading-relaxed text-fi-muted">{pushed ? 'Not needed while “Notifications on this device” is on: you would get everything twice.' : (BROWSER_NOTES[browser.permission] ?? BROWSER_NOTES.default)}</p>
             </section>
 
             <section aria-label="Notification types" className="flex flex-col gap-1">

@@ -3,6 +3,7 @@ import { AuthContextObject } from './useAuth'
 import { supabase } from '../services/supabaseClient'
 import { avatarFor, customAvatar } from '../utils/avatar'
 import { rememberGoogleSignIn, saveLastUsed } from '../utils/lastUsed'
+import { dropSubscription, forgetDevice } from '../utils/push'
 import { isAdmin } from '../utils/roles'
 
 const mapAuthUser = (authUser) => {
@@ -115,7 +116,8 @@ export const AuthProvider = ({ children }) => {
 
         initializeAuth()
 
-        const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+        const { data: authListener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+            if (event === 'SIGNED_OUT') dropSubscription() // also when it was done on another device
             rememberGoogleSignIn(nextSession)
             setSession(nextSession ?? null)
             setUser(mapAuthUser(nextSession?.user))
@@ -194,6 +196,7 @@ export const AuthProvider = ({ children }) => {
 
     // { scope: 'global' } signs out every device, not just this browser.
     const signOut = async (options) => {
+        await forgetDevice(options?.scope === 'global') // while the server still knows who asks
         const { error } = await supabase.auth.signOut(options)
 
         if (error) {

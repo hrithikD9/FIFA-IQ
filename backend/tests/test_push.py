@@ -279,7 +279,7 @@ def test_without_the_keys_it_says_so(push, services, monkeypatch):
 def test_without_the_sql_the_page_and_the_rest_work(db, monkeypatch):  # noqa: F811
     monkeypatch.setenv("VAPID_PRIVATE_KEY", web_push.new_private_key())
     monkeypatch.setenv("VAPID_SUBJECT", SITE)
-    monkeypatch.setattr(push_devices, "supabase", SimpleNamespace(table=missing, rpc=missing))
+    monkeypatch.setattr(push_devices, "supabase", SimpleNamespace(table=lambda name: db.table(name) if name == "notifier_state" else missing(), rpc=missing))
     assert as_user(ANA).get(URL).json() == {"key": None, "on": True, "devices": []}
     assert as_user(ANA).post(URL, json=body(Browser("x"))).status_code == 503
     assert as_user(ANA).post(f"{URL}/off", json={"endpoint": "https://fcm.googleapis.com/a"}).status_code == 204  # signing out goes on
