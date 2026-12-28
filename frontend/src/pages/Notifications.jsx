@@ -7,6 +7,7 @@ import PageTour from '../components/tour/PageTour'
 import { Button, Card, EmptyState, Segmented, Skeleton } from '../components/football/ui'
 import { useNotifications } from '../context/useNotifications'
 import { isNotice } from '../utils/notifications'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const FILTERS = [
     { value: 'all', label: 'All' },
@@ -15,6 +16,7 @@ const FILTERS = [
 
 /** All notifications, with filters and notification settings. */
 const Notifications = () => {
+    usePageTitle('Notifications')
     const { status, items, unread, markRead, markAllRead, remove, refresh, openNotice } = useNotifications()
     const [filter, setFilter] = useState('all')
     const navigate = useNavigate()

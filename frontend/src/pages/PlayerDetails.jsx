@@ -9,6 +9,7 @@ import { useApi } from '../hooks/useApi'
 import { usePlayerPhotos } from '../hooks/usePlayerPhotos'
 import { fetchPlayer, fetchScorers, fetchTeamMatches } from '../services/footballApi'
 import { ordinal, playerPath } from '../utils/football'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const SCORERS_LIMIT = 100 // shares the backend's cached scorers response
 const GROUP_TONES = { GK: 'draw', DEF: 'accent', MID: 'win', ATT: 'momentum' }
@@ -122,6 +123,7 @@ const PlayerDetails = () => {
     )
 
     const player = data?.player
+    usePageTitle(player?.name)
     const team = player?.current_team
     const league = data?.season_stats?.find((s) => s.competition?.type === 'LEAGUE')?.competition
     const leagueCode = league?.code ?? null

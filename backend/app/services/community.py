@@ -32,7 +32,7 @@ from postgrest.exceptions import APIError
 from app.database import supabase
 from app.services import comments, community_live, community_online, moderation, profiles, roles
 from app.services.fans import _photo
-from app.services.football import normalize_name
+from app.services.football import league_name, normalize_name
 from app.services.paging import all_rows
 from app.services.table_guard import MISSING_TABLE_CODES
 from app.services.word_filter import is_blocked
@@ -159,7 +159,9 @@ def match_details(row: dict[str, Any]) -> dict[str, Any]:
     match is over), when it will be deleted, and `match`: the two clubs and the competition, as they were when the room was made."""
     ended = row["ended_at"]
     gone = (datetime.fromisoformat(ended) + timedelta(hours=KEPT_HOURS)).isoformat() if ended else None
-    return {"ended_at": ended, "end_reason": row.get("end_reason"), "deleted_at": gone, "match": row.get("about")}
+    about = row.get("about")
+    match = {**about, "competition": league_name(about.get("competition"))} if about else about  # older rooms have football-data's name
+    return {"ended_at": ended, "end_reason": row.get("end_reason"), "deleted_at": gone, "match": match}
 
 
 def _gone(row: dict[str, Any]) -> bool:

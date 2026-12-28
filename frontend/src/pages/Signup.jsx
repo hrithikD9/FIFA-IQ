@@ -17,6 +17,7 @@ import { useApi } from '../hooks/useApi'
 import { fetchTeams } from '../services/teamApi'
 import { isStrongPassword, isValidEmail } from '../utils/password'
 import { PUBLIC_PROFILE } from '../utils/profile'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 // ---------------------------------------------------------------------------
 // Steps
@@ -89,6 +90,7 @@ const STEP_COPY = [
 ]
 
 const Signup = () => {
+    usePageTitle('Sign up')
     const navigate = useNavigate()
     const { signUp } = useAuth()
     const catalog = useApi('team-catalog', (signal) => fetchTeams({ signal }))

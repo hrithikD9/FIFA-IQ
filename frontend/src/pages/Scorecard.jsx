@@ -13,8 +13,9 @@ import KickoffCountdown from '../components/football/KickoffCountdown'
 import WatchToggle from '../components/football/WatchToggle'
 import PageTour from '../components/tour/PageTour'
 import { useToast } from '../components/useToast'
-import { useApi } from '../hooks/useApi'
-import { fetchMatch, fetchMatchDetails } from '../services/footballApi'
+import { useKeepLastInPlace } from '../hooks/useKeepLastInPlace'
+import { useLiveMatch } from '../hooks/useLiveMatch'
+import { usePageTitle } from '../hooks/usePageTitle'
 import {
     STATUS_LABELS,
     STATUS_TONES,
@@ -28,7 +29,17 @@ const UNAVAILABLE_LABELS = {
     match_statistics: 'match statistics (possession, shots, xG)',
 }
 
-const STARTED = new Set(['finished', 'live', 'halftime'])
+const teamName = (team) => team?.short_name || team?.name || 'TBD'
+
+/** "Barça 2–1 Real Madrid", or "Barça vs Real Madrid" before there is a score. */
+const matchTitle = ({ home_team, away_team, score }) =>
+    `${teamName(home_team)} ${score.home != null && score.away != null ? `${score.home}–${score.away}` : 'vs'} ${teamName(away_team)}`
+
+/** The same for screen readers, which don't read the dash. */
+const spokenScore = ({ status, home_team, away_team, score }) =>
+    [STATUS_LABELS[status], score.home != null && score.away != null && `${teamName(home_team)} ${score.home}, ${teamName(away_team)} ${score.away}`]
+        .filter(Boolean)
+        .join(': ')
 
 const roundLabel = (match) =>
     [
@@ -210,21 +221,28 @@ const Scorecard = () => {
     const { matchId } = useParams()
     const toast = useToast()
     const valid = /^\d+$/.test(matchId ?? '')
-    const { data, error, loading, reload } = useApi(valid ? `match:${matchId}` : null, (signal) => fetchMatch(matchId, signal))
+    const { match, data, error, loading, reload, changed, details } = useLiveMatch(valid ? matchId : null)
+    const title = match && matchTitle(match)
+    usePageTitle(title)
+    const page = useKeepLastInPlace() // the comments
 
     const share = async () => {
+        if (navigator.share) {
+            try {
+                return await navigator.share({ title: title ?? 'FIFA-IQ', url: window.location.href })
+            } catch (err) {
+                if (err?.name === 'AbortError') return undefined // they closed the list
+            }
+        }
         try {
             await navigator.clipboard.writeText(window.location.href)
             toast.success('Link copied', 'Scorecard link copied to your clipboard.')
         } catch {
             toast.error('Could not copy link', 'Copy the address from your browser bar instead.')
         }
+        return undefined
     }
 
-    const match = data?.match
-    // Scorers, cards, substitutions and line-ups come separately (another provider).
-    const detailsKey = valid && match && STARTED.has(match.status) ? `match-details:${matchId}:${match.status}` : null
-    const details = useApi(detailsKey, (signal) => fetchMatchDetails(matchId, signal))
     const info = details.data?.available ? details.data : null
 
     if (!valid) return <ErrorState as="h1" error={{ message: 'This match link is not valid.' }} />
@@ -232,8 +250,11 @@ const Scorecard = () => {
     const unavailable = (data?.meta?.unavailable ?? []).map((k) => UNAVAILABLE_LABELS[k] ?? k)
 
     return (
-        <div className="flex flex-col gap-6">
-            <PageTour id="scorecard" ready={Boolean(match) && !details.loading} />
+        <div ref={page} className="fi-match flex flex-col gap-6">
+            <PageTour id="scorecard" ready={Boolean(match && (details.data || !details.loading))} />
+            <p role="status" className="sr-only">
+                {changed ? spokenScore(match) : ''}
+            </p>
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-wrap items-center gap-3">
                     <Link
@@ -244,7 +265,7 @@ const Scorecard = () => {
                     </Link>
                     {match && <span className="text-sm text-fi-muted">{roundLabel(match)}</span>}
                 </div>
-                <Button onClick={share} aria-label="Copy link to this scorecard" className="px-3">
+                <Button onClick={share} aria-label={navigator.share ? 'Share this scorecard' : 'Copy link to this scorecard'} className="px-3">
                     <Share2 className="size-4" aria-hidden="true" />
                     <span className="max-sm:sr-only">Share</span>
                 </Button>
@@ -267,7 +288,8 @@ const Scorecard = () => {
 
                     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
                         <div className="flex min-w-0 flex-col gap-6">
-                            {detailsKey && details.loading && !details.data && <Skeleton className="h-96" />}
+                            {/* Not when the match kicks off with the page open: that would push the rest down for nothing. */}
+                            {details.loading && !details.data && !changed && <Skeleton className="h-96" />}
                             {info && <MatchTimeline events={info.events} match={match} />}
                             {details.data && !info && <DetailsNotice reason={details.data.reason} />}
                             <HeadToHead match={match} h2h={data.head_to_head} />

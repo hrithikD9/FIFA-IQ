@@ -457,3 +457,8 @@ body {
         transition: none !important;
     }
 }
+
+/* The match page grows while a match is on. While someone writes a comment (its last part), the browser holds that still, not what is above it. */
+.fi-match:has(> :last-child textarea:is(:focus, :not(:placeholder-shown))) > :not(:last-child) {
+    overflow-anchor: none;
+}

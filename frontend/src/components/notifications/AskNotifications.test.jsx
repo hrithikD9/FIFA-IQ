@@ -20,7 +20,7 @@ vi.mock('../../services/notificationsApi')
 const DAY = 24 * 3_600_000
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
 const LAPTOP = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'
-const BARCA = { id: 81, name: 'FC Barcelona', short_name: 'Barça', league: 'Primera Division' }
+const BARCA = { id: 81, name: 'FC Barcelona', short_name: 'Barça', league: 'La Liga' }
 let browser
 let server
 let push

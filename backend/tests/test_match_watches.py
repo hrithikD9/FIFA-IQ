@@ -15,7 +15,7 @@ from tests.live_alerts_db import KICKOFF, Football, add_sql
 from tests.test_community import ADA, ANA, BEN, MO, as_user, db, football, realtime  # noqa: F401 (fixtures)
 
 URL = "/api/v1/notifications/matches"
-CLASICO = {"id": 501, "kickoff": "2026-12-28T20:00:00Z", "home": "Barça", "away": "Real Madrid", "competition": "Primera Division"}
+CLASICO = {"id": 501, "kickoff": "2026-12-28T20:00:00Z", "home": "Barça", "away": "Real Madrid", "competition": "La Liga"}
 
 
 @pytest.fixture

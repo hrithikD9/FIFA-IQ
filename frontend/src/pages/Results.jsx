@@ -19,6 +19,7 @@ import { useApi } from '../hooks/useApi'
 import { fetchCompetitions, fetchMatches, fetchTeamMatches } from '../services/footballApi'
 import { addDays, relativeDayLabel, resultFor, toIsoDate } from '../utils/football'
 import { useMyClub } from '../hooks/useMyClub'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const COMPETITION_ORDER = ['PD', 'CL', 'WC', 'EC', 'PL', 'BL1', 'SA', 'FL1']
 const WINDOWS = [
@@ -105,6 +106,7 @@ const FeaturedClubResults = ({ teamId, label }) => {
 }
 
 const Results = () => {
+    usePageTitle('Results')
     const [windowDays, setWindowDays] = useState('3')
     const [competition, setCompetition] = useState('')
     const [scope, setScope] = useState('all')

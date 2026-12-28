@@ -19,6 +19,7 @@ import PageTour from '../components/tour/PageTour'
 import { useApi } from '../hooks/useApi'
 import { fetchLiveMatches, fetchMatches } from '../services/footballApi'
 import { STATUS_LABELS, addDays, formatKickoff, predictionState, prettyStage, toIsoDate } from '../utils/football'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const REFRESH_MS = 60_000 // matches the backend's live-cache TTL
 const COMPETITION_ORDER = ['PD', 'CL', 'WC', 'EC', 'PL', 'BL1', 'SA', 'FL1']
@@ -144,6 +145,7 @@ const NothingLive = ({ next, now }) => (
 )
 
 const LiveScores = () => {
+    usePageTitle('Live Scores')
     const now = useNow(30_000)
     const today = toIsoDate(new Date())
     const [view, setView] = useState('live')

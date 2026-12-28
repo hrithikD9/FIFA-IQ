@@ -23,6 +23,7 @@ import { fetchTeams } from '../services/teamApi'
 import { teamRef } from '../utils/onboarding'
 import { isStrongPassword } from '../utils/password'
 import { replayTours } from '../utils/tour'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const TABS = [
     { value: 'profile', label: 'Profile' },
@@ -236,6 +237,7 @@ const Security = ({ user, supabase, signOut, toast, navigate }) => {
 // -- Page -------------------------------------------------------------------
 
 const PersonalSettings = () => {
+    usePageTitle('Your profile')
     const { user, supabase, refreshUser, signOut } = useAuth()
     const toast = useToast()
     const navigate = useNavigate()

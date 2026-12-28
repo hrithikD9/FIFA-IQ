@@ -21,6 +21,7 @@ import { usePlayerPhotos } from '../hooks/usePlayerPhotos'
 import { fetchScorers } from '../services/footballApi'
 import { useMyClub } from '../hooks/useMyClub'
 import { playerPath } from '../utils/football'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 // Same `limit` as the backend's player-stats lookup, so both share one cached
 // provider response.
@@ -40,6 +41,7 @@ const LEAGUES = [
 const NATIONAL = new Set(['WC', 'EC'])
 
 const Players = () => {
+    usePageTitle('Players')
     const [code, setCode] = useState('PD')
     const myClub = useMyClub()
     const featuredTeamId = myClub.teamId

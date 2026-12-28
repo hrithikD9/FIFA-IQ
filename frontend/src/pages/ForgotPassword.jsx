@@ -6,8 +6,10 @@ import { Alert, SubmitButton, TextField } from '../components/auth/Fields'
 import { supabase } from '../services/supabaseClient'
 import { resetRequestErrorMessage } from '../utils/authErrors'
 import { isValidEmail } from '../utils/password'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const ForgotPassword = () => {
+    usePageTitle('Reset your password')
     const [email, setEmail] = useState('')
     const [error, setError] = useState('')
     const [sentTo, setSentTo] = useState('')

@@ -25,6 +25,7 @@ import { formatKickoff, formatMatchDate, ordinal, playerPath, resultFor } from '
 import { useMyClub } from '../hooks/useMyClub'
 import { useSquadPhotos } from '../hooks/usePlayerPhotos'
 import { clubTheme } from '../utils/clubTheme'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const TABS = [
     { value: 'overview', label: 'Overview' },
@@ -312,6 +313,7 @@ const TeamDetails = () => {
     )
 
     const team = teamQuery.data?.team
+    usePageTitle(team?.name)
     const league = team?.competitions?.find((c) => c.type === 'LEAGUE')
     const photos = useSquadPhotos(teamId, Boolean(team?.squad?.length))
     const standingsQuery = useApi(league ? `standings:${league.code}` : null, (signal) => fetchStandings(league.code, signal))

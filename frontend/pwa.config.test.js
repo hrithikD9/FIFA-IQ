@@ -15,7 +15,7 @@ describe('the installable app', () => {
 
     it('precaches only the app shell', () => {
         expect(workbox.globPatterns).toEqual(['**/*.{js,css,html,svg,png,ico}'])
-        expect(workbox.globIgnores).toEqual(['**/EmojiBox-*.js', 'goal-push.png']) // big, and only for who opens it
+        expect(workbox.globIgnores).toEqual(['**/EmojiBox-*.js', 'goal-push.png', 'share.png']) // big, and only for who opens it, or not for the app at all
     })
 
     it('has the part for notifications, which is in the precache too, so that a change of it is a new version', () => {

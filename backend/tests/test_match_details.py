@@ -1,6 +1,7 @@
 """Scorecard details (events and lineups) from Highlightly."""
 
 import asyncio
+from datetime import datetime, timezone
 
 import httpx
 import pytest
@@ -136,6 +137,50 @@ def test_finished_details_are_cached(setup):
     client.get("/api/v1/football/matches/1/details")
     client.get("/api/v1/football/matches/1/details")
     assert len(hl.calls) == 3  # list, events, lineups — once
+
+
+def held_for(svc, key):
+    """Seconds that the cache keeps what it has under a key with this in it."""
+    (entry,) = [e for k, e in svc.cache._memory.items() if key in k]
+    return round(entry.expires_at - entry.fetched_at)
+
+
+def kicked_off(svc, status, score):
+    """Barça vs Villarreal, today."""
+    today = datetime.now(timezone.utc).replace(microsecond=0)
+    match = fd_match(1, BARCA, VILLARREAL, status, score=score, date=today.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    match["score"]["fullTime"] = {"home": score[0], "away": score[1]}
+    svc.fd.responses["matches/1"] = match
+    return {"data": [{**HL_MATCHES["data"][1], "date": today.isoformat()}]}
+
+
+def test_during_a_match_only_the_events_are_asked_for_again_and_again(setup):
+    client, svc, hl = setup
+    hl.responses["matches"] = kicked_off(svc, "IN_PLAY", (2, 2))
+    assert client.get("/api/v1/football/matches/1/details").json()["live"] is True
+    assert (held_for(svc, "events/999"), held_for(svc, "lineups/999")) == (3 * 60, 3 * 3600)
+
+
+def test_a_line_up_that_is_not_there_yet_is_asked_for_again_soon(setup):
+    client, svc, hl = setup
+    hl.responses |= {"matches": kicked_off(svc, "IN_PLAY", (2, 2)), "lineups/999": {}}
+    client.get("/api/v1/football/matches/1/details")
+    assert held_for(svc, "lineups/999") == 3 * 60
+
+
+@pytest.mark.parametrize("score, kept", [((2, 2), 30 * 86400), ((3, 2), 30 * 60)])
+def test_events_without_the_last_goal_are_not_kept_for_30_days(setup, score, kept):
+    """HL_EVENTS has two goals for each side. The other provider can be behind at full time."""
+    client, svc, hl = setup
+    hl.responses["matches"] = kicked_off(svc, "FINISHED", score)
+    client.get("/api/v1/football/matches/1/details")
+    assert (held_for(svc, "events/999"), held_for(svc, "lineups/999")) == (kept, 30 * 86400)
+
+
+def test_after_that_day_they_are_kept_as_they_are(setup):
+    client, svc, _ = setup  # 3-2, with four goals in the events
+    client.get("/api/v1/football/matches/1/details")
+    assert held_for(svc, "events/999") == 30 * 86400
 
 
 @pytest.mark.parametrize(

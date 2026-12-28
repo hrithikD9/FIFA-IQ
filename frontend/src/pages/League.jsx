@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import LastRoundTable from '../components/league/LastRoundTable'
 import Leaderboard from '../components/league/Leaderboard'
 import HeadToHead from '../components/league/HeadToHead'
@@ -11,13 +11,15 @@ import { useApi } from '../hooks/useApi'
 import { useDemoMode } from '../hooks/useDemoMode'
 import { fetchLeaderboard, fetchLeagueFixtures, fetchLeagueMe, saveLeaguePick } from '../services/leagueApi'
 import { formatKickoff, formatMatchDate } from '../utils/football'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 /** Fan vs AI: pick upcoming results, score points, and see how you do against the model. */
 const League = () => {
+    usePageTitle('Fan vs AI League')
     const fixtures = useApi('league-fixtures', (signal) => fetchLeagueFixtures(signal))
     const board = useApi('league-leaderboard', (signal) => fetchLeaderboard(signal))
     const me = useApi('league-me', (signal) => fetchLeagueMe(signal))
-    const [selectedId, setSelectedId] = useState(null)
+    const [selectedId, setSelectedId] = useState(useLocation().state?.matchId ?? null) // from the dashboard: the match to pick
     const demo = useDemoMode()
 
     const list = fixtures.data?.fixtures ?? []

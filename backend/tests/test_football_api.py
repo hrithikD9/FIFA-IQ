@@ -394,7 +394,7 @@ def test_team_catalog_is_public_and_ordered(fakes):
     app.dependency_overrides.pop(get_current_user, None)  # no sign-in needed
     rows = TestClient(app).get("/api/v1/teams/catalog").json()
     assert [r["name"] for r in rows] == ["FC Barcelona", "Atletico", "Arsenal", "Argentina", "Spain"]
-    assert rows[0]["league"] == "Primera Division" and rows[0]["logo_url"] == "https://c/81.png"
+    assert rows[0]["league"] == "La Liga" and rows[0]["logo_url"] == "https://c/81.png"
     assert rows[-1] == {"id": 760, "name": "Spain", "short_name": "Spain", "tla": "ESP", "league": "International", "flag_url": "https://c/760.svg", "logo_url": None, "club_colors": None}
     assert [r["club_colors"] for r in rows] == ["Red / Blue", None, None, None, None]  # as sent, or None
 
@@ -410,3 +410,18 @@ def test_catalog_squad_only_for_catalog_clubs(fakes):
     assert [p["name"] for p in squad] == ["Dominik Livaković", "Raphinha"]  # goalkeeper first
     assert set(squad[0]) == {"id", "name", "position", "position_group", "nationality"}
     assert client.get("/api/v1/teams/catalog/86/squad").status_code == 404  # not in catalogue
+
+
+def test_la_liga_has_one_name_everywhere(fakes):
+    """football-data calls it "Primera Division". Other names stay as they are."""
+    fd, _ = fakes
+    fd.responses["competitions"] = {"competitions": [LALIGA, {"id": 2021, "code": "PL", "name": "Premier League"}]}
+    fd.responses["matches/9"] = fd_match(9, BARCA, ALAVES)
+    fd.responses["competitions/PD/standings"] = {"competition": LALIGA, "standings": []}
+    fd.responses["competitions/PD/scorers"] = {"competition": LALIGA, "scorers": []}
+    client = TestClient(app)
+    get = lambda path: client.get(f"/api/v1/football/{path}").json()
+    assert [c["name"] for c in get("competitions")["competitions"]] == ["La Liga", "Premier League"]
+    assert get("matches/9")["match"]["competition"] == {"id": 2014, "code": "PD", "name": "La Liga", "type": "LEAGUE", "emblem": "https://e/pd.png", "is_international": False}
+    assert get("competitions/PD/standings")["competition"]["name"] == get("competitions/PD/scorers")["competition"]["name"] == "La Liga"
+    assert "Primera" not in client.get("/api/v1/football/matches/9").text

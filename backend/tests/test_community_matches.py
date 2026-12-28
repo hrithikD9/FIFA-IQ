@@ -145,6 +145,13 @@ def test_making_one_from_the_football_data(db, football, realtime):
     assert post(CAT, "Hello", room).status_code == 201 and bodies(MO, room) == ["Hello"]
 
 
+def test_a_room_from_before_shows_la_liga(db, match_room):
+    """Rooms made earlier have football-data's own name for it saved. What is saved stays."""
+    row(db, match_room)["about"]["competition"] = "Primera Division"
+    assert rooms(ANA)[match_room]["match"]["competition"] == read(ANA, match_room).json()["room"]["match"]["competition"] == "La Liga"
+    assert row(db, match_room)["about"]["competition"] == "Primera Division"
+
+
 def test_who_is_invited(db, match_room):
     assert set(invited(db)) == {ANA["id"], BEN["id"]}
     note = invited(db)[ANA["id"]]

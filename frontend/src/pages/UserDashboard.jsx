@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AlertTriangle, CalendarDays, Radio, Target, Trophy, Users, X } from 'lucide-react'
 import FollowingCard from '../components/follows/FollowingCard'
+import LeagueCard from '../components/league/LeagueCard'
 import PageTour from '../components/tour/PageTour'
 import ProbabilitySplit from '../components/football/ProbabilitySplit'
 import ResultRow from '../components/football/ResultRow'
@@ -12,6 +13,7 @@ import { useMyClub } from '../hooks/useMyClub'
 import { fetchMyPredictions } from '../services/dashboardApi'
 import { fetchMatches, fetchTeamMatches } from '../services/footballApi'
 import { addDays, resultFor, timeAgo, toIsoDate } from '../utils/football'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const HISTORY_PREVIEW = 5
 
@@ -113,7 +115,7 @@ const PredictionHistory = ({ query }) => {
 }
 
 // League name (from the sign-up catalogue) -> football-data competition code.
-const LEAGUE_CODES = { 'Primera Division': 'PD', 'Premier League': 'PL', Bundesliga: 'BL1', 'Serie A': 'SA', 'Ligue 1': 'FL1' }
+const LEAGUE_CODES = { 'La Liga': 'PD', 'Premier League': 'PL', Bundesliga: 'BL1', 'Serie A': 'SA', 'Ligue 1': 'FL1' }
 const LEAGUE_NAMES = { PD: 'La Liga', PL: 'Premier League', BL1: 'Bundesliga', SA: 'Serie A', FL1: 'Ligue 1' }
 
 /** The user's national team, with a shortcut to predict their matches. */
@@ -228,6 +230,7 @@ const QUICK_LINKS = [
 ]
 
 const UserDashboard = () => {
+    usePageTitle('Dashboard')
     const { user } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
@@ -269,6 +272,7 @@ const UserDashboard = () => {
         }
     }, [predictions.data])
 
+    const loaded = [predictions, upcoming, recentResults].every((q) => q.data || q.error)
     // The tour waits for the dashboard's data, and doesn't start over an error.
     const tourReady = !deniedMessage && [predictions, upcoming, recentResults].every((q) => q.data && !q.error)
 
@@ -319,6 +323,8 @@ const UserDashboard = () => {
                 />
                 <StatTile label="Last prediction" value={stats.last ? timeAgo(stats.last) : '—'} caption="Most recent save" />
             </div>
+
+            <LeagueCard ready={loaded} />
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="min-w-0">
