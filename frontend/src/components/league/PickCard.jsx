@@ -235,20 +235,20 @@ const PickCard = ({ fixture, onSave, now }) => {
             </div>
 
             {/* What is said about saving has its own place at the end, so nothing moves when it comes or goes. */}
-            <div className="flex flex-wrap gap-x-4 gap-y-3">
+            <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
                 <Button variant="primary" onClick={save} disabled={locked || !pick || state.saving} className="max-sm:w-full sm:min-w-32">
                     {state.saving ? 'Saving…' : you ? 'Update pick' : 'Save pick'}
                 </Button>
                 <p className="flex items-center text-[13px] text-fi-muted sm:min-h-11">3 points for the exact score, 1 for the right result</p>
                 <div data-saving className="flex min-h-5 items-center text-sm max-sm:w-full sm:min-h-11 sm:min-w-28 sm:flex-1 sm:justify-end">
-                    <span role="status">
+                    <div role="status">
                         {!state.error && unsaved && <span className="text-fi-muted">Not saved yet</span>}
                         {!unsaved && state.saved && (
-                            <span className="inline-flex items-center gap-1.5 text-fi-win">
+                            <span className="flex items-center gap-1.5 text-fi-win">
                                 <Check className="fi-tick size-4" aria-hidden="true" /> Saved
                             </span>
                         )}
-                    </span>
+                    </div>
                     {state.error && (
                         <span role="alert" className="text-fi-loss">
                             {state.error}
