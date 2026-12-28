@@ -171,7 +171,7 @@ def test_disabled_jobs_show_off(admin_client, job_status_db, monkeypatch):
     monkeypatch.setattr(admin_router, "notifier_enabled", lambda: False)
     jobs.record(jobs.WARMUP, "ok", "All 12 steps succeeded", NOW)
     states = {j["name"]: j["state"] for j in admin_client.get("/api/v1/admin/jobs").json()["jobs"]}
-    assert states == {"warmup": "off", "notifier": "off", "league_refresh": "off", "photo_links": "off", "community_cleanup": "never", "community_invites": "never", "match_rooms": "never"}
+    assert states == {"warmup": "off", "notifier": "off", "live_watcher": "off", "league_refresh": "off", "photo_links": "off", "community_cleanup": "never", "community_invites": "never", "match_rooms": "never"}
     # A manual league refresh still shows while the notifier is off.
     jobs.record(jobs.LEAGUE, "ok", "Manual refresh", NOW)
     states = {j["name"]: j["state"] for j in admin_client.get("/api/v1/admin/jobs").json()["jobs"]}

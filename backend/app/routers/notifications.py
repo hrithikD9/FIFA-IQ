@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from pydantic import BaseModel, Field, field_validator
@@ -19,8 +19,11 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import get_current_user
 from app.database import supabase
+from app.services import match_watches
 from app.services.community_invites import HELLO, MATCH_INVITE, MENTION, TALKING
+from app.services.football import FootballService, get_football_service
 from app.services.notifier import DEFAULT_PREFS
+from app.services.providers import ProviderError
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -154,6 +157,45 @@ async def update_preferences(body: PrefsIn, current_user: dict[str, Any] = Depen
     except Exception as exc:
         raise _db_error(exc) from exc
     return {"prefs": merged}
+
+
+# -- "Notify me" matches ------------------------------------------------------------------------
+MatchId = Annotated[int, Path(ge=1, lt=2**63)]
+
+
+@router.get("/matches", status_code=status.HTTP_200_OK)
+def list_my_matches(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """The matches this person chose "Notify me" for, by kick-off."""
+    try:
+        return {"matches": match_watches.mine(current_user["id"]), "limit": match_watches.LIMIT}
+    except Exception as exc:
+        raise _db_error(exc) from exc
+
+
+@router.put("/matches/{match_id}", status_code=status.HTTP_200_OK)
+async def add_my_match(
+    match_id: MatchId, current_user: dict[str, Any] = Depends(get_current_user), svc: FootballService = Depends(get_football_service)
+) -> dict[str, Any]:
+    """Alerts about a match: 1 hour and 15 minutes before kick-off, at kick-off, for goals and at full time. What is saved about it comes from
+    the football data. 409 with 20 matches already, 410 if it is over, 404 if there is no such match."""
+    try:
+        return {"match": await match_watches.add(svc, current_user["id"], match_id)}
+    except match_watches.ListFull as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, f"You can get alerts for up to {match_watches.LIMIT} matches. Turn one off first.") from exc
+    except match_watches.MatchOver as exc:
+        raise HTTPException(status.HTTP_410_GONE, "This match is over.") from exc
+    except ProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc
+    except Exception as exc:
+        raise _db_error(exc) from exc
+
+
+@router.delete("/matches/{match_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_my_match(match_id: MatchId, current_user: dict[str, Any] = Depends(get_current_user)) -> None:
+    try:
+        match_watches.remove(current_user["id"], match_id)
+    except Exception as exc:
+        raise _db_error(exc) from exc
 
 
 @router.post("/test", status_code=status.HTTP_201_CREATED)

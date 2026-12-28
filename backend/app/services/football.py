@@ -598,6 +598,14 @@ class FootballService:
         res = await self._fd(f"matches/{match_id}", _match_detail_ttl)
         return normalize_match(res.payload), res.stale
 
+    def cached_match(self, match_id: int) -> dict[str, Any] | None:
+        """From the lists of matches that pages were just shown, without a request. None if it isn't in one."""
+        for entry in self.cache.remembered("fd:matches?"):
+            for m in entry.payload.get("matches") or []:
+                if m.get("id") == match_id:
+                    return normalize_match(m)
+        return None
+
     async def cached_match_name(self, match_id: int) -> str | None:
         """ "Barça vs Sevilla", without ever asking the provider: None if the match isn't in the cache."""
         cached = await self.cache.peek(self._fd_key(f"matches/{match_id}"))

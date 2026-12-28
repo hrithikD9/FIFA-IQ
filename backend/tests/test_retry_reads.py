@@ -93,8 +93,9 @@ def test_a_function_that_only_reads_is_tried_once_more(server):
 
 def test_read_functions_are_all_the_app_uses_and_only_read():
     source = "".join(p.read_text() for p in (BACKEND / "app").rglob("*.py"))
-    writes = {"chat_clean_up", "chat_mark_read", "chat_match_answer", "chat_match_create", "chat_match_delete", "chat_match_question", "chat_move_channels", "chat_post_mentioning", "chat_talking"}
-    assert set(re.findall(r'(?:\.rpc\(|_rpc, )"(\w+)"', source)) == READ_FUNCTIONS | writes and not writes & READ_FUNCTIONS
+    writes = {"chat_clean_up", "chat_mark_read", "chat_match_answer", "chat_match_create", "chat_match_delete", "chat_match_question", "chat_move_channels", "chat_post_mentioning", "chat_talking",
+              "match_alerts_over", "match_alerts_send", "match_watch_add", "match_watches_follow"}  # fmt: skip
+    assert set(re.findall(r'(?:rpc\(|_rpc, )"(\w+)"', source)) == READ_FUNCTIONS | writes and not writes & READ_FUNCTIONS
     sql = "".join(p.read_text() for p in BACKEND.glob("supabase_*.sql"))
     for name in READ_FUNCTIONS:
         heads = re.findall(rf"create or replace function public\.{name}\(.*?\bas \$", sql, re.S | re.I)

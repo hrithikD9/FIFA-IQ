@@ -61,6 +61,17 @@ def job_status_db(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_live_alerts(monkeypatch):
+    """As if supabase_live_alerts.sql hadn't been run. tests/live_alerts_db.py has its functions."""
+    from app.services import live_watcher, match_alerts, match_watches
+    from tests.fake_supabase import FakeSupabase
+
+    fake = FakeSupabase()
+    for module in (match_alerts, match_watches, live_watcher):
+        monkeypatch.setattr(module, "supabase", fake)
+
+
+@pytest.fixture(autouse=True)
 def no_real_community(monkeypatch):
     """Community has an empty in-memory database, and no live message leaves a test."""
     import httpx

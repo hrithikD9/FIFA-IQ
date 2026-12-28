@@ -165,6 +165,10 @@ class ApiCache:
             return CacheResult(entry.payload, entry.fetched_at, stale=False)
         return None
 
+    def remembered(self, prefix: str) -> list[CacheEntry]:
+        """What this process holds under keys that start like this, the newest first, however old."""
+        return sorted((e for k, e in self._memory.items() if k.startswith(prefix)), key=lambda e: e.fetched_at, reverse=True)
+
     async def put(self, key: str, provider: str, payload: Any, ttl: int) -> None:
         """Store a value computed elsewhere (e.g. one item of a batch request)."""
         now = time.time()
