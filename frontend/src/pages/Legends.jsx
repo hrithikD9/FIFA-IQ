@@ -8,6 +8,7 @@ import { Button, EmptyState, ErrorState, Skeleton } from '../components/football
 import { useApi } from '../hooks/useApi'
 import { fetchLegend, fetchLegends } from '../services/publicApi'
 import { GOAT_ID } from '../utils/legends'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const FILTERS = ['q', 'era', 'continent', 'nation', 'position']
 const SEARCH_DELAY_MS = 300
@@ -82,6 +83,7 @@ function useLegendPages(filters) {
 }
 
 const Legends = () => {
+    usePageTitle('GOAT and Legends')
     const [params, setParams] = useSearchParams()
     const filters = useMemo(() => Object.fromEntries(FILTERS.map((k) => [k, params.get(k) ?? ''])), [params])
     const [query, setQuery] = useState(filters.q)

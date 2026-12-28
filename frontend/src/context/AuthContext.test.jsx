@@ -193,6 +193,19 @@ describe('profile photo persistence', () => {
 })
 
 describe('confirmation emails', () => {
+    it('shows La Liga for a club saved with football-data’s own name for it, and leaves what is saved alone', async () => {
+        const club = { id: 81, name: 'FC Barcelona', league: 'Primera Division' }
+        signIn({ ...server, user_metadata: { favorites: { club, national_team: { id: 760, name: 'Spain' } } } })
+        let seen
+        render(
+            <AuthProvider>
+                <Probe onAuth={(value) => void (seen = value)} />
+            </AuthProvider>,
+        )
+        await waitFor(() => expect(seen.user?.favoriteClub).toEqual({ ...club, league: 'La Liga' }))
+        expect(seen.user.favorites.club).toEqual(club)
+    })
+
     it('asks Supabase for a new sign-up link that comes back to /login', async () => {
         const view = mount()
         await waitFor(() => expect(shown()).not.toBe('loading'))

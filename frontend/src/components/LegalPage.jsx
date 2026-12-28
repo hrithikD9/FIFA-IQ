@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const EMAIL = 'footballiq.neub@gmail.com'
 
@@ -6,13 +7,9 @@ export const MailLink = () => <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
 
 /** A page of plain text (Privacy policy, Terms): title, date, then h2, p and ul as they are. */
 const LegalPage = ({ title, updated, children }) => {
+    usePageTitle(title)
     useEffect(() => {
-        const before = document.title
-        document.title = `${title} · FIFA-IQ`
         window.scrollTo(0, 0) // the links to it are at the end of long pages
-        return () => {
-            document.title = before
-        }
     }, [title])
 
     return (

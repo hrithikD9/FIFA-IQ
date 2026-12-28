@@ -10,6 +10,7 @@ import { useRooms } from '../hooks/useRooms'
 import { joinRoom, openClubRoom } from '../services/communityApi'
 import { INVITE } from '../utils/notifications'
 import { setUnread, unreadTotal } from '../utils/unread'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const WIDE = '(min-width: 1024px)' // the list and the room side by side
 
@@ -30,6 +31,7 @@ const mayOpen = (room) => Boolean(room) && room.state !== 'closed' && (room.kind
  * then they choose.
  */
 const Community = () => {
+    usePageTitle('Community')
     const { roomId } = useParams()
     const navigate = useNavigate()
     const query = useRooms()

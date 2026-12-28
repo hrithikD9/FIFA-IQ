@@ -26,6 +26,7 @@ import {
     utcOffsetLabel,
 } from '../utils/football'
 import { useMyClub } from '../hooks/useMyClub'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 // La Liga and the Champions League first, then international, then the rest
 // (the user's own club is always listed first within its competition).
@@ -146,6 +147,7 @@ function useLeagueStandings(codes) {
 }
 
 const Fixtures = () => {
+    usePageTitle('Fixtures')
     const [params, setParams] = useSearchParams()
     const selectedIso = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : toIsoDate(new Date())
     const selected = fromIsoDate(selectedIso)

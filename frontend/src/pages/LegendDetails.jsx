@@ -8,6 +8,7 @@ import { Card, EmptyState, ErrorState, Pill, Skeleton } from '../components/foot
 import { useApi } from '../hooks/useApi'
 import { fetchLegend } from '../services/publicApi'
 import { NOT_AVAILABLE, achievementIcon, careerSpan, formatDate, groupAwards, groupHonours, listYears, yearsLabel } from '../utils/legends'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const external = { target: '_blank', rel: 'noreferrer' }
 const linkClass = 'underline decoration-fi-muted/50 hover:text-fi-strong'
@@ -78,6 +79,7 @@ const LegendDetails = () => {
     const { legendId } = useParams()
     const { hash } = useLocation()
     const { data: legend, error, loading, reload } = useApi(`legend:${legendId}`, (signal) => fetchLegend(legendId, signal))
+    usePageTitle(legend?.name)
 
     // "All achievements" links here with #achievements: scroll there once the page is drawn.
     useEffect(() => {

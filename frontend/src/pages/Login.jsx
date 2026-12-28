@@ -9,6 +9,7 @@ import { authErrorKind, googleErrorMessage, googleReturnMessage, linkErrorFrom, 
 import { readLastUsed } from '../utils/lastUsed'
 import { isValidEmail } from '../utils/password'
 import { isAdmin } from '../utils/roles'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 /** Where to go after signing in: the page that sent the user here, else their home. */
 const destination = (location, user) => {
@@ -24,6 +25,7 @@ const linkErrorText = (code) =>
         : 'This confirmation link isn’t valid any more.'
 
 const Login = () => {
+    usePageTitle('Sign in')
     const navigate = useNavigate()
     const location = useLocation()
     const { signIn, signInWithGoogle } = useAuth()

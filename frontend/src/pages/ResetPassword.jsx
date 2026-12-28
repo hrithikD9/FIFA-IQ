@@ -6,6 +6,7 @@ import { Alert, PasswordField, PasswordRules, SubmitButton } from '../components
 import { supabase } from '../services/supabaseClient'
 import { newPasswordErrorMessage } from '../utils/authErrors'
 import { isStrongPassword } from '../utils/password'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const getRecoveryHint = () => {
     const search = new URLSearchParams(window.location.search)
@@ -17,6 +18,7 @@ const getRecoveryHint = () => {
 const hasInitialRecoveryHint = getRecoveryHint()
 
 const ResetPassword = () => {
+    usePageTitle('Choose a new password')
     const navigate = useNavigate()
     const [password, setPassword] = useState('')
     const [confirm, setConfirm] = useState('')

@@ -9,9 +9,11 @@ import { useApi } from '../hooks/useApi'
 import { useRole } from '../hooks/useRole'
 import { fetchHiddenProfiles, fetchMutes, fetchReportedComments } from '../services/commentsApi'
 import { fetchReportedMessages } from '../services/communityApi'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 /** The moderators' page: what people reported, who is muted, and whose profile is hidden. Admins have the same panels on /admin. */
 const Moderation = () => {
+    usePageTitle('Moderation')
     const reported = useApi('moderation-reported-comments', (signal) => fetchReportedComments(signal))
     const community = Boolean(useRole().data?.community) // not while only admins can see it
     const messages = useApi(community ? 'moderation-reported-messages' : null, (signal) => fetchReportedMessages(signal))

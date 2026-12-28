@@ -13,6 +13,7 @@ import PageTour from '../components/tour/PageTour'
 import { Card, ErrorState, Nation, Skeleton } from '../components/football/ui'
 import { useApi } from '../hooks/useApi'
 import { fetchHistoryShowcase, fetchWorldCups } from '../services/publicApi'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const Hero = ({ image, first, last }) => (
     <header className="relative isolate overflow-hidden rounded-3xl border border-fi-border bg-fi-surface">
@@ -115,6 +116,7 @@ const EveryWorldCup = ({ data }) => (
 )
 
 const FootballHistory = () => {
+    usePageTitle('Football History')
     const { data, error, loading, reload } = useApi('world-cups', (signal) => fetchWorldCups(signal))
     const showcase = useApi('history-showcase', (signal) => fetchHistoryShowcase(signal))
     const sc = showcase.data

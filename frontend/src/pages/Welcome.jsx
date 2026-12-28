@@ -10,6 +10,7 @@ import { useApi } from '../hooks/useApi'
 import { fetchTeams } from '../services/teamApi'
 import { teamRef } from '../utils/onboarding'
 import { PUBLIC_PROFILE } from '../utils/profile'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const STEPS = ['Your details', 'Club', 'National team', 'Players']
 const COPY = [
@@ -24,6 +25,7 @@ const COPY = [
  * sign-ups (no wizard) and accounts created before the wizard existed.
  */
 const Welcome = () => {
+    usePageTitle('Welcome')
     const navigate = useNavigate()
     const location = useLocation()
     const { user, supabase, refreshUser, signOut } = useAuth()

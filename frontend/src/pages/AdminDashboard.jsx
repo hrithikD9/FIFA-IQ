@@ -27,6 +27,7 @@ import { fetchModelCheck } from '../services/predictionApi'
 import { fetchModelSummary } from '../services/publicApi'
 import { pct0 } from '../utils/football'
 import { calendarDate } from '../utils/time'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const Kpi = ({ label, value, caption, tone = 'text-fi-strong' }) => (
     <Card className="flex min-h-28 flex-col justify-between gap-1 p-4">
@@ -189,6 +190,7 @@ const RecentPredictions = ({ rows }) =>
     )
 
 const AdminDashboard = () => {
+    usePageTitle('Admin')
     const overview = useApi('admin-overview', (signal) => fetchAdminOverview(signal))
     const users = useApi('admin-users', (signal) => fetchAdminUsers(signal))
     const apiUsage = useApi('admin-api-usage', (signal) => fetchApiUsage(signal))

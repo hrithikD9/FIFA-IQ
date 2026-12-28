@@ -11,6 +11,7 @@ import { useApi } from '../hooks/useApi'
 import { useInView } from '../hooks/useInView'
 import { computePrediction, fetchModel, savePrediction } from '../services/predictionApi'
 import { formatLongDate } from '../utils/football'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 // football-data.org spellings -> model (results dataset) spellings.
 const NAME_ALIASES = {
@@ -57,6 +58,7 @@ export const ModelBadge = ({ model, dataUpTo }) =>
     ) : null
 
 const MatchPrediction = () => {
+    usePageTitle('Match Prediction')
     const location = useLocation()
     const { user } = useAuth()
     // Prefill from "Predict" links: { home, away, externalMatchId, neutral, competition, utcDate }.
