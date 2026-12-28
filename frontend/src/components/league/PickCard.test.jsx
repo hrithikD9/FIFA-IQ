@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import PickCard from './PickCard'
@@ -194,6 +194,106 @@ describe('saving', () => {
         await click('Update pick')
         expect(await screen.findByText('Saved')).toBeTruthy()
         expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    describe('"Not saved yet"', () => {
+        const kept = { pick: 'home', score: { home: 2, away: 1 } }
+        const said = () => document.querySelector('[data-saving]').textContent
+        const more = () => click('Sevilla: one goal more')
+        const less = () => click('Sevilla: one goal less')
+        const choose = (name) => userEvent.click(screen.getByRole('radio', { name }))
+
+        it('takes the place of "Saved" when the score or the result is changed again', async () => {
+            show({ you: kept })
+            expect(said()).toBe('')
+            await save()
+            expect(said().trim()).toBe('Saved')
+            await more()
+            expect(said()).toBe('Not saved yet')
+            expect(screen.getByText('Not saved yet').className).toBe('text-fi-muted')
+            expect(document.querySelector('.fi-tick')).toBeNull()
+            await save()
+            expect(said().trim()).toBe('Saved')
+            await choose(/^Sevilla win/)
+            expect(said()).toBe('Not saved yet')
+        })
+
+        it('takes the place of an old error', async () => {
+            show({ you: kept }, { onSave: vi.fn().mockRejectedValue(new Error('Could not save.')) })
+            await more()
+            await save()
+            expect(said()).toBe('Could not save.')
+            await more()
+            expect(said()).toBe('Not saved yet')
+            expect(screen.queryByRole('alert')).toBeNull()
+        })
+
+        it('goes away when everything is as it was saved, from before or just now', async () => {
+            show({ you: kept })
+            await more()
+            await less()
+            expect(said()).toBe('')
+            await click('Clear the score')
+            expect(said()).toBe('Not saved yet') // the same result, but without the score
+            await save()
+            await more()
+            expect(said()).toBe('Not saved yet')
+            await choose(/^Barça win/)
+            expect(said()).toBe('')
+        })
+
+        it('"Saved" stays when nothing really changes', async () => {
+            show({ you: kept })
+            await save()
+            fireEvent.change(screen.getByLabelText('Barça goals'), { target: { value: '02' } })
+            await choose(/^Barça win/)
+            expect(said().trim()).toBe('Saved')
+        })
+
+        it('without a saved pick, shows once a result is chosen', async () => {
+            show()
+            expect(said()).toBe('')
+            await choose(/^Draw/)
+            expect(said()).toBe('Not saved yet')
+        })
+
+        it('is said once: the text screen readers follow stays the same at every further tap', async () => {
+            show({ you: kept })
+            const region = document.querySelector('[data-saving] [role="status"]') // there before it has a text
+            const texts = []
+            const watch = new MutationObserver(() => texts.push(region.textContent))
+            watch.observe(region, { childList: true, characterData: true, subtree: true })
+            await more()
+            await more()
+            await more()
+            await choose(/^Draw/)
+            watch.disconnect()
+            expect(texts).toEqual(['Not saved yet'])
+        })
+
+        it('a change made while saving is not shown as saved when the answer comes', async () => {
+            let answer
+            const onSave = vi.fn(() => new Promise((resolve) => (answer = resolve)))
+            show({ you: kept }, { onSave })
+            await more() // 2–2
+            await save()
+            await more() // 2–3
+            await act(async () => answer())
+            expect(onSave).toHaveBeenCalledWith({ matchId: 1, pick: 'draw', homeGoals: 2, awayGoals: 2 })
+            expect(said()).toBe('Not saved yet')
+            await less() // what was sent
+            expect(said()).toBe('')
+        })
+
+        it('changed back to the old pick while saving: that one is not saved any more', async () => {
+            let answer
+            show({ you: kept }, { onSave: () => new Promise((resolve) => (answer = resolve)) })
+            await more()
+            await save()
+            await less()
+            await act(async () => answer())
+            expect(said()).toBe('Not saved yet')
+        })
     })
 
     it('draws the tick once, in under half a second, and not with reduced motion', () => {

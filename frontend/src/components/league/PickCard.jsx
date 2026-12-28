@@ -9,6 +9,7 @@ import { pickLabel, scoreText, teamName } from './labels'
 const MOST = 20
 const SIDES = ['home', 'draw', 'away']
 const outcomeOf = (home, away) => (home > away ? 'home' : home < away ? 'away' : 'draw')
+const NO_SCORE = { home: '', away: '' }
 const goals = (value) => Math.max(0, Math.min(MOST, Math.trunc(Number(value)) || 0))
 
 const StepButton = ({ label, icon, end, locked, onClick, ref }) => {
@@ -94,17 +95,23 @@ const PickCard = ({ fixture, onSave, now }) => {
     const { match, you, model } = fixture
     const [openedAt] = useState(() => Date.now())
     const locked = new Date(match.utc_date).getTime() <= (now ?? openedAt)
-    const [pick, setPick] = useState(you?.pick ?? null)
-    const [score, setScore] = useState(you?.score ? { home: String(you.score.home), away: String(you.score.away) } : { home: '', away: '' })
+    const [kept, setKept] = useState({ pick: you?.pick ?? null, score: you?.score ? { home: String(you.score.home), away: String(you.score.away) } : NO_SCORE }) // what is saved
+    const [pick, setPick] = useState(kept.pick)
+    const [score, setScore] = useState(kept.score)
     const [said, setSaid] = useState('') // for screen readers: the buttons change a number that isn't focused
     const [state, setState] = useState({ saving: false, error: '', saved: false })
     const firstMore = useRef(null)
 
     const hasScore = score.home !== '' && score.away !== ''
-    const changeScore = (next) => {
-        setScore(next)
-        if (next.home !== '' && next.away !== '') setPick(outcomeOf(Number(next.home), Number(next.away)))
+    const differs = (other) => pick !== other.pick || score.home !== other.score.home || score.away !== other.score.away
+    const unsaved = pick !== null && differs(kept)
+    const change = (next) => {
+        if (!differs(next)) return
+        setPick(next.pick)
+        setScore(next.score)
+        setState((s) => ({ ...s, error: '', saved: false }))
     }
+    const changeScore = (next) => change({ pick: next.home !== '' && next.away !== '' ? outcomeOf(Number(next.home), Number(next.away)) : pick, score: next })
     // An empty side counts as 0, so there is a whole score or none.
     const step = (side, by) => {
         const next = { home: String(goals(score.home)), away: String(goals(score.away)) }
@@ -121,18 +128,18 @@ const PickCard = ({ fixture, onSave, now }) => {
         if (!hasScore && (score.home !== '' || score.away !== '')) changeScore({ home: score.home || '0', away: score.away || '0' })
     }
     const clear = () => {
-        setScore({ home: '', away: '' })
+        change({ pick, score: NO_SCORE })
         setSaid('No exact score')
         firstMore.current?.focus() // this button goes away
     }
     const choosePick = (value) => {
-        setPick(value)
-        if (hasScore && outcomeOf(Number(score.home), Number(score.away)) !== value) setScore({ home: '', away: '' })
+        change({ pick: value, score: hasScore && outcomeOf(Number(score.home), Number(score.away)) !== value ? NO_SCORE : score })
     }
     const save = async () => {
         setState({ saving: true, error: '', saved: false })
         try {
             await onSave({ matchId: match.id, pick, homeGoals: hasScore ? Number(score.home) : null, awayGoals: hasScore ? Number(score.away) : null })
+            setKept({ pick, score: hasScore ? score : NO_SCORE }) // what was sent: it can have been changed again since
             setState({ saving: false, error: '', saved: true })
         } catch (err) {
             setState({ saving: false, error: err.message || 'Could not save your pick.', saved: false })
@@ -227,23 +234,27 @@ const PickCard = ({ fixture, onSave, now }) => {
                 )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-                <Button variant="primary" onClick={save} disabled={locked || !pick || state.saving} className="max-sm:w-full">
+            {/* What is said about saving has its own place at the end, so nothing moves when it comes or goes. */}
+            <div className="flex flex-wrap gap-x-4 gap-y-3">
+                <Button variant="primary" onClick={save} disabled={locked || !pick || state.saving} className="max-sm:w-full sm:min-w-32">
                     {state.saving ? 'Saving…' : you ? 'Update pick' : 'Save pick'}
                 </Button>
-                <span role="status" className="empty:hidden">
-                    {state.saved && (
-                        <span className="inline-flex items-center gap-1.5 text-sm text-fi-win">
-                            <Check className="fi-tick size-4" aria-hidden="true" /> Saved
+                <p className="flex items-center text-[13px] text-fi-muted sm:min-h-11">3 points for the exact score, 1 for the right result</p>
+                <div data-saving className="flex min-h-5 items-center text-sm max-sm:w-full sm:min-h-11 sm:min-w-28 sm:flex-1 sm:justify-end">
+                    <span role="status">
+                        {!state.error && unsaved && <span className="text-fi-muted">Not saved yet</span>}
+                        {!unsaved && state.saved && (
+                            <span className="inline-flex items-center gap-1.5 text-fi-win">
+                                <Check className="fi-tick size-4" aria-hidden="true" /> Saved
+                            </span>
+                        )}
+                    </span>
+                    {state.error && (
+                        <span role="alert" className="text-fi-loss">
+                            {state.error}
                         </span>
                     )}
-                </span>
-                {state.error && (
-                    <span role="alert" className="text-sm text-fi-loss">
-                        {state.error}
-                    </span>
-                )}
-                <p className="text-[13px] text-fi-muted">3 points for the exact score, 1 for the right result</p>
+                </div>
             </div>
         </Card>
     )
