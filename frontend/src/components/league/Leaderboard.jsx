@@ -1,69 +1,61 @@
 import React, { useState } from 'react'
 import FanCard from '../fans/FanCard'
 import { FanName, FanPhoto } from '../fans/FanName'
-import { Card, EmptyState, Pill, PlayerAvatar } from '../football/ui'
+import { Card, EmptyState, PlayerAvatar } from '../football/ui'
+import IqMark from './IqMark'
 
-// Below `sm` the table must fit a 360px screen: tighter cells, short headers, no avatars.
-const CELL = 'px-2 py-3 sm:px-4'
+const CELL = 'px-2 py-2.5 sm:px-4'
 const NUM = `${CELL} text-right tabular-nums`
+const WIDE = 'hidden sm:table-cell' // phones have rank, player, per pick and points
+
+const Progress = ({ graded, needed }) => (
+    <span className="mt-1 flex items-center gap-2 text-xs font-normal whitespace-nowrap text-fi-muted">
+        <span aria-hidden="true" className="h-1.5 w-10 overflow-hidden rounded-full bg-fi-strong/10 sm:w-20">
+            <span className="block h-full rounded-full bg-fi-accent" style={{ width: `${(graded / needed) * 100}%` }} />
+        </span>
+        {graded} of {needed}
+    </span>
+)
 
 /** `onOpen(row)` opens the fan card. Rows without a `public_id` have none: the model, and people who don't want to be linked to their row. */
-const Row = ({ e, onOpen }) => (
+const Row = ({ e, needed, onOpen }) => (
     <tr
         data-testid={e.is_you ? 'row-you' : e.is_model ? 'row-model' : undefined}
         className={`border-t border-fi-border ${e.is_you ? 'bg-fi-accent/10' : e.is_model ? 'bg-fi-opp/10' : ''}`}
     >
-        <td className={`${CELL} text-fi-muted`}>{e.rank ?? '–'}</td>
-        <td className={CELL}>
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-fi-strong [overflow-wrap:anywhere]">
-                {!e.is_model && (
-                    <span className="hidden sm:inline-flex">
-                        {e.public_id ? (
-                            <FanPhoto onOpen={() => onOpen(e)} name={e.name} photoUrl={e.avatar_url} size="xs" />
-                        ) : (
-                            <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />
-                        )}
-                    </span>
+        <td className={`${CELL} font-display font-semibold text-fi-strong`}>{e.rank ?? <span className="text-fi-muted">–</span>}</td>
+        <td className={`${CELL} max-sm:px-0`}>
+            <span className="flex items-center gap-2.5 font-semibold text-fi-strong sm:gap-3">
+                {e.is_model ? (
+                    <IqMark />
+                ) : e.public_id ? (
+                    <FanPhoto onOpen={() => onOpen(e)} name={e.name} photoUrl={e.avatar_url} size="xs" />
+                ) : (
+                    <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />
                 )}
-                {e.public_id ? <FanName onOpen={() => onOpen(e)}>{e.name}</FanName> : e.name}
-                {e.is_you && <Pill tone="accent">You</Pill>}
-                {e.is_model && <Pill tone="opp">Model</Pill>}
+                <span className="min-w-0 wrap-anywhere">
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                        {e.public_id ? <FanName onOpen={() => onOpen(e)}>{e.is_you ? 'You' : e.name}</FanName> : e.is_you ? 'You' : e.name}{' '}
+                        {/* Your own name as the others see it, which can be "Anonymous fan". */}
+                        {e.is_you && <span className="text-xs font-normal text-fi-muted">{e.name}</span>}
+                    </span>
+                    {needed ? <Progress graded={e.graded} needed={needed} /> : e.is_model && <span className="block text-xs font-normal text-fi-muted">Picks every match</span>}
+                </span>
             </span>
         </td>
         <td className={`${NUM} font-semibold text-fi-strong`}>{e.points_per_pick?.toFixed(2) ?? '–'}</td>
         <td className={NUM}>{e.points}</td>
-        <td className={NUM}>{e.round_points}</td>
-        <td className={`${NUM} text-fi-muted`}>{e.picks}</td>
+        <td className={`${NUM} ${WIDE}`}>{e.round_points}</td>
+        <td className={`${NUM} ${WIDE} text-fi-muted`}>{e.picks}</td>
     </tr>
 )
 
-/** A column header: the short label on phones, the full one from `sm`; screen readers always get the full one. */
-const Th = ({ full, short = full, right = true }) => (
-    <th scope="col" className={`${CELL} whitespace-nowrap font-medium ${right ? 'text-right' : ''}`}>
-        <abbr title={full} aria-hidden="true" className="no-underline sm:hidden">
-            {short}
-        </abbr>
-        <span className="sr-only sm:not-sr-only">{full}</span>
-    </th>
-)
-
-const Head = () => (
-    <thead className="text-left text-xs text-fi-muted">
-        <tr>
-            <Th full="#" right={false} />
-            <Th full="Player" right={false} />
-            <Th full="Points per pick" short="Per pick" />
-            <Th full="Points" short="Pts" />
-            <Th full="This round" short="Round" />
-            <Th full="Picks" />
-        </tr>
-    </thead>
-)
+// Several people can be "Anonymous fan", without an id: they are told apart by their place.
+const rows = (entries, props) => entries.map((e, i) => <Row key={e.is_model ? 'model' : e.is_you ? 'you' : (e.public_id ?? `row-${i}`)} e={e} {...props} />)
 
 /**
- * Ranked by points per graded pick (the model picks every match, fans pick some),
- * from `minGraded` graded picks; others are listed below as "Not ranked yet".
- * "You" and the FIFA-IQ model are highlighted. `onProfileChanged`: see FanCard.
+ * Ranked by points per graded pick (the model picks every match, fans pick some), from `minGraded` graded picks; the others
+ * are listed below. "You" and the FIFA-IQ model are highlighted. `onProfileChanged`: see FanCard.
  */
 const Leaderboard = ({ ranked = [], unranked = [], minGraded = 10, onProfileChanged }) => {
     const [cardOf, setCardOf] = useState(null) // whose fan card is open
@@ -71,34 +63,38 @@ const Leaderboard = ({ ranked = [], unranked = [], minGraded = 10, onProfileChan
         return <EmptyState title="No picks yet">Make the first pick of the season.</EmptyState>
     }
     return (
-        <div className="flex flex-col gap-4">
-            <Card className="overflow-x-auto">
-                <table className="w-full text-sm" aria-label="Ranked players">
-                    <Head />
-                    <tbody>
-                        {ranked.map((e) => (
-                            <Row key={e.is_model ? 'model' : `r-${e.name}`} e={e} onOpen={setCardOf} />
-                        ))}
-                    </tbody>
-                </table>
-                {!ranked.length && <p className="px-4 pb-4 text-sm text-fi-muted">Nobody has {minGraded} graded picks yet.</p>}
-            </Card>
-            {unranked.length > 0 && (
-                <Card className="overflow-x-auto">
-                    <p className="px-4 pt-4 text-sm font-semibold text-fi-strong">Not ranked yet</p>
-                    <p className="px-4 text-xs text-fi-muted">Players appear in the ranking after {minGraded} graded picks.</p>
-                    <table className="w-full text-sm" aria-label="Not ranked yet">
-                        <Head />
+        <>
+            <Card className="overflow-hidden">
+                <table className="w-full text-sm" aria-label="Leaderboard">
+                    <thead className="text-left text-xs text-fi-muted">
+                        <tr>
+                            <th scope="col" className={`${CELL} w-8 font-medium sm:w-12`}>
+                                <span className="sr-only">Rank</span>
+                            </th>
+                            <th scope="col" className={`${CELL} font-medium max-sm:px-0`}>Player</th>
+                            <th scope="col" aria-label="Points per pick" className={`${NUM} font-medium whitespace-nowrap`}>
+                                Per pick
+                            </th>
+                            <th scope="col" className={`${NUM} font-medium`}>Points</th>
+                            <th scope="col" className={`${NUM} ${WIDE} font-medium`}>This round</th>
+                            <th scope="col" className={`${NUM} ${WIDE} font-medium`}>Picks</th>
+                        </tr>
+                    </thead>
+                    {ranked.length > 0 && <tbody>{rows(ranked, { onOpen: setCardOf })}</tbody>}
+                    {unranked.length > 0 && (
                         <tbody>
-                            {unranked.map((e) => (
-                                <Row key={e.is_model ? 'model' : `u-${e.name}`} e={e} onOpen={setCardOf} />
-                            ))}
+                            <tr className="border-t border-fi-border">
+                                <th scope="rowgroup" colSpan={6} className="px-3 pt-4 pb-2 text-left text-xs font-medium text-fi-muted sm:px-4">
+                                    Not ranked yet: {minGraded} finished picks needed
+                                </th>
+                            </tr>
+                            {rows(unranked, { onOpen: setCardOf, needed: minGraded })}
                         </tbody>
-                    </table>
-                </Card>
-            )}
+                    )}
+                </table>
+            </Card>
             {cardOf && <FanCard row={cardOf} onClose={() => setCardOf(null)} onProfileChanged={onProfileChanged} />}
-        </div>
+        </>
     )
 }
 

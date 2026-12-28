@@ -12,6 +12,7 @@ import logging
 import os
 import time
 import unicodedata
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
@@ -504,6 +505,8 @@ class FootballService:
         self._index_teams: dict[int, list[dict[str, Any]]] = {}
         self._index_at = 0.0
         self._index_lock = asyncio.Lock()
+        self._saved_teams: dict[str, dict[str, Any]] = {}
+        self._saved_teams_until = 0.0
 
     @staticmethod
     def _fd_key(path: str, params: dict[str, Any] | None = None) -> str:
@@ -619,6 +622,22 @@ class FootballService:
         match = normalize_match(cached.payload)
         home, away = ((match.get(side) or {}).get("short_name") or (match.get(side) or {}).get("name") for side in ("home_team", "away_team"))
         return f"{home} vs {away}" if home and away else None
+
+    async def saved_teams(self, codes: Iterable[str]) -> dict[str, dict[str, Any]]:
+        """Teams of these competitions (short name, code and crest) by their full name, from the team lists that sign-up and the
+        player search have loaded before, however old. Never asks the provider: a team that isn't there is missing."""
+        if time.time() < self._saved_teams_until:
+            return self._saved_teams
+        teams: dict[str, dict[str, Any]] = {}
+        complete = True
+        for code in codes:  # one at a time: squads are in these lists too
+            payload = await self.cache.saved(self._fd_key(f"competitions/{code}/teams"))
+            found = {t["name"]: _team_ref(t) for t in (payload or {}).get("teams") or [] if t.get("name") and t.get("id") is not None}
+            teams |= found
+            complete = complete and bool(found)
+        self._saved_teams = teams
+        self._saved_teams_until = time.time() + (ttl_seconds(hours=24) if complete else ttl_seconds(minutes=10))
+        return teams
 
     async def national_teams(self) -> dict[str, dict[str, Any]]:
         """Official name, code and flag of national teams, keyed by lower-case name.

@@ -60,6 +60,9 @@ class FakeService:
     async def competition_matches(self, code, remember=True):
         return []
 
+    async def saved_teams(self, codes):
+        return {"FC Barcelona": {**BARCA, "tla": "FCB", "crest": "https://c/81.png"}}
+
 
 USERS = [
     {"id": "u1", "email": "ana@x.io", "user_metadata": {"full_name": "Ana"}, "app_metadata": {}},
@@ -591,6 +594,8 @@ def test_me_shows_last_round_with_both_picks_and_the_result(db):
     body = client().get("/api/v1/league/me").json()
     [match] = body["last_round"]["matches"]
     assert match["result"] == {"home": 2, "away": 1}
+    assert match["home"]["short_name"] == "Barça" and match["home"]["crest"] == "https://c/81.png"
+    assert match["away_team"] == "Sevilla FC" and match["away"] is None  # not in the saved data: its name is enough
     assert match["you"] == {"pick": "home", "score": {"home": 2, "away": 1}, "points": 3}
     assert match["model"] == {"pick": "home", "score": {"home": 1, "away": 0}, "points": 1}
 

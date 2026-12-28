@@ -179,7 +179,8 @@ async def league_me(current_user: dict[str, Any] = Depends(get_current_user)) ->
         logger.error("League head-to-head failed: %r", exc, exc_info=exc)
         duel = None
     try:
-        last = await run_in_threadpool(league.last_round, uid, now)
+        teams = await get_football_service().saved_teams(league.LEAGUE_COMPETITIONS)
+        last = await run_in_threadpool(league.last_round, uid, now, teams)
     except Exception as exc:
         raise _unavailable(exc, "last round") from exc
     return {"head_to_head": duel, "last_round": last}
