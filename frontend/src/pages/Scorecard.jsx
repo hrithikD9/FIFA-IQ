@@ -250,7 +250,7 @@ const Scorecard = () => {
     const unavailable = (data?.meta?.unavailable ?? []).map((k) => UNAVAILABLE_LABELS[k] ?? k)
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="fi-match flex flex-col gap-6">
             <PageTour id="scorecard" ready={Boolean(match && (details.data || !details.loading))} />
             <p role="status" className="sr-only">
                 {changed ? spokenScore(match) : ''}
@@ -338,7 +338,7 @@ const Scorecard = () => {
                         </div>
                     </div>
 
-                    <div ref={place}>
+                    <div ref={place} className="fi-match-comments">
                         <CommentsSection key={match.id} match={match} />
                     </div>
                 </>

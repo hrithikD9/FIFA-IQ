@@ -44,7 +44,7 @@ const Shell = () => {
     useLayoutEffect(() => {
         look = setPoll
         go = navigate
-    })
+    }, [navigate])
     return (
         <LiveFeedContext.Provider value={poll}>
             <Routes>
