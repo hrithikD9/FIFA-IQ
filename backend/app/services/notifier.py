@@ -118,7 +118,7 @@ def _name(team: dict[str, Any] | None) -> str | None:
 
 def competition_name(match: dict[str, Any]) -> str:
     comp = match.get("competition") or {}
-    return LEAGUE_NAMES.get(comp.get("code")) or comp.get("name") or "Match"  # its own name for La Liga is "Primera Division"
+    return LEAGUE_NAMES.get(comp.get("code")) or comp.get("name") or "Match"
 
 
 # -- pure event builders ------------------------------------------------------

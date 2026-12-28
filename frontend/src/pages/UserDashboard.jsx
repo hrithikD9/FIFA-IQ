@@ -113,7 +113,7 @@ const PredictionHistory = ({ query }) => {
 }
 
 // League name (from the sign-up catalogue) -> football-data competition code.
-const LEAGUE_CODES = { 'Primera Division': 'PD', 'Premier League': 'PL', Bundesliga: 'BL1', 'Serie A': 'SA', 'Ligue 1': 'FL1' }
+const LEAGUE_CODES = { 'La Liga': 'PD', 'Premier League': 'PL', Bundesliga: 'BL1', 'Serie A': 'SA', 'Ligue 1': 'FL1' }
 const LEAGUE_NAMES = { PD: 'La Liga', PL: 'Premier League', BL1: 'Bundesliga', SA: 'Serie A', FL1: 'Ligue 1' }
 
 /** The user's national team, with a shortcut to predict their matches. */

@@ -20,7 +20,6 @@ const article = (name) => {
 /** An example of a goal, as the system would show it. Made up, so the opponent is nobody. */
 const Example = ({ club }) => {
     const team = club ? club.short_name || club.name : 'Your team'
-    const league = club?.league === 'Primera Division' ? 'La Liga' : club?.league // football-data's name for it
     return (
         <div className="fi-goal relative h-[clamp(120px,26dvh,200px)] shrink-0 bg-[#102A1C]" aria-hidden="true">
             <div className="h-full [&_svg]:h-full" dangerouslySetInnerHTML={{ __html: PITCH }} />
@@ -28,7 +27,7 @@ const Example = ({ club }) => {
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#A9B4FF] font-display text-xs font-bold text-[#11152A]">IQ</span>
                 <span className="min-w-0 text-left">
                     <span className="block truncate text-sm font-semibold max-[360px]:text-[13px]">⚽ GOAL! {team} 2–1 Visitors</span>
-                    <span className="block truncate text-[13px] text-[#B4B9C8]">{[`${team} scored`, league].filter(Boolean).join(' · ')}</span>
+                    <span className="block truncate text-[13px] text-[#B4B9C8]">{[`${team} scored`, club?.league].filter(Boolean).join(' · ')}</span>
                 </span>
             </div>
         </div>

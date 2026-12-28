@@ -94,6 +94,11 @@ def _team_ref(team: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
+def league_name(name: str | None) -> str | None:
+    """A competition's name as people know it: football-data's own name for La Liga is "Primera Division"."""
+    return "La Liga" if name == "Primera Division" else name
+
+
 def _competition_ref(comp: dict[str, Any] | None) -> dict[str, Any] | None:
     if not comp:
         return None
@@ -101,7 +106,7 @@ def _competition_ref(comp: dict[str, Any] | None) -> dict[str, Any] | None:
     return {
         "id": comp.get("id"),
         "code": code,
-        "name": comp.get("name"),
+        "name": league_name(comp.get("name")),
         "type": comp.get("type"),
         "emblem": comp.get("emblem"),
         "is_international": code in INTERNATIONAL_COMPETITIONS,
@@ -653,7 +658,7 @@ class FootballService:
             except ProviderError as exc:
                 logger.info("Catalog clubs for %s unavailable: %s", code, type(exc).__name__)
                 continue
-            league = (res.payload.get("competition") or {}).get("name") or code
+            league = league_name((res.payload.get("competition") or {}).get("name")) or code
             clubs += [(order, row) for row in self._club_rows(res.payload, league)]
         clubs.sort(key=lambda item: (item[1]["id"] != FEATURED_TEAM_ID, item[0], item[1]["name"]))
         nationals = [
@@ -814,11 +819,20 @@ class FootballService:
         day = kickoff[:10]
         past_day = day < datetime.now(timezone.utc).date().isoformat()
         # Finished matches never change; live ones are refreshed sparingly (daily
-        # quota). An empty answer just after full time is retried within the hour.
-        def detail_ttl(payload: Any) -> int:
+        # quota). An empty answer just after full time is retried within the hour,
+        # and so are, on that day, events that don't have every goal yet.
+        def lineups_ttl(payload: Any) -> int:
+            if not payload:
+                return ttl_seconds(minutes=30 if finished else 3)
+            return ttl_seconds(days=30) if finished else ttl_seconds(hours=3)  # they don't change once it has kicked off
+
+        def events_ttl(payload: Any) -> int:
             if not finished:
                 return ttl_seconds(minutes=3)
-            return ttl_seconds(days=30) if payload else ttl_seconds(minutes=30)
+            goals = sum(e["type"] in ("goal", "penalty_goal", "own_goal") for e in normalize_events(payload or [], None, False))
+            complete = past_day or goals >= (match["score"]["home"] or 0) + (match["score"]["away"] or 0)
+            return ttl_seconds(days=30) if payload and complete else ttl_seconds(minutes=30)
+
         try:
             listing = await self._hl(
                 "matches",
@@ -831,8 +845,8 @@ class FootballService:
             hl_match, swapped = found
             hl_id = hl_match["id"]
             events_res, lineups_res = await asyncio.gather(
-                self._hl(f"events/{hl_id}", detail_ttl),
-                self._hl(f"lineups/{hl_id}", detail_ttl),
+                self._hl(f"events/{hl_id}", events_ttl),
+                self._hl(f"lineups/{hl_id}", lineups_ttl),
                 return_exceptions=True,
             )
         except ProviderRateLimited:

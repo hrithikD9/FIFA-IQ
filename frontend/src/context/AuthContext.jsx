@@ -37,7 +37,9 @@ const mapAuthUser = (authUser) => {
 
     // Favourites saved by the sign-up wizard (football-data ids). Older accounts used
     // a different shape and are asked to choose again.
-    const favoriteClub = userMetadata.favorites?.club?.id != null ? userMetadata.favorites.club : null
+    const savedClub = userMetadata.favorites?.club?.id != null ? userMetadata.favorites.club : null
+    // Accounts from before the change have football-data's own name for La Liga.
+    const favoriteClub = savedClub?.league === 'Primera Division' ? { ...savedClub, league: 'La Liga' } : savedClub
     const favoriteNation = userMetadata.favorites?.national_team?.id != null ? userMetadata.favorites.national_team : null
 
     return {

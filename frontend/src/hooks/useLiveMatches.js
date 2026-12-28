@@ -8,7 +8,8 @@ export const LIVE_POLL_MS = 60_000 // the backend caches the live feed for 60 s
  * the live-score toasts share it), and once at once when the tab becomes visible again.
  * Nothing is polled while the tab is hidden.
  *
- * Returns the latest poll, a new object each time: { ok, matches }. `ok` is false when the
+ * Returns the latest poll, a new object each time: { ok, matches, at }, `at`
+ * being when the backend got the list from the provider. `ok` is false when the
  * request failed or the backend served an old copy because the provider failed; `matches`
  * then stays the last list known, for the badge.
  */
@@ -27,7 +28,7 @@ export function useLiveMatches() {
                 (body) => {
                     if (current.signal.aborted) return
                     const list = Array.isArray(body?.matches) ? body.matches : null
-                    setPoll((prev) => ({ ok: Boolean(list) && !body?.meta?.stale, matches: list ?? prev?.matches ?? [] }))
+                    setPoll((prev) => ({ ok: Boolean(list) && !body?.meta?.stale, matches: list ?? prev?.matches ?? [], at: body?.meta?.fetched_at }))
                 },
                 () => {
                     if (!current.signal.aborted) setPoll((prev) => ({ ok: false, matches: prev?.matches ?? [] }))
