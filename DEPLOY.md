@@ -439,6 +439,10 @@ Then look at `/admin`, "Background jobs", "Live watcher": it says when it last l
 
 It needs the server to be awake (section 5), and adds at most one request a minute to the football API's limit of 10.
 
+### Notifications on phones and computers
+
+Run `backend/supabase_push.sql` after `backend/supabase_live_alerts.sql`, **before** deploying a backend that uses it. The backend from before works with it too, and the new one also starts without it, only without these notifications. It is safe to re-run, and so are the older files after it. It ends with its own check: every row should say `OK`.
+
 ### Profile photos
 
 Nothing to run. A photo is uploaded to `avatars/<user id>/`; the backend copies it to `avatars/shown/<a name nobody can guess>` and shows that copy, so its link doesn't say whose it is. The storage policies already keep browsers out of `shown/`.

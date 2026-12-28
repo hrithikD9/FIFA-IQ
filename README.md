@@ -182,10 +182,10 @@ Counted from the code on 28 December 2026:
 |---|---|
 | Backend tests | 1,995, in 66 files |
 | Frontend tests | 1,469, in 129 files |
-| Database test scripts | 24, plus the re-run check |
+| Database test scripts | 25, plus the re-run check |
 | API endpoints | 122 (119 under `/api/v1`) |
-| SQL migration files | 30 |
-| Database tables | 41 |
+| SQL migration files | 31 |
+| Database tables | 45 |
 | Frontend pages | 27 |
 
 ## Project structure
@@ -242,6 +242,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 28. `backend/supabase_community_talking_mentions.sql`: "People are talking" (`chat_alerts`), mentions (`chat_mentions`) and their notifications, and the switches for these and for typing. **Run it before deploying a backend that uses it**: without it, Community doesn't load
 29. `backend/supabase_community_match_rooms.sql`: match rooms without a match id, their invitations (`chat_match_invites`), and messages by the app itself, which don't count as unread. **Run it before deploying a backend that uses it**: without it, the invitations and the "Community" panel don't load. It ends with its own check
 30. `backend/supabase_live_alerts.sql`: "Notify me" matches in the account (`match_watches`, at most 20 per person, backend only), who gets the alerts about a match, and taking them out of the bell when it is over. **Run it before deploying a backend that uses it**: without it, that backend still starts and works, but without goal alerts, countdowns and "Notify me". It ends with its own check
+31. `backend/supabase_push.sql`: notifications on phones and computers: the devices (`push_devices`, at most 10 per person, backend only), what waits to be sent, how it went, and who hears that people are talking in a room. **Run it before deploying a backend that uses it**: without it, that backend still starts and works, but without notifications on devices. It ends with its own check
 
 ### 3. Backend
 
