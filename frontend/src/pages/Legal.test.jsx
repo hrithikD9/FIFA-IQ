@@ -68,8 +68,9 @@ it('says what we keep about devices, for how long, and what the push services se
     const text = screen.getByRole('article').textContent
     for (const sentence of [
         'The address and keys your browser gives us for sending them, the kind of device, when you added it and when it last worked. We also note the latest “People are talking” notifications we sent to your devices, and for which room.',
-        'The matches you ask to be told about go after full time, or normally at the latest about two weeks after kick-off. A device goes when you turn its notifications off, sign out there or delete your account, when another account uses it, when a notification can no longer reach it, or when you add more than 10.',
+        'The matches you ask to be told about go after full time, or normally at the latest about two weeks after kick-off. A device goes when you turn its notifications off, sign out there or delete your account, when a notification can no longer reach it, or when you add more than 10. If you sign in to the same account there again after signing out, its notifications come back on.',
         'Their contents are encrypted, so these services can’t read them, but they can see when we send one and roughly how big it is.',
+        'Your browser stores what it needs to keep you signed in and to remember settings such as dark mode. It also remembers whether notifications were on here, and when we asked you.',
     ])
         expect(text).toContain(sentence)
 })
