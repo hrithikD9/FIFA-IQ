@@ -330,7 +330,7 @@ const PlayerDetails = () => {
                     <Card className="flex gap-3 p-5">
                         <Info className="mt-0.5 size-4 shrink-0 text-fi-accent" aria-hidden="true" />
                         <p className="text-[13px] leading-relaxed text-fi-muted">
-                            Not available on the free data tier: match-by-match logs, minutes, ratings, shots and xG.
+                            Not available: match-by-match logs, minutes, ratings, shots and xG.
                         </p>
                     </Card>
                 </div>

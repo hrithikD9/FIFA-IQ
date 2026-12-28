@@ -51,7 +51,7 @@ describe('diffLive', () => {
         expect(r.toasts[0]).toMatchObject({
             kind: 'match_reminder',
             title: 'Kick-off: Barça vs Real Madrid',
-            message: 'Primera Division · live now (scores are delayed on the free data tier)',
+            message: 'Primera Division · live now',
             link: '/results/1',
         })
     })

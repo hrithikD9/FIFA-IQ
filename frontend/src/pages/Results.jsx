@@ -184,7 +184,7 @@ const Results = () => {
             <FeaturedClubResults teamId={myClub.teamId} label={myClub.label} />
 
             <section className="flex flex-col gap-4" aria-label="Recent results">
-                <SectionHeader title="Recent results" subtitle="All competitions on the current data plan" />
+                <SectionHeader title="Recent results" subtitle="All competitions" />
 
                 <Card className="flex flex-wrap items-center gap-3 p-4">
                     <Segmented options={WINDOWS} value={windowDays} onChange={setWindowDays} label="Time window" data-tour="results-window" />

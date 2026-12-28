@@ -106,7 +106,7 @@ describe('Ask about the club', () => {
 
     it.each([
         ['source_unavailable', 503, "Couldn't load the source", true],
-        ['quota', 503, 'Free AI quota used up', true],
+        ['quota', 503, 'AI unavailable', true],
         ['unsupported', 404, 'Not supported yet', false],
     ])('names the failure (%s)', async (code, status, title, retry) => {
         api.askClub.mockRejectedValueOnce(apiError(status, code, `Server says ${code}.`))

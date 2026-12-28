@@ -446,9 +446,9 @@ export const Lineups = ({ lineups, events, match }) => {
 }
 
 const REASONS = {
-    not_covered: 'Goal scorers, cards and line-ups aren’t available for this competition on the free data tier.',
+    not_covered: 'Goal scorers, cards and line-ups aren’t available for this competition.',
     not_found: 'Goal scorers, cards and line-ups for this match aren’t available yet.',
-    daily_limit: 'Goal scorers, cards and line-ups have reached today’s free-tier request limit. Matches opened before stay available; try again tomorrow.',
+    daily_limit: 'Not available right now. Try again tomorrow.',
     unavailable: 'Goal scorers, cards and line-ups are temporarily unavailable. Try again in a few minutes.',
 }
 

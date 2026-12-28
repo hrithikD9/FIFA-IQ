@@ -8,18 +8,20 @@ import NotificationSettings from '../components/notifications/NotificationSettin
 import WatchToggle from '../components/football/WatchToggle'
 import { ToastProvider } from '../components/ToastContext'
 import * as api from '../services/notificationsApi'
+import { fetchRole } from '../services/profileApi'
 import { supabase } from '../services/supabaseClient'
 import { KEY, keyBytes, noPushBrowser, pushBrowser } from '../test/pushBrowser'
 import { deviceName, forgetDevice, mayAsk, wasOn } from '../utils/push'
 import { AuthProvider } from './AuthContext'
 import { NotificationsProvider } from './NotificationsContext'
 import { PushDeviceProvider } from './PushDeviceContext'
-import { useAuth } from './useAuth'
+import { AuthContextObject, useAuth } from './useAuth'
 import { useNotifications } from './useNotifications'
 import { usePushDevice } from './usePushDevice'
 import { WatchedMatchesProvider } from './WatchedMatchesContext'
 
 vi.mock('../services/notificationsApi')
+vi.mock('../services/profileApi', async (original) => ({ ...(await original()), fetchRole: vi.fn() }))
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
 let browser
@@ -45,6 +47,7 @@ const setUp = (options) => {
     api.removeDevice.mockImplementation(async (id) => void (server.devices = server.devices.filter((d) => d.id !== id)))
     api.turnDeviceOff.mockImplementation(async (endpoint) => void (server.devices = server.devices.filter((d) => d.endpoint !== endpoint)))
     api.turnAllDevicesOff.mockImplementation(async () => void (server.devices = []))
+    fetchRole.mockResolvedValue({ role: 'user', can_moderate: false })
     api.fetchNotifications.mockResolvedValue({ notifications: [], unread: 0 })
     api.fetchNotificationPrefs.mockResolvedValue({ prefs: {} })
     api.markNotificationsRead.mockResolvedValue({ unread: 0 })
@@ -259,7 +262,7 @@ describe('the list and the test', () => {
 
     it('sends a test to this device, and says what went wrong', async () => {
         onBefore()
-        await show()
+        await show(<DeviceSettings canTest />)
         await press(screen.getByRole('button', { name: 'Send a test' }))
         expect(api.testDevice).toHaveBeenCalledWith(7)
         screen.getByText(/Sent\./)
@@ -537,7 +540,7 @@ describe('the page and a tapped notification', () => {
                         <NotificationsProvider>
                             <Where />
                             <Routes>
-                                <Route path="*" element={ui} />
+                                <Route path="*" element={<AuthContextObject.Provider value={{ user: { id: 'ana' } }}>{ui}</AuthContextObject.Provider>} />
                             </Routes>
                         </NotificationsProvider>
                     </PushDeviceProvider>
@@ -580,6 +583,25 @@ describe('the page and a tapped notification', () => {
         expect(port.postMessage).toHaveBeenCalled()
         await act(async () => browser.listeners.forEach((fn) => fn({ data: { type: 'something else', path: '/x' }, ports: [] })))
         expect(where()).toBe('/results/501 box:none')
+    })
+
+    it.each([
+        ['a moderator', async () => ({ role: 'moderator', can_moderate: true }), true],
+        ['an admin', async () => ({ role: 'admin', can_moderate: true }), true],
+        ['everyone else', async () => ({ role: 'user', can_moderate: false }), false],
+        ['while the role is loading', () => new Promise(() => {}), false],
+        ['if the role can’t be loaded', async () => Promise.reject(new Error('away')), false],
+    ])('the test buttons: %s', async (_, role, shown) => {
+        onBefore()
+        fetchRole.mockImplementation(role)
+        await app('/notifications', <NotificationSettings />)
+        expect(fetchRole).toHaveBeenCalledTimes(1)
+        expect(isOn()).toBe(true)
+        expect(screen.getByRole('list').textContent).toContain('Chrome on Android (this device)')
+        expect(screen.queryAllByRole('button', { name: /^Send a test/ }).map((b) => b.textContent.trim())).toEqual(shown ? ['Send a test', 'Send a test notification'] : [])
+        // Nothing is left of the line below the types.
+        const settings = document.getElementById('settings')
+        expect(settings.lastElementChild === screen.getByRole('region', { name: 'Notification types' })).toBe(!shown)
     })
 
     it('push on: the browser pop-ups don’t come as well', async () => {

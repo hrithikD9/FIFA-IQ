@@ -331,7 +331,7 @@ const Scorecard = () => {
                                 <Card className="flex gap-3 p-5">
                                     <Info className="mt-0.5 size-4 shrink-0 text-fi-accent" aria-hidden="true" />
                                     <p className="text-[13px] leading-relaxed text-fi-muted">
-                                        Not available on the free data tier: {unavailable.join(', ')}.
+                                        Not available: {unavailable.join(', ')}.
                                     </p>
                                 </Card>
                             )}

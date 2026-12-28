@@ -317,8 +317,8 @@ const Fixtures = () => {
                     </button>
                 </div>
                 <p className="text-xs text-fi-muted">
-                    All times shown in your local time ({utcOffsetLabel(selected)}). Scores on the free data tier are
-                    delayed.
+                    All times shown in your local time ({utcOffsetLabel(selected)}). Scores can be a few
+                    minutes late.
                 </p>
             </Card>
 

@@ -44,3 +44,28 @@ def test_user_facing_errors_have_no_developer_instructions():
 def test_the_check_finds_a_setup_hint():
     tree = ast.parse('raise HTTPException(503, detail="Run backend/supabase_league.sql in Supabase.")')
     assert any(DEVELOPER_HINT.search(t) for t in _user_facing_strings(tree))
+
+
+# Why something is missing or late (what we pay for data) is nothing for the people who use the site.
+FREE_TIER = re.compile(r"\bfree[\s-]+(ai\s+)?(data|tier|quota|plan)|\bdata plan", re.I)
+
+
+def _texts(tree: ast.AST) -> list[str]:
+    """Every string but docstrings and what only goes to the server's log."""
+    skipped: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            skipped.add(id(node.value))
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and getattr(node.func.value, "id", "") == "logger":
+            skipped.update(id(n) for n in ast.walk(node))
+    return [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in skipped]
+
+
+def test_no_free_tier_in_texts():
+    offenders = [f"{path.relative_to(APP)}: {text}" for path in APP.rglob("*.py") for text in _texts(ast.parse(path.read_text())) if FREE_TIER.search(text)]
+    assert offenders == []
+
+
+def test_the_check_finds_the_free_tier():
+    code = '''"""The free tier."""\nlogger.info("free-tier limits")\nEvent(f"{comp} · live now (delayed on the free data tier)")\nx = "its free quota"'''
+    assert sorted(t for t in _texts(ast.parse(code)) if FREE_TIER.search(t)) == [" · live now (delayed on the free data tier)", "its free quota"]

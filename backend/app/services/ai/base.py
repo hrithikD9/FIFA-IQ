@@ -35,7 +35,7 @@ class AIRefused(AIUnavailable):
 class AIQuota(AIError):
     status_code = 503
     code = "quota"
-    public_message = "The AI has used its free quota for now. Saved answers still work; try again later."
+    public_message = "The AI is busy right now. Saved answers still work; try again later."
 
 
 class AITimeout(AIError):

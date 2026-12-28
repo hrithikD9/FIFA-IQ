@@ -75,9 +75,9 @@ describe('detail pages with an error still have an h1', () => {
         await expectOnePageHeading('Legend not found')
     })
 
-    it('a national team on the free data plan', async () => {
+    it('a national team, which has no profile', async () => {
         vi.mocked(fetchTeam).mockRejectedValueOnce(Object.assign(new Error('Forbidden'), { status: 403 }))
         renderAt('/teams/760')
-        await expectOnePageHeading('Team profile not on the free data plan')
+        await expectOnePageHeading('Team profile not available')
     })
 })

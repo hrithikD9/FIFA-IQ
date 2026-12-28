@@ -149,7 +149,7 @@ def match_events(matches: Iterable[dict[str, Any]], now: datetime) -> list[Event
         elif status in ("live", "halftime"):
             events.append(
                 Event("match_reminder", f"live:{m['id']}", f"Kick-off: {h} vs {a}",
-                      f"{comp} · live now (scores are delayed on the free data tier)", **base)
+                      f"{comp} · live now", **base)
             )
         elif status == "finished":
             s = m.get("score") or {}

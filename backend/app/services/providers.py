@@ -72,7 +72,7 @@ class ProviderNotFound(ProviderError):
 
 class ProviderForbidden(ProviderError):
     status_code = 403
-    public_message = "This data is not available on the current football data plan."
+    public_message = "This data is not available."
 
 
 class NotInDemoSnapshot(ProviderError):

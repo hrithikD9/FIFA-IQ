@@ -735,27 +735,35 @@ def test_looking_every_few_seconds_does_not_fill_the_log(caplog):
 
 
 # -- the test button -----------------------------------------------------------------------------------------------------------------------
-def test_a_test_goes_only_to_that_device(push, services, monkeypatch):
-    phone, laptop = turn_on(ANA, services.browser("phone")), turn_on(ANA, services.browser("laptop"))
+def test_a_test_is_not_for_everyone(push, services, monkeypatch):
+    phone = turn_on(ANA, services.browser("phone"))
     monkeypatch.setattr(push_sender, "_sender", make(services))
-    assert as_user(ANA).post(f"{URL}/{phone}/test").status_code == 204
+    assert as_user(ANA).post(f"{URL}/{phone}/test").status_code == 403
+    assert services.shown == [] and len(listed(ANA)) == 1
+
+
+@pytest.mark.parametrize("user, other", [(MO, ADA), (ADA, MO)])
+def test_a_test_goes_only_to_that_device(push, services, monkeypatch, user, other):
+    phone, laptop = turn_on(user, services.browser("phone")), turn_on(user, services.browser("laptop"))
+    monkeypatch.setattr(push_sender, "_sender", make(services))
+    assert as_user(user).post(f"{URL}/{phone}/test").status_code == 204
     assert [(name, m["kind"]) for name, m in services.shown] == [("phone", "test")]
     assert push.tables.get("notifications", []) == []  # not a line in the bell
-    assert as_user(BEN).post(f"{URL}/{laptop}/test").status_code == 410 and len(services.shown) == 1
+    assert as_user(other).post(f"{URL}/{laptop}/test").status_code == 410 and len(services.shown) == 1
 
 
 def test_a_test_says_what_went_wrong(push, services, monkeypatch):
-    gone = turn_on(ANA, services.browser("gone", "fcm.googleapis.com", 410))
-    bad = turn_on(ANA, services.browser("bad", "fcm.googleapis.com", 400))
+    gone = turn_on(MO, services.browser("gone", "fcm.googleapis.com", 410))
+    bad = turn_on(MO, services.browser("bad", "fcm.googleapis.com", 400))
     monkeypatch.setattr(push_sender, "_sender", make(services))
-    assert as_user(ANA).post(f"{URL}/{gone}/test").status_code == 410
-    resp = as_user(ANA).post(f"{URL}/{bad}/test")
+    assert as_user(MO).post(f"{URL}/{gone}/test").status_code == 410
+    resp = as_user(MO).post(f"{URL}/{bad}/test")
     assert (resp.status_code, resp.json()["detail"]) == (502, "The push service of Google refused a notification (400).")
     monkeypatch.setattr(notifications_router, "_tests", RateLimiter(0, 60))
-    assert as_user(ANA).post(f"{URL}/{bad}/test").status_code == 429
+    assert as_user(MO).post(f"{URL}/{bad}/test").status_code == 429
     monkeypatch.delenv("VAPID_PRIVATE_KEY")
     monkeypatch.setattr(notifications_router, "_tests", RateLimiter(9, 60))
-    assert as_user(ANA).post(f"{URL}/{bad}/test").status_code == 503
+    assert as_user(MO).post(f"{URL}/{bad}/test").status_code == 503
 
 
 # -- /admin ----------------------------------------------------------------------------------------------------------------------------------

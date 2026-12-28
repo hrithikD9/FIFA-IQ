@@ -235,8 +235,8 @@ const LiveScores = () => {
                     <h1 className="mt-3 font-display text-4xl font-bold text-fi-strong sm:text-[44px]">Live Scores</h1>
                     <p className="mt-2 text-[15px] text-fi-muted">
                         Auto-refreshing every 60 s
-                        {fetchedAt && ` · Last update ${new Date(fetchedAt).toLocaleTimeString()}`} · Scores are delayed on the
-                        free data tier
+                        {fetchedAt && ` · Last update ${new Date(fetchedAt).toLocaleTimeString()}`} · Scores can be a few
+                        minutes late.
                     </p>
                 </div>
                 <Button data-tour="live-refresh" onClick={refresh} disabled={liveQuery.loading || dayQuery.loading}>

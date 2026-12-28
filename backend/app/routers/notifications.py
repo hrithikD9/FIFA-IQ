@@ -10,6 +10,7 @@ never shown again. Its row stays until the notifier's clean-up, so the same even
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime, timezone
 from typing import Annotated, Any, cast
 
@@ -20,6 +21,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
 from app.database import supabase
+from app.routers.admin import verify_moderator
 from app.services import match_watches, push_devices, push_sender, web_push
 from app.services.community_invites import HELLO, MATCH_INVITE, MENTION, TALKING
 from app.services.football import FootballService, get_football_service
@@ -70,7 +72,9 @@ def _list(user_id: str, limit: int, unread_only: bool) -> list[dict[str, Any]]:
     if unread_only:
         query = query.is_("read_at", "null")
     resp = query.order("created_at", desc=True).order("id", desc=True).limit(limit).execute()
-    return cast(list[dict[str, Any]], resp.data or [])
+    rows = cast(list[dict[str, Any]], resp.data or [])
+    # Kick-offs saved in 2026 end with a note about late scores. They are gone after 60 days, then this can go too.
+    return [{**r, "body": re.sub(r"( · live now) \(.*\)$", r"\1", r["body"] or "")} if r["kind"] == "match_reminder" else r for r in rows]
 
 
 def _prefs(user_id: str) -> dict[str, bool]:
@@ -200,8 +204,8 @@ def remove_my_match(match_id: MatchId, current_user: dict[str, Any] = Depends(ge
 
 
 @router.post("/test", status_code=status.HTTP_201_CREATED)
-async def send_test(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    """A notification to check that the bell and browser pop-ups work."""
+async def send_test(current_user: dict[str, Any] = Depends(verify_moderator)) -> dict[str, Any]:
+    """A notification to check that the bell and browser pop-ups work. For moderators and admins."""
     now = datetime.now(timezone.utc)
     row = {
         "user_id": current_user["id"],
@@ -314,8 +318,8 @@ def remove_my_device(device_id: DeviceId, current_user: dict[str, Any] = Depends
 
 
 @router.post("/devices/{device_id}/test", status_code=status.HTTP_204_NO_CONTENT)
-async def test_my_device(device_id: DeviceId, current_user: dict[str, Any] = Depends(get_current_user)) -> None:
-    """A notification for this device only, also while they are switched off for everyone. 502 with the reason if its push service
+async def test_my_device(device_id: DeviceId, current_user: dict[str, Any] = Depends(verify_moderator)) -> None:
+    """For moderators and admins: a notification for this device only, also while they are switched off for everyone. 502 with the reason if its push service
     doesn't take it, 410 if there is no such device any more."""
     if not _tests.allow(current_user["id"]):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Please wait a minute before the next test.")

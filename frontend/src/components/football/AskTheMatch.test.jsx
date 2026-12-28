@@ -104,7 +104,7 @@ describe('Ask the match', () => {
     it.each([
         ['not_configured', 503, 'AI unavailable', false],
         ['refused', 503, 'AI unavailable', false],
-        ['quota', 503, 'Free AI quota used up', true],
+        ['quota', 503, 'AI unavailable', true],
         ['timeout', 504, 'The AI took too long', true],
     ])('names the failure (%s) and offers a retry only when it can help', async (code, status, title, retry) => {
         api.askMatch.mockRejectedValueOnce(apiError(status, code, `Server says ${code}.`))

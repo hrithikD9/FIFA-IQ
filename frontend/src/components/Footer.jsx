@@ -17,7 +17,7 @@ const Footer = () => (
                     FIFA-IQ
                 </Link>
                 <p className="max-w-xs text-sm text-fi-muted">
-                    Football data and match prediction. Live scores are delayed on the free data tier.
+                    Football data and match prediction. Scores can be a few minutes late.
                 </p>
             </div>
             <div className="flex flex-col gap-3">
