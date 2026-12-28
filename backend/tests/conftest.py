@@ -72,6 +72,18 @@ def no_live_alerts(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_push(monkeypatch):
+    """As if supabase_push.sql hadn't been run and there were no keys. tests/push_db.py has its functions."""
+    from app.services import push_devices, push_sender
+    from tests.fake_supabase import FakeSupabase
+
+    monkeypatch.setattr(push_devices, "supabase", FakeSupabase())
+    monkeypatch.setattr(push_sender, "_sender", None)
+    for name in ("VAPID_PRIVATE_KEY", "VAPID_SUBJECT"):
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def no_real_community(monkeypatch):
     """Community has an empty in-memory database, and no live message leaves a test."""
     import httpx

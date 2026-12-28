@@ -57,7 +57,7 @@ def test_match_events_cover_each_status():
     assert set(by_key) == {"upcoming:1", "live:3", "result:4", "result:5", "status:6:postponed"}
     assert by_key["upcoming:1"].data == {"kickoff": "2026-12-03T20:00:00Z"}
     assert by_key["result:4"].title == "FT: Barça 2–1 Real Madrid"
-    assert by_key["result:4"].body == "Primera Division · Barça win"
+    assert by_key["result:4"].body == "La Liga · Barça win"
     assert by_key["result:5"].title.endswith("(4–3 pens)") and "Barça win on penalties" in by_key["result:5"].body
     assert by_key["result:4"].targets == [("club", 81), ("club", 86)]
     assert by_key["result:4"].link == "/results/4"

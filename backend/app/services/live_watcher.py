@@ -32,7 +32,7 @@ from app.database import supabase
 from app.services import jobs, match_alerts
 from app.services.football import FootballService
 from app.services.match_alerts import COUNTDOWN, GOAL, alert
-from app.services.notifier import LEAGUE_NAMES, _name, match_events, notifier_enabled
+from app.services.notifier import _name, competition_name, match_events, notifier_enabled
 from app.services.providers import ProviderError
 
 logger = logging.getLogger(__name__)
@@ -56,19 +56,14 @@ def _time(value: str) -> datetime:
 
 
 # -- what to tell ---------------------------------------------------------------------------------------------
-def _competition(match: dict[str, Any]) -> str:
-    comp = match.get("competition") or {}
-    return LEAGUE_NAMES.get(comp.get("code")) or comp.get("name") or "Match"  # its own name for La Liga is "Primera Division"
-
-
 def goal_alert(match: dict[str, Any], score: list[int], scored: str, back: int) -> dict[str, Any]:
     """`scored`: home, away, or both when each side scored since the last look."""
     sides = {side: {"name": _name(match[f"{side}_team"]), "crest": match[f"{side}_team"].get("crest")} for side in ("home", "away")}
     who = "Both teams" if scored == "both" else sides[scored]["name"]
     return alert(
         match, GOAL, f"goal:{match['id']}:{score[0]}-{score[1]}" + (f":{back}" if back else ""),
-        f"GOAL! {sides['home']['name']} {score[0]}–{score[1]} {sides['away']['name']}", f"{who} scored · {_competition(match)}",
-        {"match_id": match["id"], **sides, "score": score, "scored": scored, "competition": _competition(match)},
+        f"GOAL! {sides['home']['name']} {score[0]}–{score[1]} {sides['away']['name']}", f"{who} scored · {competition_name(match)}",
+        {"match_id": match["id"], **sides, "score": score, "scored": scored, "competition": competition_name(match)},
         None if scored == "both" else sides[scored]["crest"],
     )  # fmt: skip
 
@@ -83,7 +78,7 @@ def countdowns(matches: list[dict[str, Any]], now: datetime) -> list[dict[str, A
         for name, before, words in COUNTDOWNS:
             if timedelta(0) <= now - (kickoff - before) <= LATE:
                 title = f"{words} to kick-off: {_name(m['home_team'])} vs {_name(m['away_team'])}"
-                due.append(alert(m, COUNTDOWN, f"{name}:{m['id']}:{m['utc_date']}", title, _competition(m), {"kickoff": m["utc_date"]}))
+                due.append(alert(m, COUNTDOWN, f"{name}:{m['id']}:{m['utc_date']}", title, competition_name(m), {"kickoff": m["utc_date"]}))
     return due
 
 

@@ -7,12 +7,12 @@ from typing import Any, Literal, cast
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, status
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
-from app.services import account_list, account_notices, announcements, comments, community, community_invites, hidden_profiles, jobs, league, match_alerts, moderation, mutes, profiles, roles
+from app.services import account_list, account_notices, announcements, comments, community, community_invites, hidden_profiles, jobs, league, match_alerts, moderation, mutes, profiles, push_devices, roles, web_push
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.live_watcher import watcher_enabled
@@ -269,6 +269,54 @@ def set_live_alerts(request: LiveAlertsIn, admin: dict[str, Any] = Depends(verif
         logger.error(f"Admin Router Error (live alerts): {exc}", exc_info=True)
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="The alerts couldn't be changed right now. Please try again.") from exc
     return {"on": request.on}
+
+
+def _push_unavailable(exc: Exception) -> HTTPException:
+    logger.error("Admin Router Error (push): %s", type(exc).__name__)
+    detail = f"Run {push_devices.SQL_FILE} in Supabase." if isinstance(exc, push_devices.NotReady) else "Phone notifications are unavailable right now. Please try again."
+    return HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=detail)
+
+
+@router.get("/push", status_code=status.HTTP_200_OK)
+def get_push(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Notifications on phones and computers: `ready` (the keys are there), `settings` with the switch and the numbers of "People are talking",
+    their `limits`, how many `people` and `devices` have them on, `sent` and `failed` in the last 24 hours, and the last `problem` with its time."""
+    try:
+        limits = {name: {"least": least, "most": most} for name, (_, least, most) in push_devices.LIMITS.items()}
+        return {"ready": web_push.keys() is not None, "settings": push_devices.settings(), "limits": limits, **push_devices.numbers()}
+    except Exception as exc:
+        raise _push_unavailable(exc) from exc
+
+
+class PushIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    on: StrictBool | None = None
+    people: StrictInt | None = Field(None, description="So many different people have written in a room")
+    minutes: StrictInt | None = Field(None, description="within so many minutes.")
+    per_day: StrictInt | None = Field(None, description="At most so many in 24 hours for each person, all rooms together,")
+    gap: StrictInt | None = Field(None, description="and at least so many minutes between two.")
+
+    @model_validator(mode="after")
+    def within_limits(self) -> PushIn:
+        for name, (_, least, most) in push_devices.LIMITS.items():
+            value = getattr(self, name)
+            if value is not None and not least <= value <= most:
+                raise ValueError(f"{name} must be from {least} to {most}")
+        return self
+
+
+@router.put("/push", status_code=status.HTTP_200_OK)
+def set_push(request: PushIn, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
+    """Change some of the settings; returns all. Off: nothing goes to devices any more, also not what waits, and it isn't sent later. The bell and
+    the pop-ups on the page stay. It is in the moderation log."""
+    try:
+        return push_devices.change(admin["id"], request.model_dump(exclude_none=True))
+    except roles.NotAnAdmin as exc:
+        forget_user(admin["id"])
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required.") from exc
+    except Exception as exc:
+        raise _push_unavailable(exc) from exc
 
 
 def _per_pick(points: int, graded: int) -> float | None:
