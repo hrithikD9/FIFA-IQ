@@ -45,7 +45,7 @@ const Pick = ({ mark, whose, value, match }) => (
 )
 
 const Team = ({ team, end = false }) => (
-    <span className={`flex min-w-0 items-center gap-2 font-semibold text-fi-strong ${end ? 'flex-row-reverse text-right' : ''}`}>
+    <span className={`flex min-w-0 items-center gap-1.5 font-semibold text-fi-strong max-[359px]:text-[13px] sm:gap-2 ${end ? 'flex-row-reverse text-right' : ''}`}>
         <CrestBadge team={team} size="xs" />
         <span className="min-w-0 wrap-anywhere">{teamName(team)}</span>
     </span>
@@ -55,8 +55,8 @@ const Match = ({ row, player }) => {
     // The crests come from saved football data; a team that isn't there has its name and its letters.
     const match = { home_team: { name: row.home_team, ...row.home }, away_team: { name: row.away_team, ...row.away } }
     return (
-        <li className="flex flex-col items-center gap-3 border-t border-fi-border px-3 py-3.5 text-sm sm:px-5 md:flex-row md:gap-6">
-            <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 md:flex-1">
+        <li className="flex flex-col items-center gap-3 border-t border-fi-border px-2 py-3.5 text-sm sm:px-5 md:flex-row md:gap-6">
+            <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-2.5 md:flex-1">
                 <Team team={match.home_team} end />
                 <span className={`rounded-lg bg-fi-inset px-2.5 py-1 whitespace-nowrap ${row.result ? 'font-display text-lg leading-6 font-bold tabular-nums text-fi-strong' : 'text-xs text-fi-muted'}`}>
                     {row.result ? scoreText(row.result) : 'Pending'}

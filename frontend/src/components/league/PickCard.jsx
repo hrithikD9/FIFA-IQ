@@ -11,27 +11,30 @@ const SIDES = ['home', 'draw', 'away']
 const outcomeOf = (home, away) => (home > away ? 'home' : home < away ? 'away' : 'draw')
 const goals = (value) => Math.max(0, Math.min(MOST, Math.trunc(Number(value)) || 0))
 
-const StepButton = ({ label, icon: Icon, end, locked, onClick, ref }) => (
-    <button
-        ref={ref}
-        type="button"
-        aria-label={label}
-        disabled={locked}
-        aria-disabled={end || undefined} // not `disabled` at 0 and 20: that would take the keyboard's place on the page away
-        onClick={() => end || onClick()}
-        className={`grid size-11 shrink-0 place-items-center rounded-xl border border-fi-muted/50 text-fi-strong enabled:hover:border-fi-accent disabled:opacity-50 sm:size-10 ${end ? 'opacity-40' : ''}`}
-    >
-        <Icon className="size-4" aria-hidden="true" />
-    </button>
-)
+const StepButton = ({ label, icon, end, locked, onClick, ref }) => {
+    const Icon = icon
+    return (
+        <button
+            ref={ref}
+            type="button"
+            aria-label={label}
+            disabled={locked}
+            aria-disabled={end || undefined} // not `disabled` at 0 and 20: that would take the keyboard's place on the page away
+            onClick={() => end || onClick()}
+            className={`grid size-11 shrink-0 place-items-center rounded-xl border border-fi-muted/50 text-fi-strong enabled:hover:border-fi-accent disabled:opacity-50 sm:size-10 ${end ? 'opacity-40' : ''}`}
+        >
+            <Icon className="size-4" aria-hidden="true" />
+        </button>
+    )
+}
 
-/** One team: crest, name and goals. On phones the buttons are above and below the number. */
+/** One team: crest, name and goals, each level with the other team's. On phones the buttons are above and below the number. */
 const Goals = ({ team, value, locked, onStep, onType, onLeave, moreRef }) => {
     const name = teamName(team)
     return (
-        <div className="flex min-w-0 flex-col items-center gap-3">
+        <div className="row-span-3 grid min-w-0 grid-rows-subgrid justify-items-center">
             <CrestBadge team={team} size="lg" />
-            <p className="flex min-h-10 items-center text-center text-[15px] leading-tight font-semibold wrap-anywhere text-fi-strong sm:min-h-0">{name}</p>
+            <p className="text-center text-[15px] leading-tight font-semibold wrap-anywhere text-fi-strong">{name}</p>
             <div className="flex flex-col-reverse items-center gap-2 sm:flex-row">
                 <StepButton label={`${name}: one goal less`} icon={Minus} end={value === '0'} locked={locked} onClick={() => onStep(-1)} />
                 <input
@@ -46,7 +49,7 @@ const Goals = ({ team, value, locked, onStep, onType, onLeave, moreRef }) => {
                     onFocus={(e) => e.target.select()}
                     onChange={(e) => onType(e.target.value)}
                     onBlur={onLeave}
-                    className="size-16 [appearance:textfield] rounded-2xl border border-fi-muted/50 bg-fi-inset text-center font-display text-3xl font-bold text-fi-strong placeholder:text-fi-muted focus:border-fi-accent focus:outline-none disabled:opacity-50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    className="size-16 [appearance:textfield] rounded-2xl border border-fi-muted/50 bg-fi-inset text-center font-display text-3xl! font-bold text-fi-strong placeholder:text-fi-muted focus:border-fi-accent focus:outline-none disabled:opacity-50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
                 <StepButton ref={moreRef} label={`${name}: one goal more`} icon={Plus} end={value === String(MOST)} locked={locked} onClick={() => onStep(1)} />
             </div>
@@ -80,7 +83,7 @@ const Choice = ({ side, match, group, checked, locked, chance, models, onChoose 
             <span aria-hidden="true" className="flex h-5 items-center gap-1 text-xs tabular-nums">
                 {chance != null && <span className={models ? 'font-semibold text-fi-opp' : 'text-fi-muted'}>{chance}%</span>}
                 {models && <IqMark size="xs" />}
-                {checked && <Check data-chosen className="ml-auto size-3.5 text-fi-strong sm:size-4" />}
+                {checked && <Check data-chosen className="ml-auto size-3.5 shrink-0 text-fi-strong sm:size-4" />}
             </span>
         </label>
     )
@@ -164,10 +167,9 @@ const PickCard = ({ fixture, onSave, now }) => {
             </div>
 
             <div role="group" aria-label="Exact score (optional)" className="flex flex-col items-center gap-2">
-                <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end">
+                <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[repeat(3,auto)] gap-y-3">
                     <Goals {...side('home')} moreRef={firstMore} />
-                    {/* Level with the numbers: on phones there is a button below them. */}
-                    <span aria-hidden="true" className="mb-[52px] flex h-16 items-center font-display text-2xl font-bold text-fi-muted sm:mb-0">
+                    <span aria-hidden="true" className="col-start-2 row-start-3 self-center font-display text-2xl font-bold text-fi-muted">
                         –
                     </span>
                     <Goals {...side('away')} />

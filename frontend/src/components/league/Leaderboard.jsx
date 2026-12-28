@@ -34,9 +34,11 @@ const Row = ({ e, needed, onOpen }) => (
                     <PlayerAvatar name={e.name} photoUrl={e.avatar_url} size="xs" />
                 )}
                 <span className="min-w-0 wrap-anywhere">
-                    {e.public_id ? <FanName onOpen={() => onOpen(e)}>{e.is_you ? 'You' : e.name}</FanName> : e.is_you ? 'You' : e.name}
-                    {/* Your own name as the others see it, which can be "Anonymous fan". */}
-                    {e.is_you && <span className="ml-2 inline-block text-xs font-normal text-fi-muted">{e.name}</span>}
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                        {e.public_id ? <FanName onOpen={() => onOpen(e)}>{e.is_you ? 'You' : e.name}</FanName> : e.is_you ? 'You' : e.name}{' '}
+                        {/* Your own name as the others see it, which can be "Anonymous fan". */}
+                        {e.is_you && <span className="text-xs font-normal text-fi-muted">{e.name}</span>}
+                    </span>
                     {needed ? <Progress graded={e.graded} needed={needed} /> : e.is_model && <span className="block text-xs font-normal text-fi-muted">Picks every match</span>}
                 </span>
             </span>
