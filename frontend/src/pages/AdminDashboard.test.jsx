@@ -239,7 +239,7 @@ describe('Admin dashboard', () => {
         it('shows the last look, what is live and the goals sent', async () => {
             const job = await show(true, watcher('ok', '2 matches are live. 5 goals sent in the last 24 hours.'))
             expect(job.getByText('2 matches are live. 5 goals sent in the last 24 hours.')).toBeTruthy()
-            expect(job.getByText(/^Last look/).querySelector('time').getAttribute('datetime')).toBe('2026-12-28T20:30:00Z')
+            expect(job.getByText(/^Last look/).querySelector('time').getAttribute('datetime')).toBe('2026-12-28T20:30:00.000Z')
             expect(job.getByRole('switch', { name: 'Goal and countdown alerts' }).getAttribute('aria-checked')).toBe('true')
         })
 
