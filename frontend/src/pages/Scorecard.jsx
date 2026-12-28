@@ -13,7 +13,7 @@ import KickoffCountdown from '../components/football/KickoffCountdown'
 import WatchToggle from '../components/football/WatchToggle'
 import PageTour from '../components/tour/PageTour'
 import { useToast } from '../components/useToast'
-import { useKeepPlace } from '../hooks/useKeepPlace'
+import { useKeepLastInPlace } from '../hooks/useKeepLastInPlace'
 import { useLiveMatch } from '../hooks/useLiveMatch'
 import { usePageTitle } from '../hooks/usePageTitle'
 import {
@@ -224,7 +224,7 @@ const Scorecard = () => {
     const { match, data, error, loading, reload, changed, details } = useLiveMatch(valid ? matchId : null)
     const title = match && matchTitle(match)
     usePageTitle(title)
-    const place = useKeepPlace()
+    const page = useKeepLastInPlace() // the comments
 
     const share = async () => {
         if (navigator.share) {
@@ -250,7 +250,7 @@ const Scorecard = () => {
     const unavailable = (data?.meta?.unavailable ?? []).map((k) => UNAVAILABLE_LABELS[k] ?? k)
 
     return (
-        <div className="fi-match flex flex-col gap-6">
+        <div ref={page} className="fi-match flex flex-col gap-6">
             <PageTour id="scorecard" ready={Boolean(match && (details.data || !details.loading))} />
             <p role="status" className="sr-only">
                 {changed ? spokenScore(match) : ''}
@@ -338,9 +338,7 @@ const Scorecard = () => {
                         </div>
                     </div>
 
-                    <div ref={place} className="fi-match-comments">
-                        <CommentsSection key={match.id} match={match} />
-                    </div>
+                    <CommentsSection key={match.id} match={match} />
                 </>
             )}
         </div>

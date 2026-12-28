@@ -3,14 +3,14 @@ import { useCallback, useLayoutEffect, useRef } from 'react'
 const browserKeepsPlace = () => Boolean(window.CSS?.supports?.('overflow-anchor', 'auto'))
 
 /**
- * For content that must not move while someone reads or writes there and the page above it grows. Most browsers see to that
- * (scroll anchoring); Safari didn't for a long time. Returns the ref of that content.
+ * The last part of a page must not move while someone reads or writes there and the page above it grows. Most browsers see to
+ * that (scroll anchoring); Safari didn't for a long time. Returns the ref for the page.
  */
-export function useKeepPlace() {
-    const node = useRef(null)
+export function useKeepLastInPlace() {
+    const page = useRef(null)
     const top = useRef(null)
     const measure = useCallback(() => {
-        top.current = node.current?.getBoundingClientRect().top ?? null
+        top.current = page.current?.lastElementChild?.getBoundingClientRect().top ?? null
     }, [])
 
     useLayoutEffect(() => {
@@ -34,5 +34,5 @@ export function useKeepPlace() {
         }
     }, [measure])
 
-    return node
+    return page
 }
