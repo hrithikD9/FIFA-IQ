@@ -97,7 +97,7 @@ const DeviceSettings = () => {
         try {
             await testDevice(id)
         } catch (failure) {
-            if (failure.status === 410) await turnOff() // its address has gone: on again gives it a new one
+            if (failure.status === 410) await turnOff(false) // its address has gone: on again gives it a new one
             throw failure
         }
     }

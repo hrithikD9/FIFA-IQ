@@ -279,7 +279,7 @@ def _push_unavailable(exc: Exception) -> HTTPException:
 
 @router.get("/push", status_code=status.HTTP_200_OK)
 def get_push(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
-    """Notifications on phones and computers: `ready` (the keys are there), `settings` with the switch and the numbers of "People are talking",
+    """Notifications on phones and computers: `ready` (the keys are there), `settings` with the two switches and the numbers of "People are talking",
     their `limits`, how many `people` and `devices` have them on, `sent` and `failed` in the last 24 hours, and the last `problem` with its time."""
     try:
         limits = {name: {"least": least, "most": most} for name, (_, least, most) in push_devices.LIMITS.items()}
@@ -292,6 +292,7 @@ class PushIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     on: StrictBool | None = None
+    ask: StrictBool | None = Field(None, description="Whether the page asks people to turn notifications on.")
     people: StrictInt | None = Field(None, description="So many different people have written in a room")
     minutes: StrictInt | None = Field(None, description="within so many minutes.")
     per_day: StrictInt | None = Field(None, description="At most so many in 24 hours for each person, all rooms together,")

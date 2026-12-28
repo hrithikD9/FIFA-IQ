@@ -212,7 +212,7 @@ def test_the_list_has_no_address_keys_or_user_id(push, services):
     phone = services.browser("phone")
     device = turn_on(ANA, phone)
     resp = as_user(ANA).get(URL)
-    assert resp.json() == {"key": web_push.keys().public, "on": True, "devices": [{"id": device, "device": "Chrome on Android", "created_at": "2026-12-28T10:00:00+00:00", "last_ok_at": None}]}
+    assert resp.json() == {"key": web_push.keys().public, "on": True, "ask": True, "devices": [{"id": device, "device": "Chrome on Android", "created_at": "2026-12-28T10:00:00+00:00", "last_ok_at": None}]}
     for secret in (phone.endpoint, phone.keys["auth"], phone.keys["p256dh"], ANA["id"]):
         assert secret not in resp.text
 
@@ -244,9 +244,10 @@ def test_signing_out_removes_only_this_device(push, services):
     phone, laptop = services.browser("phone"), services.browser("laptop")
     turn_on(ANA, phone)
     turn_on(ANA, laptop)
-    assert as_user(BEN).post(f"{URL}/off", json={"endpoint": phone.endpoint}).status_code == 204
+    assert as_user(BEN).post(f"{URL}/off", json={"endpoint": phone.endpoint}).json() == {"removed": False}
     assert len(listed(ANA)) == 2  # someone else can't
-    assert as_user(ANA).post(f"{URL}/off", json={"endpoint": phone.endpoint}).status_code == 204
+    assert as_user(ANA).post(f"{URL}/off", json={"endpoint": phone.endpoint}).json() == {"removed": True}
+    assert as_user(ANA).post(f"{URL}/off", json={"endpoint": phone.endpoint}).json() == {"removed": False}  # as if it was removed on another device
     line(push, ANA, "Hello")
     send_all(services)
     assert services.told("phone") == [] and services.told("laptop") == ["Hello"]
@@ -286,7 +287,7 @@ def test_too_many_tries(push, services, monkeypatch):
 # -- without the keys, without the SQL ------------------------------------------------------------------------------------------
 def test_without_the_keys_it_says_so(push, services, monkeypatch):
     monkeypatch.delenv("VAPID_PRIVATE_KEY")
-    assert as_user(ANA).get(URL).json() == {"key": None, "on": True, "devices": []}
+    assert as_user(ANA).get(URL).json() == {"key": None, "on": True, "ask": True, "devices": []}
     assert as_user(ANA).post(URL, json=body(services.browser("phone"))).status_code == 503
     assert as_user(ADA).get(ADMIN).json()["ready"] is False
 
@@ -295,9 +296,9 @@ def test_without_the_sql_the_page_and_the_rest_work(db, monkeypatch):  # noqa: F
     monkeypatch.setenv("VAPID_PRIVATE_KEY", web_push.new_private_key())
     monkeypatch.setenv("VAPID_SUBJECT", SITE)
     monkeypatch.setattr(push_devices, "supabase", SimpleNamespace(table=lambda name: db.table(name) if name == "notifier_state" else missing(), rpc=missing))
-    assert as_user(ANA).get(URL).json() == {"key": None, "on": True, "devices": []}
+    assert as_user(ANA).get(URL).json() == {"key": None, "on": True, "ask": True, "devices": []}
     assert as_user(ANA).post(URL, json=body(Browser("x"))).status_code == 503
-    assert as_user(ANA).post(f"{URL}/off", json={"endpoint": "https://fcm.googleapis.com/a"}).status_code == 204  # signing out goes on
+    assert as_user(ANA).post(f"{URL}/off", json={"endpoint": "https://fcm.googleapis.com/a"}).status_code == 200  # signing out goes on
     assert as_user(ANA).post(f"{URL}/all-off").status_code == 204
     resp = as_user(ADA).get(ADMIN)
     assert resp.status_code == 503 and push_devices.SQL_FILE in resp.json()["detail"]
@@ -758,7 +759,7 @@ def test_a_test_says_what_went_wrong(push, services, monkeypatch):
 
 
 # -- /admin ----------------------------------------------------------------------------------------------------------------------------------
-USUAL = {"on": True, "people": 15, "minutes": 30, "per_day": 7, "gap": 60}
+USUAL = {"on": True, "ask": True, "people": 15, "minutes": 30, "per_day": 7, "gap": 60}
 
 
 def log(db):  # noqa: F811
@@ -786,16 +787,30 @@ def test_the_switch_for_everyone(push, services):
     assert log(push) == [("push_off", None), ("push_on", None)]
 
 
+def test_the_switch_for_asking(push, services):
+    device = turn_on(ANA, services.browser("phone"))
+    assert as_user(ADA).put(ADMIN, json={"ask": False}).json() == {**USUAL, "ask": False}
+    mine = as_user(ANA).get(URL).json()
+    assert (mine["on"], mine["ask"], [d["id"] for d in mine["devices"]]) == (True, False, [device])
+    goal(push, ANA)
+    send_all(services)
+    assert len(services.requests) == 1  # it is only about the question
+    as_user(ADA).put(ADMIN, json={"ask": False})
+    as_user(ADA).put(ADMIN, json={"on": False, "ask": True, "people": 20})
+    assert [action for action, _ in log(push)] == ["push_ask_off", "push_off", "push_ask_on", "push_talking"]
+    assert as_user(ADA).get(ADMIN).json()["settings"] == {**USUAL, "on": False, "people": 20}
+
+
 def test_the_numbers(push):
     assert as_user(ADA).put(ADMIN, json={"people": 20, "gap": 90}).json() == {**USUAL, "people": 20, "gap": 90}
     assert as_user(ADA).get(ADMIN).json()["settings"] == {**USUAL, "people": 20, "gap": 90}
     assert log(push) == [("push_talking", "20 people within 30 minutes, at most 7 a day, 90 minutes between two")]
     as_user(ADA).put(ADMIN, json={"on": False, "per_day": 3})
     assert log(push)[1:] == [("push_off", None), ("push_talking", "20 people within 30 minutes, at most 3 a day, 90 minutes between two")]
-    assert as_user(ADA).get(ADMIN).json()["settings"] == {"on": False, "people": 20, "minutes": 30, "per_day": 3, "gap": 90}
+    assert as_user(ADA).get(ADMIN).json()["settings"] == {"on": False, "ask": True, "people": 20, "minutes": 30, "per_day": 3, "gap": 90}
 
 
-@pytest.mark.parametrize("wrong", [{"people": 2}, {"people": 101}, {"minutes": 4}, {"minutes": 121}, {"per_day": 0}, {"per_day": 21}, {"gap": 14}, {"gap": 721}, {"people": "20"}, {"people": 20.5}, {"on": 1}, {"other": 1}])
+@pytest.mark.parametrize("wrong", [{"people": 2}, {"people": 101}, {"minutes": 4}, {"minutes": 121}, {"per_day": 0}, {"per_day": 21}, {"gap": 14}, {"gap": 721}, {"people": "20"}, {"people": 20.5}, {"on": 1}, {"ask": 0}, {"other": 1}])
 def test_only_sensible_numbers(push, wrong):
     assert as_user(ADA).put(ADMIN, json=wrong).status_code == 422 and log(push) == []
 

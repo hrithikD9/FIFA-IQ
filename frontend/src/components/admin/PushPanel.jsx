@@ -101,6 +101,13 @@ const Content = ({ data, onChanged }) => {
                 </span>
                 <Switch checked={settings.on} onChange={(on) => save({ on })} disabled={busy} label="Send notifications to devices" />
             </div>
+            <div className="flex items-center gap-4">
+                <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-fi-strong">Ask people to turn notifications on</span>
+                    <span className="block text-xs text-fi-muted">A box after signing in, on devices where they are off. At most twice for each person on a device.</span>
+                </span>
+                <Switch checked={settings.ask} onChange={(ask) => save({ ask })} disabled={busy} label="Ask people to turn notifications on" />
+            </div>
             <Inset className="p-4">
                 <dl className="grid grid-cols-2 gap-4 text-sm">
                     {[

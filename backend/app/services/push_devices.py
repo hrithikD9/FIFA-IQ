@@ -15,8 +15,9 @@ from app.database import supabase
 from app.services import match_alerts, moderation, profiles, roles, web_push
 
 SQL_FILE = "backend/supabase_push.sql"
-SETTINGS = "push"  # in notifier_state: {on, people, minutes, per_day, gap}; what isn't there has the value from here
+SETTINGS = "push"  # in notifier_state: {on, ask, people, minutes, per_day, gap}; what isn't there has the value from here
 LIMITS = {"people": (15, 3, 100), "minutes": (30, 5, 120), "per_day": (7, 1, 20), "gap": (60, 15, 720)}  # usual, least, most: as in the SQL
+SWITCHES = {"on": "push", "ask": "push_ask"}  # and their names in the moderation log. `ask`: the page asks people to turn notifications on
 SYSTEMS = ("Windows", "Mac", "Linux", "ChromeOS", "Android", "iPhone", "iPad")
 BROWSERS = ("Chrome", "Edge", "Firefox", "Safari", "Brave", "Opera", "Samsung Internet")
 UNKNOWN = "Another browser"
@@ -65,21 +66,21 @@ def one(user_id: str, device_id: int) -> dict[str, Any] | None:
     return rows[0] if rows else None
 
 
-def remove(user_id: str, device_id: int | None = None, address: str | None = None) -> None:
-    """One of their devices, by its id or address, or all of them."""
+def remove(user_id: str, device_id: int | None = None, address: str | None = None) -> bool:
+    """One of their devices, by its id or address, or all of them. Returns whether there was one."""
     query = supabase.table("push_devices").delete().eq("user_id", user_id)
     if device_id is not None:
         query = query.eq("id", device_id)
     if address is not None:
         query = query.eq("endpoint", address)
-    _ask(query)
+    return bool(_ask(query))
 
 
 # -- /admin --------------------------------------------------------------------------------------------------------
 def settings() -> dict[str, Any]:
     rows = supabase.table("notifier_state").select("value").eq("key", SETTINGS).limit(1).execute().data
     saved = rows[0]["value"] if rows and isinstance(rows[0]["value"], dict) else {}
-    return {"on": saved.get("on") is not False, **{name: saved.get(name, usual) for name, (usual, _, _) in LIMITS.items()}}
+    return {**{name: saved.get(name) is not False for name in SWITCHES}, **{name: saved.get(name, usual) for name, (usual, _, _) in LIMITS.items()}}
 
 
 def numbers() -> dict[str, Any]:
@@ -91,7 +92,7 @@ def _words(s: dict[str, Any]) -> str:
 
 
 def change(admin_id: str, new: dict[str, Any]) -> dict[str, Any]:
-    """Save some of the settings, and log it: the switch and the four numbers each on their own."""
+    """Save some of the settings, and log it: each switch and the four numbers on their own."""
     if not profiles.is_admin(roles.account(admin_id) or {}):
         raise roles.NotAnAdmin()
     before = settings()
@@ -100,8 +101,11 @@ def change(admin_id: str, new: dict[str, Any]) -> dict[str, Any]:
     def save(value: dict[str, Any]) -> Any:
         return supabase.table("notifier_state").upsert({"key": SETTINGS, "value": value}, on_conflict="key").execute().data
 
-    if after["on"] != before["on"]:
-        moderation.logged(admin_id, f"push_{'on' if after['on'] else 'off'}", {}, lambda: save({**before, "on": after["on"]}))
-    if after != {**before, "on": after["on"]}:
+    now = before
+    for name, action in SWITCHES.items():
+        if after[name] != now[name]:
+            now = {**now, name: after[name]}
+            moderation.logged(admin_id, f"{action}_{'on' if after[name] else 'off'}", {}, lambda now=now: save(now))
+    if after != now:
         moderation.logged(admin_id, "push_talking", {"room_name": _words(after)}, lambda: save(after))
     return after

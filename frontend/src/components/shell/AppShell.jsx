@@ -5,6 +5,7 @@ import { FollowsProvider } from '../../context/FollowsContext'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import NotificationBell from '../notifications/NotificationBell'
 import LiveToasts from '../notifications/LiveToasts'
+import AskNotifications from '../notifications/AskNotifications'
 import UserMenu from './UserMenu'
 import { PlayerAvatar, Pill } from '../football/ui'
 import { useDemoMode } from '../../hooks/useDemoMode'
@@ -212,7 +213,7 @@ const AppShell = () => {
     const location = useLocation()
     const live = useLiveMatches() // the Live badge and the live-score toasts
     const liveCount = live?.matches.length ?? 0
-    const role = useRole().data
+    const { data: role, loading: roleLoading } = useRole()
     const isDesktop = useIsDesktop()
     const [docked, setDocked] = useState(readDocked)
     const [drawerOpen, setDrawerOpen] = useState(false)
@@ -261,6 +262,7 @@ const AppShell = () => {
         <LiveFeedContext.Provider value={live}>
         <LiveToasts poll={live} />
         {role?.community && <CommunityPrompts />}
+        {user && !user.needsOnboarding && !roleLoading && <AskNotifications key={user.id} user={user} />}
         <div className="min-h-dvh bg-fi-bg font-body text-fi-text">
             <header className="sticky top-0 z-40 flex h-[calc(77px+env(safe-area-inset-top))] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-8">
                 <div className="flex items-center gap-3">

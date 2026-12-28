@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContextObject } from './useAuth'
 import { supabase } from '../services/supabaseClient'
 import { avatarFor, customAvatar } from '../utils/avatar'
@@ -195,14 +195,18 @@ export const AuthProvider = ({ children }) => {
     }
 
     // { scope: 'global' } signs out every device, not just this browser.
-    const signOut = async (options) => {
-        await forgetDevice(options?.scope === 'global') // while the server still knows who asks
-        const { error } = await supabase.auth.signOut(options)
+    const userId = user?.id
+    const signOut = useCallback(
+        async (options) => {
+            await forgetDevice(userId, options?.scope === 'global') // while the server still knows who asks
+            const { error } = await supabase.auth.signOut(options)
 
-        if (error) {
-            throw error
-        }
-    }
+            if (error) {
+                throw error
+            }
+        },
+        [userId],
+    )
 
     // After a profile change (backend or updateUser()): load the latest user, save it
     // into the stored session so reloads and other tabs keep it (see renewSession),
@@ -242,7 +246,7 @@ export const AuthProvider = ({ children }) => {
             login: signIn,
             logout: signOut,
         }),
-        [loading, session, user],
+        [loading, session, user, signOut],
     )
 
     return <AuthContextObject.Provider value={value}>{children}</AuthContextObject.Provider>

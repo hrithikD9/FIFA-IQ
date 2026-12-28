@@ -129,7 +129,7 @@ const community = (visible_to, moderators = 1, state = 'open') => ({ visible_to,
 
 const PUSH = {
     ready: true,
-    settings: { on: true, people: 15, minutes: 30, per_day: 7, gap: 60 },
+    settings: { on: true, ask: true, people: 15, minutes: 30, per_day: 7, gap: 60 },
     limits: { people: { least: 3, most: 100 }, minutes: { least: 5, most: 120 }, per_day: { least: 1, most: 20 }, gap: { least: 15, most: 720 } },
     people: 12,
     devices: 17,
@@ -266,9 +266,19 @@ describe('Admin dashboard', () => {
             const before = api.fetchModerationLog.mock.calls.length
             api.fetchPush.mockResolvedValue({ ...PUSH, settings: { ...PUSH.settings, on: false } })
             fireEvent.click(button)
-            await waitFor(() => expect(within(screen.getByRole('region', { name: 'Phone notifications' })).getByRole('switch').getAttribute('aria-checked')).toBe('false'))
+            await waitFor(() => expect(within(screen.getByRole('region', { name: 'Phone notifications' })).getByRole('switch', { name: 'Send notifications to devices' }).getAttribute('aria-checked')).toBe('false'))
             expect(api.setPush).toHaveBeenCalledWith({ on: false })
             await waitFor(() => expect(api.fetchModerationLog.mock.calls.length).toBeGreaterThan(before))
+        })
+
+        it('has a switch of its own for the question', async () => {
+            api.setPush.mockResolvedValue({ ...PUSH.settings, ask: false })
+            renderPage()
+            const button = (name) => within(screen.getByRole('region', { name: 'Phone notifications' })).getByRole('switch', { name })
+            fireEvent.click(await within(await box()).findByRole('switch', { name: 'Ask people to turn notifications on' }))
+            await waitFor(() => expect(api.setPush).toHaveBeenCalledWith({ ask: false }))
+            await waitFor(() => expect(button('Ask people to turn notifications on').getAttribute('aria-checked')).toBe('false'))
+            expect(button('Send notifications to devices').getAttribute('aria-checked')).toBe('true')
         })
 
         it('saves only the numbers that were changed, within their limits', async () => {
@@ -293,9 +303,10 @@ describe('Admin dashboard', () => {
             api.setPush.mockRejectedValue(new Error('Please try again.'))
             renderPage()
             const panel = within(await box())
-            fireEvent.click(await panel.findByRole('switch'))
+            const button = () => panel.findByRole('switch', { name: 'Send notifications to devices' })
+            fireEvent.click(await button())
             await panel.findByText('Please try again.')
-            expect(panel.getByRole('switch').getAttribute('aria-checked')).toBe('true')
+            expect((await button()).getAttribute('aria-checked')).toBe('true')
         })
 
         it('says when the keys are missing', async () => {
