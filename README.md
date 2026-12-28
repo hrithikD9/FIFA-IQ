@@ -32,7 +32,8 @@ A short tour opens the first time a user visits each of 15 pages: dashboard, liv
 Small pop-ups inside the app, at most three at a time, while its tab is visible:
 
 - **New notifications** arrive through Supabase Realtime. The app also checks every minute, so they still arrive if Realtime is off or disconnected.
-- **Live scores** are checked every minute: kick-offs, goals and full time for followed clubs and national teams, and for the clubs of followed players. Scores are delayed on the free data tier, and a goal shows only the new score, not the scorer.
+- **Kick-offs and full time** are also checked by the page itself every minute, for followed clubs and national teams, and for the clubs of followed players. It shares its key with the server's notification, so each is shown once. Scores are delayed on the free data tier.
+- **Goals** come only from the server (see "Goals and countdowns") and are shown as a card: a ball flying into the net, both crests, the new score and who scored, never the scorer's name, which the free data doesn't have. At most two cards at once, one on a phone; further goals are ordinary toasts.
 
 The "Pop-up notifications" switch and the notification types in the settings control them. Browser pop-ups for background tabs are a separate switch, off by default.
 
@@ -40,11 +41,21 @@ The "Pop-up notifications" switch and the notification types in the settings con
 
 Upcoming matches show the time to kick-off: days and hours, then hours and minutes, then minutes and seconds in the last hour. After kick-off time they show "Starting soon" until the live feed has the match, then "Live".
 
-The bell on an upcoming match ("Notify me") gives alerts 1 hour and 15 minutes before kick-off, at kick-off and at full time. A user can watch up to 20 matches, saved in that browser only. **Alerts work only while the site is open**; there are no push notifications. In a background tab, the two alerts before kick-off need browser pop-ups to be on, and kick-off and full time are checked only when the tab is visible.
+The bell on an upcoming match ("Notify me") gives alerts 1 hour and 15 minutes before kick-off, at kick-off, for goals and at full time. The list is in the account, so it is the same on every device: at most 20 matches, and the server takes the match's data from its own football data. A match leaves the list after full time, or 7 days after its kick-off, and a moved kick-off is followed. A list from before, kept in the browser, is added to the account once.
+
+### Goals and countdowns
+
+The server looks for goals itself (`backend/app/services/live_watcher.py`), so they are in the bell also when the site was closed. **There are no push notifications to phones yet.** While a match is on or about to start, it looks at the live feed once a minute, the same cached copy the site uses. Otherwise it only looks at the list of matches every 5 minutes.
+
+- **Who gets goals, kick-offs and results:** people whose favourite club or national team plays, who follow one of the teams or a player of these clubs, or who chose "Notify me" for the match.
+- **Who gets "1 hour to kick-off" and "15 minutes to kick-off":** people whose favourite club plays, or who chose "Notify me". One that would be more than 5 minutes late isn't sent.
+- **Goals:** several between two looks are one notification with the newest score. A goal taken back sends nothing, and the same score later counts as a goal again. The known scores are saved, so a restart neither repeats nor loses a goal. After more than 15 minutes without an answer from the football data, it takes over the scores and sends nothing old.
+- **The bell** keeps one line per match: at full time the goals, countdowns and the kick-off leave it, and the result stays.
+- **Switches:** "Goals" and "Countdown to kick-off" in the notification settings, both on by default. On `/admin`, "Background jobs" shows the live watcher and has a switch that turns both off for everyone.
 
 ### Notification sound
 
-Toasts play a short chime: a soft one for notifications, reminders and kick-offs, a brighter one for goals and full time, and three quick notes for people talking or mentioning you in Community. Browsers allow sound only after the first click or tap on the page. There is at most one chime every 2 seconds. The "Notification sound" switch is on by default and saved per user in that browser.
+Toasts play a short chime: a soft one for notifications, countdowns and kick-offs, a brighter one for goals and full time, and three quick notes for people talking or mentioning you in Community. Browsers allow sound only after the first click or tap on the page. There is at most one chime every 2 seconds. The "Notification sound" switch is on by default and saved per user in that browser.
 
 ### Match comments
 
@@ -169,12 +180,12 @@ Counted from the code on 28 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,925, in 64 files |
-| Frontend tests | 1,440, in 128 files |
-| Database test scripts | 23, plus the re-run check |
-| API endpoints | 118 (115 under `/api/v1`) |
-| SQL migration files | 29 |
-| Database tables | 40 |
+| Backend tests | 1,995, in 66 files |
+| Frontend tests | 1,469, in 129 files |
+| Database test scripts | 24, plus the re-run check |
+| API endpoints | 122 (119 under `/api/v1`) |
+| SQL migration files | 30 |
+| Database tables | 41 |
 | Frontend pages | 27 |
 
 ## Project structure
