@@ -21,7 +21,7 @@ const Privacy = () => (
         <h2>Services we use</h2>
         <p>Supabase holds the accounts and the database, Render runs our server and Vercel serves the website. Fonts, club crests, flags and photos load from Google, football-data.org, Flagpedia (flagcdn.com), TheSportsDB and Wikimedia, which can see your IP address. When you ask a question about a match or a club, the question goes to an AI service, normally Google Gemini, without your name, and we keep the question and its answer so that the next person gets it at once. Notifications for your devices travel through the push service of your browser, such as Google, Apple, Mozilla or Microsoft. Their contents are encrypted, so these services can’t read them, but they can see when we send one and roughly how big it is.</p>
         <h2>Cookies and tracking</h2>
-        <p>No ads and no tracking. Your browser stores what it needs to keep you signed in and to remember settings such as dark mode. It also remembers whether notifications were on here, and when we asked you.</p>
+        <p>No ads and no tracking. Your browser stores what it needs to keep you signed in and to remember settings such as dark mode. It also remembers whether notifications were on or being turned on here, and when we asked you.</p>
         <h2>Contact</h2>
         <p>Write to <MailLink />.</p>
     </LegalPage>

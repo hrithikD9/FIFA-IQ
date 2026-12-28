@@ -264,8 +264,9 @@ const AppShell = () => {
         {role?.community && <CommunityPrompts />}
         {user && !user.needsOnboarding && !roleLoading && <AskNotifications key={user.id} user={user} />}
         <div className="min-h-dvh bg-fi-bg font-body text-fi-text">
-            <header className="sticky top-0 z-40 flex h-[calc(77px+env(safe-area-inset-top))] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-8">
-                <div className="flex items-center gap-3">
+            <header className="sticky top-0 z-40 flex h-[calc(77px+env(safe-area-inset-top))] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur max-[337px]:gap-2 sm:px-8">
+                {/* Below 337 px the name fits on one line only with smaller gaps. */}
+                <div className="flex items-center gap-3 max-[337px]:gap-2">
                     <button
                         ref={menuButton}
                         type="button"
@@ -283,7 +284,7 @@ const AppShell = () => {
                         FIFA-IQ
                     </Link>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 max-[337px]:gap-1.5">
                 {demo && (
                     <span title="Football data comes from a saved snapshot" className="inline-flex">
                         <Pill tone="momentum">Demo data</Pill>
