@@ -40,15 +40,11 @@ const AskNotifications = ({ user }) => {
     useEffect(() => {
         let since = document.visibilityState === 'visible' ? null : Date.now()
         const change = () => {
-            if (document.visibilityState !== 'visible') {
-                since = Date.now()
-                return
-            }
-            if (since !== null && Date.now() - since >= NEW_VISIT_MS) {
+            if (document.visibilityState !== 'visible') since = Date.now()
+            else if (since !== null && Date.now() - since >= NEW_VISIT_MS) {
                 over = null
                 setVisit((n) => n + 1)
             }
-            since = null
         }
         document.addEventListener('visibilitychange', change)
         return () => document.removeEventListener('visibilitychange', change)
@@ -80,9 +76,8 @@ const AskNotifications = ({ user }) => {
                 return answer && timer && look()
             }
             end()
-            const open = answer.key && answer.on && answer.ask && latest.current.id === null
             // Again: it can have changed meanwhile, also in another tab.
-            if (open && pushSupport() === 'ok' && mayAskInBox(user.id) && askedInBox(user.id)) setStep('ask')
+            if (answer.key && answer.on && answer.ask && pushSupport() === 'ok' && mayAskInBox(user.id) && askedInBox(user.id)) setStep('ask')
             return undefined
         }
         timer = setInterval(look, LOOK_MS)

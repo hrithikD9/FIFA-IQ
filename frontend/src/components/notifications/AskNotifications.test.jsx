@@ -241,6 +241,29 @@ describe('turning it on', () => {
         screen.getByText('Notifications are on for this device')
     })
 
+    it('started a second time meanwhile, from an older toast: it is done once', async () => {
+        const ready = slowBrowser()
+        await open()
+        await press('Turn on notifications')
+        act(() => void push.turnOnAndSay())
+        await wait(0)
+        await act(async () => ready())
+        expect(browser.pushManager.subscribe).toHaveBeenCalledTimes(1)
+        expect([push.active, server.devices.length]).toEqual([true, 1])
+    })
+
+    it('they sign out meanwhile and someone else signs in: no word about it', async () => {
+        const ready = slowBrowser()
+        const view = await open()
+        await press('Turn on notifications')
+        await act(() => forgetDevice('ana', false))
+        view.change({ id: 'ben' })
+        await act(async () => ready())
+        await wait(500)
+        expect(document.querySelector('[data-toast]')).toBeNull()
+        expect([push.turning, push.active, server.devices.length]).toEqual([false, false, 0])
+    })
+
     it('it goes on when the frame of the page is built again, and is on there', async () => {
         const ready = slowBrowser()
         const view = await open()
