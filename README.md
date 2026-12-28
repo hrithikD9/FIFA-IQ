@@ -12,7 +12,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Ask about the club**: on a club's page, ask about its history (legends, all-time top scorers, honours, memorable matches, coaches, founding, stadium) in English or Bangla. Answers (80 words at most) come only from the club's English Wikipedia article, show the sections used and the article's date, and always link to the article. Numbers that aren't in the article are never shown. Clubs only for now.
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **Legends**: Lionel Messi as the GOAT and a Hall of Fame of 181 other male legends, searchable and filterable by decade, nation and position, each with a detail page. Built offline by `backend/scripts/legends_import.py` from Wikidata (CC0), Wikipedia (CC BY-SA 4.0) and freely licensed Wikimedia Commons photos; the app never calls them per request. Every text and photo is credited; see [`backend/data/legends/ATTRIBUTION.md`](backend/data/legends/ATTRIBUTION.md).
-- **User dashboard**: your prediction history and grades, the featured club, upcoming fixtures and recent results.
+- **User dashboard**: your place in the Fan vs AI League with the next match to pick, your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments and messages, muted users, hidden profiles, who can see Community, its rooms and the clubs people ask a room for, a form to send notices, a moderation log and who is a moderator.
 
 > **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
@@ -38,6 +38,12 @@ Small pop-ups inside the app, at most three at a time, while its tab is visible:
 The "Pop-up notifications" switch and the notification types in the settings control them. Browser pop-ups for background tabs are a separate switch, off by default.
 
 ### Match countdown and "Notify me"
+
+### The match page updates by itself
+
+While a match is on or about to start, its page (`/results/:id`) follows the live feed that the app asks for every minute anyway (`useLiveMatch.js`): there is no second timer, and a hidden tab asks nothing. A new score or status shows at once and is said once to screen readers. The match, its scorers and its cards are then loaded again from the backend's cache; the scorers twice more, minutes apart, if they are still behind the score. An older answer never replaces a newer one, and a failed one changes nothing. When the match leaves the feed, the page asks until the match itself says that it is over, and is then the finished scorecard. The browser tab has the score too.
+
+### Countdowns
 
 Upcoming matches show the time to kick-off: days and hours, then hours and minutes, then minutes and seconds in the last hour. After kick-off time they show "Starting soon" until the live feed has the match, then "Live".
 
@@ -480,7 +486,7 @@ Pages that need data not in the snapshot say "This data isn't in the demo snapsh
 
 ## Free data tier limits
 
-football-data.org's free plan allows **10 requests per minute**, has **delayed** (not real-time) scores, and no lineups, goal scorers, match statistics or national-team profiles. Scorecards get goal scorers (with minutes and assists), cards, substitutions and lineups from **Highlightly** (free plan: 100 requests a day) for La Liga, the Premier League, Bundesliga, Serie A, Ligue 1, the Champions League and the World Cup. Details are fetched only when a scorecard is opened, and finished matches are cached for 30 days, so each match costs about 3 requests once. The backend caches every response (memory + Supabase), rate-limits itself, serves the last saved copy if the provider fails, and refreshes common data in the background. The app labels data the free tier cannot provide instead of showing invented numbers.
+football-data.org's free plan allows **10 requests per minute**, has **delayed** (not real-time) scores, and no lineups, goal scorers, match statistics or national-team profiles. Scorecards get goal scorers (with minutes and assists), cards, substitutions and lineups from **Highlightly** (free plan: 100 requests a day) for La Liga, the Premier League, Bundesliga, Serie A, Ligue 1, the Champions League and the World Cup. Details are fetched only when a scorecard is opened, and finished matches are cached for 30 days, so a finished match costs about 3 requests once (events that lack a goal just after full time are asked for again after 30 minutes). While a match is on and someone has its page open, its events are asked for again only after a change, at most every 3 minutes. The backend caches every response (memory + Supabase), rate-limits itself, serves the last saved copy if the provider fails, and refreshes common data in the background. football-data.org calls La Liga "Primera Division"; `league_name` in `backend/app/services/football.py` gives it its usual name. The app labels data the free tier cannot provide instead of showing invented numbers.
 
 ## Security notes
 
