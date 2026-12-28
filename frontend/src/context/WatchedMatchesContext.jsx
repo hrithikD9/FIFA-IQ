@@ -2,6 +2,7 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import { ToastContext } from '../components/toast-context'
 import { addMyMatch, fetchMyMatches, removeMyMatch } from '../services/notificationsApi'
 import { WATCH_LIMIT, dropStored, readStored } from '../utils/watchedMatches'
+import { usePushDevice } from './usePushDevice'
 import { WatchedMatchesContextObject } from './useWatchedMatches'
 
 const MOVE_PAUSE_MS = 6_000 // between two old matches: each may need one of the 10 requests a minute to the football API
@@ -14,6 +15,7 @@ const together = (list, match) => [...without(list, match.id), match]
  */
 export const WatchedMatchesProvider = ({ userId, children }) => {
     const toastApi = useContext(ToastContext)
+    const { offer } = usePushDevice()
     const [account, setAccount] = useState(null) // [{ id, … }]; null until the first answer
     const [loaded, setLoaded] = useState(false) // whether that answer was a list
     const [stored, setStored] = useState(() => readStored(userId)) // from before, on their way to the account
@@ -106,6 +108,7 @@ export const WatchedMatchesProvider = ({ userId, children }) => {
                     (body) => {
                         setStored(dropStored(userId, id))
                         setAccount((list) => together(list, body.match))
+                        offer()
                     },
                     (error) => {
                         setAccount((list) => without(list, id))
@@ -114,7 +117,7 @@ export const WatchedMatchesProvider = ({ userId, children }) => {
                 )
             }
         },
-        [watched, userId, inOrder, toastApi],
+        [watched, userId, inOrder, toastApi, offer],
     )
 
     // At full time: the server has dropped it too.

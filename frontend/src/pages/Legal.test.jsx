@@ -41,7 +41,7 @@ beforeEach(() => {
 })
 
 const PAGES = [
-    ['/privacy', 'Privacy policy', ['What we keep', 'Who can see it', 'How long we keep it', 'Deleting your account', 'Services we use', 'Cookies and tracking', 'Contact'], 3],
+    ['/privacy', 'Privacy policy', ['What we keep', 'Who can see it', 'How long we keep it', 'Deleting your account', 'Services we use', 'Cookies and tracking', 'Contact'], 4],
     ['/terms', 'Terms and Conditions', ['What FIFA-IQ is', 'Predictions are estimates', 'Your account', 'Using the site fairly', 'Comments and Community', 'What you write', 'Leaving, or being removed', 'No guarantee', 'Changes', 'Contact'], 4],
 ]
 
@@ -61,6 +61,17 @@ describe.each(Object.keys(VISITORS))('Privacy policy and Terms, %s', (who) => {
         view.unmount()
         expect(document.title).toBe('FIFA-IQ')
     })
+})
+
+it('says what we keep about devices, for how long, and what the push services see', () => {
+    open('/privacy', 'signed out')
+    const text = screen.getByRole('article').textContent
+    for (const sentence of [
+        'The address and keys your browser gives us for sending them, the kind of device, when you added it and when it last worked. We also note the latest “People are talking” notifications we sent to your devices, and for which room.',
+        'The matches you ask to be told about go after full time, or normally at the latest about two weeks after kick-off. A device goes when you turn its notifications off, sign out there or delete your account, when another account uses it, when a notification can no longer reach it, or when you add more than 10.',
+        'Their contents are encrypted, so these services can’t read them, but they can see when we send one and roughly how big it is.',
+    ])
+        expect(text).toContain(sentence)
 })
 
 it('the footer and the Terms link to them, and each opens at the top', async () => {

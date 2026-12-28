@@ -45,13 +45,29 @@ The bell on an upcoming match ("Notify me") gives alerts 1 hour and 15 minutes b
 
 ### Goals and countdowns
 
-The server looks for goals itself (`backend/app/services/live_watcher.py`), so they are in the bell also when the site was closed. **There are no push notifications to phones yet.** While a match is on or about to start, it looks at the live feed once a minute, the same cached copy the site uses. Otherwise it only looks at the list of matches every 5 minutes.
+The server looks for goals itself (`backend/app/services/live_watcher.py`), so they are in the bell also when the site was closed, and on the devices where people turned notifications on (below). While a match is on or about to start, it looks at the live feed once a minute, the same cached copy the site uses. Otherwise it only looks at the list of matches every 5 minutes.
 
 - **Who gets goals, kick-offs and results:** people whose favourite club or national team plays, who follow one of the teams or a player of these clubs, or who chose "Notify me" for the match.
 - **Who gets "1 hour to kick-off" and "15 minutes to kick-off":** people whose favourite club plays, or who chose "Notify me". One that would be more than 5 minutes late isn't sent.
 - **Goals:** several between two looks are one notification with the newest score. A goal taken back sends nothing, and the same score later counts as a goal again. The known scores are saved, so a restart neither repeats nor loses a goal. After more than 15 minutes without an answer from the football data, it takes over the scores and sends nothing old.
 - **The bell** keeps one line per match: at full time the goals, countdowns and the kick-off leave it, and the result stays.
 - **Switches:** "Goals" and "Countdown to kick-off" in the notification settings, both on by default. On `/admin`, "Background jobs" shows the live watcher and has a switch that turns both off for everyone.
+
+### Notifications on phones and computers
+
+In the notification settings, "Notifications on this device" sends everything that comes into the bell to that phone or computer too, while the site is closed (Web Push). The switches for the kinds of notification are the same.
+
+- **Where it works:** current Chrome, Edge, Firefox and Safari. On an iPhone or iPad only after "Add to Home Screen" (iOS 16.4 or later). Brave needs "Use Google services for push messaging" turned on. The setting says what is missing.
+- **One line per match:** countdowns, kick-off, goals and full time replace each other, and each one makes a sound. Goals have a big picture on systems that show one, such as Android.
+- **While the site is open and visible on a device**, that device gets the toast or goal card only. The older "Browser pop-ups" stay off where this is on.
+- **Devices:** at most 10 per person; the one unused for longest goes. A device belongs to one account at a time: signing out removes it, and so does deleting the account or an address that no longer exists.
+- **How fast:** normally within 10 seconds of the line in the bell. A goal, kick-off or countdown that is more than 10 minutes old isn't sent any more, everything else after 2 hours. If the server stops in the middle, the few it was sending can be lost; none comes twice.
+- **"People are talking":** when 15 different people have written in one Community room within 30 minutes, the people of that room get one notification, on devices only. In a club room these are its members; in General and match rooms, whoever has opened the room. Not those who wrote, are there now, or switched "People are talking in Community" off. At most 7 a day, and an hour between two.
+- **Admin:** `/admin`, "Phone notifications": a switch for everyone, how many people and devices, sent and failed in 24 hours, the last problem, and the four numbers of "People are talking".
+
+It needs two keys on the server ([DEPLOY.md](DEPLOY.md#notifications-on-phones-and-computers)). Without them everything else works, and the setting says that phone notifications aren't ready.
+
+How it works: the database puts new notifications into a queue (`backend/supabase_push.sql`), `backend/app/services/push_sender.py` takes them out and sends them, and `web_push.py` encrypts them for each device and lets the server call only the push services of Google, Mozilla, Apple and Microsoft. In the page: `frontend/public/push-sw.js` (part of the service worker), `frontend/src/utils/push.js`, `frontend/src/context/PushDeviceContext.jsx` and `frontend/src/components/notifications/DeviceSettings.jsx`.
 
 ### Notification sound
 
@@ -180,12 +196,12 @@ Counted from the code on 28 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 1,995, in 66 files |
-| Frontend tests | 1,469, in 129 files |
-| Database test scripts | 24, plus the re-run check |
-| API endpoints | 122 (119 under `/api/v1`) |
-| SQL migration files | 30 |
-| Database tables | 41 |
+| Backend tests | 2,168, in 67 files |
+| Frontend tests | 1,552, in 131 files |
+| Database test scripts | 25, plus the re-run check |
+| API endpoints | 130 (127 under `/api/v1`) |
+| SQL migration files | 31 |
+| Database tables | 45 |
 | Frontend pages | 27 |
 
 ## Project structure
@@ -242,6 +258,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 28. `backend/supabase_community_talking_mentions.sql`: "People are talking" (`chat_alerts`), mentions (`chat_mentions`) and their notifications, and the switches for these and for typing. **Run it before deploying a backend that uses it**: without it, Community doesn't load
 29. `backend/supabase_community_match_rooms.sql`: match rooms without a match id, their invitations (`chat_match_invites`), and messages by the app itself, which don't count as unread. **Run it before deploying a backend that uses it**: without it, the invitations and the "Community" panel don't load. It ends with its own check
 30. `backend/supabase_live_alerts.sql`: "Notify me" matches in the account (`match_watches`, at most 20 per person, backend only), who gets the alerts about a match, and taking them out of the bell when it is over. **Run it before deploying a backend that uses it**: without it, that backend still starts and works, but without goal alerts, countdowns and "Notify me". It ends with its own check
+31. `backend/supabase_push.sql`: notifications on phones and computers: the devices (`push_devices`, at most 10 per person, backend only), what waits to be sent, how it went, and who hears that people are talking in a room. **Run it before deploying a backend that uses it**: without it, that backend still starts and works, but without notifications on devices. It ends with its own check
 
 ### 3. Backend
 
@@ -262,6 +279,8 @@ PHOTO_LINKS=1                                   # gives profile photos links wit
 MEMORY_LOG_INTERVAL_SECONDS=600                 # log the process memory (RSS) this often; 0 to disable
 AI_PROVIDER=gemini                              # "Ask the match": gemini (default) or anthropic
 GEMINI_API_KEY=<Google AI Studio key>           # server only
+VAPID_PRIVATE_KEY=<made by a command>           # notifications on phones and computers; server only (see DEPLOY.md)
+VAPID_SUBJECT=<address of the site>             # goes with it
 ```
 
 ```bash
@@ -403,7 +422,7 @@ npm run test:frontend   # frontend unit and component tests (Vitest + Testing Li
 npm run test:backend    # backend tests (pytest; activate backend/venv first)
 ```
 
-Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, run each one again to check that none brings back access a later one removed, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup), deleted notifications and the chat tables (access, who may listen, limits, one reaction each, any emoji, unread messages, reports, clean-up), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
+Database tests run the migrations on a throwaway Postgres 16 with a small stand-in for Supabase's `auth` schema, run each one again to check that none brings back access a later one removed, then check the kick-off lock, the league standings, the admin counts, the demo seed functions, the legends tables (filters, search, pagination, read-only access), the match comments tables (access, privacy, likes, reports, hiding, replies, cleanup), the moderation log and mutes (access, cleanup), deleted notifications, the chat tables (access, who may listen, limits, one reaction each, any emoji, unread messages, reports, clean-up) and notifications on devices (access, what is sent once, too late or not at all, who hears that people are talking), and load every committed legend file. CI runs them on every push. Locally, against an empty database you can drop:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres backend/tests/sql/run.sh

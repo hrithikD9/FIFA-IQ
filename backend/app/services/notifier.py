@@ -116,6 +116,11 @@ def _name(team: dict[str, Any] | None) -> str | None:
     return (team or {}).get("short_name") or (team or {}).get("name")
 
 
+def competition_name(match: dict[str, Any]) -> str:
+    comp = match.get("competition") or {}
+    return LEAGUE_NAMES.get(comp.get("code")) or comp.get("name") or "Match"  # its own name for La Liga is "Primera Division"
+
+
 # -- pure event builders ------------------------------------------------------
 
 
@@ -129,7 +134,7 @@ def match_events(matches: Iterable[dict[str, Any]], now: datetime) -> list[Event
         etype = "national_team" if m.get("is_international") else "club"
         targets = [(etype, home["id"]), (etype, away["id"])]
         h, a = _name(home), _name(away)
-        comp = (m.get("competition") or {}).get("name") or "Match"
+        comp = competition_name(m)
         link = f"/results/{m['id']}"
         status = m.get("status")
         base = {"targets": targets, "link": link}

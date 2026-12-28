@@ -24,3 +24,22 @@ export const addMyMatch = (id) => authenticatedFetch(`/notifications/matches/${i
 export const removeMyMatch = (id) => authenticatedFetch(`/notifications/matches/${id}`, { method: 'DELETE' })
 
 export const sendTestNotification = () => authenticatedFetch('/notifications/test', { method: 'POST' })
+
+// The devices that get notifications while the site is closed.
+
+/** { key, on, devices: [{ id, device, created_at, last_ok_at }] }. No key: the server isn't set up for it. */
+export const fetchDevices = (signal) => authenticatedFetch('/notifications/devices', { signal })
+
+/** `subscription`: a PushSubscription. Returns { id }. */
+export const addDevice = (subscription, device) => {
+    const { endpoint, keys } = subscription.toJSON()
+    return authenticatedFetch('/notifications/devices', { method: 'POST', body: JSON.stringify({ endpoint, keys, device }) })
+}
+
+export const removeDevice = (id) => authenticatedFetch(`/notifications/devices/${id}`, { method: 'DELETE' })
+
+export const turnDeviceOff = (endpoint) => authenticatedFetch('/notifications/devices/off', { method: 'POST', body: JSON.stringify({ endpoint }) })
+
+export const turnAllDevicesOff = () => authenticatedFetch('/notifications/devices/all-off', { method: 'POST' })
+
+export const testDevice = (id) => authenticatedFetch(`/notifications/devices/${id}/test`, { method: 'POST' })

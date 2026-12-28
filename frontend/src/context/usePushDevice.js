@@ -1,0 +1,8 @@
+import { createContext, useContext } from 'react'
+
+export const PushDeviceContextObject = createContext(null)
+
+// Signed out, or in isolated tests.
+const UNAVAILABLE = { support: 'unsupported', info: null, error: null, id: null, active: false, load: async () => null, turnOn: async () => false, turnOff: async () => {}, remove: async () => {}, offer: async () => {} }
+
+export const usePushDevice = () => useContext(PushDeviceContextObject) ?? UNAVAILABLE

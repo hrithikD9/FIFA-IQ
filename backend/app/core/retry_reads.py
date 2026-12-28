@@ -19,7 +19,7 @@ DROPPED = (httpx.NetworkError, httpx.ProtocolError)
 READ_FUNCTIONS = {
     "admin_api_usage", "admin_prediction_counts_by_user", "admin_prediction_summary", "chat_match_numbers", "chat_mentioned", "chat_page", "chat_room_list", "chat_unread",
     "chat_writers", "fan_card",
-    "league_head_to_head", "league_leaderboard", "legend_detail", "legends_page",
+    "league_head_to_head", "league_leaderboard", "legend_detail", "legends_page", "push_busy_rooms", "push_numbers",
 }  # fmt: skip
 
 

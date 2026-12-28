@@ -12,6 +12,7 @@ import { useAuth } from '../../context/useAuth'
 import { useLiveMatches } from '../../hooks/useLiveMatches'
 import { useRole } from '../../hooks/useRole'
 import { LiveFeedContext } from '../../context/useLiveFeed'
+import { PushDeviceProvider } from '../../context/PushDeviceContext'
 import { WatchedMatchesProvider } from '../../context/WatchedMatchesContext'
 import CommunityButton from '../community/CommunityButton'
 import CommunityPrompts from '../community/CommunityPrompts'
@@ -254,6 +255,7 @@ const AppShell = () => {
 
     return (
         <FollowsProvider>
+        <PushDeviceProvider key={user?.id ?? 'none'} userId={user?.id}>
         <NotificationsProvider community={Boolean(role?.community)}>
         <WatchedMatchesProvider key={user?.id ?? 'none'} userId={user?.id}>
         <LiveFeedContext.Provider value={live}>
@@ -322,6 +324,7 @@ const AppShell = () => {
         </LiveFeedContext.Provider>
         </WatchedMatchesProvider>
         </NotificationsProvider>
+        </PushDeviceProvider>
         </FollowsProvider>
     )
 }
