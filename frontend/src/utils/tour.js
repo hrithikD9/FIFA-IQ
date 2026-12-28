@@ -106,18 +106,21 @@ export const tourSteps = (id, root = document) =>
             popover: { title: step.title, description: step.text },
         }))
 
-// An open dialog, menu or search list, an error, or a toast that would time out unread.
-const OVERLAYS = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], [role="menu"], [role="listbox"], [role="alert"], [data-toast="timed"]'
+// An open dialog, menu or search list, or a toast that would time out unread.
+const OVERLAYS = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], [role="menu"], [role="listbox"], [data-toast="timed"]'
 /** What someone types or chooses in. */
 export const FIELDS = 'textarea, select, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"])'
 
-/** Something a tour must wait for: an overlay or error, a loading placeholder, or typing in a field. */
-export const tourBlocker = (root = document) => {
+/** An overlay, a loading placeholder, or typing in a field. */
+export const pageBlocker = (root = document) => {
     // Placeholders are aria-hidden themselves. [data-lazy] ones load only when scrolled to.
     const loading = [...root.querySelectorAll('[data-loading]')].find((el) => !el.closest('[data-lazy], [inert]'))
     const field = document.activeElement?.matches(FIELDS) ? document.activeElement : null
     return findTarget(OVERLAYS, root) ?? loading ?? field
 }
+
+/** Something a tour must wait for: the same, or an error. */
+export const tourBlocker = (root = document) => pageBlocker(root) ?? findTarget('[role="alert"]', root)
 
 export const SCREEN_MARGIN = 8
 

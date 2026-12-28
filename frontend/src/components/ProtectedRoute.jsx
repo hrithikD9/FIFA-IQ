@@ -1,11 +1,16 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { linkErrorFrom } from '../utils/authErrors'
 
+// Only some people may open these. Signing out there doesn't bring the next person back to them.
+const STAFF_PAGE = /^\/(admin|moderation)\/?$/i
+
 const ProtectedRoute = () => {
     const { user, loading } = useAuth()
     const location = useLocation()
+    const [wasSignedIn, setWasSignedIn] = useState(Boolean(user))
+    if (user && !wasSignedIn) setWasSignedIn(true)
 
     if (loading) {
         return (
@@ -22,6 +27,7 @@ const ProtectedRoute = () => {
     }
 
     if (!user) {
+        if (wasSignedIn && STAFF_PAGE.test(location.pathname)) return <Navigate to="/login" replace />
         // Google sign-in comes back to /welcome, with an error in the URL if it was cancelled.
         const googleError = location.pathname === '/welcome' ? linkErrorFrom(location)?.code : null
         return <Navigate to="/login" state={googleError ? { googleError } : { from: location }} replace />

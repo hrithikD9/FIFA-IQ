@@ -67,9 +67,11 @@ const Devices = ({ devices, mine, onRemove, busy }) => (
     </div>
 )
 
+const TURNING_ON = 'Turning on… This can take a moment.'
+
 /** Notifications while the site is closed: on or off for this device, a test, and the person's devices. */
 const DeviceSettings = () => {
-    const { support, info, error, id, load, turnOn, turnOff, remove } = usePushDevice()
+    const { support, info, error, id, turning, load, turnOn, turnOff, remove } = usePushDevice()
     const [busy, setBusy] = useState(false)
     const [said, setSaid] = useState(null) // { text, bad }
     const [switching, setSwitching] = useState(null) // what is said meanwhile: the browser first signs up with its push service
@@ -104,13 +106,14 @@ const DeviceSettings = () => {
 
     const why = support !== 'ok' ? support : info && !info.key ? 'not ready' : null
     const on = id !== null && !why
+    const working = switching ?? (turning ? TURNING_ON : null)
 
     return (
         <section aria-label="Notifications on this device" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
             <div className="flex items-center gap-3">
                 <Smartphone className="size-5 shrink-0 text-fi-accent" aria-hidden="true" />
                 <span className="min-w-0 flex-1 text-sm font-semibold text-fi-strong">Notifications on this device</span>
-                <Switch checked={on} onChange={(to) => (setSwitching(to ? 'Turning on… This can take a moment.' : 'Turning off…'), run(to ? turnOn : turnOff))} label="Notifications on this device" disabled={busy || Boolean(why) || !info} />
+                <Switch checked={on} onChange={(to) => (setSwitching(to ? TURNING_ON : 'Turning off…'), run(to ? turnOn : turnOff))} label="Notifications on this device" disabled={busy || turning || Boolean(why) || !info} />
             </div>
             <div className="flex flex-col gap-2 text-xs leading-relaxed text-fi-muted">
                 {why ? (
@@ -137,8 +140,8 @@ const DeviceSettings = () => {
                     <Send className="size-4" aria-hidden="true" /> Send a test
                 </Button>
             )}
-            <p role="status" className={`text-sm empty:hidden ${switching ? 'text-fi-text' : said?.bad ? 'text-fi-loss' : 'text-fi-win'}`}>
-                {switching ?? said?.text}
+            <p role="status" className={`text-sm empty:hidden ${working ? 'text-fi-text' : said?.bad ? 'text-fi-loss' : 'text-fi-win'}`}>
+                {working ?? said?.text}
             </p>
             {info?.devices.length > 0 && <Devices devices={info.devices} mine={id} busy={busy} onRemove={(device) => run(async () => void (await remove(device)))} />}
         </section>

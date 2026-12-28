@@ -63,7 +63,8 @@ In the notification settings, "Notifications on this device" sends everything th
 - **Devices:** at most 10 per person; the one unused for longest goes. A device belongs to one account at a time: signing out removes it, and so does deleting the account or an address that no longer exists.
 - **How fast:** normally within 10 seconds of the line in the bell. A goal, kick-off or countdown that is more than 10 minutes old isn't sent any more, everything else after 2 hours. If the server stops in the middle, the few it was sending can be lost; none comes twice.
 - **"People are talking":** when 15 different people have written in one Community room within 30 minutes, the people of that room get one notification, on devices only. In a club room these are its members; in General and match rooms, whoever has opened the room. Not those who wrote, are there now, or switched "People are talking in Community" off. At most 7 a day, and an hour between two.
-- **Asking for it:** shortly after the first page has loaded, a box asks signed-in people once whether to turn notifications on for this device. The browser's own question only follows a tap on "Turn on notifications". After "Not now" the box comes once more, 7 days later at the earliest, and never for someone who turned the device off by hand. It stays away if they are on already or can't work here, and it waits for the next visit if a notice, an invitation, a goal or a tour was there first. The small question after "Notify me" and this box are at least 7 days apart.
+- **Asking for it:** shortly after they have opened the site, a box asks signed-in people once whether to turn notifications on for this device. Coming back after 30 minutes or more in the background counts as opening it too. The browser's own question only follows a tap on "Turn on notifications". After "Not now" the box comes once more, 7 days later at the earliest, and never for someone who turned the device off by hand. It stays away if they are on already or can't work here, and it waits for the next visit if a notice, an invitation, a goal or a tour was there first. While someone has the bell, a menu or a dialog open it only waits until that is closed. The small question after "Notify me" and this box are at least 7 days apart.
+- **Turning it on** can take half a minute. It goes on in the background, on any page, and a toast says how it went. If the site is closed before that, the next visit of the same person finishes it.
 - **Signing in again:** if a device was on when its person signed out there, it is on again when the same person signs in there. Not for another account, not after "Sign out of all devices", and not if it was turned off by hand or removed from the list.
 - **Admin:** `/admin`, "Phone notifications": a switch for everyone, one for asking people to turn them on, how many people and devices, sent and failed in 24 hours, the last problem, and the four numbers of "People are talking".
 
@@ -199,7 +200,7 @@ Counted from the code on 28 December 2026:
 | What | Count |
 |---|---|
 | Backend tests | 2,170, in 67 files |
-| Frontend tests | 1,614, in 132 files |
+| Frontend tests | 1,656, in 133 files |
 | Database test scripts | 25, plus the re-run check |
 | API endpoints | 130 (127 under `/api/v1`) |
 | SQL migration files | 31 |

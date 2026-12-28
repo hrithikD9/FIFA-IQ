@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchInvitation } from '../../services/communityApi'
@@ -291,6 +291,46 @@ describe('AppShell and the box about notifications', () => {
         await wait(5)
         expect(box()).toBeTruthy()
         expect(box().textContent).not.toContain('mentions you')
+    })
+
+    it('someone opens the bell after a second: it comes 3 quiet seconds after they have closed it', async () => {
+        renderAt('/fixtures')
+        await wait(1)
+        fireEvent.click(screen.getByRole('button', { name: 'Notifications' }))
+        await wait(20)
+        expect(box()).toBeNull()
+        fireEvent.keyDown(document, { key: 'Escape' })
+        await wait(2.4)
+        expect(box()).toBeNull()
+        await wait(1.2)
+        expect(box()).toBeTruthy()
+    })
+
+    it.each([
+        ['on a phone', '/community', 'Fixtures', 'Fixtures page'],
+        ['from the homepage, where the frame of the page is built again', '/', 'Fixtures', 'Fixtures page'],
+    ])('someone goes to another page through the drawer, %s: it comes there', async (_, from, link, page) => {
+        setDesktop(false)
+        renderAt(from)
+        await wait(1)
+        fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+        await wait(20)
+        expect(box()).toBeNull()
+        fireEvent.click(within(drawer()).getByRole('link', { name: link }))
+        await wait(4)
+        expect(screen.getByText(page)).toBeTruthy()
+        expect(box()).toBeTruthy()
+    })
+
+    it('someone opens the account menu: the same', async () => {
+        renderAt('/fixtures')
+        await wait(1)
+        fireEvent.click(document.querySelector('header [aria-haspopup="menu"]'))
+        await wait(20)
+        expect(box()).toBeNull()
+        fireEvent.keyDown(document, { key: 'Escape' })
+        await wait(4)
+        expect(box()).toBeTruthy()
     })
 
     it('waits until the server has said whether there is an invitation, and stays away if there is one', async () => {

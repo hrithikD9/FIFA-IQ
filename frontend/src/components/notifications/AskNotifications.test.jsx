@@ -9,7 +9,7 @@ import { usePushDevice } from '../../context/usePushDevice'
 import * as api from '../../services/notificationsApi'
 import { KEY, keyBytes, noPushBrowser, pushBrowser } from '../../test/pushBrowser'
 import { setLookingForInvitation } from '../../utils/invitationGate'
-import { forgetDevice } from '../../utils/push'
+import { dropSubscription, forgetDevice } from '../../utils/push'
 import { closeTour, openTour } from '../../utils/tourGate'
 import { ToastProvider } from '../ToastContext'
 import { useToast } from '../useToast'
@@ -47,7 +47,8 @@ const setUp = (options) => {
 }
 
 const proto = window.HTMLDialogElement.prototype
-beforeEach(() => {
+beforeEach(async () => {
+    await dropSubscription() // what a test before has left running
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'], now: new Date('2026-12-28T18:00:00Z') })
     setUp()
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
@@ -81,10 +82,10 @@ const Probe = () => {
     })
     return null
 }
-const Page = ({ id, club, community, notice, extra, stub }) => (
+const Page = ({ id, club, community, notice, extra, stub, frame }) => (
     <MemoryRouter>
         <ToastProvider>
-            <PushDeviceProvider key={id} userId={stub ? undefined : id}>
+            <PushDeviceProvider key={`${id}${frame}`} userId={stub ? undefined : id}>
                 <NotificationsContextObject.Provider value={{ notice, community }}>
                     <Probe />
                     <AskNotifications key={id} user={{ id, favoriteClub: club }} />
@@ -98,6 +99,12 @@ const Page = ({ id, club, community, notice, extra, stub }) => (
 const wait = async (ms) => {
     await act(() => vi.advanceTimersByTimeAsync(0))
     for (let left = ms; left > 0; left -= 100) await act(() => vi.advanceTimersByTimeAsync(Math.min(left, 100)))
+}
+/** The browser takes its time at its push service. Returns what ends that. */
+const slowBrowser = () => {
+    let ready
+    browser.pushManager.subscribe.mockImplementation(({ applicationServerKey }) => new Promise((resolve) => (ready = () => resolve(browser.subscribeNow(applicationServerKey)))))
+    return () => ready()
 }
 let visits = 0
 /** A new page load for this person: the turn of whoever was there before ends with someone else's. */
@@ -162,32 +169,47 @@ describe('the box', () => {
 })
 
 describe('turning it on', () => {
-    it('the browser asks only after the tap; a hint behind it, then that it is working, then the toast', async () => {
+    it('the browser asks only after the tap, with a hint behind it; after "Allow" the box closes and it goes on without it', async () => {
         let answer
-        let ready
         window.Notification.requestPermission = vi.fn(() => new Promise((resolve) => (answer = () => resolve((browser.permission = 'granted')))))
-        browser.pushManager.subscribe.mockImplementation(({ applicationServerKey }) => new Promise((resolve) => (ready = () => resolve(browser.subscribeNow(applicationServerKey)))))
+        const ready = slowBrowser()
         await open()
         expect(window.Notification.requestPermission).not.toHaveBeenCalled()
         await press('Turn on notifications')
         expect(window.Notification.requestPermission).toHaveBeenCalledTimes(1)
         expect(screen.getByRole('dialog', { name: 'One more tap' }).textContent).toContain('Your browser asks too. Choose “Allow”.')
         expect(document.activeElement.textContent).toBe('One more tap')
+        await wait(20_000)
+        screen.getByRole('dialog', { name: 'One more tap' }) // as long as the question is open
+        expect(screen.queryByText('Turning on notifications…')).toBeNull()
         await act(async () => answer())
-        screen.getByRole('dialog', { name: 'Turning on…' })
-        expect(document.activeElement.textContent).toBe('Turning on…')
-        await act(async () => ready())
         expect(screen.queryByRole('dialog')).toBeNull()
+        expect(document.body.style.overflow).toBe('') // the page scrolls again
+        screen.getByText('Turning on notifications…')
+        screen.getByText('You can carry on. This can take a moment.')
+        expect([push.turning, push.active]).toEqual([true, false])
+        await act(async () => ready())
+        expect(screen.queryByText('Turning on notifications…')).toBeNull()
         screen.getByText('Notifications are on for this device')
-        expect(push.active).toBe(true)
+        expect([push.turning, push.active]).toEqual([false, true])
     })
 
-    it('no hint if the browser has allowed it before', async () => {
+    it('the browser has allowed it before: the box closes at once', async () => {
         browser.permission = 'granted'
-        browser.pushManager.subscribe.mockReturnValue(new Promise(() => {}))
+        slowBrowser()
         await open()
         await press('Turn on notifications')
-        screen.getByRole('dialog', { name: 'Turning on…' })
+        expect(screen.queryByRole('dialog')).toBeNull()
+        screen.getByText('Turning on notifications…')
+    })
+
+    it('the toast doesn’t stay for the whole time', async () => {
+        slowBrowser()
+        await open()
+        await press('Turn on notifications')
+        await wait(5000)
+        expect(screen.queryByText('Turning on notifications…')).toBeNull()
+        expect(push.turning).toBe(true)
     })
 
     it.each([
@@ -201,21 +223,158 @@ describe('turning it on', () => {
         await press('Turn on notifications')
         expect(screen.queryByRole('dialog')).toBeNull()
         screen.getByText(words)
+        expect(screen.queryByText('Turning on notifications…')).toBeNull()
         expect(push.active).toBe(false)
+        expect(browser.data['fi-push']).toBeUndefined() // that is the end of it
     })
 
-    it('if it takes long it can be closed, and goes on', async () => {
-        let ready
-        browser.pushManager.subscribe.mockImplementation(({ applicationServerKey }) => new Promise((resolve) => (ready = () => resolve(browser.subscribeNow(applicationServerKey)))))
+    it('a question that the browser hides behind a small icon: the hint can be closed, and an answer still counts', async () => {
+        let answer
+        window.Notification.requestPermission = vi.fn(() => new Promise((resolve) => (answer = () => resolve((browser.permission = 'granted')))))
         await open()
         await press('Turn on notifications')
         expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
         await wait(8000)
         await press('Close')
         expect(screen.queryByRole('dialog')).toBeNull()
-        await act(async () => ready())
-        expect(screen.queryByRole('dialog')).toBeNull()
+        await act(async () => answer())
         screen.getByText('Notifications are on for this device')
+    })
+
+    it('started a second time meanwhile, from an older toast: it is done once', async () => {
+        const ready = slowBrowser()
+        await open()
+        await press('Turn on notifications')
+        act(() => void push.turnOnAndSay())
+        await wait(0)
+        await act(async () => ready())
+        expect(browser.pushManager.subscribe).toHaveBeenCalledTimes(1)
+        expect([push.active, server.devices.length]).toEqual([true, 1])
+    })
+
+    it('they sign out meanwhile and someone else signs in: no word about it', async () => {
+        const ready = slowBrowser()
+        const view = await open()
+        await press('Turn on notifications')
+        await act(() => forgetDevice('ana', false))
+        view.change({ id: 'ben' })
+        await act(async () => ready())
+        await wait(500)
+        expect(document.querySelector('[data-toast]')).toBeNull()
+        expect([push.turning, push.active, server.devices.length]).toEqual([false, false, 0])
+    })
+
+    it('it goes on when the frame of the page is built again, and is on there', async () => {
+        const ready = slowBrowser()
+        const view = await open()
+        await press('Turn on notifications')
+        view.change({ frame: 2 })
+        await wait(500)
+        expect(push.turning).toBe(true)
+        expect(browser.pushManager.subscribe).toHaveBeenCalledTimes(1)
+        await act(async () => ready())
+        await wait(100)
+        expect([push.turning, push.active]).toEqual([false, true])
+        expect(server.devices).toHaveLength(1)
+        screen.getByText('Notifications are on for this device')
+    })
+})
+
+describe('the site is closed before it is on', () => {
+    const started = async (id = 'ana') => {
+        slowBrowser()
+        await open(id)
+        await press('Turn on notifications')
+        expect(push.turning).toBe(true)
+        // What a page load leaves: only what the browser has stored.
+        cleanup()
+        const kept = { ...browser.data }
+        await dropSubscription()
+        Object.assign(browser.data, kept)
+        browser.pushManager.subscribe.mockImplementation(async ({ applicationServerKey }) => browser.subscribeNow(applicationServerKey))
+    }
+
+    it('the next visit finishes it, without asking, and says so', async () => {
+        await started()
+        await open('ana', { ms: 100 })
+        expect(push.active).toBe(true)
+        expect(server.devices).toHaveLength(1)
+        screen.getByText('Notifications are on for this device')
+        await wait(10_000)
+        expect(box()).toBeNull()
+        expect(window.Notification.requestPermission).toHaveBeenCalledTimes(1)
+        await open('ana', { ms: 100 })
+        expect(screen.queryByText('Notifications are on for this device')).toBeNull() // only once
+        expect(push.active).toBe(true)
+    })
+
+    it('it shows meanwhile, and nobody is asked', async () => {
+        await started()
+        const ready = slowBrowser()
+        await open('ana', { ms: 20_000 })
+        expect([push.turning, push.active, box()]).toEqual([true, false, null])
+        await act(async () => ready())
+        expect(push.active).toBe(true)
+    })
+
+    it('never for a different account, and not for the first one after that either', async () => {
+        await started()
+        await open('ben')
+        expect([push.active, server.devices]).toEqual([false, []])
+        expect(box()).not.toBeNull()
+        await open('ana', { ms: 100 })
+        expect(push.active).toBe(false)
+    })
+
+    it('they sign out: finished when they are back', async () => {
+        await started()
+        await act(() => forgetDevice('ana', false))
+        await open('ana', { ms: 100 })
+        expect(push.active).toBe(true)
+    })
+
+    it.each([
+        ['signed out of all devices', () => forgetDevice('ana', true)],
+        ['signed out on another device', () => dropSubscription()], // what AuthContext does then
+        ['turned off by hand', () => push.turnOff()],
+        ['taken back the permission', () => (browser.permission = 'default')],
+    ])('not if they have %s meanwhile', async (_, change) => {
+        await started()
+        await act(async () => void (await change()))
+        await open('ana', { ms: 100 })
+        expect(push.active).toBe(false)
+        browser.permission = 'granted'
+        await open('ana', { ms: 100 })
+        expect(push.active).toBe(false)
+    })
+
+    it('the browser refuses then: it says so, and that is the end of it', async () => {
+        await started()
+        browser.pushManager.subscribe.mockRejectedValue(new DOMException('no', 'AbortError'))
+        await open('ana', { ms: 100 })
+        screen.getByText(/This browser refused/)
+        expect(browser.data['fi-push']).toBeUndefined()
+    })
+})
+
+describe('no answer from the server while it is being turned on', () => {
+    it('it says so, and the next visit does it', async () => {
+        api.addDevice.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        await open()
+        await press('Turn on notifications')
+        screen.getByText('The server didn’t answer. Your next visit tries again by itself.')
+        expect(push.active).toBe(false)
+        await open('ana', { ms: 100 })
+        expect(push.active).toBe(true)
+    })
+
+    it('a “no” from it is the end', async () => {
+        api.addDevice.mockRejectedValueOnce(Object.assign(new Error('This address can’t be used.'), { status: 422 }))
+        await open()
+        await press('Turn on notifications')
+        screen.getByText('This address can’t be used.')
+        await open('ana', { ms: 100 })
+        expect(push.active).toBe(false)
     })
 })
 
@@ -278,8 +437,6 @@ describe('when it comes', () => {
     }
     it.each([
         ['a notice or an invitation', { notice: { id: 3 } }],
-        ['another box', { extra: <div role="dialog" /> }],
-        ['a question', { extra: <div role="alertdialog" /> }],
         ['a goal', { extra: <Goal /> }],
     ])('not on top of %s, nor after it: at the next visit', async (_, props) => {
         const view = await open('ana', { ms: 600, ...props })
@@ -288,6 +445,56 @@ describe('when it comes', () => {
         expect(box()).toBeNull()
         expect(browser.data['fi-push-ask:ana']).toBeUndefined() // it doesn't count
         await open()
+        expect(box()).not.toBeNull()
+    })
+
+    it.each([
+        ['the bell or a dialog', <div role="dialog" />],
+        ['a question', <div role="alertdialog" />],
+        ['a menu', <div role="menu" />],
+        ['a search list', <div role="listbox" />],
+    ])('someone has opened %s: it waits, and comes 3 quiet seconds after that is closed', async (_, extra) => {
+        const view = await open('ana', { ms: 1000 })
+        view.change({ extra })
+        await wait(60_000)
+        expect(box()).toBeNull()
+        view.change({ extra: null })
+        await wait(2400)
+        expect(box()).toBeNull()
+        await wait(700)
+        expect(box()).not.toBeNull()
+    })
+
+    it('they open something just while the server is asked: it waits too', async () => {
+        let answer
+        api.fetchDevices.mockReturnValueOnce(new Promise((resolve) => (answer = () => resolve({ ...server }))))
+        const view = await open('ana', { ms: 4000 })
+        view.change({ extra: <div role="dialog" /> })
+        await wait(1000)
+        await act(async () => answer())
+        await wait(5000)
+        expect(box()).toBeNull()
+        view.change({ extra: null })
+        await wait(3100)
+        expect(box()).not.toBeNull()
+        expect(api.fetchDevices).toHaveBeenCalledTimes(1)
+    })
+
+    it('an error that stays on the page, such as "Access Denied", holds it up only for a moment', async () => {
+        const view = await open('ana', { ms: 7000, extra: <p role="alert">Access Denied</p> })
+        expect(box()).toBeNull()
+        view.change({ extra: <div role="alert">Another one</div> })
+        await wait(7000)
+        expect(box()).toBeNull()
+        await wait(1500)
+        expect(box()).not.toBeNull()
+    })
+
+    it('the server didn’t answer: it asks again half a minute later', async () => {
+        api.fetchDevices.mockRejectedValueOnce(new Error('away'))
+        await open('ana', { ms: 30_000 })
+        expect([box(), api.fetchDevices.mock.calls.length]).toEqual([null, 1])
+        await wait(7000)
         expect(box()).not.toBeNull()
     })
 
@@ -322,6 +529,100 @@ describe('when it comes', () => {
         view.unmount()
         later(8)
         render(<Page id="ana" club={BARCA} />)
+        await wait(10_000)
+        expect(box()).toBeNull()
+    })
+})
+
+describe('the site was in the background', () => {
+    const MINUTE = 60_000
+    const show = (state) =>
+        act(async () => {
+            Object.defineProperty(document, 'visibilityState', { value: state, configurable: true })
+            document.dispatchEvent(new Event('visibilitychange'))
+        })
+    const away = async (minutes) => {
+        await show('hidden')
+        vi.setSystemTime(Date.now() + minutes * MINUTE)
+        await show('visible')
+    }
+    const after = async (props) => {
+        const view = await open('ana', { ms: 600, ...props })
+        view.change({ notice: null, extra: null })
+        await wait(5000)
+        expect(box()).toBeNull()
+        return view
+    }
+
+    it('for half an hour: a new visit, also if a notice was there before', async () => {
+        await after({ notice: { id: 3 } })
+        await away(29)
+        await wait(10_000)
+        expect(box()).toBeNull()
+        await away(30)
+        await wait(2400)
+        expect(box()).toBeNull()
+        await wait(700)
+        expect(box()).not.toBeNull()
+    })
+
+    it('two short times don’t add up', async () => {
+        await after({ notice: { id: 3 } })
+        await away(20)
+        await away(20)
+        await wait(10_000)
+        expect(box()).toBeNull()
+    })
+
+    it('a page that was opened in the background counts from there', async () => {
+        await show('hidden')
+        const view = await open('ana', { ms: 600, notice: { id: 3 } })
+        view.change({ notice: null })
+        vi.setSystemTime(Date.now() + 31 * MINUTE)
+        await show('visible')
+        await wait(3500)
+        expect(box()).not.toBeNull()
+    })
+
+    it('a page that is never loaded again: 7 days apart, twice at most', async () => {
+        await open()
+        await press('Not now')
+        await away(6.9 * 24 * 60)
+        await wait(10_000)
+        expect(box()).toBeNull()
+        await away(0.2 * 24 * 60)
+        await wait(4000)
+        await press('Not now')
+        await away(100 * 24 * 60)
+        await wait(10_000)
+        expect(box()).toBeNull()
+    })
+
+    it('not a second one on top of one that is open', async () => {
+        await open()
+        await away(8 * 24 * 60)
+        await wait(10_000)
+        expect(screen.getAllByRole('dialog')).toHaveLength(1)
+        expect(JSON.parse(browser.data['fi-push-ask:ana']).times).toBe(1)
+    })
+
+    it('never after turning it off by hand, nor if another tab has turned it on', async () => {
+        await after({ notice: { id: 3 } })
+        browser.data['fi-push'] = JSON.stringify({ user: 'ana', id: 9, endpoint: 'https://fcm.googleapis.com/fcm/send/tab' })
+        await away(60)
+        await wait(10_000)
+        expect(box()).toBeNull()
+        await act(() => push.turnOff())
+        await away(60)
+        await wait(10_000)
+        expect(box()).toBeNull()
+    })
+
+    it('it asks the server again: the question can have been switched off meanwhile', async () => {
+        await after({ notice: { id: 3 } })
+        await act(() => push.load())
+        server.ask = false
+        await away(60)
         await wait(10_000)
         expect(box()).toBeNull()
     })
@@ -522,5 +823,22 @@ describe('signing in again on this device', () => {
         expect(browser.subscription).toBeNull()
         await open()
         expect(push.active).toBe(true) // and Ana still has it on
+    })
+
+    it('the same just after "Turn on notifications": no word about it to whoever comes next, whose own goes through', async () => {
+        const ready = slowBrowser()
+        await open()
+        await press('Turn on notifications')
+        await signOut()
+        browser.pushManager.subscribe.mockImplementation(async ({ applicationServerKey }) => browser.subscribeNow(applicationServerKey))
+        await open('ben', { ms: 4000 })
+        await press('Turn on notifications')
+        expect(push.active).toBe(true)
+        const bens = browser.subscription
+        browser.subscribeNow = () => bens // the browser has only one
+        await act(async () => ready())
+        expect([push.active, browser.subscription === bens, server.devices.length]).toEqual([true, true, 1])
+        expect(JSON.parse(browser.data['fi-push']).user).toBe('ben')
+        expect(screen.queryByText(/Couldn’t turn/)).toBeNull()
     })
 })
