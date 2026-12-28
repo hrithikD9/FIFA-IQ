@@ -5,8 +5,8 @@ import LocalTime from './LocalTime'
 import { Panel, PanelState } from './Panel'
 
 const NUMBERS = [
-    { name: 'people', label: 'People who write', hint: 'So many different people have written in one room,' },
-    { name: 'minutes', label: 'Within minutes', hint: 'in the last so many minutes.' },
+    { name: 'people', label: 'People who write', hint: 'Different people who have written in one room.' },
+    { name: 'minutes', label: 'Within minutes', hint: 'How far back to count them.' },
     { name: 'per_day', label: 'Most per day', hint: 'For one person in 24 hours, all rooms together.' },
     { name: 'gap', label: 'Minutes between two', hint: 'For one person, all rooms together.' },
 ]

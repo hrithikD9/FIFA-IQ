@@ -41,6 +41,7 @@ Keep it to **one worker**: don't add `--workers`, and don't set `WEB_CONCURRENCY
 | `FOOTBALL_WARMUP`, `FOOTBALL_WARMUP_INTERVAL_SECONDS`, `FOOTBALL_WARMUP_SPACING_SECONDS` | optional | Cache warm-up (on by default) |
 | `NOTIFIER`, `NOTIFIER_INTERVAL_SECONDS`, `NOTIFIER_SPACING_SECONDS`, `NOTIFIER_START_DELAY_SECONDS`, `NOTIFIER_INTL_URL` | optional | Notifications job (on by default) |
 | `PHOTO_LINKS` | optional | Hourly photo job (on by default); 0 pauses it. See "Profile photos" |
+| `VAPID_PRIVATE_KEY` 🔒, `VAPID_SUBJECT` | for phone notifications | Both or none. Made by a command: see "Notifications on phones and computers" |
 | `MEMORY_LOG_INTERVAL_SECONDS` | optional | Default 600: logs `Memory: rss … MB` every 10 minutes; 0 turns it off |
 | `DEMO_MODE`, `DEMO_SUPABASE_URL`, `DEMO_SUPABASE_SERVICE_ROLE_KEY` 🔒 | no | Frozen demo snapshot only. Leave unset in production. |
 
@@ -443,6 +444,28 @@ It needs the server to be awake (section 5), and adds at most one request a minu
 
 Run `backend/supabase_push.sql` after `backend/supabase_live_alerts.sql`, **before** deploying a backend that uses it. The backend from before works with it too, and the new one also starts without it, only without these notifications. It is safe to re-run, and so are the older files after it. It ends with its own check: every row should say `OK`.
 
+Then make the two keys, once, on your own computer:
+
+```bash
+cd backend && venv/bin/python -m scripts.make_push_keys
+```
+
+It prints two lines. Fill both in on Render, under Environment, and save; Render starts the service again:
+
+| Name | Value |
+|---|---|
+| `VAPID_PRIVATE_KEY` 🔒 | The first line, after the `=`. It proves to the push services that a notification comes from this site. Paste it only into Render. |
+| `VAPID_SUBJECT` | The second line, after the `=`: the address of the site, `https://…`. The push services can use it to contact you, so `mailto:` and an email address works too, but that address goes to them. |
+
+**Check it:** `/admin`, "Phone notifications", no longer says "Not ready". Then turn on "Notifications on this device" in the notification settings and press "Send a test".
+
+- **Without the keys** nothing is sent, everything else works, and the setting says that phone notifications aren't ready.
+- **With new keys** every device has to sign up again. That happens by itself the next time its person opens the site; until then it gets nothing. So keep the same keys unless the private one got out.
+- **To stop sending**, use the switch on `/admin`. What comes while it is off isn't sent later.
+- **If something fails**, the box on `/admin` shows the last problem in plain words, and the Render log has lines that start with `Push:`. Neither shows an address or a key.
+- **Which addresses the server may call:** the list `SERVICES` in `backend/app/services/web_push.py`. A new push service has to be added there.
+- **Speed:** up to 8 requests at a time to each push service. On this project's measurements with a tenth of a processor, as on Render's free plan, about 2,000 a minute.
+
 ### Profile photos
 
 Nothing to run. A photo is uploaded to `avatars/<user id>/`; the backend copies it to `avatars/shown/<a name nobody can guess>` and shows that copy, so its link doesn't say whose it is. The storage policies already keep browsers out of `shown/`.
@@ -490,6 +513,7 @@ Without the monitor, a free service stops after **15 minutes without incoming re
 | Cache warm-up | Stops | Starts 5 s after wake. Data cached in Supabase (`api_cache`) survives, so pages still load; the first requests after a long sleep may wait on the 10-a-minute football API limit. |
 | Notifications (reminders, kick-off, results, postponements, table changes, scorers) | None sent | Starts 60 s after wake, then every 5 min. It only looks at yesterday to tomorrow, so events older than yesterday are never sent. Already-sent ones aren't repeated (dedupe key in the database). |
 | Goals and countdowns (live watcher) | None sent | Starts 20 s after wake. A goal missed in up to 15 minutes is still sent, with the newest score; after a longer sleep it only takes over the scores. A countdown more than 5 minutes late is skipped. |
+| Notifications on phones and computers | None sent | Starts 10 s after wake. Goals, kick-offs and countdowns of the last 10 minutes and everything else of the last 2 hours are sent; what is older isn't. |
 | Grading of saved predictions | n/a | Done when someone opens their predictions, so nothing is lost. The "your prediction was graded" notification is missed for matches older than yesterday. |
 | Prediction league grading | n/a | The notifier grades on wake; opening the league also grades late matches. Scores stay correct. |
 | League: the model's own picks | Not recorded | Recorded when the notifier runs or someone opens the league. A match that kicks off while the server sleeps gets no model pick (the kick-off lock refuses it). |
@@ -505,6 +529,7 @@ Without the monitor, a free service stops after **15 minutes without incoming re
 
 - **Render's free tier sleeps** after 15 minutes without requests, if the uptime monitor stops: the next visit is slow, and no notifications are created meanwhile (section 5).
 - **Scores are delayed** on football-data.org's free plan, so live scores, goals and full-time alerts are late too. The free data also has no scorers.
-- **No push notifications to phones.** The server writes every alert into the bell, but toasts and browser pop-ups need the site to be open.
+- **Notifications on an iPhone or iPad** need FIFA-IQ on the home screen, and iOS or iPadOS 16.4 or later. In Brave, "Use Google services for push messaging" has to be on.
+- **Turning notifications on can take up to half a minute** the first time: the browser signs up with its push service first.
 - **An iPhone in silent mode mutes the notification sound.** The toast still shows.
 - **Emails may land in Spam** unless you send from your own domain, authenticated with your email provider (SPF, DKIM and DMARC).
