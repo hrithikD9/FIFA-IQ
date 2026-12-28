@@ -24,10 +24,10 @@ const Example = ({ club }) => {
     return (
         <div className="fi-goal relative h-[clamp(120px,26dvh,200px)] shrink-0 bg-[#102A1C]" aria-hidden="true">
             <div className="h-full [&_svg]:h-full" dangerouslySetInnerHTML={{ __html: PITCH }} />
-            <div className="absolute inset-x-5 bottom-4 flex items-center gap-3 rounded-2xl bg-[#1E212B] px-3.5 py-2.5 text-white shadow-xl">
+            <div className="absolute inset-x-5 bottom-4 flex items-center gap-3 rounded-2xl bg-[#1E212B] px-3.5 py-2.5 text-white shadow-xl max-[360px]:inset-x-3 max-[360px]:gap-2 max-[360px]:px-2.5">
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#A9B4FF] font-display text-xs font-bold text-[#11152A]">IQ</span>
                 <span className="min-w-0 text-left">
-                    <span className="block truncate text-sm font-semibold">⚽ GOAL! {team} 2–1 Visitors</span>
+                    <span className="block truncate text-sm font-semibold max-[360px]:text-[13px]">⚽ GOAL! {team} 2–1 Visitors</span>
                     <span className="block truncate text-[13px] text-[#B4B9C8]">{[`${team} scored`, league].filter(Boolean).join(' · ')}</span>
                 </span>
             </div>
