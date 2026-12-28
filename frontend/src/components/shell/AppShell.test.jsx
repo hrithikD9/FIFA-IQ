@@ -1,16 +1,17 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchInvitation } from '../../services/communityApi'
+import { KEY, noPushBrowser, pushBrowser } from '../../test/pushBrowser'
 import { ToastProvider } from '../ToastContext'
 import AppShell from './AppShell'
 
 const person = vi.hoisted(() => ({ id: 'fan' }))
 vi.mock('../../context/useAuth', async (importOriginal) => ({
     ...(await importOriginal()),
-    useAuth: () => ({ user: { id: person.id, fullName: 'Test Fan', email: 'fan@example.com', isAdmin: false } }),
+    useAuth: () => ({ user: { id: person.id, fullName: 'Test Fan', email: 'fan@example.com', isAdmin: false, needsOnboarding: person.isNew } }),
 }))
 vi.mock('../../services/footballApi', () => ({ fetchLiveMatches: vi.fn(async () => ({ matches: [] })) }))
 const status = vi.hoisted(() => ({ demo: false }))
@@ -23,9 +24,11 @@ vi.mock('../../services/notificationsApi', () => ({
     markNotificationsRead: vi.fn(),
     deleteNotification: vi.fn(),
     fetchNotificationPrefs: vi.fn(async () => ({ prefs: {} })),
+    fetchDevices: vi.fn(async () => ({ key: KEY, on: true, ask: true, devices: [] })),
+    fetchMyMatches: vi.fn(async () => ({ matches: [], limit: 20 })),
 }))
 
-vi.mock('../../services/communityApi', () => ({ fetchInvitation: vi.fn(async () => ({ invitation: null, hello: null })), answerInvitation: vi.fn() }))
+vi.mock('../../services/communityApi', () => ({ fetchInvitation: vi.fn(async () => ({ invitation: null, hello: null })), answerInvitation: vi.fn(async () => ({})) }))
 vi.mock('../../utils/clearSpot', () => ({ isClearSpot: () => true }))
 
 // jsdom has no matchMedia: a desktop-sized window.
@@ -53,6 +56,7 @@ const renderAt = (path) =>
                     <Route element={<AppShell />}>
                         <Route path="/" element={<p>Home page</p>} />
                         <Route path="/fixtures" element={<p>Fixtures page</p>} />
+                        <Route path="/privacy" element={<p>Privacy page</p>} />
                         <Route path="/community/:roomId?" element={<p>Community page</p>} />
                     </Route>
                 </Routes>
@@ -250,6 +254,76 @@ describe('AppShell and Community', () => {
         renderAt(path)
         await act(async () => {})
         expect(screen.getByRole('main').querySelector('.mx-auto').className.match(/max-w-\S+/)?.[0]).toBe(widest)
+    })
+})
+
+describe('AppShell and the box about notifications', () => {
+    const box = () => screen.queryByRole('dialog', { name: 'Never miss a goal' })
+    const wait = async (seconds) => {
+        for (let i = 0; i < seconds * 10; i++) await act(() => vi.advanceTimersByTimeAsync(100))
+    }
+    const storage = window.localStorage
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+        pushBrowser()
+        Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+        window.HTMLDialogElement.prototype.showModal = function showModal() {
+            this.open = true
+        }
+        window.HTMLDialogElement.prototype.close = vi.fn()
+        person.id = `new-${Math.random()}`
+        fetchInvitation.mockReset()
+        fetchInvitation.mockResolvedValue({ invitation: null, hello: null })
+    })
+    afterEach(() => {
+        cleanup()
+        vi.useRealTimers()
+        noPushBrowser()
+        Object.defineProperty(window, 'localStorage', { value: storage, configurable: true })
+        delete document.visibilityState
+        delete window.HTMLDialogElement.prototype.showModal
+        delete window.HTMLDialogElement.prototype.close
+        person.isNew = false
+    })
+
+    it('comes on any page', async () => {
+        renderAt('/fixtures')
+        await wait(5)
+        expect(box()).toBeTruthy()
+        expect(box().textContent).not.toContain('mentions you')
+    })
+
+    it('waits until the server has said whether there is an invitation, and stays away if there is one', async () => {
+        role.fetch.mockResolvedValue({ role: 'user', can_moderate: false, community: true })
+        let answer
+        fetchInvitation.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+        renderAt('/fixtures')
+        await wait(10)
+        expect(box()).toBeNull()
+        await act(async () => answer({ invitation: { club: { id: 81, name: 'FC Barcelona', short_name: 'Barça' }, leave: [] }, hello: null }))
+        await wait(2)
+        fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
+        await wait(10)
+        expect(box()).toBeNull()
+    })
+
+    it.each([
+        ['there is none', async () => ({ invitation: null, hello: null })],
+        ['it can’t say', async () => Promise.reject(new Error('away'))],
+    ])('for people who can see Community, when %s', async (_, invitation) => {
+        role.fetch.mockResolvedValue({ role: 'user', can_moderate: false, community: true })
+        fetchInvitation.mockImplementation(invitation)
+        renderAt('/fixtures')
+        await wait(5)
+        expect(box().textContent).toContain('When someone mentions you')
+    })
+
+    it('not before a club and a national team are chosen', async () => {
+        person.isNew = true
+        renderAt('/privacy')
+        await wait(10)
+        expect(screen.getByText('Privacy page')).toBeTruthy()
+        expect(box()).toBeNull()
     })
 })
 

@@ -10,7 +10,7 @@ import { ToastProvider } from '../components/ToastContext'
 import * as api from '../services/notificationsApi'
 import { supabase } from '../services/supabaseClient'
 import { KEY, keyBytes, noPushBrowser, pushBrowser } from '../test/pushBrowser'
-import { deviceName, forgetDevice, mayAsk } from '../utils/push'
+import { deviceName, forgetDevice, mayAsk, wasOn } from '../utils/push'
 import { AuthProvider } from './AuthContext'
 import { NotificationsProvider } from './NotificationsContext'
 import { PushDeviceProvider } from './PushDeviceContext'
@@ -288,13 +288,14 @@ describe('when the site opens', () => {
         expect(api.addDevice).not.toHaveBeenCalled()
     })
 
-    it('someone else has signed in here: it is theirs now', async () => {
+    it('someone else has signed in here: it is off, and nothing for the one before arrives any more', async () => {
         onBefore('ana')
         server.devices = [] // Ben's list
         await start('ben')
-        expect(api.addDevice).toHaveBeenCalledTimes(1)
-        expect(JSON.parse(browser.data['fi-push']).user).toBe('ben')
-        expect(push.active).toBe(true)
+        expect(api.addDevice).not.toHaveBeenCalled()
+        expect(browser.subscription).toBeNull()
+        expect(browser.data['fi-push']).toBeUndefined()
+        expect(push.active).toBe(false)
     })
 
     it('it was removed from the list on another device: off here too, and not added again', async () => {
@@ -384,6 +385,19 @@ describe('signing out', () => {
         expect(browser.subscription).toBeNull()
     })
 
+    it('remembers for this person that it was on, but not after signing out everywhere', async () => {
+        const session = { user: { id: 'ana', email: 'ana@example.com' } }
+        supabase.auth.getSession.mockResolvedValue({ data: { session }, error: null })
+        supabase.auth.getUser.mockResolvedValue({ data: { user: session.user }, error: null })
+        api.turnDeviceOff.mockResolvedValue({ removed: true })
+        onBefore()
+        await signedIn()
+        await act(() => auth.signOut())
+        expect(wasOn('ana')).toBe(true)
+        await act(() => auth.signOut({ scope: 'global' }))
+        expect(wasOn('ana')).toBe(false)
+    })
+
     it('works without the server, and doesn’t wait long', async () => {
         onBefore()
         await signedIn()
@@ -394,7 +408,7 @@ describe('signing out', () => {
         vi.useFakeTimers()
         api.turnDeviceOff.mockReturnValue(new Promise(() => {}))
         const done = vi.fn()
-        forgetDevice(false).then(done)
+        forgetDevice('ana', false).then(done)
         await vi.advanceTimersByTimeAsync(3100)
         vi.useRealTimers()
         expect(done).toHaveBeenCalled()
@@ -467,8 +481,8 @@ describe('the small invitation after "Notify me"', () => {
         await notify(1)
         expect(question()).toBeNull()
         const day = 24 * 3_600_000
-        expect(mayAsk(Date.now() + 29.9 * day)).toBe(false)
-        expect(mayAsk(Date.now() + 30.1 * day)).toBe(true)
+        expect(mayAsk('ana', Date.now() + 29.9 * day)).toBe(false)
+        expect(mayAsk('ana', Date.now() + 30.1 * day)).toBe(true)
     })
 
     it.each([
