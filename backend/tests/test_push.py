@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import time
 from types import SimpleNamespace
 
 import httpx
@@ -593,6 +594,58 @@ def test_when_the_server_stops_what_is_underway_is_finished(push, services, monk
 
     asyncio.run(go())
     assert len(services.shown) == 1 and as_user(ADA).get(ADMIN).json()["sent"] == 1
+
+
+def test_when_the_server_stops_while_it_takes_them_out_they_are_still_sent(push, services, monkeypatch):
+    turn_on(ANA, services.browser("phone"))
+    line(push, ANA)
+    monkeypatch.setattr(push_sender, "START_DELAY", 0)
+    claimed, rpc = [], push_devices.rpc
+
+    def slowly(name, params):
+        rows = rpc(name, params)
+        if name == "push_claim":
+            claimed.append(rows)  # the database has given them out, but the answer is still on its way
+            time.sleep(0.1)
+        return rows
+
+    monkeypatch.setattr(push_devices, "rpc", slowly)
+
+    async def go():
+        monkeypatch.setattr(push_sender, "_sender", make(services))
+        job = asyncio.create_task(push_sender.push_loop(None))
+        while not claimed:
+            await asyncio.sleep(0.001)
+        job.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await job
+
+    asyncio.run(go())
+    assert len(services.told("phone")) == 1
+
+
+def test_one_that_became_too_old_on_the_way_is_not_sent(push, services):
+    turn_on(ANA, services.browser("phone"))
+
+    async def go():
+        sender = make(services)
+        for seconds in (601, 5):  # a goal is of use for 10 minutes
+            row = {"id": 1, "user_id": ANA["id"], "notification_id": 1, "kind": "goal", "title": f"{seconds} s old", "body": "", "link": None, "image": None, "data": {}, "created_at": now(seconds), "urgent": True}
+            await sender._row({**row, "devices": push.tables["push_devices"]})
+        assert sender.failed == 0  # it isn't a failure
+
+    asyncio.run(go())
+    assert services.told("phone") == ["⚽ 5 s old"]
+
+
+def test_nothing_in_demo_mode(push, services, monkeypatch):
+    turn_on(ANA, services.browser("phone"))
+    line(push, ANA)
+    monkeypatch.setattr(push_sender, "START_DELAY", 0)
+    monkeypatch.setattr(push_sender, "demo_mode", lambda: True)
+    monkeypatch.setattr(push_sender, "_sender", make(services))
+    asyncio.run(asyncio.wait_for(push_sender.push_loop(None), 1))
+    assert not services.requests
 
 
 def test_the_job_never_dies_and_sends_within_seconds(push, services, monkeypatch):
