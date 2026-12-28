@@ -256,6 +256,19 @@ describe('when it comes', () => {
         expect(box().textContent).toContain('on this phone')
     })
 
+    it('not while it is still being found out whether it is on', async () => {
+        browser.permission = 'granted'
+        browser.subscribeNow(keyBytes(), 'https://fcm.googleapis.com/fcm/send/new')
+        browser.data['fi-push'] = JSON.stringify({ user: 'ana', id: 7, endpoint: 'https://fcm.googleapis.com/fcm/send/old' })
+        let saved
+        api.addDevice.mockReturnValue(new Promise((resolve) => (saved = () => resolve({ id: 8 }))))
+        await open('ana', { ms: 15_000 })
+        expect(box()).toBeNull()
+        await act(async () => saved())
+        await wait(10_000)
+        expect([push.id, box()]).toEqual([8, null])
+    })
+
     const Goal = () => {
         const { push: show } = useToast()
         useEffect(() => {
@@ -454,6 +467,7 @@ describe('signing in again on this device', () => {
         await turnedOn()
         await signOut()
         api.addDevice.mockRejectedValueOnce(new Error('away'))
+        later(8)
         await open()
         expect(push.active).toBe(false)
         expect(box()).toBeNull() // it tries again at the next visit
