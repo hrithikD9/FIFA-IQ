@@ -209,6 +209,7 @@ const AdminDashboard = () => {
     const muteChanged = () => [reported, messages, mutes, moderationLog].forEach((q) => q.reload())
     const profileChanged = () => [reported, messages, hiddenProfiles, moderationLog].forEach((q) => q.reload())
     const communityChanged = () => [community, moderationLog].forEach((q) => q.reload())
+    const jobsChanged = () => [jobs, moderationLog].forEach((q) => q.reload())
     const requestDecided = () => {
         requests.reload()
         communityChanged() // it lists the new room
@@ -302,7 +303,7 @@ const AdminDashboard = () => {
                 </Panel>
                 <Panel icon={Server} title="Background jobs" subtitle="Last run of each job" className="md:col-span-2 xl:col-span-1">
                     <PanelState query={jobs} label="job status">
-                        {(data) => <JobsList jobs={data.jobs} />}
+                        {(data) => <JobsList jobs={data.jobs} liveAlerts={data.live_alerts} onChanged={jobsChanged} />}
                     </PanelState>
                 </Panel>
             </div>

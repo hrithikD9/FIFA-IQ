@@ -41,6 +41,7 @@ USER_TABLES = (
     ("follow_seeds", "user_id"),
     ("notifications", "user_id"),
     ("notification_prefs", "user_id"),
+    ("match_watches", "user_id"),
     ("league_picks", "user_id"),
     ("comment_likes", "user_id"),
     ("comment_reports", "reporter_id"),

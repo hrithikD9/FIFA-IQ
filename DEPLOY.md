@@ -431,6 +431,14 @@ select case when string_agg(tablename, ', ' order by tablename) = 'match_comment
 from pg_publication_tables where pubname = 'supabase_realtime';
 ```
 
+### Goals, countdowns and "Notify me" matches
+
+Run `backend/supabase_live_alerts.sql` after `backend/supabase_community_match_rooms.sql`, **before** deploying a backend that uses it. The backend from before works with it too, and the new one also starts without it, only without these alerts. It is safe to re-run, and so are the older files after it. It ends with its own check: every row should say `OK`.
+
+Then look at `/admin`, "Background jobs", "Live watcher": it says when it last looked, how many matches are live, how many goals it sent in the last 24 hours, and what is wrong if something is. "Not set up" means that the SQL is missing. Between matches the last look can be 5 minutes ago. It has no setting of its own: `NOTIFIER=0` stops it together with the notifier. To stop only goals and countdowns, use the switch there; no deployment is needed.
+
+It needs the server to be awake (section 5), and adds at most one request a minute to the football API's limit of 10.
+
 ### Profile photos
 
 Nothing to run. A photo is uploaded to `avatars/<user id>/`; the backend copies it to `avatars/shown/<a name nobody can guess>` and shows that copy, so its link doesn't say whose it is. The storage policies already keep browsers out of `shown/`.
@@ -467,14 +475,17 @@ It should answer with one row: the email and `admin`. Sign out and back in to se
 4. Set up custom SMTP and test it, then turn on "Confirm email".
 5. Sign up and make yourself an admin (section 3, "Admins and moderators").
 
-## 5. Render free: the server sleeps
+## 5. Render free: keep the server awake
 
-A free service stops after **15 minutes without incoming requests**. The next request wakes it, which takes about a minute. Visitors then see a slow first load; the app's own requests wait for it. While it sleeps, nothing runs:
+**An uptime monitor calls `/health` every 5 minutes**, so the server doesn't sleep. Goals, countdowns and all other notifications depend on it. Set one up on a new installation (e.g. UptimeRobot: type HTTP(s), the backend's address with `/health`, every 5 minutes). `/health` answers at once and asks neither the database nor the football API. Running all month uses about 744 of Render's 750 free instance hours, so that only works for one free service. The monitor also shows when the server was down.
+
+Without the monitor, a free service stops after **15 minutes without incoming requests**. The next request wakes it, which takes about a minute. Visitors then see a slow first load; the app's own requests wait for it. While it sleeps, nothing runs:
 
 | What | While asleep | After waking |
 |---|---|---|
 | Cache warm-up | Stops | Starts 5 s after wake. Data cached in Supabase (`api_cache`) survives, so pages still load; the first requests after a long sleep may wait on the 10-a-minute football API limit. |
 | Notifications (reminders, kick-off, results, postponements, table changes, scorers) | None sent | Starts 60 s after wake, then every 5 min. It only looks at yesterday to tomorrow, so events older than yesterday are never sent. Already-sent ones aren't repeated (dedupe key in the database). |
+| Goals and countdowns (live watcher) | None sent | Starts 20 s after wake. A goal missed in up to 15 minutes is still sent, with the newest score; after a longer sleep it only takes over the scores. A countdown more than 5 minutes late is skipped. |
 | Grading of saved predictions | n/a | Done when someone opens their predictions, so nothing is lost. The "your prediction was graded" notification is missed for matches older than yesterday. |
 | Prediction league grading | n/a | The notifier grades on wake; opening the league also grades late matches. Scores stay correct. |
 | League: the model's own picks | Not recorded | Recorded when the notifier runs or someone opens the league. A match that kicks off while the server sleeps gets no model pick (the kick-off lock refuses it). |
@@ -486,12 +497,10 @@ A free service stops after **15 minutes without incoming requests**. The next re
 | Photo links | Stops | Starts 2 min after wake, then every hour, from where it was. |
 | Admin dashboard job status | Shows the last run before the sleep | Updated by the next run |
 
-To keep it awake, an uptime monitor (e.g. UptimeRobot) can ping `/health` every 10 minutes. Running all month uses about 744 of the 750 free instance hours, so that only works for one free service.
-
 ## 6. Known limits
 
-- **Render's free tier sleeps** after 15 minutes without requests: the next visit is slow, and no notifications are created meanwhile (section 5).
-- **Scores are delayed** on football-data.org's free plan, so live scores, goal toasts and full-time alerts are late too.
-- **Alerts work only while the site is open** in a browser. There are no push notifications.
+- **Render's free tier sleeps** after 15 minutes without requests, if the uptime monitor stops: the next visit is slow, and no notifications are created meanwhile (section 5).
+- **Scores are delayed** on football-data.org's free plan, so live scores, goals and full-time alerts are late too. The free data also has no scorers.
+- **No push notifications to phones.** The server writes every alert into the bell, but toasts and browser pop-ups need the site to be open.
 - **An iPhone in silent mode mutes the notification sound.** The toast still shows.
 - **Emails may land in Spam** unless you send from your own domain, authenticated with your email provider (SPF, DKIM and DMARC).

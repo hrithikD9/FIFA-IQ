@@ -24,20 +24,20 @@ vi.mock('../../services/notificationsApi', () => ({
 }))
 
 const ALL_ON = { match_reminder: true, result: true, schedule_change: true, standings: true, player: true, prediction: true }
-const score = (home) => ({
+/** That many matches of Barça are on. */
+const playing = (count) => ({
     ok: true,
-    matches: [
-        {
-            id: 1,
-            status: 'live',
-            is_international: false,
-            competition: { name: 'Primera Division' },
-            home_team: { id: 81, short_name: 'Barça' },
-            away_team: { id: 86, short_name: 'Real Madrid' },
-            score: { home, away: 0 },
-        },
-    ],
+    matches: Array.from({ length: count }, (_, i) => ({
+        id: i + 1,
+        status: 'live',
+        is_international: false,
+        competition: { name: 'Primera Division' },
+        home_team: { id: 81, short_name: 'Barça' },
+        away_team: { id: 201 + i, short_name: `Team ${i + 1}` },
+        score: { home: 0, away: 0 },
+    })),
 })
+const kickOff = (n) => `Kick-off: Barça vs Team ${n}`
 
 const tree = (poll, settings = true, community = false) => (
     <MemoryRouter>
@@ -53,11 +53,11 @@ const tree = (poll, settings = true, community = false) => (
 )
 const titles = () => [...document.querySelectorAll('[data-toast] .font-bold')].map((el) => el.textContent)
 const setup = async (settings) => {
-    const view = render(tree(score(0), settings))
+    const view = render(tree(playing(0), settings))
     await act(async () => {})
-    return (home) => act(async () => view.rerender(tree(score(home), settings)))
+    return (count) => act(async () => view.rerender(tree(playing(count), settings)))
 }
-const results = () => screen.findByRole('switch', { name: 'Results' })
+const reminders = () => screen.findByRole('switch', { name: 'Match reminders' })
 
 beforeEach(() => {
     vi.clearAllMocks()
@@ -69,40 +69,40 @@ beforeEach(() => {
 describe('notification types and live toasts', () => {
     it('apply at once when saved, off and on again, with no reload', async () => {
         updateNotificationPrefs.mockImplementation(async (change) => ({ prefs: { ...ALL_ON, ...change } }))
-        const goal = await setup()
-        await goal(1)
-        expect(titles()).toEqual(['Goal: Barça 1–0 Real Madrid'])
+        const start = await setup()
+        await start(1)
+        expect(titles()).toEqual([kickOff(1)])
 
-        await userEvent.click(await results())
-        await goal(2)
-        expect(titles()).toEqual(['Goal: Barça 1–0 Real Madrid'])
+        await userEvent.click(await reminders())
+        await start(2)
+        expect(titles()).toEqual([kickOff(1)])
 
-        await userEvent.click(await results())
-        await goal(3)
-        expect(titles()).toEqual(['Goal: Barça 1–0 Real Madrid', 'Goal: Barça 3–0 Real Madrid'])
+        await userEvent.click(await reminders())
+        await start(3)
+        expect(titles()).toEqual([kickOff(1), kickOff(3)])
     })
 
     it('stay as they were when saving fails', async () => {
         updateNotificationPrefs.mockRejectedValue(new Error('down'))
-        const goal = await setup()
-        await userEvent.click(await results())
-        await goal(1)
-        expect(titles()).toEqual(['Goal: Barça 1–0 Real Madrid'])
+        const start = await setup()
+        await userEvent.click(await reminders())
+        await start(1)
+        expect(titles()).toEqual([kickOff(1)])
     })
 
     it('are loaded without opening the settings', async () => {
-        fetchNotificationPrefs.mockResolvedValue({ prefs: { ...ALL_ON, result: false } })
-        const goal = await setup(false)
-        await goal(1)
+        fetchNotificationPrefs.mockResolvedValue({ prefs: { ...ALL_ON, match_reminder: false } })
+        const start = await setup(false)
+        await start(1)
         expect(fetchNotificationPrefs).toHaveBeenCalledOnce()
         expect(titles()).toEqual([])
     })
 
     it('are all on when they can’t be loaded', async () => {
         fetchNotificationPrefs.mockRejectedValue(new Error('down'))
-        const goal = await setup(false)
-        await goal(1)
-        expect(titles()).toEqual(['Goal: Barça 1–0 Real Madrid'])
+        const start = await setup(false)
+        await start(1)
+        expect(titles()).toEqual([kickOff(1)])
     })
 })
 
@@ -110,18 +110,18 @@ describe.each([['community_hello', 'Say hello in Community'], ['community_talkin
     const hello = () => screen.queryByRole('switch', { name })
 
     it('is only there for people who can see Community', async () => {
-        const view = render(tree(score(0)))
-        await results()
+        const view = render(tree(playing(0)))
+        await reminders()
         expect(hello()).toBeNull()
-        view.rerender(tree(score(0), true, true))
+        view.rerender(tree(playing(0), true, true))
         expect(hello()).toBeTruthy()
     })
 
     it('saves', async () => {
         fetchNotificationPrefs.mockResolvedValue({ prefs: { ...ALL_ON, [kind]: true } })
         updateNotificationPrefs.mockImplementation(async (change) => ({ prefs: { ...ALL_ON, ...change } }))
-        render(tree(score(0), true, true))
-        await results()
+        render(tree(playing(0), true, true))
+        await reminders()
         await userEvent.click(hello())
         expect(updateNotificationPrefs).toHaveBeenCalledWith({ [kind]: false })
         expect(hello().getAttribute('aria-checked')).toBe('false')

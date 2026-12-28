@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import React, { useEffect } from 'react'
+import React from 'react'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../ToastContext'
 import { AuthContextObject } from '../../context/useAuth'
 import { NotificationsProvider } from '../../context/NotificationsContext'
-import { useNotifications } from '../../context/useNotifications'
 import NotificationsPage from '../../pages/Notifications'
 import { fetchNotificationPrefs, fetchNotifications } from '../../services/notificationsApi'
 import { closeTour, openTour } from '../../utils/tourGate'
@@ -98,15 +97,6 @@ const memoryStorage = () => {
     return { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) }
 }
 
-let alertFn
-const GrabAlert = () => {
-    const { alert } = useNotifications()
-    useEffect(() => {
-        alertFn = alert
-    })
-    return null
-}
-
 const renderApp = (path = '/dashboard') => {
     const supabase = fakeSupabase()
     render(
@@ -115,7 +105,7 @@ const renderApp = (path = '/dashboard') => {
                 <AuthContextObject.Provider value={{ supabase, user: { id: 'u1' } }}>
                     <NotificationsProvider>
                         <Routes>
-                            <Route path="/dashboard" element={<GrabAlert />} />
+                            <Route path="/dashboard" element={null} />
                             <Route path="/notifications" element={<NotificationsPage />} />
                         </Routes>
                     </NotificationsProvider>
@@ -209,13 +199,17 @@ describe('toast sound', () => {
         expect(playToastSound('soft')).toBe(false) // one at a time
     })
 
-    it('plays the soft chime for reminder alerts too', async () => {
-        renderApp()
+    it.each([
+        ['goal', 'bright'],
+        ['result', 'bright'],
+        ['countdown', 'soft'],
+        ['match_reminder', 'soft'],
+    ])('%s from the server: %s', async (kind, chime) => {
+        const { push } = renderApp()
         await settle()
         await firstClick()
-        act(() => alertFn({ keys: ['soon60:7'], title: '1 hour to kick-off: Barça vs Real Madrid', message: 'Primera Division' }))
-        expect(toastTitles()).toEqual(['1 hour to kick-off: Barça vs Real Madrid'])
-        expect(chimes()).toEqual(['soft'])
+        push({ ...row(1), kind })
+        expect(chimes()).toEqual([chime])
     })
 
     it('stays silent before the first click or tap: the toast still shows, no AudioContext is made', async () => {

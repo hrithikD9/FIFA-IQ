@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
 import { useRealtimeChannel } from '../hooks/useRealtimeChannel'
 import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
-import { MATCH_INVITE, TOAST_MS, MENTION, brief, browserPopupsWanted, browserSupport, isNotice, isOpenInvite, isSameInvite, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
+import { MATCH_INVITE, TOAST_MS, MENTION, brief, browserPopupsWanted, browserSupport, goalOf, isNotice, isOpenInvite, isSameInvite, rowText, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
 import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
 import { AuthContextObject } from './useAuth'
@@ -94,9 +94,9 @@ export const NotificationsProvider = ({ community = false, children }) => {
         (n) => {
             try {
                 const note = new window.Notification(n.title, {
-                    body: n.body || undefined,
+                    body: rowText(n),
                     icon: n.image || '/favicon.svg',
-                    tag: n.tag ?? `fifa-iq-${n.id}`, // the same tag replaces, so other tabs don't repeat it
+                    tag: `fifa-iq-${n.id}`, // the same tag replaces, so other tabs don't repeat it
                 })
                 note.onclick = () => {
                     window.focus()
@@ -120,11 +120,12 @@ export const NotificationsProvider = ({ community = false, children }) => {
                 toastApi.push({
                     type: n.kind === 'announcement' ? 'announcement' : 'info',
                     title: n.title,
-                    message: (isNotice(n) && n.body ? brief(n.body) : n.body) || undefined,
+                    message: isNotice(n) && n.body ? brief(n.body) : rowText(n),
+                    goal: goalOf(n),
                     duration: TOAST_MS,
                     onOpen: isNotice(n) ? () => openNotice(n) : n.link ? () => navigate(n.link) : undefined,
                 })
-                chime(n.kind === MENTION ? 'message' : 'soft')
+                chime(n.kind === MENTION ? 'message' : n.kind === 'goal' || n.kind === 'result' ? 'bright' : 'soft')
             }
             return true
         },
@@ -266,23 +267,6 @@ export const NotificationsProvider = ({ community = false, children }) => {
         setWanted(on)
     }, [])
 
-    // An alert that isn't a notification row (e.g. "1 hour to kick-off" for a watched match):
-    // an in-app toast in a visible tab (if pop-ups are on), else a browser pop-up in a hidden
-    // tab (if those are on). `keys` are shared with the live-score toasts, so it shows once.
-    const alert = useCallback(
-        ({ keys, title, message, link }) => {
-            if (document.visibilityState === 'visible') {
-                if (toastApi && toasts.current && claimToast(keys)) {
-                    toastApi.push({ type: 'info', title, message, duration: TOAST_MS, onOpen: link ? () => navigate(link) : undefined })
-                    chime('soft')
-                }
-            } else if (popups.current && claimToast(keys)) {
-                popup({ title, body: message, link, tag: `fifa-iq-${keys[0]}` })
-            }
-        },
-        [toastApi, navigate, popup, chime],
-    )
-
     const setToastsEnabled = useCallback((on) => {
         setToastsWanted(on)
         setToastsOn(on)
@@ -318,11 +302,10 @@ export const NotificationsProvider = ({ community = false, children }) => {
             sound: { enabled: soundOn },
             setSoundEnabled,
             chime,
-            alert,
             prefs,
             setPrefs,
         }),
-        [status, items, unread, load, markRead, markAllRead, remove, notice, openNotice, invitationAnswered, community, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, soundOn, setSoundEnabled, chime, alert, prefs],
+        [status, items, unread, load, markRead, markAllRead, remove, notice, openNotice, invitationAnswered, community, permission, wanted, setBrowserEnabled, toastsOn, setToastsEnabled, soundOn, setSoundEnabled, chime, prefs],
     )
 
     return <NotificationsContextObject.Provider value={value}>{children}</NotificationsContextObject.Provider>

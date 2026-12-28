@@ -17,6 +17,7 @@ const api = vi.hoisted(() => ({
     fetchReportedComments: vi.fn(),
     fetchModerationLog: vi.fn(),
     setModerator: vi.fn(),
+    setLiveAlerts: vi.fn(),
     sendAnnouncement: vi.fn(),
     clearCommentReports: vi.fn(),
     muteAuthor: vi.fn(),
@@ -42,6 +43,7 @@ vi.mock('../services/dashboardApi', () => ({
     fetchAdminLeague: api.fetchAdminLeague,
     fetchModerationLog: api.fetchModerationLog,
     setModerator: api.setModerator,
+    setLiveAlerts: api.setLiveAlerts,
     sendAnnouncement: api.sendAnnouncement,
 }))
 vi.mock('../services/commentsApi', () => ({
@@ -224,6 +226,42 @@ describe('Admin dashboard', () => {
         expect(within(jobs).getByText(/supabase_notifications\.sql/)).toBeTruthy()
         fireEvent.click(within(jobs).getByRole('button', { name: /Try again/ }))
         expect(await within(jobs).findByText('Degraded')).toBeTruthy()
+    })
+
+    describe('the live watcher', () => {
+        const watcher = (state, detail) => ({ name: 'live_watcher', label: 'Live watcher', enabled: true, state, at: '2026-12-28T20:30:00Z', detail })
+        const show = async (on, job) => {
+            api.fetchAdminJobs.mockResolvedValue({ jobs: [...JOBS.jobs, job], live_alerts: on })
+            renderPage()
+            return within(await within(panel('Background jobs')).findByText('Live watcher').then((el) => el.closest('li')))
+        }
+
+        it('shows the last look, what is live and the goals sent', async () => {
+            const job = await show(true, watcher('ok', '2 matches are live. 5 goals sent in the last 24 hours.'))
+            expect(job.getByText('2 matches are live. 5 goals sent in the last 24 hours.')).toBeTruthy()
+            expect(job.getByText(/^Last look/).querySelector('time').getAttribute('datetime')).toBe('2026-12-28T20:30:00.000Z')
+            expect(job.getByRole('switch', { name: 'Goal and countdown alerts' }).getAttribute('aria-checked')).toBe('true')
+        })
+
+        it('its switch turns the alerts off for everyone, and the panel and the log load again', async () => {
+            const job = await show(true, watcher('ok', '2 matches are live. 5 goals sent in the last 24 hours.'))
+            api.setLiveAlerts.mockResolvedValue({ on: false })
+            api.fetchAdminJobs.mockResolvedValue({ jobs: [watcher('off', 'Goal and countdown alerts are switched off for everyone.')], live_alerts: false })
+            const logs = api.fetchModerationLog.mock.calls.length
+            fireEvent.click(job.getByRole('switch'))
+            expect(await within(panel('Background jobs')).findByText('Goal and countdown alerts are switched off for everyone.')).toBeTruthy()
+            expect(api.setLiveAlerts).toHaveBeenCalledWith(false)
+            expect(within(panel('Background jobs')).getByRole('switch').getAttribute('aria-checked')).toBe('false')
+            expect(api.fetchModerationLog.mock.calls.length).toBe(logs + 1)
+        })
+
+        it('goes back if it couldn’t be saved', async () => {
+            const job = await show(true, watcher('ok', 'No match is live. 0 goals sent in the last 24 hours.'))
+            api.setLiveAlerts.mockRejectedValue(new Error('The alerts couldn’t be changed right now. Please try again.'))
+            fireEvent.click(job.getByRole('switch'))
+            expect((await job.findByRole('alert')).textContent).toContain('Please try again.')
+            expect(job.getByRole('switch').getAttribute('aria-checked')).toBe('true')
+        })
     })
 
     it('shows empty states', async () => {

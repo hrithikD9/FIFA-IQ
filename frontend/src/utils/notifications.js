@@ -1,8 +1,11 @@
-import { AlertTriangle, AtSign, Bell, CalendarClock, Heart, ListOrdered, Megaphone, MessagesSquare, Reply, Shield, Target, Trophy, UserRound } from 'lucide-react'
+import { AlertTriangle, AtSign, Bell, CalendarClock, Goal, Heart, ListOrdered, Megaphone, MessagesSquare, Reply, Shield, Target, Timer, Trophy, UserRound } from 'lucide-react'
+import { formatKickoff } from './football'
 
 /** Notification kinds: label for settings, icon and tone for the list. */
 export const KIND_META = {
     match_reminder: { label: 'Match reminders', hint: 'Upcoming matches and kick-offs', icon: CalendarClock, tone: 'text-fi-accent bg-fi-accent/10' },
+    countdown: { label: 'Countdown to kick-off', hint: '1 hour and 15 minutes before a match of your favourite club, or one you chose “Notify me” for', icon: Timer, tone: 'text-fi-accent bg-fi-accent/10' },
+    goal: { label: 'Goals', hint: 'In matches of your teams, and those you chose “Notify me” for', icon: Goal, tone: 'text-fi-win bg-fi-win/10' },
     result: { label: 'Results', hint: 'Full-time scores', icon: Trophy, tone: 'text-fi-win bg-fi-win/10' },
     schedule_change: { label: 'Schedule changes', hint: 'Postponed or cancelled matches', icon: AlertTriangle, tone: 'text-fi-draw bg-fi-draw/10' },
     standings: { label: 'League positions', hint: 'When a club you follow moves up or down', icon: ListOrdered, tone: 'text-fi-momentum bg-fi-momentum/10' },
@@ -20,7 +23,7 @@ export const KIND_META = {
     system: { label: 'FIFA-IQ', hint: '', icon: Bell, tone: 'text-fi-text bg-fi-strong/[0.06]' },
 }
 
-export const PREF_KINDS = ['match_reminder', 'result', 'schedule_change', 'standings', 'player', 'prediction', 'comment_like', 'comment_reply']
+export const PREF_KINDS = ['match_reminder', 'countdown', 'goal', 'result', 'schedule_change', 'standings', 'player', 'prediction', 'comment_like', 'comment_reply']
 
 export const kindMeta = (kind) => KIND_META[kind] ?? KIND_META.system
 
@@ -45,6 +48,15 @@ export const isSameInvite = (a, b) => a.kind === b.kind && (a.kind === INVITE ? 
 
 /** Notices open in a box (NoticeBox.jsx) instead of leading to a page. They are always on: no switch in the settings. */
 export const isNotice = (n) => n.kind === 'account' || n.kind === 'announcement' || isOpenInvite(n)
+
+/** What a toast or a browser pop-up says under the title. A countdown adds the kick-off, in this person's own time. */
+export const rowText = (n) => {
+    if (n.kind === 'countdown' && n.data?.kickoff) return [n.body, `kick-off ${formatKickoff(n.data.kickoff)}`].filter(Boolean).join(' · ')
+    return n.body || undefined
+}
+
+/** What the goal card shows, or null: then it is an ordinary toast. */
+export const goalOf = (n) => (n.kind === 'goal' && n.data?.home?.name && n.data?.away?.name && n.data?.score?.length === 2 ? n.data : null)
 
 const BRIEF = 120
 

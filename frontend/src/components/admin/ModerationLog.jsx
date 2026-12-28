@@ -37,6 +37,8 @@ const FOR_ALL = {
     community_typing_off: 'switched “is typing” in Community off',
     community_mentions_on: 'switched mentions in Community on',
     community_mentions_off: 'switched mentions in Community off',
+    live_alerts_on: 'switched goal and countdown alerts on',
+    live_alerts_off: 'switched goal and countdown alerts off',
     room_read_only: 'made a Community room read-only:',
     room_open: 'opened a Community room again:',
     room_closed: 'closed a Community room:',

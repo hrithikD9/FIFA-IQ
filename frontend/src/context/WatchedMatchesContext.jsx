@@ -1,72 +1,128 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { ToastContext } from '../components/toast-context'
-import { addWatched, plannedAlerts, pruneWatched, readWatched, removeWatched, saveWatched, syncWatched, WATCH_LIMIT } from '../utils/watchedMatches'
-import { useNotifications } from './useNotifications'
+import { addMyMatch, fetchMyMatches, removeMyMatch } from '../services/notificationsApi'
+import { WATCH_LIMIT, dropStored, readStored } from '../utils/watchedMatches'
 import { WatchedMatchesContextObject } from './useWatchedMatches'
 
-const MAX_TIMEOUT_MS = 2_147_483_647 // setTimeout's limit (~24.8 days); later alerts are planned on a later visit
+const MOVE_PAUSE_MS = 6_000 // between two old matches: each may need one of the 10 requests a minute to the football API
+const without = (list, id) => list.filter((e) => e.id !== id)
+const together = (list, match) => [...without(list, match.id), match]
 
 /**
- * The signed-in user's "Notify me" matches, and the timers for their 1-hour and 15-minute
- * alerts. Mount it with key={userId}: another user gets their own list.
+ * The signed-in user's "Notify me" matches. They are in the account; the server sends the alerts. Mount it with key={userId}: another
+ * user gets their own list.
  */
 export const WatchedMatchesProvider = ({ userId, children }) => {
-    const { alert } = useNotifications()
     const toastApi = useContext(ToastContext)
-    const [watched, setWatched] = useState(() => pruneWatched(readWatched(userId), Date.now()))
+    const [account, setAccount] = useState(null) // [{ id, … }]; null until the first answer
+    const [loaded, setLoaded] = useState(false) // whether that answer was a list
+    const [stored, setStored] = useState(() => readStored(userId)) // from before, on their way to the account
+    const last = useRef(Promise.resolve())
+
+    // One request at a time, in the order of the clicks, so that a late answer can't undo a newer click.
+    const inOrder = useCallback((request) => {
+        const answer = last.current.then(request)
+        last.current = answer.catch(() => {})
+        return answer
+    }, [])
 
     useEffect(() => {
-        saveWatched(userId, watched)
-    }, [userId, watched])
-
-    // Planned again whenever the list changes (added, removed, kick-off moved).
-    useEffect(() => {
-        const now = Date.now()
-        const timers = plannedAlerts(watched, now)
-            .filter((a) => a.at - now <= MAX_TIMEOUT_MS)
-            .map((a) =>
-                setTimeout(() => {
-                    if (Date.now() >= a.kickoff) return // woke up too late (e.g. a sleeping laptop): skip
-                    alert({ keys: [a.key], title: a.title, message: a.message, link: a.link })
-                }, a.at - now),
+        if (!userId) return undefined
+        let gone = false
+        const load = () =>
+            inOrder(() => fetchMyMatches()).then(
+                (body) => {
+                    if (gone) return
+                    setAccount(body?.matches ?? [])
+                    setLoaded(true)
+                },
+                () => !gone && setAccount((list) => list ?? []),
             )
-        return () => timers.forEach(clearTimeout)
-    }, [watched, alert])
+        const onVisible = () => document.visibilityState === 'visible' && load() // changed on another device
+        load()
+        document.addEventListener('visibilitychange', onVisible)
+        return () => {
+            gone = true
+            document.removeEventListener('visibilitychange', onVisible)
+        }
+    }, [userId, inOrder])
+
+    // The old list of this browser, once the account answers. What fails stays for the next visit.
+    useEffect(() => {
+        if (!loaded) return undefined
+        let gone = false
+        const left = () => readStored(userId)
+        const move = async () => {
+            for (const { id } of left()) {
+                if (gone) return
+                try {
+                    const added = await inOrder(() => (left().some((e) => e.id === id) ? addMyMatch(id) : null)) // null: turned off meanwhile
+                    if (added && !gone) setAccount((list) => together(list ?? [], added.match))
+                } catch (error) {
+                    if (error?.status !== 404 && error?.status !== 410) return // the list is full, or no answer. (It is over, or gone: drop it.)
+                }
+                const rest = dropStored(userId, id)
+                if (gone) return
+                setStored(rest)
+                if (rest.length) await new Promise((resolve) => setTimeout(resolve, MOVE_PAUSE_MS))
+            }
+        }
+        move()
+        return () => {
+            gone = true
+        }
+    }, [loaded, userId, inOrder])
+
+    const watched = useMemo(() => {
+        const mine = account ?? []
+        return mine.length >= WATCH_LIMIT ? mine : [...mine, ...stored.filter((e) => !mine.some((m) => m.id === e.id))]
+    }, [account, stored])
 
     const toggle = useCallback(
         (match) => {
-            if (watched.some((e) => e.id === match.id)) {
-                setWatched((list) => removeWatched(list, match.id))
-                return { added: false, full: false }
-            }
-            const result = addWatched(watched, match)
-            if (result.full) {
-                toastApi?.push({
-                    type: 'error',
-                    title: `You can get alerts for up to ${WATCH_LIMIT} matches`,
-                    message: 'Turn one off first.',
-                })
+            const { id } = match
+            const refused = (error) =>
+                toastApi?.push(
+                    error?.status === 409
+                        ? { type: 'error', title: `You can get alerts for up to ${WATCH_LIMIT} matches`, message: 'Turn one off first.' }
+                        : { type: 'error', title: 'Couldn’t change the alerts for this match', message: error?.message || 'Please try again.' },
+                )
+            const current = watched.find((e) => e.id === id)
+            if (current) {
+                setStored(dropStored(userId, id))
+                setAccount((list) => without(list, id))
+                inOrder(() => removeMyMatch(id)).then(
+                    () => setAccount((list) => without(list, id)),
+                    (error) => {
+                        setAccount((list) => together(list, current))
+                        refused(error)
+                    },
+                )
+            } else if (watched.length >= WATCH_LIMIT) {
+                refused({ status: 409 })
             } else {
-                setWatched((list) => addWatched(list, match).list)
+                setAccount((list) => together(list, { id }))
+                inOrder(() => addMyMatch(id)).then(
+                    (body) => {
+                        setStored(dropStored(userId, id))
+                        setAccount((list) => together(list, body.match))
+                    },
+                    (error) => {
+                        setAccount((list) => without(list, id))
+                        refused(error)
+                    },
+                )
             }
-            return result
         },
-        [watched, toastApi],
+        [watched, userId, inOrder, toastApi],
     )
 
-    const sync = useCallback((match) => setWatched((list) => syncWatched(list, match)), [])
-    const remove = useCallback((id) => setWatched((list) => removeWatched(list, id)), [])
+    // At full time: the server has dropped it too.
+    const remove = useCallback((id) => setAccount((list) => list && without(list, id)), [])
 
     const value = useMemo(
-        () => ({
-            available: true,
-            watched,
-            isWatched: (id) => watched.some((e) => e.id === id),
-            toggle,
-            sync,
-            remove,
-        }),
-        [watched, toggle, sync, remove],
+        () => ({ available: Boolean(userId), ready: account !== null, watched, isWatched: (id) => watched.some((e) => e.id === id), toggle, remove }),
+        [userId, account, watched, toggle, remove],
     )
     return <WatchedMatchesContextObject.Provider value={value}>{children}</WatchedMatchesContextObject.Provider>
 }

@@ -12,6 +12,9 @@ export const fetchApiUsage = (signal) => authenticatedFetch('/admin/api-usage', 
 
 export const fetchAdminJobs = (signal) => authenticatedFetch('/admin/jobs', { signal })
 
+/** Goal and countdown alerts on or off for everyone. */
+export const setLiveAlerts = (on) => authenticatedFetch('/admin/live-alerts', { method: 'PUT', body: JSON.stringify({ on }) })
+
 export const fetchAdminLeague = (signal) => authenticatedFetch('/admin/league', { signal })
 
 /** { entries }: the latest 200 moderation actions, newest first. */

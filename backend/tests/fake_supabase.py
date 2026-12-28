@@ -11,6 +11,8 @@ from itertools import count
 from types import SimpleNamespace
 from typing import Any, Callable
 
+from postgrest.exceptions import APIError
+
 MAX_ROWS = 1000  # Supabase's default cap on rows returned by one API request
 
 
@@ -206,8 +208,10 @@ class FakeSupabase:
 
     def rpc(self, name: str, params: dict[str, Any] | None = None) -> SimpleNamespace:
         def call() -> Any:
-            if self.fail or name not in self.functions:
-                raise RuntimeError(self.fail or f"function {name} does not exist")
+            if self.fail:
+                raise RuntimeError(self.fail)
+            if name not in self.functions:
+                raise APIError({"message": f"function {name} does not exist", "code": "PGRST202", "details": None, "hint": None})
             return self.functions[name](self.tables, params or {})
 
         return FakeCall(self, call)

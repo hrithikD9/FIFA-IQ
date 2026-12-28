@@ -1,217 +1,263 @@
 // @vitest-environment jsdom
-import React from 'react'
+import React, { useEffect } from 'react'
 import { act, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ToastProvider } from '../components/ToastContext'
 import WatchToggle from '../components/football/WatchToggle'
-import { NotificationsProvider } from './NotificationsContext'
-import { NotificationsContextObject, useNotifications } from './useNotifications'
-import { WatchedMatchesProvider } from './WatchedMatchesContext'
+import { ToastProvider } from '../components/ToastContext'
+import { addMyMatch, fetchMyMatches, removeMyMatch } from '../services/notificationsApi'
 import { useWatchedMatches } from './useWatchedMatches'
-import { fetchNotifications } from '../services/notificationsApi'
-import { claimToast, resetToastKeys } from '../utils/toastKeys'
+import { WatchedMatchesProvider } from './WatchedMatchesContext'
 
-vi.mock('../services/notificationsApi', () => ({ fetchNotifications: vi.fn(), markNotificationsRead: vi.fn(), deleteNotification: vi.fn(), fetchNotificationPrefs: vi.fn(async () => ({ prefs: {} })) }))
+vi.mock('../services/notificationsApi', () => ({ fetchMyMatches: vi.fn(), addMyMatch: vi.fn(), removeMyMatch: vi.fn() }))
 
-const MIN = 60_000
-const KICKOFF = Date.parse('2026-12-20T20:00:00Z')
+const LATER = new Date(Date.now() + 3 * 3_600_000).toISOString()
 const match = (id, extra = {}) => ({
     id,
     status: 'scheduled',
-    utc_date: new Date(KICKOFF).toISOString(),
-    competition: { name: 'Primera Division' },
+    utc_date: LATER,
+    competition: { name: 'La Liga' },
     home_team: { id: 81, short_name: 'Barça' },
     away_team: { id: 86, short_name: 'Real Madrid' },
     ...extra,
 })
-const memory = () => {
-    const data = {}
-    return { getItem: (k) => data[k] ?? null, setItem: (k, v) => (data[k] = String(v)), removeItem: (k) => delete data[k] }
-}
-const tick = (ms) => act(async () => vi.advanceTimersByTime(ms))
+const saved = (id) => ({ id, kickoff: LATER, home: 'Barça', away: 'Real Madrid', competition: 'La Liga' })
+const error = (status, message = 'nope') => Object.assign(new Error(message), { status })
 
-// Scheduling, with the alert function replaced by a spy.
-const renderWithSpy = (ui, alert = vi.fn()) => {
-    render(
-        <ToastProvider>
-            <NotificationsContextObject.Provider value={{ alert }}>
-                <WatchedMatchesProvider userId="u1">{ui}</WatchedMatchesProvider>
-            </NotificationsContextObject.Provider>
-        </ToastProvider>,
-    )
-    return alert
+// The account on the server, with its limit.
+let account
+let data
+const stored = () => JSON.parse(data['fi-watched:u1'] ?? '[]').map((e) => e.id)
+const store = (...ids) => (data['fi-watched:u1'] = JSON.stringify(ids.map(saved)))
+
+let watched
+const Probe = () => {
+    const value = useWatchedMatches()
+    useEffect(() => {
+        watched = value
+    })
+    return null
 }
-const toggle = () => screen.getByRole('button', { name: 'Notify me about this match' })
+const tree = (...matches) => (
+    <ToastProvider>
+        <WatchedMatchesProvider userId="u1">
+            <Probe />
+            {matches.map((m) => (
+                <WatchToggle key={m.id} match={m} />
+            ))}
+        </WatchedMatchesProvider>
+    </ToastProvider>
+)
+const flush = () => act(async () => vi.advanceTimersByTimeAsync(0))
+const open = async (...matches) => {
+    const view = render(tree(...matches))
+    await flush()
+    return view
+}
+const buttons = () => screen.getAllByRole('button', { name: 'Notify me about this match' })
+const pressed = () => buttons().map((b) => b.getAttribute('aria-pressed') === 'true')
+const click = async (i = 0) => {
+    await act(async () => buttons()[i].click())
+    await flush()
+}
+const toasts = () => [...document.querySelectorAll('[data-toast] .font-bold')].map((el) => el.textContent)
 
 beforeEach(() => {
-    vi.useFakeTimers()
-    Object.defineProperty(window, 'localStorage', { value: memory(), configurable: true })
-    resetToastKeys()
+    vi.useFakeTimers({ now: Date.now() })
+    data = {}
+    account = []
+    Object.defineProperty(window, 'localStorage', { value: { getItem: (k) => data[k] ?? null, setItem: (k, v) => (data[k] = String(v)), removeItem: (k) => delete data[k] }, configurable: true })
+    vi.resetAllMocks()
+    fetchMyMatches.mockImplementation(async () => ({ matches: account.map(saved), limit: 20 }))
+    addMyMatch.mockImplementation(async (id) => {
+        if (!account.includes(id) && account.length >= 20) throw error(409)
+        account = [...account.filter((x) => x !== id), id]
+        return { match: saved(id) }
+    })
+    removeMyMatch.mockImplementation(async (id) => {
+        account = account.filter((x) => x !== id)
+        return null
+    })
 })
 
-afterEach(() => {
-    vi.useRealTimers()
-})
+afterEach(() => vi.useRealTimers())
 
 describe('Notify me', () => {
-    it('is a toggle button that saves the match for this user', async () => {
-        vi.setSystemTime(KICKOFF - 3 * 60 * MIN)
-        renderWithSpy(<WatchToggle match={match(1)} />)
-        expect(toggle().getAttribute('aria-pressed')).toBe('false')
-        await act(async () => toggle().click())
-        expect(toggle().getAttribute('aria-pressed')).toBe('true')
-        expect(JSON.parse(window.localStorage.getItem('fi-watched:u1')).map((e) => e.id)).toEqual([1])
-        await act(async () => toggle().click())
-        expect(toggle().getAttribute('aria-pressed')).toBe('false')
+    it('is a toggle button that saves the match in the account', async () => {
+        await open(match(1), match(2))
+        expect(pressed()).toEqual([false, false])
+        await click(0)
+        expect(pressed()).toEqual([true, false])
+        expect(account).toEqual([1])
+        await click(0)
+        expect(pressed()).toEqual([false, false])
+        expect(account).toEqual([])
+        expect(data).toEqual({}) // nothing in this browser
     })
 
-    it('is not offered for finished matches, and a finished one leaves the list', async () => {
-        vi.setSystemTime(KICKOFF - 3 * 60 * MIN)
-        window.localStorage.setItem('fi-watched:u1', JSON.stringify([{ id: 1, kickoff: match(1).utc_date, home: 'Barça', away: 'Real Madrid' }]))
-        renderWithSpy(<WatchToggle match={match(1, { status: 'finished' })} />)
-        await tick(0)
-        expect(screen.queryByRole('button')).toBeNull()
-        expect(JSON.parse(window.localStorage.getItem('fi-watched:u1'))).toEqual([])
+    it('shows what was chosen on another device, also later', async () => {
+        account = [1]
+        await open(match(1), match(2))
+        expect(pressed()).toEqual([true, false])
+        account = [2]
+        document.dispatchEvent(new Event('visibilitychange'))
+        await flush()
+        expect(pressed()).toEqual([false, true])
     })
 
-    it('alerts 1 hour and 15 minutes before kick-off', async () => {
-        vi.setSystemTime(KICKOFF - 2 * 60 * MIN)
-        const alert = renderWithSpy(<WatchToggle match={match(1)} />)
-        await act(async () => toggle().click())
-        await tick(59 * MIN)
-        expect(alert).not.toHaveBeenCalled()
-        await tick(MIN)
-        expect(alert).toHaveBeenLastCalledWith(expect.objectContaining({ keys: ['soon60:1'], title: '1 hour to kick-off: Barça vs Real Madrid', link: '/results/1' }))
-        await tick(45 * MIN)
-        expect(alert).toHaveBeenLastCalledWith(expect.objectContaining({ keys: ['soon15:1'], title: '15 minutes to kick-off: Barça vs Real Madrid' }))
-        expect(alert).toHaveBeenCalledTimes(2)
+    it('waits for the list before it can be pressed', async () => {
+        let answer
+        fetchMyMatches.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+        await open(match(1))
+        expect(buttons()[0].disabled).toBe(true)
+        await act(async () => answer({ matches: [saved(1)] }))
+        expect(buttons()[0].disabled).toBe(false)
+        expect(pressed()).toEqual([true])
     })
 
-    it('skips alerts already passed when turned on late (40 minutes before)', async () => {
-        vi.setSystemTime(KICKOFF - 40 * MIN)
-        const alert = renderWithSpy(<WatchToggle match={match(1)} />)
-        await act(async () => toggle().click())
-        await tick(60 * MIN)
-        expect(alert.mock.calls.map(([a]) => a.keys[0])).toEqual(['soon15:1'])
+    it('changes at once, and back with a message if it wasn’t saved', async () => {
+        let fail
+        addMyMatch.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+        await open(match(1))
+        await click()
+        expect(pressed()).toEqual([true])
+        await act(async () => fail(error(503, 'Notifications aren’t available right now.')))
+        expect(pressed()).toEqual([false])
+        expect(toasts()).toEqual(['Couldn’t change the alerts for this match'])
+
+        await click()
+        removeMyMatch.mockRejectedValueOnce(error(503))
+        await click()
+        expect(pressed()).toEqual([true])
     })
 
-    it('moves the alerts when the kick-off time changes', async () => {
-        vi.setSystemTime(KICKOFF - 2 * 60 * MIN)
-        const alert = vi.fn()
-        const Page = ({ m }) => <WatchToggle match={m} />
-        const view = render(
-            <ToastProvider>
-                <NotificationsContextObject.Provider value={{ alert }}>
-                    <WatchedMatchesProvider userId="u1">
-                        <Page m={match(1)} />
-                    </WatchedMatchesProvider>
-                </NotificationsContextObject.Provider>
-            </ToastProvider>,
-        )
-        await act(async () => toggle().click())
-        // Rescheduled one hour later.
-        view.rerender(
-            <ToastProvider>
-                <NotificationsContextObject.Provider value={{ alert }}>
-                    <WatchedMatchesProvider userId="u1">
-                        <Page m={match(1, { utc_date: new Date(KICKOFF + 60 * MIN).toISOString() })} />
-                    </WatchedMatchesProvider>
-                </NotificationsContextObject.Provider>
-            </ToastProvider>,
-        )
-        await tick(60 * MIN) // the old 1-hour moment
-        expect(alert).not.toHaveBeenCalled()
-        await tick(60 * MIN)
-        expect(alert).toHaveBeenCalledWith(expect.objectContaining({ keys: ['soon60:1'] }))
+    it('sends quick clicks one after the other, and the last one counts', async () => {
+        const steps = []
+        const slow = (name, real) => async (id) => {
+            steps.push(`${name} starts`)
+            await new Promise((resolve) => setTimeout(resolve, 100))
+            steps.push(`${name} ends`)
+            return real(id)
+        }
+        addMyMatch.mockImplementation(slow('add', addMyMatch.getMockImplementation()))
+        removeMyMatch.mockImplementation(slow('remove', removeMyMatch.getMockImplementation()))
+        await open(match(1))
+        await act(async () => buttons()[0].click())
+        await act(async () => buttons()[0].click())
+        await act(async () => vi.advanceTimersByTimeAsync(300))
+        expect(steps).toEqual(['add starts', 'add ends', 'remove starts', 'remove ends'])
+        expect([pressed(), account]).toEqual([[false], []])
     })
 
-    it(`refuses a 21st match with a message`, async () => {
-        vi.setSystemTime(KICKOFF - 3 * 60 * MIN)
-        const full = Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, kickoff: match(1).utc_date, home: 'A', away: 'B' }))
-        window.localStorage.setItem('fi-watched:u1', JSON.stringify(full))
-        renderWithSpy(<WatchToggle match={match(1)} />)
-        await act(async () => toggle().click())
-        expect(toggle().getAttribute('aria-pressed')).toBe('false')
-        expect(screen.getByText('You can get alerts for up to 20 matches')).toBeTruthy()
-    })
-})
-
-describe('alert delivery', () => {
-    let visibility
-    let shown
-    const Fire = () => {
-        const { alert } = useNotifications()
-        return <button onClick={() => alert({ keys: ['soon60:1'], title: '1 hour to kick-off: Barça vs Real Madrid', message: 'm', link: '/results/1' })}>fire</button>
-    }
-    const renderReal = () =>
-        render(
-            <MemoryRouter>
-                <ToastProvider>
-                    <NotificationsProvider>
-                        <Fire />
-                    </NotificationsProvider>
-                </ToastProvider>
-            </MemoryRouter>,
-        )
-    const toastTitles = () => [...document.querySelectorAll('[aria-live="polite"] .font-bold')].map((el) => el.textContent)
-
-    beforeEach(() => {
-        vi.useRealTimers()
-        fetchNotifications.mockResolvedValue({ notifications: [], unread: 0 })
-        visibility = 'visible'
-        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility })
-        shown = []
-        window.Notification = vi.fn(function Notification(title, options) {
-            shown.push({ title, tag: options.tag })
-        })
-        window.Notification.permission = 'granted'
-    })
-    afterEach(() => {
-        delete window.Notification
-        delete document.visibilityState
+    it('refuses a 21st match with a message', async () => {
+        account = Array.from({ length: 20 }, (_, i) => 100 + i)
+        await open(match(1))
+        await click()
+        expect(pressed()).toEqual([false])
+        expect(toasts()).toEqual(['You can get alerts for up to 20 matches'])
+        expect(addMyMatch).not.toHaveBeenCalled()
     })
 
-    it('is an in-app toast in a visible tab, once', async () => {
-        renderReal()
-        await act(async () => screen.getByText('fire').click())
-        await act(async () => screen.getByText('fire').click())
-        expect(toastTitles()).toEqual(['1 hour to kick-off: Barça vs Real Madrid'])
-        expect(shown).toEqual([])
+    it('says the same when only the server knows that the list is full', async () => {
+        await open(match(1))
+        account = Array.from({ length: 20 }, (_, i) => 100 + i) // on another device
+        await click()
+        expect(pressed()).toEqual([false])
+        expect(toasts()).toEqual(['You can get alerts for up to 20 matches'])
     })
 
-    it('is a browser pop-up in a hidden tab only when those are on', async () => {
-        visibility = 'hidden'
-        renderReal()
-        await act(async () => screen.getByText('fire').click())
-        expect(shown).toEqual([]) // browser pop-ups off
-        resetToastKeys()
-        window.localStorage.setItem('fi-browser-notifications', 'on')
-        renderReal()
-        await act(async () => screen.getAllByText('fire')[1].click())
-        expect(shown).toEqual([{ title: '1 hour to kick-off: Barça vs Real Madrid', tag: 'fifa-iq-soon60:1' }])
+    it('is offered for upcoming matches, and to turn it off while one is on', async () => {
+        account = [2]
+        await open(match(1, { status: 'finished' }), match(2, { status: 'live' }), match(3, { status: 'live' }))
+        expect(pressed()).toEqual([true])
     })
 
-    it('shows nothing in a visible tab with the Pop-up switch off', async () => {
-        window.localStorage.setItem('fi-toast-notifications', 'off')
-        window.localStorage.setItem('fi-browser-notifications', 'on')
-        renderReal()
-        await act(async () => screen.getByText('fire').click())
-        expect(toastTitles()).toEqual([])
-        expect(shown).toEqual([])
+    it('leaves the list at full time', async () => {
+        account = [1]
+        await open(match(1))
+        act(() => watched.remove(1))
+        expect(pressed()).toEqual([false])
+        expect(removeMyMatch).not.toHaveBeenCalled() // the server has dropped it too
     })
 
-    it('does not repeat an event another source already showed', async () => {
-        claimToast(['soon60:1'])
-        renderReal()
-        await act(async () => screen.getByText('fire').click())
-        expect(toastTitles()).toEqual([])
+    it('still works when the list can’t be loaded', async () => {
+        fetchMyMatches.mockRejectedValue(error(503))
+        await open(match(1))
+        await click()
+        expect(pressed()).toEqual([true])
+    })
+
+    it('is unavailable outside the app shell', () => {
+        render(<Probe />)
+        expect(watched.available).toBe(false)
     })
 })
 
-// Used so the hook is exercised outside the toggle too.
-it('is unavailable outside the app shell', () => {
-    const Probe = () => <p>{String(useWatchedMatches().available)}</p>
-    render(<Probe />)
-    expect(screen.getByText('false')).toBeTruthy()
+describe('the old list of this browser', () => {
+    const minute = () => act(async () => vi.advanceTimersByTimeAsync(60_000))
+
+    it('is added to the account once, a match at a time, and then gone', async () => {
+        store(1, 2, 3)
+        await open(match(1), match(2), match(3))
+        expect([account, stored()]).toEqual([[1], [2, 3]])
+        expect(pressed()).toEqual([true, true, true]) // those still on their way too
+        await minute()
+        expect([account, data]).toEqual([[1, 2, 3], {}])
+        expect(addMyMatch.mock.calls).toEqual([[1], [2], [3]])
+        expect(pressed()).toEqual([true, true, true])
+    })
+
+    it('is removed only after it worked: the rest waits for the next visit', async () => {
+        store(1, 2)
+        addMyMatch.mockRejectedValueOnce(error(503))
+        const { unmount } = await open(match(1), match(2))
+        await minute()
+        expect([account, stored(), pressed()]).toEqual([[], [1, 2], [true, true]])
+        unmount()
+        await open(match(1))
+        await minute()
+        expect([account, data]).toEqual([[1, 2], {}])
+    })
+
+    it('stays while the account doesn’t answer', async () => {
+        store(1)
+        fetchMyMatches.mockRejectedValue(error(503))
+        await open(match(1))
+        await minute()
+        expect(addMyMatch).not.toHaveBeenCalled()
+        expect([stored(), pressed()]).toEqual([[1], [true]])
+    })
+
+    it.each([404, 410])('drops a match that is over or unknown (%s) and goes on', async (status) => {
+        store(1, 2)
+        addMyMatch.mockRejectedValueOnce(error(status))
+        await open(match(1), match(2))
+        await minute()
+        expect([account, data, pressed()]).toEqual([[2], {}, [false, true]])
+        expect(toasts()).toEqual([])
+    })
+
+    it('with a full account it stays here and isn’t shown as on', async () => {
+        account = Array.from({ length: 19 }, (_, i) => 100 + i)
+        store(1, 2)
+        await open(match(1), match(2))
+        await minute()
+        expect([account.length, stored(), pressed()]).toEqual([20, [2], [true, false]])
+        expect(toasts()).toEqual([])
+    })
+
+    it('one that is turned off meanwhile isn’t added', async () => {
+        store(1, 2)
+        await open(match(1), match(2))
+        await click(1)
+        await minute()
+        expect([account, data, pressed()]).toEqual([[1], {}, [true, false]])
+    })
+
+    it('belongs to its user', async () => {
+        data['fi-watched:u2'] = JSON.stringify([saved(9)])
+        await open(match(9))
+        await minute()
+        expect([account, pressed()]).toEqual([[], [false]])
+        expect(data['fi-watched:u2']).toBeTruthy()
+    })
 })

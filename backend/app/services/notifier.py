@@ -11,6 +11,10 @@ follow the clubs, national teams and players involved:
 * player          - a followed player scored or assisted (from scorer tables)
 * prediction      - a saved prediction for a real fixture was graded
 
+Kick-offs and results go to more people than followers: match_alerts.py, which also takes a
+match's other lines out of the bell once it is over. The live watcher sends the same two, only
+sooner, and `goal` and `countdown`: live_watcher.py. "Notify me" matches: match_watches.py.
+
 (comment_like and comment_reply, the other kinds, are created when a comment is liked or
 answered: like_notifications.py and reply_notifications.py. `account` and `announcement`
 have no setting: account_notices.py and announcements.py.)
@@ -42,7 +46,7 @@ from app.core.demo import demo_mode
 from app.core.memory import release
 from app.database import supabase
 from app.routers.history import world_cup_summary
-from app.services import jobs
+from app.services import jobs, match_alerts, match_watches
 from app.services.football import CATALOG_LEAGUES, FootballService
 from app.services import league
 from app.services.grading import OUTCOMES, grade, split_percents
@@ -53,7 +57,7 @@ from app.services.providers import NotInDemoSnapshot, ProviderError, ProviderRat
 
 logger = logging.getLogger(__name__)
 
-KINDS = ("match_reminder", "result", "schedule_change", "standings", "player", "prediction", "comment_like", "comment_reply")
+KINDS = ("match_reminder", "countdown", "goal", "result", "schedule_change", "standings", "player", "prediction", "comment_like", "comment_reply")
 DEFAULT_PREFS = {kind: True for kind in KINDS}
 
 LEAGUE_NAMES = {"PD": "La Liga", "PL": "Premier League", "BL1": "Bundesliga", "SA": "Serie A", "FL1": "Ligue 1", "CL": "Champions League"}
@@ -66,6 +70,7 @@ INTL_LOOKBACK_DAYS = 3
 INTL_REFRESH = timedelta(hours=20)
 # Already covered (live) by football-data.org, so not repeated from the dataset.
 INTL_SKIP_TOURNAMENTS = {"FIFA World Cup", "UEFA Euro"}
+ALERTS = ("live:", "result:")  # the keys of kick-offs and results
 GRADED_KEY = "league:graded"  # in notifier_state: people were told about the picks graded up to this time
 GRADED_OVERLAP = timedelta(minutes=15)  # longer than grading takes: the League page grades too, at the same time
 RETENTION_DAYS = 60
@@ -416,6 +421,22 @@ class Notifier:
             _matches_by_day.cache_clear()
             logger.info("Notifier: model data now up to %s", data_up_to)
 
+    @staticmethod
+    def _tell(events: list[Event], matches: list[dict[str, Any]]) -> tuple[int, list[Event]]:
+        """The kick-offs and results, then the bell keeps only the result. Returns how many notifications were written, and the events
+        that are left for the followers: all of them if supabase_live_alerts.sql hasn't been run."""
+        by_id = {m["id"]: m for m in matches}
+        alerts = [match_alerts.alert(by_id[int(e.key.split(":")[1])], e.kind, e.key, e.title, e.body, e.data) for e in events if e.key.startswith(ALERTS)]
+        try:
+            match_watches.follow([m for m in matches if m.get("utc_date")])
+            sent = match_alerts.send(alerts) if alerts else {}
+            over = [m["id"] for m in matches if m.get("status") == "finished"]
+            if over:
+                match_alerts.over(over)
+        except match_alerts.NotReady:
+            return 0, events
+        return sum(sent.values()), [e for e in events if not e.key.startswith(ALERTS)]
+
     async def _pause(self) -> None:
         if self.spacing:
             await asyncio.sleep(self.spacing)
@@ -424,7 +445,6 @@ class Notifier:
         """One pass. Returns the number of events per source and rows written."""
         now = now or datetime.now(timezone.utc)
         today = now.date()
-        stats = {"events": 0, "rows": 0}
         self.issues = []
         follows = await run_in_threadpool(self._load_follows)
         events: list[Event] = []
@@ -522,15 +542,23 @@ class Notifier:
                 await run_in_threadpool(self._refresh_model_data, text)
             if done:
                 await run_in_threadpool(self._delete_old, now)
+                try:
+                    await match_watches.drop_old(self.svc, now, self._pause)
+                except Exception as exc:  # the table from supabase_live_alerts.sql may not exist
+                    logger.info("Notifier: old \"Notify me\" matches not dropped (%s)", type(exc).__name__)
                 state["daily"] = {"checked_at": now.isoformat()}
 
+        found, told = len(events), 0
+        if matches:
+            told, events = await run_in_threadpool(self._tell, events, matches)
         if events:
             user_ids = sorted({f["user_id"] for f in follows} | {u for e in events for u in e.user_ids})
             prefs = await run_in_threadpool(self._load_prefs, user_ids) if user_ids else {}
             rows = fan_out(events, follows, prefs)
             if rows:
                 await run_in_threadpool(self._insert, rows)
-            stats = {"events": len(events), "rows": len(rows)}
+            told += len(rows)
+        stats = {"events": found, "rows": told}
         for key, value in state.items():
             await run_in_threadpool(self._set_state, key, value)
         return stats

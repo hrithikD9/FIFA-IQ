@@ -65,27 +65,26 @@ beforeEach(() => {
 })
 
 describe('LiveToasts', () => {
-    it('takes the first poll as the baseline, then announces kick-off and goals', async () => {
+    it('takes the first poll as the baseline, then announces a kick-off, and leaves goals to the server', async () => {
         const { next } = setup({ poll: ok(live(1, 1, 0)) })
         await act(async () => {})
         expect(titles()).toEqual([]) // already playing when the page opened
 
         await next({ poll: ok(live(1, 1, 0), live(2, 0, 0, { home_team: MADRID, away_team: BARCA })) })
         expect(titles()).toEqual(['Kick-off: Real Madrid vs Barça'])
+        expect(screen.getByText('Primera Division · live now (scores are delayed on the free data tier)')).toBeTruthy()
 
-        await next({ poll: ok(live(1, 2, 0), live(2, 0, 0, { home_team: MADRID, away_team: BARCA })) })
-        expect(titles()).toEqual(['Kick-off: Real Madrid vs Barça', 'Goal: Barça 2–0 Real Madrid'])
-        expect(screen.getByText('Primera Division · scores are delayed on the free data tier')).toBeTruthy()
+        await next({ poll: ok(live(1, 2, 0), live(2, 0, 1, { home_team: MADRID, away_team: BARCA })) })
+        expect(titles()).toEqual(['Kick-off: Real Madrid vs Barça'])
     })
 
-    it('chimes for each toast shown: soft for kick-off, bright for goals and full time', async () => {
+    it('chimes for each toast shown: soft for kick-off, bright for full time', async () => {
         fetchMatch.mockResolvedValueOnce({ match: { ...live(1, 2, 0), status: 'finished', score: { home: 2, away: 0, winner: 'home' } }, meta: {} })
         const { next } = setup({ poll: ok() })
         await next({ poll: ok(live(1, 0, 0)) })
-        await next({ poll: ok(live(1, 1, 0)) })
         await next({ poll: ok() })
-        expect(titles()).toEqual(['Kick-off: Barça vs Real Madrid', 'Goal: Barça 1–0 Real Madrid', 'FT: Barça 2–0 Real Madrid'])
-        expect(chime.mock.calls).toEqual([['soft'], ['bright'], ['bright']])
+        expect(titles()).toEqual(['Kick-off: Barça vs Real Madrid', 'FT: Barça 2–0 Real Madrid'])
+        expect(chime.mock.calls).toEqual([['soft'], ['bright']])
     })
 
     it('does not chime when no toast is shown (Pop-up switch off)', async () => {
@@ -93,14 +92,6 @@ describe('LiveToasts', () => {
         await next({ poll: ok(live(1, 0, 0)), enabled: false })
         expect(titles()).toEqual([])
         expect(chime).not.toHaveBeenCalled()
-    })
-
-    it('says nothing when a score goes down, then announces the next goal', async () => {
-        const { next } = setup({ poll: ok(live(1, 2, 0)) })
-        await next({ poll: ok(live(1, 1, 0)) })
-        expect(titles()).toEqual([])
-        await next({ poll: ok(live(1, 2, 0)) })
-        expect(titles()).toEqual(['Goal: Barça 2–0 Real Madrid'])
     })
 
     it('announces full time only when the match itself says it finished', async () => {
@@ -131,8 +122,6 @@ describe('LiveToasts', () => {
         expect(fetchMatch).not.toHaveBeenCalled()
         await next({ poll: ok(live(1, 1, 0)) })
         expect(titles()).toEqual([])
-        await next({ poll: ok(live(1, 2, 0)) })
-        expect(titles()).toEqual(['Goal: Barça 2–0 Real Madrid'])
     })
 
     it('shows an event once, whether the notification row or the live feed has it first', async () => {
@@ -144,28 +133,32 @@ describe('LiveToasts', () => {
     })
 
     it('shows at most 3 toasts, newest kept, and a toast opens its match', async () => {
-        const { next } = setup({ poll: ok(live(1, 0, 0)) })
-        for (let goals = 1; goals <= 4; goals += 1) await next({ poll: ok(live(1, goals, 0)) })
-        expect(titles()).toEqual(['Goal: Barça 2–0 Real Madrid', 'Goal: Barça 3–0 Real Madrid', 'Goal: Barça 4–0 Real Madrid'])
+        const { next } = setup({ poll: ok() })
+        const against = (n) => live(n, 0, 0, { away_team: { id: 200 + n, short_name: `Team ${n}` } })
+        const title = (n) => `Kick-off: Barça vs Team ${n}`
+        for (let n = 1; n <= 4; n += 1) await next({ poll: ok(...[1, 2, 3, 4].slice(0, n).map(against)) })
+        expect(titles()).toEqual([title(2), title(3), title(4)])
 
-        await userEvent.click(screen.getByRole('button', { name: /Goal: Barça 4–0/ }))
+        await userEvent.click(screen.getByRole('button', { name: /Team 4/ }))
         expect(await screen.findByText('scorecard page')).toBeTruthy()
         expect(titles()).toHaveLength(2)
         await userEvent.click(screen.getAllByRole('button', { name: 'Dismiss notification' })[0])
-        expect(titles()).toEqual(['Goal: Barça 3–0 Real Madrid'])
+        expect(titles()).toEqual([title(3)])
     })
 
     it('shows nothing with the Pop-up switch off', async () => {
-        const { next } = setup({ poll: ok(live(1, 0, 0)), enabled: false })
-        await next({ poll: ok(live(1, 1, 0)), enabled: false })
+        const { next } = setup({ poll: ok(), enabled: false })
+        await next({ poll: ok(live(1, 0, 0)), enabled: false })
         expect(titles()).toEqual([])
     })
 
-    it('follows the notification types: goals and full time are "Results"', async () => {
+    it('follows the notification types: full time is "Results"', async () => {
+        fetchMatch.mockResolvedValueOnce({ match: { ...live(1, 1, 0), status: 'finished', score: { home: 1, away: 0, winner: 'home' } }, meta: {} })
         const prefs = { result: false }
         const { next } = setup({ poll: ok(), prefs })
         await next({ poll: ok(live(1, 0, 0)), prefs })
-        await next({ poll: ok(live(1, 1, 0)), prefs })
+        await next({ poll: ok(), prefs })
+        expect(fetchMatch).toHaveBeenCalled()
         expect(titles()).toEqual(['Kick-off: Barça vs Real Madrid']) // match reminders still on
     })
 
@@ -175,7 +168,7 @@ describe('LiveToasts', () => {
         const derby = (h, a, extra = {}) => live(7, h, a, { home_team: ARSENAL, away_team: SPURS, competition: { name: 'Premier League' }, ...extra })
         const watching = { follows: [], watched: [7] }
 
-        it('get kick-off and full time (score only), not goals, and leave the list at full time', async () => {
+        it('get kick-off and full time (score only), and leave the list at full time', async () => {
             fetchMatch.mockResolvedValue({ match: derby(2, 1, { status: 'finished', score: { home: 2, away: 1, winner: 'home' } }), meta: {} })
             const { next } = setup({ poll: ok(), ...watching })
             await next({ poll: ok(derby(0, 0)), ...watching })

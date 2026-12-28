@@ -20,6 +20,7 @@ from app.services.community_invites import invites_loop
 from app.services.community_live import sender_loop
 from app.services.community_matches import matches_loop
 from app.services.football import FootballService, close_football_service, get_football_service
+from app.services.live_watcher import live_watcher_loop, watcher_enabled
 from app.services.notifier import notifier_enabled, notifier_loop
 from app.services.photos import photo_links_enabled, photo_links_loop
 from app.services.providers import close_wikipedia_http
@@ -73,6 +74,8 @@ async def lifespan(app: FastAPI):
         tasks.append(asyncio.create_task(warmup_loop(get_football_service())))
     if notifier_enabled():
         tasks.append(asyncio.create_task(notifier_loop(get_football_service())))
+    if watcher_enabled():
+        tasks.append(asyncio.create_task(live_watcher_loop(get_football_service())))
     if photo_links_enabled():
         tasks.append(asyncio.create_task(photo_links_loop()))
     yield
