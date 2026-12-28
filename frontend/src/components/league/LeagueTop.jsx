@@ -32,7 +32,7 @@ export const Versus = ({ duel, player }) => {
                 <Side label="You" tone="text-fi-accent-light" points={duel?.you} picture={<PlayerAvatar name={player.name} photoUrl={player.photo} />} />
                 <Side label="Model" tone="text-fi-opp" points={duel?.model} picture={<IqMark size="lg" />} end />
             </div>
-            <div data-testid="versus-bar" aria-hidden="true" className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-fi-inset">
+            <div data-testid="versus-bar" aria-hidden="true" className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-fi-strong/10">
                 {counted && (level || duel.you > 0) && <span className="rounded-full bg-fi-accent" style={{ flexGrow: level ? 1 : duel.you }} />}
                 {counted && (level || duel.model > 0) && <span className="rounded-full bg-fi-opp" style={{ flexGrow: level ? 1 : duel.model }} />}
             </div>
