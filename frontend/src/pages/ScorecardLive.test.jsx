@@ -184,6 +184,23 @@ describe('the match page during a match', () => {
         expect(shownScore()).toBe('1–0')
     })
 
+    it('kicks off without a placeholder, and gets the line-ups as soon as the backend knows that the match is on', async () => {
+        server(answer(match('scheduled')))
+        await open()
+        let come
+        fetchMatchDetails.mockReturnValueOnce(new Promise((resolve) => (come = resolve)))
+        await poll(() => [match('live', 0, 0)], { seconds: 360 })
+        expect(calls()[1]).toBe(1)
+        expect(document.querySelector('[data-loading]')).toBeNull()
+        await act(async () => come(NOT_STARTED))
+        await poll(() => [match('live', 0, 0)])
+        expect(calls()[1]).toBe(2)
+        fetchMatchDetails.mockResolvedValue(scorers())
+        await poll(() => [match('live', 0, 0)])
+        await poll(() => [match('live', 0, 0)])
+        expect(calls()[1]).toBe(3)
+    })
+
     it('asks for the scorers at most three times for a goal, minutes apart', async () => {
         server(() => answer(match('live', 0, 0)))
         fetchMatchDetails.mockImplementation(async () => scorers())

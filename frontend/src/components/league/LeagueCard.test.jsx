@@ -131,7 +131,7 @@ describe('the league on the dashboard', () => {
 
     it('waits for the dashboard, and "Try again" asks only for what failed', async () => {
         const { rerender } = render(page(false))
-        expect(fetchLeaderboard).not.toHaveBeenCalled()
+        for (const ask of [fetchLeaderboard, fetchLeagueMe, fetchLeagueFixtures]) expect(ask).not.toHaveBeenCalled()
         fetchLeaderboard.mockRejectedValueOnce(new Error('503'))
         rerender(page(true))
         expect(await screen.findByText('The league can’t be loaded right now.')).toBeTruthy()

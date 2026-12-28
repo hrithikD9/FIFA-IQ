@@ -37,13 +37,11 @@ Small pop-ups inside the app, at most three at a time, while its tab is visible:
 
 The "Pop-up notifications" switch and the notification types in the settings control them. Browser pop-ups for background tabs are a separate switch, off by default.
 
-### Match countdown and "Notify me"
-
 ### The match page updates by itself
 
 While a match is on or about to start, its page (`/results/:id`) follows the live feed that the app asks for every minute anyway (`useLiveMatch.js`): there is no second timer, and a hidden tab asks nothing. A new score or status shows at once and is said once to screen readers. The match, its scorers and its cards are then loaded again from the backend's cache; the scorers twice more, minutes apart, if they are still behind the score. An older answer never replaces a newer one, and a failed one changes nothing. When the match leaves the feed, the page asks until the match itself says that it is over, and is then the finished scorecard. The browser tab has the score too.
 
-### Countdowns
+### Match countdown and "Notify me"
 
 Upcoming matches show the time to kick-off: days and hours, then hours and minutes, then minutes and seconds in the last hour. After kick-off time they show "Starting soon" until the live feed has the match, then "Live".
 
