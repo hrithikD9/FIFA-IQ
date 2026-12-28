@@ -140,6 +140,21 @@ describe('turning it on and off', () => {
         expect(isOn()).toBe(true)
     })
 
+    it('shows that it is being turned on when that was started somewhere else, so that nobody taps it twice', async () => {
+        let ready
+        browser.pushManager.subscribe.mockImplementation(({ applicationServerKey }) => new Promise((resolve) => (ready = () => resolve(browser.subscribeNow(applicationServerKey)))))
+        await show()
+        act(() => void push.turnOnAndSay())
+        await act(async () => {})
+        screen.getByText('Turning on… This can take a moment.')
+        expect([toggle().disabled, isOn()]).toEqual([true, false])
+        await act(() => push.offer()) // nor is there a question after "Notify me" now
+        expect(screen.queryByText(/^Get this on /)).toBeNull()
+        await act(async () => ready())
+        expect(screen.queryByText(/Turning on…/)).toBeNull()
+        expect([toggle().disabled, isOn()]).toEqual([false, true])
+    })
+
     it('says it when the question was closed without an answer', async () => {
         browser.answer = 'default'
         await show()

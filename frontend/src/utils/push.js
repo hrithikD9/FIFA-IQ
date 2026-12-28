@@ -6,7 +6,7 @@ import { isIos, isStandalone } from './installPrompt'
  * has the list of devices; what is kept here is only which one of them this is. See context/PushDeviceContext.jsx.
  */
 
-const MINE = 'fi-push' // { user, id, endpoint }
+const MINE = 'fi-push' // { user, id, endpoint }, or only { user } while they are turning it on: if the page closes, the next visit finishes it
 const ASKED = 'fi-push-asked'
 const ASK_AGAIN_MS = 30 * 24 * 3_600_000
 const BOX_AGAIN_MS = 7 * 24 * 3_600_000 // AskBox.jsx comes once more after this, and not sooner than this after the other question
@@ -32,6 +32,12 @@ const write = (key, value) => {
 }
 
 export const thisDevice = () => read(MINE)
+
+/** This person was turning it on here, and it hasn't come to an end. */
+export const isUnfinished = (user) => {
+    const mine = thisDevice()
+    return Boolean(mine) && mine.user === user && !mine.endpoint
+}
 
 /*
  * What this browser remembers about one person: { times, at } how often and when the box has asked, `small` when the question after
@@ -114,29 +120,63 @@ const subscribe = async (key) => {
 }
 
 let drops = 0 // how often it was turned off since the page loaded
+let running = null // { user, done }: being turned on right now, whatever happens to the page's frame meanwhile
+const listeners = new Set()
 
-/** Turns this device on for this person. Throws { refused: true } if the browser doesn't want to, else the server's error. */
-export const turnOn = async (user, key) => {
-    const before = drops
-    // It can take half a minute. By then it may be someone else's turn.
-    const stillWanted = () => {
-        if (drops !== before) throw new Error('It was turned off again meanwhile.')
-    }
+const setRunning = (now) => {
+    running = now
+    listeners.forEach((fn) => fn())
+}
+
+/** A promise of the device's id while it is being turned on for this person, else null. */
+export const turningOn = (user) => (running && running.user === user ? running.done : null)
+
+/** Runs `fn` when it starts or ends. Returns the unsubscribe function. */
+export const onTurningOn = (fn) => {
+    listeners.add(fn)
+    return () => listeners.delete(fn)
+}
+
+const connect = async (user, key, dropped) => {
     let subscription
     try {
         subscription = await subscribe(key)
-    } catch (error) {
-        throw Object.assign(new Error('The browser refused', { cause: error }), { refused: true })
-    }
-    try {
-        stillWanted()
+        if (dropped()) throw new Error('Too late')
         const { id } = await addDevice(subscription, deviceName())
-        stillWanted()
+        if (dropped()) throw new Error('Too late')
         write(MINE, { user, id, endpoint: subscription.endpoint })
         note(user, { on: false })
         return id
     } catch (error) {
-        await subscription.unsubscribe().catch(() => {})
+        const late = dropped()
+        // The browser has only one subscription: by now it can be that of whoever came next.
+        if (subscription && !(late && (running || thisDevice()))) await subscription.unsubscribe().catch(() => {})
+        if (late) throw Object.assign(new Error('It was turned off again meanwhile', { cause: error }), { dropped: true })
+        throw subscription ? error : Object.assign(new Error('The browser refused', { cause: error }), { refused: true })
+    }
+}
+
+/** Can take half a minute. By then it may be someone else's turn. */
+const start = (user, key) => {
+    if (turningOn(user)) return running.done
+    const before = drops
+    const now = { user, done: connect(user, key, () => drops !== before) }
+    const end = () => void (running === now && setRunning(null))
+    setRunning(now)
+    now.done.then(end, end)
+    return now.done
+}
+
+/**
+ * Turns this device on for this person, who has said yes. Throws { refused: true } if the browser doesn't want to, { dropped: true } if it was
+ * turned off or they signed out meanwhile, else the server's error. Without any answer the next visit tries again.
+ */
+export const turnOn = async (user, key) => {
+    write(MINE, { user })
+    try {
+        return await start(user, key)
+    } catch (error) {
+        if (error.refused || error.status) write(MINE, null)
         throw error
     }
 }
@@ -144,6 +184,7 @@ export const turnOn = async (user, key) => {
 /** Only here, in the browser: its address stops working, so the server drops it with the next notification at the latest. */
 export const dropSubscription = async () => {
     drops += 1
+    setRunning(null)
     write(MINE, null)
     try {
         await (await currentSubscription())?.unsubscribe()
@@ -161,6 +202,7 @@ export const turnOff = async () => {
 /** Before signing out: nothing for this person may arrive here any more. Never fails, and never takes long. */
 export const forgetDevice = async (user, everywhere) => {
     const mine = thisDevice()?.user === user
+    const unfinished = isUnfinished(user)
     let on = mine
     try {
         const subscription = await currentSubscription()
@@ -174,7 +216,7 @@ export const forgetDevice = async (user, everywhere) => {
         // see dropSubscription
     }
     if (everywhere) note(user, { on: false })
-    else if (mine) note(user, { on })
+    else if (mine) note(user, { on: on || unfinished })
     await dropSubscription()
 }
 
@@ -182,6 +224,7 @@ export const forgetDevice = async (user, everywhere) => {
  * When the site opens. Brings what the server knows up to date, and returns whether this device is on for this person. `devices` and `key`:
  * the server's answer.
  *   it was on when they signed out here   on again
+ *   the page was closed too early         it is finished
  *   someone else has signed in here       off: they are asked
  *   the browser has a new address         it replaces the old one, also after a change of our keys
  *   removed from the list elsewhere       off here too
@@ -206,7 +249,7 @@ export const sync = async (user, { key, devices }) => {
         await dropSubscription()
         return null
     }
-    return turnOn(user, key)
+    return isUnfinished(user) ? turnOn(user, key) : start(user, key)
 }
 
 const lately = (time, now) => time !== undefined && now - time < BOX_AGAIN_MS
@@ -218,10 +261,10 @@ export const asked = (user, now = Date.now()) => {
     note(user, { small: now })
 }
 
-/** The box: twice at most, 7 days apart, and not for 7 days after the question above. */
+/** The box: twice at most, 7 days apart, and not for 7 days after the question above. Not if it is on or being turned on, also in another tab. */
 export const mayAskInBox = (user, now = Date.now()) => {
     const { times = 0, at, small, never, on } = about(user)
-    return !never && !on && times < BOX_TIMES && !lately(at, now) && !lately(small, now)
+    return !never && !on && thisDevice()?.user !== user && times < BOX_TIMES && !lately(at, now) && !lately(small, now)
 }
 
 /** The box opens now. It counts from here on, so that closing the page is an answer too. False if this can't be remembered: then it must not open. */

@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AtSign, Clock, Goal, LoaderCircle } from 'lucide-react'
+import { AtSign, Clock, Goal } from 'lucide-react'
 import { textLang } from '../../utils/comments'
 import { isPhone } from '../../utils/push'
 import { Button } from '../football/ui'
@@ -8,7 +8,7 @@ import picture from './goal-card.svg?raw'
 
 // The goal card's drawing, only the goal: without its word, and with room for the example below the ball.
 const PITCH = picture.replace(/viewBox="[^"]*"/, 'viewBox="301 22 826 450"').replace(/<text.*<\/text>/, '')
-const CLOSE_AFTER_MS = 8000 // some browsers only show a small icon instead of their question, and turning on can take half a minute
+const CLOSE_AFTER_MS = 8000 // some browsers only show a small icon instead of their question
 
 /** "a Barça goal", "an Arsenal goal", "an RB Leipzig goal". */
 const article = (name) => {
@@ -36,8 +36,8 @@ const Example = ({ club }) => {
 }
 
 /**
- * The box of AskNotifications.jsx. `step`: 'ask'; 'browser' while the browser's own question is open, with a hint behind it; 'working' while the
- * device is being turned on. The browser's own modal dialog, as with the other boxes: Escape closes it, and the page behind is inert.
+ * The box of AskNotifications.jsx. `step`: 'ask', or 'browser' while the browser's own question is open, with a hint behind it. The browser's
+ * own modal dialog, as with the other boxes: Escape closes it, and the page behind is inert.
  */
 const AskBox = ({ step, club, community, onAccept, onClose }) => {
     const dialog = useRef(null)
@@ -123,12 +123,11 @@ const AskBox = ({ step, club, community, onAccept, onClose }) => {
                 </div>
             ) : (
                 <div className="flex flex-col items-center gap-2 px-4 py-2 text-center">
-                    {step === 'working' && <LoaderCircle className="mb-2 size-8 motion-safe:animate-spin" aria-hidden="true" />}
                     <h2 id="ask-title" ref={heading} tabIndex={-1} aria-describedby="ask-text" className="font-display text-2xl font-bold outline-none">
-                        {step === 'browser' ? 'One more tap' : 'Turning on…'}
+                        One more tap
                     </h2>
                     <p id="ask-text" className="text-base leading-relaxed">
-                        {step === 'browser' ? 'Your browser asks too. Choose “Allow”.' : 'This can take a moment.'}
+                        Your browser asks too. Choose “Allow”.
                     </p>
                     {slow && (
                         <button type="button" onClick={close} className="mt-4 min-h-11 rounded-xl px-5 text-sm font-semibold underline underline-offset-4">
