@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 EVERY = 3600
 BIGGEST = 5  # groups in the log line
-MOST_GROUPS = 60  # more than the app has; the rest would be counted together
+MOST_GROUPS = 100  # more than the app has; the rest would be counted together
 OTHER = "other"
 SUPABASE = "supabase"
 _PATH = re.compile(r"/rest/v1/(?:rpc/)?([a-z_]+)$")
