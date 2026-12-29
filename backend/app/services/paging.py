@@ -2,20 +2,26 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Iterator
 
 PAGE = 1000
 
 
-def all_rows(query: Callable[[], Any]) -> list[dict[str, Any]]:
+def pages(query: Callable[[], Any]) -> Iterator[list[dict[str, Any]]]:
     """Every row, a page at a time. `query` builds the query (it is sent once per page). It must sort by something
     unique, or a row could be missed between two pages."""
-    rows: list[dict[str, Any]] = []
+    start = 0
     while True:
-        batch = query().range(len(rows), len(rows) + PAGE - 1).execute().data or []
-        rows += batch
+        batch = query().range(start, start + PAGE - 1).execute().data or []
+        yield batch
+        start += len(batch)
         if len(batch) < PAGE:
-            return rows
+            return
+
+
+def all_rows(query: Callable[[], Any]) -> list[dict[str, Any]]:
+    """The rows of all `pages` in one list."""
+    return [row for batch in pages(query) for row in batch]
 
 
 def chunks(items: list[Any], size: int = 100) -> Iterable[list[Any]]:

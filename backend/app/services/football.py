@@ -19,6 +19,7 @@ from typing import Any
 from app.services.api_cache import ApiCache, CacheResult, ttl_seconds
 from app.services.player_photos import wikipedia_photos
 from app.services.providers import (
+    ApiFootballProvider,
     FootballDataProvider,
     HighlightlyProvider,
     ProviderError,
@@ -496,11 +497,13 @@ class FootballService:
         fd: FootballDataProvider,
         tsdb: TheSportsDbProvider,
         hl: HighlightlyProvider | None = None,
+        af: ApiFootballProvider | None = None,
     ) -> None:
         self.cache = cache
         self.fd = fd
         self.tsdb = tsdb
         self.hl = hl
+        self.af = af  # only the live watcher asks it: live_events.py
         self._index: list[dict[str, Any]] = []
         self._index_teams: dict[int, list[dict[str, Any]]] = {}
         self._index_at = 0.0
@@ -1233,6 +1236,7 @@ def get_football_service() -> FootballService:
             fd=FootballDataProvider(request_logger=log),
             tsdb=TheSportsDbProvider(request_logger=log),
             hl=HighlightlyProvider(request_logger=log),
+            af=ApiFootballProvider(request_logger=log),
         )
     return _service
 
@@ -1243,3 +1247,5 @@ async def close_football_service() -> None:
         await _service.tsdb.aclose()
         if _service.hl is not None:
             await _service.hl.aclose()
+        if _service.af is not None:
+            await _service.af.aclose()

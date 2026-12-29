@@ -1,6 +1,6 @@
 """Demo mode: DEMO_MODE=1 freezes outside data sources for a reliable demo.
 
-Football data (football-data.org, TheSportsDB, Highlightly), Wikipedia and the
+Football data (football-data.org, TheSportsDB, Highlightly, API-Football), Wikipedia and the
 results download are served only from the Supabase api_cache snapshot that
 backend/scripts/demo_snapshot.py fills; nothing is fetched. Supabase itself
 (auth, follows, picks, notifications) stays live, in a separate demo project:

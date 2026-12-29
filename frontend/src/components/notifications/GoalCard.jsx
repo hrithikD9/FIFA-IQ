@@ -3,29 +3,40 @@ import { CrestBadge } from '../football/ui'
 // eslint-disable-next-line import/no-unresolved -- Vite's own suffix: the file's text
 import picture from './goal-card.svg?raw'
 
-const Crest = ({ team }) => {
+export const Crest = ({ team }) => {
     const [failed, setFailed] = React.useState(!team.crest)
     return failed ? <CrestBadge team={{ name: team.name }} /> : <img src={team.crest} alt="" onError={() => setFailed(true)} className="size-11 object-contain" />
 }
 
+/** The whole card opens the match, as with other toasts. */
+export const OpenMatch = ({ onClick }) => (
+    <button
+        type="button"
+        onClick={onClick}
+        className="shrink-0 rounded-md font-semibold text-fi-link after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fi-accent"
+    >
+        Open match
+    </button>
+)
+
 /**
- * A goal, instead of an ordinary toast (../ToastContext.jsx has its place, time and close button). `goal`: the `data` of its notification,
- * { home, away: { name, crest }, score, scored: "home" | "away" | "both", competition }. No scorer: the free data has none.
+ * A goal, instead of an ordinary toast (../ToastContext.jsx has its place, time and close button). `data` is that of its notification:
+ * { home, away: { name, crest }, score, scored: "home" | "away" | "both", scorer, competition }. `scorer`, "Raphinha 31’", is only there if it is known.
  */
-const GoalCard = ({ goal, onOpen }) => {
-    const { home, away, score, scored, competition } = goal
-    const who = scored === 'both' ? 'Both teams' : goal[scored]?.name
+const GoalCard = ({ data, onOpen }) => {
+    const { home, away, score, scored, scorer, competition } = data
+    const who = scored === 'both' ? 'Both teams' : data[scored]?.name
     const tone = (side) => (scored === side || scored === 'both' ? 'text-fi-strong' : 'text-fi-muted')
     const team = (side) => (
         <span className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-            <Crest team={goal[side]} />
-            <span className={`line-clamp-2 w-full text-[13px] leading-tight sm:text-sm wrap-break-word hyphens-auto ${tone(side)} ${tone(side) === 'text-fi-strong' ? 'font-semibold' : ''}`}>{goal[side].name}</span>
+            <Crest team={data[side]} />
+            <span className={`line-clamp-2 w-full text-[13px] leading-tight sm:text-sm wrap-break-word hyphens-auto ${tone(side)} ${tone(side) === 'text-fi-strong' ? 'font-semibold' : ''}`}>{data[side].name}</span>
         </span>
     )
     return (
         <>
             <p className="sr-only">
-                Goal. {home.name} {score[0]}, {away.name} {score[1]}. {who} scored.
+                Goal. {home.name} {score[0]}, {away.name} {score[1]}. {who} scored.{scorer && ` ${scorer}.`}
             </p>
             <div className="fi-goal block" aria-hidden="true" dangerouslySetInnerHTML={{ __html: picture }} />
             <div className="px-4 pt-3.5 pb-3 font-body">
@@ -37,19 +48,10 @@ const GoalCard = ({ goal, onOpen }) => {
                     {team('away')}
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-fi-border pt-2.5 text-[13px]">
-                    <span className="min-w-0 text-fi-muted" aria-hidden="true">
-                        {competition} · {who} scored
+                    <span className="min-w-0 wrap-break-word text-fi-muted" aria-hidden="true">
+                        {scorer ? `${scorer} · ${competition}` : `${competition} · ${who} scored`}
                     </span>
-                    {onOpen && (
-                        // The whole card opens the match, as with other toasts.
-                        <button
-                            type="button"
-                            onClick={onOpen}
-                            className="shrink-0 rounded-md font-semibold text-fi-link after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fi-accent"
-                        >
-                            Open match
-                        </button>
-                    )}
+                    {onOpen && <OpenMatch onClick={onOpen} />}
                 </div>
             </div>
         </>

@@ -330,16 +330,40 @@ describe('Admin dashboard', () => {
             const job = await show(true, watcher('ok', '2 matches are live. 5 goals sent in the last 24 hours.'))
             expect(job.getByText('2 matches are live. 5 goals sent in the last 24 hours.')).toBeTruthy()
             expect(job.getByText(/^Last look/).querySelector('time').getAttribute('datetime')).toBe('2026-12-28T20:30:00.000Z')
-            expect(job.getByRole('switch', { name: 'Goal and countdown alerts' }).getAttribute('aria-checked')).toBe('true')
+            expect(job.getByRole('switch', { name: 'Goals, red cards and countdowns' }).getAttribute('aria-checked')).toBe('true')
+        })
+
+        it('shows how API-Football does, and never a key', async () => {
+            const events = { ready: true, used: 16, left: 84, reserve: 10, answer: { at: '2026-12-28T20:29:00Z', ok: true, text: '3 matches in play.' }, unmatched: ['Barça vs Real Madrid', 'Inter vs Milan'], sent: 2 }
+            api.fetchAdminJobs.mockResolvedValue({ jobs: [watcher('ok', 'x')], live_alerts: true, live_events: events })
+            renderPage()
+            const jobs = within(panel('Background jobs'))
+            const rows = async () => Object.fromEntries([...(await jobs.findByText('Requests today')).closest('dl').querySelectorAll('dt')].map((dt) => [dt.textContent, dt.nextSibling.textContent]))
+            const shown = await rows()
+            expect(jobs.getByText('Set up')).toBeTruthy()
+            expect(shown['Requests today']).toBe('16 used, 84 left (10 stay unused)')
+            expect(shown['Last answer']).toMatch(/^3 matches in play\. /)
+            expect(shown['Red cards sent in 24 hours']).toBe('2')
+            expect(shown['Matches not found there in 24 hours']).toBe('Barça vs Real Madrid, Inter vs Milan')
+        })
+
+        it('says what is missing without the key', async () => {
+            const events = { ready: false, used: 0, left: 100, reserve: 10, answer: null, unmatched: [], sent: 0 }
+            api.fetchAdminJobs.mockResolvedValue({ jobs: [watcher('ok', 'x')], live_alerts: true, live_events: events })
+            renderPage()
+            const jobs = within(panel('Background jobs'))
+            expect(await jobs.findByText('Not set up')).toBeTruthy()
+            expect(jobs.getByText(/^API_FOOTBALL_KEY isn’t set on the server/)).toBeTruthy()
+            expect(jobs.getByText('None yet')).toBeTruthy()
         })
 
         it('its switch turns the alerts off for everyone, and the panel and the log load again', async () => {
             const job = await show(true, watcher('ok', '2 matches are live. 5 goals sent in the last 24 hours.'))
             api.setLiveAlerts.mockResolvedValue({ on: false })
-            api.fetchAdminJobs.mockResolvedValue({ jobs: [watcher('off', 'Goal and countdown alerts are switched off for everyone.')], live_alerts: false })
+            api.fetchAdminJobs.mockResolvedValue({ jobs: [watcher('off', 'Alerts for goals, red cards and countdowns are switched off for everyone.')], live_alerts: false })
             const logs = api.fetchModerationLog.mock.calls.length
             fireEvent.click(job.getByRole('switch'))
-            expect(await within(panel('Background jobs')).findByText('Goal and countdown alerts are switched off for everyone.')).toBeTruthy()
+            expect(await within(panel('Background jobs')).findByText('Alerts for goals, red cards and countdowns are switched off for everyone.')).toBeTruthy()
             expect(api.setLiveAlerts).toHaveBeenCalledWith(false)
             expect(within(panel('Background jobs')).getByRole('switch').getAttribute('aria-checked')).toBe('false')
             expect(api.fetchModerationLog.mock.calls.length).toBe(logs + 1)

@@ -58,9 +58,13 @@ def _short(text: str | None, most: int) -> str:
     return text if len(text) <= most else f"{text[:most].rstrip()}…"
 
 
+def _red_card(row: dict[str, Any]) -> bool:
+    return row["kind"] == "goal" and (row["data"] or {}).get("card") == "red"
+
+
 def tag(row: dict[str, Any]) -> str:
-    """A newer notification with the same tag takes the place of the older one: there is one line for each match."""
-    match = MATCH.fullmatch(row["link"] or "") if row["kind"] in OF_A_MATCH else None
+    """A newer notification with the same tag takes the place of the older one: there is one line for each match, and one for each red card."""
+    match = MATCH.fullmatch(row["link"] or "") if row["kind"] in OF_A_MATCH and not _red_card(row) else None
     if match:
         return f"match-{match[1]}"
     return f"talking-{row['data']['room_id']}" if row["kind"] == TALKING else f"line-{row['notification_id']}"
@@ -71,6 +75,8 @@ def message(row: dict[str, Any]) -> dict[str, Any]:
     kind, title, body, link, data = row["kind"], row["title"], row["body"], row["link"], row["data"] or {}
     if kind == TALKING:
         title, body, link = f"People are talking in {data['name']}", "Have a look when you like", f"/community/{data['room_id']}"
+    elif _red_card(row):  # a kind of its own on the device: an older service worker shows the picture of a goal for every "goal"
+        kind, title = "red_card", f"🟥 {title}"
     elif kind == "goal":
         title = f"⚽ {title}"
     elif kind == "countdown":  # "15 minutes to kick-off: Barça vs Real Madrid"

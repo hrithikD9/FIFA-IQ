@@ -33,7 +33,7 @@ Small pop-ups inside the app, at most three at a time, while its tab is visible:
 
 - **New notifications** arrive through Supabase Realtime. The app also checks every minute, so they still arrive if Realtime is off or disconnected.
 - **Kick-offs and full time** are also checked by the page itself every minute, for followed clubs and national teams, and for the clubs of followed players. It shares its key with the server's notification, so each is shown once. Scores are delayed on the free data tier.
-- **Goals** come only from the server (see "Goals and countdowns") and are shown as a card: a ball flying into the net, both crests, the new score and who scored, never the scorer's name, which the free data doesn't have. At most two cards at once, one on a phone; further goals are ordinary toasts.
+- **Goals** come only from the server (see "Goals and countdowns") and are shown as a card: a ball flying into the net, both crests, the new score, and the scorer if the name is known in time (see "Red cards and scorers"). **Red cards** have their own card. At most two cards at once, one on a phone; further goals are ordinary toasts.
 
 The "Pop-up notifications" switch and the notification types in the settings control them. Browser pop-ups for background tabs are a separate switch, off by default.
 
@@ -54,15 +54,26 @@ The server looks for goals itself (`backend/app/services/live_watcher.py`), so t
 - **Who gets goals, kick-offs and results:** people whose favourite club or national team plays, who follow one of the teams or a player of these clubs, or who chose "Notify me" for the match.
 - **Who gets "1 hour to kick-off" and "15 minutes to kick-off":** people whose favourite club plays, or who chose "Notify me". One that would be more than 5 minutes late isn't sent.
 - **Goals:** several between two looks are one notification with the newest score. A goal taken back sends nothing, and the same score later counts as a goal again. The known scores are saved, so a restart neither repeats nor loses a goal. After more than 15 minutes without an answer from the football data, it takes over the scores and sends nothing old.
-- **The bell** keeps one line per match: at full time the goals, countdowns and the kick-off leave it, and the result stays.
-- **Switches:** "Goals" and "Countdown to kick-off" in the notification settings, both on by default. On `/admin`, "Background jobs" shows the live watcher and has a switch that turns both off for everyone.
+- **The bell** keeps one line per match: at full time the goals, red cards, countdowns and the kick-off leave it, and the result stays.
+- **Switches:** "Goals and red cards" and "Countdown to kick-off" in the notification settings, both on by default. On `/admin`, "Background jobs" shows the live watcher and has a switch that turns both off for everyone.
+
+### Red cards and scorers
+
+Who scored, and red cards, come from [API-Football](https://www.api-football.com) (`backend/app/services/live_events.py`), if `API_FOOTBALL_KEY` is set. One request answers with all matches in play and their events. The score, kick-offs and results still come only from football-data.org: if API-Football fails, is slow or has no requests left, they go out as ever, and a goal without a name.
+
+- **Requests:** 100 a day, and the last 10 stay unused. Only the live watcher asks, never a page, and only while a match is in play in which somebody would get an alert, not while all of those are at half-time. The time between two requests is what such matches still take that day, divided by the requests left, and at least 2 minutes. That is about 50 requests on a day with one match, and 90 on a full Saturday, one every 6 minutes on average. It doesn't depend on the number of users.
+- **Whose matches:** which teams people have as favourites or follow is read once an hour, "Notify me" every 5 minutes. A new favourite can take up to an hour to count, but only for when it asks: the alerts themselves always go to the right people.
+- **A goal** asks at once, if the last request is over a minute old and enough are left to look every 15 minutes until the last match ends. It waits 4 seconds at most. The scorer is named only if the goals of both sides fit the score, and there is no second notification to add a name.
+- **A red card** is sent once per player and match, also for a second yellow, and not if it is more than 15 minutes old, came after the final whistle or is for a coach. The same people get it as goals.
+- **Finding the match:** by competition, kick-off and both teams. If that isn't certain, nothing is sent from it, and `/admin` lists it under "Matches not found there".
+- **Admin:** `/admin`, "Background jobs", live watcher: whether the key is set, requests used and left, the last answer, red cards sent and matches not found.
 
 ### Notifications on phones and computers
 
 In the notification settings, "Notifications on this device" sends everything that comes into the bell to that phone or computer too, while the site is closed (Web Push). The switches for the kinds of notification are the same.
 
 - **Where it works:** current Chrome, Edge, Firefox and Safari. On an iPhone or iPad only after "Add to Home Screen" (iOS 16.4 or later). Brave needs "Use Google services for push messaging" turned on. The setting says what is missing.
-- **One line per match:** countdowns, kick-off, goals and full time replace each other, and each one makes a sound. Goals have a big picture on systems that show one, such as Android.
+- **One line per match:** countdowns, kick-off, goals and full time replace each other, and each one makes a sound. A red card has a line of its own beside it. Goals and red cards have a big picture on systems that show one, such as Android.
 - **While the site is open and visible on a device**, that device gets the toast or goal card only. The older "Browser pop-ups" stay off where this is on.
 - **Devices:** at most 10 per person; the one unused for longest goes. A device belongs to one account at a time: signing out removes it, and so does deleting the account or an address that no longer exists.
 - **How fast:** normally within 10 seconds of the line in the bell. A goal, kick-off or countdown that is more than 10 minutes old isn't sent any more, everything else after 2 hours. If the server stops in the middle, the few it was sending can be lost; none comes twice.
@@ -199,12 +210,12 @@ The emoji box is built with [frimousse](https://github.com/liveblocks/frimousse)
 
 ## In numbers
 
-Counted from the code on 28 December 2026:
+Counted from the code on 29 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 2,187, in 67 files |
-| Frontend tests | 1,765, in 142 files |
+| Backend tests | 2,270, in 68 files |
+| Frontend tests | 1,782, in 142 files |
 | Database test scripts | 25, plus the re-run check |
 | API endpoints | 130 (127 under `/api/v1`) |
 | SQL migration files | 31 |
@@ -278,6 +289,7 @@ FOOTBALL_DATA_API_KEY=<football-data.org key>
 # Optional
 HIGHLIGHTLY_API_KEY=<highlightly.net key>       # goal scorers, cards, substitutions and lineups on scorecards
 HIGHLIGHTLY_DAILY_RESERVE=5                     # stop calling Highlightly when this many daily requests are left
+API_FOOTBALL_KEY=<api-football.com key>         # goal scorers and red cards in notifications
 ALLOWED_ORIGINS=http://localhost:5173           # comma-separated allowed origins (see DEPLOY.md)
 FOOTBALL_WARMUP=1                               # background cache warm-up (0 to disable)
 NOTIFIER=1                                      # background notifications for followers (0 to disable)
@@ -484,7 +496,7 @@ Pages that need data not in the snapshot say "This data isn't in the demo snapsh
 
 ## Free data tier limits
 
-football-data.org's free plan allows **10 requests per minute**, has **delayed** (not real-time) scores, and no lineups, goal scorers, match statistics or national-team profiles. Scorecards get goal scorers (with minutes and assists), cards, substitutions and lineups from **Highlightly** (free plan: 100 requests a day) for La Liga, the Premier League, Bundesliga, Serie A, Ligue 1, the Champions League and the World Cup. Details are fetched only when a scorecard is opened, and finished matches are cached for 30 days, so a finished match costs about 3 requests once (events that lack a goal just after full time are asked for again after 30 minutes). While a match is on and someone has its page open, its events are asked for again only after a change, at most every 3 minutes. The backend caches every response (memory + Supabase), rate-limits itself, serves the last saved copy if the provider fails, and refreshes common data in the background. football-data.org calls La Liga "Primera Division"; `league_name` in `backend/app/services/football.py` gives it its usual name. The app labels data the free tier cannot provide instead of showing invented numbers.
+football-data.org's free plan allows **10 requests per minute**, has **delayed** (not real-time) scores, and no lineups, goal scorers, match statistics or national-team profiles. Scorecards get goal scorers (with minutes and assists), cards, substitutions and lineups from **Highlightly** (free plan: 100 requests a day) for La Liga, the Premier League, Bundesliga, Serie A, Ligue 1, the Champions League and the World Cup. Details are fetched only when a scorecard is opened, and finished matches are cached for 30 days, so a finished match costs about 3 requests once (events that lack a goal just after full time are asked for again after 30 minutes). While a match is on and someone has its page open, its events are asked for again only after a change, at most every 3 minutes. Goal scorers and red cards in notifications come from **API-Football** (free plan: 100 requests a day), see "Red cards and scorers". The backend caches every response (memory + Supabase), rate-limits itself, serves the last saved copy if the provider fails, and refreshes common data in the background. football-data.org calls La Liga "Primera Division"; `league_name` in `backend/app/services/football.py` gives it its usual name. The app labels data the free tier cannot provide instead of showing invented numbers.
 
 ## Security notes
 

@@ -355,6 +355,8 @@ CREST = "https://crests.football-data.org/81.png"
 KINDS = [
     (dict(kind="goal", title="GOAL! Barça 2–1 Real Madrid", body="Barça scored · La Liga", image=CREST),
      dict(title="⚽ GOAL! Barça 2–1 Real Madrid", body="Barça scored · La Liga", icon=CREST, tag="match-501", link="/results/501")),
+    (dict(kind="goal", title="Red card: Vini Jr. (Real Madrid)", body="67’ · Barça 1–0 Real Madrid · La Liga", image=CREST, data={"card": "red"}),
+     dict(kind="red_card", title="🟥 Red card: Vini Jr. (Real Madrid)", body="67’ · Barça 1–0 Real Madrid · La Liga", icon=CREST, link="/results/501")),
     (dict(kind="countdown", title="15 minutes to kick-off: Barça vs Real Madrid", body="La Liga", image=CREST, data={"kickoff": "2026-12-28T20:00:00Z"}),
      dict(title="15 minutes to kick-off", body="Barça vs Real Madrid · La Liga", icon=CREST, tag="match-501", kickoff="2026-12-28T20:00:00Z", link="/results/501")),
     (dict(kind="match_reminder", title="Kick-off: Barça vs Real Madrid", body="La Liga · live now"), dict(title="Kick-off: Barça vs Real Madrid", tag="match-501", link="/results/501")),
@@ -380,8 +382,8 @@ def test_every_kind_arrives(push, services, row, shown):
     saved = line(push, ANA, **{"link": "/results/501", **row})
     send_all(services)
     [(_, message)] = services.shown
-    assert message["id"] == saved and message["kind"] == row["kind"] and message.items() >= shown.items()
-    if not row["kind"] in push_sender.OF_A_MATCH:
+    assert message["id"] == saved and message["kind"] == shown.get("kind", row["kind"]) and message.items() >= shown.items()
+    if not message["kind"] in push_sender.OF_A_MATCH:
         assert message["tag"] == f"line-{saved}"  # only the lines of a match replace each other
     assert ANA["id"] not in str(message)
 
@@ -448,6 +450,16 @@ def test_of_one_match_only_the_last_goes_out(push, services):
     line(push, ANA, "Ben liked your comment")
     send_all(services)
     assert sorted(services.told("phone")) == ["Ben liked your comment", "⚽ GOAL! Barça 2–0 Real Madrid"]
+
+
+def test_red_cards_stay_beside_the_goal(push, services):  # noqa: F811
+    turn_on(ANA, services.browser("phone"))
+    goal(push, ANA, "1–0")
+    for player in ("Vini Jr.", "Rodrygo"):
+        line(push, ANA, f"Red card: {player} (Real Madrid)", "goal", data={"card": "red"})
+    goal(push, ANA, "2–0")
+    send_all(services)
+    assert sorted(services.told("phone")) == ["⚽ GOAL! Barça 2–0 Real Madrid", "🟥 Red card: Rodrygo (Real Madrid)", "🟥 Red card: Vini Jr. (Real Madrid)"]
 
 
 def test_what_became_too_old_on_the_way_is_not_sent(push, services):

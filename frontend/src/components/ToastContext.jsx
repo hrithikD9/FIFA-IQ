@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import GoalCard from './notifications/GoalCard'
+import RedCard from './notifications/RedCard'
 import { ToastContext } from './toast-context'
 import { isTourOpen, onTourClose } from '../utils/tourGate'
 
@@ -10,12 +11,12 @@ import { isTourOpen, onTourClose } from '../utils/tourGate'
 // (the oldest goes first): just below the app header on small screens, newest on top, and at
 // the bottom-right from `sm` up. `action` ({ label, onClick }) adds a button and `quietAction`
 // a small text button after it; `onOpen` makes the toast's text a button that opens something.
-// `goal` shows it as a goal card, unless maxCards() are up already: then it is an ordinary toast.
+// `card` shows it as a goal card or a red card (cardOf in utils/notifications.js), unless maxCards() are up already: then it is an ordinary toast.
 // Toasts that arrive while a tour is open are held, and shown when it closes.
 
 const TOAST_DURATION_MS = 4200
 const MAX_TOASTS = 3
-// Goal cards at once, so that they never cover the page: on a phone two would.
+// Goal and red cards at once, so that they never cover the page: on a phone two would.
 const maxCards = () => (window.matchMedia?.('(max-width: 639px)').matches ? 1 : 2)
 
 const VARIANT_STYLES = {
@@ -87,7 +88,7 @@ export const ToastProvider = ({ children }) => {
     const show = useCallback(
         (toast) => {
             setToasts((prev) => {
-                const card = Boolean(toast.goal) && prev.filter((t) => t.card).length < maxCards()
+                const card = prev.filter((t) => t.card).length < maxCards() ? toast.card : null
                 const next = [...prev, { ...toast, card }]
                 next.slice(0, -MAX_TOASTS).forEach((old) => stopTimer(old.id))
                 return next.slice(-MAX_TOASTS)
@@ -98,9 +99,9 @@ export const ToastProvider = ({ children }) => {
     )
 
     const push = useCallback(
-        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action, quietAction, onOpen, goal }) => {
+        ({ type = 'info', title, message, duration = TOAST_DURATION_MS, action, quietAction, onOpen, card }) => {
             idRef.current += 1
-            const toast = { id: idRef.current, type, title, message, action, quietAction, onOpen, goal, duration }
+            const toast = { id: idRef.current, type, title, message, action, quietAction, onOpen, card, duration }
             if (isTourOpen()) held.current = [...held.current, toast].slice(-MAX_TOASTS)
             else show(toast)
             return toast.id
@@ -137,6 +138,7 @@ export const ToastProvider = ({ children }) => {
                 className="pointer-events-none fixed inset-x-4 top-[calc(5.5rem+env(safe-area-inset-top))] z-[100] flex flex-col-reverse gap-3 sm:inset-x-auto sm:top-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-sm sm:flex-col"
             >
                 {toasts.map((toast) => {
+                    const Card = toast.card?.card === 'red' ? RedCard : GoalCard
                     const variant = VARIANT_STYLES[toast.type] ?? VARIANT_STYLES.info
                     const open = () => {
                         dismiss(toast.id)
@@ -153,7 +155,7 @@ export const ToastProvider = ({ children }) => {
                             className={`fi-toast-in pointer-events-auto relative overflow-hidden rounded-2xl border border-fi-border bg-fi-surface dark:border-[#2B3244] dark:bg-[#171B26] shadow-2xl ${toast.card ? '' : 'p-4 pr-10'}`}
                         >
                             {toast.card ? (
-                                <GoalCard goal={toast.goal} onOpen={toast.onOpen && open} />
+                                <Card data={toast.card} onOpen={toast.onOpen && open} />
                             ) : (
                                 <>
                                     <span className={`absolute inset-y-0 left-0 w-1 ${variant.bar}`} />

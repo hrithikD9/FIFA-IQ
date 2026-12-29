@@ -100,6 +100,11 @@ describe('AppShell sidebar', () => {
         expect(document.getElementById('app-sidebar')).toBeTruthy()
     })
 
+    it('credits where the data comes from', async () => {
+        renderAt('/fixtures')
+        expect((await screen.findAllByRole('link', { name: 'API-Football' }))[0].getAttribute('href')).toBe('https://www.api-football.com')
+    })
+
     it('app pages: the sidebar is open by default and the menu button hides or shows it (remembered)', async () => {
         renderAt('/fixtures')
         await act(async () => {})

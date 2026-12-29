@@ -34,6 +34,7 @@ Keep it to **one worker**: don't add `--workers`, and don't set `WEB_CONCURRENCY
 | `ANTHROPIC_API_KEY` 🔒, `ANTHROPIC_MODEL` | optional | Only with `AI_PROVIDER=anthropic` |
 | `HIGHLIGHTLY_API_KEY` 🔒 | optional | Goal scorers, cards, line-ups |
 | `HIGHLIGHTLY_DAILY_RESERVE` | optional | Default 5 |
+| `API_FOOTBALL_KEY` 🔒 | optional | Goal scorers and red cards in notifications (api-football.com). Without it goals come without a name, and there are no red cards |
 | `THESPORTSDB_API_KEY` 🔒 | optional | Default: the public free key |
 | `FEATURED_TEAM_ID` | optional | Default 81 (FC Barcelona) |
 | `PREDICTION_MODEL` | optional | Default `dl` (dl-1.0); `baseline` to switch off the DL model |

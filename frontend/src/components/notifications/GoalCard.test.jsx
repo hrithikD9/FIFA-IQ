@@ -31,6 +31,14 @@ const goal = (id, h, a, scored = 'home', { home = 'Barça', away = 'Real Madrid'
     created_at: new Date().toISOString(),
     read_at: null,
 })
+/** A red card for Real Madrid, as live_events.py writes it. */
+const red = (id, player = 'Vini Jr.', more = {}) => ({
+    ...goal(id, 1, 0),
+    title: `Red card: ${player} (Real Madrid)`,
+    body: '67’ · Barça 1–0 Real Madrid · La Liga',
+    image: 'https://crests/Real Madrid.png',
+    data: { match_id: 1, card: 'red', second_yellow: false, player, minute: '67’', side: 'away', home: team('Barça'), away: team('Real Madrid'), score: { home: 1, away: 0 }, competition: 'La Liga', ...more },
+})
 const live = (h, a) => ({
     ok: true,
     matches: [{ id: 1, status: 'live', competition: { name: 'La Liga' }, home_team: { id: 81, short_name: 'Barça' }, away_team: { id: 86, short_name: 'Real Madrid' }, score: { home: h, away: a } }],
@@ -93,6 +101,14 @@ describe('the goal card', () => {
         expect([...card.querySelectorAll('img')].map((img) => img.src)).toEqual(['https://crests/Bar%C3%A7a.png', 'https://crests/Real%20Madrid.png'])
         expect(within(card).getByText('La Liga · Barça scored')).toBeTruthy()
         expect(plain()).toEqual([])
+    })
+
+    it.each(['Raphinha 31’', 'Raphinha 31’ (pen)', 'Own goal: Tchouaméni 45+2’'])('names the scorer if the notification does: %s', async (scorer) => {
+        await start()
+        const row = goal(5, 1, 0)
+        send({ ...row, body: `${scorer} · La Liga`, data: { ...row.data, scorer } })
+        expect(within(cards()[0]).getByText(`${scorer} · La Liga`)).toBeTruthy()
+        expect(said()).toEqual([`Goal. Barça 1, Real Madrid 0. Barça scored. ${scorer}.`])
     })
 
     it('says it to a screen reader in one sentence, without the picture', async () => {
@@ -199,6 +215,58 @@ describe('the goal card', () => {
         expect(reduced.slice(0, reduced.indexOf('animation: none;'))).toContain('.fi-goal .goal-ball')
         expect(css).not.toMatch(/fi-goal-ball[^;]*infinite/) // once
         expect(readFileSync('src/components/notifications/goal-card.svg', 'utf8')).toContain('<g transform="translate(742 206)"><g class="goal-ball">') // its place without the animation
+    })
+})
+
+describe('the red card', () => {
+    const shown = () => [...document.querySelectorAll('.fi-red-card')].map((el) => el.closest('[data-toast]'))
+
+    it('shows the player, the team that got it, the minute and the score, and opens the match', async () => {
+        await start()
+        send(red(5))
+        const [card] = shown()
+        for (const text of ['Vini Jr.', 'Red card · Real Madrid', '67’', 'Barça 1–0 Real Madrid']) expect(within(card).getByText(text)).toBeTruthy()
+        expect([...card.querySelectorAll('img')].map((img) => img.src)).toEqual(['https://crests/Real%20Madrid.png'])
+        expect(card.querySelector('.sr-only').textContent).toBe('Red card for Vini Jr., Real Madrid, 67’. Barça 1, Real Madrid 0.')
+        const read = [...card.querySelectorAll('*')].filter((el) => !el.closest('[aria-hidden="true"]') && !el.children.length && el.textContent)
+        expect(read).toHaveLength(2) // that sentence, and "Open match"
+        expect([cards(), plain()]).toEqual([[], []])
+        await userEvent.click(within(card).getByRole('button', { name: 'Open match' }))
+        expect(await screen.findByText('the match')).toBeTruthy()
+    })
+
+    it('says that it was a second yellow', async () => {
+        await start()
+        send(red(5, 'Vini Jr.', { second_yellow: true }))
+        expect(within(shown()[0]).getByText('Second yellow · Real Madrid')).toBeTruthy()
+    })
+
+    it('counts with the goal cards: at most two at once, then an ordinary toast', async () => {
+        await start()
+        send(goal(5, 1, 0))
+        send(red(6))
+        send(red(7, 'Rodrygo'))
+        expect([cards().length, shown().length, plain()]).toEqual([1, 1, ['Red card: Rodrygo (Real Madrid)']])
+        expect(screen.getByText('67’ · Barça 1–0 Real Madrid · La Liga')).toBeTruthy()
+    })
+
+    it.each([{ player: undefined }, { side: undefined }, { score: undefined }, { home: undefined }])('is an ordinary toast without %j', async (less) => {
+        await start()
+        send(red(5, 'Vini Jr.', less))
+        expect([shown(), plain()]).toEqual([[], ['Red card: Vini Jr. (Real Madrid)']])
+    })
+
+    it('a page from before red cards shows an ordinary toast', () => {
+        const { data } = red(5)
+        expect(data.score.length === 2).toBe(false) // that page shows its goal card only for a list of two
+    })
+
+    it('with reduced motion the card is simply there', () => {
+        const css = readFileSync('src/index.css', 'utf8')
+        const [, reduced] = css.split('@media (prefers-reduced-motion: reduce) {')
+        expect(reduced.slice(0, reduced.indexOf('animation: none;'))).toContain('.fi-red-card .red-card')
+        expect(css).not.toMatch(/fi-red-card[^;{]*infinite/) // once
+        expect(readFileSync('src/components/notifications/red-card.svg', 'utf8')).toContain('rotate(11)"><g class="red-card">') // its place without the animation
     })
 })
 

@@ -5,7 +5,7 @@
  */
 const SITE_ICON = '/pwa-192x192.png'
 const ONE_COLOUR = '/push-badge.png' // Android's status bar uses only its shape
-const GOAL = '/goal-push.png'
+const PICTURES = { goal: '/goal-push.png', red_card: '/red-push.png' }
 const ANSWER_MS = 700
 
 const windows = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true })
@@ -27,7 +27,7 @@ const show = (message, more = {}) =>
         body: text(message),
         icon: message.icon ?? SITE_ICON,
         badge: ONE_COLOUR,
-        ...(message.kind === 'goal' && { image: GOAL }),
+        ...(PICTURES[message.kind] && { image: PICTURES[message.kind] }),
         tag: message.tag, // takes the place of the one before with the same tag,
         renotify: true, // with sound again
         vibrate: [120, 60, 120],

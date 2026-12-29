@@ -326,6 +326,26 @@ body {
     animation: fi-goal-ball 650ms 180ms cubic-bezier(0.25, 0.6, 0.35, 1) both;
 }
 
+/* The red card is held up once (RedCard.jsx). It turns around its own middle, and has the size of the goal's picture. */
+@keyframes fi-red-card {
+    from {
+        opacity: 0;
+        transform: translateY(300px) rotate(-38deg);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(-16px) rotate(5deg);
+    }
+}
+.fi-red-card svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1180 / 452;
+}
+.fi-red-card .red-card {
+    animation: fi-red-card 520ms 180ms ease-out both;
+}
+
 /* The tick beside "Saved" (components/league/PickCard.jsx) is drawn once: its line is 23 long. */
 @keyframes fi-tick {
     from {
@@ -348,6 +368,7 @@ body {
     .fi-hero-pan,
     .fi-toast-in,
     .fi-goal .goal-ball,
+    .fi-red-card .red-card,
     .fi-tick path {
         animation: none;
     }

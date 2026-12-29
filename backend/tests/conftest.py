@@ -62,13 +62,14 @@ def job_status_db(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_live_alerts(monkeypatch):
-    """As if supabase_live_alerts.sql hadn't been run. tests/live_alerts_db.py has its functions."""
-    from app.services import live_watcher, match_alerts, match_watches
+    """As if supabase_live_alerts.sql hadn't been run, and there were no key for API-Football. tests/live_alerts_db.py has its functions."""
+    from app.services import live_events, live_watcher, match_alerts, match_watches
     from tests.fake_supabase import FakeSupabase
 
     fake = FakeSupabase()
-    for module in (match_alerts, match_watches, live_watcher):
+    for module in (match_alerts, match_watches, live_watcher, live_events):
         monkeypatch.setattr(module, "supabase", fake)
+    monkeypatch.delenv("API_FOOTBALL_KEY", raising=False)
 
 
 @pytest.fixture(autouse=True)

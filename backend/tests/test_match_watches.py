@@ -180,7 +180,7 @@ def test_the_job_on_the_panel(alerts, monkeypatch):
     assert (job["state"], job["detail"], job["at"]) == ("ok", "2 matches are live. 5 goals sent in the last 24 hours.", at.isoformat())
     assert as_user(ADA).put(SWITCH, json={"on": False}).json() == {"on": False}
     on, job = the_job()
-    assert (on, job["state"], job["detail"], job["at"]) == (False, "off", "Goal and countdown alerts are switched off for everyone.", at.isoformat())
+    assert (on, job["state"], job["detail"], job["at"]) == (False, "off", "Alerts for goals, red cards and countdowns are switched off for everyone.", at.isoformat())
     monkeypatch.setattr("app.routers.admin.watcher_enabled", lambda: False)
     assert the_job()[1]["state"] == "off"
 
