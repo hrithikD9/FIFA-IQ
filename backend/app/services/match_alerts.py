@@ -1,4 +1,4 @@
-"""Alerts about one match: goals, countdowns, kick-offs and results (supabase_live_alerts.sql).
+"""Alerts about one match: goals, red cards, countdowns, kick-offs and results (supabase_live_alerts.sql).
 
 The database finds out who gets one, writes the notifications, and never the same one twice. The live watcher and the notifier send
 through here, and red cards (live_events.py), whose kind is "goal". All but kick-offs and results can be switched off for everyone on /admin.

@@ -89,6 +89,17 @@ describe('NotificationBell', () => {
         expect(screen.getByText('scorecard page')).toBeTruthy()
     })
 
+    it('a red card doesn’t look like a goal', async () => {
+        const goal = note(5, { kind: 'goal', title: 'GOAL! Barça 1–0 Real Madrid', image: 'https://crests/81.png' })
+        const red = note(6, { kind: 'goal', title: 'Red card: Vini Jr. (Real Madrid)', image: 'https://crests/86.png', data: { card: 'red' } })
+        fetchNotifications.mockResolvedValue({ notifications: [red, goal], unread: 2 })
+        renderApp(<NotificationBell />)
+        await userEvent.click(await screen.findByRole('button', { name: 'Notifications, 2 unread' }))
+        const [first, second] = within(screen.getByRole('dialog', { name: 'Notifications' })).getAllByRole('listitem')
+        expect(first.querySelector('.lucide-rectangle-vertical').parentElement.className).toContain('text-fi-loss')
+        expect(second.querySelector('.lucide-goal').parentElement.className).toContain('text-fi-win')
+    })
+
     it('marks everything read', async () => {
         renderApp(<NotificationBell />)
         await userEvent.click(await screen.findByRole('button', { name: /notifications, 1 unread/i }))

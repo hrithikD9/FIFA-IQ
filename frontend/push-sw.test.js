@@ -77,6 +77,12 @@ describe('showing', () => {
         })
     })
 
+    it('a red card has its own picture and stays beside the goal', async () => {
+        await push(GOAL)
+        await push({ ...GOAL, id: 8, kind: 'red_card', title: '🟥 Red card: Vini Jr. (Real Madrid)', tag: 'line-8' })
+        expect(shown.map((n) => n.image)).toEqual(['/goal-push.png', '/red-push.png'])
+    })
+
     it('has the big picture only for goals, and the site’s icon without a crest', async () => {
         await push({ ...GOAL, kind: 'result', icon: undefined })
         expect(shown[0].image).toBeUndefined()

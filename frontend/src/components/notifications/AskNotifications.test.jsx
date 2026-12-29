@@ -431,7 +431,7 @@ describe('when it comes', () => {
     const Goal = () => {
         const { push: show } = useToast()
         useEffect(() => {
-            show({ title: 'GOAL!', duration: 1000, goal: { home: { name: 'Barça' }, away: { name: 'Real' }, score: [1, 0], scored: 'home' } })
+            show({ title: 'GOAL!', duration: 1000, card: { home: { name: 'Barça' }, away: { name: 'Real' }, score: [1, 0], scored: 'home' } })
         }, [show])
         return null
     }

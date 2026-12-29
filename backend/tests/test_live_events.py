@@ -726,6 +726,29 @@ def test_the_numbers_of_a_day_that_is_over(evening, football):
     assert (evening.admin()["used"], evening.admin()["left"], evening.admin()["reserve"]) == (0, 100, 10)
 
 
+def test_the_panel(evening, api, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.core.security import get_current_user
+    from app.main import app
+
+    evening.play(0, 0)
+    monkeypatch.setattr(live_events, "datetime", type("Now", (datetime,), {"now": classmethod(lambda cls, tz=None: evening.football.now)}))
+    for role, status in (("user", 403), ("admin", 200)):
+        app.dependency_overrides[get_current_user] = lambda role=role: {"id": "u1", "app_metadata": {"role": role}}
+        answer = TestClient(app).get("/api/v1/admin/jobs")
+        assert answer.status_code == status
+    app.dependency_overrides.clear()
+    shown = answer.json()["live_events"]
+    assert shown == {"ready": False, "used": 100 - shown["left"], "left": shown["left"], "reserve": 10, "answer": shown["answer"], "unmatched": [], "sent": 0}
+    assert shown["left"] < 90 and shown["answer"]["text"] == "1 match in play."
+    monkeypatch.setenv("API_FOOTBALL_KEY", KEY)
+    app.dependency_overrides[get_current_user] = lambda: {"id": "u1", "app_metadata": {"role": "admin"}}
+    answer = TestClient(app).get("/api/v1/admin/jobs")
+    app.dependency_overrides.clear()
+    assert answer.json()["live_events"]["ready"] is True and KEY not in answer.text
+
+
 def test_nothing_blocks_the_server(evening, api, db):
     evening.play(0, 0)
     api.happens(red("Vini Jr.", 30))
