@@ -23,7 +23,7 @@ READ_FUNCTIONS = {
 }  # fmt: skip
 
 
-def _is_read(request: httpx.Request) -> bool:
+def is_read(request: httpx.Request) -> bool:
     before, _, function = request.url.path.rpartition("/rpc/")
     return request.method in ("GET", "HEAD") or (bool(before) and function in READ_FUNCTIONS)
 
@@ -36,7 +36,7 @@ def retry_reads(client: httpx.Client) -> None:
         try:
             return send(request, **options)
         except DROPPED as exc:
-            if not _is_read(request):
+            if not is_read(request):
                 raise
             what = f"{request.method} {request.url.path}"
             logger.warning("Supabase connection dropped (%s: %s), trying once more: %s", type(exc).__name__, exc, what)

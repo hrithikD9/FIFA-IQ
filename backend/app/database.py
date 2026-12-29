@@ -5,6 +5,7 @@ import httpx
 from dotenv import load_dotenv
 from supabase import Client, create_client
 
+from app.core import outbound, written
 from app.core.demo import demo_database, demo_mode
 from app.core.retry_reads import retry_reads
 
@@ -56,6 +57,8 @@ def init_supabase_client() -> Client:
         client = create_client(supabase_url, supabase_key)
         for http in (client.auth._http_client, client.postgrest.session, client.storage.session):
             _one_request_per_connection(http)
+            http.event_hooks = outbound.hooks(outbound.SUPABASE)
+        client.postgrest.session.event_hooks["response"].append(written.after_answer)
         retry_reads(client.postgrest.session)
         retry_reads(client.auth._http_client)  # the sign-in check of every request
         return client

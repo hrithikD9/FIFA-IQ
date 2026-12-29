@@ -35,6 +35,7 @@ from typing import Any, Callable, Iterable, TypeVar
 import httpx
 from starlette.concurrency import run_in_threadpool
 
+from app.core import outbound
 from app.database import supabase
 from app.services import community_online
 from app.services.paging import all_rows, chunks
@@ -49,7 +50,7 @@ LISTENERS_A_SECOND = 50  # half of what Supabase allows: notifications and comme
 MESSAGES_IN_ONE = 50
 ROOMS_AT_ONCE = 40
 
-_http = httpx.Client(timeout=3)
+_http = httpx.Client(timeout=3, event_hooks=outbound.hooks(outbound.SUPABASE))
 _waiting: dict[int, dict[str, Any]] = {}  # room id: what is sent next, see _batch
 _waiting_lock = Lock()
 _channel_lock = Lock()  # nothing is sent while a room moves: it could go to the old channel

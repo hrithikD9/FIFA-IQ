@@ -5,6 +5,8 @@ from typing import Any, Protocol
 
 import httpx
 
+from app.core import outbound
+
 TIMEOUT_SECONDS = 12.0  # per attempt; Gemini's fallbacks also share a total deadline (see gemini.py)
 
 
@@ -102,6 +104,7 @@ async def post_json(
     where = f"{provider} {model}"
     try:
         async with make_client(transport, timeout) as client:
+            client.event_hooks = outbound.async_hooks(provider)
             resp = await client.post(url, headers=headers, json=body)
     except httpx.TimeoutException:
         raise AITimeout(f"{where}: no reply within {timeout:g} s") from None
