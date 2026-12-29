@@ -12,7 +12,7 @@ export const fetchApiUsage = (signal) => authenticatedFetch('/admin/api-usage', 
 
 export const fetchAdminJobs = (signal) => authenticatedFetch('/admin/jobs', { signal })
 
-/** Goal and countdown alerts on or off for everyone. */
+/** Alerts for goals, red cards and countdowns on or off for everyone. */
 export const setLiveAlerts = (on) => authenticatedFetch('/admin/live-alerts', { method: 'PUT', body: JSON.stringify({ on }) })
 
 /** Notifications on phones and computers: { ready, settings, limits, people, devices, sent, failed, problem, problem_at }. */

@@ -1,11 +1,11 @@
 import React from 'react'
 import { X } from 'lucide-react'
 import { formatKickoff, formatMatchDate, timeAgo } from '../../utils/football'
-import { isNotice, kindMeta } from '../../utils/notifications'
+import { isNotice, rowMeta } from '../../utils/notifications'
 
 /** One notification: icon or crest, title, body, time and an unread dot. */
 const NotificationItem = ({ n, onOpen, onRemove, compact = false }) => {
-    const meta = kindMeta(n.kind)
+    const meta = rowMeta(n)
     const kickoff = n.data?.kickoff
     const unread = !n.read_at
     return (

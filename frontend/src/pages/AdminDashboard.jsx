@@ -308,7 +308,7 @@ const AdminDashboard = () => {
                 </Panel>
                 <Panel icon={Server} title="Background jobs" subtitle="Last run of each job" className="md:col-span-2 xl:col-span-1">
                     <PanelState query={jobs} label="job status">
-                        {(data) => <JobsList jobs={data.jobs} liveAlerts={data.live_alerts} onChanged={jobsChanged} />}
+                        {(data) => <JobsList jobs={data.jobs} liveAlerts={data.live_alerts} liveEvents={data.live_events} onChanged={jobsChanged} />}
                     </PanelState>
                 </Panel>
             </div>

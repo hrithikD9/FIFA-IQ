@@ -37,7 +37,7 @@ export const pwaOptions = (env = process.env) => ({
     },
     workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
-        globIgnores: ['**/EmojiBox-*.js', 'goal-push.png', 'share.png'], // loaded when someone opens it, when a goal is shown, and by the sites that show a link to ours
+        globIgnores: ['**/EmojiBox-*.js', 'goal-push.png', 'red-push.png', 'share.png'], // loaded when someone opens it, when a goal or a red card is shown, and by the sites that show a link to ours
         importScripts: ['/push-sw.js'], // notifications while the site is closed
         cleanupOutdatedCaches: true,
         skipWaiting: true,

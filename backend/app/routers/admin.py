@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
-from app.services import account_list, account_notices, announcements, comments, community, community_invites, hidden_profiles, jobs, league, match_alerts, moderation, mutes, profiles, push_devices, roles, web_push
+from app.services import account_list, account_notices, announcements, comments, community, community_invites, hidden_profiles, jobs, league, live_events, match_alerts, moderation, mutes, profiles, push_devices, roles, web_push
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.live_watcher import watcher_enabled
@@ -20,7 +20,7 @@ from app.services.notifier import _name as team_name
 from app.services.notifier import notifier_enabled
 from app.services.paging import all_rows
 from app.services.photos import photo_links_enabled
-from app.services.providers import ProviderError
+from app.services.providers import ApiFootballProvider, ProviderError
 from app.services.warmup import warmup_enabled
 
 router = APIRouter()
@@ -222,10 +222,10 @@ _JOB_LABELS = {jobs.WARMUP: "Cache warm-up", jobs.NOTIFIER: "Notifier", jobs.LEA
 
 @router.get("/jobs", status_code=status.HTTP_200_OK)
 def get_jobs(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, Any]:
-    """Last run of each background job: ok, degraded, failed, off, or never (not run yet). `live_alerts`: whether goal and countdown
-    alerts are on for everyone."""
+    """Last run of each background job: ok, degraded, failed, off, or never (not run yet). `live_alerts`: whether alerts for goals, red cards
+    and countdowns are on for everyone. `live_events`: API-Football's requests of today, its last answer, and the red cards."""
     try:
-        runs, live_alerts = jobs.latest(), match_alerts.is_on()
+        runs, live_alerts, live_events_now = jobs.latest(), match_alerts.is_on(), live_events.numbers()
     except Exception as exc:
         logger.error(f"Admin Router Error (jobs): {exc}", exc_info=True)
         raise HTTPException(
@@ -241,13 +241,14 @@ def get_jobs(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, An
     for name in jobs.JOBS:
         run = runs.get(name) or {}
         if name == jobs.LIVE_WATCHER and enabled[name] and not live_alerts:
-            run = {"state": "off", "detail": "Goal and countdown alerts are switched off for everyone.", "at": run.get("at")}
+            run = {"state": "off", "detail": "Alerts for goals, red cards and countdowns are switched off for everyone.", "at": run.get("at")}
         state = run.get("state") if run.get("state") in (*jobs.STATES, "off") else "never"
         if not enabled[name] and (name != jobs.LEAGUE or not run):
             state = "off"
         out.append({"name": name, "label": _JOB_LABELS[name], "enabled": enabled[name], "state": state,
                     "at": run.get("at"), "detail": run.get("detail")})  # fmt: skip
-    return {"jobs": out, "live_alerts": live_alerts}
+    ready = ApiFootballProvider().configured
+    return {"jobs": out, "live_alerts": live_alerts, "live_events": {"ready": ready, **live_events_now}}
 
 
 class LiveAlertsIn(BaseModel):
@@ -258,7 +259,7 @@ class LiveAlertsIn(BaseModel):
 
 @router.put("/live-alerts", status_code=status.HTTP_200_OK)
 def set_live_alerts(request: LiveAlertsIn, admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, bool]:
-    """Goal and countdown alerts on or off for everyone. Off: within a minute the live watcher stops, so there are no goal cards either; the
+    """Alerts for goals, red cards and countdowns on or off for everyone. Off: within a minute the live watcher stops, so there are no goal cards either; the
     notifier still sends kick-offs and results. What happens while they are off isn't sent later. It is in the moderation log."""
     try:
         match_alerts.switch(admin["id"], request.on)

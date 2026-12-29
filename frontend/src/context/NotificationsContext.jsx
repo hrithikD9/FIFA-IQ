@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { ToastContext } from '../components/toast-context'
 import { useRealtimeChannel } from '../hooks/useRealtimeChannel'
 import { deleteNotification, fetchNotificationPrefs, fetchNotifications, markNotificationsRead } from '../services/notificationsApi'
-import { MATCH_INVITE, TOAST_MS, MENTION, brief, browserPopupsWanted, browserSupport, goalOf, isNotice, isOpenInvite, isSameInvite, rowText, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
+import { MATCH_INVITE, TOAST_MS, MENTION, brief, browserPopupsWanted, browserSupport, cardOf, isNotice, isOpenInvite, isSameInvite, rowText, setBrowserPopupsWanted, setToastsWanted, toastsWanted } from '../utils/notifications'
 import { claimToast, rowToastKeys } from '../utils/toastKeys'
 import { armToastSound, playToastSound, setSoundWanted, soundWanted } from '../utils/toastSound'
 import { AuthContextObject } from './useAuth'
@@ -126,7 +126,7 @@ export const NotificationsProvider = ({ community = false, children }) => {
                     type: n.kind === 'announcement' ? 'announcement' : 'info',
                     title: n.title,
                     message: isNotice(n) && n.body ? brief(n.body) : rowText(n),
-                    goal: goalOf(n),
+                    card: cardOf(n),
                     duration: TOAST_MS,
                     onOpen: isNotice(n) ? () => openNotice(n) : n.link ? () => navigate(n.link) : undefined,
                 })

@@ -17,7 +17,7 @@ const NEW_VISIT_MS = 30 * 60_000 // so long in the background: coming back is a 
 let over = null
 
 // What the page showed by itself: after it, the box waits for the next visit.
-const shownByPage = (notice) => Boolean(notice) || isTourOpen() || Boolean(document.querySelector('[data-toast] .fi-goal'))
+const shownByPage = (notice) => Boolean(notice) || isTourOpen() || Boolean(document.querySelector('[data-toast] :is(.fi-goal, .fi-red-card)'))
 
 // Something the person has opened (the bell, a menu, a dialog), a page that still loads, a toast to read, or a field that has the focus.
 const busy = () => document.visibilityState !== 'visible' || isLookingForInvitation() || Boolean(pageBlocker())

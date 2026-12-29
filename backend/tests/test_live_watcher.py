@@ -541,7 +541,7 @@ def test_without_the_sql_it_says_so_and_asks_nobody(football, job_status_db, mon
         asyncio.run(live_watcher.live_watcher_loop(football.svc))
     run = jobs.latest()["live_watcher"]
     assert (run["state"], run["detail"]) == ("failed", "Not set up: run backend/supabase_live_alerts.sql in Supabase.")
-    assert football.asked == [] and waits == [20, 60, 60]
+    assert football.asked == [] and [round(w) for w in waits] == [20, 60, 60]
 
 
 def test_a_crash_does_not_stop_it(db, football, monkeypatch):

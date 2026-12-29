@@ -129,8 +129,12 @@ const SidebarContent = ({ liveCount, isAdmin, role, user, onNavigate }) => (
                 <Database className="size-4 text-fi-accent" aria-hidden="true" /> Data source
             </p>
             <p className="mt-2 text-[13px] leading-relaxed text-fi-muted">
-                Fixtures, results and squads from football-data.org; goal scorers and line-ups from Highlightly; player photos
-                from TheSportsDB and Wikipedia. Scores can be a few minutes late.
+                Fixtures, results and squads from football-data.org; goal scorers and line-ups from Highlightly; goal scorers
+                and red cards in notifications from{' '}
+                <a href="https://www.api-football.com" target="_blank" rel="noreferrer noopener" className="font-medium text-fi-link hover:text-fi-accent-light">
+                    API-Football
+                </a>
+                ; player photos from TheSportsDB and Wikipedia. Scores can be a few minutes late.
             </p>
         </div>
     </>

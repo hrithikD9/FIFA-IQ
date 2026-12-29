@@ -1,11 +1,11 @@
-import { AlertTriangle, AtSign, Bell, CalendarClock, Goal, Heart, ListOrdered, Megaphone, MessagesSquare, Reply, Shield, Target, Timer, Trophy, UserRound } from 'lucide-react'
+import { AlertTriangle, AtSign, Bell, CalendarClock, Goal, Heart, ListOrdered, Megaphone, MessagesSquare, RectangleVertical, Reply, Shield, Target, Timer, Trophy, UserRound } from 'lucide-react'
 import { formatKickoff } from './football'
 
 /** Notification kinds: label for settings, icon and tone for the list. */
 export const KIND_META = {
     match_reminder: { label: 'Match reminders', hint: 'Upcoming matches and kick-offs', icon: CalendarClock, tone: 'text-fi-accent bg-fi-accent/10' },
     countdown: { label: 'Countdown to kick-off', hint: '1 hour and 15 minutes before a match of your favourite club, or one you chose “Notify me” for', icon: Timer, tone: 'text-fi-accent bg-fi-accent/10' },
-    goal: { label: 'Goals', hint: 'In matches of your teams, and those you chose “Notify me” for', icon: Goal, tone: 'text-fi-win bg-fi-win/10' },
+    goal: { label: 'Goals and red cards', hint: 'In matches of your teams, and those you chose “Notify me” for', icon: Goal, tone: 'text-fi-win bg-fi-win/10' },
     result: { label: 'Results', hint: 'Full-time scores', icon: Trophy, tone: 'text-fi-win bg-fi-win/10' },
     schedule_change: { label: 'Schedule changes', hint: 'Postponed or cancelled matches', icon: AlertTriangle, tone: 'text-fi-draw bg-fi-draw/10' },
     standings: { label: 'League positions', hint: 'When a club you follow moves up or down', icon: ListOrdered, tone: 'text-fi-momentum bg-fi-momentum/10' },
@@ -26,6 +26,11 @@ export const KIND_META = {
 export const PREF_KINDS = ['match_reminder', 'countdown', 'goal', 'result', 'schedule_change', 'standings', 'player', 'prediction', 'comment_like', 'comment_reply']
 
 export const kindMeta = (kind) => KIND_META[kind] ?? KIND_META.system
+
+/** A red card is of kind "goal", so that the same people get it. In the lists it looks like what it is. */
+const RED_CARD = { icon: RectangleVertical, tone: 'text-fi-loss bg-fi-loss/10 [&_svg]:fill-current' }
+const isRedCard = (n) => n.kind === 'goal' && n.data?.card === 'red'
+export const rowMeta = (n) => (isRedCard(n) ? RED_CARD : kindMeta(n.kind))
 
 /** A pop-up, not a notification (CommunityPrompts.jsx). */
 export const HELLO = 'community_hello'
@@ -55,8 +60,12 @@ export const rowText = (n) => {
     return n.body || undefined
 }
 
-/** What the goal card shows, or null: then it is an ordinary toast. */
-export const goalOf = (n) => (n.kind === 'goal' && n.data?.home?.name && n.data?.away?.name && n.data?.score?.length === 2 ? n.data : null)
+/** What the goal card or the red card shows, or null: then it is an ordinary toast. The score is [2, 1] for a goal and { home: 2, away: 1 } for a red card. */
+export const cardOf = (n) => {
+    if (n.kind !== 'goal' || !n.data?.home?.name || !n.data?.away?.name) return null
+    if (isRedCard(n)) return n.data.player && n.data.score && ['home', 'away'].includes(n.data.side) ? n.data : null
+    return n.data.score?.length === 2 ? n.data : null
+}
 
 const BRIEF = 120
 

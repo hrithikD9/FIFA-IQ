@@ -7,6 +7,8 @@
   free key is used unless THESPORTSDB_API_KEY is set.
 - Highlightly (match details): goal/card/substitution events and lineups for
   scorecards. Free plan: 100 requests/day, so calls are cached and budgeted.
+- API-Football (live events): who scored, and red cards, for notifications.
+  Free plan: 100 requests/day; only the live watcher asks, see live_events.py.
 
 Every outbound request is recorded in ``api_request_logs`` for admin monitoring.
 """
@@ -20,7 +22,7 @@ import re
 import time
 from collections import deque
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 import httpx
 from starlette.concurrency import run_in_threadpool
@@ -157,6 +159,10 @@ class BaseProvider:
     def _on_response(self, resp: httpx.Response) -> None:
         """Hook for provider-specific response headers (e.g. quotas)."""
 
+    def _problem(self, resp: httpx.Response) -> str | None:
+        """What is wrong with the answer, for the request log. None if nothing is."""
+        return None if resp.status_code == 200 else resp.text[:200]
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -197,11 +203,12 @@ class BaseProvider:
             await self._record(path, None, False, started, type(exc).__name__)
             raise ProviderError() from exc
 
-        ok = resp.status_code == 200
         self._on_response(resp)
-        await self._record(path, resp.status_code, ok, started, None if ok else resp.text[:200])
+        problem = self._problem(resp)
+        ok = problem is None
+        await self._record(path, resp.status_code, ok, started, problem)
 
-        if resp.status_code == 200:
+        if ok:
             try:
                 return resp.json()
             except ValueError as exc:
@@ -354,3 +361,65 @@ class HighlightlyProvider(BaseProvider):
             await self._record(path, 429, False, time.monotonic(), "daily request budget reached")
             raise ProviderRateLimited()
         return await super().get(path, params)
+
+
+class ApiFootballProvider(BaseProvider):
+    """API-Football v3: all matches in play with their events, in one request.
+
+    When to ask, and the budget of 100 requests a day, are up to live_events.py. An error can come with status 200, in `errors`. `problem`
+    says in our own words what was wrong with the last answer: theirs are never logged or shown.
+    """
+
+    name = "api-football"
+    base_url = "https://v3.football.api-sports.io"
+    _PROBLEMS = {"requests": "No requests left today.", "ratelimit": "Too many requests in one minute.", "token": "The key isn’t accepted.", "access": "The key isn’t accepted."}
+
+    def __init__(self, api_key: str | None = None, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self._api_key = api_key
+        self.remaining: int | None = None  # as the last answer says, and None if it doesn't
+        self.daily_limit: int | None = None
+        self.problem: str | None = None
+
+    def _key(self) -> str | None:
+        key = self._api_key or os.getenv("API_FOOTBALL_KEY")
+        return key.strip() if key else None
+
+    @property
+    def configured(self) -> bool:
+        return bool(self._key())
+
+    def _headers(self) -> dict[str, str]:
+        key = self._key()
+        if not key:
+            raise ProviderNotConfigured()
+        return {"x-apisports-key": key}
+
+    def _on_response(self, resp: httpx.Response) -> None:
+        def number(header: str) -> int | None:
+            value = resp.headers.get(header, "")
+            return int(value) if value.isdecimal() else None
+
+        self.remaining, self.daily_limit = number("x-ratelimit-requests-remaining"), number("x-ratelimit-requests-limit")
+
+    def _problem(self, resp: httpx.Response) -> str | None:
+        try:
+            body = resp.json()
+        except ValueError:
+            body = None
+        errors = body.get("errors") if isinstance(body, dict) else None
+        names = [str(name).lower() for name in errors] if isinstance(errors, dict) else []
+        known = next((words for name, words in self._PROBLEMS.items() if name in names), None)
+        if known == self._PROBLEMS["requests"]:
+            self.remaining = 0
+        if resp.status_code == 200 and not errors and isinstance(body, dict) and isinstance(body.get("response"), list):
+            return None
+        by_status = {401: "The key isn’t accepted.", 403: "The key isn’t accepted.", 429: "Too many requests."}
+        self.problem = known or by_status.get(resp.status_code) or f"An error came back (status {resp.status_code})."
+        return self.problem
+
+    async def live(self, leagues: Iterable[int]) -> list[dict[str, Any]]:
+        """The matches of these leagues that are in play, each with its `events`. One request."""
+        self.remaining = self.problem = None
+        body = await self.get("fixtures", {"live": "-".join(map(str, leagues))})
+        return [item for item in body["response"] if isinstance(item, dict)]

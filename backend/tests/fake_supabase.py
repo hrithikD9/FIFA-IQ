@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 import uuid
 from collections import Counter
@@ -32,7 +33,9 @@ class FakeQuery:
         return self
 
     def eq(self, col: str, val: Any) -> "FakeQuery":
-        self.filters.append(lambda r: r.get(col) == val)
+        """`col` can be "<column>-><name>" with ->>, the text of something in a json column."""
+        col, _, name = col.partition("->>")
+        self.filters.append(lambda r: r.get(col) == val if not name else name in (r.get(col) or {}) and json.dumps(r[col][name]).strip('"') == val)
         return self
 
     def is_(self, col: str, val: str) -> "FakeQuery":

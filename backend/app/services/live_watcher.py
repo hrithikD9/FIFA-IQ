@@ -15,6 +15,8 @@ What it knows is in the row `live_watch` of notifier_state, never only in memory
 It saves that after the notifications are written. If anything fails before, the next look finds the same goals, and nobody gets one twice:
 a notification is unique per person and key. That is also why `back` counts how often a goal of the match was taken back, and is part of
 the key from then on: 2-1, taken back, and 2-1 again are two goals ("goal:501:2-1" and "goal:501:2-1:1").
+
+Who scored, and red cards, come from another service: live_events.py. A goal waits for the name a few seconds at most.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import logging
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -31,6 +34,7 @@ from app.core.demo import demo_mode
 from app.database import supabase
 from app.services import jobs, match_alerts
 from app.services.football import FootballService
+from app.services.live_events import LiveEvents
 from app.services.match_alerts import COUNTDOWN, GOAL, alert
 from app.services.notifier import _name, competition_name, match_events, notifier_enabled
 from app.services.providers import ProviderError
@@ -143,6 +147,9 @@ class LiveWatcher:
         self.missing: set[int] = set()  # those of them that the live feed doesn't have
         self.told: set[str] = set()  # countdowns
         self.ready = False  # the SQL has been run
+        self.events = LiveEvents(svc)
+        self.matches: dict[int, dict[str, Any]] = {}  # as the football data last had them
+        self.known: dict[str, Any] | None = None  # `matches` of the state after this look; None if there was nothing to look at
 
     def _playing(self, now: datetime) -> bool:
         kickoffs = [_time(m["utc_date"]) for m in self.coming if m["status_raw"] != "SCHEDULED"] + list(self.on.values())
@@ -167,6 +174,7 @@ class LiveWatcher:
     async def look(self, now: datetime | None = None) -> tuple[str, str] | None:
         """One look. Returns what to show on /admin, or None if there was nothing to look at."""
         now = now or datetime.now(timezone.utc)
+        self.known = None
         if self.coming_from and now - self.coming_from > LIST_KEEPS:
             self.coming, self.coming_from = [], None
         playing = self._playing(now)
@@ -187,6 +195,9 @@ class LiveWatcher:
         told, over = [], []
         if answer:
             state, told, over = take(state, *answer, now)
+            self.matches = {} if listing else self.matches
+            self.matches |= {m["id"]: m for m in answer[0]}
+            await self.events.name_scorers(told, self.matches, now)
         due = countdowns(self.coming, now)
         self.told &= {c["key"] for c in due}
         told += [c for c in due if c["key"] not in self.told]
@@ -201,7 +212,14 @@ class LiveWatcher:
             await run_in_threadpool(_save, saved, state, now)
             self.on = {int(i): _time(m["kickoff"]) for i, m in state["matches"].items() if m["on"]}
             self.missing = self.missing & self.on.keys() if listing else self.on.keys() - {m["id"] for m in answer[0]}
+        self.known = state["matches"]
         return self._shown(state, answered=answer is not None or not (listing or playing), now=now)
+
+    async def look_at_events(self, now: datetime | None = None) -> None:
+        """After a look: red cards, and asking for them. Never raises."""
+        if self.known is not None:
+            matches = {m["id"]: m for m in self.coming} | self.matches
+            await self.events.look(list(matches.values()), self.known, now or datetime.now(timezone.utc))
 
     def _shown(self, state: dict[str, Any], answered: bool, now: datetime) -> tuple[str, str]:
         live, goals = sum(now <= k + LONGEST for k in self.on.values()), len(state["goals"])
@@ -246,4 +264,6 @@ async def live_watcher_loop(svc: FootballService) -> None:
             shown = ("failed", f"The last look failed ({type(exc).__name__}), trying again in a minute.")
         if shown:
             await run_in_threadpool(jobs.record, jobs.LIVE_WATCHER, *shown)
-        await asyncio.sleep(EVERY.total_seconds())
+        started = time.monotonic()
+        await watcher.look_at_events()
+        await asyncio.sleep(max(EVERY.total_seconds() - (time.monotonic() - started), 0))  # so the next goal never waits for it

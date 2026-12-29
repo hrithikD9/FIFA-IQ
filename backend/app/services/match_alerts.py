@@ -1,7 +1,7 @@
 """Alerts about one match: goals, countdowns, kick-offs and results (supabase_live_alerts.sql).
 
 The database finds out who gets one, writes the notifications, and never the same one twice. The live watcher and the notifier send
-through here. Goals and countdowns can be switched off for everyone on /admin.
+through here, and red cards (live_events.py), whose kind is "goal". All but kick-offs and results can be switched off for everyone on /admin.
 
 Synchronous Supabase calls: use through run_in_threadpool.
 """
@@ -65,7 +65,7 @@ def is_on() -> bool:
 
 
 def switch(admin_id: str, on: bool) -> None:
-    """Goals and countdowns on or off for everyone, and log it. The watcher looks at it every minute."""
+    """Goals, red cards and countdowns on or off for everyone, and log it. The watcher looks at it every minute."""
     if not profiles.is_admin(roles.account(admin_id) or {}):
         raise roles.NotAnAdmin()
     if is_on() != on:
