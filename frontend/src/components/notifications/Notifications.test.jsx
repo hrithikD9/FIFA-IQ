@@ -96,7 +96,7 @@ describe('NotificationBell', () => {
         renderApp(<NotificationBell />)
         await userEvent.click(await screen.findByRole('button', { name: 'Notifications, 2 unread' }))
         const [first, second] = within(screen.getByRole('dialog', { name: 'Notifications' })).getAllByRole('listitem')
-        expect(first.querySelector('.lucide-rectangle-vertical').parentElement.className).toContain('text-fi-loss')
+        expect(first.querySelector('.lucide-rectangle-vertical').parentElement.className).toContain('text-[#E02B33]')
         expect(second.querySelector('.lucide-goal').parentElement.className).toContain('text-fi-win')
     })
 

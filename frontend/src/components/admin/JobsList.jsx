@@ -64,7 +64,7 @@ const ApiFootball = ({ events }) => (
             <Pill tone={events.ready ? 'win' : 'neutral'}>{events.ready ? 'Set up' : 'Not set up'}</Pill>
         </p>
         {!events.ready && <p>API_FOOTBALL_KEY isn’t set on the server. Goals come without the scorer, and there are no red cards.</p>}
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 [&>dd]:text-right [&>dd]:wrap-break-word [&>dd]:text-fi-text">
+        <dl className="[&>dd]:mb-2 [&>dd]:text-sm [&>dd]:wrap-break-word [&>dd]:text-fi-text [&>dd:last-child]:mb-0">
             <dt>Requests today</dt>
             <dd>
                 {events.used} used, {events.left} left ({events.reserve} stay unused)

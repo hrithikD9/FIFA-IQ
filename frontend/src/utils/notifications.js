@@ -27,8 +27,8 @@ export const PREF_KINDS = ['match_reminder', 'countdown', 'goal', 'result', 'sch
 
 export const kindMeta = (kind) => KIND_META[kind] ?? KIND_META.system
 
-/** A red card is of kind "goal", so that the same people get it. In the lists it looks like what it is. */
-const RED_CARD = { icon: RectangleVertical, tone: 'text-fi-loss bg-fi-loss/10 [&_svg]:fill-current' }
+/** A red card is of kind "goal", so that the same people get it. In the lists it has the colour of the picture. */
+const RED_CARD = { icon: RectangleVertical, tone: 'text-[#E02B33] bg-[#E02B33]/10 [&_svg]:fill-current' }
 const isRedCard = (n) => n.kind === 'goal' && n.data?.card === 'red'
 export const rowMeta = (n) => (isRedCard(n) ? RED_CARD : kindMeta(n.kind))
 

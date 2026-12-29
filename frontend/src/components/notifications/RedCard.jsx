@@ -23,12 +23,12 @@ const RedCard = ({ data, onOpen }) => {
                         <Crest team={team} />
                     </span>
                     <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2 font-display text-lg leading-tight font-bold wrap-break-word text-fi-strong">{player}</span>
+                        <span className="line-clamp-3 font-display text-lg leading-tight font-bold wrap-break-word hyphens-auto text-fi-strong">{player}</span>
                         <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug wrap-break-word text-fi-strong">
                             {what} · {team.name}
                         </span>
                     </span>
-                    <span className="shrink-0 font-display text-3xl font-bold whitespace-nowrap text-fi-strong tabular-nums">{minute}</span>
+                    <span className={`shrink-0 font-display font-bold whitespace-nowrap text-fi-strong tabular-nums ${minute.length > 4 ? 'text-xl' : 'text-3xl'}`}>{minute}</span>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-fi-border pt-2.5 text-[13px]">
                     <span className="min-w-0 wrap-break-word text-fi-muted" aria-hidden="true">
