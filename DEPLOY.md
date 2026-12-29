@@ -52,6 +52,8 @@ Check it: `https://<service>.onrender.com/health` returns `{"status":"ok"}`.
 
 Memory: the free instance restarts the service above 512 MB. Watch it in the Render logs (`Memory: rss … MB, peak … MB` every 10 minutes), or signed in as an admin at `GET /health/memory`, which returns `rss` and `peak` in MB and the API payloads held in memory (`cache_entries`, `cache_mb`).
 
+Outbound data: the free plan includes 5 GB a month. Once an hour the logs say what the server sent out by itself in that hour, with the five biggest parts in MB: `Sent out in the last hour: 0.95 MB (most: supabase notifier_state 0.36, …)`. Answers to visitors aren't in it, nor what each new connection adds (about 2 KB). About 1 MB is normal for an hour without a match, and 3 MB while many are live. The first hour after a start is more, up to 12 MB if the past seasons for the club ratings have to be loaded again.
+
 ## 2. Frontend on Vercel
 
 New Project → import the repo → **Root Directory `frontend`**. Build settings come from `frontend/vercel.json`: Vite, `npm run build`, output `dist`. That file also:
@@ -511,7 +513,7 @@ Without the monitor, a free service stops after **15 minutes without incoming re
 
 | What | While asleep | After waking |
 |---|---|---|
-| Cache warm-up | Stops | Starts 5 s after wake. Data cached in Supabase (`api_cache`) survives, so pages still load; the first requests after a long sleep may wait on the 10-a-minute football API limit. |
+| Cache warm-up | Stops | Starts 5 s after wake. Data cached in Supabase (`api_cache`) survives, so pages still load. Lists that change often are saved there every 10 minutes at most, so after a restart they are fetched again; the first requests after a long sleep may wait on the 10-a-minute football API limit. |
 | Notifications (reminders, kick-off, results, postponements, table changes, scorers) | None sent | Starts 60 s after wake, then every 5 min. It only looks at yesterday to tomorrow, so events older than yesterday are never sent. Already-sent ones aren't repeated (dedupe key in the database). |
 | Goals and countdowns (live watcher) | None sent | Starts 20 s after wake. A goal missed in up to 15 minutes is still sent, with the newest score; after a longer sleep it only takes over the scores. A countdown more than 5 minutes late is skipped. |
 | Notifications on phones and computers | None sent | Starts 10 s after wake. Goals, kick-offs and countdowns of the last 10 minutes and everything else of the last 2 hours are sent; what is older isn't. |
