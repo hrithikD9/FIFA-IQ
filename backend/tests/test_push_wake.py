@@ -6,6 +6,7 @@ import logging
 import re
 import threading
 import time
+from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -151,6 +152,12 @@ def test_while_more_waits_it_goes_on_at_once(job, push, services, monkeypatch): 
 def test_what_was_sent_is_saved_soon_after(job, push, services):  # noqa: F811
     """The numbers on /admin, and devices that are gone, don't wait for the next 30 seconds."""
 
+    async def slowly():
+        await asyncio.sleep(1)
+        return httpx.Response(201)
+
+    services.answers["phone"] = deque([slowly])
+
     async def work():
         await asyncio.sleep(24)
         goal(push, ANA, created_at=at())
@@ -160,6 +167,39 @@ def test_what_was_sent_is_saved_soon_after(job, push, services):  # noqa: F811
         assert push.tables["reports"][0]["good"] == [1]
 
     job.run(work)
+
+
+def test_a_wake_from_another_thread_is_noticed_while_the_loop_sleeps(push, services, monkeypatch):  # noqa: F811
+    """With the real clock, and nothing else that could wake the loop."""
+    for name, seconds in {"START_DELAY": 0, "EVERY": 0.02, "UNTOLD": 5}.items():
+        monkeypatch.setattr(push_sender, name, seconds)
+    push.functions["push_busy_rooms"] = lambda tables, params: []
+    turn_on(ANA, services.browser("phone"))
+    written_at = []
+
+    def write():
+        time.sleep(0.3)
+        goal(push, ANA)
+        written_at.append(time.monotonic())
+        wake()
+
+    async def go():
+        arrived = asyncio.Event()
+
+        async def answer():
+            arrived.set()
+            return httpx.Response(201)
+
+        services.answers["phone"] = deque([answer])
+        monkeypatch.setattr(push_sender, "_sender", make(services))
+        loop = asyncio.create_task(push_sender.push_loop(None))
+        threading.Thread(target=write).start()
+        await arrived.wait()
+        loop.cancel()
+        await asyncio.gather(loop, return_exceptions=True)
+
+    asyncio.run(go())
+    assert time.monotonic() - written_at[0] < 2
 
 
 def test_a_job_that_has_ended_is_not_woken_any_more(job):

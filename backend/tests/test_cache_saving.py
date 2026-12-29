@@ -245,10 +245,12 @@ def test_with_the_real_client_only_the_times_go_out(clock, supabase, monkeypatch
     assert supabase.requests == {"GET api_cache": 2, "POST api_cache": 1, "PATCH api_cache": 1}
     [row] = table["api_cache"]
     assert row["payload"] == payload and row["fetched_at"] == api_cache._to_iso(clock.now)
-    table["api_cache"].clear()
-    clock.now += HOUR
-    ask(cache, payload, HOUR)
-    assert supabase.requests["POST api_cache"] == 2 and table["api_cache"][0]["payload"] == payload
+    table["api_cache"][0] |= {"payload": "of another server", "fetched_at": api_cache._to_iso(clock.now - 1)}
+    for saves in (2, 3):
+        clock.now += HOUR
+        ask(cache, payload, HOUR)
+        assert supabase.requests["POST api_cache"] == saves and table["api_cache"][0]["payload"] == payload
+        table["api_cache"].clear()
 
 
 def test_while_the_table_is_away_nothing_counts_as_saved(clock, monkeypatch):
