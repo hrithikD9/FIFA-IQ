@@ -659,3 +659,12 @@ def test_failed_admin_refresh_is_recorded(db, job_status_db, monkeypatch):
     assert TestClient(app).post("/api/v1/admin/league/refresh").status_code >= 400
     status = next(r["value"] for r in job_status_db.tables["notifier_state"] if r["key"] == "job:league_refresh")
     assert status["state"] == "failed" and status["detail"] == "Manual refresh failed (provider unavailable)"
+
+
+def test_a_saved_model_pick_is_never_made_again_by_a_newer_model(db, monkeypatch):
+    match = fixture(1, NOW + timedelta(days=1), competition={"code": "WC", "name": "World Cup"})
+    old = {"external_match_id": 1, "model": "dl-1.0", "win_prob_home": 0.5, "draw_prob": 0.3, "win_prob_away": 0.2, "pick": "home"}
+    db.tables["league_model_picks"] = [dict(old)]
+    monkeypatch.setattr(league, "model_pick", lambda *a, **k: pytest.fail("a saved pick was made again"))
+    assert league.ensure_model_picks([match], NOW)[1] == old
+    assert db.tables["league_model_picks"] == [old]
