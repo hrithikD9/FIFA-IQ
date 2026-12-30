@@ -35,3 +35,8 @@ class RateLimiter:
 
     def allow(self, key: str) -> bool:
         return allow(self.hits, key, self.limit, self.window_seconds)
+
+    def full(self, key: str) -> bool:
+        """Whether the next one would be refused, without recording anything."""
+        now = time.monotonic()
+        return sum(now - at < self.window_seconds for at in self.hits.get(key, ())) >= self.limit
