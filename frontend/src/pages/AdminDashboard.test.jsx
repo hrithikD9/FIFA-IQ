@@ -20,6 +20,7 @@ const api = vi.hoisted(() => ({
     setLiveAlerts: vi.fn(),
     fetchPush: vi.fn(),
     setPush: vi.fn(),
+    fetchWeeklyEmailPanel: vi.fn(),
     sendAnnouncement: vi.fn(),
     clearCommentReports: vi.fn(),
     muteAuthor: vi.fn(),
@@ -48,6 +49,7 @@ vi.mock('../services/dashboardApi', () => ({
     setLiveAlerts: api.setLiveAlerts,
     fetchPush: api.fetchPush,
     setPush: api.setPush,
+    fetchWeeklyEmailPanel: api.fetchWeeklyEmailPanel,
     sendAnnouncement: api.sendAnnouncement,
 }))
 vi.mock('../services/commentsApi', () => ({
@@ -155,6 +157,7 @@ beforeEach(() => {
     api.fetchApiUsage.mockResolvedValue({ window_hours: 24, providers: [], recent_errors: [] })
     api.fetchAdminJobs.mockResolvedValue(JOBS)
     api.fetchPush.mockResolvedValue(PUSH)
+    api.fetchWeeklyEmailPanel.mockResolvedValue({ ready: false })
     api.fetchAdminLeague.mockResolvedValue(LEAGUE)
     api.fetchModelCheck.mockResolvedValue(MODEL_CHECK)
     api.fetchReportedComments.mockResolvedValue({ comments: [] })

@@ -13,6 +13,7 @@ import { closeTour, openTour } from '../../utils/tourGate'
 import { resetToastKeys } from '../../utils/toastKeys'
 import { SOUND_THROTTLE_MS, playToastSound, resetToastSound } from '../../utils/toastSound'
 
+vi.mock('./WeeklyEmailSettings', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../tour/PageTour', () => ({ default: () => null })) // tested on its own
 vi.mock('../../services/notificationsApi', () => ({
     fetchNotifications: vi.fn(),

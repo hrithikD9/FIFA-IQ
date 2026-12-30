@@ -13,6 +13,7 @@ import LiveToasts from './LiveToasts'
 import NotificationSettings from './NotificationSettings'
 
 // The real provider, settings card and live toasts together.
+vi.mock('./WeeklyEmailSettings', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../../hooks/useRole', () => ({ useRole: () => ({ data: null }) })) // the test buttons: PushDevice.test.jsx
 vi.mock('../../services/footballApi', () => ({ fetchMatch: vi.fn() }))
 vi.mock('../../services/notificationsApi', () => ({

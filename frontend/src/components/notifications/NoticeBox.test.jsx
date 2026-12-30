@@ -16,6 +16,7 @@ import { tourBlocker } from '../../utils/tour'
 import { ToastProvider } from '../ToastContext'
 import NotificationBell from './NotificationBell'
 
+vi.mock('./WeeklyEmailSettings', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../tour/PageTour', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../../hooks/useRole', () => ({ useRole: () => ({ data: null }) })) // the test buttons: PushDevice.test.jsx
 vi.mock('../../services/notificationsApi', () => ({
