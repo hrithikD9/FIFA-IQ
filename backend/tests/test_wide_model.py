@@ -29,6 +29,11 @@ def wide():
     return WidePredictor()
 
 
+@pytest.fixture(scope="module")
+def old():
+    return DeepLearningPredictor()
+
+
 @pytest.fixture
 def unloaded(monkeypatch):
     """As at the start of the server; afterwards the tests have their baseline again."""
@@ -39,16 +44,16 @@ def unloaded(monkeypatch):
 
 # -- which model ------------------------------------------------------------------------------
 @pytest.mark.parametrize(
-    ("setting", "version", "only"),
-    [(None, "dl-2.0", WidePredictor), ("dl", "dl-2.0", WidePredictor), ("dl-2.0", "dl-2.0", WidePredictor), (" DL-1.0 ", "dl-1.0", DeepLearningPredictor)],
+    ("setting", "version"), [(None, "dl-2.0"), ("dl", "dl-2.0"), ("dl-2.0", "dl-2.0"), (" DL-1.0 ", "dl-1.0")]
 )
-def test_prediction_model_chooses_and_only_that_one_is_loaded(unloaded, setting, version, only):
+def test_prediction_model_chooses_and_only_that_one_is_loaded(unloaded, wide, old, setting, version):
     unloaded.delenv("PREDICTION_MODEL") if setting is None else unloaded.setenv("PREDICTION_MODEL", setting)
-    loaded, init = [], only._serve
-    unloaded.setattr(DeepLearningPredictor, "_serve", lambda self, engine: loaded.append(type(self)) or init(self, engine))
+    loaded = []
+    unloaded.setattr(dl_predictor, "WidePredictor", lambda: loaded.append("dl-2.0") or wide)
+    unloaded.setattr(dl_predictor, "DeepLearningPredictor", lambda: loaded.append("dl-1.0") or old)
     assert get_predictor().info.version == version
     assert get_predictor() is get_predictor()
-    assert loaded == [only]
+    assert loaded == [version]
 
 
 def broken_copy(tmp_path, how):
@@ -79,10 +84,11 @@ def broken_copy(tmp_path, how):
 @pytest.mark.parametrize(
     "how", ["no weights", "half the weights", "weights that aren't numbers", "no cutoff", "a cutoff that isn't a date", "inputs in another order"]
 )
-def test_dl_1_serves_when_the_files_of_dl_2_are_missing_or_broken(unloaded, tmp_path, caplog, how):
+def test_dl_1_serves_when_the_files_of_dl_2_are_missing_or_broken(unloaded, old, tmp_path, caplog, how):
     unloaded.setenv("PREDICTION_MODEL", "dl")
     folder, init = broken_copy(tmp_path, how), WidePredictor.__init__
     unloaded.setattr(WidePredictor, "__init__", lambda self: init(self, artifacts=folder))
+    unloaded.setattr(dl_predictor, "DeepLearningPredictor", lambda: old)
     with caplog.at_level(logging.ERROR):
         assert get_predictor().info.version == "dl-1.0"
     assert "dl-2.0 can't be loaded" in caplog.text and "Serving dl-1.0 instead" in caplog.text
@@ -100,15 +106,15 @@ def test_dl_1_also_needs_its_cutoff(tmp_path):
 
 
 # -- predictions ------------------------------------------------------------------------------
-def test_the_answer_has_the_same_fields_as_before(wide):
-    new, old = wide.predict("Spain", "France", neutral=True, match_type="world_cup"), DeepLearningPredictor().predict("Spain", "France", neutral=True)
-    assert new.keys() == old.keys() and new["factors"].keys() == old["factors"].keys() and new["model"].keys() == old["model"].keys()
+def test_the_answer_has_the_same_fields_as_before(wide, old):
+    new, before = (p.predict("Spain", "France", neutral=True, match_type="world_cup") for p in (wide, old))
+    assert new.keys() == before.keys() and new["factors"].keys() == before["factors"].keys() and new["model"].keys() == before["model"].keys()
     assert new["home_win"] + new["draw"] + new["away_win"] == pytest.approx(1)
     assert 0 <= new["factors"]["ppg_home"] <= 3  # shown on the 3-1-0 scale
 
 
-def test_ratings_and_points_shown_are_those_of_dl_1(wide):
-    old, day = DeepLearningPredictor(), date(2026, 7, 19)
+def test_ratings_and_points_shown_are_those_of_dl_1(wide, old):
+    day = date(2026, 7, 19)
     for team in ("Spain", "Bangladesh", "Brazil", "San Marino"):
         a, b = wide.engine.state(team, day), old.engine.state(team, day)
         assert (a.ppg10, a.ppg5, a.gf10, a.ga10) == pytest.approx((b.ppg10, b.ppg5, b.gf10, b.ga10))
@@ -212,14 +218,14 @@ def test_a_model_that_cannot_be_loaded_does_not_stop_the_server(unloaded, caplog
 
 # -- the daily files --------------------------------------------------------------------------
 @pytest.fixture
-def served(tmp_path, monkeypatch):
+def served(tmp_path, monkeypatch, wide):
     """Copies of the three files, served by dl-2.0."""
     for name in ("DATA", "GOALS", "SHOOTOUTS"):
         source = getattr(dl_predictor, name)
         shutil.copy(source, tmp_path / source.name)
         monkeypatch.setattr(dl_predictor, name, tmp_path / source.name)
     monkeypatch.setattr(dl_predictor, "_instance", None)
-    monkeypatch.setattr(predictor_module, "_predictor", WidePredictor(*(tmp_path / n for n in ("results.csv", "goalscorers.csv", "shootouts.csv"))))
+    monkeypatch.setattr(predictor_module, "_predictor", wide)
     return {n: (tmp_path / n).read_text(encoding="utf-8") for n in ("results.csv", "goalscorers.csv", "shootouts.csv")}, tmp_path
 
 
@@ -230,11 +236,11 @@ def on_disk(folder):
 
 def test_all_three_files_are_refreshed(served):
     files, folder = served
-    old = get_predictor()
+    before = get_predictor()
     assert model_data_files() == ("goalscorers.csv", "shootouts.csv")
     new = {"results.csv": files["results.csv"] + NEW_MATCH, "goalscorers.csv": files["goalscorers.csv"] + NEW_GOAL, "shootouts.csv": files["shootouts.csv"] + NEW_SHOOTOUT}
     assert refresh_model_data(new["results.csv"], {n: t for n, t in new.items() if n != "results.csv"}) == ("2026-12-01", [])
-    assert get_predictor() is not old and isinstance(get_predictor(), WidePredictor)
+    assert get_predictor() is not before and isinstance(get_predictor(), WidePredictor)
     assert on_disk(folder) == new
 
 

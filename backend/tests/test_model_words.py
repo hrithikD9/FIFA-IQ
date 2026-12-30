@@ -2,7 +2,6 @@
 
 import importlib.util
 import json
-import re
 from pathlib import Path
 
 import pytest
@@ -55,7 +54,7 @@ def test_the_report_has_the_numbers_of_the_json():
 def test_the_notebook_and_the_source_of_the_data_are_there():
     notebook = json.loads((ROOT / "ml/notebooks/match_model_dl2.ipynb").read_text(encoding="utf-8"))
     code = "".join("".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code")
-    assert re.search(r"^def match_inputs\(", code, re.M)
+    assert "def match_inputs(" in code and "def build(" in code
     assert "martj42/international_results" in README and "public domain (CC0)" in README
 
 
