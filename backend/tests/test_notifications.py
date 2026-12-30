@@ -103,6 +103,28 @@ def test_scorer_events_describe_new_goals_and_assists():
     assert event.targets == [("player", 1)] and event.link == "/players/1"
 
 
+IN_LEAGUE = [
+    ("PL", "in the Premier League"), ("BL1", "in the Bundesliga"), ("CL", "in the Champions League"),
+    ("PD", "in La Liga"), ("SA", "in Serie A"), ("FL1", "in Ligue 1"),
+]
+
+
+@pytest.mark.parametrize("code, words", IN_LEAGUE)
+def test_places_and_scorers_name_the_league_as_in_a_sentence_and_keep_their_keys(code, words):
+    [place], state = standings_events(code, table((1, 81, "Barça", 16, 37)), {"81": 2})
+    assert place.title == f"Barça up to 1st {words}"
+    assert place.key == f"pos:{code}:81:16:1" and state == {"81": 1}  # as before, so nobody gets it twice
+
+    [goal], state = scorer_events(code, [scorer(1, "Raphinha", 10, 5)], {"1": [9, 5]})
+    assert goal.body == f"10 goals · 5 assists {words} this season"
+    assert goal.key == f"scorer:{code}:1:10:5" and state == {"1": [10, 5]}
+
+
+def test_a_league_name_that_stands_alone_has_no_the():
+    [event] = match_events([match(4, "finished", score={"home": 2, "away": 1, "winner": "home"}, competition={"name": "Premier League", "code": "PL"})], NOW)
+    assert event.body == "Premier League · Barça win"
+
+
 def test_prediction_events_grade_saved_predictions():
     finished = {4: match(4, "finished", score={"home": 2, "away": 1, "winner": "home"})}
     preds = [

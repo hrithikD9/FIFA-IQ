@@ -17,7 +17,7 @@ from app.database import supabase
 from app.services import league, weekly_choices
 from app.services.football import CATALOG_LEAGUES, FootballService
 from app.services.match_details import _name_match
-from app.services.notifier import LEAGUE_NAMES, SCORER_LIMIT, _name, competition_name
+from app.services.notifier import LEAGUE_NAMES, SCORER_LIMIT, _name, competition_name, in_league
 from app.services.paging import chunks
 from app.services.providers import ProviderError
 
@@ -221,7 +221,7 @@ def _table(code: str, rows: list[dict[str, Any]], club_id: int) -> Table | None:
 def _season(scorer: dict[str, Any], league_name: str) -> str:
     """ "12 goals and 9 assists in La Liga this season." """
     counted = [f"{n} {word}{'' if n == 1 else 's'}" for n, word in ((scorer["goals"], "goal"), (scorer["assists"], "assist")) if n]
-    return f"{' and '.join(counted)} in {league_name} this season."
+    return f"{' and '.join(counted)} {in_league(league_name)} this season."
 
 
 def possessive(name: str) -> str:

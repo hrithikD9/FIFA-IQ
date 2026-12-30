@@ -8,7 +8,7 @@ from datetime import date, datetime
 from html import escape
 from typing import Any
 
-from app.services.notifier import _name, ordinal
+from app.services.notifier import _name, in_league, ordinal
 from app.services.weekly_choices import MONTHLY
 from app.services.weekly_facts import Facts, Match, possessive
 
@@ -74,7 +74,7 @@ def _place(facts: Facts) -> str:
         return ""
     place = ordinal(table.place)
     if table.before is None:
-        return f", {place} in {table.league}"
+        return f", {place} {in_league(table.league)}"
     if table.before == table.place:
         return f", still {place}"
     return f", {'up' if table.place < table.before else 'down'} to {place}"
@@ -100,7 +100,7 @@ def _standing(facts: Facts) -> str:
     table = facts.table
     points = f"{table.points} point{'' if table.points == 1 else 's'}"
     gap = f"level with {table.other}" if not table.gap else f"{table.gap} {'ahead of' if table.place == 1 else 'behind'} {table.other}"
-    return f"in {table.league} with {points}{f', {gap}' if table.other else ''}."
+    return f"{in_league(table.league)} with {points}{f', {gap}' if table.other else ''}."
 
 
 def _open(n: int) -> str:

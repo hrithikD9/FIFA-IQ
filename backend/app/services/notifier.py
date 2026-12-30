@@ -61,6 +61,7 @@ KINDS = ("match_reminder", "countdown", "goal", "result", "schedule_change", "st
 DEFAULT_PREFS = {kind: True for kind in KINDS}
 
 LEAGUE_NAMES = {"PD": "La Liga", "PL": "Premier League", "BL1": "Bundesliga", "SA": "Serie A", "FL1": "Ligue 1", "CL": "Champions League"}
+WITH_THE = {"Premier League", "Bundesliga", "Champions League"}
 SCORER_COMPETITIONS = (*CATALOG_LEAGUES, "CL")
 SCORER_LIMIT = 50
 REMINDER_WINDOW = timedelta(hours=24)
@@ -119,6 +120,11 @@ def _name(team: dict[str, Any] | None) -> str | None:
 def competition_name(match: dict[str, Any]) -> str:
     comp = match.get("competition") or {}
     return LEAGUE_NAMES.get(comp.get("code")) or comp.get("name") or "Match"
+
+
+def in_league(name: str) -> str:
+    """ "in the Premier League", "in La Liga": for sentences. A name that stands alone has no "the"."""
+    return f"in the {name}" if name in WITH_THE else f"in {name}"
 
 
 # -- pure event builders ------------------------------------------------------
@@ -193,7 +199,7 @@ def standings_events(code: str, standings: dict[str, Any], previous: dict[str, i
         direction = "up" if pos < before else "down"
         events.append(
             Event("standings", f"pos:{code}:{tid}:{row.get('played')}:{pos}",
-                  f"{_name(team)} {direction} to {ordinal(pos)} in {league}",
+                  f"{_name(team)} {direction} to {ordinal(pos)} {in_league(league)}",
                   f"{row.get('points')} pts from {row.get('played')} games (was {ordinal(before)})",
                   link=f"/teams/{tid}", targets=[("club", tid)])
         )
@@ -232,7 +238,7 @@ def scorer_events(code: str, scorers: list[dict[str, Any]], previous: dict[str, 
         events.append(
             Event("player", f"scorer:{code}:{pid}:{goals}:{assists}",
                   f"{name} {_involvement(max(dg, 0), max(da, 0))}",
-                  f"{goals} goals · {assists} assists in {league} this season",
+                  f"{goals} goals · {assists} assists {in_league(league)} this season",
                   link=f"/players/{pid}", targets=[("player", pid)])
         )
     return events, current
