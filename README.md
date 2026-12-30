@@ -89,6 +89,24 @@ It needs two keys on the server ([DEPLOY.md](DEPLOY.md#notifications-on-phones-a
 
 How it works: the database puts new notifications into a queue (`backend/supabase_push.sql`), `backend/app/services/push_sender.py` takes them out and sends them, and `web_push.py` encrypts them for each device and lets the server call only the push services of Google, Mozilla, Apple and Microsoft. In the page: `frontend/public/push-sw.js` (part of the service worker), `frontend/src/utils/push.js`, `frontend/src/context/PushDeviceContext.jsx`, `frontend/src/components/notifications/DeviceSettings.jsx`, and `AskNotifications.jsx` (when the box opens) with `AskBox.jsx` beside it.
 
+### Weekly email
+
+On Monday at 08:00 in their own time zone, people who said yes get an email about their favourite club: results, the place in the table, the next two matches, a scorer, and their points against the AI in the last League round. Or once a month, on the first Monday, about the month before. Every sentence is put together from facts the site already has, without AI, and a part without data is left out.
+
+- **Only after a yes:** someone with a favourite club is asked once, on the Dashboard, and closing the box means no. On `/welcome` there is a box that isn't ticked beforehand. It can be changed in the notification settings at any time. The server keeps when and where the answer was given, and the time zone.
+- **Where it goes:** to the confirmed address the account has at that moment.
+- **Nothing to say:** if the club had no match in the period and has none in the next 7 days, no email is sent.
+- **Pictures:** one of four drawings in the club's colours (`club_art.py`), a happy one after a win. Each is made once per club, by a process of its own with low priority, and kept in Supabase Storage. If that fails, the email goes without it.
+- **How many:** at most 240 in 24 hours, so that 60 of the email provider's 300 a day stay free for sign-ups and password resets. The rest go out on the next days at 08:00, until Friday, and whoever got none is first the next week.
+- **Never twice:** each email is noted in the database before it is handed over. If no answer comes back, it counts as "unknown" and isn't sent again.
+- **Stopping it:** the link in the email works without signing in, and the page has a button to turn it back on.
+- **Football data:** from the season lists that are cached anyway, at most 5 requests a minute, after live scores and notifications.
+- **Admin:** `/admin`, "Weekly email": the switch (off at first; while it is off nobody is asked and nothing is sent), how many get it, how last Monday went, "Send me a test" to the admin's own address, and "See the email".
+
+It needs `BREVO_API_KEY` and its SQL file ([DEPLOY.md](DEPLOY.md#weekly-email)). Without the key nothing of it can be seen.
+
+How it works: `backend/app/services/weekly_email.py` (when and to whom), `weekly_facts.py` (what happened), `weekly_mail.py` (the email), `weekly_choices.py` (the database), `brevo.py` (sending), `club_pictures.py` and `club_colours.py`; in the page `AskWeeklyEmail.jsx` and `WeeklyEmailSettings.jsx` in `frontend/src/components/notifications/`, `frontend/src/pages/WeeklyEmail.jsx` and `frontend/src/components/admin/WeeklyEmailPanel.jsx`. The PNGs are drawn with [resvg_py](https://github.com/baseplate-admin/resvg-py) (MIT).
+
 ### Notification sound
 
 Toasts play a short chime: a soft one for notifications, countdowns and kick-offs, a brighter one for goals and full time, and three quick notes for people talking or mentioning you in Community. Browsers allow sound only after the first click or tap on the page. There is at most one chime every 2 seconds. The "Notification sound" switch is on by default and saved per user in that browser.
@@ -216,13 +234,13 @@ Counted from the code on 30 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 2,396, in 75 files |
-| Frontend tests | 1,782, in 142 files |
-| Database test scripts | 25, plus the re-run check |
-| API endpoints | 130 (127 under `/api/v1`) |
-| SQL migration files | 31 |
-| Database tables | 45 |
-| Frontend pages | 27 |
+| Backend tests | 2,522, in 78 files |
+| Frontend tests | 1,828, in 146 files |
+| Database test scripts | 26, plus the re-run check |
+| API endpoints | 139 (136 under `/api/v1`) |
+| SQL migration files | 32 |
+| Database tables | 47 |
+| Frontend pages | 28 |
 
 ## Project structure
 
@@ -279,6 +297,7 @@ In the Supabase SQL editor, run these files **in order** (each is safe to re-run
 29. `backend/supabase_community_match_rooms.sql`: match rooms without a match id, their invitations (`chat_match_invites`), and messages by the app itself, which don't count as unread. **Run it before deploying a backend that uses it**: without it, the invitations and the "Community" panel don't load. It ends with its own check
 30. `backend/supabase_live_alerts.sql`: "Notify me" matches in the account (`match_watches`, at most 20 per person, backend only), who gets the alerts about a match, and taking them out of the bell when it is over. **Run it before deploying a backend that uses it**: without it, that backend still starts and works, but without goal alerts, countdowns and "Notify me". It ends with its own check
 31. `backend/supabase_push.sql`: notifications on phones and computers: the devices (`push_devices`, at most 10 per person, backend only), what waits to be sent, how it went, and who hears that people are talking in a room. **Run it before deploying a backend that uses it**: without it, that backend still starts and works, but without notifications on devices. It ends with its own check
+32. `backend/supabase_weekly_email.sql`: the weekly email: who said yes (`email_choices`), what was sent (`email_sends`), both backend only, and the public Storage bucket `email-art` for its pictures. **Run it before deploying a backend that uses it**: without it, that backend still starts and works, but without the weekly email. It ends with its own check
 
 ### 3. Backend
 
@@ -302,6 +321,7 @@ AI_PROVIDER=gemini                              # "Ask the match": gemini (defau
 GEMINI_API_KEY=<Google AI Studio key>           # server only
 VAPID_PRIVATE_KEY=<made by a command>           # notifications on phones and computers; server only (see DEPLOY.md)
 VAPID_SUBJECT=<address of the site>             # goes with it
+BREVO_API_KEY=<Brevo API key>                   # the weekly email; server only (see DEPLOY.md)
 ```
 
 ```bash
