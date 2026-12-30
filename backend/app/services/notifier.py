@@ -52,7 +52,7 @@ from app.services import league
 from app.services.grading import OUTCOMES, grade, split_percents
 from app.services.on_this_day import _matches_by_day
 from app.services.paging import all_rows, chunks
-from app.services.predictor import refresh_model_data
+from app.services.predictor import model_data_files, refresh_model_data
 from app.services.providers import NotInDemoSnapshot, ProviderError, ProviderRateLimited
 
 logger = logging.getLogger(__name__)
@@ -358,6 +358,7 @@ class Notifier:
         self.svc = svc
         self.spacing = spacing_seconds
         self.issues: list[str] = []  # what went wrong in the last run, for the admin dashboard
+        self.data_problems: list[str] = []  # the model's files that the last daily download couldn't update: shown until the next one
 
     def _load_follows(self) -> list[dict[str, Any]]:
         return all_rows(lambda: supabase.table("follows").select("user_id, entity_type, entity_id, name, crest").order("id"))
@@ -409,22 +410,30 @@ class Notifier:
     def _download_intl() -> str:
         if demo_mode():  # frozen data: no results download, no model data refresh
             raise NotInDemoSnapshot()
-        url = os.getenv("NOTIFIER_INTL_URL", INTL_URL)
-        with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310 (fixed https URL)
-            return resp.read().decode("utf-8")
+        return _download(os.getenv("NOTIFIER_INTL_URL", INTL_URL))
 
     @staticmethod
-    def _refresh_model_data(text: str) -> None:
-        """Serve the model with the downloaded dataset; on a bad download keep the current one."""
+    def _refresh_model_data(text: str) -> list[str]:
+        """Serve the model with the downloaded dataset, and with the other files it needs from the same folder. Of a bad
+        download the current copy stays. Returns what wasn't updated."""
+        folder = os.getenv("NOTIFIER_INTL_URL", INTL_URL).rpartition("/")[0]
+        extras, problems = {}, []
+        for name in model_data_files():
+            try:
+                extras[name] = _download(f"{folder}/{name}")
+            except Exception as exc:
+                logger.warning("Notifier: %s download failed (%s)", name, exc)
+                problems.append(f"{name} not updated (download failed)")
         try:
-            data_up_to = refresh_model_data(text)
+            data_up_to, refused = refresh_model_data(text, extras)
         except Exception as exc:
             logger.warning("Notifier: results dataset not updated (%s)", exc)
-            return
+            return ["the model's data not updated (results.csv refused)"]
         if data_up_to:
             world_cup_summary.cache_clear()  # history pages read the same file
             _matches_by_day.cache_clear()
             logger.info("Notifier: model data now up to %s", data_up_to)
+        return problems + [f"{name} not updated (refused)" for name in refused]
 
     @staticmethod
     def _tell(events: list[Event], matches: list[dict[str, Any]]) -> tuple[int, list[Event]]:
@@ -544,7 +553,7 @@ class Notifier:
                 self.issues.append("international results download failed")
                 done = False
             else:
-                await run_in_threadpool(self._refresh_model_data, text)
+                self.data_problems = await run_in_threadpool(self._refresh_model_data, text)
             if done:
                 await run_in_threadpool(self._delete_old, now)
                 try:
@@ -552,6 +561,7 @@ class Notifier:
                 except Exception as exc:  # the table from supabase_live_alerts.sql may not exist
                     logger.info("Notifier: old \"Notify me\" matches not dropped (%s)", type(exc).__name__)
                 state["daily"] = {"checked_at": now.isoformat()}
+        self.issues += self.data_problems
 
         found, told = len(events), 0
         if matches:
@@ -567,6 +577,11 @@ class Notifier:
         for key, value in state.items():
             await run_in_threadpool(self._set_state, key, value)
         return stats
+
+
+def _download(url: str) -> str:
+    with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310 (fixed https URL)
+        return resp.read().decode("utf-8")
 
 
 def _reason(exc: Exception) -> str:

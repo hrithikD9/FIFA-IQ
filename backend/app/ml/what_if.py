@@ -1,8 +1,8 @@
 """Hypothetical scenarios: change some of the model's inputs and predict again.
 
 The real deep-learning model runs on the real feature vector with only the
-requested inputs changed (venue, match type, form inputs, Elo). Nothing is
-saved. This shows how the inputs drive the prediction; it is not a forecast of
+requested inputs changed (venue, match type, form inputs, Elo and what follows
+from it). Nothing is saved. This shows how the inputs drive the prediction; it is not a forecast of
 what would really happen.
 
 Per-team changes (Elo shift, form date) travel with the team, so at a neutral
@@ -19,20 +19,13 @@ from typing import Any
 import numpy as np
 
 from app.ml.dl_predictor import DeepLearningPredictor, _as_date, explain_parts
-from app.ml.features import EMPTY, FEATURE_NAMES, HOME_ELO, MATCH_TYPES, FeatureEngine
+from app.ml.features import EMPTY, MATCH_TYPES
 from app.services.predictor import UnsupportedTeamError
 
 YEAR = timedelta(days=365)
 ELO_SHIFT_LIMIT, ELO_SHIFT_STEP = 100, 25
 VENUES = ("home", "neutral", "away")
 TYPE_LABELS = {"friendly": "Friendly", "qualifier": "Qualifier", "tournament": "Tournament", "world_cup": "World Cup"}
-
-I_ELO_HOME, I_ELO_AWAY, I_ELO_DIFF = (FEATURE_NAMES.index(n) for n in ("elo_home", "elo_away", "elo_diff_adj"))
-# Form inputs by position in the fixture: points per game (10 and 5 matches), goals for/against (10).
-FORM = {
-    "home": [FEATURE_NAMES.index(n) for n in ("home_ppg10", "home_gf10", "home_ga10", "home_ppg5")],
-    "away": [FEATURE_NAMES.index(n) for n in ("away_ppg10", "away_gf10", "away_ga10", "away_ppg5")],
-}
 
 
 class WhatIfError(ValueError):
@@ -63,23 +56,6 @@ class Overrides:
                 raise WhatIfError(f"Elo changes go from -{ELO_SHIFT_LIMIT} to +{ELO_SHIFT_LIMIT} in steps of {ELO_SHIFT_STEP}.")
 
 
-def feature_vector(
-    engine: FeatureEngine, first: str, second: str, at_neutral: bool, kind: str, day: date,
-    elo_shift: dict[str, int], form_day: dict[str, date],
-) -> list[float]:  # fmt: skip
-    """The model's inputs for `first` (listed home) v `second`, with per-team changes applied."""
-    x = engine.features(first, second, at_neutral, kind, day)
-    for side, team in (("home", first), ("away", second)):
-        if team in form_day:
-            s = engine.state(team, form_day[team])
-            for i, v in zip(FORM[side], (s.ppg10, s.gf10, s.ga10, s.ppg5)):
-                x[i] = v
-    x[I_ELO_HOME] += elo_shift.get(first, 0)
-    x[I_ELO_AWAY] += elo_shift.get(second, 0)
-    x[I_ELO_DIFF] = (x[I_ELO_HOME] + (0 if at_neutral else HOME_ELO) - x[I_ELO_AWAY]) / 400
-    return x
-
-
 def _probs(p: np.ndarray) -> dict[str, float]:
     home, away = round(float(p[0]), 4), round(float(p[2]), 4)
     return {"home": home, "draw": round(1 - home - away, 4), "away": away}
@@ -94,7 +70,7 @@ def what_if(
     if not (h and a):
         raise UnsupportedTeamError([t for t, c in ((home, h), (away, a)) if not c])
     kind = match_type if match_type in MATCH_TYPES else "friendly"
-    day = _as_date(as_of) or (engine.last_day + timedelta(days=1))
+    day = _as_date(as_of) or model.present_day()
     base = model.predict(h, a, neutral=neutral, as_of=day, match_type=kind)
 
     venue = "neutral" if neutral else "home"
@@ -113,31 +89,26 @@ def what_if(
         if engine.state(team, when) is EMPTY:
             raise WhatIfError(f"{team} have no matches before {when.isoformat()}.")
 
-    def vector(first: str, second: str, at_neutral: bool) -> np.ndarray:
-        return np.asarray(feature_vector(engine, first, second, at_neutral, new_kind, day, elo_shift, form_day), dtype=np.float32)
-
-    if new_venue == "home":
-        p = model._forward(vector(h, a, False))
-    elif new_venue == "away":  # the listed away side plays at home: predict from its side, map back
-        p = model._forward(vector(a, h, False))[::-1]
+    changes = {"elo_shift": elo_shift, "form_day": form_day}
+    if new_venue == "away":  # the listed away side plays at home: predict from its side, map back
+        p = model.probabilities(a, h, False, new_kind, day, **changes)[::-1]
     else:
-        p = (model._forward(vector(h, a, True)) + model._forward(vector(a, h, True))[::-1]) / 2
+        p = model.probabilities(h, a, new_venue == "neutral", new_kind, day, **changes)
     after = _probs(p)
 
     # The explanation's inputs, from the home side's view, with the changes applied.
-    x = vector(h, a, new_venue == "neutral")
     factors = {
         **base["factors"],
-        "elo_home": round(float(x[I_ELO_HOME])),
-        "elo_away": round(float(x[I_ELO_AWAY])),
-        "ppg_home": round(float(x[FORM["home"][0]]), 2),
-        "ppg_away": round(float(x[FORM["away"][0]]), 2),
+        "elo_home": round(engine.state(h, day).elo + elo_shift[h]),
+        "elo_away": round(engine.state(a, day).elo + elo_shift[a]),
+        "ppg_home": round(engine.state(h, form_day.get(h, day)).ppg10, 2),
+        "ppg_away": round(engine.state(a, form_day.get(a, day)).ppg10, 2),
     }
     only_form = bool(form_day) and new_venue == venue and new_kind == kind and not any(elo_shift.values())
     sentences = explain_parts(h, a, after["home"], after["away"], factors, form_only=only_form)
 
-    changes = _changes(h, a, base, venue, new_venue, kind, new_kind, ov, form_day, day)
-    if not changes:
+    changed = _changes(h, a, base, venue, new_venue, kind, new_kind, ov, form_day, day)
+    if not changed:
         raise WhatIfError("Change at least one input to see a scenario.")
     return {
         "home_team": h,
@@ -145,7 +116,7 @@ def what_if(
         "hypothetical": True,
         "base": {"home": base["home_win"], "draw": base["draw"], "away": base["away_win"]},
         "what_if": after,
-        "changes": changes,
+        "changes": changed,
         "explanation": sentences[1] if only_form else sentences[0],
         "as_of": day.isoformat(),
         "model": base["model"],

@@ -9,8 +9,8 @@ from app.core.rate_limit import RateLimiter
 from app.core.security import get_current_user
 from app.main import app
 from app.ml.dl_predictor import ARTIFACTS, DATA, DeepLearningPredictor, artifacts_available
-from app.ml.features import FEATURE_NAMES
-from app.ml.what_if import FORM, Overrides, WhatIfError, feature_vector, what_if
+from app.ml.features import FEATURE_NAMES, FORM, feature_vector
+from app.ml.what_if import Overrides, WhatIfError, what_if
 from app.routers import predictions as router
 from app.services.predictor import BaselinePredictor
 

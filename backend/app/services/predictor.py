@@ -1,16 +1,15 @@
 """Match outcome predictor behind a stable interface.
 
 Everything that needs a prediction (the /predictions endpoints, grading, the
-model check) goes through `get_predictor()`. The current implementation is the
-baseline rating formula in `analytics.py`; the deep-learning model will replace
-it by providing the same methods, without changes to callers.
+model check) goes through `get_predictor()`: the deep-learning model
+(app/ml/dl_predictor.py), or the baseline rating formula in `analytics.py`.
 """
 
 from __future__ import annotations
 
 import os
 from dataclasses import asdict, dataclass
-from typing import Any, Protocol
+from typing import Any, Mapping, Protocol
 
 from app.models.team import Team
 from app.services.analytics import calculate_match_probabilities, underdog_insight_generator
@@ -112,30 +111,41 @@ _predictor: Predictor | None = None
 def get_predictor() -> Predictor:
     """The deep-learning model when its trained artifacts are present, else the baseline.
 
-    PREDICTION_MODEL=baseline forces the baseline (e.g. for comparison or tests).
+    PREDICTION_MODEL: dl-1.0 brings back the model before dl-2.0, baseline forces the
+    baseline (e.g. for comparison or tests). Everything else is the newest, dl-2.0.
+    The first call takes seconds: main.py makes it in a thread when the server starts.
     """
     global _predictor
     if _predictor is None:
         from app.ml.dl_predictor import artifacts_available, load_dl_predictor
 
-        if os.getenv("PREDICTION_MODEL", "dl").lower() != "baseline" and artifacts_available():
-            _predictor = load_dl_predictor()
+        wanted = os.getenv("PREDICTION_MODEL", "dl").strip().lower()
+        if wanted != "baseline" and artifacts_available():
+            _predictor = load_dl_predictor(wanted)
         else:
             _predictor = BaselinePredictor()
     return _predictor
 
 
-def refresh_model_data(text: str) -> str | None:
-    """Serve the deep-learning model with a newer results dataset (no retraining).
+def model_data_files() -> tuple[str, ...]:
+    """The files that the active model needs beside the results dataset."""
+    return getattr(get_predictor(), "extra_files", ())
 
-    Returns the new last match date, or None when the baseline is active. Raises
-    ValueError (nothing changed) if the dataset is rejected.
+
+def refresh_model_data(text: str, extras: Mapping[str, str] | None = None) -> tuple[str | None, list[str]]:
+    """Serve the deep-learning model with a newer results dataset (no retraining), and with newer
+    copies of its other files (`extras`: name -> text).
+
+    Returns the new last match date (None when the baseline is active) and the names of the
+    `extras` that were refused, whose old copies stay. Raises ValueError (nothing changed) if
+    the results dataset is rejected.
     """
     global _predictor
-    if not hasattr(get_predictor(), "engine"):
-        return None
+    current = get_predictor()
+    if not hasattr(current, "engine"):
+        return None, []
     from app.ml.dl_predictor import refresh_data
 
-    fresh = refresh_data(text)
+    fresh, refused = refresh_data(current, text, extras or {})
     _predictor = fresh
-    return fresh.engine.last_day.isoformat()
+    return fresh.engine.last_day.isoformat(), refused

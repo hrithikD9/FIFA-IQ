@@ -265,7 +265,7 @@ class NotifierService(FakeService):
 
 def test_notifier_grades_picks_and_tells_the_user(db, monkeypatch):
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
-    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text, extras: (None, []))
     db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", 2, 1), pick_row(2, "u2-abcdef", 9, "away")]
     db.tables["league_model_picks"] = [model_row(9, "home", 1, 0)]
     notifier = Notifier(NotifierService([FINISHED]), spacing_seconds=0)
@@ -285,7 +285,7 @@ def test_notifier_grades_picks_and_tells_the_user(db, monkeypatch):
 @pytest.fixture
 def notifier(db, monkeypatch):
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
-    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text, extras: (None, []))
     monkeypatch.setitem(league._club, "built_at", NOW + timedelta(days=365))
     db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", 2, 1), pick_row(2, "u2-abcdef", 9, "away")]
     return Notifier(NotifierService([FINISHED]), spacing_seconds=0)
@@ -403,7 +403,7 @@ def test_the_first_run_looks_back_one_day(db, notifier):
 
 def test_notifier_records_the_models_pick_before_kickoff(db, monkeypatch):
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
-    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text, extras: (None, []))
     asyncio.run(Notifier(NotifierService([OPEN, KICKED_OFF]), spacing_seconds=0).run_once(NOW))
     assert [r["external_match_id"] for r in db.tables["league_model_picks"]] == [1]
 

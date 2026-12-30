@@ -283,21 +283,23 @@ async def model_summary() -> dict[str, Any]:
     worked examples predicted from pre-match data: the latest World Cup final and, with
     the League's score pick and points, a semi-final.
     Local only: no external API calls."""
+    summary = await run_in_threadpool(_model_card)
+    if "example" in summary:
+        summary["example"]["flags"] = await _flags([summary["example"]["home_team"], summary["example"]["away_team"]])
+    return summary
+
+
+def _model_card() -> dict[str, Any]:
     predictor = get_predictor()
-    meta = getattr(predictor, "meta", None)
+    evaluation = getattr(predictor, "evaluation", None)
     summary: dict[str, Any] = {
         "model": predictor.info.__dict__,
         "teams": len(predictor.supported_teams()),
         "data_up_to": _data_up_to(predictor),
     }
-    if not meta:
+    if not evaluation:
         return summary
-    summary["evaluation"] = {
-        "test": "2026 FIFA World Cup (104 matches, none used in training)",
-        "training_cutoff": meta["training_cutoff"],
-        "data_last_match": meta["data_last_match"],
-        "metrics": meta["metrics"]["test_world_cup_2026"],
-    }
+    summary["evaluation"] = {**evaluation, "dataset_matches": len(predictor.engine.matches)}
     final = next(
         (m for m in reversed(predictor.engine.matches) if m.tournament == "FIFA World Cup" and m.day.year == 2026),
         None,
@@ -312,12 +314,10 @@ async def model_summary() -> dict[str, Any]:
             "prediction": {"home": p["home_win"], "draw": p["draw"], "away": p["away_win"]},
             "result": {"home": final.home_goals, "away": final.away_goals},
             "factors": p["factors"],
-            "flags": await _flags([final.home, final.away]),
         }
     finished = finished_example()
     if finished:
         summary["finished_example"] = finished
-    summary["evaluation"]["dataset_matches"] = len(predictor.engine.matches)
     return summary
 
 
@@ -333,7 +333,7 @@ async def _flags(names: list[str]) -> dict[str, str]:
 @router.get("/model", status_code=status.HTTP_200_OK)
 async def get_model_info(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     """The active model, the teams it can predict, and each team's code and flag."""
-    predictor = get_predictor()
+    predictor = await run_in_threadpool(get_predictor)
     teams = predictor.supported_teams()
     try:
         directory = await get_football_service().national_teams()
@@ -362,7 +362,7 @@ async def compute_prediction(
     """Compute outcome probabilities for two teams. Writes nothing to the database."""
     _same_team(request.home_team, request.away_team)
     try:
-        result = _predict(request, request.kickoff_utc)
+        result = await run_in_threadpool(_predict, request, request.kickoff_utc)
     except UnsupportedTeamError as exc:
         raise _unsupported(exc) from exc
 
@@ -541,12 +541,15 @@ async def model_check(current_user: dict[str, Any] = Depends(get_current_user)) 
     Each match is predicted as of its kick-off date (features use only earlier
     matches) with its real venue; the result itself is never an input.
     """
-    predictor = get_predictor()
     try:
         matches = await get_football_service().competition_matches(MODEL_CHECK_COMPETITION)
     except ProviderError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.public_message) from exc
+    return await run_in_threadpool(_check_model, matches)
 
+
+def _check_model(matches: list[dict[str, Any]]) -> dict[str, Any]:
+    predictor = get_predictor()
     finished = [m for m in matches if m["status"] == "finished" and m["home_team"] and m["away_team"]]
     evaluated = []
     for m in finished:
