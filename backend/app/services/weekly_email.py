@@ -148,8 +148,9 @@ class Mailer:
                 except NotReady:
                     raise
                 except Exception as exc:  # its text could have an address in it
-                    where = traceback.extract_tb(exc.__traceback__)[-1]
-                    logger.warning("Weekly email: one failed (%s in %s, line %s)", type(exc).__name__, where.name, where.lineno)
+                    if not broken:  # one line is enough: often the others fail for the same reason
+                        where = traceback.extract_tb(exc.__traceback__)[-1]
+                        logger.warning("Weekly email: one couldn't be made (%s in %s, line %s)", type(exc).__name__, where.name, where.lineno)
                     broken += 1
                     continue
                 if said == "full":
