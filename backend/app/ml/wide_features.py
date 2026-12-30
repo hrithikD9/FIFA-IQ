@@ -17,7 +17,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping
 
-from app.ml.features import ELO_START, EMPTY, FORM_LONG, FORM_SHORT, HOME_ELO, MATCH_TYPES, FeatureEngine, Match, TeamSnapshot, goal_multiplier, k_factor
+from app.ml.features import ELO_START, EMPTY, FORM_LONG, FORM_SHORT, HOME_ELO, MATCH_TYPES, FeatureEngine, Match, TeamSnapshot, goal_multiplier, k_factor, match_type
 
 AREAS = {
     "UEFA": ("uefa",), "CAF": ("african cup",), "AFC": ("afc asian",), "CONCACAF": ("gold cup", "concacaf"), "CONMEBOL": ("copa américa",), "OFC": ("oceania",),
@@ -181,8 +181,9 @@ class WideEngine(FeatureEngine):
     def _build(self) -> None:
         """`build` of the notebook: what is known is updated after each match, in the same order."""
         scorers: dict[str, int] = {}
+        tournaments = {name: self._tournament(name) for name in {m.tournament for m in self.matches}}
         for m in self.matches:
-            h, a, day, k = self._logs[m.home], self._logs[m.away], m.day.toordinal(), MATCH_TYPES.index(m.kind)
+            h, a, day, (k, factor, areas) = self._logs[m.home], self._logs[m.away], m.day.toordinal(), tournaments[m.tournament]
             points = (1.0, 0.5, 0.0)[m.outcome]
             home_elo = 0 if m.neutral else HOME_ELO
             elo_h, fast_h, peak_h, attack_h, defence_h = self._last(h)
@@ -190,7 +191,7 @@ class WideEngine(FeatureEngine):
 
             expected = 1 / (1 + 10 ** (-(elo_h + home_elo - elo_a) / 400))
             expected_fast = 1 / (1 + 10 ** (-(fast_h + home_elo - fast_a) / 400))
-            weight = k_factor(m.kind) * goal_multiplier(m.home_goals - m.away_goals)
+            weight = factor * goal_multiplier(m.home_goals - m.away_goals)
             change, change_fast = weight * (points - expected), 2 * weight * (points - expected_fast)
             goals_h, goals_a = _expected_goals(attack_h, defence_h, attack_a, defence_a, m.neutral)
             rate = 0.035 * (1 + k / 3)
@@ -201,8 +202,6 @@ class WideEngine(FeatureEngine):
             self._know(h, elo_h + change, fast_h + change_fast, peak_h, attack_h + more_h, defence_h - more_a)
             self._know(a, elo_a - change, fast_a - change_fast, peak_a, attack_a + more_a, defence_a - more_h)
 
-            tournament = m.tournament.lower()
-            areas = [i for i, words in enumerate(AREAS.values()) if any(w in tournament for w in words)]
             for t, p in ((h, points), (a, 1 - points)):
                 for i in areas:
                     t.areas[i] = t.areas.get(i, 0) + 1
@@ -232,6 +231,12 @@ class WideEngine(FeatureEngine):
                     t.minute_day.append(day)
                     t.minute.append(minute)
             self._pairs[self._pair_key(m.home, m.away)].append(m)
+
+    @staticmethod
+    def _tournament(name: str) -> tuple[int, float, list[int]]:
+        """Its type, Elo factor and areas: worked out once, not for each of its matches."""
+        kind = match_type(name)
+        return MATCH_TYPES.index(kind), k_factor(kind), [i for i, words in enumerate(AREAS.values()) if any(w in name.lower() for w in words)]
 
     @staticmethod
     def _last(t: TeamLog) -> tuple[float, float, float, float, float]:

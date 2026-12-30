@@ -62,9 +62,14 @@ def worker_count(argv: list[str], env: dict[str, str] | os._Environ[str]) -> int
     return int(concurrency) if concurrency.isdigit() else 1
 
 
-def _load_model() -> None:
+MODEL_LOAD_DELAY = 5.0  # seconds: first the server opens its port and answers /health
+
+
+async def _load_model() -> None:
+    """The prediction model takes seconds to load: before the first visitor needs it, and in a thread, so that the server still answers."""
+    await asyncio.sleep(MODEL_LOAD_DELAY)
     try:
-        logger.info("Prediction model: %s", get_predictor().info.version)
+        logger.info("Prediction model: %s", (await run_in_threadpool(get_predictor)).info.version)
     except Exception:  # the pages that need it try again
         logger.exception("The prediction model can't be loaded")
 
@@ -78,9 +83,7 @@ async def lifespan(app: FastAPI):
             "so more workers repeat the jobs and exceed the free-tier limits."
         )
 
-    # The prediction model takes seconds to load: before the first visitor needs it, and in a thread, so that /health still answers.
-    tasks = [asyncio.create_task(run_in_threadpool(_load_model))]
-    tasks += [asyncio.create_task(memory_log_loop()), asyncio.create_task(sender_loop()), asyncio.create_task(cleanup_loop())]
+    tasks = [asyncio.create_task(_load_model()), asyncio.create_task(memory_log_loop()), asyncio.create_task(sender_loop()), asyncio.create_task(cleanup_loop())]
     tasks.append(asyncio.create_task(outbound_log_loop()))
     tasks.append(asyncio.create_task(invites_loop(get_football_service())))
     tasks.append(asyncio.create_task(matches_loop(get_football_service())))

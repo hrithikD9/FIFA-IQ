@@ -3,6 +3,7 @@
 import json
 import logging
 import shutil
+import threading
 import time
 from datetime import date, datetime, timezone
 
@@ -184,9 +185,12 @@ def test_the_model_card_of_the_homepage(wide, monkeypatch):
 
 # -- the server keeps answering ---------------------------------------------------------------
 def test_health_answers_while_the_model_is_loading(unloaded, wide):
-    unloaded.setattr("app.main.get_predictor", lambda: time.sleep(1.5) or wide)
-    started = time.monotonic()
+    loading = threading.Event()
+    unloaded.setattr("app.main.MODEL_LOAD_DELAY", 0)
+    unloaded.setattr("app.main.get_predictor", lambda: loading.set() or time.sleep(1.5) or wide)
     with TestClient(app) as client:
+        assert loading.wait(5)
+        started = time.monotonic()
         assert client.get("/health").json() == {"status": "ok"}
         assert time.monotonic() - started < 1
 
@@ -195,6 +199,7 @@ def test_a_model_that_cannot_be_loaded_does_not_stop_the_server(unloaded, caplog
     def broken():
         raise RuntimeError("no files at all")
 
+    unloaded.setattr("app.main.MODEL_LOAD_DELAY", 0)
     unloaded.setattr("app.main.get_predictor", broken)
     with TestClient(app) as client:
         assert client.get("/health").status_code == 200
