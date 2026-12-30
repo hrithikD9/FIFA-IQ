@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1] / "app"
-ADMIN_ONLY = {APP / "routers" / "admin.py"}
+ADMIN_ONLY = {APP / "routers" / "admin.py", APP / "routers" / "weekly_email_admin.py"}
 DEVELOPER_HINT = re.compile(r"\.sql|supabase|run backend|_KEY|api key|env var|\.env|not configured|set up on", re.I)
 
 

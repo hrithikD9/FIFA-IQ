@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.demo import demo_mode
 from app.core.memory import memory_log_loop, memory_mb
 from app.core.outbound import outbound_log_loop
-from app.routers import admin, ask, comments, community, community_matches, community_moderation, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams, weekly_email
+from app.routers import admin, ask, comments, community, community_matches, community_moderation, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams, weekly_email, weekly_email_admin
 from app.services import legends as legends_service
 from app.services.club_wiki import close_wiki
 from app.services.community_cleanup import cleanup_loop
@@ -136,7 +136,7 @@ app.include_router(community.router, prefix="/api/v1/community", tags=["Communit
 app.include_router(community_moderation.router, prefix="/api/v1/admin/community", tags=["Admin"])
 app.include_router(community_matches.router, prefix="/api/v1/admin/community", tags=["Admin"])
 app.include_router(weekly_email.router, prefix="/api/v1/email", tags=["Weekly email"])
-app.include_router(weekly_email.admin_router, prefix="/api/v1/admin/weekly-email", tags=["Admin"])
+app.include_router(weekly_email_admin.router, prefix="/api/v1/admin/weekly-email", tags=["Admin"])
 
 
 @app.api_route("/health", methods=["GET", "HEAD"], tags=["Status"])

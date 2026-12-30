@@ -7,7 +7,7 @@ import json
 import time
 import uuid
 from collections import deque
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo, available_timezones
 
@@ -48,7 +48,8 @@ def add_sql(db):
         return datetime.fromisoformat(value["since"]) if value.get("on") is True else None
 
     def used():
-        return sum(s["state"] in ("claimed", "sent", "unknown") and when(s) > now() - timedelta(hours=24) for s in t["email_sends"])
+        since = (now() - timedelta(hours=24)).isoformat()
+        return sum(s["state"] in ("claimed", "sent", "unknown") and s["claimed_at"] > since for s in t["email_sends"])
 
     def due(_, p):
         for s in t["email_sends"]:
@@ -58,12 +59,12 @@ def add_sql(db):
         if start is None or not room:
             return []
         had, waiting = {(s["user_id"], s["period"]) for s in t["email_sends"]}, []
+        clubs = {p["id"]: p["club"] or {} for p in t["people"] if p["email"] and p["confirmed"]}
         latest = {}
         for s in t["email_sends"]:
             latest[s["user_id"]] = max(latest.get(s["user_id"], ""), s["period"] or "")
         for c in t["email_choices"]:
-            who = person(c["user_id"])
-            club = (who or {}).get("club") or {}
+            club = clubs.get(c["user_id"], {})
             if c["frequency"] == "off" or not isinstance(club.get("id"), int) or club["id"] in p["not_clubs"]:
                 continue
             zone = ZoneInfo(c["time_zone"])
@@ -268,8 +269,3 @@ class Season:
 
     async def aclose(self):
         pass
-
-
-def monday(day: str) -> str:
-    assert date.fromisoformat(day).weekday() == 0
-    return day
