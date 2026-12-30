@@ -212,11 +212,11 @@ The emoji box is built with [frimousse](https://github.com/liveblocks/frimousse)
 
 ## In numbers
 
-Counted from the code on 29 December 2026:
+Counted from the code on 30 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 2,348, in 72 files |
+| Backend tests | 2,396, in 75 files |
 | Frontend tests | 1,782, in 142 files |
 | Database test scripts | 25, plus the re-run check |
 | API endpoints | 130 (127 under `/api/v1`) |
