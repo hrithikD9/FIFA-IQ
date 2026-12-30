@@ -27,6 +27,7 @@ from typing import Any, Callable, Iterable
 import httpx
 from starlette.concurrency import run_in_threadpool
 
+from app.core import outbound
 from app.core.demo import demo_mode
 from app.services.table_guard import TableGuard
 
@@ -153,7 +154,7 @@ class BaseProvider:
 
     def _get_client(self) -> httpx.AsyncClient:
         if self._client is None:
-            self._client = httpx.AsyncClient(timeout=15.0, transport=self._transport)
+            self._client = httpx.AsyncClient(timeout=15.0, transport=self._transport, event_hooks=outbound.async_hooks(self.name))
         return self._client
 
     def _on_response(self, resp: httpx.Response) -> None:
@@ -266,7 +267,7 @@ def wikipedia_http() -> httpx.AsyncClient:
     global _wikipedia_http
     loop = asyncio.get_running_loop()
     if _wikipedia_http is None or _wikipedia_http[0] is not loop or _wikipedia_http[1].is_closed:
-        _wikipedia_http = (loop, httpx.AsyncClient(timeout=20.0, headers={"User-Agent": WIKIPEDIA_USER_AGENT}))
+        _wikipedia_http = (loop, httpx.AsyncClient(timeout=20.0, headers={"User-Agent": WIKIPEDIA_USER_AGENT}, event_hooks=outbound.async_hooks("wikipedia")))
     return _wikipedia_http[1]
 
 

@@ -101,8 +101,8 @@ class FakeQuery:
         self.op, self.payload = "insert", rows if isinstance(rows, list) else [rows]
         return self
 
-    def update(self, values: dict[str, Any]) -> "FakeQuery":
-        self.op, self.payload = "update", values
+    def update(self, values: dict[str, Any], count: str | None = None, returning: str = "representation") -> "FakeQuery":
+        self.op, self.payload, self.with_count, self.opts = "update", values, count is not None, {"returning": returning}
         return self
 
     def delete(self) -> "FakeQuery":
@@ -166,7 +166,7 @@ class FakeQuery:
             hit = [r for r in rows if self._match(r)]
             for r in hit:
                 r.update(self.payload)
-            return SimpleNamespace(data=hit, count=None)
+            return SimpleNamespace(data=[] if self.opts["returning"] == "minimal" else hit, count=len(hit) if self.with_count else None)
         if self.op == "insert":
             out = [self._new(r) for r in self.payload]
             rows += out

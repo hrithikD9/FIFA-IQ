@@ -1,8 +1,9 @@
 """Sends notifications to people's phones and computers (supabase_push.sql, web_push.py).
 
-The database puts every new line of the bell into a queue if its person has a device. Every few seconds this takes the next ones out. What is
-taken out is gone from there, so nothing is sent twice, also with two servers or after a restart. If the server dies while it sends, those few
-are lost: that is better than the same goal twice.
+The database puts every new line of the bell into a queue if its person has a device. This takes the next ones out as soon as the server has
+written something that can put one there (app/core/written.py), and every 30 seconds in case something else has. What is taken out is gone from
+there, so nothing is sent twice, also with two servers or after a restart. If the server dies while it sends, those few are lost: that is better
+than the same goal twice.
 
 Several are sent at a time, but only a few to each push service. So one that is slow only holds up its own, and one that doesn't answer is left
 alone for a minute. All of it runs next to the requests and the other jobs, and waits for nothing but the network.
@@ -13,6 +14,7 @@ Without the two keys nothing is sent, and what waits is cleared away once an hou
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import re
 import time
@@ -23,6 +25,7 @@ from typing import Any
 import httpx
 from starlette.concurrency import run_in_threadpool
 
+from app.core import outbound, written
 from app.core.demo import demo_mode
 from app.services import community, community_invites, push_devices, web_push
 from app.services.football import FootballService
@@ -30,7 +33,8 @@ from app.services.football import FootballService
 logger = logging.getLogger(__name__)
 
 START_DELAY = 10
-EVERY = 3  # seconds
+EVERY = 3  # seconds between two looks at least
+UNTOLD = 30  # and at most: for what another server has written, or somebody in Supabase
 MORE = 0.5  # while more is waiting than was taken out
 NOT_READY = 600
 TALKING_EVERY = 60
@@ -124,6 +128,7 @@ class Sender:
         self.services: dict[str, Service] = {}
         self.underway: set[asyncio.Task[None]] = set()
         self.looking: asyncio.Task[bool] | None = None
+        self.woken = asyncio.Event()  # something may be waiting, or there is something to report
         self.good: list[int] = []
         self.gone: list[int] = []
         self.failed = 0
@@ -132,7 +137,7 @@ class Sender:
     async def _post(self, request: dict[str, Any]) -> httpx.Response:
         if self._client is None:  # only once something is sent
             limits = httpx.Limits(max_connections=len(web_push.SERVICES) * AT_ONCE, max_keepalive_connections=AT_ONCE, keepalive_expiry=60)
-            self._client = httpx.AsyncClient(transport=self._transport, timeout=TIMEOUT, limits=limits, follow_redirects=False, trust_env=False)
+            self._client = httpx.AsyncClient(transport=self._transport, timeout=TIMEOUT, limits=limits, follow_redirects=False, trust_env=False, event_hooks=outbound.async_hooks("push services"))
         return await self._client.post(**request)
 
     async def _try(self, service: Service, request: dict[str, Any], last: bool) -> tuple[str, str | None, float | None]:
@@ -192,6 +197,7 @@ class Sender:
         else:
             self.failed, self.problem = self.failed + 1, problem
             logger.warning("Push: %s", problem)
+        self.woken.set()
         return result, problem
 
     async def _row(self, row: dict[str, Any]) -> None:
@@ -284,11 +290,15 @@ async def push_loop(svc: FootballService) -> None:
     await asyncio.sleep(START_DELAY)  # let the app finish starting
     running = sender()
     talking = asyncio.create_task(_talking_loop(svc)) if running else None
+    if running:
+        loop = asyncio.get_running_loop()
+        written.tell = lambda: loop.call_soon_threadsafe(running.woken.set)
     try:
         while True:
             pause = EVERY if running else CLEAR_EVERY
             try:
                 if running:
+                    running.woken.clear()  # before the look: what is written during it gets the next one
                     pause = MORE if await running.look() else EVERY
                     await running.report()
                 else:
@@ -300,7 +310,11 @@ async def push_loop(svc: FootballService) -> None:
                 logger.warning("Push: couldn't look what waits (%s)", type(exc).__name__)
                 pause = max(pause, 10)
             await asyncio.sleep(pause)
+            if pause == EVERY:
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(running.woken.wait(), UNTOLD - EVERY)
     finally:
+        written.tell = None
         if talking:
             talking.cancel()
         if running:

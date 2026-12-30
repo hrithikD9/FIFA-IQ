@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.demo import demo_mode
 from app.core.memory import memory_log_loop, memory_mb
+from app.core.outbound import outbound_log_loop
 from app.routers import admin, ask, comments, community, community_matches, community_moderation, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams
 from app.services import legends as legends_service
 from app.services.club_wiki import close_wiki
@@ -69,6 +70,7 @@ async def lifespan(app: FastAPI):
         )
 
     tasks = [asyncio.create_task(memory_log_loop()), asyncio.create_task(sender_loop()), asyncio.create_task(cleanup_loop())]
+    tasks.append(asyncio.create_task(outbound_log_loop()))
     tasks.append(asyncio.create_task(invites_loop(get_football_service())))
     tasks.append(asyncio.create_task(matches_loop(get_football_service())))
     tasks.append(asyncio.create_task(push_loop(get_football_service())))
