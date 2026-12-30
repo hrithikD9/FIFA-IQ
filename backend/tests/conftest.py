@@ -85,6 +85,28 @@ def no_push(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_weekly_email(monkeypatch):
+    """As if supabase_weekly_email.sql hadn't been run and there were no key, and no email reaches the real Brevo. tests/weekly_db.py has its functions."""
+    import httpx
+
+    from app.services import brevo, club_pictures, weekly_choices, weekly_email, weekly_facts
+    from tests.fake_supabase import FakeSupabase
+
+    fake = FakeSupabase()
+    for module in (weekly_choices, weekly_facts, club_pictures):
+        monkeypatch.setattr(module, "supabase", fake)
+    monkeypatch.setattr(club_pictures, "_saved", None)
+    monkeypatch.setattr(weekly_email, "_mailer", None)
+    monkeypatch.delenv("BREVO_API_KEY", raising=False)
+    real = brevo.Brevo.__init__
+
+    def refuse(request):
+        raise AssertionError("a test tried to send a real email")
+
+    monkeypatch.setattr(brevo.Brevo, "__init__", lambda self, transport=None: real(self, transport or httpx.MockTransport(refuse)))
+
+
+@pytest.fixture(autouse=True)
 def no_real_community(monkeypatch):
     """Community has an empty in-memory database, and no live message leaves a test."""
     import httpx

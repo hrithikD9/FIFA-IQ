@@ -739,18 +739,50 @@ class FootballService:
         ]
         return sorted(players, key=lambda p: (order.get(p["position_group"], 4), p["name"]))
 
-    async def competition_matches(self, code: str, remember: bool = True) -> list[dict[str, Any]]:
-        """All matches of a competition's current season, oldest first. `remember=False`:
-        not kept in this process's memory (club Elo reads each season once a day)."""
-
+    async def _season(self, code: str, remember: bool) -> CacheResult:
         def ttl(payload: dict[str, Any]) -> int:
             done = all(m.get("status") in ("FINISHED", "AWARDED") for m in payload.get("matches") or [])
             return ttl_seconds(hours=24) if done else ttl_seconds(minutes=10)
 
-        res = await self._fd(f"competitions/{code}/matches", ttl, remember=remember)
+        return await self._fd(f"competitions/{code}/matches", ttl, remember=remember)
+
+    async def competition_matches(self, code: str, remember: bool = True) -> list[dict[str, Any]]:
+        """All matches of a competition's current season, oldest first. `remember=False`:
+        not kept in this process's memory (club Elo reads each season once a day)."""
+        res = await self._season(code, remember)
         matches = [normalize_match(m) for m in res.payload.get("matches") or []]
         matches.sort(key=lambda m: m["utc_date"] or "")
         return matches
+
+    async def season_since(self, code: str, start: str) -> dict[str, Any]:
+        """The matches of a competition's current season from a day on, oldest first. The list isn't kept in memory."""
+        res = await self._season(code, remember=False)
+        matches = [normalize_match(m) for m in res.payload.get("matches") or [] if (m.get("utcDate") or "") >= start]
+        return {"matches": sorted(matches, key=lambda m: m["utc_date"]), "meta": self._meta(res)}
+
+    async def club_colours(self, code: str) -> dict[str, Any]:
+        """The colours of a competition's clubs as football-data writes them, by club, from the list that sign-up loads too."""
+        res = await self._fd(f"competitions/{code}/teams", ttl_seconds(hours=24), remember=False)
+        return {"colours": {t["id"]: t.get("clubColors") for t in res.payload.get("teams") or [] if t.get("id") is not None}, "meta": self._meta(res)}
+
+    async def saved_events(self, match: dict[str, Any]) -> list[dict[str, Any]]:
+        """Goals and cards of a finished match, if someone has opened its scorecard and they are saved. Never asks a provider."""
+        from app.services.match_details import HL_LEAGUES, find_highlightly_match, link_events_to_lineups, normalize_events, normalize_lineups
+
+        league = HL_LEAGUES.get((match.get("competition") or {}).get("code") or "")
+        if not league:
+            return []
+        query = "&".join(f"{k}={v}" for k, v in sorted({"date": match["utc_date"][:10], "leagueName": league, "timezone": "UTC"}.items()))
+        listing = await self.cache.saved(f"hl:matches?{query}")
+        found = find_highlightly_match(match, (listing or {}).get("data") or [])
+        if not found:
+            return []
+        hl_match, swapped = found
+        payload = await self.cache.saved(f"hl:events/{hl_match['id']}?")
+        events = normalize_events(payload or [], (hl_match.get("homeTeam") or {}).get("id"), swapped)
+        if events:
+            link_events_to_lineups(events, normalize_lineups(await self.cache.saved(f"hl:lineups/{hl_match['id']}?"), swapped))
+        return events
 
     async def season_matches(self, code: str, season: int) -> list[dict[str, Any]]:
         """Finished matches of a past season (season = its start year), oldest first. Only

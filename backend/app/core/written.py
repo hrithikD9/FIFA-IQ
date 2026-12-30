@@ -15,7 +15,10 @@ from app.core.retry_reads import is_read
 logger = logging.getLogger(__name__)
 
 # Written often, and none of it can cause a notification.
-QUIET = {"api_cache", "api_request_logs", "notifier_state", "rpc/push_claim", "rpc/push_report"}
+QUIET = {
+    "api_cache", "api_request_logs", "notifier_state", "rpc/push_claim", "rpc/push_report",
+    "email_sends", "rpc/email_due", "rpc/email_claim", "rpc/email_report", "rpc/email_choose", "rpc/email_link",
+}  # fmt: skip
 
 tell: Callable[[], None] | None = None  # set by push_sender.py. Called in the thread that wrote
 

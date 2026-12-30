@@ -43,6 +43,8 @@ const FOR_ALL = {
     push_off: 'switched notifications on phones and computers off',
     push_ask_on: 'switched the question “turn notifications on?” on',
     push_ask_off: 'switched the question “turn notifications on?” off',
+    weekly_email_on: 'switched the weekly email on',
+    weekly_email_off: 'switched the weekly email off',
     push_talking: 'changed when phones say “People are talking”:',
     room_read_only: 'made a Community room read-only:',
     room_open: 'opened a Community room again:',

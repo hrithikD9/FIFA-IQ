@@ -36,6 +36,7 @@ import Notifications from './pages/Notifications'
 import NotFound from './pages/NotFound'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
+import WeeklyEmail from './pages/WeeklyEmail'
 
 function App() {
 
@@ -50,6 +51,7 @@ function App() {
         <Route path='/legends/:legendId' element={<LegendDetails />}/>
         <Route path='/privacy' element={<Privacy />}/>
         <Route path='/terms' element={<Terms />}/>
+        <Route path='/weekly-email' element={<WeeklyEmail />}/>
         <Route path='*' element={<NotFound />}/>
       </Route>
       <Route path='/login' element={<GuestRoute><Login/></GuestRoute>}/>

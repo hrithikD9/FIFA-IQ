@@ -2,8 +2,8 @@ import { API_BASE_URL, ApiError } from './api'
 
 // Endpoints open to visitors who are not signed in (homepage, football history, legends).
 
-const getPublic = async (path, signal) => {
-    const response = await fetch(`${API_BASE_URL}${path}`, { signal })
+const getPublic = async (path, signal, options = {}) => {
+    const response = await fetch(`${API_BASE_URL}${path}`, { signal, ...options })
     const body = await response.json().catch(() => null)
     if (!response.ok) throw new ApiError(body?.detail || `Request failed (${response.status}).`, response.status, body)
     return body
@@ -42,3 +42,7 @@ export const fetchLegends = (filters, page, signal) => {
 
 /** One legend with everything the detail page shows (404 if there is none). */
 export const fetchLegend = (id, signal) => getPublic(`/legends/${encodeURIComponent(id)}`, signal)
+
+/** The links in the weekly email: `what` is 'off', 'monthly' or 'back'. Returns { frequency } (404: nobody has this token). */
+export const changeWeeklyEmail = (token, what) =>
+    getPublic('/email/link', undefined, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, what }) })

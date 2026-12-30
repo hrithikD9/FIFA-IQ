@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.demo import demo_mode
 from app.core.memory import memory_log_loop, memory_mb
 from app.core.outbound import outbound_log_loop
-from app.routers import admin, ask, comments, community, community_matches, community_moderation, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams
+from app.routers import admin, ask, comments, community, community_matches, community_moderation, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams, weekly_email, weekly_email_admin
 from app.services import legends as legends_service
 from app.services.club_wiki import close_wiki
 from app.services.community_cleanup import cleanup_loop
@@ -29,6 +29,7 @@ from app.services.predictor import get_predictor
 from app.services.providers import close_wikipedia_http
 from app.services.push_sender import push_loop
 from app.services.warmup import warmup_enabled, warmup_loop
+from app.services.weekly_email import weekly_email_loop
 
 load_dotenv()
 
@@ -88,6 +89,7 @@ async def lifespan(app: FastAPI):
     tasks.append(asyncio.create_task(invites_loop(get_football_service())))
     tasks.append(asyncio.create_task(matches_loop(get_football_service())))
     tasks.append(asyncio.create_task(push_loop(get_football_service())))
+    tasks.append(asyncio.create_task(weekly_email_loop(get_football_service())))
     if warmup_enabled():
         tasks.append(asyncio.create_task(warmup_loop(get_football_service())))
     if notifier_enabled():
@@ -133,6 +135,8 @@ app.include_router(fans.router, prefix="/api/v1/fans", tags=["Fan cards"])
 app.include_router(community.router, prefix="/api/v1/community", tags=["Community"])
 app.include_router(community_moderation.router, prefix="/api/v1/admin/community", tags=["Admin"])
 app.include_router(community_matches.router, prefix="/api/v1/admin/community", tags=["Admin"])
+app.include_router(weekly_email.router, prefix="/api/v1/email", tags=["Weekly email"])
+app.include_router(weekly_email_admin.router, prefix="/api/v1/admin/weekly-email", tags=["Admin"])
 
 
 @app.api_route("/health", methods=["GET", "HEAD"], tags=["Status"])

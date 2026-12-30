@@ -94,6 +94,7 @@ def test_a_function_that_only_reads_is_tried_once_more(server):
 def test_read_functions_are_all_the_app_uses_and_only_read():
     source = "".join(p.read_text() for p in (BACKEND / "app").rglob("*.py"))
     writes = {"chat_clean_up", "chat_mark_read", "chat_match_answer", "chat_match_create", "chat_match_delete", "chat_match_question", "chat_move_channels", "chat_post_mentioning", "chat_talking",
+              "email_choose", "email_claim", "email_due", "email_link", "email_report",
               "match_alerts_over", "match_alerts_send", "match_watch_add", "match_watches_follow",
               "push_claim", "push_device_add", "push_report", "push_talking"}  # fmt: skip
     assert set(re.findall(r'(?:rpc\(|rpc, )"(\w+)"', source)) == READ_FUNCTIONS | writes and not writes & READ_FUNCTIONS

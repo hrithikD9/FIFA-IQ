@@ -7,6 +7,7 @@ import { Pill, PlayerAvatar } from '../components/football/ui'
 import { ClubStep, NationalStep, PlayersStep, Stepper } from '../components/onboarding/WizardSteps'
 import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
+import { fetchWeeklyEmail, saveWeeklyEmail } from '../services/notificationsApi'
 import { fetchTeams } from '../services/teamApi'
 import { teamRef } from '../utils/onboarding'
 import { PUBLIC_PROFILE } from '../utils/profile'
@@ -35,6 +36,8 @@ const Welcome = () => {
     const [club, setClub] = useState(null)
     const [nation, setNation] = useState(null)
     const [players, setPlayers] = useState([])
+    const weekly = useApi('weekly-email', (signal) => fetchWeeklyEmail(signal)) // if it can't be loaded, the Dashboard asks
+    const [emailMe, setEmailMe] = useState(false)
     const [touched, setTouched] = useState(false)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
@@ -70,6 +73,7 @@ const Welcome = () => {
                 },
             })
             if (updateError) throw updateError
+            if (weekly.data?.ask) await saveWeeklyEmail(emailMe ? 'weekly' : 'off', 'welcome').catch(() => {}) // not saved: the Dashboard asks
             await refreshUser()
             const from = location.state?.from
             navigate(from?.pathname ? `${from.pathname}${from.search ?? ''}` : home, { replace: true })
@@ -135,6 +139,15 @@ const Welcome = () => {
             {step === 3 && (
                 <>
                     {error && <Alert>{error}</Alert>}
+                    {weekly.data?.ask && (
+                        <label className="mb-5 flex cursor-pointer items-start gap-3.5 rounded-2xl border border-fi-border bg-fi-surface p-5">
+                            <input type="checkbox" checked={emailMe} onChange={(e) => setEmailMe(e.target.checked)} className="mt-0.5 size-6 shrink-0 accent-fi-accent" />
+                            <span>
+                                <span className="block font-semibold text-fi-strong">Email me my club’s week</span>
+                                <span className="block text-sm text-fi-muted">Every Monday. Stop any time with one tap.</span>
+                            </span>
+                        </label>
+                    )}
                     <PlayersStep
                         club={club}
                         players={players}

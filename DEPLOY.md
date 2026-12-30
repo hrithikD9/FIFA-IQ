@@ -43,6 +43,7 @@ Keep it to **one worker**: don't add `--workers`, and don't set `WEB_CONCURRENCY
 | `NOTIFIER`, `NOTIFIER_INTERVAL_SECONDS`, `NOTIFIER_SPACING_SECONDS`, `NOTIFIER_START_DELAY_SECONDS`, `NOTIFIER_INTL_URL` | optional | Notifications job (on by default) |
 | `PHOTO_LINKS` | optional | Hourly photo job (on by default); 0 pauses it. See "Profile photos" |
 | `VAPID_PRIVATE_KEY` 🔒, `VAPID_SUBJECT` | for phone notifications | Both or none. Made by a command: see "Notifications on phones and computers" |
+| `BREVO_API_KEY` 🔒 | for the weekly email | An API key of Brevo, not the SMTP key. Without it nothing of the weekly email is shown or sent. See "Weekly email" |
 | `MEMORY_LOG_INTERVAL_SECONDS` | optional | Default 600: logs `Memory: rss … MB` every 10 minutes; 0 turns it off |
 | `DEMO_MODE`, `DEMO_SUPABASE_URL`, `DEMO_SUPABASE_SERVICE_ROLE_KEY` 🔒 | no | Frozen demo snapshot only. Leave unset in production. |
 
@@ -469,6 +470,25 @@ It prints two lines. Fill both in on Render, under Environment, and save; Render
 - **Which addresses the server may call:** the list `SERVICES` in `backend/app/services/web_push.py`. A new push service has to be added there.
 - **Speed:** up to 8 requests at a time to each push service. On this project's measurements with a tenth of a processor, as on Render's free plan, about 2,000 a minute.
 
+### Weekly email
+
+Run `backend/supabase_weekly_email.sql` after `backend/supabase_push.sql`, **before** deploying a backend that uses it. The backend from before works with it too, and the new one also starts without it, only without this email. It is safe to re-run, and so are the older files after it. It ends with its own check: every row should say `OK`. It also makes the public Storage bucket `email-art` for the pictures; only the backend can write to it.
+
+Then, on Render, set `BREVO_API_KEY` 🔒: an **API key** from Brevo (SMTP & API → API Keys), not the SMTP key that Supabase uses. The sender `footballiq.neub@gmail.com` has to be a verified sender in Brevo; it is `SENDER` in `backend/app/services/brevo.py`.
+
+**Before switching it on:**
+
+1. `/admin`, "Weekly email", "See the email", then "Send me a test". The test goes only to your own address, also while the switch is off.
+2. If it says that Brevo blocks this server's IP address: in Brevo under Security → Authorized IPs, allow the addresses that Render lists for the service (Connect → Outbound), or turn the check off for API keys.
+3. In the email that arrives, tap both links at the bottom. In its raw source ("Show original" in Gmail) look for `List-Unsubscribe`: Brevo may add a header of its own beside ours.
+4. Turn the switch on. From then on people are asked, and the next Monday is the first one.
+
+- **Without the key** nobody sees anything of it, not even on `/admin`.
+- **If Brevo refuses** (401, 402, 403 or 429) sending stops at once and `/admin` says why. It tries again 20 hours later, or as soon as a test arrives.
+- **To stop sending**, use the switch. What wasn't sent by Friday isn't sent later.
+- **Brevo's tracking:** Brevo can note who opens an email and which links are tapped, and rewrites the links for that. How far it can be turned off depends on the plan; look under Transactional → Settings → Tracking. The privacy page says that it can happen.
+- **The log** has lines that start with `Weekly email:`. They never show an address or a link's token.
+
 ### Profile photos
 
 Nothing to run. A photo is uploaded to `avatars/<user id>/`; the backend copies it to `avatars/shown/<a name nobody can guess>` and shows that copy, so its link doesn't say whose it is. The storage policies already keep browsers out of `shown/`.
@@ -517,6 +537,7 @@ Without the monitor, a free service stops after **15 minutes without incoming re
 | Notifications (reminders, kick-off, results, postponements, table changes, scorers) | None sent | Starts 60 s after wake, then every 5 min. It only looks at yesterday to tomorrow, so events older than yesterday are never sent. Already-sent ones aren't repeated (dedupe key in the database). |
 | Goals and countdowns (live watcher) | None sent | Starts 20 s after wake. A goal missed in up to 15 minutes is still sent, with the newest score; after a longer sleep it only takes over the scores. A countdown more than 5 minutes late is skipped. |
 | Notifications on phones and computers | None sent | Starts 10 s after wake. Goals, kick-offs and countdowns of the last 10 minutes and everything else of the last 2 hours are sent; what is older isn't. |
+| Weekly email | None sent | Goes on after wake: if the server was asleep on Monday at 08:00, it is sent later that day. Nobody gets it twice. |
 | Grading of saved predictions | n/a | Done when someone opens their predictions, so nothing is lost. The "your prediction was graded" notification is missed for matches older than yesterday. |
 | Prediction league grading | n/a | The notifier grades on wake; opening the league also grades late matches. Scores stay correct. |
 | League: the model's own picks | Not recorded | Recorded when the notifier runs or someone opens the league. A match that kicks off while the server sleeps gets no model pick (the kick-off lock refuses it). |

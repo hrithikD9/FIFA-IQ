@@ -41,7 +41,7 @@ beforeEach(() => {
 })
 
 const PAGES = [
-    ['/privacy', 'Privacy policy', ['What we keep', 'Who can see it', 'How long we keep it', 'Deleting your account', 'Services we use', 'Cookies and tracking', 'Contact'], 4],
+    ['/privacy', 'Privacy policy', ['What we keep', 'Who can see it', 'How long we keep it', 'Deleting your account', 'Services we use', 'Cookies and tracking', 'Contact'], 5],
     ['/terms', 'Terms and Conditions', ['What FIFA-IQ is', 'Predictions are estimates', 'Your account', 'Using the site fairly', 'Comments and Community', 'What you write', 'Leaving, or being removed', 'No guarantee', 'Changes', 'Contact'], 4],
 ]
 
@@ -50,7 +50,7 @@ describe.each(Object.keys(VISITORS))('Privacy policy and Terms, %s', (who) => {
         const view = open(path, who)
         const page = await screen.findByRole('article')
         expect(within(page).getByRole('heading', { level: 1 }).textContent).toBe(title)
-        expect(within(page).getByText('Last updated 28 December 2026')).toBeTruthy()
+        expect(within(page).getByText(`Last updated ${title === 'Privacy policy' ? 30 : 28} December 2026`)).toBeTruthy()
         expect(within(page).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(parts)
         expect(within(page).getAllByRole('listitem')).toHaveLength(points)
         expect(within(page).getByRole('link', { name: 'footballiq.neub@gmail.com' }).getAttribute('href')).toBe('mailto:footballiq.neub@gmail.com')
@@ -71,6 +71,17 @@ it('says what we keep about devices, for how long, and what the push services se
         'The matches you ask to be told about go after full time, or normally at the latest about two weeks after kick-off. A device goes when you turn its notifications off, sign out there or delete your account, when a notification can no longer reach it, or when you add more than 10. If you sign in to the same account there again after signing out, its notifications normally come back on.',
         'Their contents are encrypted, so these services can’t read them, but they can see when we send one and roughly how big it is.',
         'Your browser stores what it needs to keep you signed in and to remember settings such as dark mode. It also remembers whether notifications were on or being turned on here, and when we asked you.',
+    ])
+        expect(text).toContain(sentence)
+})
+
+it('says what we keep for the email about the club, who sends it, and how to stop it', () => {
+    open('/privacy', 'signed out')
+    const text = screen.getByRole('article').textContent
+    for (const sentence of [
+        'We only send it after you said yes. We keep how often you want it, when and where you said yes, when you stopped it, and the time zone of your browser',
+        'with the link at the end of each one, without signing in, or in your notification settings.',
+        'Brevo sends our emails: the ones about your account, such as for signing up or a new password, and the one about your club. It gets your email address and what is in the email, and it can note when an email is opened and which links in it are used.',
     ])
         expect(text).toContain(sentence)
 })

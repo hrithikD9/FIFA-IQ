@@ -15,6 +15,7 @@ import {
 } from '../../services/notificationsApi'
 import NotificationBell from './NotificationBell'
 
+vi.mock('./WeeklyEmailSettings', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../tour/PageTour', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../../hooks/useRole', () => ({ useRole: () => ({ data: { role: 'moderator', can_moderate: true } }) })) // everyone else: PushDevice.test.jsx
 vi.mock('../../services/notificationsApi', () => ({

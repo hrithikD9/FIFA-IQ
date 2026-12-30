@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import forget_user, get_current_user
 from app.database import supabase
-from app.services import account_list, account_notices, announcements, comments, community, community_invites, hidden_profiles, jobs, league, live_events, match_alerts, moderation, mutes, profiles, push_devices, roles, web_push
+from app.services import account_list, account_notices, announcements, comments, community, community_invites, hidden_profiles, jobs, league, live_events, match_alerts, moderation, mutes, profiles, push_devices, roles, web_push, weekly_email
 from app.services.admin_stats import build_overview, user_row
 from app.services.football import get_football_service
 from app.services.live_watcher import watcher_enabled
@@ -217,7 +217,7 @@ async def refresh_league(admin: dict[str, Any] = Depends(verify_admin_user)) -> 
 # ---------------------------------------------------------------------------
 _JOB_LABELS = {jobs.WARMUP: "Cache warm-up", jobs.NOTIFIER: "Notifier", jobs.LEAGUE: "League refresh", jobs.PHOTOS: "Photo links",
                jobs.COMMUNITY: "Community clean-up", jobs.INVITES: "Community invitations", jobs.MATCH_ROOMS: "Match rooms",
-               jobs.LIVE_WATCHER: "Live watcher"}  # fmt: skip
+               jobs.LIVE_WATCHER: "Live watcher", jobs.WEEKLY_EMAIL: "Weekly email"}  # fmt: skip
 
 
 @router.get("/jobs", status_code=status.HTTP_200_OK)
@@ -236,9 +236,11 @@ def get_jobs(admin: dict[str, Any] = Depends(verify_admin_user)) -> dict[str, An
     # The league refresh runs inside the notifier, or on demand (POST /admin/league/refresh, script).
     enabled = {jobs.WARMUP: warmup_enabled(), jobs.NOTIFIER: notifier_enabled(), jobs.LEAGUE: notifier_enabled(),
                jobs.PHOTOS: photo_links_enabled(), jobs.COMMUNITY: True, jobs.INVITES: True, jobs.MATCH_ROOMS: True,
-               jobs.LIVE_WATCHER: watcher_enabled()}  # fmt: skip
+               jobs.LIVE_WATCHER: watcher_enabled(), jobs.WEEKLY_EMAIL: weekly_email.enabled()}  # fmt: skip
     out = []
     for name in jobs.JOBS:
+        if name == jobs.WEEKLY_EMAIL and not enabled[name]:
+            continue  # without its key nothing of it is shown
         run = runs.get(name) or {}
         if name == jobs.LIVE_WATCHER and enabled[name] and not live_alerts:
             run = {"state": "off", "detail": "Alerts for goals, red cards and countdowns are switched off for everyone.", "at": run.get("at")}

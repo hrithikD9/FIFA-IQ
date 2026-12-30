@@ -20,6 +20,7 @@ import { useNotifications } from './useNotifications'
 import { usePushDevice } from './usePushDevice'
 import { WatchedMatchesProvider } from './WatchedMatchesContext'
 
+vi.mock('../components/notifications/WeeklyEmailSettings', () => ({ default: () => null })) // needs a signed-in user; tested on its own
 vi.mock('../services/notificationsApi')
 vi.mock('../services/profileApi', async (original) => ({ ...(await original()), fetchRole: vi.fn() }))
 
