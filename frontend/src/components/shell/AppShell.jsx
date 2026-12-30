@@ -6,6 +6,7 @@ import { NotificationsProvider } from '../../context/NotificationsContext'
 import NotificationBell from '../notifications/NotificationBell'
 import LiveToasts from '../notifications/LiveToasts'
 import AskNotifications from '../notifications/AskNotifications'
+import AskWeeklyEmail from '../notifications/AskWeeklyEmail'
 import UserMenu from './UserMenu'
 import { PlayerAvatar, Pill } from '../football/ui'
 import { useDemoMode } from '../../hooks/useDemoMode'
@@ -41,7 +42,7 @@ const DOCKED_KEY = 'fi-sidebar-docked'
 // Pages that open full width; the sidebar comes up as a drawer from the menu button.
 const DRAWER_PAGES = new Set(['/'])
 // Also open before a club and a national team are chosen.
-const LEGAL_PAGES = new Set(['/privacy', '/terms'])
+const OPEN_PAGES = new Set(['/privacy', '/terms', '/weekly-email'])
 
 function useIsDesktop() {
     const [desktop, setDesktop] = useState(() => window.matchMedia?.(DESKTOP_QUERY).matches ?? true)
@@ -252,7 +253,7 @@ const AppShell = () => {
     }
 
     // Every account chooses a club and national team before using the app.
-    if (user?.needsOnboarding && !LEGAL_PAGES.has(location.pathname)) return <Navigate to="/welcome" replace state={{ from: location }} />
+    if (user?.needsOnboarding && !OPEN_PAGES.has(location.pathname)) return <Navigate to="/welcome" replace state={{ from: location }} />
 
     const inCommunity = location.pathname.startsWith(COMMUNITY.to)
     const communityButton = Boolean(role?.community) && !inCommunity
@@ -267,6 +268,7 @@ const AppShell = () => {
         <LiveToasts poll={live} />
         {role?.community && <CommunityPrompts />}
         {user && !user.needsOnboarding && !roleLoading && <AskNotifications key={user.id} user={user} />}
+        {user?.favoriteClub && <AskWeeklyEmail key={`email-${user.id}`} user={user} />}
         <div className="min-h-dvh bg-fi-bg font-body text-fi-text">
             <header className="sticky top-0 z-40 flex h-[calc(77px+env(safe-area-inset-top))] items-center justify-between gap-4 border-b border-fi-border bg-fi-bg/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur max-[337px]:gap-2 sm:px-8">
                 {/* Below 337 px the name fits on one line only with smaller gaps. */}

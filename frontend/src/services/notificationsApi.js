@@ -1,3 +1,4 @@
+import { timeZone } from '../utils/weeklyEmail'
 import { authenticatedFetch } from './api'
 
 // The signed-in user's notifications (created by the backend notifier).
@@ -43,3 +44,12 @@ export const turnDeviceOff = (endpoint) => authenticatedFetch('/notifications/de
 export const turnAllDevicesOff = () => authenticatedFetch('/notifications/devices/all-off', { method: 'POST' })
 
 export const testDevice = (id) => authenticatedFetch(`/notifications/devices/${id}/test`, { method: 'POST' })
+
+// The weekly email about the favourite club.
+
+/** { available, ask, frequency }: whether to show the setting, whether they were never asked, and 'off', 'weekly' or 'monthly'. */
+export const fetchWeeklyEmail = (signal) => authenticatedFetch('/email', { signal })
+
+/** `place`: where they chose it, 'dashboard', 'welcome' or 'settings'. Returns { frequency }. */
+export const saveWeeklyEmail = (frequency, place) =>
+    authenticatedFetch('/email', { method: 'PUT', body: JSON.stringify({ frequency, place, time_zone: timeZone() }) })

@@ -1,26 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useNotifications } from '../../context/useNotifications'
 import { usePushDevice } from '../../context/usePushDevice'
-import { isLookingForInvitation } from '../../utils/invitationGate'
+import { AGAIN_LOOKS, busy, endFirstTurn, LOOK_MS, QUIET_LOOKS, setSecondTurn, shownByPage } from '../../utils/askGate'
 import { askedInBox, mayAskInBox, pushSupport } from '../../utils/push'
-import { findTarget, pageBlocker } from '../../utils/tour'
-import { isTourOpen } from '../../utils/tourGate'
+import { findTarget } from '../../utils/tour'
 import AskBox from './AskBox'
 
-const LOOK_MS = 500
-const QUIET_LOOKS = 6 // 3 s with nothing loading or open: a page's tour, or an invitation, would be there by then
 const READ_LOOKS = 10 // 5 s more after an error has appeared
-const AGAIN_LOOKS = 60 // 30 s more after the server didn't answer
 const NEW_VISIT_MS = 30 * 60_000 // so long in the background: coming back is a new visit
 
 // Whose turn is over for this visit. Not per component: the shell is built again between the homepage and the other pages.
 let over = null
-
-// What the page showed by itself: after it, the box waits for the next visit.
-const shownByPage = (notice) => Boolean(notice) || isTourOpen() || Boolean(document.querySelector('[data-toast] :is(.fi-goal, .fi-red-card)'))
-
-// Something the person has opened (the bell, a menu, a dialog), a page that still loads, a toast to read, or a field that has the focus.
-const busy = () => document.visibilityState !== 'visible' || isLookingForInvitation() || Boolean(pageBlocker())
 
 /**
  * Asks a signed-in person to turn on notifications for this device, in a box (AskBox.jsx), shortly after they have opened the site. Only if they
@@ -43,26 +33,31 @@ const AskNotifications = ({ user }) => {
             if (document.visibilityState !== 'visible') since = Date.now()
             else if (since !== null && Date.now() - since >= NEW_VISIT_MS) {
                 over = null
+                setSecondTurn(user.id, null)
                 setVisit((n) => n + 1)
             }
         }
         document.addEventListener('visibilitychange', change)
         return () => document.removeEventListener('visibilitychange', change)
-    }, [])
+    }, [user.id])
 
     useEffect(() => {
-        if (over === user.id || pushSupport() !== 'ok' || !mayAskInBox(user.id)) return undefined
+        if (over === user.id || pushSupport() !== 'ok' || !mayAskInBox(user.id)) {
+            endFirstTurn(user.id, false)
+            return undefined
+        }
         let quiet = 0
         let error = null // an error that stays on the page holds the box up only while it is new
         let answer = null
         let asking = false
         let timer = null
-        const end = () => {
+        const end = (shown) => {
             over = user.id
+            endFirstTurn(user.id, shown)
             clearInterval(timer)
         }
         const look = async () => {
-            if (shownByPage(latest.current.notice)) return end()
+            if (shownByPage(latest.current.notice)) return end(true)
             const before = error
             error = findTarget('[role="alert"]')
             if (error && error !== before) quiet = -READ_LOOKS
@@ -75,9 +70,10 @@ const AskNotifications = ({ user }) => {
                 if (!answer) quiet = -AGAIN_LOOKS
                 return answer && timer && look()
             }
-            end()
             // Again: it can have changed meanwhile, also in another tab.
-            if (answer.key && answer.on && answer.ask && pushSupport() === 'ok' && mayAskInBox(user.id) && askedInBox(user.id)) setStep('ask')
+            const ask = answer.key && answer.on && answer.ask && pushSupport() === 'ok' && mayAskInBox(user.id) && askedInBox(user.id)
+            end(ask)
+            if (ask) setStep('ask')
             return undefined
         }
         timer = setInterval(look, LOOK_MS)

@@ -8,6 +8,7 @@ import { useRole } from '../../hooks/useRole'
 import { fetchNotificationPrefs, sendTestNotification, updateNotificationPrefs } from '../../services/notificationsApi'
 import { COMMUNITY_PREFS, KIND_META, PREF_KINDS } from '../../utils/notifications'
 import DeviceSettings from './DeviceSettings'
+import WeeklyEmailSettings from './WeeklyEmailSettings'
 
 const BROWSER_NOTES = {
     unsupported: 'This browser doesn’t support notification pop-ups.',
@@ -66,6 +67,8 @@ const NotificationSettings = ({ id = 'settings' }) => {
             </div>
 
             <DeviceSettings canTest={canTest} />
+
+            <WeeklyEmailSettings />
 
             <section aria-label="Pop-up notifications" data-tour="notifications-popups" className="flex flex-col gap-2 rounded-xl border border-fi-border/70 bg-fi-inset p-4">
                 <div className="flex items-center gap-3">
