@@ -337,3 +337,13 @@ def test_history_returns_every_saved_prediction(db):
     history = TestClient(app).get("/api/v1/predictions/history").json()
     assert len(history) == 3
     assert all(h["home_team"]["name"] == "Spain" for h in history)
+
+
+def test_a_saved_prediction_keeps_its_numbers_and_its_version_when_the_model_changes(db, monkeypatch):
+    db.tables["predictions"] = [
+        {"id": 1, "user_id": "u1", "match_id": None, "external_match_id": None, "win_prob_home": 0.61, "draw_prob": 0.2, "win_prob_away": 0.19,
+         "underdog_insight": "As it was.", "model_version": "dl-1.0", "created_at": "2026-12-01T00:00:00+00:00"},
+    ]  # fmt: skip
+    monkeypatch.setattr(predictions_router, "get_predictor", lambda: pytest.fail("a saved prediction was calculated again"))
+    (row,) = TestClient(app).get("/api/v1/predictions/history").json()
+    assert (row["win_prob_home"], row["draw_prob"], row["win_prob_away"], row["model_version"]) == (0.61, 0.2, 0.19, "dl-1.0")

@@ -23,7 +23,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Mapping
 
 ELO_START = 1500.0
 HOME_ELO = 100.0
@@ -301,3 +301,29 @@ class FeatureEngine:
             "h2h_balance": round(balance, 2),
             "h2h_draw_rate": round(draw_rate, 2),
         }
+
+
+# -- scenarios (what_if.py) with the 20 inputs -----------------------------------------------------
+I_ELO_HOME, I_ELO_AWAY, I_ELO_DIFF = (FEATURE_NAMES.index(n) for n in ("elo_home", "elo_away", "elo_diff_adj"))
+# Form inputs by position in the fixture: points per game (10 and 5 matches), goals for/against (10).
+FORM = {
+    "home": [FEATURE_NAMES.index(n) for n in ("home_ppg10", "home_gf10", "home_ga10", "home_ppg5")],
+    "away": [FEATURE_NAMES.index(n) for n in ("away_ppg10", "away_gf10", "away_ga10", "away_ppg5")],
+}
+
+
+def feature_vector(
+    engine: FeatureEngine, first: str, second: str, at_neutral: bool, kind: str, day: date,
+    elo_shift: Mapping[str, int], form_day: Mapping[str, date],
+) -> list[float]:  # fmt: skip
+    """The model's inputs for `first` (listed home) v `second`, with per-team changes applied."""
+    x = engine.features(first, second, at_neutral, kind, day)
+    for side, team in (("home", first), ("away", second)):
+        if team in form_day:
+            s = engine.state(team, form_day[team])
+            for i, v in zip(FORM[side], (s.ppg10, s.gf10, s.ga10, s.ppg5)):
+                x[i] = v
+    x[I_ELO_HOME] += elo_shift.get(first, 0)
+    x[I_ELO_AWAY] += elo_shift.get(second, 0)
+    x[I_ELO_DIFF] = (x[I_ELO_HOME] + (0 if at_neutral else HOME_ELO) - x[I_ELO_AWAY]) / 400
+    return x

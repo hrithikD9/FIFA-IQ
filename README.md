@@ -15,7 +15,9 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **User dashboard**: your place in the Fan vs AI League with the next match to pick, your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments and messages, muted users, hidden profiles, who can see Community, its rooms and the clubs people ask a room for, a form to send notices, a moderation log and who is a moderator.
 
-> **Prediction model (`dl-1.0`):** a multi-layer neural network (PyTorch, 20 → 64 → 32 → 3) trained on international results up to 11 June 2026, using Elo ratings, recent form, head-to-head, venue and match type. On the **2026 World Cup, which it never saw in training**, it matches a strong Elo baseline (66.3% vs 64.4% accuracy over 104 matches, a difference of about two matches), with better Brier score (0.488 vs 0.501) and good calibration; uniform guessing scores Brier 0.667. With 104 matches the 95% intervals are wide (accuracy 56.7% to 75.0% for the model, 54.8% to 73.1% for Elo). Full report: `ml/reports/evaluation.md`.
+> **Prediction model (`dl-2.0`):** the average of 3 neural networks with 232 inputs each (PyTorch, 232 → 256 → 128 → 64 → 3), trained on 29,946 internationals from 1994 up to 11 June 2026. The inputs are Elo ratings, form over several lengths, results against expectation, goalscorers, World Cup history, earlier meetings, venue and match type. On the **2026 World Cup, 104 matches it never saw**, it had 71 results right (68.3%), against 68 for Elo alone and 69 for a network with 20 inputs. That is a difference of only a few matches. Its Brier score there is 0.488, against 0.497 for Elo alone; guessing scores 0.667. **A bigger test** of the same kind of network, on 8,588 internationals since June 2018, gives 61.4% against 60.6% for Elo alone. There the networks were trained again for each period, only on earlier matches, so it is not a test of the weights on this site, and its percentages can't be compared with those of the World Cup. Full report: `ml/reports/evaluation_dl2.md`. The model before it, `dl-1.0`, is still there as a way back (`ml/reports/evaluation.md`).
+>
+> **Data:** results, goalscorers and shootouts of international matches from [martj42/international_results](https://github.com/martj42/international_results), public domain (CC0).
 
 ## Sign-up, tours and alerts
 
@@ -210,11 +212,11 @@ The emoji box is built with [frimousse](https://github.com/liveblocks/frimousse)
 
 ## In numbers
 
-Counted from the code on 29 December 2026:
+Counted from the code on 30 December 2026:
 
 | What | Count |
 |---|---|
-| Backend tests | 2,348, in 72 files |
+| Backend tests | 2,396, in 75 files |
 | Frontend tests | 1,782, in 142 files |
 | Database test scripts | 25, plus the re-run check |
 | API endpoints | 130 (127 under `/api/v1`) |
@@ -229,8 +231,8 @@ Counted from the code on 29 December 2026:
 | `frontend/` | React 19 + Vite + Tailwind CSS single-page app |
 | `backend/` | FastAPI API (Python), Supabase for auth and data |
 | `backend/supabase_*.sql` | Database schema and migrations (run in the Supabase SQL editor) |
-| `backend/app/ml/` | Feature engine, served model (NumPy) and the results dataset |
-| `ml/` | Model training (PyTorch) and evaluation reports |
+| `backend/app/ml/` | The model's inputs, the served model (NumPy) and its data: results, goalscorers and shootouts |
+| `ml/` | Model training (PyTorch; `dl-2.0` in `ml/notebooks/`) and evaluation reports |
 | `backend/tests/` | Backend tests (pytest) |
 
 ## Setup
@@ -408,23 +410,34 @@ The answer should have an empty `role`. The server stops accepting them as an ad
 
 ## Prediction model
 
-The backend serves the trained model with NumPy only; PyTorch is needed just to train it.
+The backend serves the trained model with NumPy only; PyTorch is needed just to train it. A visitor's prediction never trains anything.
+
+`dl-2.0` was trained in the notebook [`ml/notebooks/match_model_dl2.ipynb`](ml/notebooks/match_model_dl2.ipynb) on Kaggle. Its weights, the names of its inputs and its test results are in `backend/app/ml/artifacts/dl-2.0/`. The notebook is the only definition of the 232 inputs; `backend/app/ml/wide_features.py` computes the same ones on the site, and `backend/tests/test_golden.py` compares both on 198 real matches.
 
 ```bash
 cd ml
 python -m venv venv
 venv/bin/pip install numpy==2.5.5
+venv/bin/python update_data.py   # optional: download the latest results, goalscorers and shootouts
+venv/bin/python report_dl2.py    # rewrite ml/reports/evaluation_dl2.md from the saved test results
+```
+
+The model before it, `dl-1.0` (one network with 20 inputs), is trained by `train.py`:
+
+```bash
+cd ml
 venv/bin/pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-venv/bin/python update_data.py   # optional: download the latest international results
 venv/bin/python train.py         # ~15 s on a laptop CPU
-venv/bin/python train.py --report-only   # rewrite ml/reports from the saved model (no retraining)
+venv/bin/python train.py --report-only   # rewrite ml/reports/evaluation.* from the saved model (no retraining)
 ```
 
 Club Elo, used by the prediction league, is checked on a held-back season with `ml/club_elo_report.py` (needs `FOOTBALL_DATA_API_KEY`; about 18 requests, paced for the free tier): 51.4% of 2025/26 results against 44.6% for always picking the home side, Brier 0.596 against 0.646.
 
-Training writes `backend/app/ml/artifacts/` (weights and metadata) and `ml/reports/evaluation.{md,json}`. Restart the backend afterwards. `PREDICTION_MODEL=baseline` in `backend/.env` switches back to the old formula for comparison.
+`train.py` writes `model.npz` and `meta.json` in `backend/app/ml/artifacts/`, and `ml/reports/evaluation.{md,json}`. Restart the backend afterwards.
 
-With the notifier on (`NOTIFIER=1`), the backend also downloads the latest international results once a day and, if the file passes the same checks as `update_data.py`, serves the model with it (same weights, no retraining). The prediction page shows "Model data up to <date>".
+`PREDICTION_MODEL` in `backend/.env` chooses the model: `dl` (the default) is `dl-2.0`, `dl-1.0` brings back the model before it, and `baseline` the old formula. Only that one is loaded. If the files of `dl-2.0` are missing or broken, the backend starts with `dl-1.0` and says so in the log. A model whose file doesn't say up to when it was trained (`training_cutoff`) is refused.
+
+With the notifier on (`NOTIFIER=1`), the backend also downloads the latest international results, goalscorers and shootouts once a day and, if they pass the same checks as in `update_data.py`, serves the model with them (same weights, no retraining). If the goalscorers or the shootouts can't be used, their old copy stays and the results are still updated; the notifications job in `/admin` shows it. The prediction page shows "Model data up to <date>".
 
 The model picks the coming week's league fixtures from the notifier. To do that step now (for example on a new deployment, so no fixture shows "The model hasn't picked this match yet"), sign in as an admin and call `POST /api/v1/admin/league/refresh`, or run `cd backend && venv/bin/python -m scripts.league_refresh` (this one updates the database only: a running server keeps its old ratings until it is restarted or the admin endpoint is called).
 

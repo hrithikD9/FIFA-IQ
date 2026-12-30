@@ -265,7 +265,7 @@ class NotifierService(FakeService):
 
 def test_notifier_grades_picks_and_tells_the_user(db, monkeypatch):
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
-    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text, extras: (None, []))
     db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", 2, 1), pick_row(2, "u2-abcdef", 9, "away")]
     db.tables["league_model_picks"] = [model_row(9, "home", 1, 0)]
     notifier = Notifier(NotifierService([FINISHED]), spacing_seconds=0)
@@ -285,7 +285,7 @@ def test_notifier_grades_picks_and_tells_the_user(db, monkeypatch):
 @pytest.fixture
 def notifier(db, monkeypatch):
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
-    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text, extras: (None, []))
     monkeypatch.setitem(league._club, "built_at", NOW + timedelta(days=365))
     db.tables["league_picks"] = [pick_row(1, "u1", 9, "home", 2, 1), pick_row(2, "u2-abcdef", 9, "away")]
     return Notifier(NotifierService([FINISHED]), spacing_seconds=0)
@@ -403,7 +403,7 @@ def test_the_first_run_looks_back_one_day(db, notifier):
 
 def test_notifier_records_the_models_pick_before_kickoff(db, monkeypatch):
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
-    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text, extras: (None, []))
     asyncio.run(Notifier(NotifierService([OPEN, KICKED_OFF]), spacing_seconds=0).run_once(NOW))
     assert [r["external_match_id"] for r in db.tables["league_model_picks"]] == [1]
 
@@ -659,3 +659,12 @@ def test_failed_admin_refresh_is_recorded(db, job_status_db, monkeypatch):
     assert TestClient(app).post("/api/v1/admin/league/refresh").status_code >= 400
     status = next(r["value"] for r in job_status_db.tables["notifier_state"] if r["key"] == "job:league_refresh")
     assert status["state"] == "failed" and status["detail"] == "Manual refresh failed (provider unavailable)"
+
+
+def test_a_saved_model_pick_is_never_made_again_by_a_newer_model(db, monkeypatch):
+    match = fixture(1, NOW + timedelta(days=1), competition={"code": "WC", "name": "World Cup"})
+    old = {"external_match_id": 1, "model": "dl-1.0", "win_prob_home": 0.5, "draw_prob": 0.3, "win_prob_away": 0.2, "pick": "home"}
+    db.tables["league_model_picks"] = [dict(old)]
+    monkeypatch.setattr(league, "model_pick", lambda *a, **k: pytest.fail("a saved pick was made again"))
+    assert league.ensure_model_picks([match], NOW)[1] == old
+    assert db.tables["league_model_picks"] == [old]

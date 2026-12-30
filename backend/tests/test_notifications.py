@@ -188,7 +188,7 @@ def db(monkeypatch):
     monkeypatch.setattr(notifications_router, "supabase", fake)
     # No network and no change to the real dataset; tests that care override these.
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: CSV))
-    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: None)
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text, extras: (None, []))
     monkeypatch.setattr(league, "supabase", fake)
     monkeypatch.setitem(league._club, "built_at", NOW)  # club Elo is covered in test_league.py
     return fake
@@ -314,19 +314,56 @@ def test_daily_step_refreshes_model_data_without_national_team_follows(db, monke
 
     world_cup_summary(), _matches_by_day()  # filled from the old dataset
     received = []
-    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text: received.append(text) or "2026-12-02")
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text, extras: received.append(text) or ("2026-12-02", []))
     asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
     assert received == [CSV]
     assert world_cup_summary.cache_info().currsize == 0 and _matches_by_day.cache_info().currsize == 0
 
 
 def test_rejected_dataset_does_not_stop_the_daily_step(db, monkeypatch):
-    def reject(text):
+    def reject(text, extras):
         raise ValueError("unexpected results dataset")
 
     monkeypatch.setattr(notifier_module, "refresh_model_data", reject)
-    asyncio.run(Notifier(FakeService([]), spacing_seconds=0).run_once(NOW))
+    notifier = Notifier(FakeService([]), spacing_seconds=0)
+    asyncio.run(notifier.run_once(NOW))
     assert "daily" in [r["key"] for r in db.tables["notifier_state"]]
+    assert notifier.issues == ["the model's data not updated (results.csv refused)"]
+
+
+def test_the_other_files_of_the_model_come_from_the_same_folder(db, monkeypatch):
+    asked, given = [], {}
+
+    def download(url):
+        asked.append(url)
+        if url.endswith("shootouts.csv"):
+            raise OSError("no answer")
+        return "the goals"
+
+    def refresh(text, extras):
+        given.update(extras)
+        return "2026-12-02", ["goalscorers.csv"]
+
+    monkeypatch.setattr(notifier_module, "_download", download)
+    monkeypatch.setattr(notifier_module, "model_data_files", lambda: ("goalscorers.csv", "shootouts.csv"))
+    monkeypatch.setattr(notifier_module, "refresh_model_data", refresh)
+    notifier = Notifier(FakeService([]), spacing_seconds=0)
+    asyncio.run(notifier.run_once(NOW))
+    folder = notifier_module.INTL_URL.removesuffix("results.csv")
+    assert asked == [f"{folder}goalscorers.csv", f"{folder}shootouts.csv"]
+    assert given == {"goalscorers.csv": "the goals"}  # one that can't be downloaded doesn't stop the rest
+    problems = ["shootouts.csv not updated (download failed)", "goalscorers.csv not updated (refused)"]
+    assert notifier.issues == problems
+    assert notifier_module.run_status({"events": 0, "rows": 0}, notifier.issues) == ("degraded", f"2 step(s) skipped: {'; '.join(problems)}")
+
+    # The job line keeps it until the next daily download, and a good one clears it.
+    asyncio.run(notifier.run_once(NOW.replace(hour=18)))
+    assert notifier.issues == problems and len(asked) == 2
+    monkeypatch.setattr(notifier_module, "_download", lambda url: "good")
+    monkeypatch.setattr(notifier_module, "refresh_model_data", lambda text, extras: ("2026-12-02", []))
+    db.tables["notifier_state"] = [r for r in db.tables["notifier_state"] if r["key"] != "daily"]  # due again
+    asyncio.run(notifier.run_once(NOW))
+    assert notifier.issues == []
 
 
 def test_daily_step_clears_old_api_logs_and_long_expired_cache(db):

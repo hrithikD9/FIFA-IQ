@@ -37,7 +37,7 @@ Keep it to **one worker**: don't add `--workers`, and don't set `WEB_CONCURRENCY
 | `API_FOOTBALL_KEY` 🔒 | optional | Goal scorers and red cards in notifications (api-football.com). Without it goals come without a name, and there are no red cards |
 | `THESPORTSDB_API_KEY` 🔒 | optional | Default: the public free key |
 | `FEATURED_TEAM_ID` | optional | Default 81 (FC Barcelona) |
-| `PREDICTION_MODEL` | optional | Default `dl` (dl-1.0); `baseline` to switch off the DL model |
+| `PREDICTION_MODEL` | optional | Default `dl` (dl-2.0). `dl-1.0` brings back the model before it: the code stays the same, Render only restarts the service with the new setting. `baseline` switches off the DL model |
 | `FOOTBALL_DATA_RATE_LIMIT` | optional | Default 9 a minute |
 | `FOOTBALL_WARMUP`, `FOOTBALL_WARMUP_INTERVAL_SECONDS`, `FOOTBALL_WARMUP_SPACING_SECONDS` | optional | Cache warm-up (on by default) |
 | `NOTIFIER`, `NOTIFIER_INTERVAL_SECONDS`, `NOTIFIER_SPACING_SECONDS`, `NOTIFIER_START_DELAY_SECONDS`, `NOTIFIER_INTL_URL` | optional | Notifications job (on by default) |
@@ -46,7 +46,7 @@ Keep it to **one worker**: don't add `--workers`, and don't set `WEB_CONCURRENCY
 | `MEMORY_LOG_INTERVAL_SECONDS` | optional | Default 600: logs `Memory: rss … MB` every 10 minutes; 0 turns it off |
 | `DEMO_MODE`, `DEMO_SUPABASE_URL`, `DEMO_SUPABASE_SERVICE_ROLE_KEY` 🔒 | no | Frozen demo snapshot only. Leave unset in production. |
 
-`PORT` is set by Render. The model weights (`app/ml/artifacts/`) and the dataset (`app/ml/data/results.csv`) are in the repo and load from paths relative to the code.
+`PORT` is set by Render. The model weights (`app/ml/artifacts/`) and the data (`app/ml/data/`: results, goalscorers and shootouts) are in the repo and load from paths relative to the code. The model loads in the background a few seconds after the start, and `/health` answers meanwhile. The log then says `Prediction model: dl-2.0`; if its files can't be used it says why, and `dl-1.0` serves.
 
 Check it: `https://<service>.onrender.com/health` returns `{"status":"ok"}`.
 
@@ -521,7 +521,7 @@ Without the monitor, a free service stops after **15 minutes without incoming re
 | Prediction league grading | n/a | The notifier grades on wake; opening the league also grades late matches. Scores stay correct. |
 | League: the model's own picks | Not recorded | Recorded when the notifier runs or someone opens the league. A match that kicks off while the server sleeps gets no model pick (the kick-off lock refuses it). |
 | Club Elo (league model) | Kept in memory, lost on sleep | Rebuilt by the notifier about a minute after wake (from cached seasons). |
-| Daily international results download (model data + national-team results) | Doesn't run | Its "last run" time is stored in Supabase, but the downloaded CSV is saved on Render's disk, which is reset on every restart and redeploy. After a wake the model serves the committed dataset until the next daily download, up to 24 h later. |
+| Daily download of international results, goalscorers and shootouts (model data + national-team results) | Doesn't run | Its "last run" time is stored in Supabase, but the downloaded files are saved on Render's disk, which is reset on every restart and redeploy. After a wake the model serves the committed dataset until the next daily download, up to 24 h later. |
 | Rate limits (football API, Wikipedia, 20 AI answers per user per hour) | n/a | In memory: they restart from zero on every wake. |
 | Community invitations, if they aren't all sent yet | Stops | Goes on 60 s after wake. Nobody gets two. |
 | Match rooms in Community | Don't end, and take over no new kick-off time | Checked 15 s after wake, then every minute. A room whose match ended meanwhile becomes read-only, and its 24 hours count from 3 and a half hours after the kick-off at the latest, not from the wake-up. Invitations that are over aren't shown. Nothing is done twice. |

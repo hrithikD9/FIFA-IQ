@@ -28,7 +28,7 @@ def data(tmp_path, monkeypatch):
 def test_good_dataset_is_saved_and_swapped_in(data):
     old = get_predictor()
     text = data.read_text(encoding="utf-8") + NEW_MATCH
-    assert refresh_model_data(text) == "2026-12-01"
+    assert refresh_model_data(text) == ("2026-12-01", [])
     new = get_predictor()
     assert new is not old and new.engine.last_day.isoformat() == "2026-12-01"
     assert data.read_text(encoding="utf-8") == text
@@ -59,7 +59,7 @@ def test_bad_dataset_is_rejected_and_the_old_model_stays(data, make_bad):
 def test_baseline_model_ignores_refresh(monkeypatch, data):
     monkeypatch.setattr(predictor_module, "_predictor", predictor_module.BaselinePredictor())
     before = data.read_text(encoding="utf-8")
-    assert refresh_model_data(before + NEW_MATCH) is None
+    assert refresh_model_data(before + NEW_MATCH) == (None, [])
     assert data.read_text(encoding="utf-8") == before
 
 

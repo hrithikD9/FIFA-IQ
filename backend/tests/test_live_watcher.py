@@ -581,7 +581,7 @@ def run_notifier(monkeypatch, football):
     monkeypatch.setattr(notifier.league, "club_elo_due", lambda now: False)
     monkeypatch.setattr(notifier.league, "supabase", FakeSupabase())
     monkeypatch.setattr(Notifier, "_download_intl", staticmethod(lambda: ""))
-    monkeypatch.setattr(Notifier, "_refresh_model_data", staticmethod(lambda text: None))
+    monkeypatch.setattr(Notifier, "_refresh_model_data", staticmethod(lambda text: []))
     for name in ("standings", "scorers"):
         monkeypatch.setattr(type(football.svc), name, lambda self, *a: _no_tables())
 

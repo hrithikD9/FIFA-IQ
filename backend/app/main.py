@@ -9,6 +9,7 @@ from typing import Any
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
 
 from app.core.demo import demo_mode
 from app.core.memory import memory_log_loop, memory_mb
@@ -24,6 +25,7 @@ from app.services.football import FootballService, close_football_service, get_f
 from app.services.live_watcher import live_watcher_loop, watcher_enabled
 from app.services.notifier import notifier_enabled, notifier_loop
 from app.services.photos import photo_links_enabled, photo_links_loop
+from app.services.predictor import get_predictor
 from app.services.providers import close_wikipedia_http
 from app.services.push_sender import push_loop
 from app.services.warmup import warmup_enabled, warmup_loop
@@ -60,6 +62,18 @@ def worker_count(argv: list[str], env: dict[str, str] | os._Environ[str]) -> int
     return int(concurrency) if concurrency.isdigit() else 1
 
 
+MODEL_LOAD_DELAY = 5.0  # seconds: first the server opens its port and answers /health
+
+
+async def _load_model() -> None:
+    """The prediction model takes seconds to load: before the first visitor needs it, and in a thread, so that the server still answers."""
+    await asyncio.sleep(MODEL_LOAD_DELAY)
+    try:
+        logger.info("Prediction model: %s", (await run_in_threadpool(get_predictor)).info.version)
+    except Exception:  # the pages that need it try again
+        logger.exception("The prediction model can't be loaded")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("FIFA-IQ API ready: %d routes (see /docs)", len(app.routes))
@@ -69,7 +83,7 @@ async def lifespan(app: FastAPI):
             "so more workers repeat the jobs and exceed the free-tier limits."
         )
 
-    tasks = [asyncio.create_task(memory_log_loop()), asyncio.create_task(sender_loop()), asyncio.create_task(cleanup_loop())]
+    tasks = [asyncio.create_task(_load_model()), asyncio.create_task(memory_log_loop()), asyncio.create_task(sender_loop()), asyncio.create_task(cleanup_loop())]
     tasks.append(asyncio.create_task(outbound_log_loop()))
     tasks.append(asyncio.create_task(invites_loop(get_football_service())))
     tasks.append(asyncio.create_task(matches_loop(get_football_service())))
