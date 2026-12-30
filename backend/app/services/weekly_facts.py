@@ -23,12 +23,12 @@ from app.services.providers import ProviderError
 
 logger = logging.getLogger(__name__)
 
-KEEP = 6 * 3600  # seconds that a loaded competition is good for
-OPEN_KEEP = 3600
-TOO_OLD = 12 * 3600  # an older list, because the provider doesn't answer, could miss a result
+KEEP = 3600  # seconds that a loaded competition is good for: on a Monday it is 08:00 somewhere every hour, and matches end meanwhile
+TOO_OLD = 12 * 3600  # an older copy, used because the provider doesn't answer, could miss a result
 SPACING = 12  # seconds after a real request to football-data: at most 5 a minute of its 10, the rest is for live scores and notifications
 NEXT = 2
 SOON = timedelta(days=7)
+NIGHT = timedelta(hours=6)  # a match that starts before 06:00 on Monday still belongs to the week before: it is over at 08:00
 CHAMPIONS_LEAGUE = "CL"
 CODES = {name: code for code, name in LEAGUE_NAMES.items()} | {"Primera Division": "PD"}
 
@@ -57,22 +57,22 @@ class Competitions:
         self._open: tuple[float, list[dict[str, Any]]] = (float("-inf"), [])
         self._lock = asyncio.Lock()
 
-    async def _spaced(self, load: Any, fetched_at: Any) -> Any:
-        """Waits after a load that has really asked the provider."""
+    async def _load(self, load: Any) -> dict[str, Any] | None:
+        """None if there is only an old copy. Waits after a load that has really asked the provider. Raises ProviderError."""
         began = time.time()
         result = await load
-        if fetched_at(result) >= began and not self.hurry:
+        at = datetime.fromisoformat(result["meta"]["fetched_at"]).timestamp()
+        if at >= began and not self.hurry:
             await asyncio.sleep(SPACING)
-        return result
+        return None if result["meta"]["stale"] and time.time() - at > TOO_OLD else result
 
-    async def _part(self, what: str, load: Any, fetched_at: Any) -> Any | None:
-        """A table or the scorers. None if they can't be loaded or are too old: the email goes without."""
+    async def _part(self, what: str, load: Any) -> dict[str, Any]:
+        """Something the email can do without. Empty if they can't be loaded: the email goes without."""
         try:
-            result = await self._spaced(load, fetched_at)
+            return await self._load(load) or {}
         except ProviderError as exc:
             logger.info("Weekly email: no %s (%s)", what, type(exc).__name__)
-            return None
-        return result if time.time() - fetched_at(result) < TOO_OLD else None
+            return {}
 
     async def get(self, code: str) -> Competition:
         async with self._lock:
@@ -82,23 +82,17 @@ class Competitions:
             # from the month before on: the monthly email needs all of it
             start = (datetime.now(timezone.utc) - timedelta(days=45)).date().isoformat()
             try:
-                matches, at = await self._spaced(self.svc.season_since(code, start), lambda r: r[1])
+                season = await self._load(self.svc.season_since(code, start))
             except ProviderError as exc:
                 raise NotNow(type(exc).__name__) from exc
-            if time.time() - at > TOO_OLD:
+            if season is None:
                 raise NotNow("old copy")
-            new = Competition(time.monotonic(), matches)
+            new = Competition(time.monotonic(), season["matches"])
             if code != CHAMPIONS_LEAGUE:
-                def stamp(r: dict[str, Any]) -> float:
-                    return datetime.fromisoformat(r["meta"]["fetched_at"]).timestamp()
-
-                table = await self._part(f"table of {code}", self.svc.standings(code), stamp)
-                new.table = next((t["rows"] for t in (table or {}).get("tables", []) if t["type"] == "TOTAL"), [])
-                new.scorers = (await self._part(f"scorers of {code}", self.svc.scorers(code, SCORER_LIMIT), stamp) or {}).get("scorers", [])
-                try:
-                    new.colours = await self.svc.club_colours(code)
-                except ProviderError as exc:
-                    logger.info("Weekly email: no colours of %s (%s)", code, type(exc).__name__)
+                table = await self._part(f"table of {code}", self.svc.standings(code))
+                new.table = next((t["rows"] for t in table.get("tables", []) if t["type"] == "TOTAL"), [])
+                new.scorers = (await self._part(f"scorers of {code}", self.svc.scorers(code, SCORER_LIMIT))).get("scorers", [])
+                new.colours = (await self._part(f"colours of {code}", self.svc.club_colours(code))).get("colours", {})
             self._kept[code] = new
             return new
 
@@ -106,14 +100,10 @@ class Competitions:
         """The League's matches of the next days, as its page asks for them."""
         async with self._lock:
             at, matches = self._open
-            if time.monotonic() - at >= OPEN_KEEP:
+            if time.monotonic() - at >= KEEP:
                 today = now.date()
-                try:
-                    data = await self.svc.matches(today, today + timedelta(days=league.LOOKAHEAD_DAYS), list(league.LEAGUE_COMPETITIONS), "scheduled")
-                    matches = data["matches"]
-                except ProviderError as exc:
-                    logger.info("Weekly email: no open matches (%s)", type(exc).__name__)
-                    matches = []
+                load = self.svc.matches(today, today + timedelta(days=league.LOOKAHEAD_DAYS), list(league.LEAGUE_COMPETITIONS), "scheduled")
+                matches = (await self._part("open matches", load)).get("matches", [])
                 self._open = (time.monotonic(), matches)
         return [m for m in matches if not league.is_locked(m, now)]
 
@@ -200,7 +190,7 @@ class Facts:
 
 
 def period(kind: str, monday: date) -> tuple[date, date]:
-    """First and last day: the seven days before this Monday, or the calendar month before."""
+    """First and last day: the seven days before this Monday, with the night to it, or the calendar month before."""
     if kind == weekly_choices.MONTHLY:
         last = monday.replace(day=1) - timedelta(days=1)
         return last.replace(day=1), last
@@ -285,10 +275,13 @@ async def collect(competitions: Competitions, reader: dict[str, Any], now: datet
     code, home, found = await competitions.of_club(club_id, reader["league"])
     start, end = period(kind, monday)
     matches = [_match(m, club_id, zone) for m in found if m["status"] in ("finished", "scheduled") and None not in _teams(m)]
-    results = [m for m in reversed(matches) if m.goals and start <= m.at.date() <= end]
+    night = NIGHT if kind == weekly_choices.WEEKLY else timedelta()
+    results = [m for m in reversed(matches) if m.goals and start <= (m.at - night).date() <= end]
     upcoming = [_match(m, club_id, zone) for m in found if None not in _teams(m) and not league.is_locked(m, now)][:NEXT]
     if not results and not (upcoming and upcoming[0].at - now <= SOON):
         return None
+    if results:
+        end = max(end, results[0].at.date())
     shown = results[0] if results else upcoming[0]
     club = _name(shown.home if shown.at_home else shown.away) or "Your club"
     facts = Facts(kind, club_id, club, zone.key, start, end, results, upcoming, club_colours=home.colours.get(club_id) if home else None)

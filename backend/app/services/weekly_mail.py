@@ -160,11 +160,12 @@ def _heading(text: str) -> str:
 
 
 def _crest(team: dict[str, Any], size: int) -> str:
-    """Only PNG: Gmail shows no SVG. Without one the name alone, which is there anyway, so the picture needs no words of its own."""
+    """Only PNG: Gmail shows no SVG. Without one the name alone, which is there anyway, so the picture needs no words of its own. White behind it:
+    on the dark card a black crest couldn't be seen."""
     link = team.get("crest") or ""
     if not link.startswith("https://") or not link.lower().endswith(".png"):
         return ""
-    return f'<img src="{escape(link)}" width="{size}" height="{size}" alt="" style="display:block;border:0;width:{size}px;height:{size}px;object-fit:contain">'
+    return f'<img src="{escape(link)}" width="{size}" height="{size}" alt="" style="display:block;border:0;width:{size}px;height:{size}px;object-fit:contain;background:#FFFFFF;border-radius:8px;padding:2px">'
 
 
 def _side(team: dict[str, Any], own: bool) -> str:
@@ -192,13 +193,13 @@ def _tile(label: str, points: int) -> str:
 
 def _picture(facts: Facts, picture: tuple[str, str] | None, colours: tuple[str, str]) -> str:
     stripes = "".join(f'<td bgcolor="{colours[i % 2]}" style="background:{colours[i % 2]};height:6px;font-size:0;line-height:0">&nbsp;</td>' for i in range(STRIPES))
-    band = f'<tr><td style="font-size:0;line-height:0">{_table(f"<tr>{stripes}</tr>")}</td></tr>'
+    band = _table(f"<tr>{stripes}</tr>")
     if picture is None:
-        return band
+        return f'<tr><td style="font-size:0;line-height:0"><div style="border-radius:13px 13px 0 0;overflow:hidden">{band}</div></td></tr>'
     name, link = picture
     words = escape(f"A drawing in {possessive(facts.club)} colours: {ALT[name]}")
     image = f'<img src="{escape(link)}" width="598" alt="{words}" style="display:block;border:0;width:100%;height:auto;border-radius:13px 13px 0 0;{FONT};font-size:14px;line-height:1.5;color:#FFFFFF">'
-    return f'<tr><td bgcolor="#1B1F2B" style="background:#1B1F2B;border-radius:13px 13px 0 0;font-size:14px">{image}</td></tr>{band}'
+    return f'<tr><td bgcolor="#1B1F2B" style="background:#1B1F2B;border-radius:13px 13px 0 0;font-size:14px">{image}</td></tr><tr><td style="font-size:0;line-height:0">{band}</td></tr>'
 
 
 def html(facts: Facts, picture: tuple[str, str] | None, colours: tuple[str, str], link: Links, now: datetime) -> str:

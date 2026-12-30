@@ -124,7 +124,7 @@ class Mailer:
         problem = state["problem"]
         if problem and datetime.fromisoformat(problem["until"]) > datetime.now(timezone.utc):
             return "failed", problem["text"]
-        sent, quiet, seen, left_out, going = 0, 0, set(), {}, True
+        sent, quiet, broken, seen, left_out, going = 0, 0, 0, set(), set(), True
         while going:
             due = await run_in_threadpool(weekly_choices.due, BATCH, sorted(left_out))
             due = [reader for reader in due if reader["user_id"] not in seen]
@@ -142,15 +142,15 @@ class Mailer:
                         quiet += 1
                         continue
                     said, answer = await self._claim_and_send(reader, reader["frequency"], prepared, now)
-                except NotNow as exc:  # the others go on, and the next look tries this club again
-                    left_out[reader["club_id"]] = str(exc)
+                except NotNow:  # the others go on, and the next look tries this club again
+                    left_out.add(reader["club_id"])
                     continue
                 except NotReady:
                     raise
                 except Exception as exc:  # its text could have an address in it
                     where = traceback.extract_tb(exc.__traceback__)[-1]
                     logger.warning("Weekly email: one failed (%s in %s, line %s)", type(exc).__name__, where.name, where.lineno)
-                    left_out[reader["club_id"]] = type(exc).__name__
+                    broken += 1
                     continue
                 if said == "full":
                     going = False
@@ -162,14 +162,16 @@ class Mailer:
                 if not going:
                     return "failed", answer.problem
                 await asyncio.sleep(PACE)
-        if not (sent or quiet or left_out):
+        if not (sent or quiet or broken or left_out):
             return None
         if problem and sent:
             await run_in_threadpool(weekly_choices.go_on)
         detail = f"Sent {sent}, {quiet} had no news"
         if left_out:
             detail += f"; {len(left_out)} club{'' if len(left_out) == 1 else 's'} couldn’t be loaded and will be tried again"
-        return ("degraded" if left_out else "ok"), detail
+        if broken:
+            detail += f"; {broken} couldn’t be made and will be tried again"
+        return ("degraded" if left_out or broken else "ok"), detail
 
     # -- for an admin -------------------------------------------------------------------------------------------------
     async def _for_admin(self, admin: dict[str, Any], zone: str, now: datetime) -> tuple[dict[str, Any], Any]:

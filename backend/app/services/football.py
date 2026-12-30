@@ -754,16 +754,16 @@ class FootballService:
         matches.sort(key=lambda m: m["utc_date"] or "")
         return matches
 
-    async def season_since(self, code: str, start: str) -> tuple[list[dict[str, Any]], float]:
-        """The matches of a competition's current season from a day on, oldest first, and when the list was fetched. Not kept in memory."""
+    async def season_since(self, code: str, start: str) -> dict[str, Any]:
+        """The matches of a competition's current season from a day on, oldest first. The list isn't kept in memory."""
         res = await self._season(code, remember=False)
         matches = [normalize_match(m) for m in res.payload.get("matches") or [] if (m.get("utcDate") or "") >= start]
-        return sorted(matches, key=lambda m: m["utc_date"]), res.fetched_at
+        return {"matches": sorted(matches, key=lambda m: m["utc_date"]), "meta": self._meta(res)}
 
-    async def club_colours(self, code: str) -> dict[int, str | None]:
+    async def club_colours(self, code: str) -> dict[str, Any]:
         """The colours of a competition's clubs as football-data writes them, by club, from the list that sign-up loads too."""
         res = await self._fd(f"competitions/{code}/teams", ttl_seconds(hours=24), remember=False)
-        return {t["id"]: t.get("clubColors") for t in res.payload.get("teams") or [] if t.get("id") is not None}
+        return {"colours": {t["id"]: t.get("clubColors") for t in res.payload.get("teams") or [] if t.get("id") is not None}, "meta": self._meta(res)}
 
     async def saved_events(self, match: dict[str, Any]) -> list[dict[str, Any]]:
         """Goals and cards of a finished match, if someone has opened its scorecard and they are saved. Never asks a provider."""
