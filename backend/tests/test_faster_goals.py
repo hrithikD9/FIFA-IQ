@@ -186,6 +186,18 @@ def test_a_list_that_is_ahead_of_the_feed(evening, football):  # noqa: F811
     assert sent == ["goal:501:1-0"]
 
 
+def test_a_list_that_loses_a_goal_again(evening, football, db):  # noqa: F811
+    """It had the goal, and then two older answers. The feed has it all the time."""
+    evening.play(1, 0)
+    for _ in range(6):
+        evening.look()
+    assert evening_state(db)["shown"]["list"] == [1, 0]
+    older_list(football, 0, 0)
+    before = len(football.asked)
+    assert all(evening.look() == {} for _ in range(14))
+    assert football.asked[before:].count("list") >= 2 and evening_state(db)["back"] == 0
+
+
 def test_the_first_look_after_a_long_sleep_is_at_a_list_that_is_ahead(evening, football):  # noqa: F811
     """It takes over the goal without telling. The feed, which is behind, doesn't make it a goal taken back and a new one."""
     football.now = KICKOFF + minutes(30)
@@ -222,12 +234,14 @@ def test_one_answer_without_the_goal_says_nothing(evening, football, db):  # noq
     assert evening.look() | evening.look() == {}
 
 
+MATCH = {
+    "id": 501, "utc_date": KICKOFF.isoformat(), "status": "live", "status_raw": "IN_PLAY", "is_international": False, "competition": {"code": "PD", "name": "La Liga"},
+    "home_team": {"id": 81, "name": "Barça"}, "away_team": {"id": 86, "name": "Real Madrid"}, "score": {"home": 0, "away": 0, "duration": "REGULAR"},
+}  # fmt: skip
+
+
 def feed_says(score, at, state):
-    m = {
-        "id": 501, "utc_date": KICKOFF.isoformat(), "status": "live", "status_raw": "IN_PLAY", "is_international": False, "competition": {"code": "PD", "name": "La Liga"},
-        "home_team": {"id": 81, "name": "Barça"}, "away_team": {"id": 86, "name": "Real Madrid"}, "score": {"home": score[0], "away": score[1], "duration": "REGULAR"},
-    }  # fmt: skip
-    return live_watcher.take(state, [m], at, at)
+    return live_watcher.take(state, [{**MATCH, "score": {"home": score[0], "away": score[1], "duration": "REGULAR"}}], at, at)
 
 
 @pytest.mark.parametrize(("seconds", "back"), [(59, 0), (60, 1)])
@@ -266,6 +280,63 @@ def test_var_after_it_was_told(db, monkeypatch, shown):  # noqa: F811
     n.go()
     assert n.goals() == ["501:1-0", "501:1-0:1"]
     assert [b.split(" ·")[0] for _, b in lines(db)] == ["Raphinha 20’", "Lamine Yamal 29’"] and n.lateness()[0] < 4
+
+
+class Known:
+    """What is known about one match, and answers of API-Football a few minutes apart."""
+
+    def __init__(self):
+        self.state, self.now = {"at": KICKOFF.isoformat(), "matches": {}, "goals": []}, KICKOFF
+        self.state = feed_says([0, 0], KICKOFF, self.state)[0]
+
+    def hears(self, score, *events, minute):
+        self.now = KICKOFF + minutes(minute)
+        item = {
+            "fixture": {"id": 1, "periods": {"first": int(KICKOFF.timestamp())}, "status": {"short": "1H", "elapsed": minute}}, "events": list(events),
+            "goals": dict(zip(("home", "away"), score)), "teams": {"home": {"id": HOME}, "away": {"id": AWAY}},
+        }  # fmt: skip
+        said = reading(item, {"fixture": 1, "home": HOME, "away": AWAY}, self.now)
+        self.state, told = live_watcher.take_events(self.state, [(MATCH, said)] if said else [], self.now)
+        return [(t["key"], t["body"].split(" ·")[0]) for t in told]
+
+    @property
+    def score(self):
+        return self.state["matches"]["501"]["score"]
+
+
+VAR = event("Var", "Goal cancelled", "Raphinha", 22)
+
+
+def test_one_answer_with_var_is_enough():
+    known = Known()
+    assert known.hears([1, 0], goal("Raphinha", 20), minute=21) == [("goal:501:1-0", "Raphinha 20’")]
+    assert known.hears([0, 0], VAR, minute=23) == [] and known.score == [0, 0]
+    assert known.hears([1, 0], VAR, goal("Lamine Yamal", 26), minute=27) == [("goal:501:1-0:1", "Lamine Yamal 26’")]
+
+
+def test_var_and_a_new_goal_in_one_answer():
+    known = Known()
+    known.hears([1, 0], goal("Raphinha", 20), minute=21)
+    assert known.hears([1, 0], VAR, goal("Raphinha", 25), minute=27) == [("goal:501:1-0:1", "Raphinha 25’")]
+
+
+def test_var_against_a_goal_that_was_never_told():
+    known = Known()
+    known.hears([1, 0], goal("Raphinha", 20), minute=21)
+    assert known.hears([1, 0], goal("Raphinha", 20), event("Var", "Goal cancelled", "Lamine Yamal", 25), minute=26) == [] and known.score == [1, 0]
+
+
+def test_a_goal_that_was_entered_late():
+    """The new one is the older one. The other isn't sent again."""
+    known = Known()
+    known.hears([1, 0], goal("Raphinha", 20), minute=21)
+    assert known.hears([2, 0], goal("Lamine Yamal", 14), goal("Raphinha", 20), minute=23) == [("goal:501:2-0", "Lamine Yamal 14’")]
+
+
+def test_own_goals_that_can_be_read_in_two_ways():
+    known = Known()
+    both = [goal("Tchouaméni", 18, HOME, detail="Own Goal"), goal("Pau Cubarsí", 20, AWAY, detail="Own Goal")]
+    assert known.hears([1, 1], *both, minute=21) == [] and known.score == [0, 0]
 
 
 def test_var_and_another_goal_between_two_answers(db, monkeypatch):  # noqa: F811
@@ -309,6 +380,21 @@ def test_api_football_loses_a_goal_without_var(evening, api, football):  # noqa:
     while len(api.asked) == asked + 1:
         evening.look()
     assert evening_state(evening.db)["score"] == [0, 0]
+
+
+def test_the_same_answer_twice_is_one_answer(evening, api, monkeypatch):  # noqa: F811
+    """A red card can't be sent, so the next looks go through the same answer again."""
+    evening.play(0, 0)
+    api.games[9001] |= {"goals": {"home": 1, "away": 0}, "events": [goal("Raphinha", 31)]}
+    assert evening.look() | evening.look() | evening.look() == {"goal:501:1-0": ALL}
+    api.games[9001] |= {"goals": {"home": 0, "away": 0}, "events": [red("Vini Jr.", 32)]}
+    monkeypatch.setattr(live_events, "LEAST", minutes(9))
+    monkeypatch.setattr(live_events, "red_alert", lambda *a: 1 / 0)
+    asked = len(api.asked)
+    while len(api.asked) == asked:
+        evening.look()
+    evening.look(), evening.look(), evening.look()
+    assert len(api.asked) == asked + 1 and evening_state(evening.db)["score"] == [1, 0]
 
 
 def test_a_corrected_scorer_is_no_new_goal(evening, api, football):  # noqa: F811

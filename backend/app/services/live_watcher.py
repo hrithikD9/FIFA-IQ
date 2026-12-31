@@ -132,7 +132,9 @@ Match = dict[str, Any]  # what is known about one, in the state
 
 
 def _match(known: dict[str, Match], match: dict[str, Any], score: list[int], at: str, on: bool) -> Match:
-    known[str(match["id"])] = {"score": score, "at": at, "back": 0, "on": on, "kickoff": match["utc_date"], "shown": {}, "less": {}, "gone": {}, "news": [], "goals": [], "told": []}
+    known[str(match["id"])] = {
+        "score": score, "at": at, "back": 0, "on": on, "kickoff": match["utc_date"], "shown": {}, "less": {}, "gone": {}, "news": [], "goals": [], "told": [],
+    }  # fmt: skip
     return known[str(match["id"])]
 
 
@@ -419,7 +421,7 @@ class LiveWatcher:
         told_scores.keep(self.known, {m["id"]: m for m in self.coming} | self.matches)
 
     async def _tell(self, answer: Said, now: datetime) -> dict[str, Any]:
-        """Goals and kick-offs that API-Football had first. Returns what is known about the matches after that."""
+        """Goals and kick-offs that API-Football had first. `now`: when it answered. Returns what is known about the matches after that."""
         sent = 0
         for _ in range(3):  # again if another server has saved meanwhile
             saved, on = await run_in_threadpool(_load)

@@ -471,9 +471,9 @@ class LiveEvents:
                         return
             if self.new:
                 starting = [m for m in ours if m not in on and m["status"] == "scheduled" and abs(now - _time(m["utc_date"])) <= KICKOFF_TOLERANCE]
-                said = [(m, says) for m in on + starting if (here := self._item(m)) and (says := reading(*here, now))]
+                said = [(m, says) for m in on + starting if (here := self._item(m)) and (says := reading(*here, self.answered))]
                 self._note(now)
-                playing = await tell(said, now)
+                playing = await tell(said, self.answered)  # its own time: if something fails here, the next look goes through the same answer again
                 on += [m for m in starting if str(m["id"]) in playing]
                 await self._work_through(on, playing, now)
                 self.new = False  # if it fails, the next look does it again
