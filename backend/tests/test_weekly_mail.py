@@ -99,6 +99,21 @@ def test_the_place_in_the_subject_only_says_what_we_know(db, before, place, word
     assert mail(facts).subject == f"Barça’s week: 2–1 against Valencia, {words}"
 
 
+@pytest.mark.parametrize("league, words", [
+    ("Premier League", "in the Premier League"), ("Bundesliga", "in the Bundesliga"), ("Champions League", "in the Champions League"),
+    ("La Liga", "in La Liga"), ("Serie A", "in Serie A"), ("Ligue 1", "in Ligue 1"),
+])  # fmt: skip
+def test_the_league_in_a_sentence_and_alone(db, league, words):
+    facts = collect()
+    facts.table.league = facts.last.competition = league
+    facts.player.line = weekly_facts._season({"goals": 12, "assists": 9}, league)
+    made = mail(facts)
+    assert made.subject == f"Barça’s week: 2–1 against Valencia, 1st {words}"
+    for line in (f"{words} with 46 points, 3 ahead of Real Madrid.", f"12 goals and 9 assists {words} this season.", f"{league} · Sunday"):
+        assert line in made.text and line in made.html
+    assert f"1st {words} with" in made.text and f"the {league} · " not in made.text + made.html
+
+
 def test_a_place_from_two_weeks_ago_isnt_compared(db):
     db.tables["email_sends"] = [{"club_id": 81, "kind": "weekly", "state": "sent", "period": "2026-12-28", "picture": "goal", "place": 1}]
     assert collect().table.before is None
