@@ -158,6 +158,23 @@ def test_ten_new_ones_with_the_same_second_keep_the_feeds_order(world):
     assert set(ages(site).values()) == {1.1}
 
 
+def test_the_same_headline_with_a_new_link_isnt_newer(world):
+    site = world(10).switch()
+    site.after(0, item("Same", 3, url=link(1)))
+    site.after(1, item("Same", 0, url=link(2)), item("Other", 2, url=link(3)))
+    assert list(ages(site).items()) == [("Other", 2), ("Same", 4)]
+    site.restart()  # also saved for the new link
+    site.after(1, item("Same", 0, url=link(2)))
+    assert ages(site) == {"Same": 5}
+
+
+def test_a_new_link_doesnt_give_an_age_to_a_headline_without_one(world):
+    site = world().switch()
+    site.after(0, item("Same", 3, url=link(1)))
+    site.after(1, item("Same", 0, url=link(2)))
+    assert ages(site) == {"Same": None}
+
+
 def test_a_headline_that_comes_back_keeps_its_time(world):
     site = world(10).switch()
     site.after(0, *ten(1))

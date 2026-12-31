@@ -201,10 +201,17 @@ def test_a_headline_that_left_the_feed_stays_and_a_changed_one_is_changed(site):
     assert titles(site.get()) == ["Third", "First, corrected", "Second"]
 
 
-def test_the_same_headline_with_two_links_is_there_once(site):
-    site.espn.answer = feed(item("Twice", 2, url=link(1)), item("Twice", 1, url=link(2)))
+def test_the_same_headline_with_two_links_is_there_once_and_can_be_hidden(site):
+    twice = [item("Twice", 2, url=link(1)), item("Twice", 1, url=link(2)), item("Other", 1.5)]
+    site.espn.answer = feed(*twice)
     site.switch().look()
-    assert [i["url"] for i in site.get()["items"]] == [link(2)]
+    assert titles(site.get()) == ["Other", "Twice"]  # with the earlier time
+    key = site.get()["items"][1]["id"]
+    assert site.as_("boss").post(f"{ADMIN}/headlines/{key}/hide").status_code == 204
+    for again in (twice, twice[::-1], twice[1:], twice[::2]):
+        site.espn.answer = feed(*again)
+        site.look(900)
+        assert titles(site.get()) == ["Other"]
 
 
 def test_after_a_restart_there_is_what_the_feed_has_then(site):

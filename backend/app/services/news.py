@@ -119,8 +119,9 @@ def _still_hidden(hidden: dict[str, str]) -> dict[str, str]:
     return {key: at for key, at in hidden.items() if datetime.fromisoformat(at) > since}
 
 
-def _note(record: dict[str, Any], feed: list[Headline], now: datetime) -> dict[str, Any]:
-    """What `news_seen` has about a source after a good load. The headlines without `unknown` are those whose age we know."""
+def _note(record: dict[str, Any], feed: list[Headline], had: list[Headline], now: datetime) -> dict[str, Any]:
+    """What `news_seen` has about a source after a good load. The headlines without `unknown` are those whose age we know.
+    `had`: those in memory. The same headline can come with a second link and a later time; then both have the earlier one."""
     before, old = record.get("loaded"), record.get("seen") or {}
     gap = before is None or now - datetime.fromisoformat(before) > GAP
     here = {h.id: h.at.isoformat() for h in feed}  # all in UTC, so the earlier text is the earlier time
@@ -131,6 +132,13 @@ def _note(record: dict[str, Any], feed: list[Headline], now: datetime) -> dict[s
     for key, was in old.items():
         if key not in here:
             seen[key] = was if "gone" in was else {**was, "gone": before or now.isoformat()}
+    first: dict[tuple[str, ...], dict[str, Any]] = {}
+    for h in (*had, *feed):
+        if (was := seen.get(h.id)) and was["at"] < first.setdefault(news_sort.words(h.title), was)["at"]:
+            first[news_sort.words(h.title)] = was
+    for h in feed:
+        if (was := first[news_sort.words(h.title)])["at"] < seen[h.id]["at"]:
+            seen[h.id] = {k: v for k, v in was.items() if k != "gone"}
     return {"loaded": now.isoformat(), "seen": seen}
 
 
@@ -302,7 +310,7 @@ class News:
                     logger.warning("News: %s can't be read (%s)", source.name, type(exc).__name__)
                     said.problem = "The answer couldn’t be read."
                     continue
-                record = _note(self.seen.get(source.name, {}), feed.headlines, _now())
+                record = _note(self.seen.get(source.name, {}), feed.headlines, [i.headline for i in self.items.values()], _now())
                 self.seen = {**self.seen, source.name: record}
                 for h in feed.headlines:
                     was = record["seen"][h.id]
@@ -317,8 +325,8 @@ class News:
                 """All of them again, as the clubs and players we know may have changed."""
                 since = _now() - KEPT
                 items = [item for h, dated in loaded.values() if h.at > since and (item := self._sorted(h, dated, names))]
-                once: dict[tuple[str, ...], str] = {}  # a feed can have the same headline with two links: the one that would be higher up
-                for item in _in_order(items)[:MOST_KEPT]:
+                once: dict[tuple[str, ...], str] = {}  # a feed can have the same headline with two links: a hidden one stays hidden
+                for item in sorted(_in_order(items)[:MOST_KEPT], key=lambda i: i.headline.id not in self.hidden):
                     once.setdefault(news_sort.words(item.headline.title), item.headline.id)
                 shown = set(once.values())
                 return {item.headline.id: item for item in items if item.headline.id in shown}
