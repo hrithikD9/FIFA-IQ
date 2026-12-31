@@ -592,7 +592,7 @@ def run_notifier(monkeypatch, football):
 
 
 async def _no_tables():
-    return {"tables": [], "scorers": []}
+    return {"tables": [], "scorers": [], "meta": {"fetched_at": "2026-12-01T00:00:00+00:00"}}
 
 
 def test_the_notifier_sends_nothing_a_second_time(db, evening, football, run_notifier):

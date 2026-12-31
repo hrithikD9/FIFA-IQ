@@ -83,7 +83,7 @@ def test_standings_first_run_only_records_then_reports_moves():
     titles = sorted(e.title for e in events)
     assert titles == ["FC Barcelona up to 1st in La Liga", "Real Madrid CF down to 2nd in La Liga"]
     barca = next(e for e in events if e.targets == [("club", 81)])
-    assert barca.body == "37 pts from 16 games (was 2nd)" and barca.key == "pos:PD:81:16:1"
+    assert barca.body == "37 pts from 16 games (was 2nd)" and barca.key == "pos:PD:81:16:1:37:2"
 
 
 def scorer(pid, name, goals, assists):
@@ -113,7 +113,7 @@ IN_LEAGUE = [
 def test_places_and_scorers_name_the_league_as_in_a_sentence_and_keep_their_keys(code, words):
     [place], state = standings_events(code, table((1, 81, "Barça", 16, 37)), {"81": 2})
     assert place.title == f"Barça up to 1st {words}"
-    assert place.key == f"pos:{code}:81:16:1" and state == {"81": 1}  # as before, so nobody gets it twice
+    assert place.key == f"pos:{code}:81:16:1:37:2" and state == {"81": 1}
 
     [goal], state = scorer_events(code, [scorer(1, "Raphinha", 10, 5)], {"1": [9, 5]})
     assert goal.body == f"10 goals · 5 assists {words} this season"
@@ -183,16 +183,20 @@ def test_fan_out_respects_follows_prefs_and_dedupes():
 
 
 class FakeService:
+    """`loaded`: when the matches and tables were, long after the last match unless a test says something else."""
+
     def __init__(self, matches, standings=None, scorers=None):
         self._matches, self._standings, self._scorers = matches, standings or {}, scorers or {}
+        self.loaded = NOW + timedelta(days=1)
 
     async def matches(self, *_):
-        return {"matches": self._matches}
+        return {"matches": self._matches, "meta": {"fetched_at": self.loaded.isoformat()}}
 
     async def standings(self, code):
         if code not in self._standings:
             raise ProviderRateLimited("busy")
-        return self._standings[code]
+        self.loaded += timedelta(minutes=30)
+        return {**self._standings[code], "meta": {"fetched_at": self.loaded.isoformat()}}
 
     async def scorers(self, code, _limit):
         if code not in self._scorers:
@@ -316,7 +320,7 @@ def test_changes_are_sent_by_the_next_run_if_saving_them_fails(db, monkeypatch):
     asyncio.run(notifier.run_once(NOW))
     asyncio.run(notifier.run_once(NOW))  # and only once
     assert sorted(n["dedupe_key"] for n in db.tables["notifications"]) == [
-        "intl:2026-12-01:brazil:japan", "pos:PD:81:16:1", "scorer:PD:1:9:4",
+        "intl:2026-12-01:brazil:japan", "pos:PD:81:16:1:37:2", "scorer:PD:1:9:4",
     ]  # fmt: skip
 
 
