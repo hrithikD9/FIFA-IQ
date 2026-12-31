@@ -66,8 +66,8 @@ MISSING_AFTER = timedelta(minutes=10)
 DAY, FORGET = timedelta(hours=24), timedelta(hours=36)
 IN_PLAY = {"1H", "HT", "2H", "ET", "BT", "P", "LIVE", "INT"}
 OVER = "over"  # it was in the 90th minute or later, and then no longer among the matches in play
-HALF_TIME = timedelta(minutes=16)  # after it was last seen being played it isn't asked for so long
-STARTS = timedelta(minutes=1), timedelta(minutes=10)  # so long after the kick-off time it asks for a match that hasn't started yet
+HALF_TIME = timedelta(minutes=20)  # after it was last seen being played it isn't asked for so long: up to 2 minutes, the break, and going back out
+STARTS = timedelta(minutes=2), timedelta(minutes=10)  # so long after the kick-off time it asks for a match that hasn't started yet
 NEW = {"day": None, "left": LIMIT, "limit": LIMIT, "asked": None, "answer": None, "teams": {"clubs": [], "nations": [], "at": None}, "matches": {}, "unmatched": {}, "sent": []}
 
 

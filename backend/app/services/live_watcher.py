@@ -16,7 +16,7 @@ What it knows is in the row `live_watch` of notifier_state, never only in memory
                 shown   the most goals that each source (feed, list, events) has had of those in `score`
                 less    since when a source has fewer goals than that
                 gone    by side: [its number, until when], a goal taken back that football-data.org may still be about to show
-                news    what was told in the last 15 minutes: [home, away, when], 0 for a team that didn't score then. The site shows at
+                news    what is new since the last 15 minutes: [home, away, when], 0 for a team that didn't score then. The site shows at
                         least that (told_scores.py).
                 goals   the goals of `score`, as API-Football has them: {side, who, at}
                 told    `who` of every goal so far: player and minute
@@ -199,8 +199,9 @@ def _football_data(old: Match, match: dict[str, Any], source: str, alone: bool, 
         if fell:
             _taken_back(old, [min(a, b) for a, b in zip(old["score"], score)])
         old["score"] = score
-        if rose and tell:
+        if rose:
             old["news"].append([score[0] if "home" in rose else 0, score[1] if "away" in rose else 0, at])
+        if rose and tell:
             told.append(goal_alert(match, score, "both" if len(rose) == 2 else rose[0], old["back"]))
     _seen(old, source, score)
     return told
@@ -222,8 +223,8 @@ def take(
             if on:
                 new = _match(known, m, score or [0, 0], fetched.isoformat(), True)
                 _seen(new, source, new["score"])
+                new["news"].append([*new["score"], fetched.isoformat()])
                 if in_time and not any(score or []):
-                    new["news"].append([0, 0, now.isoformat()])
                     told += _event(m, now)
             continue
         if fetched <= _time(old["at"]):
