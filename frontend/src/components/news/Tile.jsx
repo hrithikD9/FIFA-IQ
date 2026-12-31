@@ -48,17 +48,19 @@ const Tile = ({ title, icon, items, big = false, turns, place }) => {
             {big && (
                 <div aria-hidden="true" className="absolute inset-0">
                     <div className="size-full [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: GOAL }} />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,20,14,.35)_0%,rgba(9,20,14,.12)_28%,rgba(9,20,14,.94)_66%)]" />
+                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,20,14,.35),rgba(9,20,14,.12)_28%)]" />
                 </div>
             )}
-            <div className="relative flex items-center justify-between gap-2.5">
+            <div className={`relative z-10 flex items-center justify-between gap-2.5 ${big ? 'mb-10 @4xl:mb-20' : ''}`}>
                 <h3 className={`flex min-w-0 items-center gap-2 text-sm font-semibold ${big ? 'text-white' : 'text-fi-accent-light'}`}>
                     <Icon className="size-[18px] shrink-0" aria-hidden="true" />
                     <span className="min-w-0 break-words">{title}</span>
                 </h3>
                 {items.length > 1 && <Dots count={items.length} at={at} big={big} className={big ? 'flex' : 'hidden @4xl:flex'} />}
             </div>
-            <ul className="relative grid flex-1 items-end">
+            <ul className={`relative grid items-end ${big ? 'mt-auto' : 'flex-1'}`}>
+                {/* The shade starts above the longest headline, so that no text lies on the bright part of the drawing. */}
+                {big && <li aria-hidden="true" className="absolute -inset-x-6 -top-20 -bottom-6 bg-[linear-gradient(180deg,transparent,rgba(9,20,14,.94)_88px)]" />}
                 {items.map((item, i) => {
                     const inside = (
                         <>
@@ -71,7 +73,7 @@ const Tile = ({ title, icon, items, big = false, turns, place }) => {
                         <li
                             key={item.url ?? item.to}
                             inert={i !== at}
-                            className={`[grid-area:1/1] min-w-0 transition-[opacity,translate,visibility] duration-300 motion-reduce:transition-none ${i === at ? '' : 'invisible translate-y-2 opacity-0'}`}
+                            className={`relative [grid-area:1/1] min-w-0 transition-[opacity,translate,visibility] duration-300 motion-reduce:transition-none ${i === at ? '' : 'invisible translate-y-2 opacity-0'}`}
                         >
                             {item.to ? (
                                 <Link to={item.to} className={look}>

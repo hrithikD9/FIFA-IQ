@@ -12,6 +12,7 @@ FIFA-IQ is a football intelligence web app: live and recent football data (fixtu
 - **Ask about the club**: on a club's page, ask about its history (legends, all-time top scorers, honours, memorable matches, coaches, founding, stadium) in English or Bangla. Answers (80 words at most) come only from the club's English Wikipedia article, show the sections used and the article's date, and always link to the article. Numbers that aren't in the article are never shown. Clubs only for now.
 - **Football history**: every men's World Cup since 1930 (hosts, champions, finals, goals per match), computed from the results dataset.
 - **Legends**: Lionel Messi as the GOAT and a Hall of Fame of 181 other male legends, searchable and filterable by decade, nation and position, each with a detail page. Built offline by `backend/scripts/legends_import.py` from Wikidata (CC0), Wikipedia (CC BY-SA 4.0) and freely licensed Wikimedia Commons photos; the app never calls them per request. Every text and photo is credited; see [`backend/data/legends/ATTRIBUTION.md`](backend/data/legends/ATTRIBUTION.md).
+- **News**: football headlines from ESPN's feed on the homepage, on `/news` and on the clubs' pages, each with its source and a link to the article. Off until an admin switches it on.
 - **User dashboard**: your place in the Fan vs AI League with the next match to pick, your prediction history and grades, the featured club, upcoming fixtures and recent results.
 - **Admin dashboard**: users, prediction activity, the Fan vs AI League, model accuracy and data date, background job status and external API health; also reported comments and messages, muted users, hidden profiles, who can see Community, its rooms and the clubs people ask a room for, a form to send notices, a moderation log and who is a moderator.
 
@@ -109,6 +110,20 @@ On Monday at 08:00 in their own time zone, people who said yes get an email abou
 It needs `BREVO_API_KEY` and its SQL file ([DEPLOY.md](DEPLOY.md#weekly-email)). Without the key nothing of it can be seen.
 
 How it works: `backend/app/services/weekly_email.py` (when and to whom), `weekly_facts.py` (what happened), `weekly_mail.py` (the email), `weekly_choices.py` (the database), `brevo.py` (sending), `club_pictures.py` and `club_colours.py`; in the page `AskWeeklyEmail.jsx` and `WeeklyEmailSettings.jsx` in `frontend/src/components/notifications/`, `frontend/src/pages/WeeklyEmail.jsx` and `frontend/src/components/admin/WeeklyEmailPanel.jsx`. The PNGs are drawn with [resvg_py](https://github.com/baseplate-admin/resvg-py) (MIT).
+
+### News
+
+Football headlines from one source, ESPN's public football feed (`https://www.espn.com/espn/rss/soccer/news`). No key and no SQL are needed.
+
+- **What is shown:** ESPN's headline, its own summary (only for the first one on a club's page) and the time, unchanged, with "ESPN" at each one and the feed's own link, which opens espn.com in a new tab. No pictures, no logos, no article texts. This follows [ESPN's rules for its feeds](https://www.espn.com/espn/news/story?id=3437834): show only what is in the feed, name ESPN, use its links, change nothing and put no advertising in it.
+- **Loading:** one background job, about every 15 minutes while News is on, never because of a visitor. Headlines are kept in memory only, for 7 days at most, and never go to the database, the logs or an AI. After a restart there is what the feed has then.
+- **Sorting** is done by code, from clear words in the headline and summary: Transfers, Match, Injuries or Team, and the clubs in the team list. If it isn't clear, there is no topic or club: "City", "United" or "Real" alone is nobody. News about women's teams is in News, but not under the men's club. Betting tips, odds and offers are left out.
+- **"Trending now":** clubs and players in at least 2 headlines of the last 24 hours. With fewer than 3 names there is no box.
+- **Homepage:** "In the news" has up to five tiles, which turn. "Pause" stops them; a tile waits while the mouse or the focus is on it, and nothing moves with reduced motion. "Community" has only today's (UTC) number of messages per room, and only while everyone can see Community. The section loads when the reader comes near it.
+- **Times:** the feed calls its times "EST" also in ESPN's regional editions, where they are local times. If several headlines would be in the future, the server takes the region that fits, and `/admin` says which.
+- **Admin:** `/admin`, "News": the switch (off at first; while it is off visitors see nothing of it), ESPN's last answer, "Load now", and the latest 20 headlines, each with "Hide". A hidden headline is saved as an id only and forgotten after 7 days. Switching and hiding are in the moderation log.
+
+How it works: `backend/app/services/news_feed.py` (reading the feed; `SOURCES` is the list of sources), `news_sort.py` (topics, clubs, names) and `news.py` (the job, the 7 days and the answers); in the page `components/news/`, `pages/News.jsx` and `components/admin/NewsPanel.jsx`. The headlines in the tests are made up.
 
 ### Notification sound
 

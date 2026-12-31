@@ -372,6 +372,19 @@ describe('AppShell and the box about notifications', () => {
     })
 })
 
+describe('AppShell news', () => {
+    it('has the entry only while News is switched on', async () => {
+        renderAt('/fixtures')
+        await act(async () => {})
+        expect(screen.queryByRole('link', { name: 'News' })).toBeNull()
+        cleanup()
+        status.news = true
+        renderAt('/fixtures')
+        expect((await screen.findByRole('link', { name: 'News' })).getAttribute('href')).toBe('/news')
+        delete status.news
+    })
+})
+
 describe('AppShell demo badge', () => {
     it('shows "Demo data" only when the backend serves the demo snapshot', async () => {
         setDesktop(true)

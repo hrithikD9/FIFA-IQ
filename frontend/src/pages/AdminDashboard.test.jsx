@@ -21,6 +21,8 @@ const api = vi.hoisted(() => ({
     fetchPush: vi.fn(),
     setPush: vi.fn(),
     fetchWeeklyEmailPanel: vi.fn(),
+    fetchNewsPanel: vi.fn(),
+    setNews: vi.fn(),
     sendAnnouncement: vi.fn(),
     clearCommentReports: vi.fn(),
     muteAuthor: vi.fn(),
@@ -50,6 +52,8 @@ vi.mock('../services/dashboardApi', () => ({
     fetchPush: api.fetchPush,
     setPush: api.setPush,
     fetchWeeklyEmailPanel: api.fetchWeeklyEmailPanel,
+    fetchNewsPanel: api.fetchNewsPanel,
+    setNews: api.setNews,
     sendAnnouncement: api.sendAnnouncement,
 }))
 vi.mock('../services/commentsApi', () => ({
@@ -73,7 +77,7 @@ vi.mock('../services/communityApi', () => ({
     decideRequest: api.decideRequest,
 }))
 vi.mock('../services/predictionApi', () => ({ fetchModelCheck: api.fetchModelCheck }))
-vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary }))
+vi.mock('../services/publicApi', () => ({ fetchModelSummary: api.fetchModelSummary, forgetStatus: vi.fn() }))
 
 const OVERVIEW = {
     users: { total: 30, new_7d: 2, active_7d: 5, admins: 1 },
@@ -158,6 +162,7 @@ beforeEach(() => {
     api.fetchAdminJobs.mockResolvedValue(JOBS)
     api.fetchPush.mockResolvedValue(PUSH)
     api.fetchWeeklyEmailPanel.mockResolvedValue({ ready: false })
+    api.fetchNewsPanel.mockResolvedValue({ ready: false })
     api.fetchAdminLeague.mockResolvedValue(LEAGUE)
     api.fetchModelCheck.mockResolvedValue(MODEL_CHECK)
     api.fetchReportedComments.mockResolvedValue({ comments: [] })
@@ -319,6 +324,20 @@ describe('Admin dashboard', () => {
             expect((await panel.findByRole('alert')).textContent).toContain('VAPID_PRIVATE_KEY')
             panel.getByText('No problems so far.')
         })
+    })
+
+    it('switches News on, and the panel and the log load again', async () => {
+        const news = { ready: true, on: false, sources: [{ name: 'ESPN', at: null, headlines: 0, left_out: 0, zone: null, problem: null }], shown: 0, latest: [] }
+        api.fetchNewsPanel.mockResolvedValue(news)
+        api.setNews.mockResolvedValue({ on: true })
+        await renderPage()
+        const box = within(await screen.findByRole('region', { name: 'News' }))
+        const logs = api.fetchModerationLog.mock.calls.length
+        api.fetchNewsPanel.mockResolvedValue({ ...news, on: true })
+        fireEvent.click(box.getByRole('switch'))
+        expect(await box.findByText('Everyone sees it, also without an account')).toBeTruthy()
+        await waitFor(() => expect(api.fetchModerationLog.mock.calls.length).toBe(logs + 1))
+        expect(api.setNews).toHaveBeenCalledWith(true)
     })
 
     describe('the live watcher', () => {

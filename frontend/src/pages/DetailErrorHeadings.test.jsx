@@ -26,7 +26,7 @@ vi.mock('../services/footballApi', () => ({
     fetchPlayer: vi.fn(() => down()),
     fetchScorers: vi.fn(() => down()),
 }))
-vi.mock('../services/publicApi', () => ({ fetchLegend: vi.fn(() => down()) }))
+vi.mock('../services/publicApi', () => ({ fetchLegend: vi.fn(() => down()), fetchStatus: vi.fn(async () => ({ demo: false, news: false })) }))
 vi.mock('../services/askApi', () => ({ fetchAskSuggestions: vi.fn(() => down()), askMatch: vi.fn(), askClub: vi.fn() }))
 vi.mock('../hooks/useMyClub', () => ({ useMyClub: () => ({ teamId: 81 }) }))
 vi.mock('../hooks/usePlayerPhotos', () => ({ usePlayerPhotos: () => ({}), useSquadPhotos: () => ({}) }))

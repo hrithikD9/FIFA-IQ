@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContextObject } from '../context/useAuth'
+import { fetchStatus } from '../services/publicApi'
 import Navbar from './Navbar'
+
+vi.mock('../services/publicApi', () => ({ fetchStatus: vi.fn() }))
+beforeEach(() => fetchStatus.mockResolvedValue({ demo: false, news: false }))
 
 const renderNav = (auth) =>
     render(
@@ -17,6 +21,20 @@ const renderNav = (auth) =>
     )
 
 describe('Navbar', () => {
+    it('leads everyone to News, but only while it is switched on', async () => {
+        fetchStatus.mockResolvedValue({ demo: false, news: true })
+        const { unmount } = renderNav({ isAuthenticated: false, user: null, logout: vi.fn() })
+        expect((await screen.findByRole('link', { name: 'News' })).getAttribute('href')).toBe('/news')
+        unmount()
+        for (const answer of [async () => ({ demo: false, news: false }), async () => Promise.reject(new Error('down'))]) {
+            fetchStatus.mockImplementation(answer)
+            const nav = renderNav({ isAuthenticated: false, user: null, logout: vi.fn() })
+            await act(async () => {})
+            expect(screen.queryByRole('link', { name: 'News' })).toBeNull()
+            nav.unmount()
+        }
+    })
+
     it('offers sign-in and sign-up to visitors, without app links', () => {
         renderNav({ isAuthenticated: false, user: null, logout: vi.fn() })
         expect(screen.getByRole('link', { name: 'Get started' }).getAttribute('href')).toBe('/signup')
