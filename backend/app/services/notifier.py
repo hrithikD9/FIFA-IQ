@@ -7,7 +7,7 @@ follow the clubs, national teams and players involved:
 * match_reminder  - a followed team plays within 24 hours / has kicked off
 * result          - full-time score
 * schedule_change - postponed, suspended or cancelled
-* standings       - league position changed
+* standings       - league position changed, from tables without a match in play: settled_table.py
 * player          - a followed player scored or assisted (from scorer tables)
 * prediction      - a saved prediction for a real fixture was graded
 
@@ -54,6 +54,7 @@ from app.services.on_this_day import _matches_by_day
 from app.services.paging import all_rows, chunks
 from app.services.predictor import model_data_files, refresh_model_data
 from app.services.providers import NotInDemoSnapshot, ProviderError, ProviderRateLimited
+from app.services.settled_table import another_soon, settled
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +66,7 @@ WITH_THE = {"Premier League", "Bundesliga", "Champions League"}
 SCORER_COMPETITIONS = (*CATALOG_LEAGUES, "CL")
 SCORER_LIMIT = 50
 REMINDER_WINDOW = timedelta(hours=24)
+SAME_EVENING = timedelta(hours=2)  # if a league's next match starts so soon, its places wait for that one too: one line per club and evening
 
 INTL_URL = "https://raw.githubusercontent.com/martj42/international_results/master/results.csv"
 INTL_LOOKBACK_DAYS = 3
@@ -181,7 +183,8 @@ def match_events(matches: Iterable[dict[str, Any]], now: datetime) -> list[Event
 
 
 def standings_events(code: str, standings: dict[str, Any], previous: dict[str, int] | None) -> tuple[list[Event], dict[str, int]]:
-    """League position changes since the last run. The first run only records positions."""
+    """League position changes since the last settled table. The first one only records positions. The key has everything the line says: a place
+    that was announced before, with other points, doesn't hide it."""
     table = next((t for t in standings.get("tables") or [] if t.get("type") == "TOTAL"), None)
     if not table:
         return [], previous or {}
@@ -198,12 +201,30 @@ def standings_events(code: str, standings: dict[str, Any], previous: dict[str, i
             continue
         direction = "up" if pos < before else "down"
         events.append(
-            Event("standings", f"pos:{code}:{tid}:{row.get('played')}:{pos}",
+            Event("standings", f"pos:{code}:{tid}:{row.get('played')}:{pos}:{row.get('points')}:{before}",
                   f"{_name(team)} {direction} to {ordinal(pos)} {in_league(league)}",
                   f"{row.get('points')} pts from {row.get('played')} games (was {ordinal(before)})",
                   link=f"/teams/{tid}", targets=[("club", tid)])
         )
     return events, current
+
+
+def places_events(
+    code: str, standings: dict[str, Any], listing: dict[str, Any], saved: Any, now: datetime
+) -> tuple[list[Event], dict[str, Any]]:
+    """What a table changes, if it is settled. `listing`: the matches from yesterday to tomorrow. `saved`, and what to save next: {places, loaded,
+    quiet}, the last settled table, when it was loaded, and see settled_table.py. Until December 2026 it was only the places, maybe from the middle
+    of a match: they aren't compared with."""
+    saved = saved if isinstance(saved, dict) and "places" in saved else {"places": None, "loaded": None, "quiet": None}
+    matches = [m for m in listing["matches"] if (m.get("competition") or {}).get("code") == code]
+    seen, loaded = (_parse_utc(answer["meta"]["fetched_at"]) for answer in (listing, standings))
+    ready, quiet = settled(matches, seen, loaded, now, _parse_utc(saved["quiet"]))
+    new = {**saved, "quiet": quiet.isoformat() if quiet else None}
+    before = _parse_utc(saved["loaded"])
+    if not ready or (before and (loaded <= before or another_soon(matches, now, SAME_EVENING))):
+        return [], new
+    events, places = standings_events(code, standings, saved["places"])
+    return events, {**new, "places": places, "loaded": loaded.isoformat()}
 
 
 def _involvement(goals: int, assists: int) -> str:
@@ -474,8 +495,10 @@ class Notifier:
         # Matches: yesterday..tomorrow (the same request the cache warm-up makes).
         finished: dict[int, dict[str, Any]] = {}
         matches: list[dict[str, Any]] = []
+        listing = None
         try:
-            matches = (await self.svc.matches(today - timedelta(days=1), today + timedelta(days=1), None, None))["matches"]
+            listing = await self.svc.matches(today - timedelta(days=1), today + timedelta(days=1), None, None)
+            matches = listing["matches"]
             events += match_events(matches, now)
             finished = {m["id"]: m for m in matches if m.get("status") == "finished"}
         except ProviderError as exc:
@@ -521,10 +544,13 @@ class Notifier:
                     except ProviderError as exc:
                         self.issues.append(f"{code} standings skipped ({_reason(exc)})")
                         continue
+                    if listing is None:
+                        continue  # nobody knows whether a match is on
                     previous = await run_in_threadpool(self._get_state, f"standings:{code}")
-                    found, current = standings_events(code, standings, previous)
+                    found, current = places_events(code, standings, listing, previous, now)
                     events += found
-                    state[f"standings:{code}"] = current
+                    if current != previous:
+                        state[f"standings:{code}"] = current
             if "player" in types:
                 for code in SCORER_COMPETITIONS:
                     await self._pause()

@@ -20,6 +20,7 @@ from app.services.match_details import _name_match
 from app.services.notifier import LEAGUE_NAMES, SCORER_LIMIT, _name, competition_name, in_league
 from app.services.paging import chunks
 from app.services.providers import ProviderError
+from app.services.settled_table import settled
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +75,17 @@ class Competitions:
             logger.info("Weekly email: no %s (%s)", what, type(exc).__name__)
             return {}
 
+    @staticmethod
+    async def _settled(code: str, season: dict[str, Any], table: dict[str, Any]) -> bool:
+        """Not a table from the middle of a match. When the last one was over is what the notifier has saved."""
+        try:
+            quiet = await run_in_threadpool(_quiet, code)
+        except Exception as exc:  # then a table has to be loaded longer after the last kick-off
+            logger.info("Weekly email: not known when the last match of %s was over (%s)", code, type(exc).__name__)
+            quiet = None
+        seen, loaded = (datetime.fromisoformat(answer["meta"]["fetched_at"]) for answer in (season, table))
+        return settled(season["matches"], seen, loaded, datetime.now(timezone.utc), quiet)[0]
+
     async def get(self, code: str) -> Competition:
         async with self._lock:
             kept = self._kept.get(code)
@@ -90,7 +102,8 @@ class Competitions:
             new = Competition(time.monotonic(), season["matches"])
             if code != CHAMPIONS_LEAGUE:
                 table = await self._part(f"table of {code}", self.svc.standings(code))
-                new.table = next((t["rows"] for t in table.get("tables", []) if t["type"] == "TOTAL"), [])
+                if table and await self._settled(code, season, table):
+                    new.table = next((t["rows"] for t in table["tables"] if t["type"] == "TOTAL"), [])
                 new.scorers = (await self._part(f"scorers of {code}", self.svc.scorers(code, SCORER_LIMIT))).get("scorers", [])
                 new.colours = (await self._part(f"colours of {code}", self.svc.club_colours(code))).get("colours", {})
             self._kept[code] = new
@@ -118,6 +131,12 @@ class Competitions:
                 break
         matches = [m for c in (found, await self.get(CHAMPIONS_LEAGUE)) if c for m in c.matches if club_id in _teams(m)]
         return (code if found else None), found, sorted(matches, key=lambda m: m["utc_date"])
+
+
+def _quiet(code: str) -> datetime | None:
+    rows = supabase.table("notifier_state").select("value").eq("key", f"standings:{code}").limit(1).execute().data
+    saved = (rows[0]["value"] if rows else None) or {}
+    return datetime.fromisoformat(saved["quiet"]) if saved.get("quiet") else None
 
 
 def _teams(match: dict[str, Any]) -> tuple[int | None, int | None]:

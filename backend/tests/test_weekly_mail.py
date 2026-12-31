@@ -5,6 +5,7 @@ import json
 import re
 import struct
 import subprocess
+import time
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -52,6 +53,7 @@ def mail(facts, picture=("goal", "https://proj.supabase.co/goal.png"), token=TOK
 # -- facts ---------------------------------------------------------------------------------------------------------------
 def test_the_whole_week(db, monkeypatch):
     monkeypatch.setattr(weekly_facts, "datetime", type("Now", (datetime,), {"now": classmethod(lambda cls, tz=None: NOW)}))
+    monkeypatch.setattr(time, "time", NOW.timestamp)  # when the table is loaded
     db.tables["league_picks"] = [
         {"id": 1, "user_id": READER, "external_match_id": 1, "kickoff": "2027-01-09T20:00:00+00:00", "points": 3},
         {"id": 2, "user_id": READER, "external_match_id": 9, "kickoff": "2027-01-05T20:00:00+00:00", "points": 1},
