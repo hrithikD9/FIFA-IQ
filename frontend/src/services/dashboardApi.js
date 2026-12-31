@@ -34,6 +34,18 @@ export const testWeeklyEmail = () => authenticatedFetch('/admin/weekly-email/tes
 /** The same as { subject, html }. Nothing is sent. */
 export const previewWeeklyEmail = () => authenticatedFetch(`/admin/weekly-email/preview?time_zone=${encodeURIComponent(timeZone())}`)
 
+/** News: { ready, on, sources: [{ name, at, headlines, left_out, zone, problem }], shown, latest: the newest 20 headlines }. Only { ready: false } in demo mode. */
+export const fetchNewsPanel = (signal) => authenticatedFetch('/admin/news', { signal })
+
+/** On or off for everyone. */
+export const setNews = (on) => authenticatedFetch('/admin/news', { method: 'PUT', body: JSON.stringify({ on }) })
+
+/** Ask the source now. Works while News is off, too. */
+export const loadNews = () => authenticatedFetch('/admin/news/load', { method: 'POST' })
+
+/** Nobody sees this headline any more. */
+export const hideHeadline = (id) => authenticatedFetch(`/admin/news/headlines/${id}/hide`, { method: 'POST' })
+
 export const fetchAdminLeague = (signal) => authenticatedFetch('/admin/league', { signal })
 
 /** { entries }: the latest 200 moderation actions, newest first. */

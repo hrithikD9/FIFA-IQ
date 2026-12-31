@@ -9,6 +9,7 @@ import LeagueSummary from '../components/admin/LeagueSummary'
 import LocalTime from '../components/admin/LocalTime'
 import ModerationLog from '../components/admin/ModerationLog'
 import MutedUsers from '../components/admin/MutedUsers'
+import NewsPanel from '../components/admin/NewsPanel'
 import { Panel, PanelState } from '../components/admin/Panel'
 import PushPanel from '../components/admin/PushPanel'
 import ReportedComments from '../components/admin/ReportedComments'
@@ -23,7 +24,7 @@ import { useApi } from '../hooks/useApi'
 import { useFreshApi } from '../hooks/useFreshApi'
 import { fetchHiddenProfiles, fetchMutes, fetchReportedComments } from '../services/commentsApi'
 import { fetchCommunity, fetchCommunityRequests, fetchReportedMessages } from '../services/communityApi'
-import { fetchAdminJobs, fetchAdminLeague, fetchAdminOverview, fetchAdminUsers, fetchApiUsage, fetchModerationLog, fetchPush, fetchWeeklyEmailPanel } from '../services/dashboardApi'
+import { fetchAdminJobs, fetchAdminLeague, fetchAdminOverview, fetchAdminUsers, fetchApiUsage, fetchModerationLog, fetchNewsPanel, fetchPush, fetchWeeklyEmailPanel } from '../services/dashboardApi'
 import { fetchModelCheck } from '../services/predictionApi'
 import { fetchModelSummary } from '../services/publicApi'
 import { pct0 } from '../utils/football'
@@ -207,9 +208,10 @@ const AdminDashboard = () => {
     const requests = useFreshApi('admin-community-requests', (signal) => fetchCommunityRequests(signal), 'requests', 'key')
     const push = useApi('admin-push', (signal) => fetchPush(signal))
     const weeklyEmail = useApi('admin-weekly-email', (signal) => fetchWeeklyEmailPanel(signal))
+    const news = useApi('admin-news', (signal) => fetchNewsPanel(signal))
     const moderationLog = useApi('admin-moderation-log', (signal) => fetchModerationLog(signal))
     const [roles, setRoles] = useState(() => new Map()) // changed in the users table, by loaded row; "Refresh" brings new rows
-    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, messages, mutes, hiddenProfiles, community, requests, push, weeklyEmail, moderationLog]
+    const queries = [overview, users, apiUsage, modelCheck, modelSummary, jobs, leagueStats, reported, messages, mutes, hiddenProfiles, community, requests, push, weeklyEmail, news, moderationLog]
 
     const refresh = () => queries.forEach((q) => q.reload())
     const muteChanged = () => [reported, messages, mutes, moderationLog].forEach((q) => q.reload())
@@ -218,6 +220,7 @@ const AdminDashboard = () => {
     const jobsChanged = () => [jobs, moderationLog].forEach((q) => q.reload())
     const pushChanged = () => [push, moderationLog].forEach((q) => q.reload())
     const weeklyEmailChanged = () => [weeklyEmail, jobs, moderationLog].forEach((q) => q.reload())
+    const newsChanged = () => [news, moderationLog].forEach((q) => q.reload())
     const requestDecided = () => {
         requests.reload()
         communityChanged() // it lists the new room
@@ -331,6 +334,8 @@ const AdminDashboard = () => {
             <PushPanel query={push} onChanged={pushChanged} />
 
             <WeeklyEmailPanel query={weeklyEmail} onChanged={weeklyEmailChanged} />
+
+            <NewsPanel query={news} onChanged={newsChanged} />
 
             <SendNotice query={users} roles={roles} onSent={moderationLog.reload} />
 
