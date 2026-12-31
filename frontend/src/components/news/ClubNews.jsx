@@ -2,10 +2,10 @@ import React from 'react'
 import { useNewsPages } from '../../hooks/useNewsPages'
 import { useNow } from '../../hooks/useNow'
 import { fetchClubNews } from '../../services/publicApi'
-import { timeAgo } from '../../utils/football'
 import { Card, CrestBadge, EmptyState, ErrorState, Skeleton } from '../football/ui'
 import NewTab from './NewTab'
 import NewsList from './NewsList'
+import { byline } from './byline'
 import { TOPICS } from './topics'
 
 const Lead = ({ item, team }) => {
@@ -17,9 +17,7 @@ const Lead = ({ item, team }) => {
                     {item.topic && <span className="mb-2 block text-sm font-semibold text-fi-accent-light">{TOPICS[item.topic]}</span>}
                     <span className="block font-display text-2xl leading-[1.25] font-bold break-words text-fi-strong group-hover:underline group-hover:underline-offset-4 sm:text-[28px]">{item.title}</span>
                     {item.summary && <span className="mt-2 block leading-[1.55] break-words text-fi-muted">{item.summary}</span>}
-                    <span className="mt-3.5 block text-sm text-fi-muted">
-                        {item.source} · {timeAgo(item.at, now)}
-                    </span>
+                    <span className="mt-3.5 block text-sm text-fi-muted">{byline(item, now)}</span>
                 </span>
                 <span aria-hidden="true" className="hidden h-[170px] place-items-center rounded-2xl bg-fi-inset md:grid">
                     <CrestBadge team={team} size="xl" className="border-transparent!" />

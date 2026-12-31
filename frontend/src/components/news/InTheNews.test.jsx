@@ -97,6 +97,11 @@ describe('the tiles', () => {
         expect(section().querySelector('img')).toBeNull()
     })
 
+    it('a headline whose age isn’t known has only its source', async () => {
+        await open({ ...NEWS, injuries: [{ ...NEWS.injuries[0], at: null }] })
+        expect(within(tile('Injuries')).getByRole('link').textContent).toBe('Captain out for three weeksESPN (opens in a new tab)')
+    })
+
     it('Community has only numbers, and leads to the room', async () => {
         await open()
         const links = [...tile('Community').querySelectorAll('a')]

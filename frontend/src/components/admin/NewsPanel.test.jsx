@@ -85,6 +85,11 @@ it('hides a headline after a question, for good', async () => {
     expect(changed).toHaveBeenCalledOnce()
 })
 
+it('says when the age of a headline isn’t known', () => {
+    open({ ...DATA, latest: [{ ...LATEST[0], at: null }] })
+    expect(screen.getByText('Winger agrees a five-year deal').closest('li').textContent).toContain('ESPN · Age not known · Transfers · Barça')
+})
+
 it('without headlines it says so', () => {
     expect(open({ ...DATA, latest: [], shown: 0 }).textContent).toContain('No headlines yet')
 })

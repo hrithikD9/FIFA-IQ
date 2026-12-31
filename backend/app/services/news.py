@@ -3,8 +3,13 @@
 The texts are only in this process's memory: not in the database, api_cache or a log, so they aren't in a backup either. After a restart there
 is what the feed has then. Sorting them (news_sort.py) is plain code.
 
-What is saved is in notifier_state: `news` {on}, the switch on /admin, off at first, and `news_hidden` {id: when}, the headlines an admin has
-hidden, without their text. An id is forgotten after 7 days, when its headline is too old to be shown.
+What is saved is in notifier_state, headlines by their id only and never with a text:
+- `news` {on}: the switch on /admin, off at first.
+- `news_hidden` {id: when}: the headlines an admin has hidden. Forgotten after 7 days, when the headline is too old to be shown.
+- `news_seen` {source: {loaded, seen: {id: {at, unknown, gone}}}}: how old the headlines are. A feed's times can jump forward (news_feed.py), so
+  the time of a headline is the earliest one it ever had, `at`. If it was new to us after more than 2 hours without a good load, it can be much
+  older than that: `unknown`, and it is shown without an age. `loaded` is the last good load, `gone` when a headline that has left the feed was
+  last in it; 7 days later its id is forgotten.
 
 Visitors get finished answers from memory. They are made again when something has changed, and at least once a minute because of the ages.
 """
@@ -18,9 +23,9 @@ import json
 import logging
 import time
 from collections import OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 from starlette.concurrency import run_in_threadpool
 
@@ -33,9 +38,11 @@ from app.services.news_sort import INJURIES, MATCH, TRANSFERS, Names
 
 logger = logging.getLogger(__name__)
 
-SWITCH, HIDDEN = "news", "news_hidden"  # in notifier_state
+SWITCH, HIDDEN, SEEN = "news", "news_hidden", "news_seen"  # in notifier_state
 KEPT = timedelta(days=7)
 TRENDING = timedelta(hours=24)
+GAP = timedelta(hours=2)  # after a longer one without a good load we can't know how old a new headline is
+SAVE_LOADED = timedelta(minutes=30)  # the time of the last good load alone is saved this often, not at every load
 START_DELAY = 30
 EVERY = 15 * 60  # seconds between two loads
 LOOK = 60  # the job looks this often whether something is due
@@ -62,6 +69,7 @@ class Item:
     topic: str | None
     clubs: tuple[int, ...]
     names: tuple[str, ...]  # clubs and players in the headline, for "Trending now"
+    dated: bool = True  # whether we know how old it is
 
 
 @dataclass
@@ -88,6 +96,11 @@ class _Answers:
     made: OrderedDict[Any, tuple[float, Answer]] = field(default_factory=OrderedDict)
 
 
+def _in_order(items: Iterable[Item]) -> list[Item]:
+    """Newest first, then those whose age we don't know. Otherwise as they come: in the feed's order."""
+    return sorted(items, key=lambda i: -i.headline.at.timestamp() if i.dated else 0)
+
+
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -104,6 +117,28 @@ def _write(key: str, value: dict[str, Any]) -> Any:
 def _still_hidden(hidden: dict[str, str]) -> dict[str, str]:
     since = _now() - KEPT
     return {key: at for key, at in hidden.items() if datetime.fromisoformat(at) > since}
+
+
+def _note(record: dict[str, Any], feed: list[Headline], now: datetime) -> dict[str, Any]:
+    """What `news_seen` has about a source after a good load. The headlines without `unknown` are those whose age we know."""
+    before, old = record.get("loaded"), record.get("seen") or {}
+    gap = before is None or now - datetime.fromisoformat(before) > GAP
+    here = {h.id: h.at.isoformat() for h in feed}  # all in UTC, so the earlier text is the earlier time
+    seen = {}
+    for key, at in here.items():
+        was = old.get(key) or {"at": at, **({"unknown": True} if gap else {})}
+        seen[key] = {**{k: v for k, v in was.items() if k != "gone"}, "at": min(was["at"], at)}
+    for key, was in old.items():
+        if key not in here:
+            seen[key] = was if "gone" in was else {**was, "gone": before or now.isoformat()}
+    return {"loaded": now.isoformat(), "seen": seen}
+
+
+def _still_seen(record: dict[str, Any]) -> dict[str, Any]:
+    """Without the ids that were last in the feed 7 days ago."""
+    since = _now() - KEPT
+    seen = {key: was for key, was in (record.get("seen") or {}).items() if datetime.fromisoformat(was.get("gone") or record["loaded"]) > since}
+    return {**record, "seen": seen}
 
 
 def _rooms_today(day: str) -> list[dict[str, Any]]:
@@ -134,7 +169,9 @@ class News:
         self.on = False
         self.known = False  # whether what is saved has been read
         self.hidden: dict[str, str] = {}
-        self.items: dict[str, Item] = {}
+        self.items: dict[str, Item] = {}  # in the feed's order, then those that have left it
+        self.seen: dict[str, dict[str, Any]] = {}  # `news_seen`,
+        self.saved: dict[str, dict[str, Any]] = {}  # and as it was last saved
         self.names = Names()
         self.answers = {source.name: LastAnswer() for source in news_feed.SOURCES}
         self.rooms: tuple[str, list[dict[str, Any]]] = ("", [])  # the day and its numbers
@@ -147,9 +184,9 @@ class News:
     async def read(self) -> None:
         """Once after a start. Until then it is off."""
         if not self.known:
-            on, hidden = await run_in_threadpool(lambda: (_read(SWITCH).get("on") is True, _still_hidden(_read(HIDDEN))))
+            on, hidden, seen = await run_in_threadpool(lambda: (_read(SWITCH).get("on") is True, _still_hidden(_read(HIDDEN)), _read(SEEN)))
             if not self.known:
-                self.on, self.hidden, self.known = on, hidden, True
+                self.on, self.hidden, self.seen, self.saved, self.known = on, hidden, seen, seen, True
                 self._changed()
 
     async def switch(self, admin_id: str, on: bool) -> None:
@@ -184,7 +221,7 @@ class News:
         self._changed()
 
     async def _forget(self) -> None:
-        """What is older than 7 days: headlines, and the ids of hidden ones."""
+        """What is older than 7 days: headlines, the ids of hidden ones, and of those that left the feed."""
         since = _now() - KEPT
         kept = {key: item for key, item in self.items.items() if item.headline.at > since}
         if len(kept) != len(self.items):
@@ -194,6 +231,22 @@ class News:
         if len(hidden) != len(self.hidden):
             await run_in_threadpool(_write, HIDDEN, hidden)
             self.hidden = hidden
+        async with self._loading:
+            self.seen = {name: _still_seen(record) for name, record in self.seen.items()}
+            await self._save_seen()
+
+    async def _save_seen(self) -> None:
+        """Only if something changed. If it can't be saved, the next look tries again."""
+        same = self.seen.keys() == self.saved.keys() and all(record["seen"] == self.saved[name]["seen"] for name, record in self.seen.items())
+        if same and all(datetime.fromisoformat(r["loaded"]) - datetime.fromisoformat(self.saved[name]["loaded"]) < SAVE_LOADED for name, r in self.seen.items()):
+            return
+        seen = self.seen
+        try:
+            await run_in_threadpool(_write, SEEN, seen)
+        except Exception as exc:
+            logger.warning("News: the times can't be saved (%s)", type(exc).__name__)
+        else:
+            self.saved = seen
 
     # -- loading -----------------------------------------------------------------------------------------------------
     async def _learn_names(self) -> None:
@@ -220,23 +273,24 @@ class News:
         if complete and players:
             self._names_due = time.monotonic() + NAMES_EVERY
 
-    def _sorted(self, headline: Headline, names: Names) -> Item | None:
+    def _sorted(self, headline: Headline, dated: bool, names: Names) -> Item | None:
         """None: it isn't shown."""
         title, summary, url = headline.title, headline.summary, headline.url
         if news_sort.is_betting(title, summary, url):
             return None
         women = news_sort.is_women(title, summary, url)
-        clubs = [] if women else names.clubs_in(title, summary)
-        named = [] if women else [names.clubs[c] for c in names.clubs_in(title, None)] + sorted(names.players_in(title))
-        return Item(headline, news_sort.topic(title, summary), tuple(clubs), tuple(named))
+        clubs = [] if women else names.clubs_in(title)
+        named = [] if women else [names.clubs[c] for c in clubs] + sorted(names.players_in(title))
+        return Item(headline, news_sort.topic(title, summary), tuple(clubs), tuple(named), dated)
 
     async def load(self) -> None:
         """Ask every source once. One that fails keeps what it had, up to 7 days old, and the others go on."""
+        await self.read()  # without what is saved every headline would look new
         async with self._loading:
             self._tried = time.monotonic()
             await self._learn_names()
             names = self.names
-            loaded = {key: item.headline for key, item in self.items.items()}
+            loaded: dict[str, tuple[Headline, bool]] = {}
             for source in news_feed.SOURCES:
                 said = self.answers[source.name]
                 try:
@@ -248,19 +302,30 @@ class News:
                     logger.warning("News: %s can't be read (%s)", source.name, type(exc).__name__)
                     said.problem = "The answer couldn’t be read."
                     continue
-                loaded.update({h.id: h for h in feed.headlines})
+                record = _note(self.seen.get(source.name, {}), feed.headlines, _now())
+                self.seen = {**self.seen, source.name: record}
+                for h in feed.headlines:
+                    was = record["seen"][h.id]
+                    loaded[h.id] = replace(h, at=datetime.fromisoformat(was["at"])), "unknown" not in was
                 betting = sum(news_sort.is_betting(h.title, h.summary, h.url) for h in feed.headlines)
                 self.answers[source.name] = LastAnswer(_now().isoformat(), len(feed.headlines) + feed.left_out, feed.left_out + betting, feed.zone)
+
+            for key, item in self.items.items():
+                loaded.setdefault(key, (item.headline, item.dated))
 
             def sort() -> dict[str, Item]:
                 """All of them again, as the clubs and players we know may have changed."""
                 since = _now() - KEPT
-                newest = sorted((h for h in loaded.values() if h.at > since), key=lambda h: h.at, reverse=True)[:MOST_KEPT]
-                once = {news_sort.words(h.title): h for h in reversed(newest)}  # a feed can have the same headline with two links: the newest
-                return {h.id: item for h in once.values() if (item := self._sorted(h, names))}
+                items = [item for h, dated in loaded.values() if h.at > since and (item := self._sorted(h, dated, names))]
+                once: dict[tuple[str, ...], str] = {}  # a feed can have the same headline with two links: the one that would be higher up
+                for item in _in_order(items)[:MOST_KEPT]:
+                    once.setdefault(news_sort.words(item.headline.title), item.headline.id)
+                shown = set(once.values())
+                return {item.headline.id: item for item in items if item.headline.id in shown}
 
             self.items = await run_in_threadpool(sort)
             self._changed()
+            await self._save_seen()
 
     async def load_now(self) -> None:
         """For an admin, also while it is switched off."""
@@ -291,10 +356,8 @@ class News:
         self._made = _Answers(self._made.version + 1)
 
     def visible(self) -> list[Item]:
-        """Newest first."""
         since = _now() - KEPT
-        shown = [i for key, i in self.items.items() if key not in self.hidden and i.headline.at > since]
-        return sorted(shown, key=lambda i: i.headline.at, reverse=True)
+        return _in_order(i for key, i in self.items.items() if key not in self.hidden and i.headline.at > since)
 
     def _answer(self, key: Any, make: Callable[[], dict[str, Any]]) -> Answer:
         made, now = self._made.made, time.monotonic()
@@ -319,8 +382,9 @@ class News:
 
     @staticmethod
     def _tile(item: Item) -> dict[str, Any]:
+        """`at` is null if we don't know how old it is."""
         h = item.headline
-        return {"title": h.title, "source": h.source, "url": h.url, "at": h.at.isoformat()}
+        return {"title": h.title, "source": h.source, "url": h.url, "at": h.at.isoformat() if item.dated else None}
 
     def _row(self, item: Item) -> dict[str, Any]:
         return {"id": item.headline.id, **self._tile(item), "topic": item.topic, "clubs": item.clubs}
@@ -358,7 +422,7 @@ class News:
             items = self.visible()
             if number == 1:
                 since = _now() - TRENDING
-                names = news_sort.trending((i.headline.title, i.topic, i.names) for i in items if i.headline.at > since)
+                names = news_sort.trending((i.headline.title, i.topic, i.names) for i in items if i.dated and i.headline.at > since)
             if show != "all":
                 items = [i for i in items if (club in i.clubs if show == "club" else i.topic == SHOW[show])]
             start = (number - 1) * PAGE

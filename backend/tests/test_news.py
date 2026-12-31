@@ -20,7 +20,7 @@ from tests.news_data import BARCA, CITY, REAL, PretendEspn, feed, football, item
 
 URL, ADMIN = "/api/v1/news", "/api/v1/admin/news"
 ITEMS = [
-    item("Marlasca signs a new contract", 1, "The Barcelona winger stays until 2030."), item("Barça beat Real Madrid", 2, "A night to remember."), item("Man City keeper sidelined", 3),
+    item("Barça winger Marlasca signs a new contract", 1, "He stays until 2030."), item("Barça beat Real Madrid", 2, "A night to remember."), item("Man City keeper sidelined", 3),
     item("Three players want a transfer", 4), item("Barça Women win the cup", 5), item("Weekend betting odds", 1), item("A quiet day in football", 30), item("Barça name their squad", 26, "All are fit."),
     item("Too old: Barça beat Atleti", 24 * 7 + 1),
 ]  # fmt: skip
@@ -31,9 +31,13 @@ def room(id, kind="general", state="open", last=100, **more):
 
 
 class Site:
-    def __init__(self, monkeypatch):
+    """The feed was last read 10 minutes ago and was empty then, so we know how old its headlines are. test_news_times.py has the other cases."""
+
+    def __init__(self, monkeypatch, loaded=10):
         self.db, self.espn, self.visible_to, self.rooms = FakeSupabase(), PretendEspn(*ITEMS), "everyone", [room(1)]
         self.db.tables["chat_messages"] = []
+        if loaded is not None:
+            self.db.tables["notifier_state"] = [{"key": "news_seen", "value": {"ESPN": {"loaded": (news._now() - timedelta(minutes=loaded)).isoformat(), "seen": {}}}}]
         for module in (news, moderation, admin_router):
             monkeypatch.setattr(module, "supabase", self.db)
         monkeypatch.setattr(community, "visible_to", lambda: self.visible_to)
@@ -181,7 +185,7 @@ def test_a_source_that_is_down_keeps_what_was_there_for_7_days(site, monkeypatch
     assert len(site.get()["items"]) == 7
     monkeypatch.setattr(news, "_now", lambda: now + timedelta(days=7) - timedelta(hours=3.5))
     site.clock += 60
-    assert titles(site.get()) == ["Marlasca signs a new contract", "Barça beat Real Madrid", "Man City keeper sidelined"]
+    assert titles(site.get()) == ["Barça winger Marlasca signs a new contract", "Barça beat Real Madrid", "Man City keeper sidelined"]
     site.look()
     assert len(site.desk.items) == 3  # the others are gone from memory too
     monkeypatch.setattr(news, "_now", lambda: now + timedelta(days=9))
@@ -255,14 +259,14 @@ def test_the_job_goes_on_after_a_crash(site, monkeypatch):
 def test_the_list_and_its_filters(site):
     site.switch().look()
     every = site.get()
-    assert titles(every) == ["Marlasca signs a new contract", "Barça beat Real Madrid", "Man City keeper sidelined", "Three players want a transfer", "Barça Women win the cup", "Barça name their squad", "A quiet day in football"]
+    assert titles(every) == ["Barça winger Marlasca signs a new contract", "Barça beat Real Madrid", "Man City keeper sidelined", "Three players want a transfer", "Barça Women win the cup", "Barça name their squad", "A quiet day in football"]
     first = every["items"][0]
     assert set(first) == {"id", "title", "source", "url", "at", "topic", "clubs"}  # not the summary: this page doesn't show it
     assert (first["source"], first["topic"], first["clubs"]) == ("ESPN", "transfers", [BARCA]) and first["url"].startswith("https://www.espn.com/")
     assert every["club"] == {"id": BARCA, "name": "Barça", "yours": False} and every["more"] is False
-    assert titles(site.get(show="transfers")) == ["Marlasca signs a new contract", "Three players want a transfer"]
+    assert titles(site.get(show="transfers")) == ["Barça winger Marlasca signs a new contract", "Three players want a transfer"]
     assert titles(site.get(show="matches")) == ["Barça beat Real Madrid"] and titles(site.get(show="injuries")) == ["Man City keeper sidelined"]
-    assert titles(site.get(show="club")) == ["Marlasca signs a new contract", "Barça beat Real Madrid", "Barça name their squad"]
+    assert titles(site.get(show="club")) == ["Barça winger Marlasca signs a new contract", "Barça beat Real Madrid", "Barça name their squad"]
     own = site.get(show="club", club=REAL)
     assert titles(own) == ["Barça beat Real Madrid"] and own["club"] == {"id": REAL, "name": "Real Madrid", "yours": True}
     assert site.get(club=999)["club"]["yours"] is False  # not in our team list
@@ -290,8 +294,8 @@ def test_trending_is_about_the_last_24_hours(site):
 def test_a_clubs_page_has_the_first_summary_and_not_the_womens_team(site):
     site.switch().look()
     answer = site.get(f"/clubs/{BARCA}")
-    assert titles(answer) == ["Marlasca signs a new contract", "Barça beat Real Madrid", "Barça name their squad"]
-    assert [i.get("summary") for i in answer["items"]] == ["The Barcelona winger stays until 2030.", None, None]
+    assert titles(answer) == ["Barça winger Marlasca signs a new contract", "Barça beat Real Madrid", "Barça name their squad"]
+    assert [i.get("summary") for i in answer["items"]] == ["He stays until 2030.", None, None]
     assert site.get("/clubs/999") == {"items": [], "more": False}
 
 
@@ -348,7 +352,7 @@ def test_an_admin_can_check_the_headlines_while_it_is_off(site):
     assert (empty["ready"], empty["on"], empty["latest"]) == (True, False, []) and empty["sources"][0] == {"name": "ESPN", "at": None, "headlines": 0, "left_out": 0, "zone": None, "problem": None}
     assert api.post(f"{ADMIN}/load").json() == {"loaded": True}
     panel = api.get(ADMIN).json()
-    assert panel["shown"] == 7 and panel["latest"][0]["title"] == "Marlasca signs a new contract" and panel["latest"][0]["clubs"] == ["Barça"]
+    assert panel["shown"] == 7 and panel["latest"][0]["title"] == "Barça winger Marlasca signs a new contract" and panel["latest"][0]["clubs"] == ["Barça"]
     assert (panel["sources"][0]["headlines"], panel["sources"][0]["left_out"]) == (9, 1) and panel["sources"][0]["at"]
     again = api.post(f"{ADMIN}/load")
     assert (again.status_code, again.json()["detail"]) == (429, "It was loaded a moment ago. Wait a minute.") and len(site.espn.asked) == 1

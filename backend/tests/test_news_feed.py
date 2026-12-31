@@ -122,6 +122,10 @@ def ages(got):
     return [round((now - h.at).total_seconds() / 3600, 1) for h in got.headlines]
 
 
+def test_the_same_link_twice_has_the_earlier_time():
+    assert ages(read_rss(ESPN, feed(item("Once", 5, url=link(1)), item("Again", 1, url=link(1))))) == [5]
+
+
 def test_the_label_of_the_times_counts():
     got = read_rss(ESPN, feed(*(item(f"N{h}", h) for h in (1, 2, 5, 30))))
     assert ages(got) == [1, 2, 5, 30] and got.zone is None

@@ -8,6 +8,10 @@ The times in ESPN's feed are labelled "EST", but some of its regional editions g
 South Asia on 1 January 2027: 19 of 30 headlines lay hours in the future). Which edition a server gets depends on where it is. So the label counts
 unless several headlines would be in the future: then the first of ESPN's regions where that isn't so.
 
+These times are not when an article was published. ESPN seems to write the time again when it puts its feed in order: on 31 December 2026 about ten
+headlines had almost the same second, one of them more than 6 hours after its article came out. So a headline's time only counts when it is new
+to us (news.py).
+
 Another source needs its own entry in SOURCES, with a function that reads its answer.
 """
 
@@ -52,12 +56,12 @@ class Headline:
     title: str
     summary: str | None
     url: str
-    at: datetime
+    at: datetime  # the time in the feed; see above
 
 
 @dataclass(frozen=True)
 class Feed:
-    headlines: list[Headline]
+    headlines: list[Headline]  # in the feed's order
     left_out: int = 0  # how many can't be shown
     zone: str | None = None  # the time zone its times are in, if it isn't the one they are labelled with
 
@@ -151,7 +155,8 @@ def read_rss(source: Source, body: bytes, zone: str | None = None) -> Feed:
             continue
         summary = plain(item.findtext("description"))
         key = hashlib.sha256(f"{source.name} {url}".encode()).hexdigest()[:16]
-        found[key] = Headline(key, source.name, title, summary if summary and len(summary) <= MOST_SUMMARY else None, url, min(at.astimezone(timezone.utc), now))
+        at = min(at.astimezone(timezone.utc), now, *([found[key].at] if key in found else []))  # the same link twice: the earlier time
+        found[key] = Headline(key, source.name, title, summary if summary and len(summary) <= MOST_SUMMARY else None, url, at)
     return Feed(list(found.values()), left_out, zone)
 
 

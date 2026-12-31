@@ -8,11 +8,11 @@ import { useNewsOn } from '../../hooks/useNewsOn'
 import { useNow } from '../../hooks/useNow'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { fetchHomeNews } from '../../services/publicApi'
-import { timeAgo } from '../../utils/football'
 import { Button, Skeleton } from '../football/ui'
 import Tile from './Tile'
+import { byline } from './byline'
 
-const headline = (now) => (item) => ({ title: item.title, by: `${item.source} · ${timeAgo(item.at, now)}`, url: item.url })
+const headline = (now) => (item) => ({ title: item.title, by: byline(item, now), url: item.url })
 const room = (item) => ({ title: `${item.messages.toLocaleString()} message${item.messages === 1 ? '' : 's'} in ${item.name} today`, by: 'Community', to: `/community/${item.room}` })
 
 const tilesOf = ({ match, transfers, injuries, club, community }, now) =>

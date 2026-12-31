@@ -60,6 +60,10 @@ _NOT_MEANT = [
     (re.compile(r"\b(?:shows?|showing|shown|no|good|bad|warning|worrying|early|positive|encouraging|first|clear|a|the) signs?\b"), " "),
     (re.compile(r"\bsign(?:s|ed)? (?:of|that|off)\b|\binsult to injury\b|\bgoals? (?:is |was |were )?ruled out\b"), " "),
     (re.compile(r"\binjury[- ]time\b"), "stoppage time"),
+    # Reviews and awards look back at transfers: "Best players, worst signings", "Signing of the season", "Ranking every club's signings".
+    (re.compile(r"\b(?:best|worst|top|greatest|smartest|favou?rite|flop) (?:[\w'-]+ ){0,2}(?:signings?|transfers)\b"), " "),
+    (re.compile(r"\b(?:ranking|rating|grading|reviewing|ranked|rated|graded):? (?:[\w'-]+ ){0,4}(?:signings?|transfers)\b"), " "),
+    (re.compile(r"\b(?:signings?|transfers?) (?:of the (?:season|year|month|window|summer|winter|decade)|ranked|rated|graded|reviewed)\b"), " "),
 ]
 _TOPICS = {
     TRANSFERS: _any(
@@ -195,13 +199,9 @@ class Names:
                 i += 1
         return found, used
 
-    def clubs_in(self, title: str, summary: str | None) -> list[int]:
-        """Those in the headline. If it names none, the one in the summary; of several there it isn't clear whom it is about."""
-        found = self._clubs_in(words(title))[0]
-        if not found:
-            more = self._clubs_in(words(summary))[0]
-            found = more if len(more) == 1 else set()
-        return sorted(found)
+    def clubs_in(self, title: str) -> list[int]:
+        """Only from the headline: a summary can name one club as an example in an article about the whole league."""
+        return sorted(self._clubs_in(words(title))[0])
 
     def players_in(self, title: str) -> set[str]:
         """By the whole name, or by a last name that only one player we know has: written with a capital, and not after another first name."""
