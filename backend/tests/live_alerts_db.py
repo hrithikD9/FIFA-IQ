@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import httpx
 
-from app.services import api_cache
+from app.services import api_cache, told_scores
 from app.services.api_cache import ApiCache
 from app.services.football import FootballService
 from app.services.providers import FootballDataProvider, SlidingWindowLimiter, TheSportsDbProvider
@@ -90,7 +90,9 @@ class Football:
 
     def __init__(self, monkeypatch, now=KICKOFF - timedelta(hours=2)):
         self.now, self.games, self.asked, self.down = now, {}, [], False
-        monkeypatch.setattr(api_cache, "time", SimpleNamespace(time=lambda: self.now.timestamp()))
+        for module in (api_cache, told_scores):
+            monkeypatch.setattr(module, "time", SimpleNamespace(time=lambda: self.now.timestamp()))
+        monkeypatch.setattr(told_scores, "_told", {})
         self.limiter = SlidingWindowLimiter(1000)
         self.restart()
 

@@ -1,23 +1,26 @@
-"""Red cards, and who scored, from API-Football. The live watcher asks for them, after its own work.
+"""Goals, kick-offs and red cards from API-Football, minutes before football-data.org has them. The live watcher asks for them, after its own work.
 
 One request answers with all matches in play and their events. There are 100 a day, so:
 
-- It only asks while a match is in play in which somebody would get an alert, and not while all of those are at half-time.
+- It only asks while a match is in play in which somebody would get an alert, and not while all of those are at half-time. Its own answers say
+  that, as they are ahead: it starts at the kick-off time, and stops when the match is gone from them after the 90th minute.
 - The time between two requests is what such matches still take today, divided by the requests left, and 2 minutes at least. The last 10 of
   a day stay unused. It never depends on how many people use the site.
-- When the football data reports a goal, it asks at once, if the last request is over a minute old, and as long as enough are left to look
+- When the football data reports a goal that wasn't told from here, it asks at once for the name, if the last request is over a minute old, and as long as enough are left to look
   every 15 minutes until the last match ends: a red card that is older when it is seen isn't sent.
 
-The score, kick-offs and results come only from football-data.org. If API-Football fails, is slow, or has no key or requests left, goals go
-out as ever, without a name. The match is found by competition, kick-off and both teams. If that isn't certain, or the goals don't fit the
-score, nothing is told from here.
+Results come only from football-data.org, and so does all that is counted: tables, grading, the League. If API-Football fails, is slow, or has
+no key or requests left, goals and kick-offs go out as football-data.org has them, goals without a name. The match is found by competition,
+kick-off and both teams. If that isn't certain, or the goals don't fit the score, nothing is told from here (`reading`). What becomes of a
+reading is decided in live_watcher.py.
 
 What it knows is in the row `live_events` of notifier_state, so a restart neither repeats a card nor asks more often:
 
     day, left, limit   the budget of this UTC day
     asked, answer      the last request, and how it went ({at, ok, text})
     teams              the teams that people get goals for: {clubs, nations, at}. Only ids of teams, nothing about people.
-    matches            by our id: the `fixture` there, its `home` and `away` as our match has them, `kickoff`, and `reds` (player ids)
+    matches            by our id: the `fixture` there, its `home` and `away` as our match has them, `kickoff`, `reds` (player ids), and how it was
+                       there: `short` (its status, or OVER) and `played`, when it was last seen being played
     unmatched, sent    matches it couldn't find, and when red cards were sent, both for /admin
 
 A request is counted before it is sent. Of two servers during a deployment only one gets to count it, and only that one asks.
@@ -30,7 +33,7 @@ import copy
 import html
 import logging
 from datetime import datetime, time, timedelta, timezone
-from typing import Any
+from typing import Any, Awaitable, Callable
 
 from starlette.concurrency import run_in_threadpool
 
@@ -62,6 +65,9 @@ TOO_OLD = timedelta(minutes=15)  # a red card that is seen so late isn't sent
 MISSING_AFTER = timedelta(minutes=10)
 DAY, FORGET = timedelta(hours=24), timedelta(hours=36)
 IN_PLAY = {"1H", "HT", "2H", "ET", "BT", "P", "LIVE", "INT"}
+OVER = "over"  # it was in the 90th minute or later, and then no longer among the matches in play
+HALF_TIME = timedelta(minutes=16)  # after it was last seen being played it isn't asked for so long
+STARTS = timedelta(minutes=1), timedelta(minutes=10)  # so long after the kick-off time it asks for a match that hasn't started yet
 NEW = {"day": None, "left": LIMIT, "limit": LIMIT, "asked": None, "answer": None, "teams": {"clubs": [], "nations": [], "at": None}, "matches": {}, "unmatched": {}, "sent": []}
 
 
@@ -128,23 +134,79 @@ def _side(event: dict[str, Any], found: dict[str, Any]) -> str | None:
     return {found["home"]: "home", found["away"]: "away"}.get((event.get("team") or {}).get("id"))
 
 
-def scorer(item: dict[str, Any], found: dict[str, Any], score: list[int], scored: str) -> str | None:
-    """Who scored the last goal of the side `scored`: "Raphinha 31’", "Raphinha 31’ (pen)" or "Own goal: Raphinha 31’". None unless the goals
-    of each side are those of the score."""
+def _ways(item: dict[str, Any], found: dict[str, Any], score: list[int]) -> list[list[dict[str, Any]]]:
+    """The goals of the events, the oldest first: {side, who, at, text, event}. More than once if they can be read in several ways, and not at
+    all unless the goals of each side are those of the score. `text`: "Raphinha 31’", "Raphinha 31’ (pen)" or "Own goal: Raphinha 31’"."""
     goals = [e for e in item.get("events") or [] if _text(e, "type") == "goal" and _text(e, "detail") != "missed penalty" and "shootout" not in _text(e, "comments")]
     if any(_side(e, found) is None or _text(e, "detail") not in ("normal goal", "penalty", "own goal") for e in goals):
-        return None
+        return []
     goals.sort(key=_when)
-    names = set()
+    ways: list[list[dict[str, Any]]] = []
     for swap in (False, True):  # an own goal may be under the team that got it, or under the player's own: whichever fits the score
         sides = [{"home": "away", "away": "home"}[_side(e, found)] if swap and _text(e, "detail") == "own goal" else _side(e, found) for e in goals]
-        if [sides.count("home"), sides.count("away")] != score or scored not in sides:
+        if [sides.count("home"), sides.count("away")] != score:
             continue
-        last = [e for e, side in zip(goals, sides) if side == scored][-1]
-        name, detail = _player(last), _text(last, "detail")
-        text = f"{name} {_minute(last)}" if name and _when(last)[0] else None
-        names.add(text and (f"Own goal: {text}" if detail == "own goal" else f"{text} (pen)" if detail == "penalty" else text))
-    return names.pop() if len(names) == 1 else None
+        way = []
+        for e, side in zip(goals, sides):
+            name, detail = _player(e), _text(e, "detail")
+            text = f"{name} {_minute(e)}" if name and _when(e)[0] else None
+            text = text and (f"Own goal: {text}" if detail == "own goal" else f"{text} (pen)" if detail == "penalty" else text)
+            who = text and f"{(e.get('player') or {}).get('id') or normalize_name(name)}:{_minute(e)}"
+            way.append({"side": side, "who": who, "at": list(_when(e)), "text": text, "event": e})
+        if way not in ways:
+            ways.append(way)
+    return ways
+
+
+def last_goal(item: dict[str, Any], found: dict[str, Any], score: list[int], scored: str) -> dict[str, Any] | None:
+    """The last goal of the side `scored`, as in `_ways`. None unless the goals of each side are those of the score, and it is certain which."""
+    last = [goals[-1] for way in _ways(item, found, score) if (goals := [g for g in way if g["side"] == scored])]
+    return last[0] if last and last[0]["text"] and all(g["text"] == last[0]["text"] for g in last) else None
+
+
+def scorer(item: dict[str, Any], found: dict[str, Any], score: list[int], scored: str) -> str | None:
+    goal = last_goal(item, found, score, scored)
+    return goal and goal["text"]
+
+
+def with_scorer(goal: dict[str, Any], text: str) -> dict[str, Any]:
+    """An alert about a goal, with who scored it."""
+    return {**goal, "body": f"{text} · {goal['data']['competition']}", "data": {**goal["data"], "scorer": text}}
+
+
+def _cancelled(item: dict[str, Any], found: dict[str, Any]) -> list[dict[str, Any]]:
+    """Goals that VAR took back: {side, at, player}. The word for it differs ("Goal cancelled", "Goal Disallowed - offside")."""
+    return [
+        {"side": _side(e, found), "at": list(_when(e)), "player": (e.get("player") or {}).get("id")}
+        for e in item.get("events") or [] if _text(e, "type") == "var" and "goal" in _text(e, "detail") and "confirm" not in _text(e, "detail")
+    ]  # fmt: skip
+
+
+def reading(item: dict[str, Any], found: dict[str, Any], now: datetime) -> dict[str, Any] | None:
+    """What an answer from `now` says about a match in play, only if it is certain: its goals are those of its score. None during penalties.
+
+    {score, goals: [{side, who, at, text, fresh}], cancelled, started}. `fresh`: in the last 15 minutes. `started`: it has just kicked off."""
+    fixture, names = item["fixture"], ("home", "away")
+    status, theirs, scored = fixture.get("status") or {}, item.get("teams") or {}, item.get("goals") or {}
+    if status.get("short") not in IN_PLAY - {"P"}:
+        return None
+    by_team = {(theirs.get(side) or {}).get("id"): scored.get(side) for side in names}
+    score = [by_team.get(found[side]) for side in names]
+    cancelled = _cancelled(item, found)
+    ways = _ways(item, found, score)
+    if not ways:  # the goal that was taken back may still be among the events
+        left = [
+            e for e in item.get("events") or []
+            if not (_text(e, "type") == "goal" and any(c["player"] and c["player"] == (e.get("player") or {}).get("id") and c["at"] >= list(_when(e)) for c in cancelled))
+        ]  # fmt: skip
+        ways = _ways({"events": left}, found, score)
+    if len(ways) != 1:
+        return None
+    goals = []
+    for g in ways[0]:
+        age = _age(item, g["event"], now)
+        goals.append({**{k: g[k] for k in ("side", "who", "at", "text")}, "fresh": age is not None and age <= TOO_OLD})
+    return {"score": score, "goals": goals, "cancelled": cancelled, "started": status["short"] == "1H" and (status.get("elapsed") or 0) <= TOO_OLD.total_seconds() / 60}
 
 
 def _age(item: dict[str, Any], event: dict[str, Any], now: datetime) -> timedelta | None:
@@ -294,6 +356,10 @@ def numbers(now: datetime | None = None) -> dict[str, Any]:
 
 
 # -- asking -----------------------------------------------------------------------------------------------------------
+Said = list[tuple[dict[str, Any], dict[str, Any]]]  # our matches, each with its `reading`
+Tell = Callable[[Said, datetime], Awaitable[dict[str, dict[str, Any]]]]
+
+
 class LiveEvents:
     """Used by the live watcher only, one call after the other. Nothing here ever raises: goals don't depend on it."""
 
@@ -363,7 +429,7 @@ class LiveEvents:
         return (item, known[key]) if item else None
 
     async def name_scorers(self, told: list[dict[str, Any]], matches: dict[int, dict[str, Any]], now: datetime) -> None:
-        """Puts the scorer into the goals among `told`, if that is known within a few seconds."""
+        """Puts the scorer into the goals among `told`, and `who` for the live watcher, if that is known within a few seconds."""
         goals = [t for t in told if t["kind"] == GOAL and t["data"]["scored"] != "both"]
         if not (goals and self._on):
             return
@@ -378,16 +444,15 @@ class LiveEvents:
                 return
             for t in goals:
                 here = self._item(matches[t["match_id"]])
-                name = here and scorer(*here, t["data"]["score"], t["data"]["scored"])
-                if name:
-                    t["body"] = f"{name} · {t['data']['competition']}"
-                    t["data"]["scorer"] = name
+                goal = here and last_goal(*here, t["data"]["score"], t["data"]["scored"])
+                if goal:
+                    t |= {**with_scorer(t, goal["text"]), "who": goal["who"]}
         except Exception as exc:
             logger.warning("Live events: no scorer (%s)", type(exc).__name__)
 
-    async def look(self, matches: list[dict[str, Any]], playing: dict[str, dict[str, Any]], now: datetime) -> None:
-        """Asks if it is time to, and sends the red cards. `matches`: ours, from yesterday to tomorrow. `playing`: what the live watcher knows
-        about each, by id: `on` and `score`."""
+    async def look(self, matches: list[dict[str, Any]], playing: dict[str, dict[str, Any]], now: datetime, tell: Tell) -> None:
+        """Asks if it is time to, has the live watcher `tell` the goals and kick-offs, and sends the red cards. `matches`: ours, from yesterday to
+        tomorrow. `playing`: what the live watcher knows about each, by id: `on` and `score`; `tell` returns it as it is after that."""
         ours = [m for m in matches if m["home_team"] and m["away_team"] and m["utc_date"] and (m.get("competition") or {}).get("code") in LEAGUES]
         if not (ours and self._on):
             return
@@ -398,13 +463,18 @@ class LiveEvents:
             if to_come:
                 await self._read_who(to_come, now)
             self.wanted = [m for m in to_come if self._wanted(m)]
-            if any(m in on and m["status"] != "halftime" for m in self.wanted):
+            if any(self._worth_asking(m, m in on, now) for m in self.wanted):
                 wait = interval(self.wanted, state["left"], now)
                 if wait and (state["asked"] is None or now - _time(state["asked"]) >= wait):
                     await self._ask(now, PATIENCE)
                     if self.state is None:
                         return
             if self.new:
+                starting = [m for m in ours if m not in on and m["status"] == "scheduled" and abs(now - _time(m["utc_date"])) <= KICKOFF_TOLERANCE]
+                said = [(m, says) for m in on + starting if (here := self._item(m)) and (says := reading(*here, now))]
+                self._note(now)
+                playing = await tell(said, now)
+                on += [m for m in starting if str(m["id"]) in playing]
                 await self._work_through(on, playing, now)
                 self.new = False  # if it fails, the next look does it again
             self._tidy(now)
@@ -412,6 +482,27 @@ class LiveEvents:
                 await self._keep(now)
         except Exception as exc:
             logger.warning("Live events failed: %s", type(exc).__name__)
+
+    def _worth_asking(self, match: dict[str, Any], on: bool, now: datetime) -> bool:
+        """Whether it is being played, as far as is known. The answers from here come first, football-data.org is minutes behind."""
+        there = self.state["matches"].get(str(match["id"])) or {}
+        if there.get("short") == "HT":
+            return now - _time(there["played"]) >= HALF_TIME
+        if there.get("short"):
+            return there["short"] != OVER
+        return match["status"] != "halftime" if on else STARTS[0] <= now - _time(match["utc_date"]) <= STARTS[1]
+
+    def _note(self, now: datetime) -> None:
+        """How the matches that were found are in the last answer."""
+        there = {(f.get("fixture") or {}).get("id"): f["fixture"].get("status") or {} for f in self.fixtures if f.get("fixture")}
+        for m in self.state["matches"].values():
+            status = there.get(m["fixture"])
+            if status:
+                m["short"], m["late"] = status.get("short"), (status.get("elapsed") or 0) >= 90
+                if m["short"] != "HT" or "played" not in m:
+                    m["played"] = now.isoformat()
+            elif m.get("late"):
+                m["short"] = OVER
 
     async def _read_who(self, matches: list[dict[str, Any]], now: datetime) -> None:
         teams = self.state["teams"]

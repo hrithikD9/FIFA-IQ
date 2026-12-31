@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from pydantic import BaseModel, Field
 
 from app.core.security import get_current_user
+from app.services import told_scores
 from app.services.football import FootballService, get_football_service
 from app.services.providers import ProviderError
 
@@ -73,13 +74,13 @@ async def list_matches(
     if (end - start).days > MAX_RANGE_DAYS:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Date range cannot exceed {MAX_RANGE_DAYS} days.")
     codes = competitions.split(",") if competitions else None
-    return await _run(svc.matches(start, end, codes, match_status))
+    return told_scores.at_least(await _run(svc.matches(start, end, codes, match_status)))
 
 
 @router.get("/matches/live")
 async def live_matches(svc: FootballService = Depends(get_football_service)) -> dict[str, Any]:
     """Matches currently in play. Scores are delayed on the free data tier."""
-    return await _run(svc.live())
+    return told_scores.in_play(await _run(svc.live()))
 
 
 @router.get("/matches/{match_id}")
@@ -88,7 +89,7 @@ async def match_detail(
     svc: FootballService = Depends(get_football_service),
 ) -> dict[str, Any]:
     """Scorecard: result, half-time score, venue, referee and head-to-head."""
-    return await _run(svc.match_detail(match_id))
+    return told_scores.at_least(await _run(svc.match_detail(match_id)))
 
 
 @router.get("/matches/{match_id}/details")
@@ -150,7 +151,7 @@ async def team_matches(
     svc: FootballService = Depends(get_football_service),
 ) -> dict[str, Any]:
     """A team's fixtures or results. With status=finished, also returns recent form."""
-    return await _run(svc.team_matches(team_id, match_status, limit))
+    return told_scores.at_least(await _run(svc.team_matches(team_id, match_status, limit)))
 
 
 @router.get("/players/search")
