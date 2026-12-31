@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.demo import demo_mode
 from app.core.memory import memory_log_loop, memory_mb
 from app.core.outbound import outbound_log_loop
-from app.routers import admin, ask, comments, community, community_matches, community_moderation, fans, follows, football, history, home, league, legends, notifications, predictions, profile, teams, weekly_email, weekly_email_admin
+from app.routers import admin, ask, comments, community, community_matches, community_moderation, fans, follows, football, history, home, league, legends, news, news_admin, notifications, predictions, profile, teams, weekly_email, weekly_email_admin
 from app.services import legends as legends_service
 from app.services.club_wiki import close_wiki
 from app.services.community_cleanup import cleanup_loop
@@ -23,6 +23,8 @@ from app.services.community_live import sender_loop
 from app.services.community_matches import matches_loop
 from app.services.football import FootballService, close_football_service, get_football_service
 from app.services.live_watcher import live_watcher_loop, watcher_enabled
+from app.services.news import is_on as news_is_on
+from app.services.news import news_loop
 from app.services.notifier import notifier_enabled, notifier_loop
 from app.services.photos import photo_links_enabled, photo_links_loop
 from app.services.predictor import get_predictor
@@ -90,6 +92,7 @@ async def lifespan(app: FastAPI):
     tasks.append(asyncio.create_task(matches_loop(get_football_service())))
     tasks.append(asyncio.create_task(push_loop(get_football_service())))
     tasks.append(asyncio.create_task(weekly_email_loop(get_football_service())))
+    tasks.append(asyncio.create_task(news_loop(get_football_service())))
     if warmup_enabled():
         tasks.append(asyncio.create_task(warmup_loop(get_football_service())))
     if notifier_enabled():
@@ -137,6 +140,8 @@ app.include_router(community_moderation.router, prefix="/api/v1/admin/community"
 app.include_router(community_matches.router, prefix="/api/v1/admin/community", tags=["Admin"])
 app.include_router(weekly_email.router, prefix="/api/v1/email", tags=["Weekly email"])
 app.include_router(weekly_email_admin.router, prefix="/api/v1/admin/weekly-email", tags=["Admin"])
+app.include_router(news.router, prefix="/api/v1/news", tags=["News"])
+app.include_router(news_admin.router, prefix="/api/v1/admin/news", tags=["Admin"])
 
 
 @app.api_route("/health", methods=["GET", "HEAD"], tags=["Status"])
@@ -168,5 +173,5 @@ def root() -> dict[str, str]:
 
 @app.get("/api/v1/status", tags=["Status"])
 def app_status() -> dict[str, bool]:
-    """Public: whether the app is serving the frozen demo snapshot (DEMO_MODE=1)."""
-    return {"demo": demo_mode()}
+    """Public: whether the app is serving the frozen demo snapshot (DEMO_MODE=1), and whether News is switched on."""
+    return {"demo": demo_mode(), "news": news_is_on()}
