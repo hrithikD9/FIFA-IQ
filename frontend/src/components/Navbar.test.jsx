@@ -9,7 +9,9 @@ import { fetchStatus } from '../services/publicApi'
 import Navbar from './Navbar'
 
 vi.mock('../services/publicApi', () => ({ fetchStatus: vi.fn() }))
-beforeEach(() => fetchStatus.mockResolvedValue({ demo: false, news: false }))
+beforeEach(() => {
+    fetchStatus.mockResolvedValue({ demo: false, news: false })
+})
 
 const renderNav = (auth) =>
     render(
@@ -26,8 +28,9 @@ describe('Navbar', () => {
         const { unmount } = renderNav({ isAuthenticated: false, user: null, logout: vi.fn() })
         expect((await screen.findByRole('link', { name: 'News' })).getAttribute('href')).toBe('/news')
         unmount()
-        for (const answer of [async () => ({ demo: false, news: false }), async () => Promise.reject(new Error('down'))]) {
-            fetchStatus.mockImplementation(answer)
+        for (const answer of [{ demo: false, news: false }, new Error('down')]) {
+            if (answer instanceof Error) fetchStatus.mockRejectedValue(answer)
+            else fetchStatus.mockResolvedValue(answer)
             const nav = renderNav({ isAuthenticated: false, user: null, logout: vi.fn() })
             await act(async () => {})
             expect(screen.queryByRole('link', { name: 'News' })).toBeNull()
