@@ -107,6 +107,27 @@ def no_weekly_email(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_real_news(monkeypatch):
+    """News starts switched off and empty, with an in-memory database, and no test asks the real ESPN."""
+    import httpx
+
+    from app.services import news, news_feed
+    from tests.fake_supabase import FakeSupabase
+
+    monkeypatch.setattr(news, "supabase", FakeSupabase())
+    monkeypatch.setattr(news, "_news", None)
+    real = news_feed.load
+
+    def refuse(request):
+        raise AssertionError("a test tried to load the real news")
+
+    async def guarded(source, zone=None, transport=None):
+        return await real(source, zone, transport or httpx.MockTransport(refuse))
+
+    monkeypatch.setattr(news_feed, "load", guarded)
+
+
+@pytest.fixture(autouse=True)
 def no_real_community(monkeypatch):
     """Community has an empty in-memory database, and no live message leaves a test."""
     import httpx

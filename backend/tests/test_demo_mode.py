@@ -90,9 +90,9 @@ def test_demo_database_must_be_a_separate_project(monkeypatch):
 
 def test_status_says_whether_demo_mode_is_on(monkeypatch):
     client = TestClient(app)
-    assert client.get("/api/v1/status").json() == {"demo": False}
+    assert client.get("/api/v1/status").json() == {"demo": False, "news": False}
     monkeypatch.setenv("DEMO_MODE", "1")
-    assert client.get("/api/v1/status").json() == {"demo": True}
+    assert client.get("/api/v1/status").json() == {"demo": True, "news": False}
 
 
 def test_following_and_saving_picks_still_work_in_demo_mode(demo_on, monkeypatch):
