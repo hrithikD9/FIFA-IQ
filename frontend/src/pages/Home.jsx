@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays } from 'lucide-react'
 import FinishedMatch from '../components/home/FinishedMatch'
 import HighlightsCarousel from '../components/home/HighlightsCarousel'
 import OnThisDay from '../components/home/OnThisDay'
+import InTheNews from '../components/news/InTheNews'
 import { Card } from '../components/football/ui'
 import { useAuth } from '../context/useAuth'
 import { useApi } from '../hooks/useApi'
@@ -89,6 +90,8 @@ const Home = () => {
                 <OnThisDay />
 
                 {finished && <FinishedMatch match={finished} leagueTo={isAuthenticated ? '/league' : '/signup'} />}
+
+                <InTheNews />
 
                 <section className="grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] @3xl:gap-10" aria-labelledby="how">
                     <h2 id="how" className="font-display text-3xl font-bold text-fi-strong sm:text-4xl @3xl:pt-4">

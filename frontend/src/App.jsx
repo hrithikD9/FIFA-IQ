@@ -33,6 +33,7 @@ import LiveScores from './pages/LiveScores'
 import MatchPrediction from './pages/MatchPrediction'
 import League from './pages/League'
 import Notifications from './pages/Notifications'
+import News from './pages/News'
 import NotFound from './pages/NotFound'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
@@ -46,6 +47,7 @@ function App() {
       {/* Open to everyone: sidebar shell when signed in, public navbar otherwise. */}
       <Route element={<SiteLayout />}>
         <Route path='/' element={<Home/>}/>
+        <Route path='/news' element={<News />}/>
         <Route path='/history' element={<LegacyTimelinePage />}/>
         <Route path='/legends' element={<Legends />}/>
         <Route path='/legends/:legendId' element={<LegendDetails />}/>

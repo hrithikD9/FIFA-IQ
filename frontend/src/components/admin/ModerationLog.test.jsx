@@ -114,6 +114,15 @@ describe('Moderation log', () => {
         expect([...rows()[0].querySelectorAll('p')].map((p) => p.textContent)).toEqual([`Ada Admin (ada@x.io) ${words}`, localDateTime(AT)])
     })
 
+    it.each([
+        ['news_on', 'switched News on'],
+        ['news_off', 'switched News off'],
+        ['news_hide', 'hid a headline in News'],
+    ])('names what was done with News, and nothing more (%s)', (action, words) => {
+        show([entry(1, { action, external_match_id: null, comment_text: null, target: null })])
+        expect(rows()[0].textContent).toBe(`Ada Admin (ada@x.io) ${words}${localDateTime(AT)}`)
+    })
+
     it('says when the text of an announcement went with the account it was for', () => {
         show([entry(1, { action: 'announce_user', external_match_id: null, comment_text: null, target: null })])
         expect(rows()[0].querySelector('p').textContent).toBe('Ada Admin (ada@x.io) sent an announcement to a deleted account')

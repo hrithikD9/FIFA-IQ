@@ -18,6 +18,7 @@ const KEPT = {
     './components/football/MatchDetails.jsx': ['bg-[linear-gradient(180deg,#14301f_0%,#173a25_50%,#14301f_100%)]'], // the pitch
     './components/history/HistoryShowcase.jsx': ['bg-linear-to-t', 'bg-linear-to-t'], // the year and the stadium's name on a photo
     './components/home/OnThisDay.jsx': ['bg-linear-to-br'], // the card's tint
+    './components/news/Tile.jsx': ['bg-[linear-gradient(180deg,rgba(9,20,14,.35),rgba(9,20,14,.12)_28%)]', 'bg-[linear-gradient(180deg,transparent,rgba(9,20,14,.94)_88px)]'], // a headline on our goal drawing
     './components/notifications/WeeklyEmailBox.jsx': ['linear-gradient(135deg,'], // the club's colours behind the example
     './pages/LegacyTimelinePage.jsx': ['bg-linear-to-r'], // the headline on a photo
     './pages/TeamDetails.jsx': ['bg-[linear-gradient(90deg,var(--club-band))]'],

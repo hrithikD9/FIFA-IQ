@@ -18,11 +18,13 @@ import {
     Skeleton,
     StaleNotice,
 } from '../components/football/ui'
+import ClubNews from '../components/news/ClubNews'
 import PageTour from '../components/tour/PageTour'
 import { useApi } from '../hooks/useApi'
 import { fetchStandings, fetchTeam, fetchTeamMatches } from '../services/footballApi'
 import { formatKickoff, formatMatchDate, ordinal, playerPath, resultFor } from '../utils/football'
 import { useMyClub } from '../hooks/useMyClub'
+import { useNewsOn } from '../hooks/useNewsOn'
 import { useSquadPhotos } from '../hooks/usePlayerPhotos'
 import { clubTheme } from '../utils/clubTheme'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -33,6 +35,7 @@ const TABS = [
     { value: 'fixtures', label: 'Fixtures' },
     { value: 'results', label: 'Results' },
 ]
+const NEWS_TAB = { value: 'news', label: 'News' }
 
 const POSITION_FILTERS = [
     { value: 'all', label: 'All' },
@@ -299,7 +302,6 @@ const MatchList = ({ query, teamId, empty }) => {
 const TeamDetails = () => {
     const { teamId: rawId } = useParams()
     const [params, setParams] = useSearchParams()
-    const tab = TABS.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'overview'
     const valid = /^\d+$/.test(rawId ?? '')
     const teamId = valid ? Number(rawId) : null
 
@@ -313,6 +315,11 @@ const TeamDetails = () => {
     )
 
     const team = teamQuery.data?.team
+    const newsOn = useNewsOn()
+    // Also while it isn’t known yet whether News is on, for a link that leads to it.
+    const news = !team?.is_national_team && (newsOn || (newsOn === null && params.get('tab') === NEWS_TAB.value))
+    const tabs = news ? [...TABS, NEWS_TAB] : TABS
+    const tab = tabs.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'overview'
     usePageTitle(team?.name)
     const league = team?.competitions?.find((c) => c.type === 'LEAGUE')
     const photos = useSquadPhotos(teamId, Boolean(team?.squad?.length))
@@ -440,7 +447,7 @@ const TeamDetails = () => {
                 </div>
             </Card>
 
-            <Segmented options={TABS} value={tab} onChange={setTab} label="Team sections" className="self-start" data-tour="team-tabs" />
+            <Segmented options={tabs} value={tab} onChange={setTab} label="Team sections" className="self-start" data-tour="team-tabs" />
 
             <StaleNotice meta={teamQuery.data?.meta} />
 
@@ -485,6 +492,7 @@ const TeamDetails = () => {
             {tab === 'squad' && <Squad squad={team.squad} teamId={team.id} photos={photos} grouped />}
             {tab === 'fixtures' && <MatchList query={fixturesQuery} teamId={teamId} empty="No upcoming matches scheduled" />}
             {tab === 'results' && <MatchList query={resultsQuery} teamId={teamId} empty="No completed matches yet this season" />}
+            {tab === 'news' && <ClubNews team={team} />}
         </div>
     )
 }

@@ -3,14 +3,16 @@ import React from 'react'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchModelSummary } from '../services/publicApi'
+import { fetchHomeNews, fetchModelSummary } from '../services/publicApi'
+import { story } from '../test/news'
 import Home from './Home'
 
 const auth = vi.hoisted(() => ({ isAuthenticated: false, user: null }))
 vi.mock('../context/useAuth', () => ({ useAuth: () => auth }))
 vi.mock('../components/home/OnThisDay', () => ({ default: () => null })) // tested on its own
 vi.mock('../components/home/HighlightsCarousel', () => ({ default: () => null })) // tested on its own
-vi.mock('../services/publicApi', () => ({ fetchModelSummary: vi.fn(), fetchHomeHighlights: vi.fn(async () => ({})) }))
+vi.mock('../components/news/Tile', () => ({ default: ({ title }) => <p>{title}</p> })) // tested on its own
+vi.mock('../services/publicApi', () => ({ fetchModelSummary: vi.fn(), fetchHomeHighlights: vi.fn(async () => ({})), fetchStatus: vi.fn(async () => ({ demo: false, news: true })), fetchHomeNews: vi.fn() }))
 
 const semi = {
     title: 'World Cup semi-final',
@@ -43,7 +45,10 @@ const show = async (finished) => {
 const link = (name) => screen.getAllByRole('link', { name }).map((a) => a.getAttribute('href'))
 const text = (el) => el.textContent.replace(/\s+/g, ' ')
 
-beforeEach(() => Object.assign(auth, { isAuthenticated: false, user: null }))
+beforeEach(() => {
+    Object.assign(auth, { isAuthenticated: false, user: null })
+    fetchHomeNews.mockReset().mockResolvedValue({ match: [], transfers: [], injuries: [], club: null, community: [] })
+})
 
 describe('Home', () => {
     it('signed out: one filled button, sign-in as a link, and the match leads to sign-up', async () => {
@@ -93,6 +98,14 @@ describe('Home', () => {
         const half = within(section).getByRole('heading', { name: 'Full time' }).parentElement
         expect(text(half.lastElementChild)).toBe(points)
         expect(half.querySelector('strong').className.includes('text-fi-win')).toBe(won)
+    })
+
+    it('has the news between what the model said and how it works', async () => {
+        fetchHomeNews.mockResolvedValue({ match: [], transfers: [story('Winger agrees a deal')], injuries: [], club: null, community: [] })
+        await show(semi)
+        await screen.findByRole('region', { name: 'In the news' })
+        const names = screen.getAllByRole('region').map((r) => (r.getAttribute('aria-label') ?? document.getElementById(r.getAttribute('aria-labelledby')).textContent).trim())
+        expect(names).toEqual(['The model in numbers', HEADING, 'In the news', 'How the prediction works'])
     })
 
     it('without the match (an older backend, or the baseline model) the page is complete without that section', async () => {

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, UserRound, X } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
+import { useNewsOn } from '../hooks/useNewsOn'
 import { PlayerAvatar } from './football/ui'
 import ThemeToggle from './shell/ThemeToggle'
 import InstallApp from './pwa/InstallApp'
@@ -15,6 +16,7 @@ const linkClass = ({ isActive }) =>
 const Navbar = () => {
     const navigate = useNavigate()
     const { isAuthenticated, user, logout } = useAuth()
+    const newsOn = useNewsOn()
     const [menuOpen, setMenuOpen] = useState(false)
     const [mobileOpen, setMobileOpen] = useState(false)
     const menuRef = useRef(null)
@@ -42,6 +44,7 @@ const Navbar = () => {
 
     const links = [
         { to: '/', label: 'Home', end: true },
+        ...(newsOn ? [{ to: '/news', label: 'News' }] : []),
         { to: '/history', label: 'Football history' },
         { to: '/legends', label: 'Legends' },
         ...(isAuthenticated
