@@ -46,6 +46,13 @@ it('the first headline has its summary, the others are rows', async () => {
     expect(fetchClubNews.mock.calls[0].slice(0, 2)).toEqual([81, 1])
 })
 
+it('without a known age there is only the source, also at the first one', async () => {
+    fetchClubNews.mockResolvedValue({ items: [LEAD, story('An old one')].map((s) => ({ ...s, at: null })), more: false })
+    open()
+    const links = await screen.findAllByRole('link', { name: /ESPN/ })
+    expect(links.map((a) => a.textContent)).toEqual(['MatchBarça name their squadEverybody trained. "All are fit."ESPN (opens in a new tab)', 'An old oneESPN (opens in a new tab)'])
+})
+
 it('without news there is a friendly line, and an error can be tried again', async () => {
     fetchClubNews.mockRejectedValueOnce(new Error('Down'))
     fetchClubNews.mockResolvedValueOnce({ items: [], more: false })

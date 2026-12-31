@@ -43,6 +43,12 @@ it('guests: the headlines with source, time and topic, each opening the article'
     expect(document.title).toBe('News · FIFA-IQ')
 })
 
+it('a headline whose age isn’t known has only its source', async () => {
+    fetchNews.mockResolvedValue(answer({ items: [ROWS[0], { ...ROWS[1], at: null }] }))
+    open()
+    expect(await rows()).toEqual(['Winger agrees a five-year dealESPN · 2 h agoTransfers', 'Late winnerESPNMatch'])
+})
+
 it('with a favourite club the filter and the label say "Your club"', async () => {
     auth.user = { favoriteClub: { id: 81 } }
     fetchNews.mockResolvedValue(answer({ club: { ...GUEST, yours: true } }))

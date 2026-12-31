@@ -6,6 +6,7 @@ const SOURCES = [
     { href: 'https://www.thesportsdb.com', label: 'TheSportsDB', note: 'player photos and bios' },
     { href: 'https://highlightly.net', label: 'Highlightly', note: 'goal scorers, cards, line-ups' },
     { href: 'https://www.api-football.com', label: 'API-Football', note: 'goal scorers and red cards in notifications' },
+    { href: 'https://www.espn.com/soccer', label: 'ESPN', note: 'football headlines' },
     { href: 'https://github.com/martj42/international_results', label: 'International results dataset', note: 'model training data' },
     { href: 'https://commons.wikimedia.org', label: 'Wikipedia / Wikimedia Commons', note: 'history pictures, more player photos, flags' },
     { href: 'https://flagcdn.com', label: 'Flagpedia (flagcdn)', note: 'national flags' },

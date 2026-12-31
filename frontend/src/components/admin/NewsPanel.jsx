@@ -81,7 +81,7 @@ const Content = ({ data, on, hidden, onHide, onLoaded }) => {
                                         {item.title}
                                     </NewTab>
                                     <p className="mt-0.5 text-[13px] text-fi-muted">
-                                        {item.source} · <LocalTime iso={item.at} />
+                                        {item.source} · <LocalTime iso={item.at} fallback="Age not known" />
                                         {[TOPICS[item.topic] ?? 'No topic', ...item.clubs].map((word) => ` · ${word}`)}
                                     </p>
                                 </div>

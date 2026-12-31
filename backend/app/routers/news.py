@@ -39,8 +39,8 @@ async def get_news(
     page: int = Query(1, ge=1, le=100),
     desk: News = Depends(ours),
 ) -> Response:
-    """20 headlines of the last 7 days, newest first, and whether there are `more`. `club`: the reader's favourite club; without one the answer
-    is about the featured club. Page 1 also has `trending`."""
+    """20 headlines of the last 7 days, newest first, and whether there are `more`. Those whose age we don't know come last, with `at` null.
+    `club`: the reader's favourite club; without one the answer is about the featured club. Page 1 also has `trending`."""
     return _send(request, desk.page(show, club, page))
 
 

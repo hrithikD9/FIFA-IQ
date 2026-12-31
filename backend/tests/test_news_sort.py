@@ -13,7 +13,8 @@ NAMES = Names.of([c for c in CLUBS if c["league"] != "International"], PLAYERS)
     ("Two clubs trigger release clause", "transfers"), ("Midfielder signs a new contract", "transfers"), ("Bayern in transfer talks", "transfers"),
     ("Barça beat Real Madrid", "match"), ("Barça 3-1 Atleti", "match"), ("Late winner turns the derby around", "match"), ("Injury-time winner sinks City", "match"), ("Goal ruled out as United held to a draw", "match"),
     ("Captain sidelined for weeks", "injuries"), ("Marlasca out for three weeks", "injuries"), ("Hamstring injury for keeper", "injuries"), ("Defender ruled out of the final", "injuries"),
-    ("Barça name their squad for Saturday", "team"), ("Club appoint new coach", "team"),
+    ("Barça close to first signing", "transfers"), ("Best friends sign for Barça", "transfers"), ("Barça's top transfer target", "transfers"), ("Club complete signing of the keeper", "transfers"),
+    ("Midseason awards: worst signings, and who beat whom", "match"), ("Barça name their squad for Saturday", "team"), ("Club appoint new coach", "team"),
 ])  # fmt: skip
 def test_clear_words_in_the_headline(title, expected):
     assert topic(title, None) == expected
@@ -22,6 +23,8 @@ def test_clear_words_in_the_headline(title, expected):
 @pytest.mark.parametrize("title", [
     "What a week in football", "Fans show signs of patience", "A good sign for the league", "Season 2026-27: all you need to know", "Coach adds insult to injury".replace("Coach ", "Chairman "),
     "Late winner hides a hamstring injury", "Marlasca signs, then suffers a knee injury", "The 4-4-2 is back", "Back in 1-2 weeks",
+    "Midseason awards: Best players, worst signings, more", "The best and worst signings so far", "Ten worst summer signings", "Signing of the season: our vote", "Ranking every club's January signings", "Best transfers of the decade",
+    "Summer signings ranked", "Grading the league's new signings",
 ])  # fmt: skip
 def test_no_topic_if_it_isnt_clear(title):
     assert topic(title, None) is None
@@ -39,7 +42,7 @@ def test_the_summary_only_helps_a_headline_without_any_word():
     ("Man City v Man Utd: the derby", [CITY, UNITED]), ("Manchester United look for a coach", [UNITED]), ("Bayern Munich rest their captain", [BAYERN]), ("Inter Milan are top", [INTER]), ("OGC Nice have a plan", [NICE]),
 ])  # fmt: skip
 def test_clubs_in_the_headline(title, expected):
-    assert NAMES.clubs_in(title, None) == sorted(expected)
+    assert NAMES.clubs_in(title) == sorted(expected)
 
 
 @pytest.mark.parametrize("title", [
@@ -47,13 +50,7 @@ def test_clubs_in_the_headline(title, expected):
     "Milan hosts the opening", "Athletic keeper shines", "Bayernland", "Atletico Mineiro lose",
 ])  # fmt: skip
 def test_better_no_club_than_a_wrong_one(title):
-    assert NAMES.clubs_in(title, None) == []
-
-
-def test_the_summary_names_the_club_only_if_it_is_the_only_one():
-    assert NAMES.clubs_in("Marlasca is back", "The Barcelona winger trained alone.") == [BARCA]
-    assert NAMES.clubs_in("Marlasca is back", "The Barcelona winger once played for Real Madrid.") == []
-    assert NAMES.clubs_in("Barça wait", "Real Madrid and Man City play on Sunday.") == [BARCA]
+    assert NAMES.clubs_in(title) == []
 
 
 @pytest.mark.parametrize("title, expected", [
@@ -66,7 +63,7 @@ def test_players(title, expected):
 
 
 def test_without_the_football_data_there_are_no_names():
-    assert (Names().clubs_in("Barça beat Real Madrid", None), Names().players_in("Teo Marlasca scores")) == ([], set())
+    assert (Names().clubs_in("Barça beat Real Madrid"), Names().players_in("Teo Marlasca scores")) == ([], set())
 
 
 @pytest.mark.parametrize("text", [
