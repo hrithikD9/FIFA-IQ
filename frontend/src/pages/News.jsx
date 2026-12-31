@@ -68,7 +68,7 @@ const News = () => {
                 ) : pages.items.length ? (
                     <NewsList pages={pages} club={club} />
                 ) : (
-                    <EmptyState title={EMPTY[show] ?? `No news about ${club?.name ?? 'your club'} right now`}>Please look again later. Headlines stay here for seven days.</EmptyState>
+                    <EmptyState title={EMPTY[show] ?? `No news about ${club?.name ?? 'your club'} right now`}>Please look again later. Headlines stay here for up to seven days.</EmptyState>
                 )}
                 {trending?.length > 0 && <Trending names={trending} />}
             </div>

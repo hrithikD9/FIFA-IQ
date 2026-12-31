@@ -36,7 +36,7 @@ const ClubNews = ({ team }) => {
 
     if (pages.error) return <ErrorState title="Couldn’t load the news" error={pages.error} onRetry={pages.reload} />
     if (!pages.first) return <Skeleton className="h-64" />
-    if (!lead) return <EmptyState title={`No news about ${team.short_name || team.name} right now`}>Headlines that name the club show up here for seven days.</EmptyState>
+    if (!lead) return <EmptyState title={`No news about ${team.short_name || team.name} right now`}>Headlines that name the club show up here for up to seven days.</EmptyState>
     return (
         <div className="flex flex-col gap-6">
             <Lead item={lead} team={team} />
