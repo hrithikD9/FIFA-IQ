@@ -34,7 +34,7 @@ Keep it to **one worker**: don't add `--workers`, and don't set `WEB_CONCURRENCY
 | `ANTHROPIC_API_KEY` 🔒, `ANTHROPIC_MODEL` | optional | Only with `AI_PROVIDER=anthropic` |
 | `HIGHLIGHTLY_API_KEY` 🔒 | optional | Goal scorers, cards, line-ups |
 | `HIGHLIGHTLY_DAILY_RESERVE` | optional | Default 5 |
-| `API_FOOTBALL_KEY` 🔒 | optional | Goal scorers and red cards in notifications (api-football.com). Without it goals come without a name, and there are no red cards |
+| `API_FOOTBALL_KEY` 🔒 | optional | The fastest goals, scorers and red cards in notifications (api-football.com). Without it goals come some minutes later and without a name, and there are no red cards |
 | `THESPORTSDB_API_KEY` 🔒 | optional | Default: the public free key |
 | `FEATURED_TEAM_ID` | optional | Default 81 (FC Barcelona) |
 | `PREDICTION_MODEL` | optional | Default `dl` (dl-2.0). `dl-1.0` brings back the model before it: the code stays the same, Render only restarts the service with the new setting. `baseline` switches off the DL model |
@@ -552,7 +552,7 @@ Without the monitor, a free service stops after **15 minutes without incoming re
 ## 6. Known limits
 
 - **Render's free tier sleeps** after 15 minutes without requests, if the uptime monitor stops: the next visit is slow, and no notifications are created meanwhile (section 5).
-- **Scores are delayed** on football-data.org's free plan, so live scores, goals and full-time alerts are late too. The free data also has no scorers.
+- **Scores are delayed** on football-data.org's free plan, so live scores and full-time alerts are late too, and so are goals that API-Football doesn't have first. The free data also has no scorers.
 - **Notifications on an iPhone or iPad** need FIFA-IQ on the home screen, and iOS or iPadOS 16.4 or later. In Brave, "Use Google services for push messaging" has to be on.
 - **Turning notifications on can take up to half a minute** the first time: the browser signs up with its push service first.
 - **An iPhone in silent mode mutes the notification sound.** The toast still shows.

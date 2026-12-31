@@ -65,7 +65,13 @@ class ApiFootball:
         day = now.date()
         self.spent[day] = self.spent.get(day, 0) + 1
         headers = {"x-ratelimit-requests-limit": "100", "x-ratelimit-requests-remaining": str(100 - self.spent[day])} if self.headers else {}
-        return httpx.Response(self.status, headers=headers, json={"errors": self.errors, "results": len(self.games), "response": [] if self.errors else list(self.games.values())})
+        return httpx.Response(self.status, headers=headers, json={"errors": self.errors, "results": len(self.games), "response": [] if self.errors else [self._scored(g) for g in self.games.values()]})
+
+    def _scored(self, game):
+        """Its score is that of football-data.org, unless the game has its own: these tests are about names and cards. For goals that it knows
+        first see test_faster_goals.py."""
+        ours = self.football.games.get(501 if game["fixture"]["id"] == 9001 else game["fixture"]["id"])
+        return {"goals": ours["score"]["fullTime"] if ours else {"home": None, "away": None}, **game}
 
 
 class Evening:
@@ -373,10 +379,10 @@ def test_a_goal_taken_back_and_another_one_with_the_same_score(evening, api, foo
     assert evening.last()["body"] == "Raphinha 31’ · La Liga"
     api.games[9001]["events"] = [event("Var", "Goal cancelled", "Raphinha", 32)]
     football.is_now("IN_PLAY", 0, 0)
-    assert evening.look() == {}
+    assert evening.look() | evening.look() | evening.look() == {}
     football.is_now("IN_PLAY", 1, 0)
     api.happens(goal("Lamine Yamal", 34))
-    assert evening.look() == {"goal:501:1-0:1": ALL}
+    assert evening.look() | evening.look() == {"goal:501:1-0:1": ALL}
     assert evening.last()["body"] == "Lamine Yamal 34’ · La Liga"
 
 
@@ -386,10 +392,10 @@ def test_a_goal_taken_back_with_no_requests_left_does_not_name_the_wrong_one(eve
     football.is_now("IN_PLAY", 1, 0)
     evening.look()
     football.is_now("IN_PLAY", 0, 0)
-    evening.look()
+    evening.look(), evening.look(), evening.look()
     evening.watcher.events.state["left"] = 10
     football.is_now("IN_PLAY", 1, 0)
-    assert evening.look() == {"goal:501:1-0:1": ALL}
+    assert evening.look() | evening.look() == {"goal:501:1-0:1": ALL}
     without_a_name(evening)
 
 
@@ -570,13 +576,16 @@ def test_not_for_people_who_switched_it_off(evening, api, db):
 
 
 def test_every_two_minutes_and_not_at_half_time(evening, api, football):
+    """Its own answers say when that is, as football-data.org is minutes behind."""
     evening.play(0, 0, minute=45)
-    football.is_now("PAUSED")
-    evening.look()
+    status = api.games[9001]["fixture"]["status"]
+    status["short"] = "HT"
+    evening.until(KICKOFF + timedelta(minutes=48))
     api.asked.clear()
-    evening.until(KICKOFF + timedelta(minutes=60))
+    football.is_now("PAUSED")
+    evening.until(KICKOFF + timedelta(minutes=59))
     assert api.asked == []
-    football.is_now("IN_PLAY")
+    status["short"] = "2H"
     evening.until(KICKOFF + timedelta(minutes=80))
     gaps = [b - a for a, b in zip(api.asked, api.asked[1:])]
     assert len(gaps) >= 7 and min(gaps) >= timedelta(minutes=2) and max(gaps) <= timedelta(minutes=3, seconds=5)
@@ -672,6 +681,10 @@ def a_day(db, monkeypatch, kickoffs, people, restart_at=()):
             if minute >= 0:
                 status = "FINISHED" if minute > 110 else "PAUSED" if 47 < minute < 62 else "IN_PLAY"
                 football.is_now(status, int(max(min(minute, 110) - i, 0) // 35), 0, match_id=i)
+                if minute > 110:
+                    api.games.pop(i, None)
+                else:
+                    api.games[i]["fixture"]["status"] = {"short": {"PAUSED": "HT"}.get(status, "1H" if minute < 50 else "2H"), "elapsed": int(min(minute, 90))}
         evening.look()
         if any(at <= football.now < at + timedelta(minutes=1) for at in restart_at):
             evening.restart()

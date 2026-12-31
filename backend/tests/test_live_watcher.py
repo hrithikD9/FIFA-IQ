@@ -49,6 +49,13 @@ class Evening:
             new.setdefault(n["dedupe_key"], []).append(n["user_id"])
         return {k: sorted(v) for k, v in new.items()}
 
+    def looks(self, count=3):
+        """So many, as one of them may be at the list, which doesn't say whether a goal was taken back."""
+        sent = {}
+        for _ in range(count):
+            sent |= self.look()
+        return sent
+
     def until(self, when, step=1.0):
         """Look every minute until then. Returns everything that was sent."""
         sent = {}
@@ -110,10 +117,10 @@ def test_a_whole_match(db, evening, football):
     assert (db.tables["notifications"][-1]["body"], db.tables["notifications"][-1]["image"]) == ("Real Madrid scored · La Liga", "https://crests/86.png")
     football.is_now("IN_PLAY", 2, 1)
     assert evening.look() == {"goal:501:2-1": ALL}
-    football.is_now("IN_PLAY", 1, 1)  # taken back
-    assert evening.look() == {}
+    football.is_now("IN_PLAY", 1, 1)  # taken back: that is certain after two answers
+    assert evening.looks() == {}
     football.is_now("IN_PLAY", 2, 1)  # the same score again is another goal
-    assert evening.look() == {"goal:501:2-1:1": ALL}
+    assert evening.looks() == {"goal:501:2-1:1": ALL}
     assert evening.look() == {}
     football.is_now("FINISHED")
     sent = evening.look() | evening.look()
@@ -130,7 +137,7 @@ def test_the_same_goal_again_and_again(evening, football):
     keys = []
     for score in [(1, 1), (2, 1), (1, 1), (2, 1), (2, 2)]:
         football.is_now("IN_PLAY", *score)
-        keys += evening.look()
+        keys += evening.looks()
     assert keys == ["goal:501:2-1:1", "goal:501:2-1:2", "goal:501:2-2:2"]
 
 
@@ -139,8 +146,9 @@ def test_the_same_goal_again_after_a_restart_in_between(evening, football):
     football.is_now("IN_PLAY", 1, 1)
     evening.look()
     evening.restart()
+    evening.looks()
     football.is_now("IN_PLAY", 2, 1)
-    assert list(evening.look()) == ["goal:501:2-1:1"]
+    assert list(evening.looks()) == ["goal:501:2-1:1"]
 
 
 def test_a_goal_taken_back_while_the_server_was_away(evening, football):
@@ -148,9 +156,9 @@ def test_a_goal_taken_back_while_the_server_was_away(evening, football):
     evening.play(2, 1)
     football.is_now("IN_PLAY", 1, 1)
     evening.restart()
-    assert evening.look(20) == {}
+    assert evening.look(20) == evening.looks() == {}
     football.is_now("IN_PLAY", 2, 1)
-    assert list(evening.look()) == ["goal:501:2-1:1"]
+    assert list(evening.looks()) == ["goal:501:2-1:1"]
 
 
 def test_one_goal_taken_back_and_one_scored_between_two_looks(db, evening, football):
